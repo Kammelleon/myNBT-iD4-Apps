@@ -103,6 +103,7 @@ test('a phone payload without the loader pair or with odd targets is refused bef
   assert.equal((await load(good)).files.length, good.length);
   await assert.rejects(load(good.filter(({ target }) => !target.endsWith('nbt_carplay'))), /missing \{slot\}\/nbt_carplay/);
   await assert.rejects(load(good.filter(({ target }) => !target.endsWith('.manifest'))), /missing .*\.manifest/);
+  await assert.rejects(load(good.filter(({ target }) => !target.endsWith('oneplus_native'))), /missing .*oneplus_native/);
   await assert.rejects(load([...good, file('rt/s', RT + '/slot-b')]), /Invalid payload target/);
   await assert.rejects(load([...good, file('slot/v', '{slot}/vid.dpi')]), /Invalid payload target/);
   await assert.rejects(load([...good, file('slot/x', '{slot}/sub/x')]), /Invalid payload target/);
@@ -124,4 +125,8 @@ test('the Apps Manager accepts exactly the files make_payload.py can produce', a
   const runtime = [...source.matchAll(/RT \+ '\/([^']+)'/g)].map(([, name]) => name);
   assert.deepEqual([...SLOT_FILES].sort(), slot);
   assert.deepEqual(RT_FILES, runtime);
+  const fixed = source.slice(source.indexOf('\nFILES = ['), source.indexOf('\n]', source.indexOf('\nFILES = [')));
+  const always = [...fixed.matchAll(/SLOT \+ '\/([^']+)'/g)].map(([, name]) => name);
+  assert.deepEqual(REQUIRED.filter(name => always.includes(name)), always);
+  assert.deepEqual(REQUIRED.filter(name => !always.includes(name)), ['nbt_carplay', 'nbt_decoder']);
 });

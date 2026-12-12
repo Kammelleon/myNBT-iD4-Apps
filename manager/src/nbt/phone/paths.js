@@ -16,9 +16,11 @@ const SLOT_FILES = ['NbtAndroidAuto.xml', 'NbtAndroidAuto_ALL_Images.zip', 'NbtA
   'libNbtAndroidAutoMain.so', 'libnbt_a2i_shim.so', 'native_service', 'nbt_carplay', 'nbt_cluster', 'nbt_decoder',
   'nbt_hmi_peek', 'nbt_hwvideo', 'nbt_knob', 'nbt_reset', 'oneplus_native', 'restart.sh'];
 const RT_FILES = ['carplay.oem-icon.png'];
-// both apps need these in every package
-const REQUIRED = ['boot.sh', 'native_service', 'libNbtAndroidAutoMain.so', 'NbtAndroidAuto.xml', 'nbt_carplay',
-  'nbt_decoder'];
+// every package holds make_payload.py's fixed file list, and both apps need CarPlay and the decoder
+const REQUIRED = ['native_service', 'oneplus_native', 'nbt_knob', 'nbt_hwvideo', 'decode_runner', 'nbt_cluster',
+  'accessory_window', 'fifo_http', 'cert.pem', 'key.pem', 'ca.pem', 'boot.sh', 'restart.sh', 'gpu-watch.sh',
+  'a2i-shim.sh', 'libNbtAndroidAutoMain.so', 'NbtAndroidAuto.xml', 'NbtAndroidAuto_ALL_Texts.zip',
+  'NbtAndroidAuto_ALL_Images.zip', 'nbt_carplay', 'nbt_decoder'];
 const quote = value => "'" + value.replaceAll("'", "'\\''") + "'";
 
 module.exports = { HMI, RT, PLUGIN, SLOT_FILE, SLOT_INFO, SLOT_LINK, SLOT_LOADED, MARK, LOCK, RECORDS, SLOT_FILES,
