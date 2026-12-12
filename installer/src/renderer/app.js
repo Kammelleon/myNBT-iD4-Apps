@@ -369,7 +369,7 @@ api.onDisconnect(() => {
 
 api.initialize().then(settings => {
   consent = settings.consent;
-  byId('version').textContent = 'Version ' + settings.version;
+  document.title = 'NBT iD4 Apps Manager ' + settings.version;
   byId('host').value = settings.host;
   loadAdapters();
   plugins = settings.plugins;
