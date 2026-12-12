@@ -26,7 +26,7 @@ the iDrive controller like any stock page and filled with live data from the car
 | **Own look** | Any layout, dials, needles, images and texts, in 11 iDrive languages |
 | **Stock controls** | Opens from the iDrive menu, works with the controller, <kbd>BACK</kbd> and <kbd>MENU</kbd> as usual |
 | **Live car data** | Engine values over the MOST diagnostic tunnel (DIDs, like ISTA reads them) and CDS values from iDrive |
-| **Light on the head unit** | The data is read only while the page is on screen, in a separate process |
+| **Light on the head unit** | Pages use CDS directly and refresh their gauges only while visible. Boost uses a separate reader |
 | **Startup guard** | A page that does not survive two minutes after loading is not loaded again: no boot loops |
 | **One app to manage them** | NBT iD4 Apps Manager finds the head unit, installs, updates and removes apps; each app keeps its own folder and the stock iDrive files stay untouched |
 
@@ -35,8 +35,7 @@ the iDrive controller like any stock page and filled with live data from the car
 | App | Where | What it shows | Data |
 |---|---|---|---|
 | [**Boost and Torque**](apps/boost-and-torque/) | **Multimedia > Boost** | Two dials: boost in bar (0 to 2.0) and engine torque in Nm (0 to 640) | Boost from the DME over MOST (DIDs 4205 and 4201); torque from CDS `engine.torque` |
-
-More pages are planned on the same base: other engine values, temperatures, pressures.
+| [**Engine temperatures**](apps/engine-temperatures/) | **Multimedia > Engine temperatures** | Coolant and engine oil temperatures as bars in °C (0 to 160) | CDS `engine.temperature` |
 
 ## NBT iD4 Apps Manager
 
@@ -115,21 +114,22 @@ Save the logs: the page log shows the first value it got.
 
 ## Make your own page
 
-Every app is a folder in `apps/` with the same parts:
+Every app has a folder in `apps/`. A page that gets all its data from CDS needs no reader.
 
 | Part | Where it runs | What it does |
 |---|---|---|
 | **Page** (`page/`) | inside iDrive (`HmiMain3D`), as a shared library | registers the page with iDrive's HMI framework, reacts to focus, subscribes to car data from CDS, swaps images and texts in the page's models |
 | **Layout and art** (`page/page_layout.py`, `page/dial_images.py`) | on the PC, at build time | the page's XML and manifest, generated images and the texts in every language |
-| **Reader** (`reader/`) | on the head unit, as a separate process | reads values the page cannot subscribe to (here: boost over MOST) and writes them to small records in `/fs/ram3` |
+| **Optional reader** (`reader/`) | on the head unit, as a separate process | reads values the page cannot subscribe to (here: boost over MOST) and writes them to small records in `/fs/ram3` |
 | **Installer** (`installer/`) | in the Windows installer app, over SSH | the app's entry in the Apps Manager: its files, the framework check, install, uninstall and diagnostics |
 
-The page only reads the reader's records, so a failing reader cannot take iDrive down with it, and the reader asks the car only
+The Boost page reads pressure records from RAM, so a failing reader cannot take iDrive down with it, and the reader asks the car only
 while the page is on screen. [Boost and Torque](apps/boost-and-torque/README.md) describes each part in detail and
 is the template for new pages.
 
 ```
-apps/<name>/     one folder per app: page/, reader/, installer/, ram_files.h, its README
+apps/<name>/        page/, installer/, README and optional reader/ with ram_files.h
+platform/idrive/    shared PluginApp declarations, startup guard and logging
 platform/most-dsi/  MOST and DSI client used by readers
 installer/          NBT iD4 Apps Manager, the Windows installer app
 tools/build/        QNX toolchain lookup and ELF helper

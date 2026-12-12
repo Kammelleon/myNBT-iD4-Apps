@@ -39,6 +39,10 @@ license, so a work that contains them may only be used and conveyed for noncomme
 
 ## Built programs
 
+Engine temperatures (`libEngineTemperatures.so`), its artwork and its installer are GPL-3.0-only.
+The page uses CDS directly. It does not link `platform/most-dsi` or ship a reader. Programs linking that
+client are subject to the PolyForm Noncommercial 1.0.0 restrictions described below.
+
 The boost reader is built with the MOST and DSI client of NBT-AAD, which is under the PolyForm Noncommercial License
 1.0.0, so the reader may only be used and conveyed for noncommercial purposes. The page library
 (`libBoostAndTorque.so`) contains only files under the GNU GPL version 3.
