@@ -64,8 +64,8 @@ def check_comments(lines, report):
 
 
 def check_ram3(rel, lines, report):
-    """/fs/ram3 paths are named only in core/contract; code elsewhere uses those names."""
-    if rel.startswith("core/contract/"):
+    """/fs/ram3 paths are named only in core/contract or in an app's own apps/<app>/ram_files.h."""
+    if rel.startswith("core/contract/") or re.fullmatch(r"apps/[^/]+/ram_files\.h", rel):
         return
     in_block = False
     for n, raw in enumerate(lines, 1):

@@ -21,6 +21,7 @@ CLEAN = {
     "apps/carplay/usb/usb.c": '#include "core/video/window/window.h"\n#include "core/contract/ram3_screen.h"\n'
                                  "struct s {\n    int a;\n};\n",
     "core/contract/ram3_x.h": '// SPDX-License-Identifier: GPL-3.0-only\n// state files\n#define RAM3_X "/fs/ram3/x"\n',
+    "apps/gauges/ram_files.h": '// SPDX-License-Identifier: GPL-3.0-only\n// the app\'s own files\n#define RAM3_G "/fs/ram3/g"\n',
     "core/video/window/flag.c": '#include "core/contract/ram3_x.h"\nint y = sizeof(RAM3_X);  // "/fs/ram3/y"\n'
                                 '/* and "/fs/ram3/z"\n   over two lines */\nint z;\n',
     "platform/most-dsi/most/client.cpp": "// --- foreign code keeps its shape (2026-11-06) ---\n" * 3,
@@ -59,6 +60,7 @@ BROKEN = {
     "core/a/filler.c": ("// simply ensure it is closed\nint x;\n", "filler word"),
     "core/a/todo.c": ("// TODO split\nint x;\n", "TODO without an issue number"),
     "core/a/ram3.c": ('int x = open("/fs/ram3/nbt-aa-hidden", 0);\n', "/fs/ram3 path outside core/contract"),
+    "apps/gauges/page/page.cpp": ('const char* f = "/fs/ram3/g";\n', "/fs/ram3 path outside core/contract"),
     "core/a/retell.c": ("/* this function opens the pipe */\nint x;\n", "comment retells the code"),
     "runtime/reset/x.c": ('#include "apps/android-auto/launch/android_usb.h"\n', "private header of another module"),
     "runtime/reset/base.c": ('#include "core/base/clock.h"\n', "GPL program includes PolyForm core/base"),
