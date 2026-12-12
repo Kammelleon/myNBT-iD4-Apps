@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
+// parse the Classic iDrive temperature and RPM payloads
 #ifndef ENGINE_TEMPERATURES_PARSER_HPP
 #define ENGINE_TEMPERATURES_PARSER_HPP
 
@@ -15,7 +16,7 @@ bool take(const Char*& input, const char* token) {
 }
 
 template<class Char>
-bool number(const Char*& input, int& value) {
+bool number(const Char*& input, int& value, int lower = -40, int upper = 200, unsigned digits = 3) {
     if (!take(input, ":")) return false;
     if (take(input, "null")) return true;
     const bool negative = *input == '-';
@@ -24,15 +25,23 @@ bool number(const Char*& input, int& value) {
     if (*input == '0' && input[1] >= '0' && input[1] <= '9') return false;
     int n = 0;
     do {
+        if (!digits--) return false;
         n = n * 10 + (*input++ - '0');
-        if (n > 999) return false;
     } while (*input >= '0' && *input <= '9');
     if (negative) n = -n;
-    if (n >= -40 && n <= 200) value = n;
+    if (n >= lower && n <= upper) value = n;
     return true;
 }
 
-// The HMI has already converted the two fields to degrees Celsius.
+template<class Char>
+int parseRpm(const Char* input) {
+    int value = missing;
+    if (!input || !take(input, "{") || !take(input, "\"RPMSpeed\"") ||
+        !number(input, value, 0, 9000, 5) || !take(input, "}") || !take(input, "") || *input) return missing;
+    return value;
+}
+
+// the HMI has already converted the two fields to degrees Celsius
 template<class Char>
 Readings parse(const Char* input) {
     Readings result;

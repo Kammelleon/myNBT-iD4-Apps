@@ -19,6 +19,9 @@ for t in test_dial_values_host test_shown_dials_host test_startup_guard_host tes
 done
 g++ -std=c++03 $F "$ROOT/apps/engine-temperatures/page/test_temperatures_host.cpp" -o test_temperatures_host
 run test_temperatures_host
+TEMP="$ROOT/apps/engine-temperatures/page"
+g++ -std=c++03 $F "$TEMP/test_warmup_host.cpp" "$TEMP/warmup.cpp" -o test_warmup_host
+run test_warmup_host
 FAULTS="$ROOT/apps/fault-codes/page"
 g++ -std=c++03 $F "$FAULTS/test_records_host.cpp" "$FAULTS/records.cpp" -o test_fault_records_host
 run test_fault_records_host
