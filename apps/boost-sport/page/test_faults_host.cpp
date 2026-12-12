@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// A fault ends at most the visit, and nothing is written to flash.
+// A fault or a painter that left ends at most the visit, and nothing is written to flash.
 #include <stdlib.h>
 #include "apps/boost-sport/page/test_hmi_host.hpp"
 #include "apps/boost-sport/page/page.cpp"
@@ -13,7 +13,7 @@ static void start() {
     assert(page_guard::mark(".", "displayed", "displayed.tmp"));
     broken = false;
     blur = false;
-    rejected = clears = 0;
+    rejected = clears = panels = readers = gone = 0;
     visible = false;
 }
 
@@ -48,9 +48,29 @@ static void faultsAreBounded() {
     leftClean();
 }
 
+// The painter may leave between the page's check and its next frame.
+static void painterLeft() {
+    start();
+    bmw::IDispatcher dispatcher;
+    bmw::Bundle bundle;
+    Page page(dispatcher, "test", bundle, bundle);
+    bmw::setFocus(true);
+    bmw::dispatch();
+    assert(visible && panels == 1);
+    gone = 1;
+    bmw::dispatch();
+    assert(visible && panels == 2);
+    gone = 2;
+    bmw::dispatch();
+    assert(!visible && panels == 2);
+    page.close();
+    leftClean();
+}
+
 int main() {
     char dir[] = "sport-faults-XXXXXX";
     assert(mkdtemp(dir) && !chdir(dir));
     faultsAreBounded();
-    puts("Sport faults end only the visit");
+    painterLeft();
+    puts("Sport faults end only the visit, and the painter is started again at most once");
 }

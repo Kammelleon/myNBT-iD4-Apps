@@ -13,7 +13,7 @@ static void start() {
     assert(page_guard::mark(".", "displayed", "displayed.tmp"));
     broken = false;
     blur = false;
-    rejected = clears = 0;
+    rejected = clears = panels = readers = gone = 0;
     visible = false;
 }
 

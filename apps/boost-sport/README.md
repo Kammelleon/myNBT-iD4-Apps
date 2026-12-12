@@ -38,7 +38,8 @@ A rebuild replaces the staged copy. These settings affect only the bars and labe
   Image ID 56892 is only the factory flag. The app creates no WAL window and changes no camera or system routing.
 * `sport_panel` runs separately from HMI. It draws the 1024 × 374 panel on the CPU, coalesces identical frames
   and publishes at most 128 KiB per image. The page checks ownership, session, age and checksum. The refresh
-  interval is at least 150 ms. Actual frame rate on the head unit remains unmeasured.
+  interval is at least 150 ms. Actual frame rate on the head unit remains unmeasured. A painter that left is
+  started again at most once per visit.
 * The page subscribes to [BMW CDS](https://bimmergestalt.github.io/BMWConnectedAnalysis/cds/) change events at its
   first visit, three seconds after the start at the earliest: 200 ms for the fast fields, one second for the
   temperatures. The framework stores a subscription's handler before the request leaves, so the reply always finds

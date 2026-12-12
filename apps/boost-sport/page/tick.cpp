@@ -7,7 +7,7 @@
 
 namespace sport_page {
 namespace {
-const unsigned reader_starts = 4, reader_retry_ms = 6500;
+const unsigned panel_starts = 2, reader_starts = 4, reader_retry_ms = 6500;
 }
 
 void Page::writePermission() {
@@ -43,8 +43,14 @@ bool Page::update(uint64_t now) {
     if (permission_.mask && alive(reader_)) readRecord(did, now, entered_);
     const Request input = {now, unsigned(getpid()), generation_, liveValues(samples_, did, now)};
     if (!publish(RAM3_SPORT_INPUT, RAM3_SPORT_INPUT ".tmp", &input, sizeof input)) return false;
-    if (!panel_) panel_ = launch(true);
-    if (!alive(panel_)) return false;
+    if (!alive(panel_)) {
+        // an idle painter may leave while the page returns
+        if (panelStarts_ >= panel_starts) return false;
+        ++panelStarts_;
+        panel_ = launch(true);
+        lastFrame_ = now;
+        if (!alive(panel_)) return false;
+    }
     Response header;
     const int result = receiveImage(header, png_, generation_, sequence_, now);
     if (result < 0 || !recent(now, lastFrame_, sequence_ ? 2200 : 5000)) return false;
@@ -105,8 +111,7 @@ void Page::dispatch(unsigned slot) {
         for (int i = 0; i < 4; ++i) polls_[i].refresh();
         clearRequests();
         firstQuery_ = firstShown_ = readerAsked_ = 0;
-        seen_ = permission_.mask = sequence_ = readerStarts_ = 0;
-        if (!alive(panel_)) panel_ = 0;
+        seen_ = permission_.mask = sequence_ = panelStarts_ = readerStarts_ = 0;
         unlink(RAM3_SPORT_FRAME);
         // only the first display is guarded on flash, until one visit has drawn for a while
         trial_ = !drawn_;

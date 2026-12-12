@@ -15,7 +15,7 @@ Page::Page(bmw::IDispatcher& d, const char* name, const bmw::Bundle& params, con
       shown_(false), pending_(false), closing_(false), started_(false), failed_(false), hasImage_(false),
       subscribed_(false), proofDone_(false), drawn_(drawingProven()), trial_(false),
       generation_(0), sequence_(0), seen_(0), timer_(0), queued_(0), live_(0), blankTries_(0),
-      faults_(0), readerStarts_(0), created_(page_runtime::now_ms()), entered_(0),
+      faults_(0), panelStarts_(0), readerStarts_(0), created_(page_runtime::now_ms()), entered_(0),
       lastFrame_(0), firstQuery_(0), firstShown_(0), readerAsked_(0), panel_(0), reader_(0) {
     pthread_mutex_init(&lock_, 0);
     pthread_mutex_init(&cds_lock_, 0);

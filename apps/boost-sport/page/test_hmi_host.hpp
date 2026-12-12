@@ -64,8 +64,15 @@ static void dispatch() {
 namespace sport_page {
 static bool visible, blur, broken;
 static unsigned clears, rejected;
-static pid_t launch(bool) { return 7; }
-static bool alive(pid_t pid) { return pid == 7; }
+static unsigned panels, readers, gone;
+static pid_t launch(bool panel) {
+    ++(panel ? panels : readers);
+    return panel ? 7 : 9;
+}
+static bool alive(pid_t pid) {
+    if (pid == 7 && gone) return --gone, false;
+    return pid == 7;
+}
 void registerAction(bmw::PluginApp*, unsigned, const bmw::FocusHandler&) {}
 static bool show(bmw::PluginApp*, const unsigned char*, unsigned) {
     visible = true;
