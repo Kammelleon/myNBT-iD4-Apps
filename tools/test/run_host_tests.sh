@@ -34,4 +34,6 @@ for t in reader/test_reader_host reader/test_masks_host painter/test_scales_host
     echo "$t"
     run sport_test
 done
+g++ -std=c++11 $F "$SPORT/page/test_clear_png_host.cpp" -o test_clear_png_host
+python3 -B "$SPORT/page/test_clear_png_host.py" ./test_clear_png_host
 echo "all host tests passed"

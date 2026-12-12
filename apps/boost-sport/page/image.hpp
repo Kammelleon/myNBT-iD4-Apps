@@ -23,7 +23,9 @@ public:
     Image(const unsigned char*, unsigned);
     const BufferStream& getImageStream() const;
 };
+#ifdef __QNXNTO__
 typedef char ImageSize[sizeof(Image) == 32 && sizeof(BufferStream) == 24 ? 1 : -1];
+#endif
 }
 
 namespace sport_page {
