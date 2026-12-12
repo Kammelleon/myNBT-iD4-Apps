@@ -9,7 +9,7 @@ trap 'rm -rf "$WORK"' EXIT
 cd "$WORK"
 mkdir -p out
 F="-Wall -Wextra -Werror -I$ROOT"
-P="$ROOT/plugins/boost-and-torque"
+P="$ROOT/apps/boost-and-torque"
 
 run() { echo "== $1"; "./$1"; }
 

@@ -10,7 +10,7 @@
     "#nbt/*": "./installer/src/nbt/*.js",
     "#main/*": "./installer/src/main/*.js",
     "#tools/*": "./installer/tools/*.js",
-    "#boost/*": "./plugins/boost-and-torque/installer/*.js"
+    "#boost/*": "./apps/boost-and-torque/installer/*.js"
   },
   "scripts": {
     "start": "electron .",
@@ -33,7 +33,7 @@
     "files": [
       "package.json",
       "installer/src/**/*",
-      "plugins/*/installer/*.js",
+      "apps/*/installer/*.js",
       "docs/images/boost-and-torque.png"
     ],
     "extraResources": [

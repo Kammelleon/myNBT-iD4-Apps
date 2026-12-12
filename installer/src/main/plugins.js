@@ -4,7 +4,7 @@ const { join } = require('node:path');
 const { pathToFileURL } = require('node:url');
 
 function discoverPlugins(root) {
-  const folder = join(root, 'plugins');
+  const folder = join(root, 'apps');
   return new Map(readdirSync(folder, { withFileTypes: true })
     .filter(entry => entry.isDirectory() && /^[a-z0-9-]+$/.test(entry.name))
     .flatMap(({ name: id }) => {

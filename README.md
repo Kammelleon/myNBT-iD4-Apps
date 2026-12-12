@@ -34,7 +34,7 @@ the iDrive controller like any stock page and filled with live data from the car
 
 | Plugin | Where | What it shows | Data |
 |---|---|---|---|
-| [**Boost and Torque**](plugins/boost-and-torque/) | **Multimedia > Boost** | Two dials: boost in bar (0 to 2.0) and engine torque in Nm (0 to 640) | Boost from the DME over MOST (DIDs 4205 and 4201); torque from CDS `engine.torque` |
+| [**Boost and Torque**](apps/boost-and-torque/) | **Multimedia > Boost** | Two dials: boost in bar (0 to 2.0) and engine torque in Nm (0 to 640) | Boost from the DME over MOST (DIDs 4205 and 4201); torque from CDS `engine.torque` |
 
 More pages are planned on the same base: other engine values, temperatures, pressures.
 
@@ -112,7 +112,7 @@ Pick it under **Refresh rate** in the app once the plugin is installed. Under **
 and framework checks, the records and last log lines (**Show status**), saves the logs, and reads the boost by hand
 (**Read boost once**, **Run boost reader**).
 Details:
-[plugins/boost-and-torque/README.md](plugins/boost-and-torque/README.md).
+[apps/boost-and-torque/README.md](apps/boost-and-torque/README.md).
 
 ## Troubleshooting
 
@@ -127,7 +127,7 @@ Save the logs: the page log shows the first value it got.
 
 ## Make your own page
 
-Every plugin is a folder in `plugins/` with the same parts:
+Every plugin is a folder in `apps/` with the same parts:
 
 | Part | Where it runs | What it does |
 |---|---|---|
@@ -137,11 +137,11 @@ Every plugin is a folder in `plugins/` with the same parts:
 | **Installer** (`installer/`) | in the Windows installer app, over SSH | the plugin's entry in the app: its files, the framework check, install, uninstall and diagnostics |
 
 The page only reads the reader's records, so a failing reader cannot take iDrive down with it, and the reader asks the car only
-while the page is on screen. [Boost and Torque](plugins/boost-and-torque/README.md) describes each part in detail and
+while the page is on screen. [Boost and Torque](apps/boost-and-torque/README.md) describes each part in detail and
 is the template for new pages.
 
 ```
-plugins/<name>/     one folder per plugin: page/, reader/, installer/, ram_files.h, its README
+apps/<name>/     one folder per plugin: page/, reader/, installer/, ram_files.h, its README
 platform/most-dsi/  MOST and DSI client used by readers
 installer/          NBT iD4 Apps Manager, the Windows installer app
 tools/build/        QNX toolchain lookup and ELF helper

@@ -7,7 +7,7 @@ import subprocess
 import sys
 
 REPOSITORY = Path(__file__).resolve().parents[2]
-PLUGIN = REPOSITORY / "plugins" / "boost-and-torque"
+PLUGIN = REPOSITORY / "apps" / "boost-and-torque"
 BUILD = REPOSITORY / "build" / "boost-and-torque"
 
 
