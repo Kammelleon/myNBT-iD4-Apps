@@ -9,7 +9,7 @@ const { FakeHeadUnit } = require('#tools/fake-head-unit');
 const { elf } = require('#tools/fake-payload');
 const app = require('../descriptor');
 const { DIRECTORY, LIBRARY, LOGS, MANIFEST, PAYLOAD, SCALES, managedPath } = require('../paths');
-const { helper } = require('./helper');
+const { helper, zip } = require('./helper');
 const { validateScales } = require('../payload');
 const { stage } = require('../stage');
 const quiet = () => {};
@@ -23,7 +23,8 @@ async function setup(t) {
   const unit = new FakeHeadUnit(join(root, 'unit'));
   await unit.seed();
   const remote = app.remote(unit);
-  for (const name of PAYLOAD) await fs.writeFile(join(root, name), 'PK\x03\x04' + name, 'latin1');
+  for (const name of PAYLOAD) await fs.writeFile(join(root, name), name);
+  await fs.writeFile(join(root, 'BoostSport_ALL_Texts.zip'), zip({ 'de.txt': '100000=de\n1=Boost Sport\n2=Boost\n' }));
   for (const name of [MANIFEST, 'BoostSport.xml']) await fs.copyFile(join(page, name), join(root, name));
   for (const name of ['nbt_sport', 'sport_panel']) await fs.writeFile(join(root, name), helper(name));
   await fs.writeFile(join(root, SCALES), 'rpm=8000\nnm=600\n');
@@ -72,15 +73,23 @@ test('a replaced helper fails both staging and installation without sending comm
 test('another app\'s library and damaged descriptors are refused before any command', async t => {
   const { unit, install, files } = await setup(t);
   const good = { ...files };
-  const wrong = {
-    [LIBRARY]: elf(['pluginAppInfo'], ['app_export', 'core_export']),
-    [MANIFEST]: Buffer.from(good[MANIFEST].toString().replace('216', '214')),
-    'BoostSport.xml': Buffer.from('<'),
-    'BoostSport_ALL_Texts.zip': Buffer.from('1'),
-  };
-  for (const [name, data] of Object.entries(wrong)) {
+  const texts = 'BoostSport_ALL_Texts.zip';
+  const edited = (name, from, to) => [name, Buffer.from(good[name].toString().replace(from, to))];
+  const wrong = [
+    [LIBRARY, elf(['pluginAppInfo'], ['app_export', 'core_export'])],
+    edited(MANIFEST, '<id>216</id>', '<id>214</id><!-- <id>216</id> -->'),
+    edited(MANIFEST, 'libBoostSport.so', 'libBoostAndTorque.so'),
+    ['BoostSport.xml', Buffer.from('<')],
+    edited('BoostSport.xml', '<image id="100" model="31">', '<image id="100" model="32">'),
+    [texts, good[texts].subarray(0, 4)],
+    [texts, Buffer.concat([good[texts].subarray(0, 40), Buffer.from('x'), good[texts].subarray(41)])],
+    [texts, zip({ 'de.txt': '100000=de\n1=Boost\n2=Boost (bar)\n' })],
+    [texts, zip({})],
+  ];
+  for (const [name, data] of wrong) {
+    assert.notDeepEqual(data, good[name]);
     files[name] = data;
-    await assert.rejects(install(), /is not a (Boost Sport file|zip archive)/);
+    await assert.rejects(install(), /is not a Boost Sport file|is damaged/);
     files[name] = good[name];
   }
   assert.deepEqual(unit.sent, []);
