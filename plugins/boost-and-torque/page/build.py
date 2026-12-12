@@ -32,6 +32,7 @@ def build_library(args, target):
         compiler, "-O2", "-Wall", "-Wextra", "-Werror", "-fPIC", "-fvisibility=hidden",
         "-fno-exceptions", "-fno-rtti", "-shared", "-nostdlib", "-Wl,-s,-z,defs",
         "-Wl,-soname," + target.name, "-I", HERE.parents[2], HERE / "page.cpp", HERE / "refresh.cpp",
+        HERE / "torque_cds.cpp",
         *libs, "-o", target,
     ], env=env, check=True)
     return host / "usr/bin/ntox86-nm.exe", libs

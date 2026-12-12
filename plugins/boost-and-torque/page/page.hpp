@@ -6,6 +6,7 @@
 #include "plugins/boost-and-torque/page/reader_start.hpp"
 #include "plugins/boost-and-torque/page/shown.hpp"
 #include "plugins/boost-and-torque/page/framework.hpp"
+#include "plugins/boost-and-torque/page/torque_sample.hpp"
 #include <pthread.h>
 
 namespace boost_and_torque {
@@ -24,6 +25,13 @@ class Page : public bmw::PluginApp {
     private:
         Page& owner_;
     };
+    class TorqueSubscription : public bmw::Runnable {
+    public:
+        explicit TorqueSubscription(Page& owner) : owner_(owner) {}
+        void run() { owner_.subscribeTorque(); }
+    private:
+        Page& owner_;
+    };
     struct Rate {
         unsigned ticks, images, texts, failed, unconfirmed, gap_ms;
         void record(const page_values::Changes& changed, const page_values::Changes& delivered, unsigned gap);
@@ -33,10 +41,14 @@ public:
     Page(bmw::IDispatcher& dispatcher, const char* name, const bmw::Bundle& params, const bmw::Bundle& cfg);
     ~Page();
     void postProof();
+    void postTorqueSubscription();
     void close();
 
 private:
     void proveWhenDue();
+    void subscribeTorque();
+    void unsubscribeTorque();
+    static bool onTorque(void* object, const bmw::BasicString<unsigned short>& value);
     static bool focus(void* object, const bmw::Parcel& parcel);
     void setVisible(bool visible);
     void sample();
@@ -46,9 +58,14 @@ private:
 
     Tick tick_;
     Proof proof_;
+    TorqueSubscription torque_subscription_;
     uint64_t created_ms_;
     pthread_mutex_t lock_, want_lock_;
+    pthread_mutex_t subscription_lock_;
     bool visible_, pending_, closing_, refresh_;
+    bool torque_subscribed_;
+    unsigned torque_rejected_;
+    page_torque::Sample torque_sample_;
     unsigned period_ms_;
     uint64_t rate_start_ms_, last_tick_ms_;
     Rate rate_;

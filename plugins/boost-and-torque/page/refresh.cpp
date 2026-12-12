@@ -96,7 +96,7 @@ void Page::sample() {
     page_values::Line boost_line, torque_line;
     const uint64_t tick_ms = page_runtime::now_ms();
     page_files::read_line(page_files::boost_path, boost_line);
-    page_files::read_line(page_files::torque_path, torque_line);
+    torque_sample_.line(torque_line);
     const uint64_t now_ms = page_runtime::now_ms();
     const page_values::Display display = page_values::select(boost_line, torque_line, now_ms);
     page_files::publish_want(now_ms, period_ms);

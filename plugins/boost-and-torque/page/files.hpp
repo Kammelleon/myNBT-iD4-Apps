@@ -4,7 +4,6 @@
 #define PLUGINS_BOOST_AND_TORQUE_PAGE_FILES_HPP
 
 #include "core/contract/boost_and_torque.h"
-#include "core/contract/ram3_car.h"
 #include "plugins/boost-and-torque/page/values.hpp"
 #include <fcntl.h>
 #include <sys/stat.h>
@@ -12,7 +11,6 @@
 
 namespace page_files {
 const char boost_path[] = RAM3_BOOST_V2;
-const char torque_path[] = RAM3_TORQUE;
 const char want_path[] = RAM3_BOOST_WANT;
 const char want_temp_path[] = RAM3_BOOST_WANT ".new";
 
