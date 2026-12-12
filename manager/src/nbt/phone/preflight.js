@@ -2,7 +2,7 @@
 // check head unit compatibility before copying the package
 const { InstallError } = require('#nbt/errors');
 const { HMI, RT, PLUGIN, quote } = require('./paths');
-const { ascii } = require('./status');
+const { ascii, strip, split } = require('./status');
 
 const checks = [
   ['-d', HMI, 'HMI data directory ' + HMI, true],
@@ -15,7 +15,7 @@ const checks = [
 async function refuseOldPackage(nbt) {
   if ((await nbt.read(`test -f '${RT}/iap.sh'`)).code !== 0) return;
   const { stdout } = await nbt.read(`cat '${RT}/VERSION'`);
-  const version = ascii(stdout).trim() || '?';
+  const version = strip(ascii(stdout)) || '?';
   throw new InstallError(`The head unit has a package of 2026.11.28 or older (${version}). ` +
     'This package has other files and another menu place: please click "Uninstall" first, restart the NBT and ' +
     'then click "Install / Update" again. Nothing was written.');
@@ -23,7 +23,7 @@ async function refuseOldPackage(nbt) {
 
 async function preflight(nbt, log) {
   const { stdout } = await nbt.read('uname -s; uname -m; uname -r');
-  const info = stdout.toString().trim().split(/\s+/);
+  const info = split(ascii(stdout));
   log('System: ' + info.join(' '));
   if (info[0] !== 'QNX') throw new InstallError(`This is not a QNX head unit (uname: ${info.join(' ')}).`);
   for (const [kind, path, what, required] of checks) {

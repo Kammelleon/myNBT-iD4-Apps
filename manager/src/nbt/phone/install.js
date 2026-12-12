@@ -3,7 +3,7 @@
 const { posix } = require('node:path');
 const { InstallError } = require('#nbt/errors');
 const { RT, PLUGIN, SLOT_FILE, SLOT_LINK, LOCK, MARK, RECORDS, quote } = require('./paths');
-const { ascii, slotState, packageStatus } = require('./status');
+const { ascii, split, slotState, packageStatus } = require('./status');
 const { preflight, refuseOldPackage } = require('./preflight');
 const { listing, writeFiles, installPluginFolder } = require('./files');
 
@@ -41,7 +41,7 @@ async function finishInstall(nbt, log, slotDir, keep) {
   await nbt.run(`test -f ${dpi} || echo 100 > ${dpi}`);
   await nbt.run(`rm -f '${RT}/disabled'`);
   const { stdout } = await nbt.read(`cat '${RT}/boot.guard'`);
-  const guard = ascii(stdout).trim().split(/\s+/);
+  const guard = split(ascii(stdout));
   if (guard.length === 2 && /^\d+$/.test(guard[1]) && Number(guard[1]) > 0) {
     log(`NOTE: the restart guard had switched the automatic start off (${guard.join(' ')}). ` +
       'The head unit had restarted several times shortly after the service started. The guard is reset now. ' +

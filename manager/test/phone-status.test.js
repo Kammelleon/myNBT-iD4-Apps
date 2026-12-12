@@ -3,6 +3,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const { join, resolve } = require('node:path');
+const { createHash } = require('node:crypto');
 const { test } = require('node:test');
 const { fileURLToPath } = require('node:url');
 const { discoverApps } = require('#main/apps');
@@ -34,32 +35,69 @@ test('CarPlay and Android Auto share the same package and have preview cards', a
   }
 });
 
-test('phone status reads the loader, selected version and running slot without writes', async () => {
-  const bytes = [
-    [0, ''], [0, 'running=a\nselected=b\n'], [0, 'b\n'], [0, 'sample-version\n'],
-    [1, ''], [1, ''], [1, ''], [1, ''],
-  ];
-  const commands = [];
-  const remote = phone.remote({
+function scripted(answers, commands) {
+  return phone.remote({
     async execute(command, { stdin, check }) {
       assert.equal(refused(command), null);
       assert.ok(readsOnly(command), command);
       assert.equal(stdin.length, 0);
       assert.equal(check, false);
       commands.push(command);
-      const [code, data] = bytes.shift();
+      const [code, data] = answers.shift();
       return { code, stdout: Buffer.from(data), stderr: Buffer.alloc(0) };
     },
   });
-  assert.deepEqual(await phone.status(remote, quiet),
-    { installed: true, selected: 'b', running: 'a', version: 'sample-version', flags: { armed: true } });
-  assert.deepEqual(await phone.status(remote, quiet),
-    { installed: false, selected: 'a', running: null, version: null, flags: { armed: false } });
-  assert.deepEqual(commands.slice(0, 4), [
+}
+
+test('phone status reads the loader, selected version and running slot without writes', async () => {
+  const commands = [];
+  const complete = [[0, ''], [0, 'running=a\nselected=b\n'], [0, '\x1fb\n'], [0, 'sample-version\n'], [1, '']];
+  assert.deepEqual(await phone.status(scripted(complete, commands), quiet), { installed: true, selected: 'b',
+    running: 'a', version: 'sample-version', flags: { armed: true, disabled: false } });
+  assert.deepEqual(commands, [
     `test -d '${PLUGIN}' && test -f '${PLUGIN}/libNbtAndroidAuto.so' && ` +
       `test -f '${PLUGIN}/NbtAndroidAuto.manifest' && test -d '${RT}'`,
-    `cat '${SLOT_INFO}'`, `cat '${SLOT_FILE}'`, `cat '${RT}/slot-b/version'`,
+    `cat '${SLOT_INFO}'`, `cat '${SLOT_FILE}'`, `cat '${RT}/slot-b/version'`, `test -e '${RT}/disabled'`,
   ]);
+  const absent = [[1, ''], [1, ''], [1, ''], [1, ''], [1, '']];
+  assert.deepEqual(await phone.status(scripted(absent, []), quiet), { installed: false, selected: 'a',
+    running: null, version: null, flags: { armed: false, disabled: false } });
+});
+
+test('phone status shows a half-removed package as incomplete and a turned-off one as disabled', async () => {
+  const commands = [];
+  const partial = [[1, ''], [0, ''], [1, ''], [1, ''], [1, ''], [1, '']];
+  const state = await phone.status(scripted(partial, commands), quiet);
+  assert.deepEqual([state.installed, state.flags], [true, { armed: false, disabled: false }]);
+  assert.equal(commands[1], `test -e '${PLUGIN}' -o -e '${RT}'`);
+  const off = [[0, ''], [0, 'running=disabled\n'], [0, 'a\n'], [0, 'v1\n']];
+  const turnedOff = await phone.status(scripted(off, []), quiet);
+  assert.deepEqual([turnedOff.installed, turnedOff.flags], [true, { armed: true, disabled: true }]);
+});
+
+test('a phone payload without the loader pair or with odd targets is refused before any command', async t => {
+  const directory = await fs.mkdtemp(join(ROOT, 'build', 'phone-payload-'));
+  t.after(() => fs.rm(directory, { force: true, recursive: true }));
+  const file = (source, target, data = 'x') => ({ source, target, mode: '644', data });
+  const good = [file('slot/boot.sh', '{slot}/boot.sh'), file('plugin/loader', PLUGIN + '/libNbtAndroidAuto.so'),
+    file('plugin/manifest', PLUGIN + '/NbtAndroidAuto.manifest'), file('rt/icon', RT + '/icon.png')];
+  async function load(entries) {
+    for (const { source, data } of entries) {
+      await fs.mkdir(join(directory, source, '..'), { recursive: true });
+      await fs.writeFile(join(directory, source), data);
+    }
+    const files = entries.map(({ source, target, mode, data }) => ({ source, target, mode, size: data.length,
+      sha256: createHash('sha256').update(data).digest('hex') }));
+    await fs.writeFile(join(directory, 'manifest.json'), JSON.stringify({ layout: 'slots', version: 'v', files }));
+    return phone.loadPayload(directory);
+  }
+  assert.equal((await load(good)).files.length, 4);
+  await assert.rejects(load(good.slice(0, 2)), /missing .*NbtAndroidAuto\.manifest/);
+  await assert.rejects(load([...good, file('slot/x', '{slot}/sub/x')]), /Invalid payload target/);
+  await assert.rejects(load([...good, file('slot/y', RT + '/slot-a/native_service')]), /Invalid payload target/);
+  await assert.rejects(load([...good, file('slot/z', '{slot}/proven')]), /Invalid payload target/);
+  await assert.rejects(load([...good, file('slot/e', '{slot}/empty', '')]), /Invalid payload target/);
+  await assert.rejects(load([...good, file('slot/d', '{slot}/boot.sh')]), /listed twice/);
 });
 
 test('phone remote refuses a command before reaching the transport', async () => {
