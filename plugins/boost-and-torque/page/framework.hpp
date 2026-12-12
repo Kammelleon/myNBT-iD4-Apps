@@ -22,6 +22,7 @@ template<class R, class A, class B, class C, class D> struct Delegate {
     R (*call)(void*, A);
 };
 typedef Delegate<bool, const Parcel&, void, void, void> FocusHandler;
+typedef Delegate<bool, const BasicString<unsigned short>&, void, void, void> CdsDelegate;
 class ImageID {
 public:
     explicit ImageID(unsigned);
@@ -43,6 +44,8 @@ public:
     bool updateModel(unsigned, const char*);
     bool start();
     void stop();
+    void cdsAddPropertyChangedEventHandler(BasicString<char>&, unsigned, const CdsDelegate&);
+    void cdsRemovePropertyChangedEventHandler(BasicString<char>&);
 private:
     // reserved storage for the Classic x86 framework base
     unsigned storage_[1024];
