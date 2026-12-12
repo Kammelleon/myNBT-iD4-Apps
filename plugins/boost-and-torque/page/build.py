@@ -9,10 +9,11 @@ import sys
 import tempfile
 from zipfile import ZIP_DEFLATED, ZipFile
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "installer"))
-from art import draw_frame  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tools" / "build"))
+from dial_images import draw_frame  # noqa: E402
 from elf_symbols import HMI_LIBS, RUNTIME_LIBS, dynamic_symbols  # noqa: E402
-from layout import TEXTS  # noqa: E402
+from page_layout import TEXTS  # noqa: E402
+import qnx_toolchain as qnx  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 NAME = "BoostAndTorque"
@@ -31,7 +32,8 @@ def build_library(args, target):
     subprocess.run([
         compiler, "-O2", "-Wall", "-Wextra", "-Werror", "-fPIC", "-fvisibility=hidden",
         "-fno-exceptions", "-fno-rtti", "-shared", "-nostdlib", "-Wl,-s,-z,defs",
-        "-Wl,-soname," + target.name, "-I", HERE.parents[2], HERE / "page.cpp", HERE / "refresh.cpp",
+        "-Wl,-soname," + target.name, "-I", HERE.parents[2], HERE / "page.cpp", HERE / "dial_refresh.cpp",
+        HERE / "torque_subscription.cpp",
         *libs, "-o", target,
     ], env=env, check=True)
     return host / "usr/bin/ntox86-nm.exe", libs
@@ -68,7 +70,7 @@ def build_images(target):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--sdp", type=Path, default=Path("C:/QNX650"))
+    parser.add_argument("--sdp", type=Path, default=qnx.sdp_root())
     parser.add_argument("--fw", type=Path, required=True, help="directory with the two Classic HMI framework libraries")
     parser.add_argument("--out", type=Path, required=True, help="destination directory for the standalone zip")
     args = parser.parse_args()

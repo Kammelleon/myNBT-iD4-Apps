@@ -10,7 +10,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(ROOT / "tools/build"))
-import build_qnx as qnx
+import qnx_toolchain as qnx
 
 
 def undefined(path):
@@ -96,8 +96,8 @@ def main():
         os.environ[name] = str(out)
     most = ROOT / "platform/most-dsi"
     binary = out / "nbt_boost"
-    command = [qnx.tool("qcc"), *qnx.CXX, "-I" + most.as_posix(), "-I" + ROOT.as_posix(),
-               "nbt_boost.cpp", "transport.cpp", "transport_events.cpp", (most / "dsi_client.cpp").as_posix(),
+    command = [qnx.tool("qcc"), *qnx.CXX_FLAGS, "-I" + most.as_posix(), "-I" + ROOT.as_posix(),
+               "boost_reader.cpp", "most_transport.cpp", "most_transport_events.cpp", (most / "dsi_client.cpp").as_posix(),
                (most / "most/client.cpp").as_posix(), "-o", binary.as_posix(), "-lm"]
     subprocess.run(command, cwd=HERE, check=True)
     imports = undefined(binary)

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // guarded lifecycle of the boost and torque page
 #include "plugins/boost-and-torque/page/page.hpp"
-#include "plugins/boost-and-torque/page/files.hpp"
-#include "plugins/boost-and-torque/page/runtime.hpp"
+#include "plugins/boost-and-torque/page/ram_records.hpp"
+#include "plugins/boost-and-torque/page/page_runtime.hpp"
 #include <stdio.h>
 
 namespace boost_and_torque {
@@ -12,27 +12,35 @@ const unsigned proof_delay_ms = 120000;
 
 Page::Page(bmw::IDispatcher& dispatcher, const char* name, const bmw::Bundle& params, const bmw::Bundle& cfg)
     : PluginApp(dispatcher, bmw::BasicString<char>(name), params, cfg), tick_(*this), proof_(*this),
-      created_ms_(page_runtime::now_ms()), visible_(false), pending_(false), closing_(false), refresh_(true),
+      torque_subscription_(*this), created_ms_(page_runtime::now_ms()),
+      visible_(false), pending_(false), closing_(false), refresh_(true),
+      torque_subscribed_(false), torque_rejected_(0),
       period_ms_(page_values::normal_period_ms), rate_start_ms_(0), last_tick_ms_(0), rate_(), shown_(),
       retries_(), reader_() {
     pthread_mutex_init(&lock_, 0);
     pthread_mutex_init(&want_lock_, 0);
+    pthread_mutex_init(&subscription_lock_, 0);
     bmw::FocusHandler handler = {this, focus};
     addHandler(10, 1, handler);
 }
 
 Page::~Page() {
+    pthread_mutex_destroy(&subscription_lock_);
     pthread_mutex_destroy(&want_lock_);
     pthread_mutex_destroy(&lock_);
 }
 
 void Page::close() {
+    pthread_mutex_lock(&subscription_lock_);
     pthread_mutex_lock(&want_lock_);
     pthread_mutex_lock(&lock_);
     closing_ = true;
+    torque_sample_.clear();
     pthread_mutex_unlock(&lock_);
     page_files::clear_want();
     pthread_mutex_unlock(&want_lock_);
+    unsubscribeTorque();
+    pthread_mutex_unlock(&subscription_lock_);
     stop();
 }
 
@@ -61,6 +69,7 @@ bmw::PluginApp* create(bmw::IDispatcher& dispatcher, const char* name,
     printf("BOOST_AND_TORQUE ready\n");
     fflush(stdout);
     page->postProof();
+    page->postTorqueSubscription();
     return page;
 }
 

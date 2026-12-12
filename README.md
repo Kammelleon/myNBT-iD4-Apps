@@ -120,7 +120,7 @@ Every plugin is a folder in `plugins/` with the same parts:
 | Part | Where it runs | What it does |
 |---|---|---|
 | **Page** (`page/`) | inside iDrive (`HmiMain3D`), as a shared library | registers the page with iDrive's HMI framework, reacts to focus, swaps images and texts in the page's models |
-| **Layout and art** (`page/layout.py`, `page/art.py`) | on the PC, at build time | the page's XML and manifest, generated images and the texts in every language |
+| **Layout and art** (`page/page_layout.py`, `page/dial_images.py`) | on the PC, at build time | the page's XML and manifest, generated images and the texts in every language |
 | **Reader** (`reader/`) | on the head unit, as a separate process | reads values from the car and writes them to small records in `/fs/ram3` |
 | **Installer** (`installer/`) | on the PC, over SSH | checks the head unit's framework, copies the files, arms the startup guard |
 
@@ -129,11 +129,11 @@ while the page is on screen. [Boost and Torque](plugins/boost-and-torque/README.
 is the template for new pages.
 
 ```
-plugins/<name>/     one folder per plugin: page/, reader/, installer/, its README
-core/contract/      names of the RAM records shared by pages and readers
+plugins/<name>/     one folder per plugin: page/, reader/, installer/, ram_files.h, its README
 platform/most-dsi/  MOST and DSI client used by readers
-installer/          base installer the plugin installers build on
-tools/build/        QNX toolchain lookup
+installer/          the Windows installer app
+tools/build/        QNX toolchain lookup and ELF helper
+tools/ci/           packing of the private build inputs for GitHub Actions
 ```
 
 ## Building
@@ -154,18 +154,15 @@ Host tests and the installer test: [plugins/boost-and-torque/README.md](plugins/
 - Created by **Kamil Bugla** ([Kammelleon](https://github.com/Kammelleon)).
 - The MOST and DSI client comes from **NBT-AAD** by nanaisu
   ([Sq00ky/Supra-iDrive6-Android-Auto](https://github.com/Sq00ky/Supra-iDrive6-Android-Auto)).
-- The base installer and the toolchain lookup come from [NBT-CarPlay](https://github.com/Kammelleon/NBT-CarPlay), built
-  on [valinet/nbt-aacp](https://github.com/valinet/nbt-aacp) and
-  [JayJay3071/nbt-android-auto](https://github.com/JayJay3071/nbt-android-auto).
 
 Licensed under the [GNU GPL version 3](LICENSE-GPL-3.0.txt) with an **author attribution** term: every copy and every
 work based on it must keep
 
 > Based on NBT-iD4-Plugins by Kamil Bugla (Kammelleon), https://github.com/Kammelleon
 
-The MOST and DSI client and the framework declarations stay under the
-[PolyForm Noncommercial License 1.0.0](LICENSE-PolyForm-Noncommercial-1.0.0.md), so the built programs may only be used
-for noncommercial purposes. Which file is under which license: [LICENSE.md](LICENSE.md) and [NOTICE.md](NOTICE.md).
+The MOST and DSI client stays under the
+[PolyForm Noncommercial License 1.0.0](LICENSE-PolyForm-Noncommercial-1.0.0.md), so the boost reader built with it may
+only be used for noncommercial purposes. Which file is under which license: [LICENSE.md](LICENSE.md) and [NOTICE.md](NOTICE.md).
 
 Required Notice: Copyright (c) 2026 nanaisu - NBT-AAD (https://github.com/Sq00ky/Supra-iDrive6-Android-Auto)
 
