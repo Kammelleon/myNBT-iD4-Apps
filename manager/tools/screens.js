@@ -61,6 +61,9 @@ async function screenshots() {
 
     await until("!document.querySelector('#intro').hidden && document.querySelector('.app-choice')");
     await save('start');
+    await evaluate("document.querySelector('.app-choice[data-id=boost-sport]').click()");
+    await until("!document.querySelector('#app').hidden && document.querySelector('#app-image').naturalWidth > 0");
+    await save('boost-sport');
     await evaluate("document.querySelector('.app-choice[data-id=boost-and-torque]').click()");
     await until("!document.querySelector('#app').hidden && document.querySelector('#app-image').naturalWidth > 0");
     await save('disconnected');
