@@ -5,14 +5,35 @@ Open **Multimedia > Engine temperatures** to see coolant and engine oil in °C. 
 The white tip follows the reading. The number keeps the actual reading even when the bar reaches an end
 of the scale.
 
-![Engine temperatures with simulated 95 °C coolant and 105 °C oil](../../docs/images/engine-temperatures.png)
+## Warm-up display
+
+| Gauge | Ready at | Basis |
+|---|---:|---|
+| Coolant | 90 °C | The lowest coolant control target in [BMW's N55 training manual, ST916](https://bmwtechinfo.bmwgroup.com/tech_training_manual/ST916%20N55%20Engine.pdf#page=92). |
+| Engine oil | 85 °C | The oil default in [iDriveDeck's warm-up targets](https://github.com/inotbarnacle/iDriveDeck/blob/main/source/native/src/common/warm_units.h), in [oil, coolant, transmission order](https://github.com/inotbarnacle/iDriveDeck/blob/main/source/native/src/ipc/warm_frame.h). |
+
+These are display references. **Cold** means the reading is below 80 °C with no measured rise.
+**Warming** means the reading is below its Ready reference and either has reached 80 °C or is rising.
+**Ready** means the reading has reached its reference. A missing or stale reading shows `--`.
+
+The trend is a least-squares fit over the last two minutes of delivered readings. It needs six valid
+samples spanning at least one minute and shows slopes of at least 0.2 °C/min in either direction.
+During Warming, a rising trend projects the time to the reference, rounded to the nearest minute.
+A projection below one minute shows **under 1 min**. Projections above 30 minutes are hidden.
+
+**Engine running** measures elapsed time from the first positive RPM in this iDrive session. The
+line is blank until then and while RPM reports a stop or becomes unavailable. On restart it counts
+from the original start, including the stop. When both readings first reach Ready with fresh positive
+RPM, **Warm after** freezes that elapsed time for the rest of the session.
+
+![Both gauges Warming with a rising trend and time estimates](../../docs/images/engine-temperatures.png)
 
 <p>
-<img src="../../docs/images/engine-temperatures-cold.png" width="376" alt="Cold engine: coolant 40 °C and oil 35 °C">
-<img src="../../docs/images/engine-temperatures-hot.png" width="376" alt="Hot engine: coolant 118 °C and oil 140 °C">
+<img src="../../docs/images/engine-temperatures-cold.png" width="376" alt="Both gauges Cold with the engine running timer">
+<img src="../../docs/images/engine-temperatures-hot.png" width="376" alt="Both gauges Ready with the frozen warm-up time">
 </p>
 
-<sub>Cold (40 / 35 °C), normal (95 / 105 °C) and hot (118 / 140 °C), in the NBT emulator.</sub>
+<sub>Cold, Warming and Ready in the NBT emulator with simulated temperature and RPM callbacks.</sub>
 
 ## Reading the bars
 
@@ -31,16 +52,19 @@ starts at 150 °C for oil.
 
 ## Data and startup
 
-The page subscribes to CDS `engine.temperature` three seconds after startup, with a one-second interval.
+The page subscribes to CDS `engine.temperature` (one-second interval) and `engine.RPMSpeed`
+(200 ms interval) three seconds after startup.
 Classic HmiMain3D formats the two values as `{"temperature":{"engine":95,"oil":105}}`.
 It subtracts 48 from each vehicle byte before formatting. Use the resulting signed integers directly.
 See the [CDS property table](https://bimmergestalt.github.io/BMWConnectedAnalysis/cds/) for a Celsius example.
 The app sends no diagnostic requests and needs no separate reader.
 
-The page refreshes changed readings every 500 ms while visible. After 7.5 seconds of silence it asks CDS
-for the current value, at most once per 7.5 seconds. After 15 seconds without a response both gauges show
-`--`. An absent, null or out-of-range field (outside −40 to 200 °C) clears that gauge. Malformed messages
-clear both. A callback timestamp indicates delivery time. CDS may return a cached value.
+The page tracks both properties while hidden and refreshes the display every 500 ms while visible.
+On silence it asks CDS for the current value, at most once per 7.5 seconds per property, and waits
+for a callback before asking again. Readings expire 15 seconds after delivery. An absent, null or
+out-of-range field (outside −40 to 200 °C) clears that gauge. Malformed temperature messages clear
+both. Each gauge keeps up to one history sample per second and starts a fresh history after 15 seconds
+without a valid reading. Callback timestamps measure delivery time. CDS may return a cached value.
 
 The installer arms a two-minute startup guard. An early restart or another load in the same boot disables
 this page. Either USB port can veto startup with `disable_aacp.txt`. Reinstalling clears the guard flags.

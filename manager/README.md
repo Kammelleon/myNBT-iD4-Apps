@@ -56,16 +56,16 @@ for scale settings, startup protection and unverified hardware behavior.
 
 ### Engine temperatures
 
-<img src="../docs/images/engine-temperatures.png" width="760" alt="Engine temperatures page: coolant 95 °C and engine oil 105 °C">
+<img src="../docs/images/engine-temperatures.png" width="760" alt="Both gauges Warming with a rising trend and time estimates">
 
 <p>
-<img src="../docs/images/engine-temperatures-cold.png" width="376" alt="Engine temperatures page with a cold engine: coolant 40 °C and oil 35 °C">
-<img src="../docs/images/engine-temperatures-hot.png" width="376" alt="Engine temperatures page with a hot engine: coolant 118 °C and oil 140 °C">
+<img src="../docs/images/engine-temperatures-cold.png" width="376" alt="Both gauges Cold with the engine running timer">
+<img src="../docs/images/engine-temperatures-hot.png" width="376" alt="Both gauges Ready with the frozen warm-up time">
 </p>
 
-Coolant and engine oil temperature as two bars from 0 to 160 °C: blue while the engine is cold, amber when warm and
-red when hot (coolant from 117 °C, oil from 140 °C), with the reading in °C next to each bar. Details:
-[apps/engine-temperatures](../apps/engine-temperatures/README.md).
+The coolant and oil bars show readings from 0 to 160 °C with warm-up state, trend and time to the display reference.
+The page also shows elapsed engine time and freezes the warm-up time when both gauges are Ready.
+See the [app guide](../apps/engine-temperatures/README.md) for the display references and color thresholds.
 
 ### CarPlay and Android Auto
 
