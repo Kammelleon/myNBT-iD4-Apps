@@ -51,8 +51,7 @@ installing.
 - **Checks before it writes:** it makes sure the head unit has everything the app needs, copies the files, reads them
   back and arms the [startup guard](#features). Nothing is written until you tick the two boxes of the note.
 - **Says what went wrong** in plain words, with the full details in the log.
-- **Settings and tools** per app: the refresh rate, and under **Tools** the status, saving the logs and reading the
-  boost by hand.
+- **Settings and tools** per app: the refresh rate, and under **Tools** the status and saving the logs.
 
 ## Install
 
@@ -108,19 +107,17 @@ when its value is missing or older than two seconds.
 | Normal (default) | every 150 ms |
 | Fast | every 100 ms |
 
-Pick it under **Refresh rate** in the Apps Manager once the app is installed. Under **Tools** the app also shows the guard
-and framework checks, the records and last log lines (**Show status**), saves the logs, and reads the boost by hand
-(**Read boost once**, **Run boost reader**).
-Details:
+Pick it under **Refresh rate** in the Apps Manager once the app is installed. Under **Tools** it refreshes the app's
+status and saves the logs. Details:
 [apps/boost-and-torque/README.md](apps/boost-and-torque/README.md).
 
 ## Troubleshooting
 
 **Boost is not in the Multimedia menu.** The startup guard may have turned the page off after an early restart, or a
-`disable_aacp.txt` file is on a USB stick in the car. **Show status** under **Tools** shows the guard markers; install again.
+`disable_aacp.txt` file is on a USB stick in the car. The app then shows **Turned off**; select **Update** to install it again.
 
-**The boost dial shows `--`.** The reader gets no answer from the engine. Use **Read boost once** and look at its
-output, or **Save logs**.
+**The boost dial shows `--`.** The reader gets no answer from the engine. **Save logs** under **Tools** and look at
+the reader log.
 
 **The torque dial shows `--`.** iDrive sends no `engine.torque` yet; the page subscribes three seconds after start.
 Save the logs: the page log shows the first value it got.

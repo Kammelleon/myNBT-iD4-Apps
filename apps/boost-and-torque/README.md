@@ -101,9 +101,8 @@ and stdin hashes with the Python reference fixture.
 1. Connect the Windows PC to the original NBT over ENET with the ignition on and SSH root access enabled.
 2. Open the **NBT iD4 Apps Manager** portable app. Enter the head unit address (normally `169.254.199.99`), SSH port
    (normally `22`), user (`root`) and password, then select **Connect**.
-3. Select **Boost and torque** in the list. Read the note and tick both boxes to enable **Install**. Under **Tools**,
-   **Check framework** verifies the required framework symbols before installing.
-4. Select **Install** (**Update** when the app is already there). The app checks the framework again, copies the app files to
+3. Select **Boost and torque** in the list. Read the note and tick both boxes to enable **Install**.
+4. Select **Install** (**Update** when the app is already there). The app checks the framework, copies the app files to
    `/var/opt/hmi/data/rw/Plugins/BoostAndTorque/` and arms the startup guard. Updates preserve the refresh setting.
 5. When prompted, restart the head unit and open **Multimedia > Boost**.
 
@@ -122,10 +121,8 @@ to `build/payload/boost-and-torque/`. Run `npm run dist` after staging to packag
 | App control | What it does |
 |---|---|
 | **Refresh** | Sets Slow, Normal or Fast for the next time the page opens |
-| **Status** | Shows the RAM records, guard markers, current refresh setting and last 20 page log lines in **Log** |
+| **Refresh status** | Reads whether the app is installed or turned off, and writes the RAM records, guard markers, refresh setting and last 20 page log lines to **Log** |
 | **Save logs…** | Copies the page log and any available reader log to a folder you choose |
-| **Read boost once** | Reads both pressures once and saves the reader output to a folder you choose |
-| **Run boost reader…** | Runs the reader for 60, 120, 300 or 600 seconds and saves the output. Keep the iDrive page open for continuous reads |
 | **Uninstall** | Removes the app folder and the reader's copy in RAM |
 
 `simulate_records.py <ram-directory>` supplies moving boost samples using the PC's monotonic clock. For QEMU, point it at a
