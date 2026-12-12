@@ -80,7 +80,14 @@ public:
                 event_.elapsed_ms = now_ms - started_ms_;
                 return;
             case kPending: deadline_ms_ = started_ms_ + kPendingMs; return;
-            case kRefused: event_.nrc = sample_.nrc; fail(kExchange, size == 5 ? "hu-nrc" : "ecu-nrc"); return;
+            case kRefused:
+                event_.nrc = sample_.nrc;
+                if (size != 5 && sample_.nrc && !drop_) {
+                    event_.refused.started_ms = started_ms_;
+                    event_.refused.mask = bit(metric_);
+                }
+                fail(kExchange, size == 5 ? "hu-nrc" : "ecu-nrc");
+                return;
             case kRange: fail(kExchange, "out-of-range"); return;
             default: fail(kExchange, "bad-reply");
         }

@@ -39,7 +39,7 @@ void Page::startVisit(uint64_t now) {
     for (int i = 0; i < 4; ++i) polls_[i].refresh();
     clearRequests();
     firstQuery_ = firstShown_ = readerAsked_ = 0;
-    seen_ = permission_.mask = sequence_ = panelStarts_ = readerStarts_ = frameBytes_ = 0;
+    seen_ = permission_.mask = sequence_ = panelStarts_ = readerStarts_ = refused_ = frameBytes_ = 0;
     unlink(RAM3_SPORT_FRAME);
     if (hasImage_ && !blank() && shown_ && started_ && image_calls < final_clear)
         fail("image clear failed");

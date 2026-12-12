@@ -41,8 +41,10 @@ in monotonic milliseconds and the rounded integer value. Half units round away f
 means missing data. Clear stale fields individually, including after a crash. A missing record clears all four.
 
 ```text
-ms_rpm rpm ms_speed kmh ms_coolant coolant ms_oil oil
+S2 ms_rpm rpm ms_speed kmh ms_coolant coolant ms_oil oil
 ```
+
+A final DME refusal leaves `S2 refused <request_ms> <bit>` on exit so the page skips that field until re-entry.
 
 | Exit | Meaning |
 |---|---|

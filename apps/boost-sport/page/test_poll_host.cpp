@@ -32,9 +32,9 @@ static void partialRecovery() {
     assert(want.narrow(v, 1040));
     char text[64];
     assert(want.format(text, sizeof text) == 11 && !strcmp(text, "1000 250 8\n"));
-    mergeRecord("930 1100 0 0 0 0 900 95\n", d, 1040, 100);
+    mergeRecord("S2 930 1100 0 0 0 0 900 95\n", d, 1040, 100);
     assert(liveValues(v, d, 1040).oil == 95 && liveValues(v, d, 1040).rpm == 950);
-    mergeRecord("0 0 0 0 0 0 1045 96\n", d, 1050, 100);
+    mergeRecord("S2 0 0 0 0 0 0 1045 96\n", d, 1050, 100);
     assert(liveValues(v, d, 1050).oil == 96);
     v[oil].stamp = 1055;
     v[oil].value = 97;
@@ -42,6 +42,13 @@ static void partialRecovery() {
 }
 
 int main() {
+    Sample d[5] = {};
+    mergeRecord("930 1100 0 0 0 0 900 95\n", d, 1040, 100);
+    assert(!display(d, 1040).valid);
+    assert(!refusedField("S2 refused 99 1\n", 1040, 100));
+    assert(!refusedField("S2 refused 1041 1\n", 1040, 100));
+    assert(!refusedField("S2 refused 900 3\n", 1040, 100));
+    assert(!refusedField("S2 refused 900 8 extra\n", 1040, 100));
     quietValues();
     partialRecovery();
     puts("Sport quiet CDS values and partial CDS recovery passed");

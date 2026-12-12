@@ -56,7 +56,8 @@ A rebuild replaces the staged copy. These settings affect only the bars and labe
 * The page can request missing fields after it logs `image update accepted` and CDS has had 2.2 s to deliver.
   The fallback comes from
   [nbt_sport](reader/README.md). It shares the Boost and Torque reader lock, reads one DID at a time and
-  never writes ECU settings. A failed reader leaves the page on CDS until the next entry. The RPM signal
+  never writes ECU settings. Later starts skip DME-refused fields for the rest of the visit.
+  The RPM signal
   at nonzero engine speed and all four fallback replies still require verification on the installed DME.
   The [MEVD172 reference](https://emdzej.github.io/ediabasx-docs-sgbd/sgbd/mevd172/) is a starting point.
 * Focus loss withdraws demand and stops publishing panel requests. On entry, the dispatcher clears any retained

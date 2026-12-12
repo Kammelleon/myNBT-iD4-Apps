@@ -4,14 +4,26 @@
 #define APPS_BOOST_SPORT_READER_RECORDS_HPP
 
 #include "apps/boost-sport/reader/demand.hpp"
-#include <stdio.h>
+#include "apps/boost-sport/exchange/exchange.h"
 
 namespace sport {
 
 enum Status { kOk = 0, kUsage = 2, kLink = 3, kRegistry = 4, kExchange = 5, kLocal = 6, kLocked = 7 };
 enum { kGapMs = 250, kReplyMs = 2000, kPendingMs = 5000 };
 
+struct Refusal {
+    long long started_ms;
+    unsigned mask;
+
+    Refusal() : started_ms(0), mask(0) {}
+
+    int format(char* data, size_t capacity) const {
+        return snprintf(data, capacity, SPORT_DID_VERSION "refused %lld %u\n", started_ms, mask);
+    }
+};
+
 struct Event {
+    Refusal refused;
     unsigned id, raw, bytes, nrc;
     int value;
     long long elapsed_ms;
@@ -38,7 +50,7 @@ struct Samples {
     }
 
     int format(char* data, size_t capacity) const {
-        return snprintf(data, capacity, "%lld %d %lld %d %lld %d %lld %d\n",
+        return snprintf(data, capacity, SPORT_DID_VERSION "%lld %d %lld %d %lld %d %lld %d\n",
                         time_ms[kRpm], value[kRpm], time_ms[kSpeed], value[kSpeed],
                         time_ms[kCoolant], value[kCoolant], time_ms[kOil], value[kOil]);
     }

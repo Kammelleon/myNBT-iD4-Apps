@@ -46,7 +46,7 @@ static void rejectedSamples() {
 static void fallback() {
     Sample v[5] = {}, d[5] = {};
     assert(!demandMask(v, 100000, 0) && !demandMask(v, 3199, 1000));
-    const char line[] = "3300 950 3300 50 3300 96 3300 115\n";
+    const char line[] = "S2 3300 950 3300 50 3300 96 3300 115\n";
     mergeRecord(line, d, 3301, 3301);
     assert(!display(d, 3301).valid);
     mergeRecord(line, d, 3299, 1000);

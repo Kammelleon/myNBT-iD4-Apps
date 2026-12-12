@@ -63,7 +63,7 @@ private:
     bool imagePending_, visitPending_, budgetNoted_;
     unsigned generation_, sequence_, seen_, timer_, queued_, live_, blankTries_;
     unsigned frameBytes_, frameChecksum_;
-    unsigned faults_, panelStarts_, readerStarts_, proofTries_, proofAsks_;
+    unsigned faults_, panelStarts_, readerStarts_, refused_, proofTries_, proofAsks_;
     uint64_t created_, entered_, lastFrame_, firstQuery_, firstShown_, readerAsked_;
     pid_t panel_, reader_;
     unsigned char png_[max_bytes];

@@ -22,11 +22,14 @@ void Page::writePermission() {
 // Another page's reader may hold the tunnel for a while after its page closed, so the start repeats.
 void Page::requestReader(uint64_t now, unsigned mask) {
     const bool running = alive(reader_);
-    if (!running && readerStarts_ >= reader_starts) {
-        if (reader_ > 1) note("diagnostic reader stopped, CDS only until next entry");
+    if (!running && reader_ > 1) {
+        char line[128];
+        if (readRecord(line)) refused_ |= refusedField(line, now, entered_);
+        if (readerStarts_ >= reader_starts) note("diagnostic reader stopped, CDS only until next entry");
         reader_ = 0;
-        mask = 0;
     }
+    mask &= ~refused_;
+    if (!running && readerStarts_ >= reader_starts) mask = 0;
     if (!mask && !permission_.mask) return;
     permission_.stamp = now;
     permission_.mask = mask;
@@ -40,7 +43,8 @@ void Page::requestReader(uint64_t now, unsigned mask) {
 
 bool Page::update(uint64_t now) {
     Sample did[5] = {};
-    if (permission_.mask && alive(reader_)) readRecord(did, now, entered_);
+    char line[128];
+    if (permission_.mask && alive(reader_) && readRecord(line)) mergeRecord(line, did, now, entered_);
     const Request input = {now, unsigned(getpid()), generation_, liveValues(samples_, did, now)};
     if (!publish(RAM3_SPORT_INPUT, RAM3_SPORT_INPUT ".tmp", &input, sizeof input)) return false;
     if (!alive(panel_)) {

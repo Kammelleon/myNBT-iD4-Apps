@@ -52,7 +52,7 @@ void testOilStillRequested() {
     reader.receive(frame, sizeof frame, 1045);
     assert(reader.take(out, 1050));
     char text[64];
-    assert(out.format(text, sizeof text) > 0 && !strcmp(text, "0 0 0 0 0 0 1045 96\n"));
+    assert(out.format(text, sizeof text) > 0 && !strcmp(text, "S2 0 0 0 0 0 0 1045 96\n"));
 }
 
 void testRevocation() {
@@ -98,6 +98,31 @@ void testLogs() {
     assert(!remove("sport-reader-trace.tmp"));
 }
 
+void testRefusal() {
+    const uint8_t hu[] = {0xF0, 0x63, 0x7F, 0x31, 0x31};
+    uint8_t ecu[] = {0xF0, 0x63, 0x71, 1, 0x0F, 0x0B, 0x12, 0, 3, 0x7F, 0x22, 0x31};
+    Session first;
+    assert(first.queue(3, 1000) && first.begin(3, 1000) && first.event().id == 0x4807);
+    first.sent(true, 1001);
+    Session ambiguous(first);
+    ambiguous.receive(hu, sizeof hu, 1010);
+    assert(ambiguous.status() == kExchange && !ambiguous.event().refused.mask);
+    first.receive(ecu, sizeof ecu, 1010);
+    char text[64];
+    const Refusal& refused = first.event().refused;
+    assert(first.status() == kExchange && refused.format(text, sizeof text) > 0);
+    assert(!strcmp(text, "S2 refused 1000 1\n"));
+    Session next;
+    const unsigned mask = 3 & ~refused.mask;
+    assert(next.queue(mask, 7500) && next.begin(mask, 7500) && next.event().id == 0x4AB1);
+    next.sent(true, 7501);
+    ecu[11] = 0x78;
+    next.receive(ecu, sizeof ecu, 7510);
+    reply(next, 10000);
+    Samples out;
+    assert(next.take(out, 10001) && out.value[kSpeed] == 1 && !next.event().refused.mask);
+}
+
 void testRanges() {
     Session s;
     assert(s.queue(8, 1000) && s.begin(8, 1000));
@@ -115,5 +140,6 @@ int main() {
     testRevocation();
     testLogs();
     testRanges();
+    testRefusal();
     puts("Sport reader mask checks passed");
 }

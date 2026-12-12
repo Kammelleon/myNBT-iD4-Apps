@@ -2,11 +2,17 @@
 // A fault or a painter that left ends at most the visit, and nothing is written to flash.
 #include <stdlib.h>
 #include "apps/boost-sport/page/test_hmi_host.hpp"
+namespace page_runtime {
+static uint64_t simulated_ms;
+static uint64_t testTime() { return simulated_ms ? simulated_ms : now_ms(); }
+}
+#define now_ms testTime
 #include "apps/boost-sport/page/page.cpp"
 #include "apps/boost-sport/page/display.cpp"
 #include "apps/boost-sport/page/subscriptions.cpp"
 #include "apps/boost-sport/page/tick.cpp"
 
+#undef now_ms
 using namespace sport_page;
 
 static void start() {
@@ -88,11 +94,57 @@ static void frameStuck() {
     leftClean();
 }
 
+static void advance(unsigned ms) {
+    for (; ms > 2000; ms -= 2000) {
+        page_runtime::simulated_ms += 2000;
+        bmw::dispatch();
+    }
+    page_runtime::simulated_ms += ms;
+}
+
+static void allRefused() {
+    start();
+    page_runtime::simulated_ms = 1000;
+    bmw::IDispatcher dispatcher;
+    bmw::Bundle bundle;
+    Page page(dispatcher, "test", bundle, bundle);
+    bmw::setFocus(true);
+    bmw::dispatch();
+    advance(3000);
+    bmw::dispatch();
+    advance(2200);
+    for (unsigned i = 0; i < 4; ++i) {
+        bmw::dispatch();
+        assert(readers == i + 1);
+        FILE* file = fopen(RAM3_SPORT_WANT, "r");
+        unsigned mask;
+        assert(file && fscanf(file, "%*u 250 %u", &mask) == 1 && !fclose(file));
+        assert(mask == 16 - (1u << i));
+        char line[64];
+        int n = snprintf(line, sizeof line, "S2 refused %u %u\n", unsigned(page_runtime::simulated_ms), 1u << i);
+        assert(publish(RAM3_SPORT_DID, "reply.tmp", line, n));
+        advance(6499);
+        bmw::dispatch();
+        assert(readers == i + 1);
+        ++page_runtime::simulated_ms;
+    }
+    bmw::dispatch();
+    assert(readers == 4 && !present(RAM3_SPORT_WANT));
+    bmw::setFocus(false);
+    bmw::setFocus(true);
+    bmw::dispatch();
+    advance(2200);
+    bmw::dispatch();
+    assert(readers == 5 && present(RAM3_SPORT_WANT));
+    page.close();
+}
+
 int main() {
     char dir[] = "sport-faults-XXXXXX";
     assert(mkdtemp(dir) && !chdir(dir));
     faultsAreBounded();
     painterLeft();
     frameStuck();
+    allRefused();
     puts("Sport faults end only the visit, and the painter is started again at most once");
 }

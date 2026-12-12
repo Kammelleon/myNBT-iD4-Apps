@@ -23,7 +23,7 @@ bool setup() {
     return ok;
 }
 
-Status run(Transport& tunnel) {
+Status run(Transport& tunnel, Refusal& refused) {
     long long wanted_ms = nowMs();
     if (wanted_ms < 0) return kLocal;
     Samples samples;
@@ -53,7 +53,10 @@ Status run(Transport& tunnel) {
             const bool trimmed = samples.retain(mask);
             const Status status = tunnel.poll(mask, samples, updated, event);
             if (status != kOk || updated) diagnostics.log(stderr, event, status);
-            if (status != kOk) return status;
+            if (status != kOk) {
+                refused = event.refused;
+                return status;
+            }
             if (want && (trimmed || updated) && !publish(samples)) return kLocal;
         }
         if (!want && now_ms - wanted_ms >= kIdleMs) return kOk;
@@ -71,9 +74,12 @@ int main(int argc, char**) {
     if (!setup()) return kLocal;
     if (!lockReader()) { fprintf(stderr, "nbt_sport reader lock unavailable\n"); return kLocked; }
     static Transport tunnel;
-    Status status = clearSamples() ? run(tunnel) : kLocal;
+    Refusal refused;
+    Status status = clearSamples() ? run(tunnel, refused) : kLocal;
     stopping = 1;
-    if (!clearSamples()) status = kLocal;
+    if (!refused.mask || !publish(refused)) {
+        if (!clearSamples() || refused.mask) status = kLocal;
+    }
     fprintf(stderr, "nbt_sport exit=%d\n", int(status));
     // DSI retains callbacks until process exit
     _exit(status);

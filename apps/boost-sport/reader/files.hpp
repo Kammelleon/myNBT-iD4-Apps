@@ -51,9 +51,9 @@ inline bool clearSamples() {
     return erase(RAM3_SPORT_DID ".new") && removed;
 }
 
-inline bool publish(const Samples& samples) {
+template<class Record> inline bool publish(const Record& record) {
     char line[128];
-    const int n = samples.format(line, sizeof line);
+    const int n = record.format(line, sizeof line);
     if (n <= 0 || n >= (int)sizeof line) return false;
     const int fd = open(RAM3_SPORT_DID ".new", O_WRONLY | O_CREAT | O_TRUNC, 0644);
     if (fd < 0) return false;

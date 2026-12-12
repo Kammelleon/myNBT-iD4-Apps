@@ -77,7 +77,7 @@ void testRound() {
     char line[128];
     const uint8_t* samples[] = {rpm, speed, coolant, oil};
     const size_t sizes[] = {sizeof rpm, sizeof speed, sizeof coolant, sizeof oil};
-    assert(out.format(line, sizeof line) > 0 && !strcmp(line, "0 0 0 0 0 0 0 0\n"));
+    assert(out.format(line, sizeof line) > 0 && !strcmp(line, "S2 0 0 0 0 0 0 0 0\n"));
     for (int i = 0; i < kCount; ++i) {
         const int time = 1000 * (i + 1);
         assert(s.metric() == Metric(i) && s.queue(kAll, time) && s.begin(kAll, time));
@@ -89,7 +89,7 @@ void testRound() {
         assert(!s.queue(kAll, time + 299));
     }
     assert(s.metric() == kRpm && s.queue(kAll, 4301));
-    assert(out.format(line, sizeof line) > 0 && !strcmp(line, "1030 3001 2030 91 3030 95 4030 102\n"));
+    assert(out.format(line, sizeof line) > 0 && !strcmp(line, "S2 1030 3001 2030 91 3030 95 4030 102\n"));
 }
 
 void testStops() {
@@ -99,18 +99,24 @@ void testStops() {
     Session bad(s), timeout(s), blocked(s), duplicate(s), pending_read(s), failed(s);
     bad.receive(negative, sizeof negative, 1100);
     assert(bad.status() == kExchange && !bad.queue(kAll, 7000));
+    assert(bad.event().refused.mask == 1 && bad.event().refused.started_ms == 1000);
     timeout.sent(true, 1010);
     assert(timeout.check(2999) && !timeout.check(3000) && !timeout.queue(kAll, 4000));
+    assert(!timeout.event().refused.mask);
     blocked.receive(rpm, sizeof rpm, 1100);
     assert(!blocked.take(out, 3000) && blocked.status() == kExchange);
     duplicate.receive(rpm, sizeof rpm, 1100);
-    duplicate.receive(rpm, sizeof rpm, 1101);
+    duplicate.receive(negative, sizeof negative, 1101);
+    assert(!duplicate.event().refused.mask);
     assert(!duplicate.check(1102));
     pending_read.sent(true, 1099);
     pending_read.receive(pending, sizeof pending, 1100);
     pending_read.receive(pending, sizeof pending, 5900);
     assert(pending_read.check(5999) && !pending_read.check(6000));
+    assert(!pending_read.event().refused.mask);
     failed.sent(false, 1050);
+    failed.receive(negative, sizeof negative, 1060);
+    assert(!failed.event().refused.mask);
     assert(failed.status() == kLink && !failed.queue(kAll, 5000));
     s.restrictTo(kIdle);
     s.sent(true, 1020);
