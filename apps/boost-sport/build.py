@@ -20,7 +20,7 @@ PROGRAMS = ("nbt_sport", "sport_panel")
 
 
 def page(args, stage):
-    sources = [HERE / "page" / f for f in ("page.cpp", "subscriptions.cpp", "tick.cpp")]
+    sources = [HERE / "page" / f for f in ("entry.cpp", "page.cpp", "subscriptions.cpp", "tick.cpp")]
     library = stage / "libBoostSport.so"
     nm, providers = build_library(args, library, sources)
     write_symbols(library, nm, providers, stage / "symbols.txt")
