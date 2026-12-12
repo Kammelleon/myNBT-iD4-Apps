@@ -35,7 +35,9 @@
       "manager/src/**/*",
       "apps/*/app.json",
       "apps/*/installer/*.js",
+      "docs/images/android-auto.png",
       "docs/images/boost-and-torque.png",
+      "docs/images/carplay.png",
       "docs/images/engine-temperatures.png"
     ],
     "extraResources": [

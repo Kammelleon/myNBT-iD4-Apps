@@ -21,7 +21,10 @@
       'The copy on the head unit differs from the original. Install again; if it repeats, its storage may be full.']],
     [/^(Page directory is a symbolic link|Page path is not a directory|Expected a regular page file)/, () =>
       ['Unexpected files on the head unit', 'Something else is using the page folder, so nothing was changed.']],
-    [/^Invalid payload/, () => ['This installer is damaged', 'Download it again.']],
+    [/^The head unit has a package of /, () =>
+      ['An older phone package is installed', 'Uninstall it, restart iDrive, then install the new package.']],
+    [/^Payload missing/, () => ['The app package is missing', 'Use a build of the Apps Manager that includes this app.']],
+    [/^(Invalid payload|Payload damaged)/, () => ['This installer is damaged', 'Download it again.']],
     [/^Install \S+ before/, () => ['Install the page first', 'This tool needs the page on the head unit.']],
     [/log unavailable/, () => ['No log yet', 'Open the page in iDrive once, then save the logs again.']],
     [/^Command failed/, () => ['The head unit refused a command', 'Nothing more was changed.']],

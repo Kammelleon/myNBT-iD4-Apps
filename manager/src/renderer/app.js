@@ -24,6 +24,13 @@ function appState() {
   return states.get(selected);
 }
 
+function updateState(descriptor, state) {
+  const key = descriptor.payloadFolder ?? descriptor.id;
+  for (const app of apps) {
+    if ((app.payloadFolder ?? app.id) === key) states.set(app.id, state);
+  }
+}
+
 function summary(state) {
   if (!connected) return 'Not connected';
   if (!state || state.error) return 'Status unavailable';
@@ -57,6 +64,10 @@ function render() {
   if (!descriptor) return;
 
   const badge = byId('install-state');
+  const slot = byId('slot-status');
+  slot.hidden = !connected || !state?.installed || !state.selected;
+  slot.textContent = slot.hidden ? '' : 'Selected slot ' + state.selected.toUpperCase() +
+    ', running slot ' + (state.running?.toUpperCase() ?? 'none') + (state.version ? ', version ' + state.version : '');
   badge.hidden = !connected;
   badge.textContent = summary(state);
   const shown = summary(state);
@@ -105,8 +116,10 @@ function select(app) {
   selected = app.id;
   byId('app-name').textContent = app.name;
   byId('app-description').textContent = app.description;
+  byId('package-note').textContent = app.packageNote ?? '';
+  byId('package-note').hidden = !app.packageNote;
   byId('app-image').src = app.image;
-  byId('app-image').alt = app.name + ' in iDrive';
+  byId('app-image').alt = app.packageNote ? '' : app.name + ' in iDrive';
   byId('progress').hidden = true;
   message(states.get(selected)?.error, 'error');
   render();
@@ -114,7 +127,7 @@ function select(app) {
 
 function showProgress({ step, copied }) {
   progress = step;
-  const total = apps.find(({ id }) => id === selected).fileCount;
+  const total = Math.max(apps.find(({ id }) => id === selected).fileCount, copied ?? 0);
   const active = steps.findIndex(([id]) => id === step);
   byId('steps').replaceChildren(...steps.map(([id, label], index) => {
     const item = document.createElement('li');
@@ -123,7 +136,7 @@ function showProgress({ step, copied }) {
     if (index === active) item.setAttribute('aria-current', 'step');
     return item;
   }));
-  byId('progress-bar').value = [8, 20, 35 + (copied ?? 0) * 43 / total, 90, 100][active];
+  byId('progress-bar').value = [8, 20, 35 + (copied ?? 0) * 43 / (total || 1), 90, 100][active];
   byId('progress').hidden = false;
 }
 
@@ -140,24 +153,25 @@ async function operate(operation) {
   message();
   byId('progress').hidden = true;
   render();
+  const descriptor = apps.find(({ id }) => id === selected);
   try {
     const result = await api.operate({ id: selected, operation });
-    const state = appState() ?? {};
     if (operation === 'install') {
-      states.set(selected, { installed: true, flags: { armed: true } });
-      message('Installed. Restart the head unit to load the page.', 'good');
+      updateState(descriptor, result ?? { installed: true, flags: { armed: true } });
+      message(descriptor.packageNote ? 'Installed. Restart iDrive, then hold BACK to open CarPlay or Android Auto.' :
+        'Installed. Restart the head unit to load the page.', 'good');
     } else if (operation === 'uninstall') {
-      states.set(selected, { installed: false, flags: {} });
+      updateState(descriptor, result ?? { installed: false, flags: {} });
       message('Uninstalled.', 'good');
     } else if (operation === 'status') {
-      states.set(selected, result);
+      updateState(descriptor, result);
       message('Status refreshed.', 'good');
     } else if (operation === 'logs' && !result?.canceled) {
       message('Logs saved.', 'good');
     }
   } catch (error) {
     if ((operation === 'install' && ['copy', 'guard'].includes(progress)) || ['uninstall', 'status'].includes(operation)) {
-      states.set(selected, { error: error.message });
+      updateState(descriptor, { error: error.message });
     }
     byId('progress').hidden = true;
     message(error.message, 'error');

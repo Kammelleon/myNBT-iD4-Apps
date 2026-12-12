@@ -39,8 +39,10 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
     consent: await consent.read(),
     version: require(join(root, 'package.json')).version.split('.').slice(0, 2).join('.'),
     host: DEFAULT_HOST,
-    apps: [...apps.values()].map(({ id, name, description, image, fileCount }) =>
-      ({ id, name, description, image, fileCount })),
+    apps: [...apps.values()].map(({ id, name, description, image, fileCount, payloadFolder, packageNote }) => ({
+      id, name, description, image, payloadFolder, packageNote,
+      fileCount: typeof fileCount === 'function' ? fileCount(join(payload, payloadFolder ?? id)) : fileCount,
+    })),
   }));
 
   // an adapter chosen in the window must still be one of the PC's adapters; none means automatic
@@ -97,14 +99,23 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
     });
     transport = session;
     const states = [];
+    const packages = new Map();
     for (const [id, app] of apps) {
+      const key = app.payloadFolder ?? id;
+      if (packages.has(key)) {
+        states.push([id, packages.get(key)]);
+        continue;
+      }
+      let state;
       try {
-        states.push([id, await app.status(app.remote(session), log)]);
+        state = await app.status(app.remote(session), log);
       } catch (error) {
         if (transport !== session) throw new InstallError('SSH error: Connection lost.');
         log('Error: ' + error.message);
-        states.push([id, { error: error.message }]);
+        state = { error: error.message };
       }
+      packages.set(key, state);
+      states.push([id, state]);
     }
     if (transport !== session) throw new InstallError('SSH error: Connection lost.');
     return Object.fromEntries(states);
@@ -120,7 +131,7 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
     switch (operation) {
       case 'install': {
         send('installer:progress', { step: 'connect' });
-        const { providers, files } = await app.loadPayload(join(payload, id), true);
+        const { providers, files } = await app.loadPayload(join(payload, app.payloadFolder ?? id), true);
         return app.install(nbt, providers, files, log, (step, copied) =>
           send('installer:progress', { step, copied }));
       }
