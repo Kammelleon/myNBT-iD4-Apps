@@ -34,6 +34,7 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
     });
   }
 
+
   handle('installer:initialize', async () => ({
     consent: await consent.read(),
     version: require(join(root, 'package.json')).version.split('.').slice(0, 2).join('.'),
@@ -139,6 +140,8 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
         throw new InstallError('Unknown installer operation.');
     }
   }, true);
+
+  return { isBusy: () => busy };
 }
 
 module.exports = { registerHandlers };
