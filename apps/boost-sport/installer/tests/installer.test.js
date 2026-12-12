@@ -1,0 +1,145 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// offline tests using the Apps Manager filesystem transport
+const assert = require('node:assert/strict');
+const fs = require('node:fs/promises');
+const { tmpdir } = require('node:os');
+const { join } = require('node:path');
+const { test } = require('node:test');
+const { FakeHeadUnit } = require('#tools/fake-head-unit');
+const { elf } = require('#tools/fake-payload');
+const app = require('../descriptor');
+const { DIRECTORY, LIBRARY, LOGS, MANIFEST, PAYLOAD, SCALES, managedPath } = require('../paths');
+const { helper } = require('./helper');
+const { validateScales } = require('../payload');
+const { stage } = require('../stage');
+const quiet = () => {};
+
+async function setup(t) {
+  const root = await fs.mkdtemp(join(tmpdir(), 'boost-sport-'));
+  t.after(() => fs.rm(root, { force: true, recursive: true }));
+  const unit = new FakeHeadUnit(join(root, 'unit'));
+  await unit.seed();
+  const remote = app.remote(unit);
+  for (const name of PAYLOAD) await fs.writeFile(join(root, name), name);
+  for (const name of ['nbt_sport', 'sport_panel']) await fs.writeFile(join(root, name), helper(name));
+  await fs.writeFile(join(root, SCALES), 'rpm=8000\nnm=600\n');
+  await fs.writeFile(join(root, LIBRARY), elf(['pluginAppInfo'], ['app_export', 'core_export']));
+  await fs.writeFile(join(root, 'symbols.txt'), 'libAppFramework.A.so app_export\nlibCoreFramework.A.so core_export\n');
+  const target = join(root, 'staged');
+  await stage(root, target);
+  assert.deepEqual((await fs.readdir(target)).sort(), [...PAYLOAD, 'symbols.txt'].sort());
+  const { providers, files } = await app.loadPayload(target, true);
+  const install = () => app.install(remote, providers, files, quiet);
+  const directory = unit.path(DIRECTORY);
+  return { root, directory, unit, remote, install, files };
+}
+
+test('seven files, no image archive, three executables and no reader launch', async t => {
+  const { directory, unit, install, files, remote } = await setup(t);
+  assert.equal(app.fileCount, 7);
+  assert.equal((await app.status(remote, quiet)).installed, false);
+  await install();
+  assert.deepEqual((await fs.readdir(directory)).sort(), [...PAYLOAD, 'armed'].sort());
+  for (const name of PAYLOAD) assert.deepEqual(await fs.readFile(join(directory, name)), files[name]);
+  assert.ok(unit.sent.some(c => c.startsWith("chmod 0644 '" + managedPath(SCALES) + ".tmp'")));
+  for (const name of [LIBRARY, 'nbt_sport', 'sport_panel']) {
+    assert.ok(unit.sent.some(c => c.startsWith("chmod 0755 '" + managedPath(name) + ".tmp'")));
+  }
+  assert.ok(unit.sent.every(c => !/Images|--once|LD_LIBRARY_PATH|boost-and-torque/.test(c)));
+  await assert.rejects(remote.run("rm -f '" + managedPath('active') + "'"), /outside/);
+  await assert.rejects(remote.run("cat '" + managedPath('active') + "'"), /outside/);
+  await app.uninstall(remote, quiet);
+  assert.ok(unit.sent.filter(command => command.startsWith('rm ')).every(command => command.includes(DIRECTORY)));
+  await assert.rejects(fs.stat(directory), { code: 'ENOENT' });
+});
+
+test('a replaced helper fails both staging and installation without sending commands', async t => {
+  const { root, unit, install, files } = await setup(t);
+  files.sport_panel = files.nbt_sport;
+  await fs.writeFile(join(root, 'sport_panel'), files.sport_panel);
+  await assert.rejects(stage(root, join(root, 'invalid')), /Invalid sport_panel/);
+  await assert.rejects(install(), /Invalid sport_panel/);
+  files.sport_panel = helper('sport_panel');
+  files[LIBRARY] = elf(['pluginAppInfo'], ['wrong_import']);
+  await assert.rejects(install(), /symbol map mismatch/);
+  assert.deepEqual(unit.sent, []);
+});
+
+test('failed update and uninstall retain active until a successful reinstall', async t => {
+  const { directory, unit, remote, install } = await setup(t);
+  await install();
+  await fs.writeFile(unit.path(LOGS[0]), 'load: attempt recorded\nready\nstartup proven\n');
+  assert.ok((await app.status(remote, quiet)).proven);
+  const marker = join(directory, 'active');
+  await fs.writeFile(marker, '1\n');
+  assert.equal((await app.status(remote, quiet)).proven, false);
+  for (const name of ['sport_panel', SCALES, MANIFEST, 'armed']) {
+    unit.corrupt = name;
+    await assert.rejects(install(), /Read-back mismatch/);
+    await assert.rejects(fs.stat(join(directory, 'armed')), { code: 'ENOENT' });
+    assert.equal(await fs.readFile(marker, 'utf8'), '1\n');
+  }
+  unit.corrupt = null;
+  await app.uninstall(remote, quiet);
+  assert.deepEqual(await fs.readdir(directory), ['active']);
+  const state = await app.status(remote, quiet);
+  assert.equal(state.installed, false);
+  assert.equal(state.flags.active, true);
+  for (const name of ['attempt', 'disabled']) await fs.writeFile(join(directory, name), '1\n');
+  await install();
+  assert.deepEqual((await fs.readdir(directory)).sort(), [...PAYLOAD, 'armed'].sort());
+  await assert.rejects(remote.remove('active'), /outside/);
+});
+
+test('logs can be exported independently and paths match the app contract', async t => {
+  const { root, remote, unit } = await setup(t);
+  const header = await fs.readFile(join(__dirname, '../../ram_files.h'), 'utf8');
+  for (const path of LOGS) assert.ok(header.includes('"' + path + '"'));
+  await assert.rejects(app.saveLogs(remote, root, quiet), /unavailable/);
+  for (const path of [...LOGS].reverse()) {
+    await fs.writeFile(unit.path(path), path);
+    await app.saveLogs(remote, root, quiet);
+    assert.equal(await fs.readFile(join(root, path.split('/').pop()), 'utf8'), path);
+  }
+  await assert.rejects(remote.readLog(LOGS[0] + '.old'), /outside/);
+});
+
+test('both line endings and all supported gauge ranges are accepted', () => {
+  for (const rpm of [6000, 7000, 8000, 9000]) {
+    for (const nm of [500, 600, 640, 700, 750, 800, 900, 1000]) {
+      for (const eol of ['\n', '\r\n']) {
+        validateScales({ [SCALES]: Buffer.from('rpm=' + rpm + eol + 'nm=' + nm + eol) });
+      }
+    }
+  }
+});
+
+test('invalid scales abort staging and installation before any transport request', async t => {
+  const { root, unit, install, files } = await setup(t);
+  for (const text of ['rpm=5000\nnm=800\n', 'rpm=8000\nnm=650\n', 'nm=800\nrpm=8000\n', 'rpm=8000\nnm=800',
+    'rpm=8000\nnm=800\n\n', 'rpm=8000\nnm=800\n#', 'rpm=8000\nnm=800\n\0', '\xf2pm=8000\nnm=800\n']) {
+    files[SCALES] = Buffer.from(text, 'latin1');
+    await assert.rejects(install(), /Invalid scales\.cfg/);
+  }
+  await fs.writeFile(join(root, SCALES), files[SCALES]);
+  await assert.rejects(stage(root, join(root, 'bad')), /Invalid scales\.cfg/);
+  delete files[SCALES];
+  await assert.rejects(install(), /Invalid scales\.cfg/);
+  assert.deepEqual(unit.sent, []);
+});
+
+test('status uses the latest Sport startup result and both session guards', async t => {
+  const { remote, unit, install, directory } = await setup(t);
+  await install();
+  for (const event of ['startup proof failed', 'load: attempt recorded', 'skip: disabled', 'interrupted session']) {
+    await fs.writeFile(unit.path(LOGS[0]), 'startup proven\r\n' + event + '\r\n');
+    assert.equal((await app.status(remote, quiet)).proven, false);
+  }
+  await fs.writeFile(unit.path(LOGS[0]), 'load: attempt recorded\r\nstartup proven\r\nfocus=0\r\n');
+  assert.ok((await app.status(remote, quiet)).proven);
+  for (const name of ['disabled', 'attempt', 'active']) {
+    await fs.writeFile(join(directory, name), '1\n');
+    assert.equal((await app.status(remote, quiet)).proven, false);
+    await fs.unlink(join(directory, name));
+  }
+});
