@@ -43,9 +43,13 @@ separate programs built from this repository. Each program is conveyed under the
 from: Valentin Radu's GPL programs (`nbt_decoder`, `nbt_carplay`, `nbt_reset`) under the GNU General Public License
 version 3 (see [LICENSE-GPL-3.0.txt](LICENSE-GPL-3.0.txt)) with the additional permission under
 [GPLv3 parts by Valentin Radu](#gplv3-parts-by-valentin-radu), the installer under the GNU General Public License
-version 3 (see [GPLv3 files of this project](#gplv3-files-of-this-project)), and the other programs under the PolyForm
-Noncommercial License 1.0.0 (see [LICENSE-PolyForm-Noncommercial-1.0.0.md](LICENSE-PolyForm-Noncommercial-1.0.0.md)),
-so a release as a whole may only be used for noncommercial purposes.
+version 3 (see [GPLv3 files of this project](#gplv3-files-of-this-project)), the Apps Manager and the apps' page
+libraries and renderer (`libBoostAndTorque.so`, `libBoostSport.so`, `libEngineTemperatures.so`, `sport_panel`) under
+the GNU General Public License version 3 (see [NBT-iD4-Apps parts](#nbt-id4-apps-parts)), and the other programs
+under the PolyForm Noncommercial License 1.0.0 (see
+[LICENSE-PolyForm-Noncommercial-1.0.0.md](LICENSE-PolyForm-Noncommercial-1.0.0.md)). The readers `nbt_boost` and
+`nbt_sport` are built with PolyForm parts as well, so a release as a whole may only be used for noncommercial
+purposes.
 
 Valentin Radu's Additional Permission for Binary Releases was granted to JayJay3071 for the releases of
 <https://github.com/JayJay3071/nbt-android-auto> and cannot be transferred; it does not apply to the releases of this
@@ -224,8 +228,8 @@ The readers `nbt_boost` and `nbt_sport` are built with the MOST and DSI client o
 (`platform/most-dsi/`, see [NBT-AAD](#nbt-aad)), which is under the PolyForm Noncommercial License 1.0.0, so both readers
 may only be used and conveyed for noncommercial purposes. The page libraries `libBoostAndTorque.so`,
 `libBoostSport.so` and `libEngineTemperatures.so` and the renderer `sport_panel` use GPL version 3 sources.
-Engine temperatures reads CDS and has no reader. The Apps Manager carries the app files it installs as separate programs that keep their
-own terms, and it bundles Electron and ssh2, both under the MIT License; a release of it therefore may only be
+Engine temperatures reads CDS and has no reader. The Apps Manager carries the app files it installs as separate
+programs that keep their own terms, and it bundles Electron and ssh2, both under the MIT License; a release of it therefore may only be
 conveyed for noncommercial purposes as long as it carries the reader.
 
 ## Mbed TLS

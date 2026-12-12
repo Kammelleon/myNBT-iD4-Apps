@@ -10,7 +10,8 @@ This repository consists of parts under different licenses. [NOTICE.md](NOTICE.m
 | Kamil Bugla's NBT-iD4-Apps parts: the Apps Manager in `manager/`, the apps in `apps/boost-and-torque/`, `apps/boost-sport/` and `apps/engine-temperatures/`, `platform/idrive/` and their tools, listed in NOTICE.md | GNU General Public License version 3 (`GPL-3.0-only`) with an author attribution term and the additional permission in NOTICE.md; both diagnostic readers contain the PolyForm NBT-AAD client |
 
 **Binary releases** of this fork (installer and payload): each program under the license of the files it is built
-from, Valentin Radu's GPL programs and the installer under the GNU General Public License version 3, the other
-programs under the PolyForm Noncommercial License 1.0.0, so a release as a whole may only be used for noncommercial
-purposes. Valentin Radu's permission for binary releases was granted to JayJay3071 for his repository and does not
+from, Valentin Radu's GPL programs, the installer, the Apps Manager and the apps' page libraries and renderer
+(`libBoostAndTorque.so`, `libBoostSport.so`, `libEngineTemperatures.so`, `sport_panel`) under the GNU General Public
+License version 3, the other programs under the PolyForm Noncommercial License 1.0.0, so a release as a whole may
+only be used for noncommercial purposes. Valentin Radu's permission for binary releases was granted to JayJay3071 for his repository and does not
 apply to this fork. Details: [NOTICE.md](NOTICE.md#binary-releases).
