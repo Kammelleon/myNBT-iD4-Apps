@@ -67,16 +67,15 @@ function render() {
   badge.textContent = summary(state);
   badge.dataset.tone = state?.flags?.disabled || state?.error ? 'bad' : installed ? 'good' : '';
   byId('consent').hidden = consent || !connected;
-  byId('offline').hidden = connected;
-  byId('actions').hidden = !connected;
   byId('settings').hidden = !installed;
-  byId('install').textContent = installed ? 'Update' : 'Install';
   for (const action of actions) {
     const operation = action.dataset.operation;
     if (operation === 'boost-run') action.hidden = !descriptor.readerDurations?.length;
-    if (operation === 'uninstall') action.hidden = !installed;
     action.disabled = busy || !connected || (['install', 'uninstall'].includes(operation) && !consent);
   }
+  // Install while the app is not there, Update and Uninstall once it is
+  if (installed) byId('install').disabled = true;
+  else byId('update').disabled = byId('uninstall').disabled = true;
   byId('refresh').disabled = busy || !installed;
   for (const speed of speedInputs) speed.checked = Number(speed.value) === (state?.speed ?? 2);
   byId('guard-state').textContent = connected ? guardText(state) : '—';
@@ -277,6 +276,29 @@ byId('search').addEventListener('click', async () => {
     render();
     if (byId('connection-state').dataset.state === 'found') form.elements.password.focus();
   }
+});
+
+byId('back').addEventListener('click', () => {
+  const plugin = plugins.find(({ id }) => id === selected);
+  if (plugin && !busy) select(plugin);
+});
+
+for (const close of document.querySelectorAll('.close')) {
+  close.addEventListener('click', () => {
+    close.parentElement.hidden = true;
+  });
+}
+
+// over the dimmed buttons, a note next to the pointer says why they cannot be used yet
+const buttons = byId('actions').querySelector('.buttons');
+const tip = byId('cursor-tip');
+buttons.addEventListener('pointermove', event => {
+  tip.hidden = connected || busy;
+  tip.style.left = event.clientX + 14 + 'px';
+  tip.style.top = event.clientY + 18 + 'px';
+});
+buttons.addEventListener('pointerleave', () => {
+  tip.hidden = true;
 });
 
 byId('show-log').addEventListener('click', () => {

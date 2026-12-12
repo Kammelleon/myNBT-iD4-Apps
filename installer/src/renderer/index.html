@@ -43,7 +43,10 @@
         <button class="primary" id="connect" type="submit">Connect</button>
       </form>
       <p class="connection-state" id="connection-state" data-state="offline" role="status">Not connected</p>
-      <div class="notice" id="connection-notice" role="alert" hidden><strong></strong><span></span></div>
+      <div class="notice" id="connection-notice" role="alert" hidden>
+        <strong></strong><span></span>
+        <button type="button" class="close" aria-label="Dismiss">×</button>
+      </div>
     </section>
     <nav aria-labelledby="plugins-title">
       <h2 id="plugins-title">Apps</h2>
@@ -69,6 +72,7 @@
     </section>
 
     <section id="plugin" aria-labelledby="plugin-name" hidden>
+      <button type="button" class="back" id="back">← Back to home screen</button>
       <header class="plugin-header">
         <div>
           <h1 id="plugin-name"></h1>
@@ -86,16 +90,16 @@
         <label><input type="checkbox" id="accepts-risk"> I use it at my own risk</label>
       </section>
 
-      <p class="card offline" id="offline">Connect to the head unit to install or update this app.</p>
-
       <section class="card" id="actions" aria-label="Install">
         <div class="buttons">
           <button type="button" class="primary" data-operation="install" id="install">Install</button>
-          <button type="button" class="quiet" data-operation="uninstall">Uninstall</button>
+          <button type="button" class="primary" data-operation="install" id="update">Update</button>
+          <button type="button" class="danger" data-operation="uninstall" id="uninstall">Uninstall</button>
         </div>
         <div class="message" id="message" role="status" hidden>
           <strong></strong><span></span>
           <button type="button" class="link" id="show-log">Show log</button>
+          <button type="button" class="close" aria-label="Dismiss">×</button>
         </div>
         <div id="progress" aria-label="Installation progress" hidden>
           <ol id="steps"></ol>
@@ -138,6 +142,8 @@
       <pre id="log" tabindex="0" aria-label="Installer log"></pre>
     </details>
   </main>
+
+  <div class="cursor-tip" id="cursor-tip" role="tooltip" hidden>Connect to the NBT to manage apps.</div>
 
   <dialog id="reader-dialog" aria-labelledby="reader-title">
     <h2 id="reader-title">Run boost reader</h2>

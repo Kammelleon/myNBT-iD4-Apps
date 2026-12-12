@@ -100,7 +100,7 @@ form .primary { margin-top: 4px; }
 .plugin-choice::before {
   content: "";
   position: absolute;
-  top: 11px;
+  top: calc(50% - 8px);
   left: 12px;
   width: 16px;
   height: 16px;
@@ -151,8 +151,6 @@ main { overflow-y: auto; padding: 24px 32px 32px; }
 
 .card { padding: 16px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; }
 .buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-#install { min-width: 120px; }
-.offline { color: var(--muted); }
 
 .consent { display: grid; gap: 8px; }
 .consent p { font-size: 13px; color: var(--muted); }
@@ -167,7 +165,8 @@ main { overflow-y: auto; padding: 24px 32px 32px; }
 .message[data-tone="good"] strong { color: var(--good); }
 .message[data-tone="good"] strong::before { content: "\2713  "; }
 .message[data-tone="error"], .notice {
-  padding: 10px 12px 10px 14px;
+  position: relative;
+  padding: 10px 34px 10px 14px;
   background: var(--bad-bg);
   border-radius: 6px;
   box-shadow: inset 3px 0 0 var(--bad);
@@ -362,3 +361,54 @@ form select {
 }
 form select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgb(28 105 212 / 14%); }
 form select:disabled { color: var(--muted); background: var(--side); }
+
+/* the remove button is red; every button of the row lets the pointer through when dimmed, so the row can explain why */
+button.danger { color: var(--bad); border-color: #e7b4b0; }
+button.danger:not(:disabled):hover { background: var(--bad-bg); border-color: var(--bad); }
+#actions .buttons button:disabled { pointer-events: none; }
+#actions .buttons button { min-width: 104px; }
+
+.cursor-tip {
+  position: fixed;
+  z-index: 20;
+  max-width: 240px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: var(--text);
+  color: #fff;
+  font-size: 13px;
+  pointer-events: none;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 18%);
+}
+
+button.close {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--bad);
+  font-size: 18px;
+  line-height: 1;
+}
+button.close:not(:disabled):hover { background: rgb(179 38 30 / 10%); }
+.message:not([data-tone="error"]) .close { display: none; }
+
+button.back {
+  justify-self: start;
+  height: auto;
+  margin: -8px 0 -8px -6px;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+}
+button.back:not(:disabled):hover { background: var(--side); color: var(--text); }

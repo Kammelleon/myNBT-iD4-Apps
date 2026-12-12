@@ -64,6 +64,10 @@ async function screenshots() {
     await evaluate("document.querySelector('.plugin-choice').click()");
     await until("!document.querySelector('#plugin').hidden && document.querySelector('#plugin-image').naturalWidth > 0");
     await save('disconnected');
+    await evaluate("(() => { const row = document.querySelector('#actions .buttons'); const box = document.querySelector('#update').getBoundingClientRect(); " +
+      "row.dispatchEvent(new PointerEvent('pointermove', { clientX: box.left + 40, clientY: box.top + 18, bubbles: true })); })()");
+    await save('disconnected-pointer');
+    await evaluate("document.querySelector('#actions .buttons').dispatchEvent(new PointerEvent('pointerleave'))");
     // an offscreen window never has focus or a pointer, so the tooltip is opened directly
     await evaluate("document.querySelectorAll('.hint')[1].dataset.open = ''");
     await delay(500);
@@ -97,7 +101,7 @@ async function screenshots() {
     await save('installed');
 
     await fs.writeFile(fake.path(FRAMEWORK['libCoreFramework.A.so']), elf([], ['core_export']));
-    await evaluate(installButton + '.click()');
+    await evaluate("document.querySelector('#update').click()");
     await until("document.querySelector('#message strong').textContent === 'This head unit is not supported'");
     await save('error');
     window.destroy();
