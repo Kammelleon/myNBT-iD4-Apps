@@ -1,0 +1,7 @@
+{
+  "name": "Boost and torque",
+  "description": "Live boost pressure and engine torque gauges.",
+  "image": "docs/images/boost-and-torque.png",
+  "license": "GPL-3.0-only",
+  "installer": "installer/descriptor.js"
+}

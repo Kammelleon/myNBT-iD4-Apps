@@ -1,0 +1,6 @@
+{
+  "name": "CarPlay",
+  "description": "Apple CarPlay from an iPhone on the USB cable.",
+  "image": "docs/images/carplay.png",
+  "license": "GPL-3.0-only AND PolyForm-Noncommercial-1.0.0"
+}
