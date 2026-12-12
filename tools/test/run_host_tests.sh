@@ -26,4 +26,11 @@ done
 g++ -std=c++11 $F -I"$ROOT/platform/most-dsi" -pthread -Wl,--wrap=clock_gettime "$P/reader/test_most_transport_host.cpp" \
     "$P/reader/most_transport.cpp" "$P/reader/most_transport_events.cpp" -o test_most_transport_host
 run test_most_transport_host
+SPORT="$ROOT/apps/boost-sport"
+for t in reader/test_reader_host reader/test_masks_host painter/test_scales_host \
+         page/test_values_host page/test_poll_host page/test_lifecycle_host; do
+    g++ -std=c++11 $F -pthread -I"$ROOT/platform/most-dsi" "$SPORT/$t.cpp" -o sport_test
+    echo "$t"
+    run sport_test
+done
 echo "all host tests passed"

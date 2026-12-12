@@ -14,7 +14,7 @@
   },
   "scripts": {
     "start": "electron .",
-    "test": "node --test \"manager/test/*.test.js\"",
+    "test": "node --test \"manager/test/*.test.js\" \"apps/boost-sport/installer/tests/*.test.js\"",
     "dist": "electron-builder --win portable",
     "screens": "electron manager/tools/screens.js",
     "cards": "electron manager/tools/app_cards.js"
@@ -38,6 +38,7 @@
       "apps/*/installer/*.js",
       "docs/images/android-auto.png",
       "docs/images/boost-and-torque.png",
+      "docs/images/boost-sport.png",
       "docs/images/carplay.png",
       "docs/images/engine-temperatures.png"
     ],

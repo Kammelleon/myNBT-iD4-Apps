@@ -45,6 +45,8 @@ def main():
     run(sys.executable, REPOSITORY / "apps/engine-temperatures/page/build.py",
         "--fw", args.hmi_libs, "--out", temperatures)
     run("node", "manager/tools/stage_payload.js", "engine-temperatures", temperatures)
+    run(sys.executable, "-B", REPOSITORY / "apps/boost-sport/build.py", "--fw", args.hmi_libs)
+    run("node", "apps/boost-sport/installer/stage.js")
 
 
 if __name__ == "__main__":
