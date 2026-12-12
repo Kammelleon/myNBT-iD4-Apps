@@ -8,19 +8,17 @@ plugin (`BoostAndTorque`) with its own installer. The main package does not cont
 | `page/` | the iDrive plugin `libBoostAndTorque.so`, its layout, images and texts | GPL-3.0-only; `framework.hpp` PolyForm-Noncommercial-1.0.0 |
 | `reader/` | `nbt_boost`, which reads boost from the engine over the MOST diagnostic tunnel | GPL-3.0-only |
 | `installer/` | `boost_and_torque_installer.py`, which installs the page over SSH | GPL-3.0-only |
-| `simulate.py` | moving sample values for a PC or QEMU run of the page | GPL-3.0-only |
+| `simulate.py` | moving boost samples for a PC or QEMU run of the page | GPL-3.0-only |
 
-Torque comes from the iDrive plugin of [NBT-CarPlay](https://github.com/Kammelleon/NBT-CarPlay), which must be
-installed for the torque dial: it subscribes to CDS `engine.torque` only while
-`/var/opt/hmi/data/rw/Plugins/BoostAndTorque/armed` exists and writes it to `RAM3_TORQUE`
-(`apps/hmi-plugin/cds_torque.cpp` there). The RAM files the page and the reader share are named in
-`core/contract/boost_and_torque.h`.
+The page's own iDrive plugin subscribes to CDS `engine.torque` three seconds after startup, with a 100 ms
+interval. It keeps the latest valid torque sample in memory and unsubscribes on close. The RAM files the page
+and the boost reader share are named in `core/contract/boost_and_torque.h`.
 
 ## Page
 
-The page reads the boost and torque records every tick while it has focus. Slow (1) ticks every 250 ms,
+The page reads the boost record and the latest CDS torque sample every tick while it has focus. Slow (1) ticks every 250 ms,
 normal (2) every 150 ms and fast (3) every 100 ms. It reads the plugin folder's `speed` file each time it gets
-focus; a missing or invalid file means normal. Each dial shows `--` and parks at zero when its record is missing,
+focus; a missing or invalid file means normal. Each dial shows `--` and parks at zero when its sample is missing,
 invalid or stale. Live boost and torque expire after two seconds, ambient pressure after 15 seconds. Both dials
 share the 41 images 55000 to 55040.
 
@@ -97,14 +95,12 @@ From the repository root, in the `qnx-open-host` container with the repository m
 
 ```sh
 F="-Wall -Wextra -Werror -I/src"; P=/src/plugins/boost-and-torque
-for t in test_values_host test_shown_host test_guard_host; do g++ -std=c++03 $F $P/page/$t.cpp -o $t && ./$t; done
+for t in test_values_host test_shown_host test_guard_host test_torque_host; do g++ -std=c++03 $F -pthread $P/page/$t.cpp -o $t && ./$t; done
 mkdir -p out
 for t in test_flight_host test_schedule_host; do g++ -std=c++11 $F $P/reader/$t.cpp -o $t && ./$t; done
 g++ -std=c++11 $F -I/src/platform/most-dsi -pthread -Wl,--wrap=clock_gettime $P/reader/test_transport_host.cpp \
     $P/reader/transport.cpp $P/reader/transport_events.cpp -o tt && ./tt
 ```
-
-The torque writer's test, `apps/hmi-plugin/test_cds_torque_host.cpp`, is in NBT-CarPlay.
 
 The installer test runs on the PC: `python plugins/boost-and-torque/installer/test_installer.py`.
 
@@ -124,5 +120,5 @@ The SSH connection uses Paramiko 3.x and asks for the password.
 | `boost-once`, `boost-run --seconds N` | runs the reader by hand and saves its output |
 | `uninstall` | removes the plugin folder and the reader's copy in RAM |
 
-`simulate.py <ram-directory>` writes moving samples with the PC's monotonic clock. For QEMU, point it at a
+`simulate.py <ram-directory>` supplies moving boost samples using the PC's monotonic clock. For QEMU, point it at a
 folder mapped to the guest's `/fs/ram3` and add `--follow-want`.
