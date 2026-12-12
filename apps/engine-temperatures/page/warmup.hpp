@@ -8,21 +8,6 @@
 namespace temperatures {
 enum { coolant_target_c = 90, oil_target_c = 85, warm_band_c = 80 };
 enum { trend_window_ms = 120000, trend_span_ms = 60000, trend_step_ms = 1000 };
-enum { no_eta = -1, under_minute = 0 };
-enum WarmState { unavailable, cold, warming, ready };
-enum TimerState { hidden, running, warm_after };
-
-struct Row {
-    WarmState state;
-    int trend_tenths_per_min, eta_min;
-};
-
-struct WarmupView {
-    Row coolant, oil;
-    TimerState timer;
-    uint64_t elapsed_s;
-};
-
 class Trend {
 public:
     Trend() : next_(0), count_(0), last_valid_ms_(0) {}

@@ -7,6 +7,7 @@
 #include "platform/idrive/page_runtime.hpp"
 #include "apps/engine-temperatures/page/warmup.hpp"
 #include "apps/engine-temperatures/ram_files.h"
+#include "platform/picture/picture.hpp"
 #include <pthread.h>
 
 namespace temperatures {
@@ -37,25 +38,29 @@ private:
     static bool receive(void*, const bmw::BasicString<unsigned short>&);
     static bool focus(void*, const bmw::Parcel&);
     void refresh();
-    void draw(unsigned model, unsigned base, int value, int& previous);
-    void drawWarmup(const WarmupView& view);
-    void drawRow(unsigned index, const Row& row);
-    void drawText(unsigned index, const char* text);
+    void leave();
+    bool clear();
+    bool present(const unsigned char* png, unsigned bytes);
+    bool writeInput(uint64_t now);
+    bool update(uint64_t now);
+    bool receiveFrame(uint64_t now);
+    bool restart(uint64_t now);
 
     struct Route { Page* page; unsigned index; };
     enum { temperature, rpm_speed, subscription_count };
-    enum { warmup_labels = 7, label_size = 40 };
     Task tick_, proof_, registration_, poll_;
     const uint64_t started_;
     pthread_mutex_t lock_, subscription_lock_;
-    bool visible_, pending_, closing_, subscribed_, redraw_;
+    bool visible_, pending_, closing_, subscribed_, entering_, failed_;
     unsigned logged_;
     Route routes_[subscription_count];
     uint64_t last_request_[subscription_count];
     bool waiting_[subscription_count];
     Warmup warmup_;
-    Readings shown_;
-    unsigned short labels_[warmup_labels][label_size];
+    unsigned visit_, launches_, sequence_, frame_bytes_, frame_checksum_;
+    uint64_t heartbeat_;
+    pid_t painter_;
+    unsigned char png_[max_bytes];
 };
 }
 #endif

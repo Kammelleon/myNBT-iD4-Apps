@@ -2,10 +2,10 @@
 #ifndef ENGINE_TEMPERATURES_VALUES_HPP
 #define ENGINE_TEMPERATURES_VALUES_HPP
 
-#include <stdint.h>
+#include "apps/engine-temperatures/model/model.hpp"
 
 namespace temperatures {
-enum { missing = -1000, expiry_ms = 15000 };
+enum { expiry_ms = 15000 };
 
 struct Readings {
     int coolant, oil;
@@ -33,9 +33,5 @@ inline bool askDue(uint64_t now, uint64_t received, uint64_t requested, bool wai
     return requestDue(now, received, requested);
 }
 
-inline unsigned image(unsigned base, int value) {
-    if (value == missing) return base;
-    return base + 1 + (value < 0 ? 0 : value > 160 ? 160 : value);
-}
 }
 #endif

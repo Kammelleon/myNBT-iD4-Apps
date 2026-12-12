@@ -6,7 +6,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import tempfile
-from zipfile import ZIP_DEFLATED, ZipFile
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 from elf_symbols import HMI_LIBS, RUNTIME_LIBS, dynamic_symbols
 import qnx_toolchain as qnx
@@ -61,7 +61,7 @@ def build_images(target, frames):
         raise ValueError(f"{target.name} exceeds {IMAGE_LIMIT_BYTES:,} bytes")
 
 
-def build(page, name, sources, labels, frames, layout=None):
+def build(page, name, sources, labels, frames, layout=None, programs=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--sdp", type=Path, default=qnx.sdp_root())
     parser.add_argument("--fw", type=Path, required=True, help="directory with the two Classic HMI framework libraries")
@@ -83,16 +83,28 @@ def build(page, name, sources, labels, frames, layout=None):
             entries = "".join(f"{i}={text}\n" for i, text in enumerate(labels, 1))
             for language in LANGUAGES:
                 texts.writestr(language + ".txt", f"100000={language}\n" + entries)
-        build_images(staging / (name + "_ALL_Images.zip"), frames)
+        images = name + "_ALL_Images.zip"
+        if frames is not None:
+            build_images(staging / images, frames)
+        executables = programs(args, staging) if programs is not None else ()
         package = staging / (name + ".zip")
         files = sorted(staging.iterdir())
         with ZipFile(package, "w", ZIP_DEFLATED) as result:
             for source in files:
-                result.write(source, name + "/" + source.name)
+                member = name + "/" + source.name
+                if source.name in executables:
+                    info = ZipInfo.from_file(source, member)
+                    info.create_system = 3
+                    info.external_attr = 0o100755 << 16
+                    result.writestr(info, source.read_bytes(), compress_type=ZIP_DEFLATED)
+                else:
+                    result.write(source, member)
         symbols = staging / "symbols.txt"
         write_symbols(library, nm, providers, symbols)
         payload = args.out / "payload"
         payload.mkdir(exist_ok=True)
+        if frames is None:
+            (payload / images).unlink(missing_ok=True)
         for source in [*files, symbols]:
             source.replace(payload / source.name)
         package.replace(args.out / package.name)

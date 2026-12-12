@@ -65,11 +65,6 @@ static void gaugeRules() {
     assert(sample.at(100).coolant == 95);
     assert(sample.at(100 + expiry_ms - 1).oil == 105);
     assert(sample.at(100 + expiry_ms).oil == missing);
-    assert(image(56000, missing) == 56000);
-    assert(image(56000, -40) == 56001);
-    assert(image(56000, 95) == 56096);
-    assert(image(56200, 105) == 56306);
-    assert(image(56200, 200) == 56361);
 }
 
 int main() {

@@ -1,18 +1,16 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // start, stop and refresh the temperature page
 #include "apps/engine-temperatures/page/page.hpp"
-#include <string.h>
 
 namespace temperatures {
 namespace {
 const unsigned proof_delay = 120000;
-#define APP_DIR "/var/opt/hmi/data/rw/Plugins/EngineTemperatures"
 const page_guard::Paths paths = {
-    APP_DIR, APP_DIR "/armed", APP_DIR "/attempt", APP_DIR "/attempt.tmp",
-    APP_DIR "/disabled", APP_DIR "/disabled.tmp", RAM3_TEMPERATURES_PAGE_LOADED,
+    TEMPERATURES_HOME, TEMPERATURES_HOME "/armed",
+    TEMPERATURES_HOME "/attempt", TEMPERATURES_HOME "/attempt.tmp",
+    TEMPERATURES_HOME "/disabled", TEMPERATURES_HOME "/disabled.tmp", RAM3_TEMPERATURES_PAGE_LOADED,
     "/fs/usb0/disable_aacp.txt", "/fs/usb1/disable_aacp.txt"
 };
-#undef APP_DIR
 }
 
 Page::Page(bmw::IDispatcher& dispatcher, const char* name, const bmw::Bundle& params, const bmw::Bundle& cfg)
@@ -20,7 +18,8 @@ Page::Page(bmw::IDispatcher& dispatcher, const char* name, const bmw::Bundle& pa
       tick_(*this, &Page::refresh), proof_(*this, &Page::prove), registration_(*this, &Page::subscribe),
       poll_(*this, &Page::requestCurrent),
       started_(page_runtime::now_ms()), visible_(false), pending_(false), closing_(false),
-      subscribed_(false), redraw_(true), logged_(0) {
+      subscribed_(false), entering_(false), failed_(false), logged_(0),
+      visit_(0), launches_(0), sequence_(0), frame_bytes_(0), frame_checksum_(0), heartbeat_(0), painter_(0) {
     pthread_mutex_init(&lock_, 0);
     pthread_mutex_init(&subscription_lock_, 0);
     for (unsigned i = 0; i < subscription_count; ++i) {
@@ -50,6 +49,9 @@ void Page::prove() {
 
 void Page::close() {
     unsubscribe();
+    pthread_mutex_lock(&lock_);
+    leave();
+    pthread_mutex_unlock(&lock_);
     stop();
 }
 
@@ -58,8 +60,14 @@ bool Page::focus(void* object, const bmw::Parcel& parcel) {
     if (!parcel.readBool(visible)) return false;
     Page& page = *static_cast<Page*>(object);
     pthread_mutex_lock(&page.lock_);
-    page.visible_ = visible && !page.closing_;
-    page.redraw_ = true;
+    if (!visible || page.closing_) {
+        page.visible_ = false;
+        page.leave();
+    } else if (!page.visible_) {
+        page.visible_ = page.entering_ = true;
+        page.failed_ = false;
+        if (!++page.visit_) ++page.visit_;
+    }
     const bool start = page.visible_ && !page.pending_;
     if (start) page.pending_ = true;
     pthread_mutex_unlock(&page.lock_);
@@ -67,42 +75,6 @@ bool Page::focus(void* object, const bmw::Parcel& parcel) {
     fflush(stdout);
     if (start) page.post(&page.tick_, 0);
     return true;
-}
-
-void Page::draw(unsigned model, unsigned base, int value, int& previous) {
-    if (previous == value) return;
-    char digits[12] = "--";
-    if (value != missing) snprintf(digits, sizeof digits, "%d", value);
-    unsigned short text[16] = {};
-    unsigned pos = 0;
-    for (; digits[pos]; ++pos) text[pos] = digits[pos];
-    if (value != missing) {
-        text[pos++] = ' ';
-        text[pos++] = 0xb0;
-        text[pos] = 'C';
-    }
-    const bool updated = updateModel(model, bmw::ImageID(image(base, value)));
-    if (updateModel(model + 1, bmw::BasicString<unsigned short>(text)) && updated) previous = value;
-}
-
-void Page::refresh() {
-    pthread_mutex_lock(&lock_);
-    pending_ = visible_ && !closing_;
-    const bool active = pending_;
-    const uint64_t now = page_runtime::now_ms();
-    const Readings current = warmup_.sample().at(now);
-    const WarmupView view = active ? warmup_.view(now) : WarmupView();
-    if (redraw_) {
-        shown_.coolant = shown_.oil = missing - 1;
-        memset(labels_, 0xff, sizeof labels_);
-    }
-    redraw_ = false;
-    pthread_mutex_unlock(&lock_);
-    if (!active) return;
-    draw(31, 56000, current.coolant, shown_.coolant);
-    draw(33, 56200, current.oil, shown_.oil);
-    drawWarmup(view);
-    post(&tick_, 500);
 }
 
 bmw::PluginApp* create(bmw::IDispatcher& dispatcher, const char* name,

@@ -16,7 +16,6 @@
     <parameters>
       <DescFile>{pluginDir}/EngineTemperatures.xml</DescFile>
       <TextDBFile>{pluginDir}/EngineTemperatures_ALL_Texts.zip</TextDBFile>
-      <ImageDBFile>{pluginDir}/EngineTemperatures_ALL_Images.zip</ImageDBFile>
     </parameters>
   </config>
 </plugin>

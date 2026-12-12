@@ -39,6 +39,9 @@ EXCHANGE="$TEMP/../exchange"
 g++ -std=c++03 $F "$EXCHANGE/test_exchange_host.cpp" "$EXCHANGE/exchange.cpp" -o test_temperature_exchange
 run test_temperature_exchange
 sh "$TEMP/../painter/test_host.sh" "$ROOT/apps/engine-temperatures/painter"
+g++ -std=c++03 $F -pthread "$TEMP/test_display_host.cpp" "$TEMP/warmup.cpp" "$EXCHANGE/exchange.cpp" \
+    -o test_temperature_display
+run test_temperature_display
 FAULTS="$ROOT/apps/fault-codes/page"
 g++ -std=c++03 $F "$FAULTS/test_records_host.cpp" "$FAULTS/records.cpp" -o test_fault_records_host
 run test_fault_records_host
