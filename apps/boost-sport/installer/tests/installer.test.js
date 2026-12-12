@@ -13,6 +13,9 @@ const { helper } = require('./helper');
 const { validateScales } = require('../payload');
 const { stage } = require('../stage');
 const quiet = () => {};
+const page = join(__dirname, '../../page');
+const library = (imports = ['app_export', 'core_export']) => Buffer.concat([elf(['pluginAppInfo'], imports),
+  Buffer.from('BoostSport\0/fs/ram3/boost-sport-frame\0')]);
 
 async function setup(t) {
   const root = await fs.mkdtemp(join(tmpdir(), 'boost-sport-'));
@@ -20,10 +23,11 @@ async function setup(t) {
   const unit = new FakeHeadUnit(join(root, 'unit'));
   await unit.seed();
   const remote = app.remote(unit);
-  for (const name of PAYLOAD) await fs.writeFile(join(root, name), name);
+  for (const name of PAYLOAD) await fs.writeFile(join(root, name), 'PK\x03\x04' + name, 'latin1');
+  for (const name of [MANIFEST, 'BoostSport.xml']) await fs.copyFile(join(page, name), join(root, name));
   for (const name of ['nbt_sport', 'sport_panel']) await fs.writeFile(join(root, name), helper(name));
   await fs.writeFile(join(root, SCALES), 'rpm=8000\nnm=600\n');
-  await fs.writeFile(join(root, LIBRARY), elf(['pluginAppInfo'], ['app_export', 'core_export']));
+  await fs.writeFile(join(root, LIBRARY), library());
   await fs.writeFile(join(root, 'symbols.txt'), 'libAppFramework.A.so app_export\nlibCoreFramework.A.so core_export\n');
   const target = join(root, 'staged');
   await stage(root, target);
@@ -60,8 +64,25 @@ test('a replaced helper fails both staging and installation without sending comm
   await assert.rejects(stage(root, join(root, 'invalid')), /Invalid sport_panel/);
   await assert.rejects(install(), /Invalid sport_panel/);
   files.sport_panel = helper('sport_panel');
-  files[LIBRARY] = elf(['pluginAppInfo'], ['wrong_import']);
+  files[LIBRARY] = library(['wrong_import']);
   await assert.rejects(install(), /symbol map mismatch/);
+  assert.deepEqual(unit.sent, []);
+});
+
+test('another app\'s library and damaged descriptors are refused before any command', async t => {
+  const { unit, install, files } = await setup(t);
+  const good = { ...files };
+  const wrong = {
+    [LIBRARY]: elf(['pluginAppInfo'], ['app_export', 'core_export']),
+    [MANIFEST]: Buffer.from(good[MANIFEST].toString().replace('216', '214')),
+    'BoostSport.xml': Buffer.from('<'),
+    'BoostSport_ALL_Texts.zip': Buffer.from('1'),
+  };
+  for (const [name, data] of Object.entries(wrong)) {
+    files[name] = data;
+    await assert.rejects(install(), /is not a (Boost Sport file|zip archive)/);
+    files[name] = good[name];
+  }
   assert.deepEqual(unit.sent, []);
 });
 

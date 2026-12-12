@@ -4,6 +4,7 @@ const { loadPayload: loadPage } = require('#nbt/page-payload');
 const { dynamicSymbols } = require('#nbt/elf-symbols');
 const { InstallError } = require('#nbt/errors');
 const { validateHelpers } = require('./helpers');
+const { validateIdentity } = require('./identity');
 const paths = require('./paths');
 
 const scales = /^rpm=[6789]000\r?\nnm=(?:500|600|640|700|750|800|900|1000)\r?\n$/;
@@ -24,6 +25,7 @@ function validatePayload(files, providers) {
     }
   }
   validateHelpers(files);
+  validateIdentity(files);
   const allowed = [...paths.HMI_LIBS, ...paths.RUNTIME_LIBS];
   try {
     const { imports, exports } = dynamicSymbols(files[paths.LIBRARY]);
