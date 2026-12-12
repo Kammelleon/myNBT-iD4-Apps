@@ -229,11 +229,11 @@ of such a combination shall not include the source code for the parts of the hea
 the PolyForm Noncommercial License keep that license, so a work that contains them may only be used and conveyed for
 noncommercial purposes.
 
-The readers `nbt_boost`, `nbt_sport` and `nbt_faults` are built with the MOST and DSI client of NBT-AAD
+The readers `nbt_boost`, `nbt_sport`, `nbt_faults` and `nbt_gearbox` are built with the MOST and DSI client of NBT-AAD
 (`platform/most-dsi/`, see [NBT-AAD](#nbt-aad)), which is under the PolyForm Noncommercial License 1.0.0, so these
 readers may only be used and conveyed for noncommercial purposes. The page libraries and the renderer `sport_panel`
-use GPL version 3 sources.
-Engine temperatures reads CDS and has no reader. The Apps Manager carries the app files it installs as separate
+use GPL version 3 sources. The Engine temperatures page reads CDS. Its standalone `nbt_gearbox` reader reads gearbox
+oil temperature over MOST. The Apps Manager carries the app files it installs as separate
 programs that keep their own terms, and it bundles Electron and ssh2, both under the MIT License; a release of it therefore may only be
 conveyed for noncommercial purposes as long as it carries the reader.
 
