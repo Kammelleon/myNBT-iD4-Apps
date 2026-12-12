@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// declarations of the head unit's iDrive framework classes the page calls, matching the symbols that
-// libAppFramework.A.so and libCoreFramework.A.so export (see symbols.txt of a page build)
+// the iDrive framework classes the page calls, as the head unit's framework libraries export them
 #ifndef APPS_BOOST_AND_TORQUE_PAGE_IDRIVE_FRAMEWORK_HPP
 #define APPS_BOOST_AND_TORQUE_PAGE_IDRIVE_FRAMEWORK_HPP
 
@@ -55,7 +54,8 @@ public:
     void addHandler(unsigned component, unsigned event, const FocusHandler& handler);
     bool updateModel(unsigned model, const ImageID& image);
     bool updateModel(unsigned model, const char* text);
-    void cdsAddPropertyChangedEventHandler(BasicString<char>& property, unsigned interval_ms, const CdsDelegate& handler);
+    void cdsAddPropertyChangedEventHandler(BasicString<char>& property, unsigned interval_ms,
+                                           const CdsDelegate& handler);
     void cdsRemovePropertyChangedEventHandler(BasicString<char>& property);
 private:
     // room for the framework's own members, larger than the base class needs
