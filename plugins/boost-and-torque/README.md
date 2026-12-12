@@ -7,7 +7,7 @@ plugin (`BoostAndTorque`) with its own installer. The main package does not cont
 |---|---|---|
 | `page/` | the iDrive plugin `libBoostAndTorque.so`, its layout, images and texts | GPL-3.0-only; `framework.hpp` PolyForm-Noncommercial-1.0.0 |
 | `reader/` | `nbt_boost`, which reads boost from the engine over the MOST diagnostic tunnel | GPL-3.0-only |
-| `installer/` | `boost_and_torque_installer.py`, which installs the page over SSH | GPL-3.0-only |
+| `installer/` | Boost and torque descriptor and SSH operations for the NBT iD4 Plugins app | GPL-3.0-only |
 | `simulate.py` | moving sample values for a PC or QEMU run of the page | GPL-3.0-only |
 
 Torque comes from the iDrive plugin of [NBT-CarPlay](https://github.com/Kammelleon/NBT-CarPlay), which must be
@@ -106,23 +106,40 @@ g++ -std=c++11 $F -I/src/platform/most-dsi -pthread -Wl,--wrap=clock_gettime $P/
 
 The torque writer's test, `apps/hmi-plugin/test_cds_torque_host.cpp`, is in NBT-CarPlay.
 
-The installer test runs on the PC: `python plugins/boost-and-torque/installer/test_installer.py`.
+Run `npm test` from the repository root to test the installer against a fake head unit and compare SSH commands
+and stdin hashes with the Python reference fixture.
 
 ## Install
 
-Put the page build's `payload/` and the reader's `nbt_boost` together in one folder next to the installer, with
-`remote.py`, `elf_symbols.py` and the base installer `installer/nbt_aa_installer.py`, or pass `--payload <folder>`.
-The SSH connection uses Paramiko 3.x and asks for the password.
+1. Connect the Windows PC to the original NBT over ENET with the ignition on and SSH root access enabled.
+2. Open the **NBT iD4 Plugins** portable app. Enter the head unit address (normally `169.254.199.99`), SSH port
+   (normally `22`), user (`root`) and password, then select **Connect**.
+3. Select **Boost and torque**. Read the disclaimer and tick both boxes to enable **Install / update** and
+   **Uninstall**. You can run **Check framework** to verify the required framework symbols before installing.
+4. Select **Install / update**. The app checks the framework again, copies the plugin files to
+   `/var/opt/hmi/data/rw/Plugins/BoostAndTorque/` and arms the startup guard. Updates preserve the refresh setting.
+5. When prompted, restart the head unit and open **Multimedia > Boost**.
 
-| Command | What it does |
+To run from source, stage the built page and reader from the repository root, then start Electron.
+
+```powershell
+node installer/tools/stage_payload.js build/boost-and-torque/page build/boost-and-torque/reader/nbt_boost
+npm start
+```
+
+The staging tool accepts the page output directory or its `payload` subdirectory. It copies the validated files
+to `build/payload/boost-and-torque/`. Run `npm run dist` after staging to package the payload with the portable app.
+
+## Usage
+
+| App control | What it does |
 |---|---|
-| `check` | checks that the head unit's framework exports every import of the page |
-| `install` | writes `/var/opt/hmi/data/rw/Plugins/BoostAndTorque/` and arms the page for the next boot; keeps the speed |
-| `speed 1\|2\|3\|slow\|normal\|fast` | sets the speed for the next time the page opens |
-| `status` | the RAM records, the guard markers, the speed and the last page log lines |
-| `logs --output <folder>` | copies the page log and the reader log |
-| `boost-once`, `boost-run --seconds N` | runs the reader by hand and saves its output |
-| `uninstall` | removes the plugin folder and the reader's copy in RAM |
+| **Refresh** | Sets Slow, Normal or Fast for the next time the page opens |
+| **Status** | Shows the RAM records, guard markers, current refresh setting and last 20 page log lines in **Log** |
+| **Save logs…** | Copies the page log and any available reader log to a folder you choose |
+| **Read boost once** | Reads both pressures once and saves the reader output to a folder you choose |
+| **Run boost reader…** | Runs the reader for 60, 120, 300 or 600 seconds and saves the output. Keep the iDrive page open for continuous reads |
+| **Uninstall** | Removes the plugin folder and the reader's copy in RAM |
 
 `simulate.py <ram-directory>` writes moving samples with the PC's monotonic clock. For QEMU, point it at a
 folder mapped to the guest's `/fs/ram3` and add `--follow-want`.
