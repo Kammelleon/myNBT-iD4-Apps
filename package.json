@@ -37,7 +37,8 @@
       "docs/images/boost-and-torque.png"
     ],
     "extraResources": [
-      { "from": "build/payload", "to": "payload" }
+      { "from": "build/payload", "to": "payload" },
+      { "from": ".", "to": "licenses", "filter": ["LICENSE.md", "LICENSE-GPL-3.0.txt", "LICENSE-PolyForm-Noncommercial-1.0.0.md", "NOTICE.md"] }
     ]
   }
 }
