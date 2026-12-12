@@ -37,7 +37,8 @@ function summary(state) {
   if (state.flags?.disabled) return 'Turned off';
   if (!state.installed) return 'Not installed';
   // install writes armed last, so a folder without it is an install or uninstall that did not finish
-  return state.flags?.armed ? 'Installed' : 'Incomplete';
+  if (!state.flags?.armed) return 'Incomplete';
+  return state.flags?.idle ? 'Not started' : 'Installed';
 }
 
 function render() {
@@ -48,7 +49,8 @@ function render() {
     choice.setAttribute('aria-pressed', String(choice.dataset.id === selected));
     const status = summary(states.get(choice.dataset.id));
     choice.querySelector('span').textContent = status;
-    choice.querySelector('span').dataset.tone = status === 'Installed' ? 'good' : ['Turned off', 'Incomplete'].includes(status) ? 'bad' : '';
+    choice.querySelector('span').dataset.tone = status === 'Installed' ? 'good' :
+      ['Turned off', 'Incomplete', 'Not started'].includes(status) ? 'bad' : '';
     choice.disabled = busy;
   }
   byId('connect').disabled = busy;
@@ -71,7 +73,8 @@ function render() {
   badge.hidden = !connected;
   badge.textContent = summary(state);
   const shown = summary(state);
-  badge.dataset.tone = shown === 'Installed' ? 'good' : ['Turned off', 'Incomplete', 'Status unavailable'].includes(shown) ? 'bad' : '';
+  badge.dataset.tone = shown === 'Installed' ? 'good' :
+    ['Turned off', 'Incomplete', 'Not started', 'Status unavailable'].includes(shown) ? 'bad' : '';
   byId('consent').hidden = consent || !connected;
   for (const action of actions) {
     const operation = action.dataset.operation;

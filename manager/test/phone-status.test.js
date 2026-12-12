@@ -54,7 +54,7 @@ test('phone status reads the loader, selected version and running slot without w
   const complete = [[0, ''], [0, 'running=a\nselected=b\n'], [0, '\x1fb\n'], [0, 'sample-version\n'], [0, ''],
     [1, ''], [0, '1 0\n']];
   assert.deepEqual(await phone.status(scripted(complete, commands), quiet), { installed: true, selected: 'b',
-    running: 'a', version: 'sample-version', flags: { armed: true, disabled: false } });
+    running: 'a', version: 'sample-version', flags: { armed: true, disabled: false, idle: false } });
   assert.deepEqual(commands, [
     `test -d '${PLUGIN}' && test -f '${PLUGIN}/libNbtAndroidAuto.so' && ` +
       `test -f '${PLUGIN}/NbtAndroidAuto.manifest' && test -d '${RT}'`,
@@ -65,22 +65,24 @@ test('phone status reads the loader, selected version and running slot without w
   ]);
   const absent = [[1, ''], [1, ''], [1, ''], [1, ''], [1, '']];
   assert.deepEqual(await phone.status(scripted(absent, []), quiet), { installed: false, selected: 'a',
-    running: null, version: null, flags: { armed: false, disabled: false } });
+    running: null, version: null, flags: { armed: false, disabled: false, idle: false } });
 });
 
 test('phone status shows a half-removed package as incomplete and a turned-off one as disabled', async () => {
   const commands = [];
   const partial = [[1, ''], [0, ''], [1, ''], [1, ''], [1, '']];
   const state = await phone.status(scripted(partial, commands), quiet);
-  assert.deepEqual([state.installed, state.flags], [true, { armed: false, disabled: false }]);
+  assert.deepEqual([state.installed, state.flags], [true, { armed: false, disabled: false, idle: false }]);
   assert.equal(commands[1], `test -e '${PLUGIN}' -o -e '${RT}'`);
   const off = [[0, ''], [0, 'running=disabled\n'], [0, 'a\n'], [0, 'v1\n'], [0, '']];
   const turnedOff = await phone.status(scripted(off, []), quiet);
-  assert.deepEqual([turnedOff.installed, turnedOff.flags], [true, { armed: true, disabled: true }]);
+  assert.deepEqual([turnedOff.installed, turnedOff.flags], [true, { armed: true, disabled: true, idle: false }]);
   const guarded = [[0, ''], [0, 'running=a\n'], [0, 'a\n'], [0, 'v1\n'], [0, ''], [1, ''], [0, '0 2\n']];
   assert.equal((await phone.status(scripted(guarded, []), quiet)).flags.disabled, true);
   const locked = [[0, ''], [0, 'running=a\n'], [0, 'a\n'], [0, 'v1\n'], [1, '']];
-  assert.deepEqual((await phone.status(scripted(locked, []), quiet)).flags, { armed: false, disabled: false });
+  assert.deepEqual((await phone.status(scripted(locked, []), quiet)).flags, { armed: false, disabled: false, idle: false });
+  const blocked = [[0, ''], [0, 'running=none\nselected=a\n'], [0, 'a\n'], [0, 'v1\n'], [0, ''], [1, ''], [1, '']];
+  assert.deepEqual((await phone.status(scripted(blocked, []), quiet)).flags, { armed: true, disabled: false, idle: true });
 });
 
 test('a phone payload without the loader pair or with odd targets is refused before any command', async t => {

@@ -12,13 +12,15 @@ async function slotState(nbt) {
   const info = await nbt.read('cat ' + quote(SLOT_INFO));
   let running = null;
   let disabled = false;
+  let idle = false;
   for (const line of ascii(info.stdout).split(/\r\n|[\n\r\v\f\x1c-\x1e]/)) {
     if (line === 'running=a' || line === 'running=b') running = line[8];
     if (line === 'running=disabled') disabled = true;
+    if (line === 'running=none') idle = true;
   }
   const slot = await nbt.read('cat ' + quote(SLOT_FILE));
   const selected = strip(ascii(slot.stdout)).toLowerCase().startsWith('b') ? 'b' : 'a';
-  return { running, selected, disabled };
+  return { running, selected, disabled, idle };
 }
 
 // the loader skips a slot that is still locked or misses its start files
@@ -36,8 +38,8 @@ async function turnedOff(nbt) {
   return /^\d+$/.test(skipped ?? '') && Number(skipped) >= 2;
 }
 
-function packageStatus(installed, running, selected, version, { complete = installed, disabled = false } = {}) {
-  return { installed, running, selected, version, flags: { armed: complete, disabled } };
+function packageStatus(installed, running, selected, version, { complete = installed, disabled = false, idle = false } = {}) {
+  return { installed, running, selected, version, flags: { armed: complete, disabled, idle } };
 }
 
 async function status(nbt, log = console.log) {
@@ -47,15 +49,18 @@ async function status(nbt, log = console.log) {
   const pair = (await nbt.read(command)).code === 0;
   // an install or uninstall that stopped half way leaves one of the folders
   const installed = pair || (await nbt.read(`test -e ${quote(PLUGIN)} -o -e ${quote(RT)}`)).code === 0;
-  const { running, selected, disabled: loaderOff } = await slotState(nbt);
+  const { running, selected, disabled: loaderOff, idle: loaderIdle } = await slotState(nbt);
   const { code, stdout } = await nbt.read(`cat '${RT}/slot-${selected}/version'`);
   const version = code === 0 ? strip(ascii(stdout)) || null : null;
   const complete = pair && await slotComplete(nbt, `${RT}/slot-${selected}`);
   const disabled = complete && (loaderOff || await turnedOff(nbt));
-  const state = !installed ? 'not installed' : disabled ? 'turned off' : complete ? 'installed' : 'incomplete';
+  // the loader ran in this start of the head unit and found no slot it may start
+  const idle = complete && !disabled && loaderIdle;
+  const state = !installed ? 'not installed' : disabled ? 'turned off' : !complete ? 'incomplete' :
+    idle ? 'not started in this start of the head unit' : 'installed';
   log(`Phone package: ${state}, selected slot ${selected.toUpperCase()}` +
     `, running slot ${running?.toUpperCase() ?? 'none'}${version ? ', version ' + version : ''}.`);
-  return packageStatus(installed, running, selected, version, { complete, disabled });
+  return packageStatus(installed, running, selected, version, { complete, disabled, idle });
 }
 
 module.exports = { ascii, strip, split, slotState, packageStatus, status };
