@@ -11,7 +11,8 @@ Page::Page(bmw::IDispatcher& dispatcher, const char* name, const bmw::Bundle& pa
     : PluginApp(dispatcher, bmw::BasicString<char>(name), params, config),
       tick_(*this, &Page::tick), proof_(*this, &Page::prove), registration_(*this, &Page::subscribe),
       created_(page_runtime::now_ms()), permission_(created_), reader_(created_), asked_(),
-      focused_(0), last_focused_(0), closing_(false), subscribed_(false), pending_(false), show_units_(false), units_(),
+      focused_(0), last_focused_(0), unit_page_(), closing_(false), subscribed_(false), pending_(false),
+      show_units_(false), units_(),
       read_line_(), clear_line_(), drawn_(), shown_() {
     pthread_mutex_init(&lock_, 0);
     pthread_mutex_init(&cds_lock_, 0);
@@ -94,6 +95,7 @@ bool Page::pressRead(void* object, const bmw::Parcel&) {
 void Page::switchScreen(unsigned state, uint64_t now) {
     const unsigned previous = last_focused_;
     focused_ = last_focused_ = state;
+    if (isUnit(state)) unit_page_[stateUnit(state, unit_base, page_count)] = (state - unit_base) % page_count;
     memset(drawn_, 0, sizeof drawn_);
     if (isResult(state)) {
         const Unit unit = stateUnit(state, result_base);

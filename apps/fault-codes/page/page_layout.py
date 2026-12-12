@@ -81,9 +81,9 @@ class Layout:
         screen = self.state(state, NAMES[unit], state - 1 if page else HOME)
         self.row(screen, 19)
         for index in range(page * PAGE_SIZE, min((page + 1) * PAGE_SIZE, LIMIT)):
-            detail = DETAIL + unit * LIMIT + index
-            self.row(screen, index % PAGE_SIZE, action=target(detail), hidden=True)
-            self.detail(detail, state, NAMES[unit])
+            slot = index % PAGE_SIZE
+            detail = DETAIL + unit * PAGE_SIZE + slot
+            self.row(screen, slot, action=target(detail), hidden=True)
         self.row(screen, 15, hidden=True)
         if page + 1 < PAGES:
             self.row(screen, 16, action=target(state + 1), hidden=True)
@@ -122,6 +122,8 @@ def write(output):
     for unit, name in enumerate(NAMES):
         for page in range(PAGES):
             layout.unit(unit, page)
+        for slot in range(PAGE_SIZE):
+            layout.detail(DETAIL + unit * PAGE_SIZE + slot, UNIT + unit * PAGES, name)
         layout.clear(unit, name)
     ET.indent(layout.root, space="  ")
     header = '<?xml version="1.0" encoding="UTF-8"?>\n<!-- SPDX-License-Identifier: GPL-3.0-only -->\n'

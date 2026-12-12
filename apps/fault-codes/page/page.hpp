@@ -56,7 +56,7 @@ private:
     pthread_mutex_t lock_, cds_lock_;
     Route routes_[last_state + 1], cds_routes_[2], clear_routes_[all];
     uint64_t asked_[2];
-    unsigned focused_, last_focused_;
+    unsigned focused_, last_focused_, unit_page_[all];
     bool closing_, subscribed_, pending_, show_units_;
     UnitResult units_[all];
     char read_line_[160], clear_line_[all][160];

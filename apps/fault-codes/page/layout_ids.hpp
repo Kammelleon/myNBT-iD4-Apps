@@ -7,7 +7,7 @@
 
 namespace faults {
 enum { home = 100, unit_base = 110, confirm_base = 130, result_base = 132 };
-enum { detail_base = 200, last_state = detail_base + 2 * fault_limit - 1, clear_action = 480 };
+enum { detail_base = 200, last_state = detail_base + all * page_size - 1, clear_action = 480 };
 enum { read_action = 475, read_again_action = 476 };
 enum { notice_row = 15, more_row = 16, read_row = 17, clear_row = 18, heading_row = 19 };
 

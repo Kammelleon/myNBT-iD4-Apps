@@ -124,8 +124,9 @@ static const char* wrap(const char* source, char (&text)[56]) {
 }
 
 void Page::drawDetail(unsigned state) {
-    const Unit unit = stateUnit(state, detail_base, fault_limit);
-    const unsigned index = (state - detail_base) % fault_limit;
+    const Unit unit = stateUnit(state, detail_base, page_size);
+    const unsigned slot = (state - detail_base) % page_size;
+    const unsigned index = unit_page_[unit] * page_size + slot;
     const UnitResult& entry = units_[unit];
     const Fault* fault = index < entry.count ? &entry.faults[index] : 0;
     row(state, 0, fault ? fault->code : "Fault unavailable");
