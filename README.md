@@ -28,7 +28,7 @@ the iDrive controller like any stock page and filled with live data from the car
 | **Live car data** | Engine values over the MOST diagnostic tunnel (DIDs, like ISTA reads them) and CDS values from iDrive |
 | **Light on the head unit** | The data is read only while the page is on screen, in a separate process |
 | **Startup guard** | A page that does not survive two minutes after loading is not loaded again: no boot loops |
-| **Installs on its own** | Each plugin has its own installer and its own folder; the stock iDrive files stay untouched |
+| **One app to manage them** | NBT iD4 Apps Manager finds the head unit, installs, updates and removes apps; each app keeps its own folder and the stock iDrive files stay untouched |
 
 ## Plugins
 
@@ -37,6 +37,22 @@ the iDrive controller like any stock page and filled with live data from the car
 | [**Boost and Torque**](plugins/boost-and-torque/) | **Multimedia > Boost** | Two dials: boost in bar (0 to 2.0) and engine torque in Nm (0 to 640) | Boost from the DME over MOST (DIDs 4205 and 4201); torque from CDS `engine.torque` |
 
 More pages are planned on the same base: other engine values, temperatures, pressures.
+
+## NBT iD4 Apps Manager
+
+<img src="docs/images/apps-manager.png" width="760" alt="NBT iD4 Apps Manager start screen with the connection form, the app list and Featured apps">
+
+A small Windows app that installs, updates and removes the apps on the head unit over the ENET cable. It runs without
+installing.
+
+- **Finds the head unit:** the magnifier in the address field searches the ENET network (169.254.x.x) on SSH ports
+  22 and 31. With several network ports on the PC, pick the one the cable is in, or leave it on **Automatic**.
+- **Shows each app** with a picture of its page, whether it is installed, and **Install**, **Update** or **Uninstall**.
+- **Checks before it writes:** it makes sure the head unit has everything the app needs, copies the files, reads them
+  back and arms the [startup guard](#features). Nothing is written until you tick the two boxes of the note.
+- **Says what went wrong** in plain words, with the full details in the log.
+- **Settings and tools** per app: the refresh rate, and under **Tools** the status, saving the logs and reading the
+  boost by hand.
 
 ## Install
 
