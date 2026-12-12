@@ -14,7 +14,8 @@ function listen(channel, callback) {
 contextBridge.exposeInMainWorld('installer', {
   initialize: () => invoke('initialize'),
   connect: options => invoke('connect', options),
-  search: () => invoke('search'),
+  adapters: () => invoke('adapters'),
+  search: options => invoke('search', options),
   cancelSearch: () => invoke('search-cancel'),
   onSearchProgress: callback => listen('search-progress', callback),
   consent: checks => invoke('consent', checks),

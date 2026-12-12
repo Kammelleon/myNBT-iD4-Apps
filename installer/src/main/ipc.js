@@ -2,13 +2,13 @@
 const { BrowserWindow, dialog, ipcMain } = require('electron');
 const { join } = require('node:path');
 const { DEFAULT_HOST, connect } = require('#nbt/ssh');
-const { discover } = require('#nbt/discover');
+const { discover, isLinkLocal, listAdapters } = require('#nbt/discover');
 const { InstallError } = require('#nbt/errors');
 const { consentStore } = require('./consent');
 const { discoverPlugins } = require('./plugins');
 
 function registerHandlers({ root, payload, userData, plugins = discoverPlugins(root), connectHeadUnit = connect,
-  findHeadUnit = discover }) {
+  findHeadUnit = discover, adapters = listAdapters }) {
   const consent = consentStore(userData);
   let transport;
   let busy = false;
@@ -42,10 +42,23 @@ function registerHandlers({ root, payload, userData, plugins = discoverPlugins(r
       ({ id, name, description, image, fileCount, readerDurations })),
   }));
 
-  handle('installer:search', async (_args, { log, send }) => {
+  // an adapter chosen in the window must still be one of the PC's adapters; none means automatic
+  function adapterAddress(localAddress) {
+    if (localAddress === undefined || localAddress === null || localAddress === '') return undefined;
+    if (!adapters().some(({ address }) => address === localAddress)) {
+      throw new InstallError('That network adapter is gone. Pick the adapter again.');
+    }
+    return localAddress;
+  }
+
+  handle('installer:adapters', async () => adapters());
+
+  handle('installer:search', async ({ localAddress } = {}, { log, send }) => {
+    const from = adapterAddress(localAddress);
     search = new AbortController();
     try {
-      return await findHeadUnit({ signal: search.signal, log, onProgress: progress => send('installer:search-progress', progress) });
+      return await findHeadUnit({ signal: search.signal, log, localAddress: from,
+        onProgress: progress => send('installer:search-progress', progress) });
     } finally {
       search = null;
     }
@@ -58,14 +71,18 @@ function registerHandlers({ root, payload, userData, plugins = discoverPlugins(r
     await consent.accept();
   });
 
-  handle('installer:connect', async ({ host, port, user, password }, { log, send }) => {
+  handle('installer:connect', async ({ host, port, user, password, localAddress }, { log, send }) => {
     if (typeof host !== 'string' || !host.trim() || !Number.isInteger(port) || port < 1 || port > 65535 ||
         typeof user !== 'string' || !user.trim() || typeof password !== 'string') {
       throw new InstallError('Enter a host, a port from 1 to 65535 and a user.');
     }
+    // automatic: a head unit on the ENET link is reached from the PC's only 169.254 adapter, if there is just one
+    let from = adapterAddress(localAddress);
+    const linked = adapters().filter(adapter => adapter.linkLocal);
+    if (from === undefined && isLinkLocal(host.trim()) && linked.length === 1) from = linked[0].address;
     transport?.close();
     transport = null;
-    const session = await connectHeadUnit({ host: host.trim(), port, user: user.trim(), password }, log, () => {
+    const session = await connectHeadUnit({ host: host.trim(), port, user: user.trim(), password, localAddress: from }, log, () => {
       if (session !== transport) return;
       transport = null;
       send('installer:disconnected');

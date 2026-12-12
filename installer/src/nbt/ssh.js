@@ -6,7 +6,7 @@ const { execute } = require('./ssh-exec');
 
 const DEFAULT_HOST = '169.254.199.99';
 
-function connect({ host = DEFAULT_HOST, port = 22, user = 'root', password }, log, onDisconnect) {
+function connect({ host = DEFAULT_HOST, port = 22, user = 'root', password, localAddress }, log, onDisconnect) {
   return new Promise((resolve, reject) => {
     const client = new Client();
     let fingerprint;
@@ -28,11 +28,11 @@ function connect({ host = DEFAULT_HOST, port = 22, user = 'root', password }, lo
     });
     client.once('ready', () => {
       ready = true;
-      log('SSH ' + user + '@' + host + ':' + port + '  host key ' + fingerprint);
+      log('SSH ' + user + '@' + host + ':' + port + (localAddress ? ' from ' + localAddress : '') + '  host key ' + fingerprint);
       resolve({ execute: (command, options) => execute(client, command, options), close: () => client.end() });
     });
     client.connect({
-      host, port, username: user, password,
+      host, port, username: user, password, ...(localAddress ? { localAddress } : {}),
       authHandler: ['password'], readyTimeout: 20000, keepaliveInterval: 15000,
       algorithms: {
         serverHostKey: { append: ['ssh-rsa'] },

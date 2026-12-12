@@ -3,21 +3,23 @@
 const assert = require('node:assert/strict');
 const net = require('node:net');
 const { test } = require('node:test');
-const { discover, parseArp, probe, subnetHosts } = require('#nbt/discover');
+const { discover, listAdapters, parseArp, probe, subnetHosts } = require('#nbt/discover');
 
 function fakeProbe(answers) {
   const asked = [];
-  const probeHost = async (host, port) => {
+  const from = [];
+  const probeHost = async (host, port, _signal, localAddress) => {
     asked.push(host + ':' + port);
+    from.push(localAddress);
     return answers[host + ':' + port] ?? null;
   };
-  return { asked, probeHost };
+  return { asked, from, probeHost };
 }
 
 test('the usual address is tried first, on both ports', async () => {
   const { asked, probeHost } = fakeProbe({ '169.254.199.99:31': 'SSH-2.0-OpenSSH' });
   const found = await discover({ probeHost, neighbours: async () => [], ownAddresses: () => ['169.254.1.2'] });
-  assert.deepEqual(found, { host: '169.254.199.99', port: 31, banner: 'SSH-2.0-OpenSSH' });
+  assert.deepEqual(found, { host: '169.254.199.99', port: 31, banner: 'SSH-2.0-OpenSSH', localAddress: '169.254.1.2' });
   assert.deepEqual(asked, ['169.254.199.99:22', '169.254.199.99:31']);
 });
 
@@ -33,16 +35,16 @@ test('the subnet scan finds a unit elsewhere and skips the PC itself', async () 
   const progress = [];
   const found = await discover({ probeHost, neighbours: async () => [], ownAddresses: () => ['169.254.3.19'],
     onProgress: value => progress.push(value) });
-  assert.deepEqual(found, { host: '169.254.3.20', port: 22, banner: 'SSH-2.0-x' });
+  assert.deepEqual(found, { host: '169.254.3.20', port: 22, banner: 'SSH-2.0-x', localAddress: '169.254.3.19' });
   assert.ok(!asked.includes('169.254.3.19:22'));
   assert.ok(asked.indexOf('169.254.199.1:22') < asked.indexOf('169.254.1.1:22'));
-  assert.ok(progress.length > 0 && progress.every(({ total }) => total === 254 * 254 - 2));
+  assert.ok(progress.length > 0 && progress.every(({ total }) => total === 254 * 254));
 });
 
-test('without a 169.254 address on the PC the subnet is not scanned', async () => {
+test('without a 169.254 address on the PC nothing is probed', async () => {
   const { asked, probeHost } = fakeProbe({});
   await assert.rejects(discover({ probeHost, neighbours: async () => [], ownAddresses: () => [] }), /^Error: No ENET link/);
-  assert.deepEqual(asked, ['169.254.199.99:22', '169.254.199.99:31']);
+  assert.deepEqual(asked, []);
 });
 
 test('cancelling stops the scan', async () => {
@@ -58,6 +60,44 @@ test('cancelling stops the scan', async () => {
   assert.ok(probes < 2000);
 });
 
+test('every probe leaves through the chosen adapter', async () => {
+  const { from, probeHost } = fakeProbe({ '169.254.7.7:22': 'SSH-2.0-x' });
+  const found = await discover({ probeHost, localAddress: '169.254.9.9', neighbours: async () => [],
+    ownAddresses: () => ['169.254.1.2', '169.254.9.9'] });
+  assert.equal(found.localAddress, '169.254.9.9');
+  assert.ok(from.every(address => address === '169.254.9.9'));
+});
+
+test('automatic mode tries each ENET adapter in turn', async () => {
+  const { from, probeHost } = fakeProbe({ '169.254.199.99:22@169.254.9.9': 'never' });
+  const seen = new Set();
+  const found = await discover({
+    probeHost: async (host, port, signal, localAddress) => {
+      seen.add(localAddress);
+      return host === '169.254.199.99' && localAddress === '169.254.9.9' ? 'SSH-2.0-x' : null;
+    },
+    neighbours: async () => [], ownAddresses: () => ['169.254.1.2', '169.254.9.9'],
+  });
+  assert.equal(found.localAddress, '169.254.9.9');
+  assert.deepEqual([...seen], ['169.254.1.2', '169.254.9.9']);
+  assert.equal(from.length, 0);
+});
+
+test('an adapter without a 169.254 address is refused', async () => {
+  await assert.rejects(discover({ localAddress: '192.168.0.5', ownAddresses: () => [] }), /^Error: No ENET link: the adapter/);
+});
+
+test('adapters: ENET first, virtual last, loopback and IPv6 left out', () => {
+  const list = listAdapters({
+    'vEthernet (WSL)': [{ family: 'IPv4', address: '172.30.0.1', internal: false }],
+    Ethernet: [{ family: 'IPv4', address: '192.168.0.10', internal: false }, { family: 'IPv6', address: 'fe80::1', internal: false }],
+    'Ethernet 2': [{ family: 'IPv4', address: '169.254.10.2', internal: false }],
+    'Loopback Pseudo-Interface 1': [{ family: 'IPv4', address: '127.0.0.1', internal: true }],
+  });
+  assert.deepEqual(list.map(({ name }) => name), ['Ethernet 2', 'Ethernet', 'vEthernet (WSL)']);
+  assert.deepEqual(list.map(({ linkLocal }) => linkLocal), [true, false, false]);
+});
+
 test('ARP output from Windows', () => {
   const text = `Interface: 169.254.10.2 --- 0x7
   Internet Address      Physical Address      Type
@@ -66,6 +106,8 @@ test('ARP output from Windows', () => {
   192.168.0.1           0c-0e-76-dc-f2-49     dynamic
   224.0.0.22            01-00-5e-00-00-16     static`;
   assert.deepEqual(parseArp(text), ['169.254.199.99']);
+  assert.deepEqual(parseArp(text, '169.254.10.2'), ['169.254.199.99']);
+  assert.deepEqual(parseArp(text, '169.254.99.1'), []);
 });
 
 test('subnet order and range', () => {
