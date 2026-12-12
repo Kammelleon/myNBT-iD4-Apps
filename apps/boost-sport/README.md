@@ -39,11 +39,12 @@ A rebuild replaces the staged copy. These settings affect only the bars and labe
 * `sport_panel` runs separately from HMI. It draws the 1024 × 374 panel on the CPU, coalesces identical frames
   and publishes at most 128 KiB per image. The page checks ownership, session, age and checksum. The refresh
   interval is at least 150 ms. Actual frame rate on the G98 head unit remains unmeasured.
-* The page reads [BMW CDS](https://bimmergestalt.github.io/BMWConnectedAnalysis/cds/) while focused, after an
-  initial three seconds. Fast fields are requested at most once per 300 ms each, temperatures once per 1500 ms.
-  The Classic framework stores GET and event delegates by the same property key. Only the dispatcher issues GETs.
-  A field can have one outstanding request. A late reply cannot start a second request or refresh a new session.
-  A lost reply leaves that property pending. Fast readings expire after 2.2 s, temperatures after 5 s.
+* The page subscribes to [BMW CDS](https://bimmergestalt.github.io/BMWConnectedAnalysis/cds/) change events at its
+  first visit, three seconds after the start at the earliest: 200 ms for the fast fields, one second for the
+  temperatures. The framework stores a subscription's handler before the request leaves, so the reply always finds
+  it. A steady value sends no event, so the focused page asks for a field that stayed quiet for one second
+  (temperatures: 2.5 s). A lost reply only means the next question. Fast readings expire after 2.2 s, temperatures
+  after 5 s. Events that arrive while the page is hidden are dropped.
 * Only after the first accepted image and a 2.2 s grace period can the page request missing fields from
   [nbt_sport](reader/README.md). It shares the Boost and Torque reader lock, reads one DID at a time and
   never writes ECU settings. A failed reader leaves the page on CDS until the next entry. The RPM signal

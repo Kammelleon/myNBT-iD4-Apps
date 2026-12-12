@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// One stable delegate per property until its asynchronous reply arrives.
+// when to ask CDS for a value that sent no change event
 #ifndef APPS_BOOST_SPORT_PAGE_POLL_HPP
 #define APPS_BOOST_SPORT_PAGE_POLL_HPP
 #include "apps/boost-sport/page/measurements.hpp"
@@ -7,25 +7,18 @@
 namespace sport_page {
 class Poll {
 public:
-    Poll() : sent_(0), last_(0), session_(0) {}
+    Poll() : asked_(0) {}
 
-    bool begin(uint64_t now, unsigned session, unsigned interval_ms) {
-        if (sent_ || !now || (session == session_ && recent(now, last_, interval_ms))) return false;
-        last_ = sent_ = now;
-        session_ = session;
+    bool due(uint64_t now, uint64_t received, unsigned quiet_ms) {
+        const uint64_t latest = received > asked_ ? received : asked_;
+        if (!now || recent(now, latest, quiet_ms)) return false;
+        asked_ = now;
         return true;
     }
 
-    void refresh() { last_ = 0; }
-
-    uint64_t finish(uint64_t now, unsigned session) {
-        const uint64_t stamp = session == session_ && recent(now, sent_, 1500) ? sent_ : 0;
-        sent_ = 0;
-        return stamp;
-    }
+    void refresh() { asked_ = 0; }
 private:
-    uint64_t sent_, last_;
-    unsigned session_;
+    uint64_t asked_;
 };
 
 struct Permission {

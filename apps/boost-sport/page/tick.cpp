@@ -92,6 +92,7 @@ void Page::dispatch(unsigned slot) {
             ++generation_;
             entered_ = lastFrame_ = now;
             memset(samples_, 0, sizeof samples_);
+            for (int i = 0; i < 4; ++i) polls_[i].refresh();
             clearRequests();
             firstQuery_ = 0;
             seen_ = permission_.mask = sequence_ = 0;
@@ -111,6 +112,7 @@ void Page::dispatch(unsigned slot) {
     const bool query = shown_ && pending_ && started_ && !recent(now, created_, 3000);
     if (query && !firstQuery_) firstQuery_ = now;
     pthread_mutex_unlock(&lock_);
+    if (query) subscribe();
     if (query) requestCurrent();
 }
 }

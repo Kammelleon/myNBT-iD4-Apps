@@ -1,24 +1,20 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// Cross-check the CDS handover and the worker's permission record.
+// when a quiet CDS value is asked for again, and the worker's permission record
 #include "apps/boost-sport/page/poll.hpp"
 #include <assert.h>
 
 using namespace sport_page;
 
-static void delayedReplies() {
+static void quietValues() {
     Poll rpm;
-    assert(rpm.begin(1000, 1, 300));
+    assert(rpm.due(1000, 0, 1000));
+    assert(!rpm.due(1500, 0, 1000));
+    assert(!rpm.due(2100, 1900, 1000));
+    assert(rpm.due(2900, 1900, 1000));
+    assert(!rpm.due(3000, 1900, 1000));
     rpm.refresh();
-    assert(!rpm.begin(1100, 1, 300));
-    assert(!rpm.begin(1200, 2, 300));
-    assert(!rpm.finish(1200, 2));
-    assert(rpm.begin(1201, 2, 300));
-    assert(rpm.finish(1210, 2) == 1201);
-    assert(!rpm.finish(1300, 2));
-    assert(!rpm.begin(1400, 2, 300));
-    assert(rpm.begin(1501, 2, 300));
-    assert(!rpm.finish(3001, 2));
-    assert(rpm.begin(3002, 2, 300));
+    assert(rpm.due(3000, 1900, 1000));
+    assert(!rpm.due(0, 0, 1000));
 }
 
 static void partialRecovery() {
@@ -39,7 +35,7 @@ static void partialRecovery() {
 }
 
 int main() {
-    delayedReplies();
+    quietValues();
     partialRecovery();
-    puts("Sport asynchronous replies and partial CDS recovery passed");
+    puts("Sport quiet CDS values and partial CDS recovery passed");
 }

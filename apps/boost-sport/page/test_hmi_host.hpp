@@ -23,7 +23,7 @@ static FocusHandler focus;
 static bool focused;
 static std::atomic<Runnable*> queue(0);
 static CdsDelegate rpm;
-static unsigned requests;
+static unsigned requests, subscriptions;
 
 template<class T> BasicString<T>::BasicString(const T* text) : characters_(const_cast<T*>(text)) {}
 template<class T> BasicString<T>::~BasicString() {}
@@ -37,12 +37,16 @@ void PluginApp::post(Runnable* task, unsigned delay_ms) {
     // A wall clock jump would strand any delayed refresh in the BMW queue.
     if (!delay_ms) assert(!queue.exchange(task));
 }
-void PluginApp::cdsGetPropertyAsync(BasicString<char>& name, const CdsDelegate& delegate) {
-    if (!strcmp(name.data(), "engine.RPMSpeed")) {
-        rpm = delegate;
-        ++requests;
-    }
+// the real framework drops a reply whose property was never subscribed
+void PluginApp::cdsGetPropertyAsync(BasicString<char>& name, const CdsDelegate&) {
+    assert(subscriptions == 4);
+    if (!strcmp(name.data(), "engine.RPMSpeed")) ++requests;
 }
+void PluginApp::cdsAddPropertyChangedEventHandler(BasicString<char>& name, unsigned, const CdsDelegate& delegate) {
+    if (!strcmp(name.data(), "engine.RPMSpeed")) rpm = delegate;
+    ++subscriptions;
+}
+void PluginApp::cdsRemovePropertyChangedEventHandler(BasicString<char>&) { --subscriptions; }
 static void setFocus(bool active) {
     focused = active;
     assert(focus.function(focus.object, Parcel()));

@@ -43,24 +43,24 @@ int main() {
     usleep(3100000);
     bmw::setFocus(true);
     bmw::dispatch();
-    assert(bmw::requests == 1);
-    bmw::setFocus(false);
-    bmw::setFocus(true);
-    bmw::dispatch();
-    assert(bmw::requests == 1);
-    rpmValue(3000);
-    bmw::dispatch();
-    assert(!(input().data.valid & SPORT_RPM));
-    assert(bmw::requests == 2);
+    assert(bmw::subscriptions == 4 && bmw::requests == 1);
     rpmValue(900);
     bmw::dispatch();
     const SportData fresh = input().data;
-    assert(fresh.rpm == 900 && (fresh.valid & SPORT_RPM));
+    assert(fresh.rpm == 900 && (fresh.valid & SPORT_RPM) && bmw::requests == 1);
+    // a value that stays quiet is asked for again
+    for (unsigned i = 0; i < 9; ++i) bmw::dispatch();
+    assert(bmw::requests == 2);
+    bmw::setFocus(false);
+    bmw::dispatch();
+    bmw::setFocus(true);
+    bmw::dispatch();
+    assert(!(input().data.valid & SPORT_RPM) && bmw::requests == 3);
     bmw::setFocus(false);
     bmw::dispatch();
     page.close();
-    assert(access("active", F_OK) != 0);
+    assert(!bmw::subscriptions && access("active", F_OK) != 0);
     assert(!unlink(RAM3_SPORT_LOADED));
     assert(allow());
-    puts("PASS interrupted visit after proof, delayed GET, valid new-session RPM, clean exit and next startup");
+    puts("PASS interrupted visit after proof, CDS subscription, quiet value, new visit, clean exit and next startup");
 }

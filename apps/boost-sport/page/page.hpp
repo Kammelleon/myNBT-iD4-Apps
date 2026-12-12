@@ -31,7 +31,9 @@ private:
     static bool focus(void*, const bmw::Parcel&);
     static bool refresh(void*, const bmw::Parcel&);
     static bool receive(void*, const bmw::BasicString<unsigned short>&);
+    void subscribe();
     void requestCurrent();
+    void unsubscribe();
     static void wake(void*, unsigned);
     void blank();
     void prove();
@@ -44,12 +46,12 @@ private:
     void requestReader(uint64_t, unsigned);
     Task proof_, tick_, rescue_;
     Wakeup wakeup_;
-    pthread_mutex_t lock_;
+    pthread_mutex_t lock_, cds_lock_;
     Subscription routes_[4];
     Poll polls_[4];
     Permission permission_;
     Sample samples_[5];
-    bool shown_, pending_, closing_, started_, failed_, hasImage_, readerTried_;
+    bool shown_, pending_, closing_, started_, failed_, hasImage_, readerTried_, subscribed_;
     unsigned generation_, sequence_, seen_, timer_, queued_, live_, blankTries_;
     uint64_t created_, entered_, lastFrame_, firstQuery_;
     pid_t panel_, reader_;
