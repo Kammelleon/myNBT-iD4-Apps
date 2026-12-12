@@ -4,12 +4,13 @@
 
 #include "platform/idrive/idrive_framework.hpp"
 #include "platform/idrive/page_runtime.hpp"
-#include "temperatures.hpp"
+#include "apps/engine-temperatures/page/temperatures.hpp"
+#include "apps/engine-temperatures/ram_files.h"
 #include <pthread.h>
 
 namespace temperatures {
 inline void log(const char* message) {
-    page_runtime::log("/fs/ram3/engine-temperatures-page.log", message);
+    page_runtime::log(RAM3_TEMPERATURES_PAGE_LOG, message);
 }
 
 class Page : public bmw::PluginApp {

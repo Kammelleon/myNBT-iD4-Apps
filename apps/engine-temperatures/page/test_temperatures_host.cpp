@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-#include "temperature_parser.hpp"
+#include "apps/engine-temperatures/page/temperature_parser.hpp"
 #include <assert.h>
 
 using namespace temperatures;

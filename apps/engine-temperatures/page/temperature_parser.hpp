@@ -2,7 +2,7 @@
 #ifndef ENGINE_TEMPERATURES_PARSER_HPP
 #define ENGINE_TEMPERATURES_PARSER_HPP
 
-#include "temperatures.hpp"
+#include "apps/engine-temperatures/page/temperatures.hpp"
 
 namespace temperatures {
 template<class Char>

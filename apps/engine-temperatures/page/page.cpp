@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-#include "page.hpp"
+#include "apps/engine-temperatures/page/page.hpp"
 
 namespace temperatures {
 namespace {
@@ -7,7 +7,7 @@ const unsigned proof_delay = 120000;
 #define APP_DIR "/var/opt/hmi/data/rw/Plugins/EngineTemperatures"
 const page_guard::Paths paths = {
     APP_DIR, APP_DIR "/armed", APP_DIR "/attempt", APP_DIR "/attempt.tmp",
-    APP_DIR "/disabled", APP_DIR "/disabled.tmp", "/fs/ram3/engine-temperatures-loaded",
+    APP_DIR "/disabled", APP_DIR "/disabled.tmp", RAM3_TEMPERATURES_PAGE_LOADED,
     "/fs/usb0/disable_aacp.txt", "/fs/usb1/disable_aacp.txt"
 };
 #undef APP_DIR
