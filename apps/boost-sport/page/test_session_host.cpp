@@ -31,8 +31,9 @@ static void newBoot() {
 // A proven start leaves no attempt, so a drive that ends early cannot disable the app.
 static void provenStart() {
     using namespace sport_page;
+    const Install first = installed();
     assert(allow() && access("attempt", F_OK) == 0);
-    assert(proveStart() && access("proven", F_OK) == 0 && access("attempt", F_OK) != 0);
+    assert(proveStart(first) && access("proven", F_OK) == 0 && access("attempt", F_OK) != 0);
     newBoot();
     assert(allow() && access("attempt", F_OK) != 0);
     newBoot();
@@ -40,13 +41,19 @@ static void provenStart() {
     // a second load in the same boot still disables
     assert(!allow() && !unlink("disabled"));
     newBoot();
-    assert(!unlink("proven"));
+    // a page left running by a reinstall writes no proof for the new library
+    assert(!unlink("proven") && allow());
+    library("second build");
+    assert(proveStart(first) && access("proven", F_OK) != 0 && access("attempt", F_OK) != 0);
+    assert(beginDrawing() && !endDrawing(first, true) && access("displayed", F_OK) != 0 && !unlink("active"));
+    newBoot();
 }
 
 static void guards() {
     using namespace sport_page;
     assert(!allow());
     assert(page_guard::mark(".", "armed", "armed.tmp"));
+    library("first");
     provenStart();
     assert(allow() && page_guard::prove(guard));
     // a first display that never ended disables the app at the next start

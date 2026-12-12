@@ -75,8 +75,8 @@ bool Page::update(uint64_t now) {
     }
     if (trial_ && firstShown_ && now - firstShown_ >= SPORT_DRAW_PROOF_MS) {
         trial_ = false;
-        drawn_ = endDrawing(true);
-        note(drawn_ ? "display proven" : "display proof write failed");
+        drawn_ = endDrawing(install_, true);
+        note(drawn_ ? "display proven" : "display proof not written");
     }
     const bool ready = sequence_ && recent(now, lastFrame_, 1400) && alive(panel_);
     requestReader(now, ready ? demandMask(samples_, now, firstQuery_) : 0);
@@ -117,7 +117,7 @@ void Page::dispatch(unsigned slot) {
         seen_ = permission_.mask = sequence_ = panelStarts_ = readerStarts_ = 0;
         unlink(RAM3_SPORT_FRAME);
         // only the first display is guarded on flash, until one visit has drawn for a while
-        trial_ = !drawn_;
+        trial_ = !drawn_ && current(install_);
         if (trial_ && !beginDrawing()) fail("display guard write failed");
     }
     if (shown_ && !closing_ && (!now || !update(now))) fail("panel or heartbeat failed");

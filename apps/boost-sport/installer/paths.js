@@ -17,8 +17,9 @@ for (const list of [page.FILES, page.WRITABLE, page.MANAGED]) {
 }
 // proven: this installation survived a start; active: the panel is being drawn for the first time;
 // displayed: one visit drew it for a while
+const PROOFS = ['proven', 'proven.tmp', 'displayed', 'displayed.tmp', 'active', 'active.tmp'];
 page.FLAGS.push('proven', 'active', 'displayed');
-page.MANAGED.push('proven', 'proven.tmp', 'active', 'active.tmp', 'displayed', 'displayed.tmp');
+page.MANAGED.push(...PROOFS);
 const PAYLOAD = [...page.FILES.filter(name => name !== page.MANIFEST), ...programs, SCALES, page.MANIFEST];
 
-module.exports = { ...page, PAYLOAD, LOGS, SCALES };
+module.exports = { ...page, PAYLOAD, PROOFS, LOGS, SCALES };

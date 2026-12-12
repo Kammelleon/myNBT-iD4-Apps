@@ -36,6 +36,7 @@ async function install(nbt, providers, files, log = console.log, progress = () =
   }
   progress('guard');
   await nbt.clearRuntime?.({ check: false });
+  await nbt.resetProofs?.();
   for (const name of ['disabled', 'attempt', 'disabled.tmp', 'attempt.tmp']) await nbt.remove(name);
   await nbt.resetSettings?.();
   await nbt.write('armed', Buffer.from('1\n'));

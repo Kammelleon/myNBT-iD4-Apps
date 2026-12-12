@@ -11,7 +11,8 @@ const unsigned proof_ms = SPORT_PROOF_MS, max_faults = 3, proof_tries = 3, proof
 Page::Page(bmw::IDispatcher& d, const char* name, const bmw::Bundle& params, const bmw::Bundle& config)
     : PluginApp(d, bmw::BasicString<char>(name), params, config),
       proof_(*this, &Page::prove), tick_(*this, &Page::tick), rescue_(*this, &Page::rescue),
-      wakeup_(wake, this), proofClock_(proofDue, this), routes_(), polls_(), permission_(), samples_(),
+      wakeup_(wake, this), proofClock_(proofDue, this), install_(installed()),
+      routes_(), polls_(), permission_(), samples_(),
       shown_(false), pending_(false), closing_(false), started_(false), failed_(false), hasImage_(false),
       subscribed_(false), proofDone_(present(started)), drawn_(present(drawn)), trial_(false),
       generation_(0), sequence_(0), seen_(0), timer_(0), queued_(0), live_(0), blankTries_(0),
@@ -69,7 +70,7 @@ void Page::prove() {
     const bool open = !closing_ && !proofDone_;
     if (open && age >= proof_ms) {
         // a write that failed is tried again when the clock asks next
-        const bool proven = proveStart();
+        const bool proven = proveStart(install_);
         proofDone_ = proven || ++proofTries_ >= proof_tries;
         note(proven ? "startup proven" : "startup proof failed");
     }
@@ -88,7 +89,7 @@ void Page::fail(const char* reason) {
 
 void Page::leave() {
     clearRequests();
-    if (trial_) endDrawing(false);
+    if (trial_) endDrawing(install_, false);
     trial_ = started_ = false;
 }
 

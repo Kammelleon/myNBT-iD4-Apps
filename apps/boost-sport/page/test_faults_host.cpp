@@ -9,6 +9,7 @@
 using namespace sport_page;
 
 static void start() {
+    library("first");
     unlink("active");
     assert(page_guard::mark(".", "displayed", "displayed.tmp"));
     broken = false;

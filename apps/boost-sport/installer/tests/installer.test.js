@@ -96,11 +96,26 @@ test('another app\'s library and damaged descriptors are refused before any comm
 });
 
 test('a reinstall makes the new library prove its start and its first display again', async t => {
-  const { directory, install } = await setup(t);
+  const { directory, unit, install } = await setup(t);
   await install();
-  for (const name of ['proven', 'displayed']) await fs.writeFile(join(directory, name), '1\n');
+  const proofs = ['proven', 'displayed', 'active'];
+  for (const name of proofs) await fs.writeFile(join(directory, name), '1\n');
+  // a refused install changes nothing, and one that breaks off before the files are complete keeps the proofs
+  await fs.mkdir(join(directory, 'attempt.tmp'));
+  await assert.rejects(install(), /Expected a regular page file/);
+  await fs.rmdir(join(directory, 'attempt.tmp'));
+  assert.deepEqual((await fs.readdir(directory)).sort(), [...PAYLOAD, 'armed', ...proofs].sort());
+  unit.corrupt = MANIFEST;
+  await assert.rejects(install(), /Read-back mismatch/);
+  for (const name of proofs) assert.equal(await fs.readFile(join(directory, name), 'utf8'), '1\n');
+  unit.corrupt = null;
+  unit.sent.length = 0;
   await install();
   assert.deepEqual((await fs.readdir(directory)).sort(), [...PAYLOAD, 'armed'].sort());
+  // the proofs go after the last payload file and before the app is armed
+  const last = text => unit.sent.findLastIndex(command => command.includes(text));
+  const reset = last("rm -f '" + managedPath('proven') + "'");
+  assert.ok(reset > last(managedPath(MANIFEST)) && reset < last(managedPath('armed')));
 });
 
 test('failed update and uninstall retain active until a successful reinstall', async t => {
@@ -111,7 +126,7 @@ test('failed update and uninstall retain active until a successful reinstall', a
   const marker = join(directory, 'active');
   await fs.writeFile(marker, '1\n');
   assert.equal((await app.status(remote, quiet)).proven, false);
-  for (const name of ['sport_panel', SCALES, MANIFEST, 'armed']) {
+  for (const name of ['sport_panel', SCALES, MANIFEST]) {
     unit.corrupt = name;
     await assert.rejects(install(), /Read-back mismatch/);
     await assert.rejects(fs.stat(join(directory, 'armed')), { code: 'ENOENT' });

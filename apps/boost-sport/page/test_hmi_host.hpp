@@ -64,6 +64,12 @@ namespace sport_page {
 static bool visible, blur, broken;
 static unsigned clears, rejected;
 static unsigned panels, readers, gone, counted;
+// the page ties its proofs to the library file it was loaded from
+static void library(const char* contents) {
+    unlink("libBoostSport.so");
+    const int fd = open("libBoostSport.so", O_WRONLY | O_CREAT | O_EXCL, 0644);
+    assert(fd >= 0 && write(fd, contents, strlen(contents)) == ssize_t(strlen(contents)) && !close(fd));
+}
 static pid_t launch(bool panel) {
     ++(panel ? panels : readers);
     return panel ? 7 : 9;

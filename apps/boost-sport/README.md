@@ -91,7 +91,11 @@ Drawing the panel is new to the head unit, so its first display is proven once a
 `active` before the first image. When a visit has drawn for 20 seconds the page writes `displayed` and removes
 `active`; leaving earlier removes `active` and the next visit tries again. If the head unit goes down while
 `active` is there, the next start disables the app. After `displayed` exists no visit writes to flash, so
-switching the car off on the page is harmless. A reinstall removes `proven` and `displayed`.
+switching the car off on the page is harmless.
+
+A reinstall removes `proven`, `displayed` and `active` once the new files are in place and before it arms them,
+so the new library proves itself. A page that keeps running from the replaced library compares the library file
+with the one it was loaded from and leaves these markers alone.
 
 A fault while the page is shown (no frame from the painter, a refused image, a failed timer) ends that visit and
 clears the panel. Nothing is written to flash and the next visit tries again; after three faults the page stays

@@ -47,6 +47,7 @@ private:
     void requestReader(uint64_t, unsigned);
     Task proof_, tick_, rescue_;
     Wakeup wakeup_, proofClock_;
+    const Install install_;
     pthread_mutex_t lock_, cds_lock_;
     Subscription routes_[4];
     Poll polls_[4];

@@ -4,6 +4,7 @@
 #define APPS_BOOST_SPORT_PAGE_SESSION_HPP
 #include "apps/boost-sport/exchange/exchange.h"
 #include "platform/idrive/page_runtime.hpp"
+#include <sys/stat.h>
 
 #ifndef SPORT_PROOF_MS
 #define SPORT_PROOF_MS 120000
@@ -17,6 +18,33 @@ const page_guard::Paths guard = {
     "/fs/usb0/disable_aacp.txt", "/fs/usb1/disable_aacp.txt"
 };
 const char started[] = SPORT_HOME "/proven", drawing[] = SPORT_HOME "/active", drawn[] = SPORT_HOME "/displayed";
+
+// the library file this page was loaded from
+struct Install {
+    dev_t device;
+    ino_t file;
+    time_t written;
+    off_t size;
+    bool known;
+};
+inline Install installed() {
+    struct stat s;
+    Install now = Install();
+    if (stat(SPORT_HOME "/libBoostSport.so", &s) == 0) {
+        now.device = s.st_dev;
+        now.file = s.st_ino;
+        now.written = s.st_mtime;
+        now.size = s.st_size;
+        now.known = true;
+    }
+    return now;
+}
+// A page that keeps running after a reinstall must leave the new library's proofs alone.
+inline bool current(const Install& origin) {
+    const Install now = installed();
+    return origin.known && now.known && origin.device == now.device && origin.file == now.file &&
+           origin.written == now.written && origin.size == now.size;
+}
 
 inline void note(const char* message) {
     page_runtime::log(RAM3_SPORT_PAGE_LOG, message);
@@ -39,14 +67,15 @@ inline bool allow() {
     return false;
 }
 // Either proof is written before its attempt goes, so a power cut between the two leaves the proof.
-inline bool proveStart() {
-    page_guard::mark(guard.directory, started, SPORT_HOME "/proven.tmp");
+inline bool proveStart(const Install& origin) {
+    if (current(origin)) page_guard::mark(guard.directory, started, SPORT_HOME "/proven.tmp");
     return page_guard::prove(guard) || page_guard::absent(guard.attempt);
 }
 inline bool beginDrawing() {
     return page_guard::mark(guard.directory, drawing, SPORT_HOME "/active.tmp");
 }
-inline bool endDrawing(bool proven) {
+inline bool endDrawing(const Install& origin, bool proven) {
+    if (!current(origin)) return false;
     const bool kept = proven && page_guard::mark(guard.directory, drawn, SPORT_HOME "/displayed.tmp");
     unlink(drawing);
     page_guard::sync_directory(guard.directory);
