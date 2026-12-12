@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // diagnostic request, reply decoding and pressure arithmetic
-#ifndef PLUGINS_BOOST_AND_TORQUE_READER_BOOST_CALC_HPP
-#define PLUGINS_BOOST_AND_TORQUE_READER_BOOST_CALC_HPP
+#ifndef PLUGINS_BOOST_AND_TORQUE_READER_BOOST_DIAGNOSTICS_HPP
+#define PLUGINS_BOOST_AND_TORQUE_READER_BOOST_DIAGNOSTICS_HPP
 
 #include <stddef.h>
 #include <stdint.h>

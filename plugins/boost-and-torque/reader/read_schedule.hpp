@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // when the next live and ambient reads are due
-#ifndef PLUGINS_BOOST_AND_TORQUE_READER_SCHEDULE_HPP
-#define PLUGINS_BOOST_AND_TORQUE_READER_SCHEDULE_HPP
+#ifndef PLUGINS_BOOST_AND_TORQUE_READER_READ_SCHEDULE_HPP
+#define PLUGINS_BOOST_AND_TORQUE_READER_READ_SCHEDULE_HPP
 
-#include "plugins/boost-and-torque/reader/boost_calc.hpp"
+#include "plugins/boost-and-torque/reader/boost_diagnostics.hpp"
 #include <limits.h>
 
 namespace boost {

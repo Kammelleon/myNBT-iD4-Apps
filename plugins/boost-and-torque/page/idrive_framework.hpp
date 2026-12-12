@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // declarations of the head unit's iDrive framework classes the page calls, matching the symbols that
 // libAppFramework.A.so and libCoreFramework.A.so export (see symbols.txt of a page build)
-#ifndef PLUGINS_BOOST_AND_TORQUE_PAGE_FRAMEWORK_HPP
-#define PLUGINS_BOOST_AND_TORQUE_PAGE_FRAMEWORK_HPP
+#ifndef PLUGINS_BOOST_AND_TORQUE_PAGE_IDRIVE_FRAMEWORK_HPP
+#define PLUGINS_BOOST_AND_TORQUE_PAGE_IDRIVE_FRAMEWORK_HPP
 
 namespace bmw {
 class IDispatcher;

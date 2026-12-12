@@ -3,9 +3,9 @@
 #ifndef PLUGINS_BOOST_AND_TORQUE_PAGE_PAGE_HPP
 #define PLUGINS_BOOST_AND_TORQUE_PAGE_PAGE_HPP
 
-#include "plugins/boost-and-torque/page/reader_start.hpp"
-#include "plugins/boost-and-torque/page/shown.hpp"
-#include "plugins/boost-and-torque/page/framework.hpp"
+#include "plugins/boost-and-torque/page/reader_start_policy.hpp"
+#include "plugins/boost-and-torque/page/shown_dials.hpp"
+#include "plugins/boost-and-torque/page/idrive_framework.hpp"
 #include "plugins/boost-and-torque/page/torque_sample.hpp"
 #include <pthread.h>
 

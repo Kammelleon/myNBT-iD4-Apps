@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // command line options of the reader
-#ifndef PLUGINS_BOOST_AND_TORQUE_READER_OPTIONS_HPP
-#define PLUGINS_BOOST_AND_TORQUE_READER_OPTIONS_HPP
+#ifndef PLUGINS_BOOST_AND_TORQUE_READER_COMMAND_LINE_HPP
+#define PLUGINS_BOOST_AND_TORQUE_READER_COMMAND_LINE_HPP
 
-#include "plugins/boost-and-torque/reader/schedule.hpp"
+#include "plugins/boost-and-torque/reader/read_schedule.hpp"
 #include <errno.h>
 #include <stdlib.h>
 #include <string.h>

@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // continuous reads while the page wants them, and the failure report
-#ifndef PLUGINS_BOOST_AND_TORQUE_READER_CONTINUOUS_HPP
-#define PLUGINS_BOOST_AND_TORQUE_READER_CONTINUOUS_HPP
+#ifndef PLUGINS_BOOST_AND_TORQUE_READER_CONTINUOUS_READING_HPP
+#define PLUGINS_BOOST_AND_TORQUE_READER_CONTINUOUS_READING_HPP
 
-#include "plugins/boost-and-torque/reader/options.hpp"
-#include "plugins/boost-and-torque/reader/files.hpp"
-#include "plugins/boost-and-torque/reader/transport.hpp"
+#include "plugins/boost-and-torque/reader/command_line.hpp"
+#include "plugins/boost-and-torque/reader/ram_records.hpp"
+#include "plugins/boost-and-torque/reader/most_transport.hpp"
 
 namespace boost {
 

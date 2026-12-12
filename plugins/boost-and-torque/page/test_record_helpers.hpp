@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // fake RAM records and a fixed monotonic time for the page's host tests
-#ifndef PLUGINS_BOOST_AND_TORQUE_PAGE_TEST_RECORDS_HPP
-#define PLUGINS_BOOST_AND_TORQUE_PAGE_TEST_RECORDS_HPP
+#ifndef PLUGINS_BOOST_AND_TORQUE_PAGE_TEST_RECORD_HELPERS_HPP
+#define PLUGINS_BOOST_AND_TORQUE_PAGE_TEST_RECORD_HELPERS_HPP
 
-#include "plugins/boost-and-torque/page/values.hpp"
+#include "plugins/boost-and-torque/page/dial_values.hpp"
 #include <assert.h>
 #include <string.h>
 

@@ -97,7 +97,7 @@ def main():
     most = ROOT / "platform/most-dsi"
     binary = out / "nbt_boost"
     command = [qnx.tool("qcc"), *qnx.CXX_FLAGS, "-I" + most.as_posix(), "-I" + ROOT.as_posix(),
-               "nbt_boost.cpp", "transport.cpp", "transport_events.cpp", (most / "dsi_client.cpp").as_posix(),
+               "boost_reader.cpp", "most_transport.cpp", "most_transport_events.cpp", (most / "dsi_client.cpp").as_posix(),
                (most / "most/client.cpp").as_posix(), "-o", binary.as_posix(), "-lm"]
     subprocess.run(command, cwd=HERE, check=True)
     imports = undefined(binary)

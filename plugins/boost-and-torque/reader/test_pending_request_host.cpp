@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // match engine replies to the one outstanding read
-#include "plugins/boost-and-torque/reader/flight.hpp"
-#include "plugins/boost-and-torque/reader/test_check.hpp"
+#include "plugins/boost-and-torque/reader/pending_request.hpp"
+#include "plugins/boost-and-torque/reader/test_check_helpers.hpp"
 #include <stdlib.h>
 
 namespace {

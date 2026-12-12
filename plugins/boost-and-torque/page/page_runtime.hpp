@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // page runtime paths and logging
-#ifndef PLUGINS_BOOST_AND_TORQUE_PAGE_RUNTIME_HPP
-#define PLUGINS_BOOST_AND_TORQUE_PAGE_RUNTIME_HPP
+#ifndef PLUGINS_BOOST_AND_TORQUE_PAGE_PAGE_RUNTIME_HPP
+#define PLUGINS_BOOST_AND_TORQUE_PAGE_PAGE_RUNTIME_HPP
 
-#include "core/contract/boost_and_torque.h"
-#include "plugins/boost-and-torque/page/guard.hpp"
+#include "plugins/boost-and-torque/ram_files.h"
+#include "plugins/boost-and-torque/page/startup_guard.hpp"
 #include <fcntl.h>
 #include <stdint.h>
 #include <stdio.h>

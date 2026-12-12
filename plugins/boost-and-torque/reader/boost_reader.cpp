@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // boost reader: reads boost from the engine over the MOST diagnostic tunnel into RAM
-#include "plugins/boost-and-torque/reader/continuous.hpp"
+#include "plugins/boost-and-torque/reader/continuous_reading.hpp"
 
 namespace boost {
 

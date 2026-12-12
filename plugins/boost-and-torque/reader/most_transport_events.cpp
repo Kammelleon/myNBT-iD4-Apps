@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // MOST registry, link and frame callbacks of the reader transport
-#include "plugins/boost-and-torque/reader/transport.hpp"
-#include "plugins/boost-and-torque/reader/files.hpp"
+#include "plugins/boost-and-torque/reader/most_transport.hpp"
+#include "plugins/boost-and-torque/reader/ram_records.hpp"
 
 namespace boost {
 namespace most = nbt::most;

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // exercise shown values, update retries and reader starts
-#include "plugins/boost-and-torque/page/reader_start.hpp"
-#include "plugins/boost-and-torque/page/shown.hpp"
-#include "plugins/boost-and-torque/page/test_records.hpp"
+#include "plugins/boost-and-torque/page/reader_start_policy.hpp"
+#include "plugins/boost-and-torque/page/shown_dials.hpp"
+#include "plugins/boost-and-torque/page/test_record_helpers.hpp"
 
 namespace {
 using namespace page_test;

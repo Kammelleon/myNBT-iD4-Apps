@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only
  * Files in /fs/ram3 shared by the boost and torque page and its boost reader. */
-#ifndef CORE_CONTRACT_BOOST_AND_TORQUE_H
-#define CORE_CONTRACT_BOOST_AND_TORQUE_H
+#ifndef PLUGINS_BOOST_AND_TORQUE_RAM_FILES_H
+#define PLUGINS_BOOST_AND_TORQUE_RAM_FILES_H
 
 /* <ms> <period_ms> while the page is open; the reader asks the engine only while it is fresh. */
 #define RAM3_BOOST_WANT "/fs/ram3/nbt-boost-and-torque-want"

@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // read the source records and publish the page focus lease
-#ifndef PLUGINS_BOOST_AND_TORQUE_PAGE_FILES_HPP
-#define PLUGINS_BOOST_AND_TORQUE_PAGE_FILES_HPP
+#ifndef PLUGINS_BOOST_AND_TORQUE_PAGE_RAM_RECORDS_HPP
+#define PLUGINS_BOOST_AND_TORQUE_PAGE_RAM_RECORDS_HPP
 
-#include "core/contract/boost_and_torque.h"
-#include "plugins/boost-and-torque/page/values.hpp"
+#include "plugins/boost-and-torque/ram_files.h"
+#include "plugins/boost-and-torque/page/dial_values.hpp"
 #include <fcntl.h>
 #include <sys/stat.h>
 #include <unistd.h>

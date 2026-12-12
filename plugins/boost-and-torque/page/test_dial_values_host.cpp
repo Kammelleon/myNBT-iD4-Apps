@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // exercise display selection with fake RAM records and monotonic time
-#include "plugins/boost-and-torque/page/files.hpp"
-#include "plugins/boost-and-torque/page/test_records.hpp"
+#include "plugins/boost-and-torque/page/ram_records.hpp"
+#include "plugins/boost-and-torque/page/test_record_helpers.hpp"
 #include <stdlib.h>
 
 namespace {

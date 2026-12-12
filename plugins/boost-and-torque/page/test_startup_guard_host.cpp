@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // exercise page startup markers on a host filesystem
-#include "plugins/boost-and-torque/page/guard.hpp"
+#include "plugins/boost-and-torque/page/startup_guard.hpp"
 #include <assert.h>
 #include <stdlib.h>
 #include <string>

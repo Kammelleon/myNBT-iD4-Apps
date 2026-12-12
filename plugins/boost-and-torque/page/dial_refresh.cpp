@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // refresh the boost and torque page and follow its focus
 #include "plugins/boost-and-torque/page/page.hpp"
-#include "plugins/boost-and-torque/page/files.hpp"
-#include "plugins/boost-and-torque/page/reader_spawn.hpp"
-#include "plugins/boost-and-torque/page/runtime.hpp"
+#include "plugins/boost-and-torque/page/ram_records.hpp"
+#include "plugins/boost-and-torque/page/reader_process.hpp"
+#include "plugins/boost-and-torque/page/page_runtime.hpp"
 
 namespace boost_and_torque {
 namespace {

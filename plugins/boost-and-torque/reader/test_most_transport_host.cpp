@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // replay registry updates and blocked sends through the reader transport
-#include "plugins/boost-and-torque/reader/continuous.hpp"
+#include "plugins/boost-and-torque/reader/continuous_reading.hpp"
 #include <assert.h>
 #include <atomic>
 

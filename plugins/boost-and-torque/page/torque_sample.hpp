@@ -3,7 +3,7 @@
 #ifndef PLUGINS_BOOST_AND_TORQUE_PAGE_TORQUE_SAMPLE_HPP
 #define PLUGINS_BOOST_AND_TORQUE_PAGE_TORQUE_SAMPLE_HPP
 
-#include "plugins/boost-and-torque/page/fields.hpp"
+#include "plugins/boost-and-torque/page/record_fields.hpp"
 #include "plugins/boost-and-torque/page/torque_parser.hpp"
 #include <pthread.h>
 #include <stdio.h>

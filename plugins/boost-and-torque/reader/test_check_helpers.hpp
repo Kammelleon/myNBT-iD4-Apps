@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // check counter shared by the reader's host tests
-#ifndef PLUGINS_BOOST_AND_TORQUE_READER_TEST_CHECK_HPP
-#define PLUGINS_BOOST_AND_TORQUE_READER_TEST_CHECK_HPP
+#ifndef PLUGINS_BOOST_AND_TORQUE_READER_TEST_CHECK_HELPERS_HPP
+#define PLUGINS_BOOST_AND_TORQUE_READER_TEST_CHECK_HELPERS_HPP
 
 #include <stdio.h>
 

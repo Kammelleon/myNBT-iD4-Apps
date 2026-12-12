@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // pace the reads by the page's want record and the reader's options
-#include "plugins/boost-and-torque/reader/files.hpp"
-#include "plugins/boost-and-torque/reader/options.hpp"
-#include "plugins/boost-and-torque/reader/test_check.hpp"
+#include "plugins/boost-and-torque/reader/ram_records.hpp"
+#include "plugins/boost-and-torque/reader/command_line.hpp"
+#include "plugins/boost-and-torque/reader/test_check_helpers.hpp"
 #include <stdlib.h>
 
 namespace {

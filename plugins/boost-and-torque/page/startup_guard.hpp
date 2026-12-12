@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // file markers for page startup and proof
-#ifndef PLUGINS_BOOST_AND_TORQUE_PAGE_GUARD_HPP
-#define PLUGINS_BOOST_AND_TORQUE_PAGE_GUARD_HPP
+#ifndef PLUGINS_BOOST_AND_TORQUE_PAGE_STARTUP_GUARD_HPP
+#define PLUGINS_BOOST_AND_TORQUE_PAGE_STARTUP_GUARD_HPP
 
 #include <errno.h>
 #include <fcntl.h>

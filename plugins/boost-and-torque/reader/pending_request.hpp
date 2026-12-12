@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // the one outstanding read and its deadline
-#ifndef PLUGINS_BOOST_AND_TORQUE_READER_FLIGHT_HPP
-#define PLUGINS_BOOST_AND_TORQUE_READER_FLIGHT_HPP
+#ifndef PLUGINS_BOOST_AND_TORQUE_READER_PENDING_REQUEST_HPP
+#define PLUGINS_BOOST_AND_TORQUE_READER_PENDING_REQUEST_HPP
 
-#include "plugins/boost-and-torque/reader/boost_calc.hpp"
+#include "plugins/boost-and-torque/reader/boost_diagnostics.hpp"
 
 namespace boost {
 

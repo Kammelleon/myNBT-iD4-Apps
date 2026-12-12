@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // engine.torque from CDS: subscription after start, sample kept for the torque dial
 #include "plugins/boost-and-torque/page/page.hpp"
-#include "plugins/boost-and-torque/page/runtime.hpp"
+#include "plugins/boost-and-torque/page/page_runtime.hpp"
 
 namespace boost_and_torque {
 namespace {

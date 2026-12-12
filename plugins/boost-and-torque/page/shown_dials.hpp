@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // what the page shows and how often a failed update is retried
-#ifndef PLUGINS_BOOST_AND_TORQUE_PAGE_SHOWN_HPP
-#define PLUGINS_BOOST_AND_TORQUE_PAGE_SHOWN_HPP
+#ifndef PLUGINS_BOOST_AND_TORQUE_PAGE_SHOWN_DIALS_HPP
+#define PLUGINS_BOOST_AND_TORQUE_PAGE_SHOWN_DIALS_HPP
 
-#include "plugins/boost-and-torque/page/values.hpp"
+#include "plugins/boost-and-torque/page/dial_values.hpp"
 #include <string.h>
 
 namespace page_values {

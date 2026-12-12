@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // parse RAM samples and select the dial models
-#ifndef PLUGINS_BOOST_AND_TORQUE_PAGE_VALUES_HPP
-#define PLUGINS_BOOST_AND_TORQUE_PAGE_VALUES_HPP
+#ifndef PLUGINS_BOOST_AND_TORQUE_PAGE_DIAL_VALUES_HPP
+#define PLUGINS_BOOST_AND_TORQUE_PAGE_DIAL_VALUES_HPP
 
-#include "plugins/boost-and-torque/page/fields.hpp"
+#include "plugins/boost-and-torque/page/record_fields.hpp"
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>

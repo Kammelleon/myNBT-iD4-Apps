@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // torque parser, in-memory sample and its record line for the torque dial
-#include "plugins/boost-and-torque/page/test_records.hpp"
+#include "plugins/boost-and-torque/page/test_record_helpers.hpp"
 #include "plugins/boost-and-torque/page/torque_sample.hpp"
 
 namespace {

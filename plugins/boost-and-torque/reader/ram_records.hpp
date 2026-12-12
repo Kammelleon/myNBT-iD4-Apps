@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // the reader's RAM files: want record, lock and boost record
-#ifndef PLUGINS_BOOST_AND_TORQUE_READER_FILES_HPP
-#define PLUGINS_BOOST_AND_TORQUE_READER_FILES_HPP
+#ifndef PLUGINS_BOOST_AND_TORQUE_READER_RAM_RECORDS_HPP
+#define PLUGINS_BOOST_AND_TORQUE_READER_RAM_RECORDS_HPP
 
-#include "core/contract/boost_and_torque.h"
-#include "plugins/boost-and-torque/reader/schedule.hpp"
+#include "plugins/boost-and-torque/ram_files.h"
+#include "plugins/boost-and-torque/reader/read_schedule.hpp"
 #include <errno.h>
 #include <fcntl.h>
 #include <stdio.h>

@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // MOST transport of the reader
-#ifndef PLUGINS_BOOST_AND_TORQUE_READER_TRANSPORT_HPP
-#define PLUGINS_BOOST_AND_TORQUE_READER_TRANSPORT_HPP
+#ifndef PLUGINS_BOOST_AND_TORQUE_READER_MOST_TRANSPORT_HPP
+#define PLUGINS_BOOST_AND_TORQUE_READER_MOST_TRANSPORT_HPP
 
-#include "plugins/boost-and-torque/reader/flight.hpp"
+#include "plugins/boost-and-torque/reader/pending_request.hpp"
 #include "platform/most-dsi/most/client.hpp"
 #include <signal.h>
 #include <stdio.h>
