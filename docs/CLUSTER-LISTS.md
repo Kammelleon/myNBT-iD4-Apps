@@ -30,7 +30,7 @@ checkbox is "Favourites before Recent calls" now (`favourites-first`).
   does not skip: a glance at the title; a push on the arrow skips (2026-12-04; until then the turn skipped at once).
 
 The title follows the phone's now playing, with "|| " before it while paused (nothing while playing): CarPlay's (nbt_carplay), or Android Auto's media metadata (the session
-writes it to `/fs/ram3/nbt-aa-nowplaying`, plugins/android-auto/patches/nbt-aad-aa_session-media-title.patch; 2026-12-04, not car-tested).
+writes it to `/fs/ram3/nbt-aa-nowplaying`, apps/android-auto/patches/nbt-aad-aa_session-media-title.patch; 2026-12-04, not car-tested).
 An Android Auto phone that has sent no title yet keeps the old keys: a turn skips, a push plays / pauses. The overlay
 menu (a long push) works with both.
 
@@ -104,7 +104,7 @@ The formats seen in the traces (2026-12-03):
 e5 02 / 03 picks the symbol top left (telephone / entertainment). The steering wheel: FBlock 15 instance 02, C30
 roller (`80` up, `7e` down, `7f` no step), C31 push (`01` / `00`), 400 PHONE.
 
-## The data (nbt_carplay, `plugins/carplay/link/iap2/iap2.c`)
+## The data (nbt_carplay, `apps/carplay/link/iap2/iap2.c`)
 
 | RAM file | Content |
 |---|---|

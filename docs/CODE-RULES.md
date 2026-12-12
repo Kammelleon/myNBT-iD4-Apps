@@ -7,13 +7,13 @@ Everything in the repository is written in English: code, comments, documentatio
 ## Layout
 
 ```
-runtime/        one folder per program in the package: main and wiring only
-plugins/     android-auto, carplay, boost-and-torque
-core/        services every plugin shares
+runtime/     one folder per program shared by CarPlay and Android Auto: main and wiring only
+apps/        one folder per app of the Apps Manager: android-auto, carplay, boost-and-torque
+core/        services every app shares
 platform/    thin wrappers over the car's libraries and QNX
 ```
 
-1. Includes go down only: `runtime -> plugins -> core -> platform`. A plugin never includes another plugin.
+1. Includes go down only: `runtime -> apps -> core -> platform`. An app never includes another app.
 2. A folder is a module. Its public header has the folder's name (`core/video/window/window.h`). Everything else in
    the folder is private to it.
 3. Includes use the full path from the repository root: `#include "core/video/window/window.h"`.
@@ -23,8 +23,8 @@ platform/    thin wrappers over the car's libraries and QNX
    `core/base/`, `core/contract/`, `core/supervisor/` and `core/knob/` are shared folders with public headers
    throughout. `core/base/` may be linked only by programs of its licence pool (PolyForm, see `core/base/README.md`);
    `tools/check/check_rules.py` reports a GPL-3.0-only program that includes it.
-6. The supervisor may include headers from a plugin's `launch/` folder, and each app may include headers from a plugin's
-   `<app>/` folder with the same name as that app.
+6. The supervisor may include headers from an app's `launch/` folder, and each runtime program may include headers from
+   an app's `<program>/` folder with the same name as that program.
 7. Tests sit next to the code they test.
 
 ## Size

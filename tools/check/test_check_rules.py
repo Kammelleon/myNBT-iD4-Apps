@@ -18,7 +18,7 @@ CLEAN = {
     "core/video/window/policy.c": '#include "core/video/window/window.h"\n#include "core/video/window/rect.h"\n'
                                   "// QNX printf drops non-ASCII bytes from the format string\n"
                                   "static int paused;  // under lock\nint f(void)\n{\n    return paused;\n}\n",
-    "plugins/carplay/usb/usb.c": '#include "core/video/window/window.h"\n#include "core/contract/ram3_screen.h"\n'
+    "apps/carplay/usb/usb.c": '#include "core/video/window/window.h"\n#include "core/contract/ram3_screen.h"\n'
                                  "struct s {\n    int a;\n};\n",
     "core/contract/ram3_x.h": '// SPDX-License-Identifier: GPL-3.0-only\n// state files\n#define RAM3_X "/fs/ram3/x"\n',
     "core/video/window/flag.c": '#include "core/contract/ram3_x.h"\nint y = sizeof(RAM3_X);  // "/fs/ram3/y"\n'
@@ -29,21 +29,21 @@ CLEAN = {
                                "namespace {\nint f()\n{\n    return 1;\n}\n}  // namespace\n",
     "runtime/reset/system.c": "#include <time.h>\n#include <mbedtls/ssl.h>  // TLS\n#include <stdio.h> /* io */\n",
     "runtime/reset/hidden.c": '/* old: \n#include "core/base/clock.h" */\nint x;\n',
-    "plugins/carplay/launch/x.c": '#include "core/supervisor/child.h"\n',
-    "plugins/carplay/launch/y.c": '#include "core/base/clock.h"\n',
-    "runtime/supervisor/x.c": '#include "plugins/carplay/launch/carplay_session.h"\n',
+    "apps/carplay/launch/x.c": '#include "core/supervisor/child.h"\n',
+    "apps/carplay/launch/y.c": '#include "core/base/clock.h"\n',
+    "runtime/supervisor/x.c": '#include "apps/carplay/launch/carplay_session.h"\n',
     "runtime/supervisor/y.c": '#include "core/supervisor/status.h"\n',
-    "runtime/knob/x.cpp": '#include "plugins/carplay/knob/tel.hpp"\n',
-    "plugins/carplay/knob/x.cpp": '#include "core/knob/knob.hpp"\n',
+    "runtime/knob/x.cpp": '#include "apps/carplay/knob/tel.hpp"\n',
+    "apps/carplay/knob/x.cpp": '#include "core/knob/knob.hpp"\n',
     "runtime/knob/y.cpp": '#include "core/knob/bluetooth.hpp"\n',
 }
 
 BROKEN = {
     "core/base/x.c": ('#include "base.h"\n', "include without the full path"),
     "platform/wal/x.c": ('#include "core/base/base.h"\n', "include goes up a layer"),
-    "plugins/carplay/cross_plugin.c": ('#include "plugins/android-auto/usb/usb.h"\n',
-                                      "a plugin includes another plugin"),
-    "plugins/boost-and-torque/x.c": ('#include "core/video/window/rect.h"\n', "private header of another module"),
+    "apps/carplay/cross_plugin.c": ('#include "apps/android-auto/usb/usb.h"\n',
+                                      "an app includes another app"),
+    "apps/boost-and-torque/x.c": ('#include "core/video/window/rect.h"\n', "private header of another module"),
     "core/audio/source/x.c": ('#include "core/video/window/window.h"\n', "core module includes another"),
     "core/a/long.c": ("int x;\n" * 151, "file of 151 lines"),
     "core/a/wide.c": ("int " + "x" * 120 + ";\n", "line of 125 columns"),
@@ -60,7 +60,7 @@ BROKEN = {
     "core/a/todo.c": ("// TODO split\nint x;\n", "TODO without an issue number"),
     "core/a/ram3.c": ('int x = open("/fs/ram3/nbt-aa-hidden", 0);\n', "/fs/ram3 path outside core/contract"),
     "core/a/retell.c": ("/* this function opens the pipe */\nint x;\n", "comment retells the code"),
-    "runtime/reset/x.c": ('#include "plugins/android-auto/launch/android_usb.h"\n', "private header of another module"),
+    "runtime/reset/x.c": ('#include "apps/android-auto/launch/android_usb.h"\n', "private header of another module"),
     "runtime/reset/base.c": ('#include "core/base/clock.h"\n', "GPL program includes PolyForm core/base"),
     "runtime/reset/y.c": ('#include "core/supervisor/child.h"\n', "GPL program includes PolyForm core/supervisor"),
     "runtime/reset/z.c": ('#include "core/knob/knob.hpp"\n',
@@ -68,10 +68,10 @@ BROKEN = {
     "runtime/reset/k.c": ('#include "core/knob/kombi_list.hpp"\n',
                       "GPL program depends on PolyForm nbt_knob code in core/knob: core/knob/kombi_list.hpp"),
     "runtime/knob/z.cpp": ('#include "core/knob_extra/x.h"\n', "private header of another module"),
-    "runtime/cluster/x.cpp": ('#include "plugins/carplay/knob/tel.hpp"\n', "private header of another module"),
-    "runtime/cluster/y.cpp": ('#include "plugins/carplay/knob/tel.hpp"\n',
-                          "GPL program includes PolyForm plugins/carplay/knob"),
-    "plugins/carplay/x.c": ('#include "core/supervisor/child.h"\n', "GPL program includes PolyForm core/supervisor"),
+    "runtime/cluster/x.cpp": ('#include "apps/carplay/knob/tel.hpp"\n', "private header of another module"),
+    "runtime/cluster/y.cpp": ('#include "apps/carplay/knob/tel.hpp"\n',
+                          "GPL program includes PolyForm apps/carplay/knob"),
+    "apps/carplay/x.c": ('#include "core/supervisor/child.h"\n', "GPL program includes PolyForm core/supervisor"),
     "runtime/reset/angle.c": ("#include <core/base/clock.h>\n", "GPL program includes PolyForm core/base"),
     "runtime/reset/nospace.c": ('#include"core/base/clock.h"\n', "write includes as"),
     "runtime/reset/dots.c": ('#include "core/contract/../base/clock.h"\n', "GPL program includes PolyForm core/base"),

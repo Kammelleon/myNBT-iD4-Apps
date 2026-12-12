@@ -9,7 +9,7 @@ What it does:
      2.2.1, Monocypher 4.0.2, libopus 1.5.2 and FAAD2 2.11.2 once into local/ for nbt_carplay (commits checked,
      see tools/build/carplay_deps.py)
   3. prepares the NBT-AAD core: upstream milestone-7 + tools/build/aa_session_overlay.py +
-     plugins/android-auto/patches/*.patch + our Mbed TLS crypto backend (plugins/android-auto/aa_cryptor_mbedtls.cpp)
+     apps/android-auto/patches/*.patch + our Mbed TLS crypto backend (apps/android-auto/aa_cryptor_mbedtls.cpp)
   4. puts all of it with src/ into build/qnx-build-<time>/work/ and compiles it there (tools/build/build_qnx.py)
   5. writes the programs to build/qnx-build-<time>/programs/ and creates the plugin's text/image files
   6. optionally compares the result with an installer payload (byte by byte, also with symbols stripped)
@@ -151,10 +151,10 @@ def add_nbt_aad(archive, checkout):
         session = src / "aa_session.cpp"
         session.write_bytes(harden_session(session.read_bytes().decode()).encode())
         # 2. Mbed TLS crypto backend instead of upstream's OpenSSL one
-        (src / "aa_cryptor.cpp").write_bytes(text(ROOT / "plugins/android-auto/aa_cryptor_mbedtls.cpp"))
-        (src / "aa_cryptor.hpp").write_bytes(text(ROOT / "plugins/android-auto/aa_cryptor.hpp"))
-        # 3. plugins/android-auto/patches/*.patch (paths milestone-7/src/...)
-        for patch in sorted((ROOT / "plugins/android-auto/patches").glob("*.patch")):
+        (src / "aa_cryptor.cpp").write_bytes(text(ROOT / "apps/android-auto/aa_cryptor_mbedtls.cpp"))
+        (src / "aa_cryptor.hpp").write_bytes(text(ROOT / "apps/android-auto/aa_cryptor.hpp"))
+        # 3. apps/android-auto/patches/*.patch (paths milestone-7/src/...)
+        for patch in sorted((ROOT / "apps/android-auto/patches").glob("*.patch")):
             subprocess.run(["git", "apply", "--whitespace=nowarn", str(patch)], cwd=work, check=True)
             print("applied", patch.name)
         for path in sorted((work / "milestone-7").rglob("*")):
@@ -163,7 +163,7 @@ def add_nbt_aad(archive, checkout):
 
 
 def add_repo_sources(archive):
-    for folder in ("runtime", "plugins", "core", "platform", "tools/car"):
+    for folder in ("runtime", "apps", "core", "platform", "tools/car"):
         for path in sorted((ROOT / folder).rglob("*")):
             if path.is_file() and path.suffix in (".c", ".cpp", ".h", ".hpp", ".inc"):
                 archive.add(path.relative_to(ROOT).as_posix(), text(path))

@@ -8,7 +8,7 @@
 #include "runtime/knob/prompt.hpp"
 #include "runtime/knob/redirect.hpp"
 #include "core/knob/source.hpp"
-#include "plugins/carplay/knob/tel.hpp"
+#include "apps/carplay/knob/tel.hpp"
 #include "runtime/knob/trace.hpp"
 #include "runtime/knob/startup.hpp"
 #include "core/base/clock.h"
