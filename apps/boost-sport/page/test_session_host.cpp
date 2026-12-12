@@ -113,6 +113,8 @@ int main() {
     bmw::setFocus(false);
     bmw::dispatch();
     page.close();
+    // a value that still arrives after the close is dropped
+    rpmValue(1200);
     // the handlers stay with the framework and the next start needs no attempt
     assert(bmw::subscriptions == 4 && access("disabled", F_OK) != 0);
     newBoot();
