@@ -14,5 +14,5 @@ The resulting reader is for noncommercial use.
 
 Required Notice: Copyright (c) 2026 nanaisu - NBT-AAD (https://github.com/Sq00ky/Supra-iDrive6-Android-Auto)
 
-The preview documents an emulator test. The equipment vendor's graphics, fonts, libraries and tools
+The preview shows the local instrument renderer with a representative background. The equipment vendor's graphics, fonts, libraries and tools
 remain subject to their own terms. The installer does not distribute BMW libraries or a QNX image.

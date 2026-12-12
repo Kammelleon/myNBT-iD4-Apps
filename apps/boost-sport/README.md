@@ -1,0 +1,89 @@
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- Operation, limits and verification of the N55 page -->
+
+# Boost Sport for NBT Classic
+
+Open **Multimedia → Boost Sport**. The header reads **Boost**. The separate menu entry lets the original
+Boost and Torque app stay installed. The flag requests fresh readings and Back belongs to iDrive.
+
+![Instrument preview with stationary vehicle readings](../../docs/images/boost-sport.png)
+
+The preview uses a representative background. BMW draws the header, toolbar and page background on the head unit.
+The deployable app contains no recorded values, generated telemetry, video source or emulator adapter.
+
+## What appears on the page
+
+| Reading | Primary BMW CDS property | DME fallback | Display |
+|---|---|---|---|
+| Engine speed | `engine.RPMSpeed` | `4807` | RPM, scale to 8000 |
+| Road speed | `driving.speedActual` | `4AB1` | km/h |
+| Engine torque | `engine.torque` | None | Signed Nm, bar to 600 |
+| Coolant | `engine.temperature.engine` | `4300` | °C, scale to 160 |
+| Oil | `engine.temperature.oil` | `4402` | °C, scale to 160 |
+
+The signed numerical reading remains visible beyond the bar end. A dash means unavailable. Zero is a valid sample.
+The colored ranges are display references. The red marks use the lower edges of the stock component protection
+ranges in the [BMW N55 training manual, p. 93](https://bmwtechinfo.bmwgroup.com/tech_training_manual/ST916%20N55%20Engine.pdf#page=93).
+They are 117 °C for coolant and 150 °C for oil. The thresholds of a particular Stage 2+ calibration are unknown.
+This page is experimental and provides no independent overtemperature alarm.
+
+Edit [scales.cfg](scales.cfg) before building. Use two lines, `rpm=8000` and `nm=600`, with a final newline.
+Supported RPM scales are 6000, 7000, 8000 and 9000. Torque scales are 500, 600, 640, 700, 750, 800, 900 and 1000.
+To adjust just the staged copy, edit `build/payload/boost-sport/scales.cfg` and reinstall with the local Manager.
+A rebuild replaces the staged copy. These settings affect only the bars and labels.
+
+## Lifecycle and isolation
+
+* `libBoostSport.so` loads as one toolbar state, Etch 216. Model 31 takes a dynamic transparent PNG.
+  Image ID 56892 is only the factory flag. The app creates no WAL window and changes no camera or system routing.
+* `sport_panel` runs separately from HMI. It draws the 1024 × 374 panel on the CPU, coalesces identical frames
+  and publishes at most 128 KiB per image. The page checks ownership, session, age and checksum. The refresh
+  interval is at least 150 ms. Actual frame rate on the G98 head unit remains unmeasured.
+* The page reads [BMW CDS](https://bimmergestalt.github.io/BMWConnectedAnalysis/cds/) while focused, after an
+  initial three seconds. Fast fields are requested at most once per 300 ms each, temperatures once per 1500 ms.
+  The Classic framework stores GET and event delegates by the same property key. Only the dispatcher issues GETs.
+  A field can have one outstanding request. A late reply cannot start a second request or refresh a new session.
+  A lost reply leaves that property pending. Fast readings expire after 2.2 s, temperatures after 5 s.
+* Only after the first accepted image and a 2.2 s grace period can the page request missing fields from
+  [nbt_sport](reader/README.md). It shares the Boost and Torque reader lock, reads one DID at a time and
+  never writes ECU settings. A failed reader leaves the page on CDS until the next entry. The RPM signal
+  at nonzero engine speed and all four fallback replies still require verification on the installed DME.
+  The [MEVD172 reference](https://emdzej.github.io/ediabasx-docs-sgbd/sgbd/mevd172/) is a starting point.
+* Focus loss withdraws demand, clears the image on the dispatcher and stops publishing panel requests.
+  Helpers exit after inactivity. There is no global input hook. The panel and reader use the app's RAM files
+  and the shared reader lock. Persistent changes are confined to `/var/opt/hmi/data/rw/Plugins/BoostSport`.
+
+## Build and check from the repository root
+
+Use QNX SDP 6.5 for x86, Python with Pillow, Node and the two Classic framework libraries in `local/hmi-libs`.
+
+```sh
+python -B apps/boost-sport/build.py
+node apps/boost-sport/installer/stage.js
+node apps/boost-sport/test_package.js
+npm test
+```
+
+The local package test installs and removes all seven actual files on a disposable directory using the extracted
+framework libraries. The C++ tests in `tools/test/run_host_tests.sh` exercise the reader, polling and page lifecycle.
+`python -B apps/boost-sport/panel/test_panel.py` also requires a host C compiler and zlib development files.
+
+Use [Apps Manager](../../manager/README.md) with `build/payload/boost-sport`. The ZIP in
+`build/boost-sport/page` omits the arming marker and the Manager symbol map. Copying that ZIP alone is insufficient.
+
+## Recovery and first hardware verification
+
+The shared guard writes `attempt` before creating the page. It clears the marker after at least two minutes.
+A second load during the same head unit boot or an unfinished attempt disables the app. A separate `active` marker
+covers an interrupted visit even after startup. Abrupt power loss on the page can therefore cause a conservative
+disable. A panel fault also disables the page. A USB drive with `disable_aacp.txt` vetoes loading when detected.
+The guard cannot prevent a first crash or a loader fault before the guard runs.
+
+Verify on a parked vehicle. Check startup in Manager, open the page and compare RPM, signed torque and both
+temperatures against independent readings. Verify the stationary speed and the return to iDrive via Back.
+Export the page, reader and panel logs. Confirm units, byte order and nonzero RPM before relying on any reading.
+Do not infer camera priority or stability from a successful build or an accepted image. Verify camera handoff
+separately under controlled conditions. If a guard trips, collect the logs before considering a reinstall.
+The Manager can remove the app. An interrupted visit may leave its `active` marker until a successful reinstall.
+
+See [LICENSE.md](LICENSE.md) for the noncommercial restriction on the linked diagnostic reader.
