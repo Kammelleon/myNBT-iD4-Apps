@@ -59,6 +59,9 @@ async function screenshots() {
       console.log('Saved build/screens/' + name + '.png');
     }
 
+    await until("!document.querySelector('#intro').hidden && document.querySelector('.plugin-choice')");
+    await save('start');
+    await evaluate("document.querySelector('.plugin-choice').click()");
     await until("!document.querySelector('#plugin').hidden && document.querySelector('#plugin-image').naturalWidth > 0");
     await save('disconnected');
     // an offscreen window never has focus or a pointer, so the tooltip is opened directly

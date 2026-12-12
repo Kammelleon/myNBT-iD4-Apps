@@ -88,16 +88,53 @@ form .primary { margin-top: 4px; }
 .connection-state[data-state="error"]::before { background: var(--bad); }
 
 #plugins { display: grid; gap: 4px; }
+/* a plugin in the list is a toggle: a box on the left shows whether it is selected */
 .plugin-choice {
+  position: relative;
   height: auto;
-  padding: 8px 12px;
+  padding: 8px 12px 8px 38px;
   text-align: left;
   background: transparent;
   border-color: transparent;
 }
+.plugin-choice::before {
+  content: "";
+  position: absolute;
+  top: 11px;
+  left: 12px;
+  width: 16px;
+  height: 16px;
+  border: 1.5px solid #b9b9b3;
+  border-radius: 4px;
+  background: var(--page) center / 10px no-repeat;
+}
 .plugin-choice:not(:disabled):hover { background: #efefec; }
-.plugin-choice[aria-current="true"], .plugin-choice[aria-current="true"]:hover { background: var(--page); border-color: var(--line); }
+.plugin-choice[aria-pressed="true"], .plugin-choice[aria-pressed="true"]:hover { background: var(--page); border-color: var(--text); }
+.plugin-choice[aria-pressed="true"]::before {
+  border-color: var(--text);
+  background-color: var(--text);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M1.5 5.2 4 7.6 8.6 2.6' fill='none' stroke='white' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
 .plugin-choice span { display: block; font-size: 13px; color: var(--muted); }
+
+#intro { display: grid; gap: 16px; max-width: 560px; padding-top: 8px; }
+.lead { color: var(--muted); }
+.how { display: grid; gap: 12px; margin: 8px 0 0; padding: 0; list-style: none; counter-reset: how; }
+.how li { display: grid; grid-template-columns: 28px 1fr; column-gap: 12px; counter-increment: how; }
+.how li::before {
+  content: counter(how);
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #efefec;
+  font-size: 13px;
+  font-weight: 600;
+}
+.how strong { font-weight: 600; }
+.how span { font-size: 13px; color: var(--muted); }
 .plugin-choice:disabled { opacity: 1; }
 .version { margin-top: auto; font-size: 13px; color: var(--muted); }
 

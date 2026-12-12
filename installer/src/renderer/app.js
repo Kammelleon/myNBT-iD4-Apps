@@ -47,7 +47,7 @@ function render() {
   const state = pluginState();
   const installed = connected && state?.installed === true;
   for (const choice of picker.children) {
-    choice.setAttribute('aria-current', String(choice.dataset.id === selected));
+    choice.setAttribute('aria-pressed', String(choice.dataset.id === selected));
     choice.querySelector('span').textContent = summary(states.get(choice.dataset.id));
     choice.disabled = busy;
   }
@@ -59,6 +59,7 @@ function render() {
   byId('connect').classList.toggle('primary', !connected);
   for (const input of form.querySelectorAll('input')) input.disabled = busy;
   byId('plugin').hidden = !descriptor;
+  byId('intro').hidden = Boolean(descriptor);
   if (!descriptor) return;
 
   const badge = byId('install-state');
@@ -108,6 +109,13 @@ function notice(text = '') {
 }
 
 function select(plugin) {
+  byId('progress').hidden = true;
+  if (selected === plugin.id) {
+    selected = undefined;
+    message();
+    render();
+    return;
+  }
   selected = plugin.id;
   byId('plugin-name').textContent = plugin.name;
   byId('plugin-description').textContent = plugin.description;
@@ -296,7 +304,7 @@ api.onDisconnect(() => {
 
 api.initialize().then(settings => {
   consent = settings.consent;
-  byId('version').textContent = 'Installer ' + settings.version;
+  byId('version').textContent = 'Version ' + settings.version;
   byId('host').value = settings.host;
   plugins = settings.plugins;
   for (const plugin of plugins) {
@@ -308,8 +316,7 @@ api.initialize().then(settings => {
     item.addEventListener('click', () => select(plugin));
     picker.append(item);
   }
-  if (plugins.length) select(plugins[0]);
-  else render();
+  render();
 }).catch(error => {
   appendLog('Error: ' + error.message);
   byId('log-panel').open = true;
