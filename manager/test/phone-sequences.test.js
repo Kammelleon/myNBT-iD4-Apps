@@ -1,0 +1,129 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// replay the real Python installer's commands and compare its diagnostic archive
+const assert = require('node:assert/strict');
+const { createHash } = require('node:crypto');
+const fs = require('node:fs/promises');
+const { dirname, join, resolve } = require('node:path');
+const { test } = require('node:test');
+const { crc32, inflateRawSync } = require('node:zlib');
+const { simpleCommands, refused, readsOnly } = require('#nbt/phone/command-safety');
+const { InstallError } = require('#nbt/errors');
+const descriptor = require('#nbt/phone/descriptor');
+const { scrub } = require('#nbt/phone/privacy');
+const fixture = require('./fixtures/phone-sequences.json');
+
+const ROOT = resolve(__dirname, '../..');
+const decoded = value => Buffer.from(value, 'base64');
+
+function replay(calls) {
+  let index = 0;
+  return {
+    async execute(command, { stdin, timeout, check }) {
+      const expected = calls[index++];
+      assert.ok(expected, 'unexpected command ' + command);
+      const [text, hash, code, stdout, stderr, seconds, checked] = expected;
+      assert.equal(command, text, 'command ' + index);
+      assert.equal(createHash('sha256').update(stdin).digest('hex'), hash, 'stdin for ' + text);
+      assert.equal(timeout, seconds, 'timeout for ' + text);
+      assert.equal(check, checked, 'exit code check for ' + text);
+      return { code, stdout: decoded(stdout), stderr: decoded(stderr) };
+    },
+    done() {
+      assert.equal(index, calls.length, 'all recorded commands were sent');
+    },
+  };
+}
+
+function zipEntries(buffer) {
+  const end = buffer.length - 22;
+  assert.equal(buffer.readUInt32LE(end), 0x06054b50);
+  const count = buffer.readUInt16LE(end + 10);
+  let at = buffer.readUInt32LE(end + 16);
+  const entries = [];
+  for (let index = 0; index < count; index += 1) {
+    assert.equal(buffer.readUInt32LE(at), 0x02014b50);
+    const [length, extra, comment] = [28, 30, 32].map(offset => buffer.readUInt16LE(at + offset));
+    const filename = buffer.toString('utf8', at + 46, at + 46 + length);
+    const local = buffer.readUInt32LE(at + 42);
+    assert.equal(buffer.readUInt32LE(local), 0x04034b50);
+    assert.equal(buffer.toString('utf8', local + 30, local + 30 + length), filename);
+    assert.equal(buffer.readUInt16LE(at + 10), 8);
+    assert.equal(buffer.readUInt16LE(local + 8), 8);
+    const dataStart = local + 30 + buffer.readUInt16LE(local + 26) + buffer.readUInt16LE(local + 28);
+    const compressedSize = buffer.readUInt32LE(at + 20);
+    const bytes = inflateRawSync(buffer.subarray(dataStart, dataStart + compressedSize));
+    assert.equal(bytes.length, buffer.readUInt32LE(at + 24));
+    assert.equal(crc32(bytes), buffer.readUInt32LE(at + 16));
+    entries.push([filename, bytes.toString('base64')]);
+    at += 46 + length + extra + comment;
+  }
+  assert.equal(at, end);
+  return entries;
+}
+
+async function writePayload(directory) {
+  const { manifest, data } = fixture.payload;
+  for (const [index, { source }] of manifest.files.entries()) {
+    const file = join(directory, source);
+    await fs.mkdir(dirname(file), { recursive: true });
+    await fs.writeFile(file, decoded(data[index]));
+  }
+  await fs.writeFile(join(directory, 'manifest.json'), JSON.stringify(manifest));
+}
+
+test('phone commands and diagnostic archive match the Python installer', async t => {
+  const build = join(ROOT, 'build');
+  await fs.mkdir(build, { recursive: true });
+  const directory = await fs.mkdtemp(join(build, 'phone-test-'));
+  t.after(() => fs.rm(directory, { force: true, recursive: true }));
+  await writePayload(directory);
+  assert.equal(descriptor.fileCount(directory), fixture.payload.manifest.files.length);
+  const { providers, files } = await descriptor.loadPayload(directory);
+  for (const [name, expected] of Object.entries(fixture.scenarios)) {
+    await t.test(name, async () => {
+      const transport = replay(expected.calls);
+      const remote = descriptor.remote(transport);
+      const logs = [];
+      const waits = [];
+      const log = line => logs.push(line);
+      const progress = [];
+      const run = name === 'uninstall' ? () => descriptor.uninstall(remote, log, ms => waits.push(ms)) :
+        name === 'logs' ? () => descriptor.saveLogs(remote, directory, log, new Date(2026, 0, 1)) :
+          () => descriptor.install(remote, providers, files, log, (...update) => progress.push(update));
+      if (expected.error) {
+        await assert.rejects(run, error => error instanceof InstallError && error.message === expected.error);
+      } else {
+        const result = await run();
+        if (expected.archive) {
+          assert.equal(result.target, join(directory, 'nbt-aa-logs-20260101-000000.zip'));
+          assert.deepEqual(zipEntries(await fs.readFile(result.target)), expected.archive);
+        } else if (name !== 'uninstall') {
+          assert.deepEqual(progress.filter(([step]) => step === 'copy').map(([, copied]) => copied),
+            Array.from({ length: files.length + 1 }, (_, copied) => copied));
+        }
+      }
+      transport.done();
+      assert.deepEqual(waits, expected.waits);
+      assert.deepEqual(logs.filter(line => !/^(?:Done\.|Slot |\d+ files saved: )/.test(line)), expected.logs);
+    });
+  }
+  const first = fixture.payload.manifest.files[0];
+  await fs.writeFile(join(directory, first.source), 'damaged');
+  await assert.rejects(descriptor.loadPayload(directory), { message: 'Payload damaged: ' + first.source });
+});
+
+test('the phone command parser and safety net match the Python command corpus', () => {
+  assert.ok(fixture.guards.length >= 60);
+  for (const [command, commands, reason, reads] of fixture.guards) {
+    if (commands === null) assert.throws(() => simpleCommands(command));
+    else assert.deepEqual(simpleCommands(command), commands, command);
+    assert.equal(refused(command), reason, command);
+    assert.equal(readsOnly(command), reads, command);
+  }
+});
+
+test('phone diagnostic redactions match Python byte for byte', () => {
+  for (const [input, output, counts] of fixture.privacy) {
+    assert.deepEqual(scrub(decoded(input)), { data: decoded(output), counts });
+  }
+});
