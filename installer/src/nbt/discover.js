@@ -5,6 +5,7 @@ const { execFile } = require('node:child_process');
 const net = require('node:net');
 const os = require('node:os');
 
+const { InstallError } = require('./errors');
 const { DEFAULT_HOST } = require('./ssh');
 const PORTS = [22, 31];
 const PARALLEL_HOSTS = 512;
@@ -100,10 +101,7 @@ async function discover({ signal, onProgress, log = () => {}, probeHost = probe,
   log('Searching ' + quick.join(', ') + ' on ports ' + PORTS.join(' and '));
   let found = await findOn(quick, quick.length, { signal, probeHost });
   if (found || signal?.aborted) return found;
-  if (!own.length) {
-    log('This PC has no 169.254 address, so the subnet was not searched.');
-    return null;
-  }
+  if (!own.length) throw new InstallError('No ENET link: this PC has no 169.254 address, so the subnet was not searched.');
   const skip = new Set([...quick, ...own]);
   const total = 254 * 254 - [...skip].filter(isLinkLocal).length;
   log('Searching all of 169.254.0.0/16 from ' + own.join(', '));

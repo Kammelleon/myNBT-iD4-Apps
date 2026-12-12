@@ -41,10 +41,8 @@ test('the subnet scan finds a unit elsewhere and skips the PC itself', async () 
 
 test('without a 169.254 address on the PC the subnet is not scanned', async () => {
   const { asked, probeHost } = fakeProbe({});
-  const lines = [];
-  assert.equal(await discover({ probeHost, neighbours: async () => [], ownAddresses: () => [], log: line => lines.push(line) }), null);
+  await assert.rejects(discover({ probeHost, neighbours: async () => [], ownAddresses: () => [] }), /^Error: No ENET link/);
   assert.deepEqual(asked, ['169.254.199.99:22', '169.254.199.99:31']);
-  assert.ok(lines.some(line => line.includes('no 169.254 address')));
 });
 
 test('cancelling stops the scan', async () => {
