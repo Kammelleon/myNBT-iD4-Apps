@@ -2,8 +2,11 @@
 // unpacks a small zip archive completely, so a damaged one is noticed before it reaches the head unit
 const { crc32, inflateRawSync } = require('node:zlib');
 
+const LIMIT = 65536;
+
 function entries(data) {
   const end = data.length - 22;
+  if (data.length > LIMIT) throw new Error('too large');
   if (end < 0 || data.readUInt32LE(end) !== 0x06054b50) throw new Error('no end record');
   const count = data.readUInt16LE(end + 10);
   let entry = data.readUInt32LE(end + 16);
@@ -18,10 +21,11 @@ function entries(data) {
     const start = local + 30 + data.readUInt16LE(local + 26) + data.readUInt16LE(local + 28);
     if (start + packed > end) throw new Error('entry past the directory');
     const stored = data.subarray(start, start + packed);
-    const contents = method === 8 ? inflateRawSync(stored) : stored;
+    const contents = method === 8 ? inflateRawSync(stored, { maxOutputLength: LIMIT }) : stored;
     if (contents.length !== data.readUInt32LE(entry + 24) || crc32(contents) !== data.readUInt32LE(entry + 16)) {
       throw new Error('checksum of ' + name);
     }
+    if (files.has(name)) throw new Error('two entries named ' + name);
     files.set(name, contents);
     entry += 46 + data.readUInt16LE(entry + 28) + data.readUInt16LE(entry + 30) + data.readUInt16LE(entry + 32);
   }

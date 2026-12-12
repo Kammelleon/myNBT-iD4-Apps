@@ -85,6 +85,7 @@ test('another app\'s library and damaged descriptors are refused before any comm
     [texts, Buffer.concat([good[texts].subarray(0, 40), Buffer.from('x'), good[texts].subarray(41)])],
     [texts, zip({ 'de.txt': '100000=de\n1=Boost\n2=Boost (bar)\n' })],
     [texts, zip({})],
+    [texts, Buffer.concat([Buffer.alloc(70000), good[texts]])],
   ];
   for (const [name, data] of wrong) {
     assert.notDeepEqual(data, good[name]);
