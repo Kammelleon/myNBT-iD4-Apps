@@ -33,6 +33,7 @@ function registerHandlers({ root, payload, userData, plugins = discoverPlugins(r
 
   handle('installer:initialize', async () => ({
     consent: await consent.read(),
+    version: require(join(root, 'package.json')).version.split('.').slice(0, 2).join('.'),
     host: DEFAULT_HOST,
     plugins: [...plugins.values()].map(({ id, name, description, image, fileCount, readerDurations }) =>
       ({ id, name, description, image, fileCount, readerDurations })),

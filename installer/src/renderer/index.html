@@ -10,29 +10,30 @@
   <script defer src="app.js"></script>
 </head>
 <body>
+  <header class="titlebar">NBT iD4 Plugins <span id="version">Installer</span></header>
   <aside class="sidebar">
-    <div class="brand"><span class="brand-mark" aria-hidden="true"></span>NBT iD4 Plugins</div>
     <section aria-labelledby="head-unit-title">
       <h2 id="head-unit-title">Head unit</h2>
       <form id="connection">
-        <div class="address">
-          <label>IP address<input id="host" name="host" value="169.254.199.99" required spellcheck="false"></label>
-          <label>Port<input name="port" type="number" min="1" max="65535" value="22" required></label>
+        <input id="host" name="host" value="169.254.199.99" required spellcheck="false" aria-label="IP address" placeholder="IP address">
+        <div class="row">
+          <input name="port" type="number" min="1" max="65535" value="22" required aria-label="Port" placeholder="Port">
+          <input name="user" value="root" required spellcheck="false" aria-label="User" placeholder="User">
         </div>
-        <label>User<input name="user" value="root" required spellcheck="false"></label>
-        <label>Password<input name="password" type="password" autocomplete="off"></label>
-        <button class="primary" id="connect" type="submit">Connect</button>
+        <input name="password" type="password" autocomplete="off" aria-label="Password" placeholder="Password">
+        <button id="connect" type="submit">Connect</button>
       </form>
       <p class="connection-state" id="connection-state" data-state="offline" role="status">Disconnected</p>
     </section>
     <nav aria-labelledby="plugins-title">
       <h2 id="plugins-title">Plugins</h2>
       <div id="plugins"></div>
+      <p class="more">More pages coming</p>
     </nav>
   </aside>
 
   <main>
-    <section class="panel consent" id="consent" aria-labelledby="consent-title" hidden>
+    <section class="consent" id="consent" aria-labelledby="consent-title" hidden>
       <h2 id="consent-title">Before you install</h2>
       <p><strong>Unofficial, experimental hobby project.</strong> It is not affiliated with, authorised by or endorsed by BMW AG or Harman. BMW, iDrive and NBT are trademarks of their owners and are named only to say which systems the project works with.</p>
       <p><strong>No warranty.</strong> The software is provided &quot;as is&quot;, without warranty of any kind. It runs inside the head unit's iDrive and may cause restarts, loss of functions or, in the worst case, a head unit that needs specialist repair. Installing and using it is at your own risk. Keep your eyes on the road: don't operate the head unit in a way that distracts you from driving.</p>
@@ -51,7 +52,7 @@
           <li id="framework-state"></li>
         </ul>
       </div>
-      <div class="panel controls">
+      <div class="controls">
         <div class="action-row">
           <div class="buttons">
             <button type="button" class="primary" data-operation="install">Install / update</button>
@@ -71,6 +72,7 @@
           <ol id="steps"></ol>
           <progress id="progress-bar" max="100" value="0" aria-label="Installation progress"></progress>
         </section>
+        <p class="last-log" id="last-log" aria-hidden="true" hidden></p>
         <div class="diagnostics">
           <h2>Diagnostics</h2>
           <div class="buttons">
@@ -84,12 +86,12 @@
       </div>
     </section>
 
-    <details class="panel log" id="log-panel">
-      <summary>Log</summary>
+    <details class="log" id="log-panel">
+      <summary>Full log</summary>
       <pre id="log" tabindex="0" aria-label="Installer log"></pre>
     </details>
   </main>
-  <dialog class="panel" id="reader-dialog" aria-labelledby="reader-title">
+  <dialog id="reader-dialog" aria-labelledby="reader-title">
     <h2 id="reader-title">Run boost reader</h2>
     <form method="dialog">
       <label>Duration <select id="reader-duration"></select></label>

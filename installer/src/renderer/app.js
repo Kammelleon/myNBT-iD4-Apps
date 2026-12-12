@@ -61,10 +61,10 @@ function render() {
   const guard = state?.flags?.disabled ? 'Turned off' :
     state?.proven && !state.flags?.attempt ? 'Proven' :
     state?.flags?.armed ? 'Armed' : '—';
-  byId('guard-state').textContent = 'Guard: ' + guard;
+  byId('guard-state').textContent = guard === '—' ? '' : 'Startup guard: ' + guard.toLowerCase();
   byId('guard-state').dataset.tone = guard === 'Turned off' ? 'error' : guard === 'Proven' ? 'good' : '';
   const framework = state?.framework ?? 'Unchecked';
-  byId('framework-state').textContent = 'Framework: ' + framework;
+  byId('framework-state').textContent = framework === 'Unchecked' ? 'Framework not checked' : 'Framework check ' + framework.toLowerCase();
   byId('framework-state').dataset.tone = framework === 'Passed' ? 'good' : framework === 'Failed' ? 'error' : '';
 }
 
@@ -113,6 +113,9 @@ function appendLog(text) {
   const log = byId('log');
   log.append(document.createTextNode(text + '\n'));
   log.scrollTop = log.scrollHeight;
+  const last = byId('last-log');
+  last.textContent = text.split('\n').at(-1) || text;
+  last.hidden = false;
 }
 
 async function operate(operation, { level, seconds } = {}) {
@@ -230,6 +233,7 @@ api.onDisconnect(() => {
 
 api.initialize().then(settings => {
   consent = settings.consent;
+  byId('version').textContent = 'Installer ' + settings.version;
   byId('host').value = settings.host;
   plugins = settings.plugins;
   for (const plugin of plugins) {
