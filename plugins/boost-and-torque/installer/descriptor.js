@@ -7,7 +7,7 @@ const { FILES, READER_SECONDS } = require('./paths');
 
 module.exports = {
   name: 'Boost and torque',
-  description: 'Live boost pressure and engine torque in iDrive.',
+  description: 'Live boost pressure and engine torque gauges.',
   image: 'docs/images/boost-and-torque.png',
   fileCount: FILES.length + 1,
   readerDurations: READER_SECONDS,
