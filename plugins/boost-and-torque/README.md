@@ -10,9 +10,10 @@ plugin (`BoostAndTorque`) with its own installer. The main package does not cont
 | `installer/` | `boost_and_torque_installer.py`, which installs the page over SSH | GPL-3.0-only |
 | `simulate.py` | moving sample values for a PC or QEMU run of the page | GPL-3.0-only |
 
-Torque comes from the main plugin: it subscribes to CDS `engine.torque` only while
+Torque comes from the iDrive plugin of [NBT-CarPlay](https://github.com/Kammelleon/NBT-CarPlay), which must be
+installed for the torque dial: it subscribes to CDS `engine.torque` only while
 `/var/opt/hmi/data/rw/Plugins/BoostAndTorque/armed` exists and writes it to `RAM3_TORQUE`
-(`apps/hmi-plugin/cds_torque.cpp`). The RAM files the page and the reader share are named in
+(`apps/hmi-plugin/cds_torque.cpp` there). The RAM files the page and the reader share are named in
 `core/contract/boost_and_torque.h`.
 
 ## Page
@@ -101,15 +102,16 @@ mkdir -p out
 for t in test_flight_host test_schedule_host; do g++ -std=c++11 $F $P/reader/$t.cpp -o $t && ./$t; done
 g++ -std=c++11 $F -I/src/platform/most-dsi -pthread -Wl,--wrap=clock_gettime $P/reader/test_transport_host.cpp \
     $P/reader/transport.cpp $P/reader/transport_events.cpp -o tt && ./tt
-g++ -std=c++03 $F /src/apps/hmi-plugin/test_cds_torque_host.cpp -o tq && ./tq
 ```
+
+The torque writer's test, `apps/hmi-plugin/test_cds_torque_host.cpp`, is in NBT-CarPlay.
 
 The installer test runs on the PC: `python plugins/boost-and-torque/installer/test_installer.py`.
 
 ## Install
 
 Put the page build's `payload/` and the reader's `nbt_boost` together in one folder next to the installer, with
-`remote.py`, `elf_symbols.py` and the main installer's `nbt_aa_installer.py`, or pass `--payload <folder>`.
+`remote.py`, `elf_symbols.py` and the base installer `installer/nbt_aa_installer.py`, or pass `--payload <folder>`.
 The SSH connection uses Paramiko 3.x and asks for the password.
 
 | Command | What it does |
