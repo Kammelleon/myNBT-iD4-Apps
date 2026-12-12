@@ -104,6 +104,11 @@ async function screenshots() {
     await evaluate("document.querySelector('#update').click()");
     await until("document.querySelector('#message strong').textContent === 'This head unit is not supported'");
     await save('error');
+
+    await evaluate("document.querySelector('#connect').click()");
+    await until("document.querySelector('#connection-state').textContent === 'Not connected' && " +
+      "document.querySelector('#connect').textContent === 'Connect' && document.querySelector('#update').disabled");
+    await save('disconnected-again');
     window.destroy();
   } finally {
     await fs.rm(workDir, { recursive: true, force: true });

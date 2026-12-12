@@ -66,6 +66,13 @@ function registerHandlers({ root, payload, userData, plugins = discoverPlugins(r
 
   handle('installer:search-cancel', async () => search?.abort());
 
+  handle('installer:disconnect', async (_args, { log }) => {
+    const session = transport;
+    transport = null;
+    session?.close();
+    if (session) log('Disconnected from the head unit.');
+  }, true);
+
   handle('installer:consent', async ({ understands, acceptsRisk }) => {
     if (understands !== true || acceptsRisk !== true) throw new InstallError('Both confirmations are required.');
     await consent.accept();

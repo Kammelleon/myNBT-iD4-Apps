@@ -55,7 +55,7 @@ function render() {
   byId('search').disabled = busy && !searching;
   byId('search').setAttribute('aria-busy', String(searching));
   byId('search').dataset.tip = searching ? 'Stop the search' : 'Search the ENET network (169.254.x.x) for the head unit';
-  byId('connect').textContent = connected ? 'Reconnect' : 'Connect';
+  byId('connect').textContent = connected ? 'Disconnect' : 'Connect';
   byId('connect').classList.toggle('primary', !connected);
   for (const input of form.querySelectorAll('input, select')) input.disabled = busy;
   byId('plugin').hidden = !descriptor;
@@ -195,6 +195,24 @@ async function operate(operation, { level, seconds } = {}) {
 form.addEventListener('submit', async event => {
   event.preventDefault();
   if (busy) return;
+  if (connected) {
+    busy = true;
+    render();
+    try {
+      await api.disconnect();
+    } catch (error) {
+      appendLog('Error: ' + error.message);
+    } finally {
+      busy = false;
+      connected = false;
+      states.clear();
+      byId('progress').hidden = true;
+      message();
+      connectionState('offline', 'Not connected');
+      render();
+    }
+    return;
+  }
   const data = Object.fromEntries(new FormData(form));
   form.elements.password.value = '';
   data.port = Number(data.port);
