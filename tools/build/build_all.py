@@ -23,7 +23,11 @@ def main():
     args = parser.parse_args()
     run(sys.executable, BOOST_AND_TORQUE / "page" / "build.py", "--fw", args.hmi_libs, "--out", BUILD / "page")
     run(sys.executable, "-B", BOOST_AND_TORQUE / "reader" / "build.py", "--out", BUILD / "reader")
-    run("node", "installer/tools/stage_payload.js", BUILD / "page", BUILD / "reader" / "nbt_boost")
+    run("node", "installer/tools/stage_payload.js", "boost-and-torque", BUILD / "page", BUILD / "reader" / "nbt_boost")
+    temperatures = REPOSITORY / "build" / "engine-temperatures" / "page"
+    run(sys.executable, REPOSITORY / "apps/engine-temperatures/page/build.py",
+        "--fw", args.hmi_libs, "--out", temperatures)
+    run("node", "installer/tools/stage_payload.js", "engine-temperatures", temperatures)
 
 
 if __name__ == "__main__":

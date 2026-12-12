@@ -34,7 +34,8 @@
       "package.json",
       "installer/src/**/*",
       "apps/*/installer/*.js",
-      "docs/images/boost-and-torque.png"
+      "docs/images/boost-and-torque.png",
+      "docs/images/engine-temperatures.png"
     ],
     "extraResources": [
       { "from": "build/payload", "to": "payload" },
