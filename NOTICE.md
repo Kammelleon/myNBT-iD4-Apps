@@ -188,6 +188,10 @@ These files come from NBT-iD4-Apps by Kamil Bugla (Kammelleon), merged into this
 - `tools/build/build_manager_payload.py`, `tools/build/elf_symbols.py`, `tools/build/qnx_toolchain.py`,
   `tools/ci/pack_toolchain.py`, `tools/test/run_host_tests.sh`, `.github/workflows/apps-manager.yml`
 - `docs/images/apps-manager.png`, `docs/images/boost-and-torque.png` and `docs/images/engine-temperatures*.png`
+- the Apps Manager's installer for CarPlay and Android Auto: `manager/src/nbt/phone/`, `apps/carplay/installer/`,
+  `apps/android-auto/installer/`, `manager/tools/record_phone_*.py`, `tools/build/app_cards.py`,
+  `docs/images/carplay.png` and `docs/images/android-auto.png`. `manager/src/nbt/phone/` is a port to JavaScript of
+  the head-unit part of `installer/nbt_aa_installer.py` (JayJay3071's installer of this project, GPL-3.0-only)
 
 Copyright (C) 2026 Kamil Bugla (Kammelleon, <https://github.com/Kammelleon>)
 
