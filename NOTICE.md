@@ -182,10 +182,12 @@ license, so a work that contains them may only be used and conveyed for noncomme
 These files come from NBT-iD4-Apps by Kamil Bugla (Kammelleon), merged into this repository with their history:
 
 - the Apps Manager, the Windows app that installs the apps: `manager/`, `package.json`, `package-lock.json`
-- the Boost and torque app: `apps/boost-and-torque/`
+- the apps Boost and torque (`apps/boost-and-torque/`) and Engine temperatures (`apps/engine-temperatures/`)
+- the code every page app shares: `platform/idrive/` (iDrive framework declarations, startup guard, page log)
+  and `tools/build/idrive_page.py`
 - `tools/build/build_manager_payload.py`, `tools/build/elf_symbols.py`, `tools/build/qnx_toolchain.py`,
   `tools/ci/pack_toolchain.py`, `tools/test/run_host_tests.sh`, `.github/workflows/apps-manager.yml`
-- `docs/images/apps-manager.png` and `docs/images/boost-and-torque.png`
+- `docs/images/apps-manager.png`, `docs/images/boost-and-torque.png` and `docs/images/engine-temperatures*.png`
 
 Copyright (C) 2026 Kamil Bugla (Kammelleon, <https://github.com/Kammelleon>)
 
@@ -216,8 +218,9 @@ noncommercial purposes.
 
 Built programs: the boost reader `nbt_boost` is built with the MOST and DSI client of NBT-AAD
 (`platform/most-dsi/`, see [NBT-AAD](#nbt-aad)), which is under the PolyForm Noncommercial License 1.0.0, so the reader
-may only be used and conveyed for noncommercial purposes. The page library `libBoostAndTorque.so` contains only files
-under the GNU GPL version 3. The Apps Manager carries the app files it installs as separate programs that keep their
+may only be used and conveyed for noncommercial purposes. The page libraries `libBoostAndTorque.so` and
+`libEngineTemperatures.so` contain only files under the GNU GPL version 3; Engine temperatures reads CDS and has no
+reader. The Apps Manager carries the app files it installs as separate programs that keep their
 own terms, and it bundles Electron and ssh2, both under the MIT License; a release of it therefore may only be
 conveyed for noncommercial purposes as long as it carries the reader.
 
