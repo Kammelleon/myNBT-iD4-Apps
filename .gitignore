@@ -29,6 +29,9 @@ venv/
 /installer/build/
 *.spec
 
+# Apps Manager: packages and the payload it carries
+node_modules/
+
 # OS and editor
 .DS_Store
 Thumbs.db
