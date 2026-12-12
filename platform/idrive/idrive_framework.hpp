@@ -19,7 +19,11 @@ private:
 
 class Parcel {
 public:
+    Parcel();
+    explicit Parcel(bool value);
     bool readBool(bool& value) const;
+private:
+    unsigned storage_[5];
 };
 
 // a callback as the framework stores it: the object, then a function called with that object
@@ -52,6 +56,8 @@ public:
     void stop();
     void post(Runnable* work, unsigned delay_ms);
     void addHandler(unsigned component, unsigned event, const FocusHandler& handler);
+    void addHandler(unsigned action, const FocusHandler& handler);
+    void setProperty(unsigned component, unsigned property, const Parcel& value);
     bool updateModel(unsigned model, const ImageID& image);
     bool updateModel(unsigned model, const char* text);
     bool updateModel(unsigned model, const BasicString<unsigned short>& text);

@@ -23,14 +23,15 @@ namespace bmw {
 class IDispatcher {};
 class Bundle {};
 static FocusHandler focus, refresh;
-static bool focused;
 static std::atomic<Runnable*> queue(0);
 static CdsDelegate rpm;
 static unsigned requests, subscriptions;
 
 template<class T> BasicString<T>::BasicString(const T* text) : characters_(const_cast<T*>(text)) {}
 template<class T> BasicString<T>::~BasicString() {}
-bool Parcel::readBool(bool& state) const { state = focused; return true; }
+Parcel::Parcel() : storage_() {}
+Parcel::Parcel(bool value) : storage_() { storage_[0] = value; }
+bool Parcel::readBool(bool& state) const { state = storage_[0] != 0; return true; }
 PluginApp::PluginApp(IDispatcher&, BasicString<char>, const Bundle&, const Bundle&) {}
 PluginApp::~PluginApp() {}
 bool PluginApp::start() { return true; }
@@ -50,8 +51,7 @@ void PluginApp::cdsAddPropertyChangedEventHandler(BasicString<char>& name, unsig
     ++subscriptions;
 }
 static void setFocus(bool active) {
-    focused = active;
-    assert(focus.function(focus.object, Parcel()));
+    assert(focus.function(focus.object, Parcel(active)));
 }
 static void dispatch() {
     for (unsigned i = 0; i < 200 && !queue.load(); ++i) usleep(10000);
