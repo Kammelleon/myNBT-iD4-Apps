@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // submit guarded images and reserve the last image number for a clear
 #include "apps/boost-sport/page/page.hpp"
-#include "apps/boost-sport/page/clear_png.hpp"
+#include "platform/idrive/clear_png.hpp"
 #include "apps/boost-sport/page/image.hpp"
+#include "platform/idrive/image_budget.hpp"
 
 namespace sport_page {
 namespace {
-const unsigned image_budget = 40000, final_clear = image_budget - 1;
+using idrive_picture::final_clear;
 unsigned image_calls;
 }
 

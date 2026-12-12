@@ -76,28 +76,7 @@ static void number(const Slot *slot, int value, int valid)
     }
 }
 
-static void bar(const Slot *slot, int value, int maximum)
-{
-    const unsigned char *off = pixels + slot->offset;
-    unsigned width_bytes = slot->width * 4;
-    const unsigned char *on = off + width_bytes * slot->height;
-    unsigned y;
-    for (y = 0; y < slot->height; ++y) {
-        unsigned char *dst = row(slot, y);
-        unsigned edge = 0;
-        if (value >= maximum)
-            edge = slot->width;
-        else if (value > 0) {
-            unsigned tilt = slot->count;
-            edge = ((slot->width - tilt) * value + maximum / 2) / maximum;
-            edge += tilt * (slot->height - 1 - y) / (slot->height - 1);
-        }
-        memcpy(dst, on, 4 * edge);
-        memcpy(dst + 4 * edge, off + 4 * edge, width_bytes - 4 * edge);
-        off += width_bytes;
-        on += width_bytes;
-    }
-}
+#include "platform/picture/bar/bar.h"
 
 static void temperature(const Slot *slot, const Slot *track, int value, int valid)
 {
@@ -137,7 +116,7 @@ static void draw(const SportData *d)
     bar(&torque_bar, torque ? d->nm : 0, nm_limits[nm_index]);
 }
 
-#include "apps/boost-sport/panel/encode.h"
+#include "platform/picture/encode/encode.h"
 
 int sport_png(const SportData *data, unsigned char *png, unsigned capacity)
 {

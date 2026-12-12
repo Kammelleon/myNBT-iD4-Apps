@@ -15,7 +15,7 @@
 #define RAM3_SPORT_LOADED "test-sport-loaded"
 #define RAM3_SPORT_PAGE_LOG "test-sport-page-log"
 #include "apps/boost-sport/page/page.hpp"
-#include "apps/boost-sport/page/clear_png.hpp"
+#include "platform/idrive/clear_png.hpp"
 #include <assert.h>
 #include <atomic>
 
