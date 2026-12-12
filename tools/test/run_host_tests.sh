@@ -16,6 +16,8 @@ run() { echo "== $1"; "./$1"; }
 CLUSTER="$ROOT/runtime/cluster"
 g++ -std=c++03 $F "$CLUSTER/shift/test_shift_host.cpp" "$CLUSTER/shift/config.cpp" "$CLUSTER/shift/stages.cpp" -o test_shift_host
 run test_shift_host
+g++ -std=c++03 $F "$CLUSTER/shift_hud/test_hud_host.cpp" "$CLUSTER/shift_hud/hud.cpp" "$CLUSTER/shift_hud/pending.cpp" -o test_shift_hud_host
+run test_shift_hud_host
 
 for t in test_dial_values_host test_shown_dials_host test_startup_guard_host test_torque_host; do
     g++ -std=c++03 $F -pthread "$P/page/$t.cpp" -o "$t"
