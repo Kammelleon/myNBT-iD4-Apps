@@ -7,6 +7,13 @@ of the scale.
 
 ![Engine temperatures with simulated 95 °C coolant and 105 °C oil](../../docs/images/engine-temperatures.png)
 
+<p>
+<img src="../../docs/images/engine-temperatures-cold.png" width="376" alt="Cold engine: coolant 40 °C and oil 35 °C">
+<img src="../../docs/images/engine-temperatures-hot.png" width="376" alt="Hot engine: coolant 118 °C and oil 140 °C">
+</p>
+
+<sub>Cold (40 / 35 °C), normal (95 / 105 °C) and hot (118 / 140 °C), in the NBT emulator.</sub>
+
 ## Reading the bars
 
 | Gauge | Red fill begins |

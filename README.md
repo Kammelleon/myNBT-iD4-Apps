@@ -11,9 +11,10 @@ the iDrive controller like any stock page and filled with live data from the car
 
 <img src="docs/images/boost-and-torque.png" width="760" alt="Boost and Torque page on the NBT screen: 1.28 bar and 520 Nm">
 
-<sub>The Boost and Torque page in iDrive's own HMI (shown here in the NBT emulator).</sub>
+<sub>The Boost and Torque page in iDrive's own HMI (shown here in the NBT emulator). All apps:
+[Available apps](#available-apps).</sub>
 
-[![Apps](https://img.shields.io/badge/Apps-0969da?style=for-the-badge&logo=bmw&logoColor=white)](#apps)
+[![Apps](https://img.shields.io/badge/Apps-0969da?style=for-the-badge&logo=bmw&logoColor=white)](#available-apps)
 [![Install](https://img.shields.io/badge/Install-2ea44f?style=for-the-badge&logo=githubactions&logoColor=white)](#install)
 [![Make your own](https://img.shields.io/badge/Make%20your%20own-8250df?style=for-the-badge&logo=readme&logoColor=white)](#make-your-own-page)
 [![Troubleshooting](https://img.shields.io/badge/Troubleshooting-bf8700?style=for-the-badge&logo=stackoverflow&logoColor=white)](#troubleshooting)
@@ -30,12 +31,32 @@ the iDrive controller like any stock page and filled with live data from the car
 | **Startup guard** | A page that does not survive two minutes after loading is not loaded again: no boot loops |
 | **One app to manage them** | NBT iD4 Apps Manager finds the head unit, installs, updates and removes apps; each app keeps its own folder and the stock iDrive files stay untouched |
 
-## Apps
+## Available apps
 
 | App | Where | What it shows | Data |
 |---|---|---|---|
-| [**Boost and Torque**](apps/boost-and-torque/) | **Multimedia > Boost** | Two dials: boost in bar (0 to 2.0) and engine torque in Nm (0 to 640) | Boost from the DME over MOST (DIDs 4205 and 4201); torque from CDS `engine.torque` |
-| [**Engine temperatures**](apps/engine-temperatures/) | **Multimedia > Engine temperatures** | Coolant and engine oil temperatures as bars in °C (0 to 160) | CDS `engine.temperature` |
+| [**Boost and Torque**](#boost-and-torque) | **Multimedia > Boost** | Two dials: boost in bar (0 to 2.0) and engine torque in Nm (0 to 640) | Boost from the DME over MOST (DIDs 4205 and 4201); torque from CDS `engine.torque` |
+| [**Engine temperatures**](#engine-temperatures) | **Multimedia > Engine temperatures** | Coolant and engine oil temperatures as bars in °C (0 to 160) | CDS `engine.temperature` |
+
+### Boost and Torque
+
+<img src="docs/images/boost-and-torque.png" width="760" alt="Boost and Torque page: 1.28 bar boost and 520 Nm torque">
+
+Boost pressure in bar on the left dial, engine torque in Nm on the right. The dials move with the car's values a few
+times a second while the page is on screen. Details: [apps/boost-and-torque](apps/boost-and-torque/README.md).
+
+### Engine temperatures
+
+<img src="docs/images/engine-temperatures.png" width="760" alt="Engine temperatures page: coolant 95 °C and engine oil 105 °C">
+
+<p>
+<img src="docs/images/engine-temperatures-cold.png" width="376" alt="Engine temperatures page with a cold engine: coolant 40 °C and oil 35 °C">
+<img src="docs/images/engine-temperatures-hot.png" width="376" alt="Engine temperatures page with a hot engine: coolant 118 °C and oil 140 °C">
+</p>
+
+Coolant and engine oil temperature as two bars from 0 to 160 °C: blue while the engine is cold, amber when warm and
+red when hot (coolant from 117 °C, oil from 140 °C), with the reading in °C next to each bar. Details:
+[apps/engine-temperatures](apps/engine-temperatures/README.md).
 
 ## NBT iD4 Apps Manager
 
