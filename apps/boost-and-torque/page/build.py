@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# build the standalone Classic plugin and its two BMW resource archives
+# build the page's iDrive library and its two BMW resource archives
 import argparse
 import os
 from pathlib import Path

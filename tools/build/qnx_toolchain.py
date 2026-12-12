@@ -7,7 +7,7 @@ from pathlib import Path
 REPOSITORY = Path(__file__).resolve().parents[2]
 WINDOWS = os.name == "nt"
 
-# compiler options shared by the plugin builds: gcc 4.4.2 for Classic x86 QNX
+# compiler options shared by the app builds: gcc 4.4.2 for Classic x86 QNX
 C_FLAGS = ["-V4.4.2,gcc_ntox86"]
 CXX_FLAGS = ["-V4.4.2,gcc_ntox86_cpp", "-lang-c++", "-O1", "-Wall", "-D_QNX_SOURCE", "-Wc,-std=gnu++0x"]
 

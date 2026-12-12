@@ -6,14 +6,14 @@
 [![Platform](https://img.shields.io/badge/QNX-6.5%20x86-555)](#building)
 
 Custom pages for the original BMW NBT head unit (iDrive 4, F-series 2013–2016), running on the head unit itself,
-without a phone. Each plugin adds its own page to the iDrive menu, with its own layout, graphics and texts, driven by
+without a phone. Each app adds its own page to the iDrive menu, with its own layout, graphics and texts, driven by
 the iDrive controller like any stock page and filled with live data from the car.
 
 <img src="docs/images/boost-and-torque.png" width="760" alt="Boost and Torque page on the NBT screen: 1.28 bar and 520 Nm">
 
 <sub>The Boost and Torque page in iDrive's own HMI (shown here in the NBT emulator).</sub>
 
-[![Plugins](https://img.shields.io/badge/Plugins-2ea44f?style=for-the-badge&logo=bmw&logoColor=white)](#plugins)
+[![Apps](https://img.shields.io/badge/Apps-2ea44f?style=for-the-badge&logo=bmw&logoColor=white)](#apps)
 [![Install](https://img.shields.io/badge/Install-0969da?style=for-the-badge&logo=githubactions&logoColor=white)](#install)
 [![Make your own](https://img.shields.io/badge/Make%20your%20own-8250df?style=for-the-badge&logo=readme&logoColor=white)](#make-your-own-page)
 [![Troubleshooting](https://img.shields.io/badge/Troubleshooting-bf8700?style=for-the-badge&logo=stackoverflow&logoColor=white)](#troubleshooting)
@@ -30,9 +30,9 @@ the iDrive controller like any stock page and filled with live data from the car
 | **Startup guard** | A page that does not survive two minutes after loading is not loaded again: no boot loops |
 | **One app to manage them** | NBT iD4 Apps Manager finds the head unit, installs, updates and removes apps; each app keeps its own folder and the stock iDrive files stay untouched |
 
-## Plugins
+## Apps
 
-| Plugin | Where | What it shows | Data |
+| App | Where | What it shows | Data |
 |---|---|---|---|
 | [**Boost and Torque**](apps/boost-and-torque/) | **Multimedia > Boost** | Two dials: boost in bar (0 to 2.0) and engine torque in Nm (0 to 640) | Boost from the DME over MOST (DIDs 4205 and 4201); torque from CDS `engine.torque` |
 
@@ -78,7 +78,7 @@ installing.
    magnifier in the address field searches the ENET network for the head unit on ports 22 and 31. If the PC has
    several network ports, pick the one the ENET cable is in under **Network adapter**; **Automatic** uses the one with a
    169.254 address.
-3. **Select the plugin** in the list, read the note, tick both boxes and select **Install** (**Update** when it is
+3. **Select the app** in the list, read the note, tick both boxes and select **Install** (**Update** when it is
    already there). The app checks first that
    your head unit has everything the page needs, then copies the files and arms the startup guard.
 4. **Restart the head unit.** iDrive loads the page on the next start.
@@ -108,7 +108,7 @@ when its value is missing or older than two seconds.
 | Normal (default) | every 150 ms |
 | Fast | every 100 ms |
 
-Pick it under **Refresh rate** in the app once the plugin is installed. Under **Tools** the app also shows the guard
+Pick it under **Refresh rate** in the Apps Manager once the app is installed. Under **Tools** the app also shows the guard
 and framework checks, the records and last log lines (**Show status**), saves the logs, and reads the boost by hand
 (**Read boost once**, **Run boost reader**).
 Details:
@@ -127,21 +127,21 @@ Save the logs: the page log shows the first value it got.
 
 ## Make your own page
 
-Every plugin is a folder in `apps/` with the same parts:
+Every app is a folder in `apps/` with the same parts:
 
 | Part | Where it runs | What it does |
 |---|---|---|
 | **Page** (`page/`) | inside iDrive (`HmiMain3D`), as a shared library | registers the page with iDrive's HMI framework, reacts to focus, subscribes to car data from CDS, swaps images and texts in the page's models |
 | **Layout and art** (`page/page_layout.py`, `page/dial_images.py`) | on the PC, at build time | the page's XML and manifest, generated images and the texts in every language |
 | **Reader** (`reader/`) | on the head unit, as a separate process | reads values the page cannot subscribe to (here: boost over MOST) and writes them to small records in `/fs/ram3` |
-| **Installer** (`installer/`) | in the Windows installer app, over SSH | the plugin's entry in the app: its files, the framework check, install, uninstall and diagnostics |
+| **Installer** (`installer/`) | in the Windows installer app, over SSH | the app's entry in the Apps Manager: its files, the framework check, install, uninstall and diagnostics |
 
 The page only reads the reader's records, so a failing reader cannot take iDrive down with it, and the reader asks the car only
 while the page is on screen. [Boost and Torque](apps/boost-and-torque/README.md) describes each part in detail and
 is the template for new pages.
 
 ```
-apps/<name>/     one folder per plugin: page/, reader/, installer/, ram_files.h, its README
+apps/<name>/     one folder per app: page/, reader/, installer/, ram_files.h, its README
 platform/most-dsi/  MOST and DSI client used by readers
 installer/          NBT iD4 Apps Manager, the Windows installer app
 tools/build/        QNX toolchain lookup and ELF helper
@@ -160,7 +160,7 @@ npm ci
 npm run dist
 ```
 
-`build_all.py` builds every plugin and stages it in `build/payload/`; `npm run dist` packs the installer app with it
+`build_all.py` builds every app and stages it in `build/payload/`; `npm run dist` packs the installer app with it
 into `build/installer/`. `npm start` runs the app from source.
 
 Tests: `tools/test/run_host_tests.sh` (Linux or the `qnx-open-host` container) and `npm test`.

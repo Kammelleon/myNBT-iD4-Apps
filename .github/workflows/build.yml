@@ -1,4 +1,4 @@
-# Builds the plugins and the Windows installer app, and publishes a release from main.
+# Builds the apps and the Windows installer app, and publishes a release from main.
 #
 # Automatic builds are switched off for now: the workflow only runs when started by hand from the Actions tab. To
 # build on every push that changes code, add this under "on:" (documentation-only pushes then run nothing):
@@ -89,7 +89,7 @@ jobs:
         run: |
           echo "version=$(date -u +%Y.%m.%d).${GITHUB_RUN_NUMBER}-${GITHUB_SHA::8}" >> "$GITHUB_OUTPUT"
           echo "npm=$(date -u +%Y.%-m.%-d)-${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
-      - name: Build the plugins
+      - name: Build the apps
         if: steps.toolchain.outputs.ok == 'true'
         run: |
           python -m pip install --quiet Pillow

@@ -1,6 +1,6 @@
 #!/bin/sh
 # SPDX-License-Identifier: GPL-3.0-only
-# Build and run every plugin's host tests with the system g++ (Linux, or the qnx-open-host container).
+# Build and run every app's host tests with the system g++ (Linux, or the qnx-open-host container).
 # usage: tools/test/run_host_tests.sh   (from anywhere in the repository)
 set -eu
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)

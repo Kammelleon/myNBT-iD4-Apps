@@ -4,7 +4,7 @@ This repository consists of parts under different licenses. [NOTICE.md](NOTICE.m
 
 | Part | License |
 |---|---|
-| Everything not listed below: the plugins, their pages, readers, installers, tools and documentation | [GNU General Public License version 3](LICENSE-GPL-3.0.txt) (`GPL-3.0-only`) with an author attribution term and an additional permission, see [NOTICE.md](NOTICE.md#this-project) |
+| Everything not listed below: the apps, their pages, readers, installers, tools and documentation | [GNU General Public License version 3](LICENSE-GPL-3.0.txt) (`GPL-3.0-only`) with an author attribution term and an additional permission, see [NOTICE.md](NOTICE.md#this-project) |
 | The MOST and DSI client (`platform/most-dsi/`, from NBT-AAD) | [PolyForm Noncommercial License 1.0.0](LICENSE-PolyForm-Noncommercial-1.0.0.md) |
 
 **Author attribution:** every copy of this project or of a work based on it must keep

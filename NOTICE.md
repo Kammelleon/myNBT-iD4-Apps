@@ -43,7 +43,7 @@ The boost reader is built with the MOST and DSI client of NBT-AAD, which is unde
 1.0.0, so the reader may only be used and conveyed for noncommercial purposes. The page library
 (`libBoostAndTorque.so`) contains only files under the GNU GPL version 3.
 
-The Windows installer app is under the GNU GPL version 3. It carries the plugin files it installs, the boost reader
+The Windows installer app is under the GNU GPL version 3. It carries the app files it installs, the boost reader
 among them, as separate programs that keep their own terms, and it bundles Electron and ssh2, both under the MIT
 License. A release of the app therefore may only be conveyed for noncommercial purposes as long as it carries the
 reader. Its `resources/licenses` folder holds this file and the license texts; the Electron and ssh2 license texts

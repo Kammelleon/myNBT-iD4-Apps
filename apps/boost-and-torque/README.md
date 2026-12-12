@@ -1,29 +1,29 @@
 # Boost and torque
 
 A page in **Multimedia > Boost** with two dials: boost in bar and engine torque in Nm. It is a separate iDrive
-plugin (`BoostAndTorque`) with its own installer. The main package does not contain it.
+app (`BoostAndTorque`) with its own installer. The main package does not contain it.
 
 | Folder | What it is | Licence |
 |---|---|---|
-| `page/` | the iDrive plugin `libBoostAndTorque.so`, its layout, images and texts | GPL-3.0-only |
+| `page/` | the iDrive library `libBoostAndTorque.so`, its layout, images and texts | GPL-3.0-only |
 | `reader/` | `nbt_boost`, which reads boost from the engine over the MOST diagnostic tunnel | GPL-3.0-only |
 | `installer/` | Boost and torque descriptor and SSH operations for NBT iD4 Apps Manager | GPL-3.0-only |
 | `simulate_records.py` | moving boost samples for a PC or QEMU run of the page | GPL-3.0-only |
 
-The page's own iDrive plugin subscribes to CDS `engine.torque` three seconds after startup, with a 100 ms
+The page's own iDrive library subscribes to CDS `engine.torque` three seconds after startup, with a 100 ms
 interval. It keeps the latest valid torque sample in memory and unsubscribes on close. The RAM files the page
 and the boost reader share are named in `apps/boost-and-torque/ram_files.h`.
 
 ## Page
 
 The page reads the boost record and the latest CDS torque sample every tick while it has focus. Slow (1) ticks every 250 ms,
-normal (2) every 150 ms and fast (3) every 100 ms. It reads the plugin folder's `speed` file each time it gets
+normal (2) every 150 ms and fast (3) every 100 ms. It reads the app folder's `speed` file each time it gets
 focus; a missing or invalid file means normal. Each dial shows `--` and parks at zero when its sample is missing,
 invalid or stale. Live boost and torque expire after two seconds, ambient pressure after 15 seconds. Both dials
 share the 41 images 55000 to 55040.
 
 While it has focus the page writes `<ms> <period_ms>` to the want record and removes it on blur. On focus it
-starts the reader from its plugin folder: a copy goes to RAM and runs with `--idle-exit 20`, its output appended
+starts the reader from its app folder: a copy goes to RAM and runs with `--idle-exit 20`, its output appended
 to `RAM3_BOOST_LOG`. While no boost value arrives the page starts it again after 5, 10, 20 and 40 seconds, then
 every 80 seconds. A second reader ends at once on the reader's lock. The page's own log is `RAM3_BOOST_PAGE_LOG`,
 one line per second with update counts, timing and the values shown.
@@ -103,7 +103,7 @@ and stdin hashes with the Python reference fixture.
    (normally `22`), user (`root`) and password, then select **Connect**.
 3. Select **Boost and torque** in the list. Read the note and tick both boxes to enable **Install**. Under **Tools**,
    **Check framework** verifies the required framework symbols before installing.
-4. Select **Install** (**Update** when the plugin is already there). The app checks the framework again, copies the plugin files to
+4. Select **Install** (**Update** when the app is already there). The app checks the framework again, copies the app files to
    `/var/opt/hmi/data/rw/Plugins/BoostAndTorque/` and arms the startup guard. Updates preserve the refresh setting.
 5. When prompted, restart the head unit and open **Multimedia > Boost**.
 
@@ -126,7 +126,7 @@ to `build/payload/boost-and-torque/`. Run `npm run dist` after staging to packag
 | **Save logs…** | Copies the page log and any available reader log to a folder you choose |
 | **Read boost once** | Reads both pressures once and saves the reader output to a folder you choose |
 | **Run boost reader…** | Runs the reader for 60, 120, 300 or 600 seconds and saves the output. Keep the iDrive page open for continuous reads |
-| **Uninstall** | Removes the plugin folder and the reader's copy in RAM |
+| **Uninstall** | Removes the app folder and the reader's copy in RAM |
 
 `simulate_records.py <ram-directory>` supplies moving boost samples using the PC's monotonic clock. For QEMU, point it at a
 folder mapped to the guest's `/fs/ram3` and add `--follow-want`.

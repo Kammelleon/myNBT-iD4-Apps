@@ -38,7 +38,7 @@ private:
     unsigned words_[2];
 };
 
-// work the framework runs later on the plugin's own thread (PluginApp::post)
+// work the framework runs later on the page's own thread (PluginApp::post)
 class Runnable {
 public:
     virtual ~Runnable() {}

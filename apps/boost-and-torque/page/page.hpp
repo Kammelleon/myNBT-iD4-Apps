@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// boost and torque page: plugin lifecycle and page state
+// boost and torque page: iDrive lifecycle and page state
 #ifndef APPS_BOOST_AND_TORQUE_PAGE_PAGE_HPP
 #define APPS_BOOST_AND_TORQUE_PAGE_PAGE_HPP
 
