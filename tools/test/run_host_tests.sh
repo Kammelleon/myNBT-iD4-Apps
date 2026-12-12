@@ -1,0 +1,27 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-only
+# Build and run every app's host tests with the system g++ (Linux, or the qnx-open-host container).
+# usage: tools/test/run_host_tests.sh   (from anywhere in the repository)
+set -eu
+ROOT=$(cd "$(dirname "$0")/../.." && pwd)
+WORK=$(mktemp -d)
+trap 'rm -rf "$WORK"' EXIT
+cd "$WORK"
+mkdir -p out
+F="-Wall -Wextra -Werror -I$ROOT"
+P="$ROOT/apps/boost-and-torque"
+
+run() { echo "== $1"; "./$1"; }
+
+for t in test_dial_values_host test_shown_dials_host test_startup_guard_host test_torque_host; do
+    g++ -std=c++03 $F -pthread "$P/page/$t.cpp" -o "$t"
+    run "$t"
+done
+for t in test_pending_request_host test_read_schedule_host; do
+    g++ -std=c++11 $F "$P/reader/$t.cpp" -o "$t"
+    run "$t"
+done
+g++ -std=c++11 $F -I"$ROOT/platform/most-dsi" -pthread -Wl,--wrap=clock_gettime "$P/reader/test_most_transport_host.cpp" \
+    "$P/reader/most_transport.cpp" "$P/reader/most_transport_events.cpp" -o test_most_transport_host
+run test_most_transport_host
+echo "all host tests passed"

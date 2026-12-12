@@ -1,0 +1,147 @@
+// SPDX-License-Identifier: GPL-3.0-only
+const { BrowserWindow, dialog, ipcMain } = require('electron');
+const { join } = require('node:path');
+const { DEFAULT_HOST, connect } = require('#nbt/ssh');
+const { discover, isLinkLocal, listAdapters } = require('#nbt/discover');
+const { InstallError } = require('#nbt/errors');
+const { consentStore } = require('./consent');
+const { discoverApps } = require('./apps');
+
+function registerHandlers({ root, payload, userData, apps = discoverApps(root), connectHeadUnit = connect,
+  findHeadUnit = discover, adapters = listAdapters }) {
+  const consent = consentStore(userData);
+  let transport;
+  let busy = false;
+  let search;
+
+  function handle(channel, action, exclusive = false) {
+    ipcMain.handle(channel, async (event, args) => {
+      if (event.senderFrame !== event.sender.mainFrame) return { error: 'Invalid installer request.' };
+      if (exclusive && busy) return { error: 'Another operation is in progress.' };
+      if (exclusive) busy = true;
+      const send = (name, data) => {
+        if (!event.sender.isDestroyed()) event.sender.send(name, data);
+      };
+      const log = line => send('installer:log', line);
+      try {
+        return { value: await action(args, { log, send, event }) };
+      } catch (error) {
+        log('Error: ' + error.message);
+        return { error: error.message };
+      } finally {
+        if (exclusive) busy = false;
+      }
+    });
+  }
+
+
+  handle('installer:initialize', async () => ({
+    consent: await consent.read(),
+    version: require(join(root, 'package.json')).version.split('.').slice(0, 2).join('.'),
+    host: DEFAULT_HOST,
+    apps: [...apps.values()].map(({ id, name, description, image, fileCount }) =>
+      ({ id, name, description, image, fileCount })),
+  }));
+
+  // an adapter chosen in the window must still be one of the PC's adapters; none means automatic
+  function adapterAddress(localAddress) {
+    if (localAddress === undefined || localAddress === null || localAddress === '') return undefined;
+    if (!adapters().some(({ address }) => address === localAddress)) {
+      throw new InstallError('That network adapter is gone. Pick the adapter again.');
+    }
+    return localAddress;
+  }
+
+  handle('installer:adapters', async () => adapters());
+
+  handle('installer:search', async ({ localAddress } = {}, { log, send }) => {
+    const from = adapterAddress(localAddress);
+    search = new AbortController();
+    try {
+      return await findHeadUnit({ signal: search.signal, log, localAddress: from,
+        onProgress: progress => send('installer:search-progress', progress) });
+    } finally {
+      search = null;
+    }
+  }, true);
+
+  handle('installer:search-cancel', async () => search?.abort());
+
+  handle('installer:disconnect', async (_args, { log }) => {
+    const session = transport;
+    transport = null;
+    session?.close();
+    if (session) log('Disconnected from the head unit.');
+  }, true);
+
+  handle('installer:consent', async ({ understands, acceptsRisk }) => {
+    if (understands !== true || acceptsRisk !== true) throw new InstallError('Both confirmations are required.');
+    await consent.accept();
+  });
+
+  handle('installer:connect', async ({ host, port, user, password, localAddress }, { log, send }) => {
+    if (typeof host !== 'string' || !host.trim() || !Number.isInteger(port) || port < 1 || port > 65535 ||
+        typeof user !== 'string' || !user.trim() || typeof password !== 'string') {
+      throw new InstallError('Enter a host, a port from 1 to 65535 and a user.');
+    }
+    // automatic: a head unit on the ENET link is reached from the PC's only 169.254 adapter, if there is just one
+    let from = adapterAddress(localAddress);
+    const linked = adapters().filter(adapter => adapter.linkLocal);
+    if (from === undefined && isLinkLocal(host.trim()) && linked.length === 1) from = linked[0].address;
+    transport?.close();
+    transport = null;
+    const session = await connectHeadUnit({ host: host.trim(), port, user: user.trim(), password, localAddress: from }, log, () => {
+      if (session !== transport) return;
+      transport = null;
+      send('installer:disconnected');
+    });
+    transport = session;
+    const states = [];
+    for (const [id, app] of apps) {
+      try {
+        states.push([id, await app.status(app.remote(session), log)]);
+      } catch (error) {
+        if (transport !== session) throw new InstallError('SSH error: Connection lost.');
+        log('Error: ' + error.message);
+        states.push([id, { error: error.message }]);
+      }
+    }
+    if (transport !== session) throw new InstallError('SSH error: Connection lost.');
+    return Object.fromEntries(states);
+  }, true);
+
+  handle('installer:operate', async ({ id, operation }, { log, send, event }) => {
+    const app = apps.get(id);
+    if (!app || !transport) throw new InstallError('Connect to the head unit first.');
+    const nbt = app.remote(transport);
+    if (operation === 'install' || operation === 'uninstall') {
+      if (!await consent.read()) throw new InstallError('Accept the disclaimer before changing the head unit.');
+    }
+    switch (operation) {
+      case 'install': {
+        send('installer:progress', { step: 'connect' });
+        const { providers, files } = await app.loadPayload(join(payload, id), true);
+        return app.install(nbt, providers, files, log, (step, copied) =>
+          send('installer:progress', { step, copied }));
+      }
+      case 'uninstall':
+        return app.uninstall(nbt, log);
+      case 'status':
+        return app.status(nbt, log);
+      case 'logs': {
+        const selection = await dialog.showOpenDialog(BrowserWindow.fromWebContents(event.sender), {
+          title: 'Save logs',
+          properties: ['openDirectory', 'createDirectory'],
+        });
+        if (selection.canceled) return { canceled: true };
+        return app.saveLogs(nbt, selection.filePaths[0], log);
+      }
+      default:
+        throw new InstallError('Unknown installer operation.');
+    }
+  }, true);
+
+  return { isBusy: () => busy };
+}
+
+module.exports = { registerHandlers };

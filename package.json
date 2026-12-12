@@ -1,0 +1,44 @@
+{
+  "name": "nbt-id4-apps-manager",
+  "productName": "NBT iD4 Apps Manager",
+  "version": "1.0.0",
+  "private": true,
+  "license": "GPL-3.0-only",
+  "author": "Kamil Bugla (Kammelleon)",
+  "main": "manager/src/main/index.js",
+  "imports": {
+    "#nbt/*": "./manager/src/nbt/*.js",
+    "#main/*": "./manager/src/main/*.js",
+    "#tools/*": "./manager/tools/*.js",
+    "#boost/*": "./apps/boost-and-torque/installer/*.js"
+  },
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test \"manager/test/*.test.js\"",
+    "dist": "electron-builder --win portable",
+    "screens": "electron manager/tools/screens.js"
+  },
+  "dependencies": {
+    "ssh2": "^1.17.0"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.kammelleon.nbtid4appsmanager",
+    "productName": "NBT iD4 Apps Manager",
+    "directories": { "output": "build/installer" },
+    "win": { "target": "portable" },
+    "files": [
+      "package.json",
+      "manager/src/**/*",
+      "apps/*/installer/*.js",
+      "docs/images/boost-and-torque.png"
+    ],
+    "extraResources": [
+      { "from": "build/payload", "to": "payload" },
+      { "from": ".", "to": "licenses", "filter": ["LICENSE.md", "LICENSE-GPL-3.0.txt", "LICENSE-PolyForm-Noncommercial-1.0.0.md", "NOTICE.md"] }
+    ]
+  }
+}

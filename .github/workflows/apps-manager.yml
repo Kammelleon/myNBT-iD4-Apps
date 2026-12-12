@@ -1,0 +1,134 @@
+# Builds the apps and the Windows installer app, and publishes a release from main.
+#
+# Automatic builds are switched off for now: the workflow only runs when started by hand from the Actions tab. To
+# build on every push that changes code, add this under "on:" (documentation-only pushes then run nothing):
+#   push:
+#     paths-ignore:
+#       - 'docs/**'
+#       - '**/*.md'
+#       - 'LICENSE*'
+#
+# Host tests and the installer tests need nothing private. The QNX build needs the QNX SDP 6.5.0 toolchain, its
+# license and the head unit's two framework libraries, which cannot be public. They come from one encrypted archive
+# (made by tools/ci/pack_toolchain.py) and repository secrets:
+#   TOOLCHAIN_URL   where the archive is downloaded from
+#   TOOLCHAIN_KEY   its password
+#   TOOLCHAIN_TOKEN optional: sent as "Authorization: token ..." (an asset of a private GitHub repository)
+# Without them the build job stops after the tests with a warning and publishes nothing.
+name: build
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Host tests
+        run: tools/test/run_host_tests.sh
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - name: Installer tests
+        run: |
+          npm ci
+          npm test
+
+  build:
+    needs: tests
+    runs-on: windows-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    env:
+      TOOLCHAIN_URL: ${{ secrets.TOOLCHAIN_URL }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Toolchain available
+        id: toolchain
+        run: |
+          if [ -n "$TOOLCHAIN_URL" ]; then echo "ok=true" >> "$GITHUB_OUTPUT"
+          else echo "::warning::TOOLCHAIN_URL is not set: no QNX build, no release"; echo "ok=false" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/setup-python@v6
+        if: steps.toolchain.outputs.ok == 'true'
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v5
+        if: steps.toolchain.outputs.ok == 'true'
+        with:
+          node-version: 24
+          cache: npm
+      - name: Toolchain from the encrypted archive
+        if: steps.toolchain.outputs.ok == 'true'
+        env:
+          TOOLCHAIN_KEY: ${{ secrets.TOOLCHAIN_KEY }}
+          TOOLCHAIN_TOKEN: ${{ secrets.TOOLCHAIN_TOKEN }}
+        run: |
+          header=()
+          if [ -n "$TOOLCHAIN_TOKEN" ]; then header=(-H "Authorization: token $TOOLCHAIN_TOKEN" -H "Accept: application/octet-stream"); fi
+          curl -fsSL "${header[@]}" -o "$RUNNER_TEMP/toolchain.enc" "$TOOLCHAIN_URL"
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:TOOLCHAIN_KEY \
+            -in "$RUNNER_TEMP/toolchain.enc" | tar -xz
+          rm "$RUNNER_TEMP/toolchain.enc"
+          ls local local/hmi-libs
+      - name: Version
+        id: version
+        if: steps.toolchain.outputs.ok == 'true'
+        run: |
+          echo "version=$(date -u +%Y.%m.%d).${GITHUB_RUN_NUMBER}-${GITHUB_SHA::8}" >> "$GITHUB_OUTPUT"
+          echo "npm=$(date -u +%Y.%-m.%-d)-${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
+      - name: Build the apps
+        if: steps.toolchain.outputs.ok == 'true'
+        run: |
+          python -m pip install --quiet Pillow
+          python tools/build/build_manager_payload.py
+      - name: Build the installer
+        if: steps.toolchain.outputs.ok == 'true'
+        env:
+          NPM_VERSION: ${{ steps.version.outputs.npm }}
+        run: |
+          npm ci
+          npm version --no-git-tag-version --allow-same-version "$NPM_VERSION"
+          npm run dist
+      - name: Upload
+        if: steps.toolchain.outputs.ok == 'true'
+        uses: actions/upload-artifact@v5
+        with:
+          name: nbt-id4-apps-${{ steps.version.outputs.version }}
+          path: |
+            build/installer/*.exe
+            build/payload/
+          if-no-files-found: error
+      - name: Release
+        if: steps.toolchain.outputs.ok == 'true' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          mkdir -p release
+          cp build/installer/*.exe "release/NBT-iD4-Apps-Manager-$VERSION.exe"
+          (cd release && sha256sum * > SHA256SUMS.txt)
+          previous=$(gh release list --limit 50 --json tagName --jq '.[].tagName' | grep -E '^v[0-9]{4}\.' | head -n 1 || true)
+          range=${previous:+$previous..HEAD}
+          {
+            echo "Built from ${GITHUB_SHA::8} by run #${GITHUB_RUN_NUMBER}."
+            echo
+            echo "Run \`NBT-iD4-Apps-Manager-$VERSION.exe\` on Windows, connect to the head unit and install."
+            echo
+            echo "Changes${previous:+ since $previous}:"
+            echo
+            git log --no-merges --format="- %h %s" ${range:--20}
+          } > "$RUNNER_TEMP/notes.md"
+          gh release create "v$VERSION" --target "$GITHUB_SHA" --title "$VERSION" --notes-file "$RUNNER_TEMP/notes.md" release/*

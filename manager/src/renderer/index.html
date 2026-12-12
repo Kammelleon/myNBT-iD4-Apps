@@ -1,0 +1,128 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' file: data:; base-uri 'none'; form-action 'none'">
+  <title>NBT iD4 Apps Manager</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="explain.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <section aria-labelledby="head-unit-title">
+      <h2 id="head-unit-title">Head unit</h2>
+      <form id="connection">
+        <label>
+          <span class="label">Network adapter <span class="hint" tabindex="0" aria-label="About the network adapter" data-tip="The PC's network port the ENET cable is plugged into. Automatic uses the one with a 169.254 address. Pick one yourself if the PC has several."></span></span>
+          <select id="adapter" name="localAddress"><option value="">Automatic</option></select>
+        </label>
+        <label>
+          <span class="label">Address <span class="hint" tabindex="0" aria-label="About the address" data-tip="The head unit's IP address on the ENET cable. An NBT is usually at 169.254.199.99. The magnifier finds it for you."></span></span>
+          <span class="field">
+            <input id="host" name="host" value="169.254.199.99" required spellcheck="false">
+            <button type="button" class="search" id="search" aria-label="Find the head unit" data-tip="Search the ENET network (169.254.x.x) for the head unit"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg></button>
+          </span>
+        </label>
+        <div class="row">
+          <label>
+            <span class="label">Port <span class="hint" tabindex="0" aria-label="About the port" data-tip="The head unit's SSH port. Usually 22, on some units 31."></span></span>
+            <input id="port" name="port" type="number" min="1" max="65535" value="22" required>
+          </label>
+          <label>
+            <span class="label">User <span class="hint" tabindex="0" aria-label="About the user" data-tip="Leave it on root: no head unit uses another user by default."></span></span>
+            <input name="user" value="root" required spellcheck="false">
+          </label>
+        </div>
+        <label>
+          <span class="label">Password <span class="hint" tabindex="0" aria-label="About the password" data-tip="The password of the root user on your NBT, the one you log in with over SSH."></span></span>
+          <input name="password" type="password" autocomplete="off">
+        </label>
+        <button class="primary" id="connect" type="submit">Connect</button>
+      </form>
+      <p class="connection-state" id="connection-state" data-state="offline" role="status">Not connected</p>
+      <div class="notice" id="connection-notice" role="alert" hidden>
+        <strong></strong><span></span>
+        <button type="button" class="close" aria-label="Dismiss">×</button>
+      </div>
+    </section>
+    <nav aria-labelledby="apps-title">
+      <h2 id="apps-title">Apps</h2>
+      <div id="apps"></div>
+    </nav>
+  </aside>
+
+  <main>
+    <section id="intro" aria-labelledby="intro-title">
+      <h1 id="intro-title">NBT iD4 Apps Manager</h1>
+      <p class="lead">Adds your own apps to iDrive on a BMW NBT head unit, over the ENET cable. The apps run on the head
+        unit itself, without a phone.</p>
+      <ol class="how">
+        <li><strong>Connect</strong><span>Enter the root password, or let the magnifier find the head unit.</span></li>
+        <li><strong>Select an app</strong><span>Pick one from the list on the left to see what it does.</span></li>
+        <li><strong>Install</strong><span>Then restart the head unit; the app appears in the iDrive menu.</span></li>
+      </ol>
+      <section class="featured" aria-labelledby="featured-title">
+        <h2 id="featured-title">Featured apps</h2>
+        <div class="cards" id="featured"></div>
+      </section>
+    </section>
+
+    <section id="app" aria-labelledby="app-name" hidden>
+      <button type="button" class="back" id="back">← Back to home screen</button>
+      <header class="app-header">
+        <div>
+          <h1 id="app-name"></h1>
+          <p id="app-description"></p>
+        </div>
+        <span class="badge" id="install-state"></span>
+      </header>
+      <img class="preview" id="app-image" alt="">
+
+      <section class="card consent" id="consent" aria-labelledby="consent-title" hidden>
+        <h2 id="consent-title">Before you install</h2>
+        <p>This is an unofficial hobby project, not made or endorsed by BMW. It runs inside iDrive and may cause restarts
+          or, in the worst case, a head unit that needs repair. There is no warranty; you use it at your own risk.</p>
+        <label><input type="checkbox" id="understands"> I understand that this changes my head unit</label>
+        <label><input type="checkbox" id="accepts-risk"> I use it at my own risk</label>
+      </section>
+
+      <section class="card" id="actions" aria-label="Install">
+        <div class="buttons">
+          <button type="button" class="primary" data-operation="install" id="install">Install</button>
+          <button type="button" class="primary" data-operation="install" id="update">Update</button>
+          <button type="button" class="danger" data-operation="uninstall" id="uninstall">Uninstall</button>
+        </div>
+        <div class="message" id="message" role="status" hidden>
+          <strong></strong><span></span>
+          <button type="button" class="link" id="show-log">Show log</button>
+          <button type="button" class="close" aria-label="Dismiss">×</button>
+        </div>
+        <div id="progress" aria-label="Installation progress" hidden>
+          <ol id="steps"></ol>
+          <progress id="progress-bar" max="100" value="0" aria-label="Installation progress"></progress>
+        </div>
+      </section>
+
+
+      <details class="drawer" id="tools">
+        <summary>Tools</summary>
+        <div class="buttons">
+          <button type="button" data-operation="status">Refresh status</button>
+          <button type="button" data-operation="logs">Save logs…</button>
+        </div>
+      </details>
+    </section>
+
+    <details class="drawer" id="log-panel">
+      <summary>Log</summary>
+      <pre id="log" tabindex="0" aria-label="Installer log"></pre>
+    </details>
+  </main>
+
+  <div class="cursor-tip" id="cursor-tip" role="tooltip" hidden>Connect to the NBT to manage apps.</div>
+
+</body>
+</html>
