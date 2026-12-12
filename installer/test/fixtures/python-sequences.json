@@ -1307,15 +1307,11 @@
   ],
   "status": [
     [
-      "cat '/fs/ram3/nbt-aa-torque'",
+      "cat '/fs/ram3/boost-and-torque-boost'",
       "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     ],
     [
-      "cat '/fs/ram3/nbt-aa-boost-v2'",
-      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-    ],
-    [
-      "cat '/fs/ram3/nbt-boost-and-torque-want'",
+      "cat '/fs/ram3/boost-and-torque-want'",
       "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     ],
     [
@@ -1351,17 +1347,17 @@
       "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     ],
     [
-      "cat '/fs/ram3/nbt-boost-and-torque.log'",
+      "cat '/fs/ram3/boost-and-torque-page.log'",
       "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     ]
   ],
   "logs": [
     [
-      "cat '/fs/ram3/nbt-boost-and-torque.log'",
+      "cat '/fs/ram3/boost-and-torque-page.log'",
       "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     ],
     [
-      "cat '/fs/ram3/nbt-aa-boost.log'",
+      "cat '/fs/ram3/boost-and-torque-reader.log'",
       "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     ]
   ],

@@ -56,8 +56,8 @@ inline bool removeFile(const char* path) {
 }
 
 inline bool removeBoost() {
-    const bool output = removeFile(RAM3_BOOST_V2);
-    return removeFile(RAM3_BOOST_V2 ".new") && output;
+    const bool output = removeFile(RAM3_BOOST_RECORD);
+    return removeFile(RAM3_BOOST_RECORD ".new") && output;
 }
 
 struct Samples {
@@ -82,11 +82,11 @@ struct Samples {
         char line[96];
         const int n = snprintf(line, sizeof(line), "%llu %lld %u %lld %u\n", seq, live_ms, live, ambient_ms, ambient);
         if (n < 0 || n >= (int)sizeof(line)) return false;
-        const int fd = open(RAM3_BOOST_V2 ".new", O_WRONLY | O_CREAT | O_TRUNC, 0644);
+        const int fd = open(RAM3_BOOST_RECORD ".new", O_WRONLY | O_CREAT | O_TRUNC, 0644);
         if (fd < 0) return false;
         const bool written = write(fd, line, n) == n;
         const bool closed = close(fd) == 0;
-        return written && closed && rename(RAM3_BOOST_V2 ".new", RAM3_BOOST_V2) == 0;
+        return written && closed && rename(RAM3_BOOST_RECORD ".new", RAM3_BOOST_RECORD) == 0;
     }
 };
 

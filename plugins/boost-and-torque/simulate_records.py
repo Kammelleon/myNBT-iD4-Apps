@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# publish moving boost and torque samples to a PC simulation directory
+# publish moving boost samples to a PC simulation directory
 import argparse
 import math
 from pathlib import Path
@@ -39,9 +39,8 @@ def publish(path, record):
 
 
 def simulate(directory, follow_want):
-    want = directory / "nbt-boost-and-torque-want"
-    torque = directory / "nbt-aa-torque"
-    boost = directory / "nbt-aa-boost-v2"
+    want = directory / "boost-and-torque-want"
+    boost = directory / "boost-and-torque-boost"
     previous_want = read_want(want)
     want_seen_ms = ambient_ms = None
     visible = False
@@ -67,9 +66,7 @@ def simulate(directory, follow_want):
                 ambient_ms = now_ms
             seconds = (local_ms - started_ms) / 1000
             boost_mbar = round(730 + 1320 * math.sin(seconds * 0.78))
-            torque_nm = round(290 + 385 * math.sin(seconds * 0.53 - 0.7))
             raw_live = round((RAW_AMBIENT + boost_mbar * 256 / 10) / 2)
-            publish(torque, f"{seq} {now_ms} {torque_nm}")
             publish(boost, f"{seq} {now_ms} {raw_live} {ambient_ms} {RAW_AMBIENT}")
             seq = (seq + 1) % (2**32)
         time.sleep(period_ms / 1000 if fresh else PERIOD_S)

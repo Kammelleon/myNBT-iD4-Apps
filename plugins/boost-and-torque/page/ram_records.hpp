@@ -10,7 +10,7 @@
 #include <unistd.h>
 
 namespace page_files {
-const char boost_path[] = RAM3_BOOST_V2;
+const char boost_path[] = RAM3_BOOST_RECORD;
 const char want_path[] = RAM3_BOOST_WANT;
 const char want_temp_path[] = RAM3_BOOST_WANT ".new";
 

@@ -86,10 +86,10 @@ test('boost reader exits, output and RAM records', async t => {
   await plugin.runReader(nbt, output, 60, log);
   assert.ok(lines.includes('reader --seconds 60'));
   await assert.rejects(nbt.run(readerCommand(61)), InstallError);
-  await fs.writeFile(fake.path('/fs/ram3/nbt-aa-torque'), '7 123456 387\n');
+  await fs.writeFile(fake.path('/fs/ram3/boost-and-torque-boost'), '7 123456 1000 123000 1013\n');
   await plugin.status(nbt, log);
-  assert.ok(lines.includes('nbt-aa-torque = 7 123456 387'));
-  assert.ok(lines.includes('nbt-aa-boost-v2 = absent'));
+  assert.ok(lines.includes('boost-and-torque-boost = 7 123456 1000 123000 1013'));
+  assert.ok(lines.includes('boost-and-torque-want = absent'));
   await plugin.uninstall(nbt, log);
   await absent(fake.path(READER_RUN));
 });
@@ -152,11 +152,11 @@ test('status shows last 20 lines and logs copy both available files', async t =>
   assert.deepEqual(lines.slice(-5, -1), ['armed = present', 'attempt = absent', 'disabled = absent', 'speed = 2 (normal)']);
   assert.deepEqual(lines.at(-1).split('\n'), pageLog.slice(5));
   await plugin.saveLogs(nbt, output, log);
-  assert.deepEqual(await fs.readFile(join(output, 'nbt-boost-and-torque.log')), bytes);
-  await absent(join(output, 'nbt-aa-boost.log'));
-  await fs.writeFile(fake.path('/fs/ram3/nbt-aa-boost.log'), 'nbt_boost: requests=39\n');
+  assert.deepEqual(await fs.readFile(join(output, 'boost-and-torque-page.log')), bytes);
+  await absent(join(output, 'boost-and-torque-reader.log'));
+  await fs.writeFile(fake.path('/fs/ram3/boost-and-torque-reader.log'), 'nbt_boost: requests=39\n');
   await plugin.saveLogs(nbt, output, log);
-  assert.equal(await fs.readFile(join(output, 'nbt-aa-boost.log'), 'utf8'), 'nbt_boost: requests=39\n');
+  assert.equal(await fs.readFile(join(output, 'boost-and-torque-reader.log'), 'utf8'), 'nbt_boost: requests=39\n');
 });
 
 test('framework validates POSIX checksums, retries three reads and rejects oversized reports', async () => {
