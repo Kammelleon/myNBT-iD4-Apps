@@ -1,54 +1,65 @@
-// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
-// classic NBT binary interfaces used by the page
+// SPDX-License-Identifier: GPL-3.0-only
+// declarations of the head unit's iDrive framework classes the page calls, matching the symbols that
+// libAppFramework.A.so and libCoreFramework.A.so export (see symbols.txt of a page build)
 #ifndef PLUGINS_BOOST_AND_TORQUE_PAGE_FRAMEWORK_HPP
 #define PLUGINS_BOOST_AND_TORQUE_PAGE_FRAMEWORK_HPP
+
 namespace bmw {
 class IDispatcher;
 class Bundle;
-template<class T> class BasicString {
+
+// a string object whose first word points at its characters
+template<class Char> class BasicString {
 public:
-    BasicString(const T*);
+    BasicString(const Char* text);
     ~BasicString();
-    const T* data() const { return data_; }
+    const Char* data() const { return characters_; }
 private:
-    T* data_;
+    Char* characters_;
 };
+
 class Parcel {
 public:
-    bool readBool(bool&) const;
+    bool readBool(bool& value) const;
 };
-template<class R, class A, class B, class C, class D> struct Delegate {
+
+// a callback as the framework stores it: the object, then a function called with that object
+template<class Result, class Argument, class Unused1, class Unused2, class Unused3> struct Delegate {
     void* object;
-    R (*call)(void*, A);
+    Result (*function)(void* object, Argument argument);
 };
 typedef Delegate<bool, const Parcel&, void, void, void> FocusHandler;
 typedef Delegate<bool, const BasicString<unsigned short>&, void, void, void> CdsDelegate;
+
 class ImageID {
 public:
-    explicit ImageID(unsigned);
+    explicit ImageID(unsigned id);
 private:
     unsigned words_[2];
 };
+
+// work the framework runs later on the plugin's own thread (PluginApp::post)
 class Runnable {
 public:
     virtual ~Runnable() {}
     virtual void run() = 0;
 };
+
 class PluginApp {
 public:
-    PluginApp(IDispatcher&, BasicString<char>, const Bundle&, const Bundle&);
+    PluginApp(IDispatcher& dispatcher, BasicString<char> name, const Bundle& parameters, const Bundle& configuration);
     ~PluginApp();
-    void addHandler(unsigned, unsigned, const FocusHandler&);
-    void post(Runnable*, unsigned);
-    bool updateModel(unsigned, const ImageID&);
-    bool updateModel(unsigned, const char*);
     bool start();
     void stop();
-    void cdsAddPropertyChangedEventHandler(BasicString<char>&, unsigned, const CdsDelegate&);
-    void cdsRemovePropertyChangedEventHandler(BasicString<char>&);
+    void post(Runnable* work, unsigned delay_ms);
+    void addHandler(unsigned component, unsigned event, const FocusHandler& handler);
+    bool updateModel(unsigned model, const ImageID& image);
+    bool updateModel(unsigned model, const char* text);
+    void cdsAddPropertyChangedEventHandler(BasicString<char>& property, unsigned interval_ms, const CdsDelegate& handler);
+    void cdsRemovePropertyChangedEventHandler(BasicString<char>& property);
 private:
-    // reserved storage for the Classic x86 framework base
-    unsigned storage_[1024];
+    // room for the framework's own members, larger than the base class needs
+    unsigned framework_[1024];
 };
 }
 #endif
