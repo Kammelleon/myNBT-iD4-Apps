@@ -19,6 +19,14 @@ for t in test_dial_values_host test_shown_dials_host test_startup_guard_host tes
 done
 g++ -std=c++03 $F "$ROOT/apps/engine-temperatures/page/test_temperatures_host.cpp" -o test_temperatures_host
 run test_temperatures_host
+FAULTS="$ROOT/apps/fault-codes/page"
+g++ -std=c++03 $F "$FAULTS/test_records_host.cpp" "$FAULTS/records.cpp" -o test_fault_records_host
+run test_fault_records_host
+g++ -std=c++03 $F "$FAULTS/test_permission_host.cpp" -o test_fault_permission_host
+run test_fault_permission_host
+g++ -std=c++03 $F -pthread -Wl,--wrap=clock_gettime "$FAULTS/test_page_host.cpp" "$FAULTS/records.cpp" \
+    "$FAULTS/page.cpp" "$FAULTS/subscriptions.cpp" "$FAULTS/draw.cpp" "$FAULTS/operations.cpp" -o test_fault_page_host
+run test_fault_page_host
 for t in test_pending_request_host test_read_schedule_host; do
     g++ -std=c++11 $F "$P/reader/$t.cpp" -o "$t"
     run "$t"
