@@ -40,6 +40,21 @@ void testMasks() {
     }
 }
 
+void testOilStillRequested() {
+    Session reader;
+    Samples out;
+    assert(reader.queue(8, 1020) && reader.begin(9, 1020));
+    reader.sent(true, 1025);
+    const Demand parsed = parseWant("1000 250 8\n", 11);
+    assert(parsed.at(1040) == 8 && parsed.at(1500) == 0);
+    reader.restrictTo(parsed.at(1040));
+    const uint8_t frame[] = {0xF0, 0x63, 0x71, 1, 0x0F, 0x0B, 0x12, 0, 5, 0x62, 0x44, 2, 0, 192};
+    reader.receive(frame, sizeof frame, 1045);
+    assert(reader.take(out, 1050));
+    char text[64];
+    assert(out.format(text, sizeof text) > 0 && !strcmp(text, "0 0 0 0 0 0 1045 96\n"));
+}
+
 void testRevocation() {
     Session s;
     Samples out;
@@ -96,6 +111,7 @@ void testRanges() {
 
 int main() {
     testMasks();
+    testOilStillRequested();
     testRevocation();
     testLogs();
     testRanges();

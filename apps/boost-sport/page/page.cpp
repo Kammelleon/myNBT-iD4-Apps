@@ -6,13 +6,13 @@
 namespace sport_page {
 Page::Page(bmw::IDispatcher& d, const char* name, const bmw::Bundle& params, const bmw::Bundle& config)
     : PluginApp(d, bmw::BasicString<char>(name), params, config),
-      proof_(*this, &Page::prove), tick_(*this, &Page::tick),
-      routes_(), samples_(), shown_(false), pending_(false), closing_(false), started_(false), failed_(false),
-      subscribed_(false), readerTried_(false), generation_(0), sequence_(0), seen_(0), requested_(0),
+      proof_(*this, &Page::prove), tick_(*this, &Page::tick), wakeup_(wake, this),
+      routes_(), polls_(), permission_(), samples_(),
+      shown_(false), pending_(false), closing_(false), started_(false), failed_(false),
+      hasImage_(false), readerTried_(false), generation_(0), sequence_(0), seen_(0),
       created_(page_runtime::now_ms()), entered_(0), lastFrame_(0),
-      firstQuery_(0), lastQuery_(0), panel_(0), reader_(0) {
+      firstQuery_(0), panel_(0), reader_(0) {
     pthread_mutex_init(&lock_, 0);
-    pthread_mutex_init(&subscriptions_, 0);
     for (int i = 0; i < 4; ++i) {
         routes_[i].page = this;
         routes_[i].index = Field(i);
@@ -20,6 +20,11 @@ Page::Page(bmw::IDispatcher& d, const char* name, const bmw::Bundle& params, con
     bmw::FocusHandler state = {this, focus}, flag = {this, refresh};
     addHandler(10, 1, state);
     registerAction(this, 21, flag);
+}
+
+void Page::wake(void* context) {
+    Page& page = *static_cast<Page*>(context);
+    page.post(&page.tick_, 0);
 }
 
 void Page::schedule() {
@@ -70,7 +75,7 @@ bool Page::refresh(void* object, const bmw::Parcel&) {
     Page& p = *static_cast<Page*>(object);
     pthread_mutex_lock(&p.lock_);
     const bool live = p.shown_ && !p.closing_ && !p.failed_;
-    if (live) p.lastQuery_ = 0;
+    if (live) for (int i = 0; i < 4; ++i) p.polls_[i].refresh();
     pthread_mutex_unlock(&p.lock_);
     return live;
 }
@@ -82,7 +87,7 @@ void Page::close() {
     clearRequests();
     if (started_ && !failed_) endSession();
     pthread_mutex_unlock(&lock_);
-    unsubscribe();
+    wakeup_.close();
     stop();
 }
 

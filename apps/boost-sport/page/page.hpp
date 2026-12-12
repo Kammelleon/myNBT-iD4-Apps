@@ -2,10 +2,10 @@
 // HMI owns the page and the sidebar throughout the display session
 #ifndef APPS_BOOST_SPORT_PAGE_PAGE_HPP
 #define APPS_BOOST_SPORT_PAGE_PAGE_HPP
-#include "apps/boost-sport/page/samples.hpp"
+#include "apps/boost-sport/page/poll.hpp"
 #include "apps/boost-sport/page/session.hpp"
 #include "platform/idrive/idrive_framework.hpp"
-#include <pthread.h>
+#include "apps/boost-sport/page/wakeup.hpp"
 
 namespace sport_page {
 class Page : public bmw::PluginApp {
@@ -31,21 +31,25 @@ private:
     static bool focus(void*, const bmw::Parcel&);
     static bool refresh(void*, const bmw::Parcel&);
     static bool receive(void*, const bmw::BasicString<unsigned short>&);
-    void subscribe();
     void requestCurrent();
-    void unsubscribe();
+    static void wake(void*);
+    void blank();
     void prove();
     void tick();
     void fail(const char*);
     bool update(uint64_t);
+    void writePermission();
     void requestReader(uint64_t, unsigned);
     Task proof_, tick_;
-    pthread_mutex_t lock_, subscriptions_;
+    Wakeup wakeup_;
+    pthread_mutex_t lock_;
     Subscription routes_[4];
+    Poll polls_[4];
+    Permission permission_;
     Sample samples_[5];
-    bool shown_, pending_, closing_, started_, failed_, subscribed_, readerTried_;
-    unsigned generation_, sequence_, seen_, requested_;
-    uint64_t created_, entered_, lastFrame_, firstQuery_, lastQuery_;
+    bool shown_, pending_, closing_, started_, failed_, hasImage_, readerTried_;
+    unsigned generation_, sequence_, seen_;
+    uint64_t created_, entered_, lastFrame_, firstQuery_;
     pid_t panel_, reader_;
     unsigned char png_[max_bytes];
 };

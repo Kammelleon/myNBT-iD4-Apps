@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// subscribe to BMW's vehicle properties while the Sport page owns focus
+// query BMW's vehicle properties while the Sport page owns focus
 #include "apps/boost-sport/page/page.hpp"
 #include "apps/boost-sport/page/cds.hpp"
 #include "apps/boost-sport/page/measurements.hpp"
@@ -10,44 +10,20 @@ const char* const property[] = {"engine.RPMSpeed", "driving.speedActual", "engin
 const char* const first[] = {"CDS rpm", "CDS speed", "CDS torque", "CDS coolant", "CDS oil"};
 }
 
-void Page::subscribe() {
-    pthread_mutex_lock(&subscriptions_);
-    pthread_mutex_lock(&lock_);
-    const bool ready = started_ && shown_ && !closing_ && !failed_ && !subscribed_;
-    pthread_mutex_unlock(&lock_);
-    if (ready) {
-        for (int i = 0; i < 4; ++i) {
-            bmw::BasicString<char> name(property[i]);
-            bmw::CdsDelegate handler = {&routes_[i], receive};
-            cdsAddPropertyChangedEventHandler(name, i == 3 ? 1000 : 150, handler);
-        }
-        subscribed_ = true;
-    }
-    pthread_mutex_unlock(&subscriptions_);
-}
-
+// The Classic GET and change handlers share the same map entry for each name.
+// Only the page dispatcher writes the map, with one GET in flight per name.
 void Page::requestCurrent() {
-    pthread_mutex_lock(&subscriptions_);
-    if (subscribed_) {
-        for (int i = 0; i < 4; ++i) {
+    for (int i = 0; i < 4; ++i) {
+        pthread_mutex_lock(&lock_);
+        const bool ask = shown_ && started_ && !failed_ && !closing_ &&
+                         polls_[i].begin(page_runtime::now_ms(), generation_, i == 3 ? 1500 : 300);
+        pthread_mutex_unlock(&lock_);
+        if (ask) {
             bmw::BasicString<char> name(property[i]);
             bmw::CdsDelegate handler = {&routes_[i], receive};
             cdsGetPropertyAsync(name, handler);
         }
     }
-    pthread_mutex_unlock(&subscriptions_);
-}
-
-void Page::unsubscribe() {
-    pthread_mutex_lock(&subscriptions_);
-    if (subscribed_) {
-        for (int i = 0; i < 4; ++i) {
-            bmw::BasicString<char> name(property[i]);
-            cdsRemovePropertyChangedEventHandler(name);
-        }
-        subscribed_ = false;
-    }
-    pthread_mutex_unlock(&subscriptions_);
 }
 
 bool Page::receive(void* object, const bmw::BasicString<unsigned short>& value) {
@@ -64,16 +40,15 @@ bool Page::receive(void* object, const bmw::BasicString<unsigned short>& value) 
     const bool complete = src && !src[used];
     pthread_mutex_lock(&p.lock_);
     unsigned notify = 0;
-    if (p.shown_ && p.started_ && !p.closing_ && !p.failed_) {
-        const uint64_t now = page_runtime::now_ms();
-        cds::accept(route.index, complete ? text : 0, p.samples_, now);
+    const uint64_t now = page_runtime::now_ms();
+    Poll& poll = p.polls_[route.index];
+    const uint64_t stamp = poll.finish(now, p.generation_);
+    if (stamp && p.shown_ && p.started_ && !p.closing_ && !p.failed_) {
+        cds::accept(route.index, complete ? text : 0, p.samples_, stamp);
         notify = display(p.samples_, now).valid & ~p.seen_;
         if (route.index == rpm && p.samples_[rpm].stamp && p.samples_[rpm].value > 0) notify |= 32 & ~p.seen_;
         p.seen_ |= notify;
-        if (p.requested_ & ~missing(p.samples_, now)) {
-            p.requested_ = 0;
-            unlink(RAM3_SPORT_WANT);
-        }
+        if (p.permission_.narrow(p.samples_, now)) p.writePermission();
     }
     pthread_mutex_unlock(&p.lock_);
     for (unsigned i = 0; i < 5; ++i) if (notify & (1u << i)) note(first[i]);

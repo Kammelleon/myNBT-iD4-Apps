@@ -1,0 +1,81 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// A single local dispatcher and a replaceable image model for the page lifecycle tests.
+#ifndef APPS_BOOST_SPORT_PAGE_TEST_HMI_HOST_HPP
+#define APPS_BOOST_SPORT_PAGE_TEST_HMI_HOST_HPP
+#define APPS_BOOST_SPORT_PAGE_LAUNCH_HPP
+#define APPS_BOOST_SPORT_PAGE_IMAGE_HPP
+#define APPS_BOOST_SPORT_RAM_FILES_H
+#define SPORT_HOME "."
+#define RAM3_SPORT_WANT "test-sport-want"
+#define RAM3_SPORT_INPUT "test-sport-input"
+#define RAM3_SPORT_FRAME "test-sport-frame"
+#define RAM3_SPORT_DID "test-sport-did"
+#define RAM3_SPORT_LOADED "test-sport-loaded"
+#define RAM3_SPORT_PAGE_LOG "test-sport-page-log"
+#include "apps/boost-sport/page/page.hpp"
+#include <assert.h>
+#include <atomic>
+
+namespace bmw {
+class IDispatcher {};
+class Bundle {};
+static FocusHandler focus;
+static bool focused;
+static std::atomic<Runnable*> queue(0);
+static CdsDelegate rpm;
+static unsigned requests;
+
+template<class T> BasicString<T>::BasicString(const T* text) : characters_(const_cast<T*>(text)) {}
+template<class T> BasicString<T>::~BasicString() {}
+bool Parcel::readBool(bool& state) const { state = focused; return true; }
+PluginApp::PluginApp(IDispatcher&, BasicString<char>, const Bundle&, const Bundle&) {}
+PluginApp::~PluginApp() {}
+bool PluginApp::start() { return true; }
+void PluginApp::stop() {}
+void PluginApp::addHandler(unsigned, unsigned, const FocusHandler& handler) { focus = handler; }
+void PluginApp::post(Runnable* task, unsigned delay_ms) {
+    // A wall clock jump would strand any delayed refresh in the BMW queue.
+    if (!delay_ms) assert(!queue.exchange(task));
+}
+void PluginApp::cdsGetPropertyAsync(BasicString<char>& name, const CdsDelegate& delegate) {
+    if (!strcmp(name.data(), "engine.RPMSpeed")) {
+        rpm = delegate;
+        ++requests;
+    }
+}
+static void setFocus(bool active) {
+    focused = active;
+    assert(focus.function(focus.object, Parcel()));
+}
+static void dispatch() {
+    for (unsigned i = 0; i < 200 && !queue.load(); ++i) usleep(10000);
+    Runnable* task = queue.exchange(0);
+    assert(task);
+    task->run();
+}
+}
+
+namespace sport_page {
+static bool visible, blur, broken;
+static unsigned clears;
+static pid_t launch(bool) { return 7; }
+static bool alive(pid_t pid) { return pid == 7; }
+void registerAction(bmw::PluginApp*, unsigned, const bmw::FocusHandler&) {}
+static bool show(bmw::PluginApp*, const unsigned char*, unsigned) {
+    visible = true;
+    if (blur) bmw::setFocus(false);
+    return true;
+}
+static bool clearImage(bmw::PluginApp*) {
+    visible = false;
+    ++clears;
+    return true;
+}
+static int receiveImage(Response& h, unsigned char*, unsigned, unsigned last, uint64_t now) {
+    h.sequence = last + 1;
+    h.stamp = now;
+    h.bytes = 64;
+    return broken ? -1 : 2;
+}
+}
+#endif
