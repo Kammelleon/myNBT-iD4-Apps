@@ -16,7 +16,9 @@ async function status(nbt, log = console.log) {
   const data = await nbt.readLog();
   const lines = data?.toString('utf8').trimEnd().split(/\r?\n/) ?? [];
   log(lines.slice(-20).join('\n') || 'BoostSport page log unavailable.');
-  const proven = installed && flags.armed && flags.proven && !flags.disabled && !flags.active;
+  // as on the head unit, a display proof outweighs the attempt left next to it by a power cut
+  const interrupted = flags.active && !flags.displayed;
+  const proven = installed && flags.armed && flags.proven && !flags.disabled && !interrupted;
   return { installed, flags, proven };
 }
 

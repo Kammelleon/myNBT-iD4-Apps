@@ -193,4 +193,6 @@ test('status reads the start proof from its marker, not from an old log', async 
     assert.equal((await app.status(remote, quiet)).proven, false);
     await fs.unlink(join(directory, name));
   }
+  for (const name of ['active', 'displayed']) await fs.writeFile(join(directory, name), '1\n');
+  assert.ok((await app.status(remote, quiet)).proven);
 });
