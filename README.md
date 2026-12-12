@@ -34,7 +34,7 @@ the iDrive controller like any stock page and filled with live data from the car
 
 | Plugin | Where | What it shows | Data |
 |---|---|---|---|
-| [**Boost and Torque**](plugins/boost-and-torque/) | **Multimedia > Boost** | Two dials: boost in bar (0 to 2.0) and engine torque in Nm (0 to 640) | Boost from the DME over MOST (DIDs 4205 and 4201); torque from CDS `engine.torque` through [NBT-CarPlay](https://github.com/Kammelleon/NBT-CarPlay) |
+| [**Boost and Torque**](plugins/boost-and-torque/) | **Multimedia > Boost** | Two dials: boost in bar (0 to 2.0) and engine torque in Nm (0 to 640) | Boost from the DME over MOST (DIDs 4205 and 4201); torque from CDS `engine.torque` |
 
 More pages are planned on the same base: other engine values, temperatures, pressures.
 
@@ -52,31 +52,20 @@ More pages are planned on the same base: other engine values, temperatures, pres
 - [ ] **BMW with the original NBT** (shows up as **HU_NBT** in coding tools).
 - [ ] **SSH root access to the NBT**, unlocked once (for example with a feature code, or through the debug serial port).
 - [ ] **An ENET cable** from the laptop to the OBD port, with the ignition on. The NBT is normally at `169.254.199.99`.
-- [ ] **Python 3** with [Paramiko](https://www.paramiko.org/) 3.x on the laptop.
-- [ ] **For the torque dial:** [NBT-CarPlay](https://github.com/Kammelleon/NBT-CarPlay) installed; its iDrive plugin
-  passes the engine torque on. Without it the torque dial shows `--`.
+- [ ] **A Windows PC** for the installer app.
 
 ### Steps
 
-1. **Get the plugin files:** build them as in [Building](#building). Put the page's `payload/` and the reader's
-   `nbt_boost` together in `plugins/boost-and-torque/installer/payload/`.
-2. **Check** that your head unit has everything the page needs. Nothing is written yet:
-
-   ```powershell
-   python plugins/boost-and-torque/installer/boost_and_torque_installer.py check
-   ```
-
-3. **Install.** It asks for the NBT's root password:
-
-   ```powershell
-   python plugins/boost-and-torque/installer/boost_and_torque_installer.py install
-   ```
-
+1. **Download** `NBT-iD4-Plugins-Installer-<version>.exe` from the [releases](../../releases) page, or build it as in
+   [Building](#building). It runs without installing.
+2. **Connect:** enter the NBT's address, user and root password and select **Connect**.
+3. **Pick the plugin**, read the note, tick both boxes and select **Install / update**. The app checks first that
+   your head unit has everything the page needs, then copies the files and arms the startup guard.
 4. **Restart the head unit.** iDrive loads the page on the next start.
    - On that first start the page checks itself for **2 minutes**. Don't turn off the ignition until then. If the
      head unit restarts sooner, the page is not loaded again until you install it once more.
 
-**Removing:** run the installer with `uninstall`, then restart the head unit.
+**Removing:** select **Uninstall** in the app, then restart the head unit.
 
 ## Usage
 
@@ -93,25 +82,27 @@ when its value is missing or older than two seconds.
 
 **Refresh rate** (`speed`), set with the installer and used the next time the page opens:
 
-| Setting | Refreshes | Command |
-|---|---|---|
-| Slow | every 250 ms | `boost_and_torque_installer.py speed slow` |
-| Normal (default) | every 150 ms | `boost_and_torque_installer.py speed normal` |
-| Fast | every 100 ms | `boost_and_torque_installer.py speed fast` |
+| Setting | Refreshes |
+|---|---|
+| Slow | every 250 ms |
+| Normal (default) | every 150 ms |
+| Fast | every 100 ms |
 
-Other installer commands: `status` (records, guard markers, speed, last log lines), `logs --output <folder>`,
-`boost-once` and `boost-run --seconds N` (read the boost by hand). Details:
+Pick it with **Refresh** in the installer app. Under **Diagnostics** the app also shows the records, guard markers and
+last log lines (**Status**), saves the logs, and reads the boost by hand (**Read boost once**, **Run boost reader**).
+Details:
 [plugins/boost-and-torque/README.md](plugins/boost-and-torque/README.md).
 
 ## Troubleshooting
 
 **Boost is not in the Multimedia menu.** The startup guard may have turned the page off after an early restart, or a
-`disable_aacp.txt` file is on a USB stick in the car. Run `status` to see the guard markers, then `install` again.
+`disable_aacp.txt` file is on a USB stick in the car. **Status** in the app shows the guard markers; install again.
 
-**The boost dial shows `--`.** The reader gets no answer from the engine. Run `boost-once` and look at its output, or
-save the logs with `logs --output <folder>`.
+**The boost dial shows `--`.** The reader gets no answer from the engine. Use **Read boost once** and look at its
+output, or **Save logs**.
 
-**The torque dial shows `--`.** NBT-CarPlay is not installed, or not started yet.
+**The torque dial shows `--`.** iDrive sends no `engine.torque` yet; the page subscribes three seconds after start.
+Save the logs: the page log shows the first value it got.
 
 ## Make your own page
 
@@ -119,12 +110,12 @@ Every plugin is a folder in `plugins/` with the same parts:
 
 | Part | Where it runs | What it does |
 |---|---|---|
-| **Page** (`page/`) | inside iDrive (`HmiMain3D`), as a shared library | registers the page with iDrive's HMI framework, reacts to focus, swaps images and texts in the page's models |
+| **Page** (`page/`) | inside iDrive (`HmiMain3D`), as a shared library | registers the page with iDrive's HMI framework, reacts to focus, subscribes to car data from CDS, swaps images and texts in the page's models |
 | **Layout and art** (`page/page_layout.py`, `page/dial_images.py`) | on the PC, at build time | the page's XML and manifest, generated images and the texts in every language |
-| **Reader** (`reader/`) | on the head unit, as a separate process | reads values from the car and writes them to small records in `/fs/ram3` |
-| **Installer** (`installer/`) | on the PC, over SSH | checks the head unit's framework, copies the files, arms the startup guard |
+| **Reader** (`reader/`) | on the head unit, as a separate process | reads values the page cannot subscribe to (here: boost over MOST) and writes them to small records in `/fs/ram3` |
+| **Installer** (`installer/`) | in the Windows installer app, over SSH | the plugin's entry in the app: its files, the framework check, install, uninstall and diagnostics |
 
-The page only reads records, so a failing reader cannot take iDrive down with it, and the reader asks the car only
+The page only reads the reader's records, so a failing reader cannot take iDrive down with it, and the reader asks the car only
 while the page is on screen. [Boost and Torque](plugins/boost-and-torque/README.md) describes each part in detail and
 is the template for new pages.
 
@@ -138,16 +129,20 @@ tools/ci/           packing of the private build inputs for GitHub Actions
 
 ## Building
 
-You need the QNX SDP 6.5.0 (`qcc`, `ntox86-g++`), Python 3 with Pillow, and the head unit's `libAppFramework.A.so` and
-`libCoreFramework.A.so` copied from your own NBT into `local/hmi-libs/` (they are not part of this repository).
+You need the QNX SDP 6.5.0 (`qcc`, `ntox86-g++`), Python 3 with Pillow, Node.js 24, and the head unit's
+`libAppFramework.A.so` and `libCoreFramework.A.so` copied from your own NBT into `local/hmi-libs/` (they are not part of
+this repository).
 
 ```powershell
-cd plugins/boost-and-torque
-python page/build.py --fw ../../local/hmi-libs --out ../../build/boost-and-torque/page
-python -B reader/build.py
+python tools/build/build_all.py
+npm ci
+npm run dist
 ```
 
-Host tests and the installer test: [plugins/boost-and-torque/README.md](plugins/boost-and-torque/README.md#host-tests).
+`build_all.py` builds every plugin and stages it in `build/payload/`; `npm run dist` packs the installer app with it
+into `build/installer/`. `npm start` runs the app from source.
+
+Tests: `tools/test/run_host_tests.sh` (Linux or the `qnx-open-host` container) and `npm test`.
 
 ## Credits and license
 
