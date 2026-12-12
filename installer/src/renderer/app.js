@@ -57,7 +57,7 @@ function render() {
   byId('search').dataset.tip = searching ? 'Stop the search' : 'Search the ENET network (169.254.x.x) for the head unit';
   byId('connect').textContent = connected ? 'Reconnect' : 'Connect';
   byId('connect').classList.toggle('primary', !connected);
-  for (const input of form.querySelectorAll('input')) input.disabled = busy;
+  for (const input of form.querySelectorAll('input, select')) input.disabled = busy;
   byId('plugin').hidden = !descriptor;
   byId('intro').hidden = Boolean(descriptor);
   if (!descriptor) return;
@@ -224,6 +224,27 @@ form.addEventListener('submit', async event => {
   }
 });
 
+// the adapter list is read again whenever it is opened, since Windows gives a newly plugged ENET port its 169.254
+// address only after a while; a chosen adapter stays chosen as long as it still exists
+async function loadAdapters() {
+  const choice = byId('adapter');
+  const current = choice.value;
+  let adapters;
+  try {
+    adapters = await api.adapters();
+  } catch {
+    return;
+  }
+  const linked = adapters.filter(adapter => adapter.linkLocal);
+  const automatic = new Option(linked.length === 1 ? 'Automatic (' + linked[0].name + ')' : 'Automatic', '');
+  choice.replaceChildren(automatic, ...adapters.map(adapter => new Option(
+    adapter.name + ' · ' + adapter.address + (adapter.linkLocal ? '' : ' (no ENET address)'), adapter.address)));
+  choice.value = adapters.some(adapter => adapter.address === current) ? current : '';
+}
+
+byId('adapter').addEventListener('pointerdown', loadAdapters);
+byId('adapter').addEventListener('focus', loadAdapters);
+
 byId('search').addEventListener('click', async () => {
   if (searching) {
     api.cancelSearch();
@@ -236,10 +257,12 @@ byId('search').addEventListener('click', async () => {
   connectionState('working', 'Searching for the head unit…');
   render();
   try {
-    const found = await api.search();
+    const found = await api.search({ localAddress: byId('adapter').value });
     if (found) {
       byId('host').value = found.host;
       byId('port').value = found.port;
+      await loadAdapters();
+      if (found.localAddress) byId('adapter').value = found.localAddress;
       connectionState('found', 'Found at ' + found.host + ':' + found.port);
     } else {
       connectionState('offline', 'Not connected');
@@ -306,6 +329,7 @@ api.initialize().then(settings => {
   consent = settings.consent;
   byId('version').textContent = 'Version ' + settings.version;
   byId('host').value = settings.host;
+  loadAdapters();
   plugins = settings.plugins;
   for (const plugin of plugins) {
     const item = document.createElement('button');

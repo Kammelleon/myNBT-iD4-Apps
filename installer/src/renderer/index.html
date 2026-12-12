@@ -16,6 +16,10 @@
       <h2 id="head-unit-title">Head unit</h2>
       <form id="connection">
         <label>
+          <span class="label">Network adapter <span class="hint" tabindex="0" aria-label="About the network adapter" data-tip="The PC's network port the ENET cable is plugged into. Automatic uses the one with a 169.254 address. Pick one yourself if the PC has several."></span></span>
+          <select id="adapter" name="localAddress"><option value="">Automatic</option></select>
+        </label>
+        <label>
           <span class="label">Address <span class="hint" tabindex="0" aria-label="About the address" data-tip="The head unit's IP address on the ENET cable. An NBT is usually at 169.254.199.99. The magnifier finds it for you."></span></span>
           <span class="field">
             <input id="host" name="host" value="169.254.199.99" required spellcheck="false">

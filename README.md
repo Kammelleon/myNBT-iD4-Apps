@@ -59,7 +59,9 @@ More pages are planned on the same base: other engine values, temperatures, pres
 1. **Download** `NBT-iD4-Apps-Manager-<version>.exe` from the [releases](../../releases) page, or build it as in
    [Building](#building). It runs without installing.
 2. **Connect:** enter the root password and select **Connect**. If the address is not the usual `169.254.199.99`, the
-   magnifier in the address field searches the ENET network for the head unit on ports 22 and 31.
+   magnifier in the address field searches the ENET network for the head unit on ports 22 and 31. If the PC has
+   several network ports, pick the one the ENET cable is in under **Network adapter**; **Automatic** uses the one with a
+   169.254 address.
 3. **Select the plugin** in the list, read the note, tick both boxes and select **Install** (**Update** when it is
    already there). The app checks first that
    your head unit has everything the page needs, then copies the files and arms the startup guard.
