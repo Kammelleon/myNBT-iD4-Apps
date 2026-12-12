@@ -14,12 +14,27 @@
     <section aria-labelledby="head-unit-title">
       <h2 id="head-unit-title">Head unit</h2>
       <form id="connection">
-        <label>Address<input id="host" name="host" value="169.254.199.99" required spellcheck="false"></label>
+        <label>
+          <span class="label">Address <span class="hint" tabindex="0" aria-label="About the address" data-tip="The head unit's IP address on the ENET cable. An NBT is usually at 169.254.199.99. The magnifier finds it for you."></span></span>
+          <span class="field">
+            <input id="host" name="host" value="169.254.199.99" required spellcheck="false">
+            <button type="button" class="search" id="search" aria-label="Find the head unit" data-tip="Search the ENET network (169.254.x.x) for the head unit"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg></button>
+          </span>
+        </label>
         <div class="row">
-          <label>Port<input name="port" type="number" min="1" max="65535" value="22" required></label>
-          <label>User<input name="user" value="root" required spellcheck="false"></label>
+          <label>
+            <span class="label">Port <span class="hint" tabindex="0" aria-label="About the port" data-tip="The head unit's SSH port. Usually 22, on some units 31. The search tries both."></span></span>
+            <input id="port" name="port" type="number" min="1" max="65535" value="22" required>
+          </label>
+          <label>
+            <span class="label">User <span class="hint" tabindex="0" aria-label="About the user" data-tip="Leave it on root: no head unit uses another user by default."></span></span>
+            <input name="user" value="root" required spellcheck="false">
+          </label>
         </div>
-        <label>Password<input name="password" type="password" autocomplete="off"></label>
+        <label>
+          <span class="label">Password <span class="hint" tabindex="0" aria-label="About the password" data-tip="The password of the root user on your NBT, the one you log in with over SSH."></span></span>
+          <input name="password" type="password" autocomplete="off">
+        </label>
         <button class="primary" id="connect" type="submit">Connect</button>
       </form>
       <p class="connection-state" id="connection-state" data-state="offline" role="status">Not connected</p>

@@ -60,6 +60,11 @@ async function screenshots() {
 
     await until("!document.querySelector('#plugin').hidden && document.querySelector('#plugin-image').naturalWidth > 0");
     await save('disconnected');
+    // an offscreen window never has focus or a pointer, so the tooltip is opened directly
+    await evaluate("document.querySelectorAll('.hint')[1].dataset.open = ''");
+    await delay(500);
+    await save('tooltip');
+    await evaluate("delete document.querySelectorAll('.hint')[1].dataset.open");
 
     await evaluate("document.querySelector('#connection').requestSubmit()");
     await until("document.querySelector('#connection-state').textContent === 'Connected' && " +

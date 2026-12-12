@@ -21,6 +21,7 @@ let consent = false;
 let busy = false;
 let progress;
 let accepting = false;
+let searching = false;
 
 function pluginState() {
   return states.get(selected);
@@ -51,6 +52,9 @@ function render() {
     choice.disabled = busy;
   }
   byId('connect').disabled = busy;
+  byId('search').disabled = busy && !searching;
+  byId('search').setAttribute('aria-busy', String(searching));
+  byId('search').dataset.tip = searching ? 'Stop the search' : 'Search the ENET network (169.254.x.x) for the head unit';
   byId('connect').textContent = connected ? 'Reconnect' : 'Connect';
   byId('connect').classList.toggle('primary', !connected);
   for (const input of form.querySelectorAll('input')) input.disabled = busy;
@@ -201,6 +205,39 @@ form.addEventListener('submit', async event => {
     busy = false;
     render();
   }
+});
+
+byId('search').addEventListener('click', async () => {
+  if (searching) {
+    api.cancelSearch();
+    return;
+  }
+  if (busy) return;
+  busy = true;
+  searching = true;
+  connectionState('working', 'Searching for the head unit…');
+  render();
+  try {
+    const found = await api.search();
+    if (found) {
+      byId('host').value = found.host;
+      byId('port').value = found.port;
+      connectionState('found', 'Found at ' + found.host + ', port ' + found.port);
+    } else {
+      connectionState('error', 'No head unit found. Check the ENET cable and the ignition.');
+    }
+  } catch (error) {
+    connectionState('error', 'Search failed: ' + error.message.split('\n')[0]);
+  } finally {
+    busy = false;
+    searching = false;
+    render();
+    if (byId('connection-state').dataset.state === 'found') form.elements.password.focus();
+  }
+});
+
+api.onSearchProgress(({ checked, total }) => {
+  if (searching) connectionState('working', 'Searching 169.254.x.x… ' + Math.floor(checked * 100 / total) + '%');
 });
 
 for (const check of checks) check.addEventListener('change', async () => {
