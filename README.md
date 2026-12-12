@@ -13,8 +13,8 @@ the iDrive controller like any stock page and filled with live data from the car
 
 <sub>The Boost and Torque page in iDrive's own HMI (shown here in the NBT emulator).</sub>
 
-[![Apps](https://img.shields.io/badge/Apps-2ea44f?style=for-the-badge&logo=bmw&logoColor=white)](#apps)
-[![Install](https://img.shields.io/badge/Install-0969da?style=for-the-badge&logo=githubactions&logoColor=white)](#install)
+[![Apps](https://img.shields.io/badge/Apps-0969da?style=for-the-badge&logo=bmw&logoColor=white)](#apps)
+[![Install](https://img.shields.io/badge/Install-2ea44f?style=for-the-badge&logo=githubactions&logoColor=white)](#install)
 [![Make your own](https://img.shields.io/badge/Make%20your%20own-8250df?style=for-the-badge&logo=readme&logoColor=white)](#make-your-own-page)
 [![Troubleshooting](https://img.shields.io/badge/Troubleshooting-bf8700?style=for-the-badge&logo=stackoverflow&logoColor=white)](#troubleshooting)
 [![Report a problem](https://img.shields.io/badge/Report%20a%20problem-cf222e?style=for-the-badge&logo=github&logoColor=white)](../../issues/new)
