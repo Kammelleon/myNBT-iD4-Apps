@@ -48,6 +48,14 @@ static void provenStart() {
     // a second load in the same boot still disables
     assert(!allow() && !unlink("disabled"));
     newBoot();
+    // a lookup that failed writes no proof, asks for another try and still clears this page's own attempts
+    const Install none = Install();
+    assert(!unlink("proven") && allow() && !proveStart(none));
+    assert(access("proven", F_OK) != 0 && access("attempt", F_OK) != 0);
+    assert(beginDrawing() && !endDrawing(none, true));
+    assert(access("displayed", F_OK) != 0 && access("active", F_OK) != 0);
+    assert(page_guard::mark(".", "proven", "proven.tmp"));
+    newBoot();
     // a page left running by a reinstall writes no proof for the new library
     assert(!unlink("proven") && allow());
     library("second build");

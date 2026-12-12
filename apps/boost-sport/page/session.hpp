@@ -40,10 +40,14 @@ inline Install installed() {
     return now;
 }
 // A page that keeps running after a reinstall must leave the new library's proofs alone.
-inline bool current(const Install& origin) {
+// A lookup that failed says nothing either way.
+enum Owner { ours, replaced, unknown };
+inline Owner owner(const Install& origin) {
     const Install now = installed();
-    return origin.known && now.known && origin.device == now.device && origin.file == now.file &&
-           origin.written == now.written && origin.size == now.size;
+    if (!origin.known || !now.known) return unknown;
+    const bool equal = origin.device == now.device && origin.file == now.file &&
+                       origin.written == now.written && origin.size == now.size;
+    return equal ? ours : replaced;
 }
 
 inline void note(const char* message) {
@@ -69,16 +73,20 @@ inline bool allow() {
 // Either proof is written before its attempt goes, so a power cut between the two leaves the proof.
 // The attempt goes even when the proof could not be written; false asks for another try.
 inline bool proveStart(const Install& origin) {
-    const bool kept = !current(origin) || page_guard::mark(guard.directory, started, SPORT_HOME "/proven.tmp");
+    const Owner who = owner(origin);
+    const bool kept = who == replaced ||
+                      (who == ours && page_guard::mark(guard.directory, started, SPORT_HOME "/proven.tmp"));
     const bool cleared = page_guard::prove(guard) || page_guard::absent(guard.attempt);
     return kept && cleared;
 }
 inline bool beginDrawing() {
     return page_guard::mark(guard.directory, drawing, SPORT_HOME "/active.tmp");
 }
+// The attempt is this page's own and goes unless the library was certainly replaced. The proof needs certainty.
 inline bool endDrawing(const Install& origin, bool proven) {
-    if (!current(origin)) return false;
-    const bool kept = proven && page_guard::mark(guard.directory, drawn, SPORT_HOME "/displayed.tmp");
+    const Owner who = owner(origin);
+    if (who == replaced) return false;
+    const bool kept = proven && who == ours && page_guard::mark(guard.directory, drawn, SPORT_HOME "/displayed.tmp");
     unlink(drawing);
     page_guard::sync_directory(guard.directory);
     return kept;

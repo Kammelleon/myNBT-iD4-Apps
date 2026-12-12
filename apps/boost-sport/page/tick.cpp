@@ -117,8 +117,10 @@ void Page::dispatch(unsigned slot) {
         seen_ = permission_.mask = sequence_ = panelStarts_ = readerStarts_ = 0;
         unlink(RAM3_SPORT_FRAME);
         // only the first display is guarded on flash, until one visit has drawn for a while
-        trial_ = !drawn_ && current(install_);
-        if (trial_ && !beginDrawing()) fail("display guard write failed");
+        const Owner who = drawn_ ? ours : owner(install_);
+        trial_ = !drawn_ && who == ours;
+        if (!drawn_ && who == unknown) fail("display guard unavailable");
+        else if (trial_ && !beginDrawing()) fail("display guard write failed");
     }
     if (shown_ && !closing_ && (!now || !update(now))) fail("panel or heartbeat failed");
     if ((!shown_ || !started_) && !clearing) blank();
