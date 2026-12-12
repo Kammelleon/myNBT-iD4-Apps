@@ -6,14 +6,14 @@ import posixpath
 import re
 from pathlib import Path
 
-LAYERS = ["apps", "plugins", "core", "platform"]
+LAYERS = ["runtime", "plugins", "core", "platform"]
 FOREIGN = ["platform/most-dsi/", "plugins/android-auto/session/", "third_party/"]
 # GPL-3.0-only programs may not include core's PolyForm-Noncommercial-1.0.0 folders (see their README.md);
 # plugins/carplay/launch/ and plugins/carplay/knob/ are PolyForm parts inside the GPL plugin folder
 SHARED_CORE = ["core/base", "core/contract", "core/knob", "core/supervisor"]
 POLYFORM_CORE = ["core/base/", "core/knob/", "core/supervisor/"]
 POLYFORM_IN_GPL = ["plugins/carplay/knob/", "plugins/carplay/launch/"]
-GPL_PROGRAMS = ["apps/decoder/", "plugins/carplay/", "apps/reset/", "apps/hmi-loader/", "apps/cluster/",
+GPL_PROGRAMS = ["runtime/decoder/", "plugins/carplay/", "runtime/reset/", "runtime/hmi-loader/", "runtime/cluster/",
                 "plugins/boost-and-torque/reader/"]
 INCLUDE = re.compile(r'^\s*#\s*include\s+(?:"([^"]+)"|<([^>]+)>)')
 DIRECTIVE = re.compile(r"^\s*#\s*include\b")
@@ -106,7 +106,7 @@ def check_include(rel, target, report):
     app_parts = module_of(rel).split("/")
     plugin_part = folder.split("/")[2:]
     app_interface = (
-        own == "apps" and other == "plugins" and len(app_parts) > 1
+        own == "runtime" and other == "plugins" and len(app_parts) > 1
         and (plugin_part == [app_parts[1]] or (app_parts[1] == "supervisor" and plugin_part == ["launch"]))
     )
     if outside and not shared and not app_interface and Path(target).stem != folder.split("/")[-1]:

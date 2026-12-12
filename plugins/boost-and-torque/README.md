@@ -12,7 +12,7 @@ plugin (`BoostAndTorque`) with its own installer. The main package does not cont
 
 Torque comes from the main plugin: it subscribes to CDS `engine.torque` only while
 `/var/opt/hmi/data/rw/Plugins/BoostAndTorque/armed` exists and writes it to `RAM3_TORQUE`
-(`apps/hmi-plugin/cds_torque.cpp`). The RAM files the page and the reader share are named in
+(`runtime/hmi-plugin/cds_torque.cpp`). The RAM files the page and the reader share are named in
 `core/contract/boost_and_torque.h`.
 
 ## Page
@@ -101,7 +101,7 @@ mkdir -p out
 for t in test_flight_host test_schedule_host; do g++ -std=c++11 $F $P/reader/$t.cpp -o $t && ./$t; done
 g++ -std=c++11 $F -I/src/platform/most-dsi -pthread -Wl,--wrap=clock_gettime $P/reader/test_transport_host.cpp \
     $P/reader/transport.cpp $P/reader/transport_events.cpp -o tt && ./tt
-g++ -std=c++03 $F /src/apps/hmi-plugin/test_cds_torque_host.cpp -o tq && ./tq
+g++ -std=c++03 $F /src/runtime/hmi-plugin/test_cds_torque_host.cpp -o tq && ./tq
 ```
 
 The installer test runs on the PC: `python plugins/boost-and-torque/installer/test_installer.py`.

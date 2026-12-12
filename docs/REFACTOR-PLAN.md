@@ -22,7 +22,7 @@ end up in another module once their bodies are read.
 | 0 | Preparation: valinet merged, rule checker, same-build proof | done | no |
 | 1 | Unused code and scripts to the `attic` branch | programs identical (done) | no |
 | 2 | Moves only, into the new tree | programs identical (done) | no |
-| 2b | `scripts/` sorted into `tools/` and `apps/boot/` | programs identical (done) | no |
+| 2b | `scripts/` sorted into `tools/` and `runtime/boot/` | programs identical (done) | no |
 | 3 | One list of `/fs/ram3` names in `core/contract/` | programs identical (done) | no |
 | 4 | Comments and documentation by the rules | programs identical (done) | no |
 | 5 | Splitting the programs into modules, one program at a time | host tests, emulator, stand-ins, then a drive | yes |
@@ -35,7 +35,7 @@ shell script whose only changes are comment lines.
 Since stage 2 every build runs `tools/check/ratchet.py`: no file may get more rule problems than
 `tools/check/baseline.txt` allows. Stage 4 rewrote the comments of our sources by the rules and moved the longer
 explanations into a `README.md` in each folder; the German documents in `docs/` and `docs/history/` are now English.
-CarPlay and the programs in `apps/` include headers by their full path; Android Auto and `apps/legacy-video/` keep
+CarPlay and the programs in `runtime/` include headers by their full path; Android Auto and `runtime/legacy-video/` keep
 short includes, since `tools/test/Test-AndroidAuto*.py` stage their files into one flat folder. What the checker still
 reports is for stage 5: file and function length, long code lines.
 
@@ -64,16 +64,16 @@ The tables give the target of stage 5. Stage 2 moved whole files, names unchange
 | `src/carplay/` | `plugins/carplay/` |
 | `src/android_auto/` Android Auto files, its tests and diagnostics, `patches/` | `plugins/android-auto/` |
 | `src/android_auto/knob/ref/` | `platform/most-dsi/`, one folder: its files include each other as `car/...` and `most/...`, and splitting it would change PolyForm code |
-| `knob/nbt_knob.cpp`, `kombi_list.hpp`, `log_stamp.hpp` and their tests | `apps/knob/` |
-| `knob/nbt_cluster.cpp` | `apps/cluster/` |
-| `nbt_native_service.c`, `nbt_journal.h` and their tests | `apps/supervisor/` |
-| `decoder/nbt_decoder.c`, `nbt_hwdec.h`, `nbt_panel_font.h` | `apps/decoder/` |
+| `knob/nbt_knob.cpp`, `kombi_list.hpp`, `log_stamp.hpp` and their tests | `runtime/knob/` |
+| `knob/nbt_cluster.cpp` | `runtime/cluster/` |
+| `nbt_native_service.c`, `nbt_journal.h` and their tests | `runtime/supervisor/` |
+| `decoder/nbt_decoder.c`, `nbt_hwdec.h`, `nbt_panel_font.h` | `runtime/decoder/` |
 | `decoder/ffmpeg/` | `third_party/ffmpeg-config/`; the configure line recorded in its `config.h` keeps the old path, since FFmpeg compiles that text in |
-| `nbt_decode_runner.c`, `nbt_fifo_http.c`, `accessory_window.c`, `knob/nbt_hwvideo.cpp`, `h264_sps_timing.hpp` and their tests | `apps/legacy-video/` |
+| `nbt_decode_runner.c`, `nbt_fifo_http.c`, `accessory_window.c`, `knob/nbt_hwvideo.cpp`, `h264_sps_timing.hpp` and their tests | `runtime/legacy-video/` |
 | `knob/nbt_key.cpp`, `idrive/nbt_hmi_peek.c`, `audio/nbt_a2i_beep.c` | `tools/car/` |
-| `idrive/aa_entry_plugin.cpp`, `nbt_image_abi.hpp`, `NbtAndroidAuto.xml`, `.manifest`, `make_aa_entry_resources.py` | `apps/hmi-plugin/` |
-| `idrive/aa_loader.c` | `apps/hmi-loader/` |
-| `idrive/reboot/` | `apps/reset/` |
+| `idrive/aa_entry_plugin.cpp`, `nbt_image_abi.hpp`, `NbtAndroidAuto.xml`, `.manifest`, `make_aa_entry_resources.py` | `runtime/hmi-plugin/` |
+| `idrive/aa_loader.c` | `runtime/hmi-loader/` |
+| `idrive/reboot/` | `runtime/reset/` |
 | `hello_nbt.c` | `tools/build/` |
 | `src/README.md` | `docs/SOURCE-MAP.md` |
 
@@ -81,23 +81,23 @@ The tables give the target of stage 5. Stage 2 moved whole files, names unchange
 
 | Today | After |
 |---|---|
-| `src/android_auto/nbt_native_service.c` | `apps/supervisor/main.c` + `core/supervisor/*` |
+| `src/android_auto/nbt_native_service.c` | `runtime/supervisor/main.c` + `core/supervisor/*` |
 | `src/android_auto/nbt_journal.h` | `core/journal/` |
-| `src/android_auto/decoder/nbt_decoder.c` | `apps/decoder/main.c` + `core/video/*` + `platform/nvideo`, `platform/wal`, `platform/kd` |
+| `src/android_auto/decoder/nbt_decoder.c` | `runtime/decoder/main.c` + `core/video/*` + `platform/nvideo`, `platform/wal`, `platform/kd` |
 | `src/android_auto/decoder/nbt_hwdec.h` | `core/video/decode/picture_info.h` |
 | `src/android_auto/decoder/nbt_panel_font.h` | `core/video/panel/font.h` |
 | `src/android_auto/decoder/ffmpeg/` | `third_party/ffmpeg-config/` |
-| `src/android_auto/knob/nbt_knob.cpp` | `apps/knob/main.cpp` + `core/input/*`, `core/audio/*`, `core/telephony/*`, `core/cluster/lists/` |
-| `src/android_auto/knob/nbt_cluster.cpp`, `kombi_list.hpp` | `apps/cluster/main.cpp` + `core/cluster/*` |
+| `src/android_auto/knob/nbt_knob.cpp` | `runtime/knob/main.cpp` + `core/input/*`, `core/audio/*`, `core/telephony/*`, `core/cluster/lists/` |
+| `src/android_auto/knob/nbt_cluster.cpp`, `kombi_list.hpp` | `runtime/cluster/main.cpp` + `core/cluster/*` |
 | `src/android_auto/knob/log_stamp.hpp` | `core/base/log_stamp.hpp` |
 | `src/android_auto/knob/ref/most/`, `ref/dsi_client.*` | `platform/most/`, `platform/dsi/` (content unchanged) |
 | `src/android_auto/knob/ref/car/`, `ref/aa_keys.hpp`, `ref/nbt_env.hpp` | `core/input/controller/` (content unchanged) |
-| `src/idrive/aa_entry_plugin.cpp` | `apps/hmi-plugin/entry.cpp` + `core/hmi/*` |
-| `src/idrive/aa_loader.c` | `apps/hmi-loader/loader.c` |
+| `src/idrive/aa_entry_plugin.cpp` | `runtime/hmi-plugin/entry.cpp` + `core/hmi/*` |
+| `src/idrive/aa_loader.c` | `runtime/hmi-loader/loader.c` |
 | `src/idrive/NbtAndroidAuto.xml`, `.manifest`, `make_aa_entry_resources.py` | `core/hmi/resources/` |
 | `src/idrive/nbt_image_abi.hpp` | `core/hmi/abi/` |
-| `src/idrive/reboot/` | `apps/reset/` |
-| `apps/boot/nbt-aa-boot.sh`, `nbt-aa-restart.sh`, `nbt-gpu-watch.sh`, `nbt-a2i-shim.sh` | `apps/boot/` |
+| `src/idrive/reboot/` | `runtime/reset/` |
+| `runtime/boot/nbt-aa-boot.sh`, `nbt-aa-restart.sh`, `nbt-gpu-watch.sh`, `nbt-a2i-shim.sh` | `runtime/boot/` |
 
 ### 3.2. CarPlay
 
@@ -124,7 +124,7 @@ bodies moved unchanged; long functions are still whole.
 
 | Today (`src/android_auto/`) | After (`plugins/android-auto/`) |
 |---|---|
-| `oneplus_aoa.c` | `apps/android-auto/` + `usb/aoa.c` |
+| `oneplus_aoa.c` | `runtime/android-auto/` + `usb/aoa.c` |
 | `aa_video_capture.*`, `h264_annexb.hpp`, `h264_sps_timing.hpp` | `video/` |
 | `aa_media_out.*`, `aa_mic.*` | `audio/` |
 | `aa_cryptor*.{hpp,cpp}`, `tls_usb_probe.*` | `tls/` |
@@ -132,7 +132,7 @@ bodies moved unchanged; long functions are still whole.
 | Android Auto `test_*` files | next to their module |
 
 Open: `nbt_decode_runner.c`, `nbt_fifo_http.c`, `accessory_window.c` and `knob/nbt_hwvideo.cpp` are in the package but
-belong to the video path used before `nbt_decoder`. Either `apps/legacy-video/`, or out of the package once it is
+belong to the video path used before `nbt_decoder`. Either `runtime/legacy-video/`, or out of the package once it is
 shown that `boot.sh` no longer starts them.
 
 ### 3.4. On the `attic` branch (stage 1, done)
@@ -161,7 +161,7 @@ Kept, because something still uses them: `audio/nbt_a2i_beep.c` (built as a test
 | Build | `build_*.py`, `ffmpeg_qnx.py`, `build-ffmpeg-qnx.sh`, `carplay_deps.py`, `mbedtls_*.py`, `aa_session_overlay.py`, `gen_panel_font.py`, `local_setup.py`, `compare_with_release.py`, `prove_same_build.py`, `Invoke-QnxBuild.ps1` | `tools/build/` |
 | Emulator | `emulator.py`, `emulator/` | `tools/emulator/` |
 | Tests | `carplay_test.py`, `carplay_wireless_test.py`, `Test-*.py`, `test_aa_tls_inspection.py` | `tools/test/` |
-| Package | `nbt-aa-boot.sh`, `nbt-aa-restart.sh`, `nbt-gpu-watch.sh`, `nbt-a2i-shim.sh`, and their tests `test-boot-*.sh` | `apps/boot/`: they are programs of the package, so they sit with the others |
+| Package | `nbt-aa-boot.sh`, `nbt-aa-restart.sh`, `nbt-gpu-watch.sh`, `nbt-a2i-shim.sh`, and their tests `test-boot-*.sh` | `runtime/boot/`: they are programs of the package, so they sit with the others |
 | Car | `car-*.sh`, `Inspect-*`, `Install-*`, `Upload-*`, `nbt-cluster-trace.sh`, `nbt_reset.py`, `Audit-NbtMediaAbi.py`, `tools/nbt_request.py`, `tools/nbt_ssh_session.py` | `tools/car/`; which of them are one-off and go to `attic` is decided one by one later |
 | Laptop setup | `Setup-Laptop.ps1`, `Connect-QnxBootstrap.ps1`, `Initialize-QnxTrust.ps1`, `verify-host-key.cjs` | `tools/setup/` |
 
@@ -172,7 +172,7 @@ Kept, because something still uses them: `audio/nbt_a2i_beep.c` (built as a test
 The files the programs share in `/fs/ram3` are listed in five headers in `core/contract/`: `ram3_package.h`,
 `ram3_screen.h`, `ram3_car.h`, `ram3_audio.h` and `ram3_phone.h`. Each entry says what the file means and who writes
 it. The C sources use those names only; `tools/check/check_rules.py` reports a `/fs/ram3` path written anywhere else,
-and `tools/check/check_shell_names.py` checks the paths in `apps/boot/*.sh` against the list.
+and `tools/check/check_shell_names.py` checks the paths in `runtime/boot/*.sh` against the list.
 
 Found while listing them, nothing removed:
 
@@ -211,7 +211,7 @@ from line 2400 on (new volume handlers) and the other files differ by a few line
 | 2752–2898 | `onKnob` | `core/input/controller/dispatch` |
 | 2899–3007 | `notifyAll`, `onTap`, `probe` | `tools/car/` |
 | 3008–3503 | `onKombi`, lists and menus (40 functions) | `core/cluster/lists/` |
-| 3504– | `main` | `apps/knob/main.cpp` |
+| 3504– | `main` | `runtime/knob/main.cpp` |
 
 ### 4.2. `aa_entry_plugin.cpp`
 
@@ -232,7 +232,7 @@ from line 2400 on (new volume handlers) and the other files differ by a few line
 | 2162–2465 | `oeResolve*`, `oeApplyRowLabelLocked`, `oeProcessLeaveBack` | `core/hmi/takeover/resolve` |
 | 2466–2753 | `oeHook*` (17 functions) | `core/hmi/takeover/hooks` |
 | 2754–2997 | `oeTakeoverAttempt`, `oeRestoreVtables`, `oeDeferredTick` | `core/hmi/takeover/attempt` |
-| 2998– | `create`, `destroy` | `apps/hmi-plugin/entry.cpp` |
+| 2998– | `create`, `destroy` | `runtime/hmi-plugin/entry.cpp` |
 
 ### 4.3. `nbt_decoder.c`
 
@@ -250,7 +250,7 @@ from line 2400 on (new volume handlers) and the other files differ by a few line
 | 2115–2331 | `hw_*`, `car_reconfigure_hw` | `core/video/decode/hw` |
 | 2332–2505 | `decoder_open`, `decoder_reset`, `to_nv12`, `decode`, `picture_out` | `core/video/decode/` |
 | 2506–2601 | `nal_unit`, `read_session` | `core/video/feed/` |
-| 2602– | `run`, `kd_main`, `usage`, `main` | `apps/decoder/main.c` |
+| 2602– | `run`, `kd_main`, `usage`, `main` | `runtime/decoder/main.c` |
 
 The frame path (`nal_unit`, `decode`, `hw_render`, `post_picture`) stays in as few files as possible: qcc 4.4.2 does
 not optimise across files.
@@ -268,7 +268,7 @@ not optimise across files.
 | 740–901 | `ignored`, `ignore_dev`, `find_phone`, `log_has`, `reset_phone` | `core/supervisor/phones/` |
 | 959–1085 | `is_decoder`, `keep_decoder`, `decoder_ready` | `core/supervisor/decoder/` |
 | 1086–1186 | `side_*`, `drive_side`, `interface_dpi` | `core/supervisor/car_config/` |
-| 1187– | `main` (731 lines) | `apps/supervisor/main.c` + the session loop; in stage 6 each plugin's start moves to `plugins/*/launch` |
+| 1187– | `main` (731 lines) | `runtime/supervisor/main.c` + the session loop; in stage 6 each plugin's start moves to `plugins/*/launch` |
 
 ## 5. Open decisions
 
@@ -290,7 +290,7 @@ were split (each step proven on its own), `nbt_carplay_probe` differs in bytes o
 Not done:
 - a drive with each changed program, one program per drive;
 - the wireless test's audio part, which needs ffmpeg in the test image (the Bluetooth, pairing and tunnel parts pass);
-- the iDrive plugin's CarPlay screens stay in `apps/hmi-plugin/`;
-- Android Auto and `apps/legacy-video/` are not split (see decision 3);
+- the iDrive plugin's CarPlay screens stay in `runtime/hmi-plugin/`;
+- Android Auto and `runtime/legacy-video/` are not split (see decision 3);
 - low review points on `tools/check/` (header-only plugin interfaces, folder-boundary match for private headers,
   `launch` as a reserved app name, fixture licence lines) and on the open decoder builder.

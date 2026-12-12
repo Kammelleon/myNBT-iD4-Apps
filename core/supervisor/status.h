@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
-/* the service's state for the HMI (see apps/supervisor/README.md, Status) */
+/* the service's state for the HMI (see runtime/supervisor/README.md, Status) */
 #ifndef NBT_SUPERVISOR_STATUS_H
 #define NBT_SUPERVISOR_STATUS_H
 

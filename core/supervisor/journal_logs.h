@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
-/* the names of a session's logs and which of them are old (see apps/supervisor/README.md, Per-session log names) */
+/* the names of a session's logs and which of them are old (see runtime/supervisor/README.md, Per-session log names) */
 #ifndef NBT_JOURNAL_LOGS_H
 #define NBT_JOURNAL_LOGS_H
 

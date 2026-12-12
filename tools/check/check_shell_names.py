@@ -34,7 +34,7 @@ def unknown(path, names):
 def main():
     names = listed(ROOT)
     problems = ["%s:%d: %s is not in core/contract" % (s.relative_to(ROOT).as_posix(), n, p)
-                for s in sorted((ROOT / "apps/boot").glob("*.sh")) for n, p in unknown(s, names)]
+                for s in sorted((ROOT / "runtime/boot").glob("*.sh")) for n, p in unknown(s, names)]
     print("\n".join(problems + ["shell names: %d not in core/contract" % len(problems)]))
     return 1 if problems else 0
 

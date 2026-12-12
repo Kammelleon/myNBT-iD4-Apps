@@ -21,8 +21,8 @@ which are licensed under the GNU General Public License version 3. A file that c
 Most of the files under the PolyForm Noncommercial License were written or reworked by Valentin Radu in his fork
 (the service, the sound path, `nbt_knob` with the instrument cluster's lists, the iDrive pages, the build scripts);
 they also contain code of this project's earlier versions and, where listed under [NBT-AAD](#nbt-aad), of NBT-AAD.
-Changes this project made to them since (the restart guard in `apps/boot/nbt-aa-boot.sh`, the radio panel's skip keys
-and the call list on a roller turn in `apps/knob/`) are under the license of the file.
+Changes this project made to them since (the restart guard in `runtime/boot/nbt-aa-boot.sh`, the radio panel's skip keys
+and the call list on a roller turn in `runtime/knob/`) are under the license of the file.
 
 Required Notice: Copyright (c) 2026 the NBT Android Auto contributors
 
@@ -72,7 +72,7 @@ Parts of this project are taken from or based on NBT-AAD by nanaisu,
 
 - `platform/most-dsi/` (MOST/DSI client, CCS controller decoding)
 - `plugins/android-auto/aa_cryptor.hpp`, `plugins/android-auto/aa_cryptor_mbedtls.cpp`
-- `apps/legacy-video/accessory_window.c`, `plugins/android-auto/oneplus_aoa.c`, `plugins/android-auto/tls_usb_probe.cpp`
+- `runtime/legacy-video/accessory_window.c`, `plugins/android-auto/oneplus_aoa.c`, `plugins/android-auto/tls_usb_probe.cpp`
 - the Android Auto protocol core (`aa_session`, `sdr_builder`, `audio_acks`, `crash_handler`), which is built from the
   upstream repository at commit `41975f2` plus `tools/build/aa_session_overlay.py` and [plugins/android-auto/patches/](plugins/android-auto/patches/) (both are
   modifications of NBT-AAD under the same license) and is contained in the `oneplus_native` binary
@@ -91,15 +91,15 @@ These files are licensed under the GNU General Public License version 3 (see
 permission below.
 They contain no code from NBT-AAD:
 
-- the decoder `nbt_decoder`: the folder `apps/decoder/`, `third_party/ffmpeg-config/objects.txt`
+- the decoder `nbt_decoder`: the folder `runtime/decoder/`, `third_party/ffmpeg-config/objects.txt`
   and `third_party/ffmpeg-config/sources.txt`, and the FFmpeg build scripts `tools/build/ffmpeg_qnx.py` and
   `tools/build/build_qnx.py`
-- its hardware decoding path: `apps/decoder/nbt_hwdec.h`
-- its trip computer box: the icons in `apps/decoder/nbt_panel_font.h` (the glyph bitmaps rendered from
+- its hardware decoding path: `runtime/decoder/nbt_hwdec.h`
+- its trip computer box: the icons in `runtime/decoder/nbt_panel_font.h` (the glyph bitmaps rendered from
   DejaVu Sans stay under the DejaVu / Bitstream Vera font license, see [DejaVu fonts](#dejavu-fonts)) and their
   generator `tools/build/gen_panel_font.py`
-- `apps/reset/nbt_reset.c`, `apps/reset/hsfz.h`
-- `apps/boot/nbt-gpu-watch.sh` (records iDrive's graphics hang)
+- `runtime/reset/nbt_reset.c`, `runtime/reset/hsfz.h`
+- `runtime/boot/nbt-gpu-watch.sh` (records iDrive's graphics hang)
 - the CarPlay work: everything in `plugins/carplay/` except `plugins/carplay/launch/` (the supervisor's CarPlay start,
   PolyForm-Noncommercial-1.0.0) and `plugins/carplay/knob/` (nbt_knob's CarPlay part,
   PolyForm-Noncommercial-1.0.0), including `nbt_carplay`, its parts and host tests, `lwip_port/` and the probe,
@@ -109,7 +109,7 @@ They contain no code from NBT-AAD:
   `docs/WIRELESS-BRIDGE.md`
 - `docs/DECODER.md`, `docs/FORK-CHANGES.md`, `docs/WORKFLOW.md`, `docs/SSH-ACCESS-SERIAL.md`, `docs/WIRELESS.md`
 - `core/knob/kombi_list.hpp` with its host test `core/knob/test_kombi_list_host.cpp` (the instrument cluster's list
-  messages), `tools/car/nbt_hmi_peek.c`, `apps/boot/nbt-a2i-shim.sh`, and every other file that carries
+  messages), `tools/car/nbt_hmi_peek.c`, `runtime/boot/nbt-a2i-shim.sh`, and every other file that carries
   `SPDX-License-Identifier: GPL-3.0-only` with his copyright line
 - `tools/build/build-ffmpeg-qnx.sh` (the FFmpeg build for a QNX VM, as used until 2026-11-29)
 
@@ -146,11 +146,11 @@ below:
 
 - the installer `installer/nbt_aa_installer.py` (this project's version: restart through the gateway, versions in
   the log, restart guard)
-- `apps/cluster/` (the navigation in the instrument cluster, with roundabouts and lanes)
+- `runtime/cluster/` (the navigation in the instrument cluster, with roundabouts and lanes)
 - the Raspberry Pi 3 A+ variant of the wireless CarPlay bridge: `tools/wireless-bridge/raspberry-pi-3a-plus/`
   (adapted from Valentin Radu's Radxa files; `nbt-gadget.sh` keeps his copyright line) and
   `tools/wireless-bridge/README.md`
-- `apps/legacy-video/h264_sps_timing.hpp`, `test_fifo_http.c`, the car test scripts `tools/car/car-*.sh` and
+- `runtime/legacy-video/h264_sps_timing.hpp`, `test_fifo_http.c`, the car test scripts `tools/car/car-*.sh` and
   `tools/car/Install-NbtDecoderBeta.ps1`
 - the sound path of the versions 2026.11.24.2 to 2026.11.28 (the phone as a Bluetooth music device with title and
   cover), no longer in this branch but kept on the `attic` branch under the same licence:
@@ -257,7 +257,7 @@ code is included.
 
 ## DejaVu fonts
 
-`apps/decoder/nbt_panel_font.h` holds glyph bitmaps rendered from DejaVu Sans
+`runtime/decoder/nbt_panel_font.h` holds glyph bitmaps rendered from DejaVu Sans
 (<https://dejavu-fonts.github.io/>). Fonts are (c) Bitstream (see below); DejaVu changes are in public domain.
 Bitstream Vera Fonts Copyright (c) 2003 by Bitstream, Inc. All Rights Reserved. Bitstream Vera is a trademark of
 Bitstream, Inc. Permission is hereby granted, free of charge, to any person obtaining a copy of the fonts accompanying

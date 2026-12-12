@@ -36,5 +36,5 @@ out = bytearray(b"NBTF") + bytes([1, height, ascent, len(chars)])
 for advance, left, width, offset in glyphs:
     out += struct.pack("<bbBBI", advance, left, width, 0, offset)
 out += struct.pack("<I", len(data)) + data
-(ROOT / "apps/decoder/nbt_notice.font").write_bytes(bytes(out))
+(ROOT / "runtime/decoder/nbt_notice.font").write_bytes(bytes(out))
 print("%d glyphs, %d bytes, height %d" % (len(chars), len(data), height))

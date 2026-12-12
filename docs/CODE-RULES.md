@@ -7,13 +7,13 @@ Everything in the repository is written in English: code, comments, documentatio
 ## Layout
 
 ```
-apps/        one folder per program in the package: main and wiring only
+runtime/        one folder per program in the package: main and wiring only
 plugins/     android-auto, carplay, boost-and-torque
 core/        services every plugin shares
 platform/    thin wrappers over the car's libraries and QNX
 ```
 
-1. Includes go down only: `apps -> plugins -> core -> platform`. A plugin never includes another plugin.
+1. Includes go down only: `runtime -> plugins -> core -> platform`. A plugin never includes another plugin.
 2. A folder is a module. Its public header has the folder's name (`core/video/window/window.h`). Everything else in
    the folder is private to it.
 3. Includes use the full path from the repository root: `#include "core/video/window/window.h"`.
@@ -130,5 +130,5 @@ Run it before every commit.
 than its line allows, or when a file that is not listed has any. When a file gets better, run
 `python tools/check/ratchet.py --update` in the same commit so the lower count becomes the new limit.
 
-The build also runs `tools/check/check_shell_names.py`: the shell scripts in `apps/boot/` cannot include
+The build also runs `tools/check/check_shell_names.py`: the shell scripts in `runtime/boot/` cannot include
 `core/contract/`, so it checks that every /fs/ram3 path they write is listed there.

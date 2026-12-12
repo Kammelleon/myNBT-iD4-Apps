@@ -46,7 +46,7 @@ file, its name is the lead to follow (then a MOST trace or that file's contents 
 ## cp-navbar-width
 
 **Unknown:** how wide CarPlay's dock is in our 1280x480 picture. nbt_decoder keeps its overlays clear of it, or puts
-them right next to it with "Alternative overlay position" (`apps/decoder/overlay.h`, `CP_NAVBAR_W`, provisional 140 px, a little
+them right next to it with "Alternative overlay position" (`runtime/decoder/overlay.h`, `CP_NAVBAR_W`, provisional 140 px, a little
 wider than it looks so that nothing covers it). `decoder.cpbar` in the package overrides it at once (read every second).
 
 **In the car** (CarPlay on screen, parked):
@@ -95,7 +95,7 @@ or a photo of the screen with the box at a known width.
 ## bt-sel-00-reconnect
 
 **Unknown:** with "Maintain Bluetooth" unticked, nbt_knob sets the iPhone's Bluetooth selection to `00` (telephone and
-audio unticked) while CarPlay runs, instead of `01` (`apps/knob/start_routes.cpp`, `g_btSelOff`). Car 2026-12-03: 204C takes `00`
+audio unticked) while CarPlay runs, instead of `01` (`runtime/knob/start_routes.cpp`, `g_btSelOff`). Car 2026-12-03: 204C takes `00`
 (`handle ...: done`), but the iPhone stayed connected. So nbt_knob now also disconnects it as iDrive's device menu does
 (`BTDDisconnectAs`, 54/00 fkt C12, profiles 03; read from HmiMain3D, where it sits next to the car-proven selection
 C13), and connects it again after the session (`BTDConnectAs`, C11, with the phone's telephone / audio bits). Not
@@ -419,7 +419,7 @@ to 120 x 120 at each start), a plain round icon.
 ## usb-stick
 
 **Unknown:** where the NBT mounts a USB stick and whether it is mounted by the time iDrive creates our plugin. The
-loader (`apps/hmi-loader/aa_loader.c`) looks for `disable_aacp.txt` in `/fs/usb0` and `/fs/usb1` (`/fs/usb0` is where a
+loader (`runtime/hmi-loader/aa_loader.c`) looks for `disable_aacp.txt` in `/fs/usb0` and `/fs/usb1` (`/fs/usb0` is where a
 stick's video file was played from, 2026-11-06) when iDrive creates the plugin, and only then.
 
 **In the car,** with a FAT32 stick that has a file `disable_aacp.txt` at its root, plugged in, and iDrive restarted
@@ -450,7 +450,7 @@ stick in. Step 3 with a slot after `running=`: the stick was not mounted yet whe
 **Unknown:** whether the head unit's own diagnostic server (`NbtDiagHuHighApp`, port 6801) accepts a connection from
 the head unit itself (`127.0.0.1`) and answers it. It binds to every interface (user's analysis of the car's binary,
 2026-12-07), so it should; until 2026-12-07 nbt_reset went through the car's gateway instead. nbt_reset (Advanced >
-Reboot) now only uses `127.0.0.1:6801` (`apps/reset/hsfz.h`).
+Reboot) now only uses `127.0.0.1:6801` (`runtime/reset/hsfz.h`).
 
 **In the car,** with this version installed:
 

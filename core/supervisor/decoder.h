@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
-/* nbt_decoder across service runs and sessions (see apps/supervisor/README.md, Decoder kept across runs) */
+/* nbt_decoder across service runs and sessions (see runtime/supervisor/README.md, Decoder kept across runs) */
 #ifndef NBT_SUPERVISOR_DECODER_H
 #define NBT_SUPERVISOR_DECODER_H
 

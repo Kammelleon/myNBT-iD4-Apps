@@ -12,7 +12,7 @@ files, their order, the probes and the flags are the official build's; nbt_decod
 line. What differs is on the compiler's command line: qcc's "-V4.4.2,gcc_ntox86" becomes the cross gcc with the
 processor qcc builds for, "-Wc,X" becomes "X", and -I / -L for what the open sysroot lacks (tools/build/
 build_carplay_open.py: its 64 bit types' alignment above all).
---source takes apps/decoder from another tree (the release's commit, to compare what the toolchain makes of
+--source takes runtime/decoder from another tree (the release's commit, to compare what the toolchain makes of
 the same source with the release's binary: tools/build/compare_with_release.py).
 --layout: single compiles nbt_decoder.c alone. Split compiles build_qnx.DECODER and requires its parts and headers.
 Without --layout, use split when --source is this repository (the default source) and single for another tree.
@@ -183,7 +183,7 @@ def decoder_sources(names):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("work", type=Path)
-    parser.add_argument("--source", type=Path, default=ROOT, help="the tree whose apps/decoder is built")
+    parser.add_argument("--source", type=Path, default=ROOT, help="the tree whose runtime/decoder is built")
     parser.add_argument("--layout", choices=("single", "split"),
                         help="single: nbt_decoder.c alone; split: build_qnx.DECODER "
                              "(default: split when --source is this repository, the default source, "
@@ -203,7 +203,7 @@ def main():
         ffmpeg_qnx.yasm = lambda: args.yasm
     layout = args.layout
     if layout == "split":
-        source = args.source.resolve() / "apps" / "decoder"
+        source = args.source.resolve() / "runtime" / "decoder"
         if not source.is_dir():
             source = args.source.resolve() / "src" / "android_auto" / "decoder"
         split_files = [item for item in sorted(source.iterdir()) if item.is_file()]
@@ -211,7 +211,7 @@ def main():
     stage = Stage(work)
     ffmpeg_qnx.add_ffmpeg(stage)
     if layout != "split":
-        source = args.source.resolve() / "apps" / "decoder"
+        source = args.source.resolve() / "runtime" / "decoder"
         if not source.is_dir():   # a tree from before the new layout
             source = args.source.resolve() / "src" / "android_auto" / "decoder"
         if layout is None:
@@ -222,12 +222,12 @@ def main():
     if layout == "split":
         for item in split_files:
             if item.suffix in (".c", ".h", ".inc"):
-                stage.add("apps/decoder/" + item.name, text(item))
+                stage.add("runtime/decoder/" + item.name, text(item))
     else:
         sources = ["nbt_decoder.c"]
         for item in sorted(source.iterdir()):
             if item.is_file() and item.suffix in (".c", ".h"):
-                stage.add("apps/decoder/" + item.name, text(item))
+                stage.add("runtime/decoder/" + item.name, text(item))
     contract = args.source.resolve() / "core" / "contract"
     for item in sorted(contract.glob("*.h")) if contract.is_dir() else []:
         stage.add("core/contract/" + item.name, text(item))
@@ -262,7 +262,7 @@ def main():
             w = work
             ok = b.run(b.cc("-O2", "-Wall", "-Wextra", "-Wc,-std=gnu99",
                             "-I" + (w / "ffmpeg-lib/include").as_posix(), "-I" + (w / "ffmpeg").as_posix(),
-                            "-I" + w.as_posix(), *[(w / "apps/decoder" / n).as_posix() for n in sources],
+                            "-I" + w.as_posix(), *[(w / "runtime/decoder" / n).as_posix() for n in sources],
                             (w / "open-extra/qnx_note.o").as_posix(),
                             (w / "ffmpeg-lib/libavcodec.a").as_posix(),
                             (w / "ffmpeg-lib/libavutil.a").as_posix(), "-lm", "-o",

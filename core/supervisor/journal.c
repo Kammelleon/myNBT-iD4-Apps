@@ -12,7 +12,7 @@
 #include "core/supervisor/journal_line.h"
 
 /* sessions.log on flash: one short line per event, opened, written once and closed for every line; every failure is
- * ignored (see apps/supervisor/README.md, Session journal) */
+ * ignored (see runtime/supervisor/README.md, Session journal) */
 #ifndef JOURNAL_FILE /* a host test writes somewhere else */
 #define JOURNAL_FILE "/var/opt/hmi/data/rw/NbtAndroidAutoRT/sessions.log"
 #endif

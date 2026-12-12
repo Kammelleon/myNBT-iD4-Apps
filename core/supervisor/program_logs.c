@@ -12,7 +12,7 @@
 #include "core/supervisor/program_logs.h"
 
 /* the programs' logs: each starts with a line saying what wrote it; with persistent logging the session logs go to
- * NBT_AA_LOG_DIR (see apps/supervisor/README.md, Logs of the programs) */
+ * NBT_AA_LOG_DIR (see runtime/supervisor/README.md, Logs of the programs) */
 #define LOG_LIMIT (20LL * 1024 * 1024)
 static const char* const LOG_KINDS[] = {"carplay-", "nbt_decoder-", "capture-", "decoder-", "hwvideo-"};
 #define LOG_KIND_COUNT ((int)(sizeof(LOG_KINDS) / sizeof(LOG_KINDS[0])))

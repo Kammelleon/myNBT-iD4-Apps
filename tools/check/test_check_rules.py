@@ -24,18 +24,18 @@ CLEAN = {
     "core/video/window/flag.c": '#include "core/contract/ram3_x.h"\nint y = sizeof(RAM3_X);  // "/fs/ram3/y"\n'
                                 '/* and "/fs/ram3/z"\n   over two lines */\nint z;\n',
     "platform/most-dsi/most/client.cpp": "// --- foreign code keeps its shape (2026-11-06) ---\n" * 3,
-    "apps/knob/knob.hpp": '#include "platform/most-dsi/most/client.hpp"\n',
-    "apps/cluster/part_x.inc": "// SPDX-License-Identifier: GPL-3.0-only\n// part of x.cpp's translation unit\n\n"
+    "runtime/knob/knob.hpp": '#include "platform/most-dsi/most/client.hpp"\n',
+    "runtime/cluster/part_x.inc": "// SPDX-License-Identifier: GPL-3.0-only\n// part of x.cpp's translation unit\n\n"
                                "namespace {\nint f()\n{\n    return 1;\n}\n}  // namespace\n",
-    "apps/reset/system.c": "#include <time.h>\n#include <mbedtls/ssl.h>  // TLS\n#include <stdio.h> /* io */\n",
-    "apps/reset/hidden.c": '/* old: \n#include "core/base/clock.h" */\nint x;\n',
+    "runtime/reset/system.c": "#include <time.h>\n#include <mbedtls/ssl.h>  // TLS\n#include <stdio.h> /* io */\n",
+    "runtime/reset/hidden.c": '/* old: \n#include "core/base/clock.h" */\nint x;\n',
     "plugins/carplay/launch/x.c": '#include "core/supervisor/child.h"\n',
     "plugins/carplay/launch/y.c": '#include "core/base/clock.h"\n',
-    "apps/supervisor/x.c": '#include "plugins/carplay/launch/carplay_session.h"\n',
-    "apps/supervisor/y.c": '#include "core/supervisor/status.h"\n',
-    "apps/knob/x.cpp": '#include "plugins/carplay/knob/tel.hpp"\n',
+    "runtime/supervisor/x.c": '#include "plugins/carplay/launch/carplay_session.h"\n',
+    "runtime/supervisor/y.c": '#include "core/supervisor/status.h"\n',
+    "runtime/knob/x.cpp": '#include "plugins/carplay/knob/tel.hpp"\n',
     "plugins/carplay/knob/x.cpp": '#include "core/knob/knob.hpp"\n',
-    "apps/knob/y.cpp": '#include "core/knob/bluetooth.hpp"\n',
+    "runtime/knob/y.cpp": '#include "core/knob/bluetooth.hpp"\n',
 }
 
 BROKEN = {
@@ -60,31 +60,31 @@ BROKEN = {
     "core/a/todo.c": ("// TODO split\nint x;\n", "TODO without an issue number"),
     "core/a/ram3.c": ('int x = open("/fs/ram3/nbt-aa-hidden", 0);\n', "/fs/ram3 path outside core/contract"),
     "core/a/retell.c": ("/* this function opens the pipe */\nint x;\n", "comment retells the code"),
-    "apps/reset/x.c": ('#include "plugins/android-auto/launch/android_usb.h"\n', "private header of another module"),
-    "apps/reset/base.c": ('#include "core/base/clock.h"\n', "GPL program includes PolyForm core/base"),
-    "apps/reset/y.c": ('#include "core/supervisor/child.h"\n', "GPL program includes PolyForm core/supervisor"),
-    "apps/reset/z.c": ('#include "core/knob/knob.hpp"\n',
+    "runtime/reset/x.c": ('#include "plugins/android-auto/launch/android_usb.h"\n', "private header of another module"),
+    "runtime/reset/base.c": ('#include "core/base/clock.h"\n', "GPL program includes PolyForm core/base"),
+    "runtime/reset/y.c": ('#include "core/supervisor/child.h"\n', "GPL program includes PolyForm core/supervisor"),
+    "runtime/reset/z.c": ('#include "core/knob/knob.hpp"\n',
                       "GPL program depends on PolyForm nbt_knob code in core/knob: core/knob/knob.hpp"),
-    "apps/reset/k.c": ('#include "core/knob/kombi_list.hpp"\n',
+    "runtime/reset/k.c": ('#include "core/knob/kombi_list.hpp"\n',
                       "GPL program depends on PolyForm nbt_knob code in core/knob: core/knob/kombi_list.hpp"),
-    "apps/knob/z.cpp": ('#include "core/knob_extra/x.h"\n', "private header of another module"),
-    "apps/cluster/x.cpp": ('#include "plugins/carplay/knob/tel.hpp"\n', "private header of another module"),
-    "apps/cluster/y.cpp": ('#include "plugins/carplay/knob/tel.hpp"\n',
+    "runtime/knob/z.cpp": ('#include "core/knob_extra/x.h"\n', "private header of another module"),
+    "runtime/cluster/x.cpp": ('#include "plugins/carplay/knob/tel.hpp"\n', "private header of another module"),
+    "runtime/cluster/y.cpp": ('#include "plugins/carplay/knob/tel.hpp"\n',
                           "GPL program includes PolyForm plugins/carplay/knob"),
     "plugins/carplay/x.c": ('#include "core/supervisor/child.h"\n', "GPL program includes PolyForm core/supervisor"),
-    "apps/reset/angle.c": ("#include <core/base/clock.h>\n", "GPL program includes PolyForm core/base"),
-    "apps/reset/nospace.c": ('#include"core/base/clock.h"\n', "write includes as"),
-    "apps/reset/dots.c": ('#include "core/contract/../base/clock.h"\n', "GPL program includes PolyForm core/base"),
-    "apps/reset/up.c": ('#include "core/base/../contract/ram3_audio.h"\n', "include with a .. in its path"),
-    "apps/reset/parent.c": ("#include <../../core/base/clock.h>\n", "include with a .. in its path"),
-    "apps/reset/upper.c": ("#include <Core/base/clock.h>\n", "layer paths are written in lower case"),
-    "apps/reset/upper2.c": ('#include "Core/base/clock.h"\n', "layer paths are written in lower case"),
-    "apps/reset/gap.c": ('#include/**/"core/base/clock.h"\n', "write includes as"),
-    "apps/reset/cont.c": ('#include \\\n"core/base/clock.h"\n', "write includes as"),
-    "apps/reset/dot.c": ("#include <./Core/base/clock.h>\n", "layer paths are written in lower case"),
-    "apps/reset/junk.c": ("#include <time.h> /* ok */ junk\n", "write includes as"),
-    "apps/reset/bom.c": ('\ufeff#include "core/base/clock.h"\n', "GPL program includes PolyForm core/base"),
-    "apps/reset/macro.c": ("#define HEADER <core/base/clock.h>\n#include HEADER\n", "write includes as"),
+    "runtime/reset/angle.c": ("#include <core/base/clock.h>\n", "GPL program includes PolyForm core/base"),
+    "runtime/reset/nospace.c": ('#include"core/base/clock.h"\n', "write includes as"),
+    "runtime/reset/dots.c": ('#include "core/contract/../base/clock.h"\n', "GPL program includes PolyForm core/base"),
+    "runtime/reset/up.c": ('#include "core/base/../contract/ram3_audio.h"\n', "include with a .. in its path"),
+    "runtime/reset/parent.c": ("#include <../../core/base/clock.h>\n", "include with a .. in its path"),
+    "runtime/reset/upper.c": ("#include <Core/base/clock.h>\n", "layer paths are written in lower case"),
+    "runtime/reset/upper2.c": ('#include "Core/base/clock.h"\n', "layer paths are written in lower case"),
+    "runtime/reset/gap.c": ('#include/**/"core/base/clock.h"\n', "write includes as"),
+    "runtime/reset/cont.c": ('#include \\\n"core/base/clock.h"\n', "write includes as"),
+    "runtime/reset/dot.c": ("#include <./Core/base/clock.h>\n", "layer paths are written in lower case"),
+    "runtime/reset/junk.c": ("#include <time.h> /* ok */ junk\n", "write includes as"),
+    "runtime/reset/bom.c": ('\ufeff#include "core/base/clock.h"\n', "GPL program includes PolyForm core/base"),
+    "runtime/reset/macro.c": ("#define HEADER <core/base/clock.h>\n#include HEADER\n", "write includes as"),
 }
 
 
@@ -102,18 +102,18 @@ def found_by_folder_walk():
     """A .inc part under a scanned folder is checked like any other source."""
     with tempfile.TemporaryDirectory() as root:
         check_rules.ROOT = Path(root).resolve()
-        part = check_rules.ROOT / "apps/reset/part.inc"
+        part = check_rules.ROOT / "runtime/reset/part.inc"
         part.parent.mkdir(parents=True)
         part.write_text('#include "core/base/clock.h"\n')
-        problems = [p for f in check_rules.source_files([check_rules.ROOT / "apps"]) for p in check_rules.check_file(f)]
-    return any("apps/reset/part.inc:1: GPL program includes PolyForm core/base" in p for p in problems)
+        problems = [p for f in check_rules.source_files([check_rules.ROOT / "runtime"]) for p in check_rules.check_file(f)]
+    return any("runtime/reset/part.inc:1: GPL program includes PolyForm core/base" in p for p in problems)
 
 
 def main():
     failed = 0
     if not found_by_folder_walk():
         failed += 1
-        print("FAIL folder walk: apps/reset/part.inc not checked")
+        print("FAIL folder walk: runtime/reset/part.inc not checked")
     for name, problems in run(CLEAN).items():
         if problems:
             failed += 1

@@ -2,7 +2,7 @@
 // Copyright (C) 2026 Valentin Radu
 
 // The instrument cluster lists (phone, call, station and track skip lists)
-// layouts in apps/knob/README.md, Cluster lists
+// layouts in runtime/knob/README.md, Cluster lists
 
 #pragma once
 #include <stdint.h>

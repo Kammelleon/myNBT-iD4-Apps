@@ -1,7 +1,7 @@
 """Compile every program of the installed package with the QNX SDP 6.5.0 cross toolchain on this PC (local/QNX650).
 
 Started by tools/build/build_all.py, which prepares the work folder:
-  apps/ plugins/ platform/ tools/car/   this repository's sources
+  runtime/ plugins/ platform/ tools/car/   this repository's sources
   reference/           NBT-AAD milestone-7 src/ and include/ with our overlay and patches applied
   mbedtls-3.6.7/       Mbed TLS release with the legacy-UTCTime patch and the QNX config
   ffmpeg/, ffmpeg-config/, ffmpeg-asm/   FFmpeg for nbt_decoder (tools/build/ffmpeg_qnx.py)
@@ -33,7 +33,7 @@ CONFIGURATION_PLACES = ([Path("C:/Program Files (x86)/QNX Software Systems"),
 LOCAL_CONFIGURATION = ROOT / "local" / "qnxconfig"
 CC = ["-V4.4.2,gcc_ntox86"]
 CXX = ["-V4.4.2,gcc_ntox86_cpp", "-lang-c++", "-O1", "-Wall", "-D_QNX_SOURCE", "-Wc,-std=gnu++0x"]
-# nbt_knob's sources, named from apps/knob (tools/emulator/emulator.py builds them too)
+# nbt_knob's sources, named from runtime/knob (tools/emulator/emulator.py builds them too)
 KNOB_SOURCES = ["main.cpp", "globals.cpp", "start_routes.cpp", "start_clients.cpp", "run_loop.cpp", "fifo.cpp",
                 "controller.cpp", "session.cpp", "wheel.cpp", "wheel_phone.cpp", "source_table.cpp",
                 "source_request.cpp", "prompt.cpp", "bt_state.cpp", "bt_files.cpp", "bt_unit.cpp", "bt_connect.cpp",
@@ -90,7 +90,7 @@ LOADER_IMPORTS = {"access", "close", "dlopen", "dlsym", "fsync", "getpid", "open
 
 
 def loader_command(qcc, output, top):
-    """qcc arguments for apps/hmi-loader/aa_loader.c (run in its folder); top is -I with the work folder."""
+    """qcc arguments for runtime/hmi-loader/aa_loader.c (run in its folder); top is -I with the work folder."""
     return [qcc, "-V4.4.2,gcc_ntox86", "-O2", "-Wall", "-Wextra", "-shared", "-fPIC", "-nostdlib", top, "aa_loader.c",
             "-o", output]
 
@@ -345,7 +345,7 @@ LWIP = ["core/init.c", "core/def.c", "core/inet_chksum.c", "core/ip.c", "core/me
         "core/ipv6/ethip6.c", "core/ipv6/icmp6.c", "core/ipv6/inet6.c", "core/ipv6/ip6.c", "core/ipv6/ip6_addr.c",
         "core/ipv6/ip6_frag.c", "core/ipv6/mld6.c", "core/ipv6/nd6.c", "api/api_lib.c", "api/api_msg.c", "api/err.c",
         "api/netbuf.c", "api/sockets.c", "api/tcpip.c", "netif/ethernet.c"]
-# nbt_decoder: its sources in apps/decoder, without .c
+# nbt_decoder: its sources in runtime/decoder, without .c
 DECODER = (
     "nbt_decoder", "base", "options", "car_open", "car_stream", "car_present", "display", "window", "hw",
     "hw_stream", "decode", "picture", "feed", "panel_values", "subpicture", "mixer",
@@ -362,7 +362,7 @@ DECODER_HEADERS = (
     "nbt_notice.h", "nbt_panel_font.h", "notice_ui.h", "options.h", "overlay.h", "panel.h", "window.h",
 )
 
-# the iDrive plugin's sources (apps/hmi-plugin), compiled and linked in one qcc command
+# the iDrive plugin's sources (runtime/hmi-plugin), compiled and linked in one qcc command
 PLUGIN = ["aa_entry_plugin.cpp", "log.cpp", "slot.cpp", "settings.cpp", "status.cpp",
           "service.cpp", "slot_attempt.cpp", "key_position.cpp", "cds_values.cpp", "cds_trip.cpp",
           "cds_torque.cpp", "call_screen.cpp", "sys_restart.cpp",
@@ -522,7 +522,7 @@ def build(work, out, hmi_libs, log_path, jobs=None):
             b.pool.shutdown()
 
 
-# native_service, compiled from apps/supervisor with shared sources in core
+# native_service, compiled from runtime/supervisor with shared sources in core
 SUPERVISOR_SOURCES = ("nbt_native_service.c", "../../core/base/clock.c", "../../core/supervisor/journal.c",
                       "../../core/supervisor/log_guard.c", "../../core/supervisor/program_logs.c",
                       "../../core/supervisor/child.c", "../../core/supervisor/ended.c",
@@ -569,9 +569,9 @@ def compile_all(b, work, out, hmi_libs):
                  "-o", o("oneplus_native")), aa)
 
     b.section("native_service, decode_runner, fifo_http, accessory_window")
-    video = w / "apps" / "legacy-video"
+    video = w / "runtime" / "legacy-video"
     b.must_all([(b.cc("-O2", "-Wall", "-Wextra", top, *SUPERVISOR_SOURCES, "-o", o("native_service")),
-                 w / "apps" / "supervisor"),
+                 w / "runtime" / "supervisor"),
                 (b.cc("-O2", "-Wall", "-Wextra", top, "nbt_decode_runner.c", "-o", o("decode_runner")), video),
                 (b.cc("-Wall", "-Wextra", top, "nbt_fifo_http.c", "-lsocket", "-o", o("fifo_http")), video),  # no -O
                 (b.cc("-Wall", "-Wextra", top, "accessory_window.c", "-o", o("accessory_window")), video)])
@@ -581,9 +581,9 @@ def compile_all(b, work, out, hmi_libs):
     ref = [(md / "dsi_client.cpp").as_posix(), (md / "most/client.cpp").as_posix()]
     mdinc = "-I" + md.as_posix()
     b.must_all([(b.cxx(mdinc, top, *KNOB_SOURCES, *ref, (md / "car/ccs_input.cpp").as_posix(), "-o", o("nbt_knob")),
-                 w / "apps" / "knob"),
+                 w / "runtime" / "knob"),
                 (b.cxx(mdinc, top, "nbt_hwvideo.cpp", *ref, "-o", o("nbt_hwvideo")), video),
-                (b.cxx(mdinc, top, "nbt_cluster.cpp", *ref, "-o", o("nbt_cluster"), "-lm"), w / "apps" / "cluster"),
+                (b.cxx(mdinc, top, "nbt_cluster.cpp", *ref, "-o", o("nbt_cluster"), "-lm"), w / "runtime" / "cluster"),
                 (b.cxx(mdinc, top, "nbt_key.cpp", *ref, "-o", o("nbt_key")), w / "tools" / "car")])
 
     b.section("nbt_hmi_peek (test: reads values of the running HMI, docs/PARKING-RETURN.md)")
@@ -606,7 +606,7 @@ def compile_all(b, work, out, hmi_libs):
             ffmpeg(b)
             if not b.run(b.cc("-O2", "-Wall", "-Wextra", "-Wc,-std=gnu99",
                               "-I" + (w / "ffmpeg-lib/include").as_posix(), "-I" + (w / "ffmpeg").as_posix(),
-                              top, *[(w / ("apps/decoder/%s.c" % n)).as_posix() for n in DECODER],
+                              top, *[(w / ("runtime/decoder/%s.c" % n)).as_posix() for n in DECODER],
                               (w / "ffmpeg-lib/libavcodec.a").as_posix(),
                               (w / "ffmpeg-lib/libavutil.a").as_posix(), "-lm", "-o", o("nbt_decoder")), w):
                 b.say("SKIPPED: nbt_decoder did not compile (see above)")
@@ -616,14 +616,14 @@ def compile_all(b, work, out, hmi_libs):
     b.section("HMI plugin: the real plugin libNbtAndroidAutoMain.so (in a slot) and its loader libNbtAndroidAuto.so")
     b.must([b.qcc, "-V4.4.2,gcc_ntox86_cpp-ne", "-O2", "-Wall", "-Wextra", "-shared", "-fPIC", "-fno-exceptions",
             "-fno-rtti", "-Wl,-z,defs", top, *PLUGIN, "-o", o("libNbtAndroidAutoMain.so"),
-            "-L" + hmi_libs.as_posix(), "-lAppFramework.A", "-lCoreFramework.A"], w / "apps/hmi-plugin")
-    # the loader (apps/hmi-loader/aa_loader.c): no library at all, no start files; its few functions come from the libc
+            "-L" + hmi_libs.as_posix(), "-lAppFramework.A", "-lCoreFramework.A"], w / "runtime/hmi-plugin")
+    # the loader (runtime/hmi-loader/aa_loader.c): no library at all, no start files; its few functions come from the libc
     # iDrive runs on
-    b.must(loader_command(b.qcc, o("libNbtAndroidAuto.so"), top), w / "apps/hmi-loader")
+    b.must(loader_command(b.qcc, o("libNbtAndroidAuto.so"), top), w / "runtime/hmi-loader")
     check_loader(out / "libNbtAndroidAuto.so")
 
     b.section("nbt_reset (Reboot: UDS 11 01 to the head unit's own diagnostic server)")
-    b.must(b.cc("-O2", "-Wall", "-Wextra", top, "nbt_reset.c", "-lsocket", "-o", o("nbt_reset")), w / "apps/reset")
+    b.must(b.cc("-O2", "-Wall", "-Wextra", top, "nbt_reset.c", "-lsocket", "-o", o("nbt_reset")), w / "runtime/reset")
 
     b.section("nbt_carplay_probe (test: CarPlay first steps, docs/CARPLAY.md)")
     if not b.run(b.cc("-O2", "-Wall", "-Wextra", "-Wc,-std=gnu99", *tlsinc, top,

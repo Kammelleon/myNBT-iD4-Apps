@@ -9,7 +9,7 @@
 #include "core/contract/ram3_car.h"
 
 /* the car's driving side (CarPlay's dock and Android Auto's rail sit on the driver's side), decided before every
- * session (see apps/supervisor/README.md, Driving side) */
+ * session (see runtime/supervisor/README.md, Driving side) */
 #define DRIVE_SIDE_FILE RAM3_DRIVE_SIDE
 #define DRIVE_SIDE_CAR RAM3_DRIVE_SIDE_CAR
 #define DRIVE_SIDE_PKG "/var/opt/hmi/data/rw/NbtAndroidAutoRT/drive-side"
@@ -76,7 +76,7 @@ void drive_side(void)
 }
 
 /* the density of the phone's interface in the service discovery, decided before every Android Auto session (see
- * apps/supervisor/README.md, Android Auto DPI) */
+ * runtime/supervisor/README.md, Android Auto DPI) */
 #define DPI_PKG "/var/opt/hmi/data/rw/NbtAndroidAutoRT/interface-dpi"
 char g_dpi_env[16];   /* NBT_VID_DPI as native_service was started with it (read once: we set it after) */
 

@@ -163,7 +163,7 @@ def add_nbt_aad(archive, checkout):
 
 
 def add_repo_sources(archive):
-    for folder in ("apps", "plugins", "core", "platform", "tools/car"):
+    for folder in ("runtime", "plugins", "core", "platform", "tools/car"):
         for path in sorted((ROOT / folder).rglob("*")):
             if path.is_file() and path.suffix in (".c", ".cpp", ".h", ".hpp", ".inc"):
                 archive.add(path.relative_to(ROOT).as_posix(), text(path))
@@ -304,9 +304,9 @@ def build(compare, jobs=None):
         if name not in built:
             print("not built:", name)
     resources = out / "plugin-resources"
-    subprocess.run([sys.executable, str(ROOT / "apps/hmi-plugin/make_aa_entry_resources.py"), str(resources)], check=True)
-    shutil.copy(ROOT / "apps/boot/nbt-aa-boot.sh", programs / "boot.sh")
-    shutil.copy(ROOT / "apps/boot/nbt-aa-restart.sh", programs / "restart.sh")
+    subprocess.run([sys.executable, str(ROOT / "runtime/hmi-plugin/make_aa_entry_resources.py"), str(resources)], check=True)
+    shutil.copy(ROOT / "runtime/boot/nbt-aa-boot.sh", programs / "boot.sh")
+    shutil.copy(ROOT / "runtime/boot/nbt-aa-restart.sh", programs / "restart.sh")
     print("programs:", programs)
     print("plugin XML/manifest/texts:", resources)
     return out

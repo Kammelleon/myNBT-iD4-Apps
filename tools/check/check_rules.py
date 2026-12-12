@@ -4,7 +4,7 @@ SPDX-License-Identifier: GPL-3.0-only
 
   python tools/check/check_rules.py [FILE or FOLDER ...]
 
-Without arguments it checks apps/, plugins/, core/ and platform/. Exit code 1 when any rule is broken.
+Without arguments it checks runtime/, plugins/, core/ and platform/. Exit code 1 when any rule is broken.
 """
 import re
 import sys

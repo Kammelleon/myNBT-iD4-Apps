@@ -262,7 +262,7 @@ What `build_all.py` puts together and `tools/build/build_qnx.py` compiles:
 | `fifo_http`, `accessory_window` | C, no optimisation (as shipped) |
 | `nbt_knob`, `nbt_hwvideo`, `nbt_cluster` | C++ `-O1`, with the MOST/DSI client from `platform/most-dsi/` |
 | `libNbtAndroidAutoMain.so` | the iDrive plugin (in a slot): C++ shared library without exceptions/RTTI, linked against the two HMI libraries |
-| `libNbtAndroidAuto.so` | the loader iDrive loads (`apps/hmi-loader/aa_loader.c`): C, `-nostdlib`, no library named; `build_qnx.py` stops if it names one or imports more than `LOADER_IMPORTS` from the libc iDrive runs on |
+| `libNbtAndroidAuto.so` | the loader iDrive loads (`runtime/hmi-loader/aa_loader.c`): C, `-nostdlib`, no library named; `build_qnx.py` stops if it names one or imports more than `LOADER_IMPORTS` from the libc iDrive runs on |
 
 **Verified on 2026-12-08** (release 2026.12.08 of JayJay3071/nbt-android-auto, built from the merged tree with the
 commands of `build_all.py` run by the QNX 6.5 toolchain inside a QNX VM) against the fork's release 2026.12.04.13:
@@ -319,7 +319,7 @@ Pin the NBT host key in `local/nbt_known_hosts` first. The NBT shell lacks many 
 - Test new things in RAM (`/fs/ram3/...`) first; it is gone after a restart.
 - **NEVER run `/sbin/shutdown` on the head unit**, including through scripts or automation. It causes a boot lock that
   can only be cleared by disconnecting the vehicle battery. A diagnostic reset must go through the vehicle's ZGW
-  (central gateway); see the [NBT reset guide](../apps/reset/README.md).
+  (central gateway); see the [NBT reset guide](../runtime/reset/README.md).
 - For an ordinary hang (not the `/sbin/shutdown` boot lock), hold the power button for about 30 s to restart iDrive.
 
 ## Open topics

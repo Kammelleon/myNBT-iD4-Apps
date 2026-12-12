@@ -1,22 +1,22 @@
-    3 apps/cluster/nbt_cluster.cpp
-    3 apps/decoder/nbt_panel_font.h
-    2 apps/decoder/panel_compose.inc
-    1 apps/decoder/panel_open.inc
-    1 apps/decoder/vol_policy.inc
-    4 apps/hmi-plugin/aa_entry_plugin.cpp
-    2 apps/hmi-plugin/oe_hooks_state.cpp
-    3 apps/hmi-plugin/oe_plugin_ids.cpp
-   17 apps/hmi-plugin/oe_takeover.cpp
-    2 apps/legacy-video/accessory_window.c
-    2 apps/legacy-video/h264_sps_timing.hpp
-    2 apps/legacy-video/nbt_decode_runner.c
-    1 apps/legacy-video/nbt_fifo_http.c
-   13 apps/legacy-video/nbt_hwvideo.cpp
-    7 apps/legacy-video/test_decoder_deadline.c
-    4 apps/legacy-video/test_fifo_http.c
-    2 apps/reset/hsfz.h
-    8 apps/supervisor/test_native_guard_host.c
-   15 apps/supervisor/test_native_journal_host.c
+    3 runtime/cluster/nbt_cluster.cpp
+    3 runtime/decoder/nbt_panel_font.h
+    2 runtime/decoder/panel_compose.inc
+    1 runtime/decoder/panel_open.inc
+    1 runtime/decoder/vol_policy.inc
+    4 runtime/hmi-plugin/aa_entry_plugin.cpp
+    2 runtime/hmi-plugin/oe_hooks_state.cpp
+    3 runtime/hmi-plugin/oe_plugin_ids.cpp
+   17 runtime/hmi-plugin/oe_takeover.cpp
+    2 runtime/legacy-video/accessory_window.c
+    2 runtime/legacy-video/h264_sps_timing.hpp
+    2 runtime/legacy-video/nbt_decode_runner.c
+    1 runtime/legacy-video/nbt_fifo_http.c
+   13 runtime/legacy-video/nbt_hwvideo.cpp
+    7 runtime/legacy-video/test_decoder_deadline.c
+    4 runtime/legacy-video/test_fifo_http.c
+    2 runtime/reset/hsfz.h
+    8 runtime/supervisor/test_native_guard_host.c
+   15 runtime/supervisor/test_native_journal_host.c
     6 core/knob/test_kombi_list_host.cpp
     7 plugins/android-auto/aa_cryptor_mbedtls.cpp
     8 plugins/android-auto/aa_media_out.cpp

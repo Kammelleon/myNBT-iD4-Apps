@@ -82,18 +82,18 @@ OVERLAY_FILE = next(
     line.split('"')[1] for line in (ROOT / "core/contract/ram3_screen.h").read_text(encoding="utf-8").splitlines()
     if line.startswith("#define RAM3_OVERLAY ")
 )
-NOTICE_FONT = ("apps/decoder/nbt_notice.font", "/boot/aa/nbt_notice.font")
+NOTICE_FONT = ("runtime/decoder/nbt_notice.font", "/boot/aa/nbt_notice.font")
 # the emulator's own guest programs and ours it runs (QNX toolchain, tools/build/build_qnx.py's flags): name -> source,
-# path in the image. nbt_reset (apps/reset) is copied into slot a as the installer puts it.
+# path in the image. nbt_reset (runtime/reset) is copied into slot a as the installer puts it.
 GUEST = {"nbt_hmi_start": ("tools/emulator/hmi_start.c", "/boot/aa/nbt_hmi_start", []),
          "fake_diag": ("tools/emulator/fake_diag.c", "/boot/aa/fake_diag", ["-lsocket"]),
-         "nbt_reset": ("apps/reset/nbt_reset.c", "/boot/aa/nbt_reset", ["-lsocket"]),
+         "nbt_reset": ("runtime/reset/nbt_reset.c", "/boot/aa/nbt_reset", ["-lsocket"]),
          "sh_wrapper": ("tools/emulator/sh_wrapper.c", "/boot/aa/sh_wrapper", ["-static"]),
          "nbt_notice": ("tools/emulator/notice_emu.c", "/boot/aa/nbt_notice",
                         ["-I" + str(ROOT)])}
 KNOB = "/boot/aa/nbt_knob"
 EMULATED_PHONE = "carplay"                # the session nbt-aa-state says runs: carplay, android or none
-# the session's stages as the programs write them (apps/supervisor/nbt_native_service.c, plugins/carplay/*.c,
+# the session's stages as the programs write them (runtime/supervisor/nbt_native_service.c, plugins/carplay/*.c,
 # plugins/android-auto/aa_video_capture.cpp, plugins/android-auto/patches/nbt-aad-session-steps.patch), in their order; "ready" last
 EMULATED_STEPS = {
     "carplay": ["iPhone found: starting the picture decoder", "CarPlay: starting",
@@ -230,7 +230,7 @@ def build_knob(folder):
     import build_qnx
     build_qnx.use_toolchain()
     folder.mkdir(parents=True, exist_ok=True)
-    knob_dir = ROOT / "apps/knob"
+    knob_dir = ROOT / "runtime/knob"
     md = ROOT / "platform/most-dsi"
     ref = [str(md / "dsi_client.cpp"), str(md / "most/client.cpp")]
     knob = folder / "nbt_knob"

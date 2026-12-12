@@ -47,7 +47,7 @@ void guard_add(const char* name, pid_t group)
 }
 
 /* a new session starts: logs of sessions older than the last two go with their parts, except the newest of each kind
- * and one whose process group still exists (see apps/supervisor/README.md, Log guard) */
+ * and one whose process group still exists (see runtime/supervisor/README.md, Log guard) */
 void old_logs(unsigned session)
 {
     int i, j;

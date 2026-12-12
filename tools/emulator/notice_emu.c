@@ -38,7 +38,7 @@ static void say(const char* fmt, ...)
 #define NOTICE_EDGE 11
 #define NOTICE_CORNER 13
 #define NOTICE_TO_FILE
-#include "apps/decoder/nbt_notice.h"
+#include "runtime/decoder/nbt_notice.h"
 
 static volatile int g_quit;
 static void on_signal(int sig)

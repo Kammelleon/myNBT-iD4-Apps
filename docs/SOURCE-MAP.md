@@ -8,7 +8,7 @@ Old experiments and unused sources are on the `attic` branch.
 
 | Folder | What is in it |
 |---|---|
-| `apps/` | one folder per program of the package that is not a phone plugin; `apps/boot/` holds the package's shell scripts |
+| `runtime/` | one folder per program of the package that is not a phone plugin; `runtime/boot/` holds the package's shell scripts |
 | `plugins/carplay/`, `plugins/android-auto/` | the two phone sessions |
 | `core/contract/` | the names of the files the programs share in `/fs/ram3`, one header per topic |
 | `platform/most-dsi/` | the MOST/DSI client and iDrive controller decoder from NBT-AAD |
@@ -24,7 +24,7 @@ Old experiments and unused sources are on the `attic` branch.
 ## The processes on the NBT
 
 ```
-boot.sh (apps/boot/nbt-aa-boot.sh, started by the HMI plugin 15 s after the HMI)
+boot.sh (runtime/boot/nbt-aa-boot.sh, started by the HMI plugin 15 s after the HMI)
  ├─ native_service ............ supervisor: finds the phone, starts one session after the other
  │   ├─ accessory_window ...... keeps the stock USB stack away from the phone (whole service life)
  │   ├─ nbt_knob .............. iDrive controller (MOST, observe-only) ──▶ input.fifo
@@ -50,25 +50,25 @@ settings, and the slots `slot-a/` and `slot-b/`, each a complete version) and `/
 
 | Program | Sources | Notes |
 |---|---|---|
-| `native_service` | `apps/supervisor/nbt_native_service.c` | Start here: the file header explains the whole session flow and the mode files. |
+| `native_service` | `runtime/supervisor/nbt_native_service.c` | Start here: the file header explains the whole session flow and the mode files. |
 | `oneplus_native` | `plugins/android-auto/oneplus_aoa.c` (main, USB/AOA), `plugins/android-auto/tls_usb_probe.cpp` (TLS over USB), `plugins/android-auto/aa_video_capture.cpp` (session glue: video queue, controller input, navigation), `plugins/android-auto/aa_cryptor_mbedtls.cpp` + the NBT-AAD core | Built with `-DNBT_AA_TLS_HANDSHAKE -DNBT_AA_CAPTURE`. |
-| `fifo_http` | `apps/legacy-video/nbt_fifo_http.c` | |
-| `decode_runner` | `apps/legacy-video/nbt_decode_runner.c` | Explains the NmeCmdLine options and why decoding stays in software. |
-| `accessory_window` | `apps/legacy-video/accessory_window.c` | Adapted from NBT-AAD. |
-| `nbt_knob` | `apps/knob/` + `platform/most-dsi/` | |
-| `nbt_hwvideo` | `apps/legacy-video/nbt_hwvideo.cpp` + `platform/most-dsi/` | Background: [HW-VIDEO-PATH.md](HW-VIDEO-PATH.md). |
-| `nbt_decoder` | `apps/decoder/` + FFmpeg 2.8.22 (`third_party/ffmpeg-config/`, `tools/build/ffmpeg_qnx.py`, `tools/build/build_qnx.py`) | Decoder mode (default, `decoder.off` = the old path). Background: [DECODER.md](DECODER.md). |
-| `nbt_cluster` | `apps/cluster/nbt_cluster.cpp` + `platform/most-dsi/` | This project's version (roundabout exits and lanes for CarPlay). Background: [CLUSTER-HUDTERMINAL.md](CLUSTER-HUDTERMINAL.md). |
+| `fifo_http` | `runtime/legacy-video/nbt_fifo_http.c` | |
+| `decode_runner` | `runtime/legacy-video/nbt_decode_runner.c` | Explains the NmeCmdLine options and why decoding stays in software. |
+| `accessory_window` | `runtime/legacy-video/accessory_window.c` | Adapted from NBT-AAD. |
+| `nbt_knob` | `runtime/knob/` + `platform/most-dsi/` | |
+| `nbt_hwvideo` | `runtime/legacy-video/nbt_hwvideo.cpp` + `platform/most-dsi/` | Background: [HW-VIDEO-PATH.md](HW-VIDEO-PATH.md). |
+| `nbt_decoder` | `runtime/decoder/` + FFmpeg 2.8.22 (`third_party/ffmpeg-config/`, `tools/build/ffmpeg_qnx.py`, `tools/build/build_qnx.py`) | Decoder mode (default, `decoder.off` = the old path). Background: [DECODER.md](DECODER.md). |
+| `nbt_cluster` | `runtime/cluster/nbt_cluster.cpp` + `platform/most-dsi/` | This project's version (roundabout exits and lanes for CarPlay). Background: [CLUSTER-HUDTERMINAL.md](CLUSTER-HUDTERMINAL.md). |
 | `nbt_carplay` | `plugins/carplay/` + lwIP, Monocypher, Mbed TLS, libopus, FAAD2 | An iPhone instead of an Android phone: the whole CarPlay session, same FIFOs and state files. GPLv3. Its route guidance for the cluster (`plugins/carplay/link/iap2/iap2.c`, `nav.state`) is this project's. Background: [CARPLAY.md](CARPLAY.md). |
-| `libnbt_a2i_shim.so` | `plugins/carplay/calls/a2i/shim.c`, `apps/boot/nbt-a2i-shim.sh` | CarPlay calls in the car's hands-free audio while "Maintain Bluetooth" is ticked. GPLv3. |
-| `nbt_reset` | `apps/reset/nbt_reset.c` | "Restart system": diagnostic reset through the car's gateway. GPLv3. [apps/reset/README.md](../apps/reset/README.md). |
-| `libNbtAndroidAutoMain.so` | `apps/hmi-plugin/` (`aa_entry_plugin.cpp`, `nbt_image_abi.hpp`, `NbtAndroidAuto.xml`, `make_aa_entry_resources.py`) | The plugin, in a slot. Links against two libraries from the head unit (see DEVELOPMENT.md). |
-| `libNbtAndroidAuto.so` | `apps/hmi-loader/aa_loader.c`, `apps/hmi-plugin/NbtAndroidAuto.manifest` | The loader iDrive loads: picks the slot, the USB stick, the broken mark; no library named. |
+| `libnbt_a2i_shim.so` | `plugins/carplay/calls/a2i/shim.c`, `runtime/boot/nbt-a2i-shim.sh` | CarPlay calls in the car's hands-free audio while "Maintain Bluetooth" is ticked. GPLv3. |
+| `nbt_reset` | `runtime/reset/nbt_reset.c` | "Restart system": diagnostic reset through the car's gateway. GPLv3. [runtime/reset/README.md](../runtime/reset/README.md). |
+| `libNbtAndroidAutoMain.so` | `runtime/hmi-plugin/` (`aa_entry_plugin.cpp`, `nbt_image_abi.hpp`, `NbtAndroidAuto.xml`, `make_aa_entry_resources.py`) | The plugin, in a slot. Links against two libraries from the head unit (see DEVELOPMENT.md). |
+| `libNbtAndroidAuto.so` | `runtime/hmi-loader/aa_loader.c`, `runtime/hmi-plugin/NbtAndroidAuto.manifest` | The loader iDrive loads: picks the slot, the USB stick, the broken mark; no library named. |
 
 `platform/most-dsi/` is the MOST/DSI client and iDrive controller decoder from NBT-AAD (PolyForm Noncommercial,
 notices kept in every file), adapted to this NBT.
 
-`apps/boot/nbt-aa-boot.sh` (installed as `boot.sh`) starts with this project's restart guard: a head unit that
+`runtime/boot/nbt-aa-boot.sh` (installed as `boot.sh`) starts with this project's restart guard: a head unit that
 restarted three times in a row within three minutes of the service's start gets its next start without the service
 (`boot.guard`, see the README).
 
