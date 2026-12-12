@@ -177,6 +177,50 @@ convey the resulting work. Corresponding Source for a non-source form of such a 
 source code for the parts of the head unit's libraries. The parts under the PolyForm Noncommercial License keep that
 license, so a work that contains them may only be used and conveyed for noncommercial purposes.
 
+## NBT-iD4-Apps parts
+
+These files come from NBT-iD4-Apps by Kamil Bugla (Kammelleon), merged into this repository with their history:
+
+- the Apps Manager, the Windows app that installs the apps: `manager/`, `package.json`, `package-lock.json`
+- the Boost and torque app: `apps/boost-and-torque/`
+- `tools/build/build_manager_payload.py`, `tools/build/elf_symbols.py`, `tools/build/qnx_toolchain.py`,
+  `tools/ci/pack_toolchain.py`, `tools/test/run_host_tests.sh`, `.github/workflows/apps-manager.yml`
+- `docs/images/apps-manager.png` and `docs/images/boost-and-torque.png`
+
+Copyright (C) 2026 Kamil Bugla (Kammelleon, <https://github.com/Kammelleon>)
+
+They are licensed under the GNU General Public License version 3 (see [LICENSE-GPL-3.0.txt](LICENSE-GPL-3.0.txt),
+`SPDX-License-Identifier: GPL-3.0-only`) with the two terms below.
+
+    This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public
+    License as published by the Free Software Foundation, version 3.
+
+    This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied
+    warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more
+    details.
+
+Author attribution (GNU GPL version 3 section 7(b)): any conveyed copy of these files or of a work based on them, in
+source or object form, must preserve this attribution in the documentation that comes with the work (such as its
+README or NOTICE file) and in the Appropriate Legal Notices that the work displays, if it displays any:
+
+    Based on NBT-iD4-Apps by Kamil Bugla (Kammelleon), https://github.com/Kammelleon
+
+Additional permission under GNU GPL version 3 section 7: If you modify this program, or any covered work, by linking
+or combining it with (a) the files of this repository that are under the PolyForm Noncommercial License 1.0.0, or
+(b) the libraries of the BMW NBT head unit (its operating system, its HMI framework and its multimedia and window
+libraries, and the libraries they use), containing parts covered by the terms of their own licenses, the licensors of
+this program grant you additional permission to convey the resulting work. Corresponding Source for a non-source form
+of such a combination shall not include the source code for the parts of the head unit's libraries. The parts under
+the PolyForm Noncommercial License keep that license, so a work that contains them may only be used and conveyed for
+noncommercial purposes.
+
+Built programs: the boost reader `nbt_boost` is built with the MOST and DSI client of NBT-AAD
+(`platform/most-dsi/`, see [NBT-AAD](#nbt-aad)), which is under the PolyForm Noncommercial License 1.0.0, so the reader
+may only be used and conveyed for noncommercial purposes. The page library `libBoostAndTorque.so` contains only files
+under the GNU GPL version 3. The Apps Manager carries the app files it installs as separate programs that keep their
+own terms, and it bundles Electron and ssh2, both under the MIT License; a release of it therefore may only be
+conveyed for noncommercial purposes as long as it carries the reader.
+
 ## Mbed TLS
 
 The QNX binaries are statically linked against Mbed TLS 3.6.7 (<https://github.com/Mbed-TLS/mbedtls>),
