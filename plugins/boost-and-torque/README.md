@@ -91,16 +91,7 @@ The reader build writes `build/boost-and-torque/reader/nbt_boost` and `symbols.t
 
 ## Host tests
 
-From the repository root, in the `qnx-open-host` container with the repository mounted at `/src`:
-
-```sh
-F="-Wall -Wextra -Werror -I/src"; P=/src/plugins/boost-and-torque
-for t in test_values_host test_shown_host test_guard_host test_torque_host; do g++ -std=c++03 $F -pthread $P/page/$t.cpp -o $t && ./$t; done
-mkdir -p out
-for t in test_flight_host test_schedule_host; do g++ -std=c++11 $F $P/reader/$t.cpp -o $t && ./$t; done
-g++ -std=c++11 $F -I/src/platform/most-dsi -pthread -Wl,--wrap=clock_gettime $P/reader/test_most_transport_host.cpp \
-    $P/reader/most_transport.cpp $P/reader/most_transport_events.cpp -o tt && ./tt
-```
+Run `tools/test/run_host_tests.sh` on Linux or in the `qnx-open-host` container with the repository mounted.
 
 The installer test runs on the PC: `python plugins/boost-and-torque/installer/test_installer.py`.
 
