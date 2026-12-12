@@ -16,9 +16,9 @@ and the boost reader share are named in `apps/boost-and-torque/ram_files.h`.
 
 ## Page
 
-The page reads the boost record and the latest CDS torque sample every tick while it has focus. Slow (1) ticks every 250 ms,
-normal (2) every 150 ms and fast (3) every 100 ms. It reads the app folder's `speed` file each time it gets
-focus; a missing or invalid file means normal. Each dial shows `--` and parks at zero when its sample is missing,
+The page reads the boost record and the latest CDS torque sample every tick while it has focus, every 150 ms. The page
+still reads an optional `speed` file in the app folder (1 for 250 ms, 3 for 100 ms); the Apps Manager removes it on
+every install, so the page runs at the normal rate. Each dial shows `--` and parks at zero when its sample is missing,
 invalid or stale. Live boost and torque expire after two seconds, ambient pressure after 15 seconds. Both dials
 share the 41 images 55000 to 55040.
 
@@ -103,7 +103,7 @@ and stdin hashes with the Python reference fixture.
    (normally `22`), user (`root`) and password, then select **Connect**.
 3. Select **Boost and torque** in the list. Read the note and tick both boxes to enable **Install**.
 4. Select **Install** (**Update** when the app is already there). The app checks the framework, copies the app files to
-   `/var/opt/hmi/data/rw/Plugins/BoostAndTorque/` and arms the startup guard. Updates preserve the refresh setting.
+   `/var/opt/hmi/data/rw/Plugins/BoostAndTorque/` and arms the startup guard. Every install sets the normal refresh rate.
 5. When prompted, restart the head unit and open **Multimedia > Boost**.
 
 To run from source, stage the built page and reader from the repository root, then start Electron.
@@ -120,7 +120,6 @@ to `build/payload/boost-and-torque/`. Run `npm run dist` after staging to packag
 
 | App control | What it does |
 |---|---|
-| **Refresh** | Sets Slow, Normal or Fast for the next time the page opens |
 | **Refresh status** | Reads whether the app is installed or turned off, and writes the RAM records, guard markers, refresh setting and last 20 page log lines to **Log** |
 | **Save logs…** | Copies the page log and any available reader log to a folder you choose |
 | **Uninstall** | Removes the app folder and the reader's copy in RAM |

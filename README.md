@@ -51,7 +51,7 @@ installing.
 - **Checks before it writes:** it makes sure the head unit has everything the app needs, copies the files, reads them
   back and arms the [startup guard](#features). Nothing is written until you tick the two boxes of the note.
 - **Says what went wrong** in plain words, with the full details in the log.
-- **Settings and tools** per app: the refresh rate, and under **Tools** the status and saving the logs.
+- **Tools** per app: refreshing the status and saving the logs.
 
 ## Install
 
@@ -99,16 +99,7 @@ Open **MENU → Multimedia → Boost**. The dials move as soon as the page is on
 The number in the middle is the exact value; the needle moves in the steps above. A dial shows `--` and rests at zero
 when its value is missing or older than two seconds.
 
-**Refresh rate** (`speed`), set with the installer and used the next time the page opens:
-
-| Setting | Refreshes |
-|---|---|
-| Slow | every 250 ms |
-| Normal (default) | every 150 ms |
-| Fast | every 100 ms |
-
-Pick it under **Refresh rate** in the Apps Manager once the app is installed. Under **Tools** it refreshes the app's
-status and saves the logs. Details:
+The dials refresh every 150 ms. Under **Tools** the Apps Manager refreshes the app's status and saves the logs. Details:
 [apps/boost-and-torque/README.md](apps/boost-and-torque/README.md).
 
 ## Troubleshooting
