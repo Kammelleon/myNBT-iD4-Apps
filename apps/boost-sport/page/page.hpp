@@ -37,6 +37,7 @@ private:
     static void proofDue(void*, unsigned);
     void leave();
     void blank();
+    void expireGet(unsigned, uint64_t);
     void prove();
     void tick() { dispatch(1); }
     void rescue() { dispatch(2); }

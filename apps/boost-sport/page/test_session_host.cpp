@@ -109,7 +109,7 @@ int main() {
     bmw::dispatch();
     bmw::setFocus(true);
     bmw::dispatch();
-    assert(!(input().data.valid & SPORT_RPM) && bmw::requests == 3 && access("active", F_OK) != 0);
+    assert(!(input().data.valid & SPORT_RPM) && bmw::requests == 2 && access("active", F_OK) != 0);
     bmw::setFocus(false);
     bmw::dispatch();
     page.close();

@@ -7,18 +7,28 @@
 namespace sport_page {
 class Poll {
 public:
-    Poll() : asked_(0) {}
+    Poll() : asked_(0), pending_(0), disabled_(false) {}
 
     bool due(uint64_t now, uint64_t received, unsigned quiet_ms) {
         const uint64_t latest = received > asked_ ? received : asked_;
-        if (!now || recent(now, latest, quiet_ms)) return false;
-        asked_ = now;
+        if (!now || pending_ || disabled_ || recent(now, latest, quiet_ms)) return false;
+        asked_ = pending_ = now;
         return true;
     }
 
+    bool expire(uint64_t now) {
+        const unsigned timeout_ms = 5000;
+        if (!pending_ || now < pending_ || now - pending_ < timeout_ms) return false;
+        disabled_ = true;
+        pending_ = 0;
+        return true;
+    }
+
+    void answered() { pending_ = 0; }
     void refresh() { asked_ = 0; }
 private:
-    uint64_t asked_;
+    uint64_t asked_, pending_;
+    bool disabled_;
 };
 
 struct Permission {

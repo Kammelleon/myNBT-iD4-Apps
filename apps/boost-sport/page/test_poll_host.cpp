@@ -9,11 +9,18 @@ static void quietValues() {
     Poll rpm;
     assert(rpm.due(1000, 0, 1000));
     assert(!rpm.due(1500, 0, 1000));
+    rpm.answered();
     assert(!rpm.due(2100, 1900, 1000));
     assert(rpm.due(2900, 1900, 1000));
     assert(!rpm.due(3000, 1900, 1000));
     rpm.refresh();
-    assert(rpm.due(3000, 1900, 1000));
+    assert(!rpm.due(3000, 1900, 1000));
+    assert(!rpm.expire(7899));
+    assert(rpm.expire(7900));
+    assert(!rpm.expire(7901));
+    rpm.answered();
+    rpm.refresh();
+    assert(!rpm.due(8000, 1900, 1000));
     assert(!rpm.due(0, 0, 1000));
 }
 

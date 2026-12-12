@@ -27,13 +27,22 @@ void Page::subscribe() {
     pthread_mutex_unlock(&cds_lock_);
 }
 
-// A steady value sends no change event. The handler may run before the request returns.
+void Page::expireGet(unsigned index, uint64_t now) {
+    if (!polls_[index].expire(now)) return;
+    char message[96];
+    snprintf(message, sizeof message, "CDS GET timed out, polling stopped for %s", property[index]);
+    note(message);
+}
+
+// mark the get under the lock because the handler may run before the request returns
 void Page::requestCurrent() {
     pthread_mutex_lock(&cds_lock_);
     for (int i = 0; subscribed_ && i < 4; ++i) {
         pthread_mutex_lock(&lock_);
+        const uint64_t now = page_runtime::now_ms();
+        expireGet(i, now);
         const bool ask = shown_ && started_ && !failed_ && !closing_ &&
-                         polls_[i].due(page_runtime::now_ms(), samples_[i].stamp, i == 3 ? 2500 : 1000);
+                         polls_[i].due(now, samples_[i].stamp, i == 3 ? 2500 : 1000);
         pthread_mutex_unlock(&lock_);
         if (ask) {
             bmw::BasicString<char> name(property[i]);
@@ -59,6 +68,8 @@ bool Page::receive(void* object, const bmw::BasicString<unsigned short>& value) 
     pthread_mutex_lock(&p.lock_);
     unsigned notify = 0;
     const uint64_t now = page_runtime::now_ms();
+    p.expireGet(route.index, now);
+    p.polls_[route.index].answered();
     if (now && p.shown_ && p.started_ && !p.closing_ && !p.failed_) {
         cds::accept(route.index, complete ? text : 0, p.samples_, now);
         notify = display(p.samples_, now).valid & ~p.seen_;
