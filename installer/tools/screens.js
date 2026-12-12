@@ -58,15 +58,15 @@ async function screenshots() {
       console.log('Saved build/screens/' + name + '.png');
     }
 
-    await until("!document.querySelector('#plugin').hidden && !document.querySelector('#consent').hidden && " +
-      "document.querySelector('#plugin-image').naturalWidth > 0");
-    await save('consent');
-    await evaluate("document.querySelector('#understands').click(); document.querySelector('#accepts-risk').click()");
-    await until("document.querySelector('#consent').hidden");
+    await until("!document.querySelector('#plugin').hidden && document.querySelector('#plugin-image').naturalWidth > 0");
     await save('disconnected');
 
     await evaluate("document.querySelector('#connection').requestSubmit()");
-    await until("document.querySelector('#connection-state').textContent === 'Connected'");
+    await until("document.querySelector('#connection-state').textContent === 'Connected' && " +
+      "!document.querySelector('#consent').hidden");
+    await save('consent');
+    await evaluate("document.querySelector('#understands').click(); document.querySelector('#accepts-risk').click()");
+    await until("document.querySelector('#consent').hidden");
     await save('connected-not-installed');
 
     const pause = Promise.withResolvers();

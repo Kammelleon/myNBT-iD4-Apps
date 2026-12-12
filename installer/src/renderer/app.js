@@ -9,8 +9,8 @@ const readerDialog = byId('reader-dialog');
 const readerDuration = byId('reader-duration');
 const checks = [byId('understands'), byId('accepts-risk')];
 const steps = [
-  ['connect', 'Connect'], ['framework', 'Check framework'], ['copy', 'Copy files'],
-  ['guard', 'Arm guard'], ['restart', 'Restart head unit'],
+  ['connect', 'Connect'], ['framework', 'Check head unit'], ['copy', 'Copy files'],
+  ['guard', 'Arm startup guard'], ['restart', 'Restart head unit'],
 ];
 
 const states = new Map();
@@ -27,45 +27,57 @@ function pluginState() {
 }
 
 function summary(state) {
-  if (!connected) return 'Disconnected';
+  if (!connected) return 'Not connected';
   if (!state || state.error) return 'Status unavailable';
-  if (state.flags?.disabled) return 'Turned off by the startup guard';
+  if (state.flags?.disabled) return 'Turned off';
   return state.installed ? 'Installed' : 'Not installed';
+}
+
+function guardText(state) {
+  if (!state?.installed) return '—';
+  if (state.flags?.disabled) return 'Turned the page off after an early restart. Install again to retry.';
+  if (state.proven && !state.flags?.attempt) return 'Passed: the page survived its first start';
+  if (state.flags?.armed) return 'Armed: the next start is checked for two minutes';
+  return '—';
 }
 
 function render() {
   const descriptor = plugins.find(({ id }) => id === selected);
   const state = pluginState();
+  const installed = connected && state?.installed === true;
   for (const choice of picker.children) {
     choice.setAttribute('aria-current', String(choice.dataset.id === selected));
     choice.querySelector('span').textContent = summary(states.get(choice.dataset.id));
     choice.disabled = busy;
   }
-  byId('consent').hidden = consent;
-  byId('plugin').hidden = !descriptor;
   byId('connect').disabled = busy;
   byId('connect').textContent = connected ? 'Reconnect' : 'Connect';
+  byId('connect').classList.toggle('primary', !connected);
   for (const input of form.querySelectorAll('input')) input.disabled = busy;
+  byId('plugin').hidden = !descriptor;
   if (!descriptor) return;
+
+  const badge = byId('install-state');
+  badge.hidden = !connected;
+  badge.textContent = summary(state);
+  badge.dataset.tone = state?.flags?.disabled || state?.error ? 'bad' : installed ? 'good' : '';
+  byId('consent').hidden = consent || !connected;
+  byId('offline').hidden = connected;
+  byId('actions').hidden = !connected;
+  byId('settings').hidden = !installed;
+  byId('install').textContent = installed ? 'Update' : 'Install';
   for (const action of actions) {
     const operation = action.dataset.operation;
     if (operation === 'boost-run') action.hidden = !descriptor.readerDurations?.length;
-    action.disabled = busy || !connected ||
-      (['install', 'uninstall'].includes(operation) && !consent) ||
-      (operation === 'uninstall' && state?.installed === false);
+    if (operation === 'uninstall') action.hidden = !installed;
+    action.disabled = busy || !connected || (['install', 'uninstall'].includes(operation) && !consent);
   }
-  byId('refresh').disabled = busy || !connected || !state?.installed;
+  byId('refresh').disabled = busy || !installed;
   for (const speed of speedInputs) speed.checked = Number(speed.value) === (state?.speed ?? 2);
-  byId('install-state').textContent = state?.flags?.disabled ? 'Installed' : summary(state);
-  byId('install-state').dataset.tone = connected && state?.installed ? 'good' : '';
-  const guard = state?.flags?.disabled ? 'Turned off' :
-    state?.proven && !state.flags?.attempt ? 'Proven' :
-    state?.flags?.armed ? 'Armed' : '—';
-  byId('guard-state').textContent = guard === '—' ? '' : 'Startup guard: ' + guard.toLowerCase();
-  byId('guard-state').dataset.tone = guard === 'Turned off' ? 'error' : guard === 'Proven' ? 'good' : '';
-  const framework = state?.framework ?? 'Unchecked';
-  byId('framework-state').textContent = framework === 'Unchecked' ? 'Framework not checked' : 'Framework check ' + framework.toLowerCase();
-  byId('framework-state').dataset.tone = framework === 'Passed' ? 'good' : framework === 'Failed' ? 'error' : '';
+  byId('guard-state').textContent = connected ? guardText(state) : '—';
+  const framework = state?.framework;
+  byId('framework-state').textContent = framework === 'Passed' ? 'Passed: the head unit has everything the page needs' :
+    framework === 'Failed' ? 'Failed: see the log' : 'Not run yet';
 }
 
 function connectionState(state, label) {
@@ -113,9 +125,6 @@ function appendLog(text) {
   const log = byId('log');
   log.append(document.createTextNode(text + '\n'));
   log.scrollTop = log.scrollHeight;
-  const last = byId('last-log');
-  last.textContent = text.split('\n').at(-1) || text;
-  last.hidden = false;
 }
 
 async function operate(operation, { level, seconds } = {}) {
@@ -136,14 +145,14 @@ async function operate(operation, { level, seconds } = {}) {
       message('Uninstalled.', 'good');
     } else if (operation === 'check') {
       states.set(selected, { ...state, framework: 'Passed' });
-      message('Framework check passed.', 'good');
+      message('The head unit has everything the page needs.', 'good');
     } else if (operation === 'status') {
       states.set(selected, { ...result, framework: state.framework });
       byId('log-panel').open = true;
     } else if (operation === 'speed') {
       states.set(selected, { ...state, speed: result });
     } else if (!result?.canceled) {
-      message(operation === 'logs' ? 'Logs saved.' : 'Boost reader finished (exit ' + result + ').',
+      message(operation === 'logs' ? 'Logs saved.' : 'Boost reader finished (exit code ' + result + ').',
         operation === 'logs' || result === 0 ? 'good' : 'error');
     }
   } catch (error) {
@@ -227,7 +236,7 @@ api.onLog(appendLog);
 api.onDisconnect(() => {
   connected = false;
   states.clear();
-  connectionState('offline', 'Disconnected');
+  connectionState('offline', 'Not connected');
   render();
 });
 
