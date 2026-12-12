@@ -41,6 +41,7 @@ async function stage(...args) {
 
   const target = join('build', 'payload', id);
   await fs.mkdir(target, { recursive: true });
+  for (const name of paths.OBSOLETE) await fs.rm(join(target, name), { force: true });
   for (const [name, data] of bytes) await fs.writeFile(join(target, name), data);
   console.log('Staged ' + target);
 }

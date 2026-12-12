@@ -20,7 +20,7 @@ async function check(nbt, providers, log = console.log) {
 }
 
 async function install(nbt, providers, files, log = console.log, progress = () => {}) {
-  const { DIRECTORY, MANIFEST, NAME, PAYLOAD } = nbt.paths;
+  const { DIRECTORY, MANIFEST, NAME, OBSOLETE, PAYLOAD } = nbt.paths;
   progress('framework');
   await check(nbt, providers, log);
   progress('copy', 0);
@@ -28,6 +28,7 @@ async function install(nbt, providers, files, log = console.log, progress = () =
   await nbt.validateFiles();
   await nbt.remove(MANIFEST);
   await nbt.remove('armed');
+  for (const name of OBSOLETE) await nbt.remove(name);
   await nbt.run("chmod 0755 '" + DIRECTORY + "'");
   let copied = 0;
   for (const name of PAYLOAD) {

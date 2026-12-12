@@ -42,7 +42,7 @@ def main():
     run(sys.executable, "-B", BOOST_AND_TORQUE / "reader" / "build.py", "--out", BUILD / "reader")
     run("node", "manager/tools/stage_payload.js", "boost-and-torque", BUILD / "page", BUILD / "reader" / "nbt_boost")
     temperatures = REPOSITORY / "build" / "engine-temperatures" / "page"
-    run(sys.executable, REPOSITORY / "apps/engine-temperatures/page/build.py",
+    run(sys.executable, "-B", REPOSITORY / "apps/engine-temperatures/page/build.py",
         "--fw", args.hmi_libs, "--out", temperatures)
     run("node", "manager/tools/stage_payload.js", "engine-temperatures", temperatures)
     run(sys.executable, "-B", REPOSITORY / "apps/boost-sport/build.py", "--fw", args.hmi_libs)

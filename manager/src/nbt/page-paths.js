@@ -5,15 +5,17 @@ const HMI_LIBS = ['libAppFramework.A.so', 'libCoreFramework.A.so'];
 const RUNTIME_LIBS = ['libcpp-ne.so.4', 'libc.so.3'];
 const FRAMEWORK = Object.fromEntries(HMI_LIBS.map(name => [name, '/opt/hmi/lib/' + name]));
 
-function pagePaths(name, log, { settings = [], programs = [], data = [] } = {}) {
+function pagePaths(name, log, { settings = [], programs = [], data = [], images = true } = {}) {
   const DIRECTORY = '/var/opt/hmi/data/rw/Plugins/' + name;
   const LIBRARY = 'lib' + name + '.so';
   const MANIFEST = name + '.manifest';
-  const FILES = [LIBRARY, name + '.xml', name + '_ALL_Texts.zip', name + '_ALL_Images.zip', MANIFEST];
+  const archive = name + '_ALL_Images.zip';
+  const FILES = [LIBRARY, name + '.xml', name + '_ALL_Texts.zip', ...(images ? [archive] : []), MANIFEST];
+  const OBSOLETE = images ? [] : [archive, archive + '.tmp'];
   const FLAGS = ['armed', 'attempt', 'disabled'];
   const WRITABLE = [...FILES, 'armed', ...settings, ...programs, ...data];
   const MANAGED = [...FILES, ...FLAGS, ...settings, ...programs, ...data];
-  MANAGED.push(...MANAGED.map(file => file + '.tmp'));
+  MANAGED.push(...MANAGED.map(file => file + '.tmp'), ...OBSOLETE);
   const EXECUTABLE = [LIBRARY, ...programs];
   const PAYLOAD = [...FILES, ...programs, ...data];
 
@@ -24,7 +26,7 @@ function pagePaths(name, log, { settings = [], programs = [], data = [] } = {}) 
 
   return {
     NAME: name, LOG: log, DIRECTORY, EXECUTABLE, FILES, FLAGS, LIBRARY, MANAGED, MANIFEST,
-    PAYLOAD, WRITABLE, managedPath, FRAMEWORK, HMI_LIBS, RUNTIME_LIBS,
+    OBSOLETE, PAYLOAD, WRITABLE, managedPath, FRAMEWORK, HMI_LIBS, RUNTIME_LIBS,
   };
 }
 
