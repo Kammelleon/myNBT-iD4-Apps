@@ -5,18 +5,18 @@
   "private": true,
   "license": "GPL-3.0-only",
   "author": "Kamil Bugla (Kammelleon)",
-  "main": "installer/src/main/index.js",
+  "main": "manager/src/main/index.js",
   "imports": {
-    "#nbt/*": "./installer/src/nbt/*.js",
-    "#main/*": "./installer/src/main/*.js",
-    "#tools/*": "./installer/tools/*.js",
+    "#nbt/*": "./manager/src/nbt/*.js",
+    "#main/*": "./manager/src/main/*.js",
+    "#tools/*": "./manager/tools/*.js",
     "#boost/*": "./apps/boost-and-torque/installer/*.js"
   },
   "scripts": {
     "start": "electron .",
-    "test": "node --test",
+    "test": "node --test \"manager/test/*.test.js\"",
     "dist": "electron-builder --win portable",
-    "screens": "electron installer/tools/screens.js"
+    "screens": "electron manager/tools/screens.js"
   },
   "dependencies": {
     "ssh2": "^1.17.0"
@@ -32,7 +32,7 @@
     "win": { "target": "portable" },
     "files": [
       "package.json",
-      "installer/src/**/*",
+      "manager/src/**/*",
       "apps/*/installer/*.js",
       "docs/images/boost-and-torque.png"
     ],

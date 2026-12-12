@@ -14,7 +14,7 @@ function openWindow(root, { offscreen = false } = {}) {
     useContentSize: true,
     autoHideMenuBar: true,
     webPreferences: {
-      preload: join(root, 'installer/src/main/preload.js'),
+      preload: join(root, 'manager/src/main/preload.js'),
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
@@ -23,7 +23,7 @@ function openWindow(root, { offscreen = false } = {}) {
   });
   window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   window.webContents.on('will-navigate', event => event.preventDefault());
-  const loaded = window.loadFile(join(root, 'installer/src/renderer/index.html'));
+  const loaded = window.loadFile(join(root, 'manager/src/renderer/index.html'));
   return { window, loaded };
 }
 

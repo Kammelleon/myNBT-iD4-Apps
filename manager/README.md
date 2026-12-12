@@ -9,7 +9,7 @@ Custom pages for the original BMW NBT head unit (iDrive 4, F-series 2013–2016)
 without a phone. Each app adds its own page to the iDrive menu, with its own layout, graphics and texts, driven by
 the iDrive controller like any stock page and filled with live data from the car.
 
-<img src="docs/images/boost-and-torque.png" width="760" alt="Boost and Torque page on the NBT screen: 1.28 bar and 520 Nm">
+<img src="../docs/images/boost-and-torque.png" width="760" alt="Boost and Torque page on the NBT screen: 1.28 bar and 520 Nm">
 
 <sub>The Boost and Torque page in iDrive's own HMI (shown here in the NBT emulator).</sub>
 
@@ -17,7 +17,7 @@ the iDrive controller like any stock page and filled with live data from the car
 [![Install](https://img.shields.io/badge/Install-2ea44f?style=for-the-badge&logo=githubactions&logoColor=white)](#install)
 [![Make your own](https://img.shields.io/badge/Make%20your%20own-8250df?style=for-the-badge&logo=readme&logoColor=white)](#make-your-own-page)
 [![Troubleshooting](https://img.shields.io/badge/Troubleshooting-bf8700?style=for-the-badge&logo=stackoverflow&logoColor=white)](#troubleshooting)
-[![Report a problem](https://img.shields.io/badge/Report%20a%20problem-cf222e?style=for-the-badge&logo=github&logoColor=white)](../../issues/new)
+[![Report a problem](https://img.shields.io/badge/Report%20a%20problem-cf222e?style=for-the-badge&logo=github&logoColor=white)](../../../issues/new)
 
 ## Features
 
@@ -34,13 +34,13 @@ the iDrive controller like any stock page and filled with live data from the car
 
 | App | Where | What it shows | Data |
 |---|---|---|---|
-| [**Boost and Torque**](apps/boost-and-torque/) | **Multimedia > Boost** | Two dials: boost in bar (0 to 2.0) and engine torque in Nm (0 to 640) | Boost from the DME over MOST (DIDs 4205 and 4201); torque from CDS `engine.torque` |
+| [**Boost and Torque**](../apps/boost-and-torque/) | **Multimedia > Boost** | Two dials: boost in bar (0 to 2.0) and engine torque in Nm (0 to 640) | Boost from the DME over MOST (DIDs 4205 and 4201); torque from CDS `engine.torque` |
 
 More pages are planned on the same base: other engine values, temperatures, pressures.
 
 ## NBT iD4 Apps Manager
 
-<img src="docs/images/apps-manager.png" width="760" alt="NBT iD4 Apps Manager start screen with the connection form, the app list and Featured apps">
+<img src="../docs/images/apps-manager.png" width="760" alt="NBT iD4 Apps Manager start screen with the connection form, the app list and Featured apps">
 
 A small Windows app that installs, updates and removes the apps on the head unit over the ENET cable. It runs without
 installing.
@@ -71,7 +71,7 @@ installing.
 
 ### Steps
 
-1. **Download** `NBT-iD4-Apps-Manager-<version>.exe` from the [releases](../../releases) page, or build it as in
+1. **Download** `NBT-iD4-Apps-Manager-<version>.exe` from the [releases](../../../releases) page, or build it as in
    [Building](#building). It runs without installing.
 2. **Connect:** enter the root password and select **Connect**. If the address is not the usual `169.254.199.99`, the
    magnifier in the address field searches the ENET network for the head unit on ports 22 and 31. If the PC has
@@ -100,7 +100,7 @@ The number in the middle is the exact value; the needle moves in the steps above
 when its value is missing or older than two seconds.
 
 The dials refresh every 150 ms. Under **Tools** the Apps Manager refreshes the app's status and saves the logs. Details:
-[apps/boost-and-torque/README.md](apps/boost-and-torque/README.md).
+[apps/boost-and-torque/README.md](../apps/boost-and-torque/README.md).
 
 ## Troubleshooting
 
@@ -125,13 +125,13 @@ Every app is a folder in `apps/` with the same parts:
 | **Installer** (`installer/`) | in the Windows installer app, over SSH | the app's entry in the Apps Manager: its files, the framework check, install, uninstall and diagnostics |
 
 The page only reads the reader's records, so a failing reader cannot take iDrive down with it, and the reader asks the car only
-while the page is on screen. [Boost and Torque](apps/boost-and-torque/README.md) describes each part in detail and
+while the page is on screen. [Boost and Torque](../apps/boost-and-torque/README.md) describes each part in detail and
 is the template for new pages.
 
 ```
 apps/<name>/     one folder per app: page/, reader/, installer/, ram_files.h, its README
 platform/most-dsi/  MOST and DSI client used by readers
-installer/          NBT iD4 Apps Manager, the Windows installer app
+manager/            NBT iD4 Apps Manager, the Windows installer app
 tools/build/        QNX toolchain lookup and ELF helper
 tools/ci/           packing of the private build inputs for GitHub Actions
 ```
@@ -143,12 +143,12 @@ You need the QNX SDP 6.5.0 (`qcc`, `ntox86-g++`), Python 3 with Pillow, Node.js 
 this repository).
 
 ```powershell
-python tools/build/build_all.py
+python tools/build/build_manager_payload.py
 npm ci
 npm run dist
 ```
 
-`build_all.py` builds every app and stages it in `build/payload/`; `npm run dist` packs the installer app with it
+`build_manager_payload.py` builds every app and stages it in `build/payload/`; `npm run dist` packs the installer app with it
 into `build/installer/`. `npm start` runs the app from source.
 
 Tests: `tools/test/run_host_tests.sh` (Linux or the `qnx-open-host` container) and `npm test`.
@@ -159,14 +159,14 @@ Tests: `tools/test/run_host_tests.sh` (Linux or the `qnx-open-host` container) a
 - The MOST and DSI client comes from **NBT-AAD** by nanaisu
   ([Sq00ky/Supra-iDrive6-Android-Auto](https://github.com/Sq00ky/Supra-iDrive6-Android-Auto)).
 
-Licensed under the [GNU GPL version 3](LICENSE-GPL-3.0.txt) with an **author attribution** term: every copy and every
+Licensed under the [GNU GPL version 3](../LICENSE-GPL-3.0.txt) with an **author attribution** term: every copy and every
 work based on it must keep
 
 > Based on NBT-iD4-Apps by Kamil Bugla (Kammelleon), https://github.com/Kammelleon
 
 The MOST and DSI client stays under the
-[PolyForm Noncommercial License 1.0.0](LICENSE-PolyForm-Noncommercial-1.0.0.md), so the boost reader built with it may
-only be used for noncommercial purposes. Which file is under which license: [LICENSE.md](LICENSE.md) and [NOTICE.md](NOTICE.md).
+[PolyForm Noncommercial License 1.0.0](../LICENSE-PolyForm-Noncommercial-1.0.0.md), so the boost reader built with it may
+only be used for noncommercial purposes. Which file is under which license: [LICENSE.md](../LICENSE.md) and [NOTICE.md](../NOTICE.md).
 
 Required Notice: Copyright (c) 2026 nanaisu - NBT-AAD (https://github.com/Sq00ky/Supra-iDrive6-Android-Auto)
 

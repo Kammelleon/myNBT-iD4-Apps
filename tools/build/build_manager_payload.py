@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # build every app and stage it for the installer app: the page, the boost reader, then build/payload/
-# usage: python tools/build/build_all.py [--hmi-libs local/hmi-libs]
+# usage: python tools/build/build_manager_payload.py [--hmi-libs local/hmi-libs]
 import argparse
 from pathlib import Path
 import subprocess
@@ -23,7 +23,7 @@ def main():
     args = parser.parse_args()
     run(sys.executable, BOOST_AND_TORQUE / "page" / "build.py", "--fw", args.hmi_libs, "--out", BUILD / "page")
     run(sys.executable, "-B", BOOST_AND_TORQUE / "reader" / "build.py", "--out", BUILD / "reader")
-    run("node", "installer/tools/stage_payload.js", BUILD / "page", BUILD / "reader" / "nbt_boost")
+    run("node", "manager/tools/stage_payload.js", BUILD / "page", BUILD / "reader" / "nbt_boost")
 
 
 if __name__ == "__main__":

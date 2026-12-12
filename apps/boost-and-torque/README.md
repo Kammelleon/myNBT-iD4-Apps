@@ -109,7 +109,7 @@ and stdin hashes with the Python reference fixture.
 To run from source, stage the built page and reader from the repository root, then start Electron.
 
 ```powershell
-node installer/tools/stage_payload.js build/boost-and-torque/page build/boost-and-torque/reader/nbt_boost
+node manager/tools/stage_payload.js build/boost-and-torque/page build/boost-and-torque/reader/nbt_boost
 npm start
 ```
 

@@ -5,7 +5,7 @@ const { FILES, READER } = require('#boost/paths');
 const { loadPayload } = require('#boost/payload');
 
 async function stage(page, reader) {
-  if (!page || !reader) throw new Error('Usage: node installer/tools/stage_payload.js <page-output> <nbt_boost>');
+  if (!page || !reader) throw new Error('Usage: node manager/tools/stage_payload.js <page-output> <nbt_boost>');
   const archive = await fs.stat(join(page, 'payload')).catch(error => {
     if (error.code !== 'ENOENT') throw error;
   });
