@@ -52,9 +52,9 @@ private:
     Poll polls_[4];
     Permission permission_;
     Sample samples_[5];
-    bool shown_, pending_, closing_, started_, failed_, hasImage_, readerTried_, subscribed_, proofDone_;
-    unsigned generation_, sequence_, seen_, timer_, queued_, live_, blankTries_;
-    uint64_t created_, entered_, lastFrame_, firstQuery_;
+    bool shown_, pending_, closing_, started_, failed_, hasImage_, subscribed_, proofDone_;
+    unsigned generation_, sequence_, seen_, timer_, queued_, live_, blankTries_, readerStarts_;
+    uint64_t created_, entered_, lastFrame_, firstQuery_, readerAsked_;
     pid_t panel_, reader_;
     unsigned char png_[max_bytes];
 };

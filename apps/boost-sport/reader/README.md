@@ -5,7 +5,8 @@
 
 The page launches `nbt_sport` without arguments only when it needs a fallback for missing CDS readings.
 It takes the same nonblocking process lock as `nbt_boost`. Only one reader can hold the lock.
-After failure or an idle exit the page keeps using CDS until the next explicit page session.
+The lock may still be held by the other page's reader for a while after that page closed, so the page starts the
+reader up to four times per visit, 6.5 s apart. After that it keeps using CDS until the next visit.
 
 ## Permission and replies
 

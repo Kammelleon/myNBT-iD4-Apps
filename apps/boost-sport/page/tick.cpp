@@ -6,6 +6,10 @@
 #include "apps/boost-sport/page/image.hpp"
 
 namespace sport_page {
+namespace {
+const unsigned reader_starts = 4, reader_retry_ms = 6500;
+}
+
 void Page::writePermission() {
     char line[40];
     const int size = permission_.format(line, sizeof line);
@@ -15,8 +19,10 @@ void Page::writePermission() {
     }
 }
 
+// Another page's reader may hold the tunnel for a while after its page closed, so the start repeats.
 void Page::requestReader(uint64_t now, unsigned mask) {
-    if (readerTried_ && !alive(reader_)) {
+    const bool running = alive(reader_);
+    if (!running && readerStarts_ >= reader_starts) {
         if (reader_ > 1) note("diagnostic reader stopped, CDS only until next entry");
         reader_ = 0;
         mask = 0;
@@ -25,11 +31,11 @@ void Page::requestReader(uint64_t now, unsigned mask) {
     permission_.stamp = now;
     permission_.mask = mask;
     writePermission();
-    if (permission_.mask && !readerTried_) {
-        readerTried_ = true;
-        if (!alive(reader_)) reader_ = launch(false);
-        if (reader_ < 1) note("diagnostic reader unavailable");
-    }
+    if (!permission_.mask || running || (readerStarts_ && recent(now, readerAsked_, reader_retry_ms))) return;
+    ++readerStarts_;
+    readerAsked_ = now;
+    reader_ = launch(false);
+    if (reader_ < 1) note("diagnostic reader unavailable");
 }
 
 bool Page::update(uint64_t now) {
@@ -96,7 +102,8 @@ void Page::dispatch(unsigned slot) {
             clearRequests();
             firstQuery_ = 0;
             seen_ = permission_.mask = sequence_ = 0;
-            readerTried_ = false;
+            readerStarts_ = 0;
+            readerAsked_ = 0;
             if (!alive(panel_)) panel_ = 0;
             unlink(RAM3_SPORT_FRAME);
         }
