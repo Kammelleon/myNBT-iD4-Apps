@@ -53,7 +53,8 @@ private:
     Permission permission_;
     Sample samples_[5];
     bool shown_, pending_, closing_, started_, failed_, hasImage_, subscribed_, proofDone_, drawn_, trial_;
-    unsigned generation_, sequence_, seen_, timer_, queued_, live_, blankTries_, faults_, panelStarts_, readerStarts_;
+    unsigned generation_, sequence_, seen_, timer_, queued_, live_, blankTries_;
+    unsigned faults_, panelStarts_, readerStarts_, proofTries_, proofAsks_;
     uint64_t created_, entered_, lastFrame_, firstQuery_, firstShown_, readerAsked_;
     pid_t panel_, reader_;
     unsigned char png_[max_bytes];

@@ -27,8 +27,8 @@ class SportRemote extends PageRemote {
     const imports = new Map(providers);
     const present = await this.directoryExists();
     const reset = present && await this.exists(managedPath('active'));
-    // the new library has to prove its own first display
-    if (present) for (const name of ['displayed', 'displayed.tmp']) await this.remove(name);
+    // the new library has to prove its own start and first display
+    if (present) for (const name of ['proven', 'proven.tmp', 'displayed', 'displayed.tmp']) await this.remove(name);
     await install(this, imports, snapshot, log, progress);
     if (!reset) return;
     this.#clearActive = true;

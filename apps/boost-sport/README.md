@@ -80,8 +80,10 @@ Use [Apps Manager](../../manager/README.md) with `build/payload/boost-sport`. Th
 
 ## Recovery and first hardware verification
 
-The shared guard writes `attempt` before creating the page. It clears the marker after at least two minutes.
-A second load during the same head unit boot or an unfinished attempt disables the app. A USB drive with
+The shared guard writes `attempt` before creating the page. After two minutes the page writes `proven` and removes
+`attempt`. An unfinished attempt or a second load during the same head unit boot disables the app. An installation
+proves its start once: with `proven` in place a later start writes nothing to flash, so a drive that ends within
+two minutes cannot disable the app, and only the second load within one boot still does. A USB drive with
 `disable_aacp.txt` vetoes loading when detected. The guard cannot prevent a first crash or a loader fault before
 the guard runs.
 
@@ -89,7 +91,7 @@ Drawing the panel is new to the head unit, so its first display is proven once a
 `active` before the first image. When a visit has drawn for 20 seconds the page writes `displayed` and removes
 `active`; leaving earlier removes `active` and the next visit tries again. If the head unit goes down while
 `active` is there, the next start disables the app. After `displayed` exists no visit writes to flash, so
-switching the car off on the page is harmless. A reinstall removes `displayed`.
+switching the car off on the page is harmless. A reinstall removes `proven` and `displayed`.
 
 A fault while the page is shown (no frame from the painter, a refused image, a failed timer) ends that visit and
 clears the panel. Nothing is written to flash and the next visit tries again; after three faults the page stays

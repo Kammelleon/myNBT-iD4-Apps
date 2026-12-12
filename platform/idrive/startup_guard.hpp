@@ -76,6 +76,25 @@ inline bool allow(const Paths& paths, const char*& decision) {
     return false;
 }
 
+// A start that was proven once is only watched within one boot, so it writes nothing to flash.
+inline bool allow_proven(const Paths& paths, const char*& decision) {
+    if (!absent(paths.usb0) || !absent(paths.usb1)) decision = "skip: USB disable";
+    else if (!absent(paths.disabled)) decision = "skip: disabled";
+    else if (!absent(paths.loaded)) {
+        decision = mark(paths.directory, paths.disabled, paths.disabled_tmp) ?
+            "skip: same-boot restart; disabled" : "skip: same-boot restart; disabled write failed";
+    } else if (access(paths.armed, F_OK) != 0) decision = "skip: not armed";
+    else {
+        const int fd = open(paths.loaded, O_WRONLY | O_CREAT | O_EXCL, 0644);
+        if (fd >= 0 && close(fd) == 0) {
+            decision = "load: proven earlier";
+            return true;
+        }
+        decision = "skip: RAM mark write failed";
+    }
+    return false;
+}
+
 inline bool prove(const Paths& paths) {
     if (unlink(paths.attempt) != 0) return false;
     sync_directory(paths.directory);

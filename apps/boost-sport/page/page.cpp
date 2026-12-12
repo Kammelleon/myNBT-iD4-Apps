@@ -5,7 +5,7 @@
 
 namespace sport_page {
 namespace {
-const unsigned proof_ms = SPORT_PROOF_MS, max_faults = 3;
+const unsigned proof_ms = SPORT_PROOF_MS, max_faults = 3, proof_tries = 3, proof_asks = 24;
 }
 
 Page::Page(bmw::IDispatcher& d, const char* name, const bmw::Bundle& params, const bmw::Bundle& config)
@@ -13,9 +13,10 @@ Page::Page(bmw::IDispatcher& d, const char* name, const bmw::Bundle& params, con
       proof_(*this, &Page::prove), tick_(*this, &Page::tick), rescue_(*this, &Page::rescue),
       wakeup_(wake, this), proofClock_(proofDue, this), routes_(), polls_(), permission_(), samples_(),
       shown_(false), pending_(false), closing_(false), started_(false), failed_(false), hasImage_(false),
-      subscribed_(false), proofDone_(false), drawn_(drawingProven()), trial_(false),
+      subscribed_(false), proofDone_(present(started)), drawn_(present(drawn)), trial_(false),
       generation_(0), sequence_(0), seen_(0), timer_(0), queued_(0), live_(0), blankTries_(0),
-      faults_(0), panelStarts_(0), readerStarts_(0), created_(page_runtime::now_ms()), entered_(0),
+      faults_(0), panelStarts_(0), readerStarts_(0), proofTries_(0), proofAsks_(0),
+      created_(page_runtime::now_ms()), entered_(0),
       lastFrame_(0), firstQuery_(0), firstShown_(0), readerAsked_(0), panel_(0), reader_(0) {
     pthread_mutex_init(&lock_, 0);
     pthread_mutex_init(&cds_lock_, 0);
@@ -47,14 +48,15 @@ void Page::wake(void* context, unsigned ticket) {
 
 // Delayed posts carry that wall time too, so the proof waits on elapsed time.
 void Page::schedule() {
-    if (!proofClock_.arm(proof_ms, 0)) post(&proof_, proof_ms);
+    if (!proofDone_ && !proofClock_.arm(proof_ms, 0)) post(&proof_, proof_ms);
 }
 
 // A post stamped before the clock was set back would wait, so the request repeats.
 void Page::proofDue(void* context, unsigned) {
     Page& p = *static_cast<Page*>(context);
     pthread_mutex_lock(&p.lock_);
-    const bool ask = !p.closing_ && !p.proofDone_;
+    const bool ask = !p.closing_ && !p.proofDone_ && p.proofAsks_ < proof_asks;
+    if (ask) ++p.proofAsks_;
     pthread_mutex_unlock(&p.lock_);
     if (!ask) return;
     p.post(&p.proof_, 0);
@@ -66,8 +68,10 @@ void Page::prove() {
     const uint64_t age = page_runtime::now_ms() - created_;
     const bool open = !closing_ && !proofDone_;
     if (open && age >= proof_ms) {
-        proofDone_ = true;
-        note(page_guard::prove(guard) ? "startup proven" : "startup proof failed");
+        // a write that failed is tried again when the clock asks next
+        const bool proven = proveStart();
+        proofDone_ = proven || ++proofTries_ >= proof_tries;
+        note(proven ? "startup proven" : "startup proof failed");
     }
     pthread_mutex_unlock(&lock_);
     if (open && age < proof_ms) post(&proof_, proof_ms - unsigned(age));

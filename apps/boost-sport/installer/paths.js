@@ -15,9 +15,10 @@ for (const list of [page.FILES, page.WRITABLE, page.MANAGED]) {
     if (index >= 0) list.splice(index, 1);
   }
 }
-// active: the panel is being drawn for the first time; displayed: one visit drew it for a while
-page.FLAGS.push('active', 'displayed');
-page.MANAGED.push('active', 'active.tmp', 'displayed', 'displayed.tmp');
+// proven: this installation survived a start; active: the panel is being drawn for the first time;
+// displayed: one visit drew it for a while
+page.FLAGS.push('proven', 'active', 'displayed');
+page.MANAGED.push('proven', 'proven.tmp', 'active', 'active.tmp', 'displayed', 'displayed.tmp');
 const PAYLOAD = [...page.FILES.filter(name => name !== page.MANIFEST), ...programs, SCALES, page.MANIFEST];
 
 module.exports = { ...page, PAYLOAD, LOGS, SCALES };

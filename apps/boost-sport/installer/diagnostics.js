@@ -16,9 +16,7 @@ async function status(nbt, log = console.log) {
   const data = await nbt.readLog();
   const lines = data?.toString('utf8').trimEnd().split(/\r?\n/) ?? [];
   log(lines.slice(-20).join('\n') || 'BoostSport page log unavailable.');
-  const last = lines.findLast(line => /^(load:|skip:|startup )/.test(line));
-  const proven = installed && flags.armed && !flags.attempt && !flags.disabled && !flags.active &&
-    last === 'startup proven';
+  const proven = installed && flags.armed && flags.proven && !flags.disabled && !flags.active;
   return { installed, flags, proven };
 }
 

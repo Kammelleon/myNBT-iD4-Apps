@@ -24,10 +24,30 @@ static void rpmValue(int rpm) {
     bmw::rpm.function(bmw::rpm.object, str);
 }
 
+static void newBoot() {
+    assert(!unlink(RAM3_SPORT_LOADED));
+}
+
+// A proven start leaves no attempt, so a drive that ends early cannot disable the app.
+static void provenStart() {
+    using namespace sport_page;
+    assert(allow() && access("attempt", F_OK) == 0);
+    assert(proveStart() && access("proven", F_OK) == 0 && access("attempt", F_OK) != 0);
+    newBoot();
+    assert(allow() && access("attempt", F_OK) != 0);
+    newBoot();
+    assert(allow() && access("attempt", F_OK) != 0);
+    // a second load in the same boot still disables
+    assert(!allow() && !unlink("disabled"));
+    newBoot();
+    assert(!unlink("proven"));
+}
+
 static void guards() {
     using namespace sport_page;
     assert(!allow());
     assert(page_guard::mark(".", "armed", "armed.tmp"));
+    provenStart();
     assert(allow() && page_guard::prove(guard));
     // a first display that never ended disables the app at the next start
     assert(beginDrawing() && !unlink(RAM3_SPORT_LOADED));
@@ -51,7 +71,7 @@ int main() {
     // the proof is asked for on elapsed time and runs on the dispatcher
     page.schedule();
     bmw::dispatch();
-    assert(access("attempt", F_OK) != 0);
+    assert(access("attempt", F_OK) != 0 && access("proven", F_OK) == 0);
     usleep(3100000);
     bmw::setFocus(true);
     bmw::dispatch();
@@ -71,9 +91,9 @@ int main() {
     bmw::setFocus(false);
     bmw::dispatch();
     page.close();
-    // the handlers stay with the framework
+    // the handlers stay with the framework and the next start needs no attempt
     assert(bmw::subscriptions == 4 && access("disabled", F_OK) != 0);
-    assert(!unlink(RAM3_SPORT_LOADED));
-    assert(allow());
-    puts("PASS start guard, first display proof, CDS subscription, quiet value, new visit and clean exit");
+    newBoot();
+    assert(allow() && access("attempt", F_OK) != 0);
+    puts("PASS both proofs once per installation, CDS subscription, quiet value, new visit and clean exit");
 }
