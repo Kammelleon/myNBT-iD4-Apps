@@ -109,7 +109,7 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
     return Object.fromEntries(states);
   }, true);
 
-  handle('installer:operate', async ({ id, operation, level }, { log, send, event }) => {
+  handle('installer:operate', async ({ id, operation }, { log, send, event }) => {
     const app = apps.get(id);
     if (!app || !transport) throw new InstallError('Connect to the head unit first.');
     const nbt = app.remote(transport);
@@ -127,8 +127,6 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
         return app.uninstall(nbt, log);
       case 'status':
         return app.status(nbt, log);
-      case 'speed':
-        return app.setSpeed(nbt, level, log);
       case 'logs': {
         const selection = await dialog.showOpenDialog(BrowserWindow.fromWebContents(event.sender), {
           title: 'Save logs',

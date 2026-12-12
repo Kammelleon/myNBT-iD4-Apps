@@ -4,7 +4,6 @@ const byId = id => document.getElementById(id);
 const form = byId('connection');
 const picker = byId('apps');
 const actions = [...document.querySelectorAll('[data-operation]')];
-const speedInputs = [...document.querySelectorAll('input[name="speed"]')];
 const checks = [byId('understands'), byId('accepts-risk')];
 const steps = [
   ['connect', 'Connect'], ['framework', 'Check head unit'], ['copy', 'Copy files'],
@@ -59,7 +58,6 @@ function render() {
   badge.textContent = summary(state);
   badge.dataset.tone = state?.flags?.disabled || state?.error ? 'bad' : installed ? 'good' : '';
   byId('consent').hidden = consent || !connected;
-  byId('settings').hidden = !installed;
   for (const action of actions) {
     const operation = action.dataset.operation;
     action.disabled = busy || !connected || (['install', 'uninstall'].includes(operation) && !consent);
@@ -67,8 +65,6 @@ function render() {
   // Install while the app is not there, Update and Uninstall once it is
   if (installed) byId('install').disabled = true;
   else byId('update').disabled = byId('uninstall').disabled = true;
-  byId('refresh').disabled = busy || !installed;
-  for (const speed of speedInputs) speed.checked = Number(speed.value) === (state?.speed ?? 2);
 }
 
 function connectionState(state, label) {
@@ -133,7 +129,7 @@ function appendLog(text) {
   log.scrollTop = log.scrollHeight;
 }
 
-async function operate(operation, { level } = {}) {
+async function operate(operation) {
   if (busy) return;
   busy = true;
   progress = null;
@@ -141,19 +137,17 @@ async function operate(operation, { level } = {}) {
   byId('progress').hidden = true;
   render();
   try {
-    const result = await api.operate({ id: selected, operation, level });
+    const result = await api.operate({ id: selected, operation });
     const state = appState() ?? {};
     if (operation === 'install') {
-      states.set(selected, { installed: true, flags: { armed: true }, speed: state.speed ?? 2 });
+      states.set(selected, { installed: true, flags: { armed: true } });
       message('Installed. Restart the head unit to load the page.', 'good');
     } else if (operation === 'uninstall') {
-      states.set(selected, { installed: false, flags: {}, speed: 2 });
+      states.set(selected, { installed: false, flags: {} });
       message('Uninstalled.', 'good');
     } else if (operation === 'status') {
       states.set(selected, result);
       message('Status refreshed.', 'good');
-    } else if (operation === 'speed') {
-      states.set(selected, { ...state, speed: result });
     } else if (operation === 'logs' && !result?.canceled) {
       message('Logs saved.', 'good');
     }
@@ -323,7 +317,6 @@ for (const check of checks) check.addEventListener('change', async () => {
 });
 
 for (const action of actions) action.addEventListener('click', () => operate(action.dataset.operation));
-for (const speed of speedInputs) speed.addEventListener('change', () => operate('speed', { level: Number(speed.value) }));
 
 api.onProgress(showProgress);
 api.onLog(appendLog);

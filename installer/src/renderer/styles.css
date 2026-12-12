@@ -208,17 +208,8 @@ progress { display: block; width: 100%; height: 4px; border: 0; border-radius: 2
 progress::-webkit-progress-bar { background: var(--line); }
 progress::-webkit-progress-value { background: var(--accent); transition: width 200ms; }
 
-.setting { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.setting p { margin-top: 2px; font-size: 13px; color: var(--muted); }
 fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
 fieldset:disabled { opacity: .4; }
-.segments { display: flex; padding: 2px; background: #efefec; border-radius: 6px; }
-.segments label { position: relative; }
-.segments span { display: block; padding: 4px 14px; border-radius: 4px; font-size: 13px; color: var(--muted); cursor: pointer; }
-.segments input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.segments input:checked + span { background: var(--page); color: var(--text); font-weight: 600; box-shadow: 0 1px 2px rgb(0 0 0 / 10%); }
-.segments input:focus-visible + span { box-shadow: inset 0 0 0 2px var(--accent); }
-fieldset:disabled .segments span { cursor: default; }
 
 .drawer { border-top: 1px solid var(--line); padding-top: 12px; }
 #log-panel { max-width: 720px; margin-top: 16px; }

@@ -36,6 +36,8 @@ async function install(nbt, providers, files, log = console.log, progress = () =
   progress('guard');
   await nbt.run("rm -f '" + READER_RUN + "'", { check: false });
   for (const name of ['disabled', 'attempt', 'disabled.tmp', 'attempt.tmp']) await nbt.remove(name);
+  // without a speed file the page and the reader use the normal refresh rate
+  for (const name of [SPEED, SPEED + '.tmp']) await nbt.remove(name);
   await nbt.write('armed', Buffer.from('1\n'));
   log('BoostAndTorque installed and armed.');
   progress('restart');

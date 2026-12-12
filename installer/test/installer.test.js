@@ -94,7 +94,7 @@ test('boost reader exits, output and RAM records', async t => {
   await absent(fake.path(READER_RUN));
 });
 
-test('speed names and levels, invalid stored value, reinstall and cleanup', async t => {
+test('speed names and levels, invalid stored value, reinstall back to normal and cleanup', async t => {
   const { fake, nbt, install, log, lines } = await setup(t);
   await install();
   const speed = fake.path(DIRECTORY + '/speed');
@@ -105,9 +105,9 @@ test('speed names and levels, invalid stored value, reinstall and cleanup', asyn
   assert.equal(lines.at(-1), 'speed = 3 (fast)');
   assert.ok(fake.sent.includes("cat > '" + DIRECTORY + "/speed.tmp'"));
   await install();
-  assert.equal(await fs.readFile(speed, 'utf8'), '3\n');
+  await absent(speed);
   await app.status(nbt, log);
-  assert.ok(lines.includes('speed = 3 (fast)'));
+  assert.equal(lines.at(-2), 'speed = 2 (normal)');
   await fs.writeFile(speed, '3');
   await app.status(nbt, log);
   assert.equal(lines.at(-2), 'speed = 2 (normal)');
@@ -186,6 +186,14 @@ test('framework validates POSIX checksums, retries three reads and rejects overs
   assert.equal(reads, 6);
 });
 
+// Unlike the Python installer, install also removes a refresh setting left by an older version,
+// so the page always runs at the normal rate.
+function withNormalSpeed(sequence) {
+  const after = sequence.findIndex(([command]) => command === "rm -f '" + DIRECTORY + "/attempt.tmp'");
+  const removals = ['speed', 'speed.tmp'].map(name => ["rm -f '" + DIRECTORY + '/' + name + "'", sequence[after][1]]);
+  return [...sequence.slice(0, after + 1), ...removals, ...sequence.slice(after + 1)];
+}
+
 test('remote command and stdin sequences equal the Python fixture', async t => {
   const fixturePath = join(__dirname, 'fixtures', 'python-sequences.json');
   const expected = JSON.parse(await fs.readFile(fixturePath, 'utf8'));
@@ -212,7 +220,7 @@ test('remote command and stdin sequences equal the Python fixture', async t => {
       }
       context.fake.entries.length = 0;
       await run(context);
-      assert.deepEqual(context.fake.entries, expected[name]);
+      assert.deepEqual(context.fake.entries, name === 'install' ? withNormalSpeed(expected.install) : expected[name]);
     });
   }
 });
