@@ -95,7 +95,8 @@ switching the car off on the page is harmless.
 
 A reinstall removes `proven`, `displayed` and `active` once the new files are in place and before it arms them,
 so the new library proves itself. A page that keeps running from the replaced library compares the library file
-with the one it was loaded from and leaves these markers alone.
+with the one it was loaded from and leaves these markers alone. When that lookup fails, the page writes no proof
+and tries again, and a display that is not proven yet stays blank for that visit.
 
 A fault while the page is shown (no frame from the painter, a refused image, a failed timer) ends that visit and
 clears the panel. Nothing is written to flash and the next visit tries again; after three faults the page stays
