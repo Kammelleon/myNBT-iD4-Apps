@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+// SPDX-License-Identifier: GPL-3.0-only
 // fake RAM records and a fixed monotonic time for the page's host tests
 #ifndef PLUGINS_BOOST_AND_TORQUE_PAGE_TEST_RECORDS_HPP
 #define PLUGINS_BOOST_AND_TORQUE_PAGE_TEST_RECORDS_HPP

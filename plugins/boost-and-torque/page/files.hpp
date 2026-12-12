@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+// SPDX-License-Identifier: GPL-3.0-only
 // read the source records and publish the page focus lease
 #ifndef PLUGINS_BOOST_AND_TORQUE_PAGE_FILES_HPP
 #define PLUGINS_BOOST_AND_TORQUE_PAGE_FILES_HPP

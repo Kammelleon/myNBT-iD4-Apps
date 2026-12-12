@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+// SPDX-License-Identifier: GPL-3.0-only
 // page runtime paths and logging
 #ifndef PLUGINS_BOOST_AND_TORQUE_PAGE_RUNTIME_HPP
 #define PLUGINS_BOOST_AND_TORQUE_PAGE_RUNTIME_HPP

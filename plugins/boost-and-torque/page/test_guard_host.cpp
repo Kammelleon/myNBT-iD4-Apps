@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+// SPDX-License-Identifier: GPL-3.0-only
 // exercise page startup markers on a host filesystem
 #include "plugins/boost-and-torque/page/guard.hpp"
 #include <assert.h>

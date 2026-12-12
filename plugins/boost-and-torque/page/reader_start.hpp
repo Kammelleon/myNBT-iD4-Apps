@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+// SPDX-License-Identifier: GPL-3.0-only
 // when the page starts the boost reader
 #ifndef PLUGINS_BOOST_AND_TORQUE_PAGE_READER_START_HPP
 #define PLUGINS_BOOST_AND_TORQUE_PAGE_READER_START_HPP

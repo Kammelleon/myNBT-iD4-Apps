@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+// SPDX-License-Identifier: GPL-3.0-only
 // one RAM record line and the decimal fields in it
 #ifndef PLUGINS_BOOST_AND_TORQUE_PAGE_FIELDS_HPP
 #define PLUGINS_BOOST_AND_TORQUE_PAGE_FIELDS_HPP

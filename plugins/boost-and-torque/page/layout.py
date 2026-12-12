@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# SPDX-License-Identifier: GPL-3.0-only
 # generate the two dials in Classic RHMI coordinates
 from pathlib import Path
 import xml.etree.ElementTree as ET

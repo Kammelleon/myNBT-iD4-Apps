@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+// SPDX-License-Identifier: GPL-3.0-only
 // exercise shown values, update retries and reader starts
 #include "plugins/boost-and-torque/page/reader_start.hpp"
 #include "plugins/boost-and-torque/page/shown.hpp"

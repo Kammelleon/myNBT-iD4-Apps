@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+// SPDX-License-Identifier: GPL-3.0-only
 // exercise display selection with fake RAM records and monotonic time
 #include "plugins/boost-and-torque/page/files.hpp"
 #include "plugins/boost-and-torque/page/test_records.hpp"

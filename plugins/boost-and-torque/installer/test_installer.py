@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# SPDX-License-Identifier: GPL-3.0-only
 # exercise page installation against a local head unit tree
 from contextlib import redirect_stdout
 from io import StringIO

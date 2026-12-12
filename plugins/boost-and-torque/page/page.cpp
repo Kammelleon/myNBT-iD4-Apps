@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+// SPDX-License-Identifier: GPL-3.0-only
 // guarded lifecycle of the boost and torque page
 #include "plugins/boost-and-torque/page/page.hpp"
 #include "plugins/boost-and-torque/page/files.hpp"

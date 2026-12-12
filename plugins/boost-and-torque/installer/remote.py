@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# SPDX-License-Identifier: GPL-3.0-only
 # scoped SSH operations for the boost and torque installer
 from pathlib import Path
 import sys

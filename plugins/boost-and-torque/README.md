@@ -5,10 +5,10 @@ plugin (`BoostAndTorque`) with its own installer. The main package does not cont
 
 | Folder | What it is | Licence |
 |---|---|---|
-| `page/` | the iDrive plugin `libBoostAndTorque.so`, its layout, images and texts | PolyForm-Noncommercial-1.0.0 |
+| `page/` | the iDrive plugin `libBoostAndTorque.so`, its layout, images and texts | GPL-3.0-only; `framework.hpp` PolyForm-Noncommercial-1.0.0 |
 | `reader/` | `nbt_boost`, which reads boost from the engine over the MOST diagnostic tunnel | GPL-3.0-only |
-| `installer/` | `boost_and_torque_installer.py`, which installs the page over SSH | PolyForm-Noncommercial-1.0.0 |
-| `simulate.py` | moving sample values for a PC or QEMU run of the page | PolyForm-Noncommercial-1.0.0 |
+| `installer/` | `boost_and_torque_installer.py`, which installs the page over SSH | GPL-3.0-only |
+| `simulate.py` | moving sample values for a PC or QEMU run of the page | GPL-3.0-only |
 
 Torque comes from the main plugin: it subscribes to CDS `engine.torque` only while
 `/var/opt/hmi/data/rw/Plugins/BoostAndTorque/armed` exists and writes it to `RAM3_TORQUE`
