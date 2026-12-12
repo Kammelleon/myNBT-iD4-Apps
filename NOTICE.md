@@ -183,6 +183,7 @@ These files come from NBT-iD4-Apps by Kamil Bugla (Kammelleon), merged into this
 
 - the Apps Manager, the Windows app that installs the apps: `manager/`, `package.json`, `package-lock.json`
 - the apps Boost and torque (`apps/boost-and-torque/`) and Engine temperatures (`apps/engine-temperatures/`)
+- the new Boost Sport app (`apps/boost-sport/`) and its preview (`docs/images/boost-sport.png`)
 - the code every page app shares: `platform/idrive/` (iDrive framework declarations, startup guard, page log)
   and `tools/build/idrive_page.py`
 - `tools/build/build_manager_payload.py`, `tools/build/elf_symbols.py`, `tools/build/qnx_toolchain.py`,
@@ -219,11 +220,11 @@ of such a combination shall not include the source code for the parts of the hea
 the PolyForm Noncommercial License keep that license, so a work that contains them may only be used and conveyed for
 noncommercial purposes.
 
-Built programs: the boost reader `nbt_boost` is built with the MOST and DSI client of NBT-AAD
-(`platform/most-dsi/`, see [NBT-AAD](#nbt-aad)), which is under the PolyForm Noncommercial License 1.0.0, so the reader
-may only be used and conveyed for noncommercial purposes. The page libraries `libBoostAndTorque.so` and
-`libEngineTemperatures.so` contain only files under the GNU GPL version 3; Engine temperatures reads CDS and has no
-reader. The Apps Manager carries the app files it installs as separate programs that keep their
+The readers `nbt_boost` and `nbt_sport` are built with the MOST and DSI client of NBT-AAD
+(`platform/most-dsi/`, see [NBT-AAD](#nbt-aad)), which is under the PolyForm Noncommercial License 1.0.0, so both readers
+may only be used and conveyed for noncommercial purposes. The page libraries `libBoostAndTorque.so`,
+`libBoostSport.so` and `libEngineTemperatures.so` and the renderer `sport_panel` use GPL version 3 sources.
+Engine temperatures reads CDS and has no reader. The Apps Manager carries the app files it installs as separate programs that keep their
 own terms, and it bundles Electron and ssh2, both under the MIT License; a release of it therefore may only be
 conveyed for noncommercial purposes as long as it carries the reader.
 
