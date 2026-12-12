@@ -23,14 +23,18 @@ inline void note(const char* message) {
     printf("BOOST_SPORT %s\n", message);
     fflush(stdout);
 }
+// only a marker that can be read counts
+inline bool present(const char* path) {
+    return access(path, F_OK) == 0;
+}
 inline bool drawingProven() {
-    return !page_guard::absent(drawn);
+    return present(drawn);
 }
 inline bool allow() {
     const char* reason = 0;
     const bool ok = page_guard::allow(guard, reason);
     note(reason);
-    if (!ok || drawingProven() || page_guard::absent(drawing)) return ok;
+    if (!ok || drawingProven() || !present(drawing)) return ok;
     // the head unit went down while the panel was drawn for the first time
     if (!page_guard::mark(guard.directory, guard.disabled, guard.disabled_tmp)) note("disable write failed");
     note("skip: first display interrupted; disabled");
