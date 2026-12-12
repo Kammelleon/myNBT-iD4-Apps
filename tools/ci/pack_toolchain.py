@@ -21,6 +21,11 @@ import qnx_toolchain as qnx  # noqa: E402
 REPOSITORY = qnx.REPOSITORY
 STAGE = REPOSITORY / "build" / "ci-toolchain"
 HMI_LIBS = ("libAppFramework.A.so", "libCoreFramework.A.so")
+HOST = Path("host/win32/x86")  # the CI build runs on Windows
+REQUIRED = ("QNX650/host/win32/x86/usr/bin/qcc.exe", "QNX650/host/win32/x86/usr/bin/ntox86-g++.exe",
+            "QNX650/host/win32/x86/usr/bin/ntox86-nm.exe", "QNX650/target/qnx6/x86/lib/libc.so.3",
+            "QNX650/target/qnx6/x86/lib/libcpp-ne.so.4", "QNX650/target/qnx6/usr/include/stdio.h",
+            "qnxconfig/license/licenses") + tuple("hmi-libs/" + name for name in HMI_LIBS)
 OTHER_TARGETS = ("ntoarm", "ntomips", "ntoppc", "ntosh", "arm-", "mips-", "powerpc-", "sh-")
 
 
@@ -33,6 +38,8 @@ def keep_host(path):
 
 
 def copy_tree(source, target, keep=lambda path: True):
+    if not source.is_dir():
+        raise SystemExit("missing folder: %s" % source)
     for item in source.rglob("*"):
         relative = item.relative_to(source)
         if item.is_file() and keep(relative):
@@ -46,14 +53,16 @@ def stage(hmi_libs):
         shutil.rmtree(STAGE)
     local = STAGE / "local"
     sdp = qnx.sdp_root()
-    host = Path("host") / ("win32" if qnx.WINDOWS else "linux") / "x86"
-    copy_tree(sdp / host, local / "QNX650" / host, keep_host)
+    copy_tree(sdp / HOST, local / "QNX650" / HOST, keep_host)
     for part in ("x86", "usr/include", "etc"):
         copy_tree(sdp / "target/qnx6" / part, local / "QNX650/target/qnx6" / part)
     copy_tree(qnx.license_root() / "license", local / "qnxconfig/license")
     for name in HMI_LIBS:
         (local / "hmi-libs").mkdir(parents=True, exist_ok=True)
         shutil.copy2(hmi_libs / name, local / "hmi-libs" / name)
+    missing = [name for name in REQUIRED if not (local / name).exists()]
+    if missing:
+        raise SystemExit("the staged toolchain lacks: " + ", ".join(missing))
     return local
 
 
