@@ -52,14 +52,16 @@ More pages are planned on the same base: other engine values, temperatures, pres
 - [ ] **BMW with the original NBT** (shows up as **HU_NBT** in coding tools).
 - [ ] **SSH root access to the NBT**, unlocked once (for example with a feature code, or through the debug serial port).
 - [ ] **An ENET cable** from the laptop to the OBD port, with the ignition on. The NBT is normally at `169.254.199.99`.
-- [ ] **A Windows PC** for the installer app.
+- [ ] **A Windows PC** for **NBT iD4 Plugins Manager**, the installer app.
 
 ### Steps
 
-1. **Download** `NBT-iD4-Plugins-Installer-<version>.exe` from the [releases](../../releases) page, or build it as in
+1. **Download** `NBT-iD4-Plugins-Manager-<version>.exe` from the [releases](../../releases) page, or build it as in
    [Building](#building). It runs without installing.
-2. **Connect:** enter the NBT's address, user and root password and select **Connect**.
-3. **Pick the plugin**, read the note, tick both boxes and select **Install / update**. The app checks first that
+2. **Connect:** enter the root password and select **Connect**. If the address is not the usual `169.254.199.99`, the
+   magnifier in the address field searches the ENET network for the head unit on ports 22 and 31.
+3. **Select the plugin** in the list, read the note, tick both boxes and select **Install** (**Update** when it is
+   already there). The app checks first that
    your head unit has everything the page needs, then copies the files and arms the startup guard.
 4. **Restart the head unit.** iDrive loads the page on the next start.
    - On that first start the page checks itself for **2 minutes**. Don't turn off the ignition until then. If the
@@ -88,15 +90,16 @@ when its value is missing or older than two seconds.
 | Normal (default) | every 150 ms |
 | Fast | every 100 ms |
 
-Pick it with **Refresh** in the installer app. Under **Diagnostics** the app also shows the records, guard markers and
-last log lines (**Status**), saves the logs, and reads the boost by hand (**Read boost once**, **Run boost reader**).
+Pick it under **Refresh rate** in the app once the plugin is installed. Under **Tools** the app also shows the guard
+and framework checks, the records and last log lines (**Show status**), saves the logs, and reads the boost by hand
+(**Read boost once**, **Run boost reader**).
 Details:
 [plugins/boost-and-torque/README.md](plugins/boost-and-torque/README.md).
 
 ## Troubleshooting
 
 **Boost is not in the Multimedia menu.** The startup guard may have turned the page off after an early restart, or a
-`disable_aacp.txt` file is on a USB stick in the car. **Status** in the app shows the guard markers; install again.
+`disable_aacp.txt` file is on a USB stick in the car. **Show status** under **Tools** shows the guard markers; install again.
 
 **The boost dial shows `--`.** The reader gets no answer from the engine. Use **Read boost once** and look at its
 output, or **Save logs**.
@@ -122,7 +125,7 @@ is the template for new pages.
 ```
 plugins/<name>/     one folder per plugin: page/, reader/, installer/, ram_files.h, its README
 platform/most-dsi/  MOST and DSI client used by readers
-installer/          the Windows installer app
+installer/          NBT iD4 Plugins Manager, the Windows installer app
 tools/build/        QNX toolchain lookup and ELF helper
 tools/ci/           packing of the private build inputs for GitHub Actions
 ```

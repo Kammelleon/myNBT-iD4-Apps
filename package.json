@@ -1,6 +1,6 @@
 {
-  "name": "nbt-id4-plugins-installer",
-  "productName": "NBT iD4 Plugins",
+  "name": "nbt-id4-plugins-manager",
+  "productName": "NBT iD4 Plugins Manager",
   "version": "1.0.0",
   "private": true,
   "license": "GPL-3.0-only",
@@ -26,8 +26,8 @@
     "electron-builder": "^26.18.0"
   },
   "build": {
-    "appId": "com.kammelleon.nbtid4plugins",
-    "productName": "NBT iD4 Plugins",
+    "appId": "com.kammelleon.nbtid4pluginsmanager",
+    "productName": "NBT iD4 Plugins Manager",
     "directories": { "output": "build/installer" },
     "win": { "target": "portable" },
     "files": [
