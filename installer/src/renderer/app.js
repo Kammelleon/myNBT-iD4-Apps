@@ -48,7 +48,9 @@ function render() {
   const installed = connected && state?.installed === true;
   for (const choice of picker.children) {
     choice.setAttribute('aria-pressed', String(choice.dataset.id === selected));
-    choice.querySelector('span').textContent = summary(states.get(choice.dataset.id));
+    const status = summary(states.get(choice.dataset.id));
+    choice.querySelector('span').textContent = status;
+    choice.querySelector('span').dataset.tone = status === 'Installed' ? 'good' : status === 'Turned off' ? 'bad' : '';
     choice.disabled = busy;
   }
   byId('connect').disabled = busy;
