@@ -161,11 +161,12 @@ async function operate(operation) {
     const result = await api.operate({ id: selected, operation });
     if (operation === 'install') {
       updateState(descriptor, result ?? { installed: true, flags: { armed: true } });
-      message(descriptor.packageNote ? 'Installed. Restart iDrive, then hold BACK to open CarPlay or Android Auto.' :
-        'Installed. Restart the head unit to load the page.', 'good');
+      const note = descriptor.packageNote ? 'Restart iDrive, then hold BACK to open CarPlay or Android Auto.' :
+        'Restart the head unit to load the page.';
+      message('Installed. ' + (descriptor.restartNote ?? note), 'good');
     } else if (operation === 'uninstall') {
       updateState(descriptor, result ?? { installed: false, flags: {} });
-      message('Uninstalled.', 'good');
+      message('Uninstalled.' + (descriptor.restartNote ? ' ' + descriptor.restartNote : ''), 'good');
     } else if (operation === 'status') {
       updateState(descriptor, result);
       message('Status refreshed.', 'good');

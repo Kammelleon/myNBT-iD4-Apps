@@ -41,7 +41,8 @@
       "docs/images/boost-sport.png",
       "docs/images/carplay.png",
       "docs/images/engine-temperatures.png",
-      "docs/images/fault-codes.png"
+      "docs/images/fault-codes.png",
+      "docs/images/shift-light.png"
     ],
     "extraResources": [
       { "from": "build/payload", "to": "payload" },

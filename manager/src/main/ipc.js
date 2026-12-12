@@ -39,8 +39,8 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
     consent: await consent.read(),
     version: require(join(root, 'package.json')).version.split('.').slice(0, 2).join('.'),
     host: DEFAULT_HOST,
-    apps: [...apps.values()].map(({ id, name, description, image, fileCount, payloadFolder, packageNote }) => ({
-      id, name, description, image, payloadFolder, packageNote,
+    apps: [...apps.values()].map(({ id, name, description, image, fileCount, payloadFolder, packageNote, restartNote }) => ({
+      id, name, description, image, payloadFolder, packageNote, restartNote,
       fileCount: typeof fileCount === 'function' ? fileCount(join(payload, payloadFolder ?? id)) : fileCount,
     })),
   }));

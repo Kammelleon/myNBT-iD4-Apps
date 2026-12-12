@@ -184,12 +184,15 @@ license, so a work that contains them may only be used and conveyed for noncomme
 
 ## NBT-iD4-Apps parts
 
-These files come from NBT-iD4-Apps by Kamil Bugla (Kammelleon), merged into this repository with their history:
+These files are from NBT-iD4-Apps by Kamil Bugla (Kammelleon) and its further work in this repository:
 
 - the Apps Manager, the Windows app that installs the apps: `manager/`, `package.json`, `package-lock.json`
 - the apps Boost and torque (`apps/boost-and-torque/`) and Engine temperatures (`apps/engine-temperatures/`)
 - the new Boost Sport app (`apps/boost-sport/`) and its preview (`docs/images/boost-sport.png`)
 - the Fault memory app (`apps/fault-codes/`) and its preview (`docs/images/fault-codes.png`)
+- the Shift light app (`apps/shift-light/`), preview (`docs/images/shift-light.png`), and cluster sources and
+  host tests (`runtime/cluster/shift/`, `runtime/cluster/shift_hud/`, `runtime/cluster/part_shift*.inc`,
+  `runtime/cluster/test_shift_runtime_host.cpp`)
 - the code every page app shares: `platform/idrive/` (iDrive framework declarations, startup guard, page log)
   and `tools/build/idrive_page.py`
 - `tools/build/build_manager_payload.py`, `tools/build/elf_symbols.py`, `tools/build/qnx_toolchain.py`,

@@ -1,0 +1,7 @@
+{
+  "name": "Shift light",
+  "description": "6WB engine-speed shift cue. Requires CarPlay or Android Auto. Applies on the next head unit start.",
+  "image": "docs/images/shift-light.png",
+  "license": "GPL-3.0-only",
+  "installer": "installer/descriptor.js"
+}
