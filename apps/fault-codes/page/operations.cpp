@@ -41,7 +41,7 @@ static void clearOutcome(char* message, size_t capacity, const Result& result) {
     else snprintf(message, capacity, "Clear outcome unavailable.");
 }
 
-void Page::apply(ReaderEvent event, uint64_t now) {
+void Page::apply(ReaderEvent event) {
     const Operation& operation = reader_.operation;
     const Result& result = reader_.result;
     const bool read = operation.kind == read_memory;
@@ -76,7 +76,7 @@ void Page::apply(ReaderEvent event, uint64_t now) {
     for (unsigned i = 0; i < all; ++i) {
         if (!read && i != unsigned(operation.unit)) continue;
         units_[i] = result.units[i];
-        if (read && result.ending == done) permission_.read(Unit(i), units_[i].state, now);
+        if (read && result.ending == done) permission_.read(Unit(i), units_[i].state, reader_.started());
     }
 }
 }

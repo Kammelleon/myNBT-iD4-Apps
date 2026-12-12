@@ -10,7 +10,7 @@ static const char* const properties[] = {"engine.RPMSpeed", "driving.speedActual
 void Page::subscribe() {
     pthread_mutex_lock(&cds_lock_);
     pthread_mutex_lock(&lock_);
-    const bool add = !closing_ && !subscribed_;
+    const bool add = !closing_ && !subscribed_ && elapsed(registration_delay_ms);
     pthread_mutex_unlock(&lock_);
     if (add) {
         for (unsigned i = 0; i < 2; ++i) {
@@ -18,7 +18,9 @@ void Page::subscribe() {
             bmw::CdsDelegate handler = {&cds_routes_[i], receive};
             cdsAddPropertyChangedEventHandler(property, 200, handler);
         }
+        pthread_mutex_lock(&lock_);
         subscribed_ = true;
+        pthread_mutex_unlock(&lock_);
         log("CDS subscribed");
     }
     pthread_mutex_unlock(&cds_lock_);
@@ -69,15 +71,13 @@ void Page::close() {
     pthread_mutex_lock(&lock_);
     closing_ = true;
     permission_.leave();
+    focused_ = 0;
     pthread_mutex_unlock(&lock_);
-    if (subscribed_) {
-        for (unsigned i = 0; i < 2; ++i) {
-            bmw::BasicString<char> property(properties[i]);
-            cdsRemovePropertyChangedEventHandler(property);
-        }
-        subscribed_ = false;
-    }
     pthread_mutex_unlock(&cds_lock_);
+    registration_clock_.close();
+    proof_clock_.close();
+    wakeup_.close();
+    // cds handlers stay registered until dispatch stops
     stop();
 }
 }

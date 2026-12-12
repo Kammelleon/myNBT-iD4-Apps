@@ -24,11 +24,11 @@ static void readPage() {
     bmw::press(read_action);
     assert(fixture::reads == 1);
     fixture::progress_text = "op 1 12 reading\n";
-    bmw::timer->run();
+    fixture::tick();
     assert(text(home, 3) == "Reading engine electronics ...");
     fixture::result_text = "fault-codes 1\nop 1 read all\nunit 12 ok 1 AF\n"
                            "fault 12 A1B201 AD \nunit 63 no-reply 0 -\nend done\n";
-    bmw::timer->run();
+    fixture::tick();
     assert(visible(home, 1) && text(home, 1) == "Engine electronics  1 fault");
     assert(visible(home, 2) && text(home, 2) == "Head unit  no reply");
     assert(!visible(home, 3));
@@ -47,7 +47,7 @@ static void readPage() {
 }
 
 static void clearPage() {
-    fixture::now = 33000;
+    fixture::advanceTo(33000);
     stationary();
     bmw::focus(result_base);
     assert(fixture::clears == 0);
@@ -67,10 +67,10 @@ static void clearPage() {
     bmw::focus(result_base);
     assert(fixture::clears == 1);
     fixture::progress_text = "op 2 12 rereading\n";
-    bmw::timer->run();
+    fixture::tick();
     assert(text(result_base, 0) == "Reading again engine electronics ...");
     fixture::result_text = "fault-codes 1\nop 2 clear 12\nclear 12 cleared\nunit 12 ok 0 AF\nend done\n";
-    bmw::timer->run();
+    fixture::tick();
     assert(text(result_base, 0) == "Fault memory cleared." && text(result_base, 1) == "no faults");
     bmw::focus(result_base, false);
     bmw::focus(result_base);
@@ -81,15 +81,15 @@ static void staleResults() {
     bmw::focus(home);
     bmw::press(read_action);
     fixture::result_text = "fault-codes 1\nop 2 read all\nunit 12 ok 0 -\nunit 63 ok 0 -\nend done\n";
-    bmw::timer->run();
+    fixture::tick();
     assert(!visible(home, 1) && text(home, 3) == "No complete result from the diagnostic reader.");
     bmw::press(read_action);
     fixture::result_text = "fault-codes 1\nop 4 read all\nunit 12 ok 0 -\nunit 63 ok 0 -\n";
-    bmw::timer->run();
+    fixture::tick();
     assert(!visible(home, 1) && text(home, 3) == "No complete result from the diagnostic reader.");
     bmw::press(read_action);
     fixture::next_event = timed_out;
-    bmw::timer->run();
+    fixture::tick();
     assert(text(home, 3) == "The reader did not finish within 120 seconds.");
 }
 
@@ -97,8 +97,7 @@ static void silentCds() {
     bmw::focus(home);
     const unsigned before = bmw::cds_gets;
     for (unsigned i = 0; i < 12; ++i) {
-        fixture::now += 500;
-        bmw::timer->run();
+        fixture::tick();
     }
     const unsigned asked = bmw::cds_gets - before;
     assert(asked >= 2 && asked <= 6);
@@ -109,11 +108,14 @@ int main() {
     bmw::Bundle bundle;
     Page page(dispatcher, "FaultCodes", bundle, bundle);
     page.schedule();
-    bmw::registration->run();
+    fixture::advanceTo(4000);
+    fixture::waitForPost();
+    assert(fixture::dispatch());
     for (unsigned i = 0; i < 2; ++i) assert(bmw::cds[i].object);
     readPage();
     clearPage();
     staleResults();
     silentCds();
     page.close();
+    assert(bmw::stopped == 1);
 }

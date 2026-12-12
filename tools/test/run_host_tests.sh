@@ -27,9 +27,13 @@ g++ -std=c++03 $F "$FAULTS/test_records_host.cpp" "$FAULTS/records.cpp" -o test_
 run test_fault_records_host
 g++ -std=c++03 $F "$FAULTS/test_permission_host.cpp" -o test_fault_permission_host
 run test_fault_permission_host
-g++ -std=c++03 $F -pthread -Wl,--wrap=clock_gettime "$FAULTS/test_page_host.cpp" "$FAULTS/records.cpp" \
-    "$FAULTS/page.cpp" "$FAULTS/subscriptions.cpp" "$FAULTS/draw.cpp" "$FAULTS/operations.cpp" -o test_fault_page_host
-run test_fault_page_host
+for test in test_page_host; do
+    g++ -std=c++03 $F -pthread -Wl,--wrap=clock_gettime,--wrap=unlink \
+        -Wl,--wrap=pthread_cond_timedwait,--wrap=pthread_mutex_lock \
+        "$FAULTS/$test.cpp" "$FAULTS/records.cpp" "$FAULTS/page.cpp" "$FAULTS/subscriptions.cpp" \
+        "$FAULTS/draw.cpp" "$FAULTS/operations.cpp" "$FAULTS/timers.cpp" -o "$test"
+    run "$test"
+done
 for t in test_pending_request_host test_read_schedule_host; do
     g++ -std=c++11 $F "$P/reader/$t.cpp" -o "$t"
     run "$t"

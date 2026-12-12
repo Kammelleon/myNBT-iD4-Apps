@@ -5,14 +5,15 @@
 #include <string.h>
 
 namespace faults {
-const unsigned proof_delay_ms = 120000;
 
 Page::Page(bmw::IDispatcher& dispatcher, const char* name, const bmw::Bundle& params, const bmw::Bundle& config)
     : PluginApp(dispatcher, bmw::BasicString<char>(name), params, config),
-      tick_(*this, &Page::tick), proof_(*this, &Page::prove), registration_(*this, &Page::subscribe),
-      created_(page_runtime::now_ms()), permission_(created_), reader_(created_), asked_(),
-      focused_(0), last_focused_(0), unit_page_(), closing_(false), subscribed_(false), pending_(false),
-      show_units_(false), units_(),
+      tick_(*this, &Page::tick), rescue_(*this, &Page::rescue), proof_(*this, &Page::prove),
+      registration_(*this, &Page::subscribe), wakeup_(wake, this), proof_clock_(startupDue, this),
+      registration_clock_(startupDue, this), created_(page_runtime::now_ms()), permission_(created_),
+      reader_(created_), asked_(), focused_(0), last_focused_(0), unit_page_(), timer_(0), queued_(0), live_(0),
+      proof_posts_(0), registration_posts_(0), proof_done_(false), closing_(false), subscribed_(false),
+      pending_(false), show_units_(false), units_(),
       read_line_(), clear_line_(), drawn_(), shown_() {
     pthread_mutex_init(&lock_, 0);
     pthread_mutex_init(&cds_lock_, 0);
@@ -42,17 +43,6 @@ void Page::registerFocus(unsigned state) {
     addHandler(state, 1, handler);
 }
 
-void Page::schedule() {
-    post(&proof_, proof_delay_ms);
-    post(&registration_, 3000);
-}
-
-void Page::prove() {
-    pthread_mutex_lock(&lock_);
-    if (!closing_) log(page_guard::prove(guard_paths) ? "proof: attempt removed" : "proof: unlink failed");
-    pthread_mutex_unlock(&lock_);
-}
-
 bool Page::focus(void* object, const bmw::Parcel& parcel) {
     const Route& route = *static_cast<Route*>(object);
     Page& page = *route.page;
@@ -68,8 +58,9 @@ bool Page::focus(void* object, const bmw::Parcel& parcel) {
     } else if (page.focused_ == route.id) {
         page.focused_ = 0;
     }
+    const unsigned ticket = schedule ? ++page.timer_ : 0;
     pthread_mutex_unlock(&page.lock_);
-    if (schedule) page.post(&page.tick_, 0);
+    if (schedule) wake(&page, ticket);
     return true;
 }
 
@@ -107,19 +98,4 @@ void Page::switchScreen(unsigned state, uint64_t now) {
     if (isConfirm(state)) permission_.visit(stateUnit(state, confirm_base), now);
 }
 
-void Page::tick() {
-    pthread_mutex_lock(&lock_);
-    if (!closing_) {
-        const uint64_t now = page_runtime::now_ms();
-        const ReaderEvent event = reader_.poll(now);
-        if (event != unchanged) apply(event, now);
-        if (focused_) draw();
-    }
-    const bool request = focused_ && !closing_;
-    const bool repeat = !closing_ && (request || reader_.running());
-    pending_ = repeat;
-    pthread_mutex_unlock(&lock_);
-    if (request) requestSamples();
-    if (repeat) post(&tick_, 500);
-}
 }

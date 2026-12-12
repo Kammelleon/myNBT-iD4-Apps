@@ -7,6 +7,7 @@
 #include "apps/fault-codes/page/permission.hpp"
 #include "apps/fault-codes/page/reader.hpp"
 #include "platform/idrive/idrive_framework.hpp"
+#include "platform/idrive/wakeup.hpp"
 #include <pthread.h>
 
 namespace faults {
@@ -34,13 +35,18 @@ private:
     static bool receive(void* object, const bmw::BasicString<unsigned short>& value);
     void registerFocus(unsigned state);
     void switchScreen(unsigned state, uint64_t now);
-    void tick();
+    static void wake(void* context, unsigned ticket);
+    static void startupDue(void* context, unsigned ticket);
+    void dispatch(unsigned slot);
+    void tick() { dispatch(1); }
+    void rescue() { dispatch(2); }
+    bool elapsed(uint64_t delay_ms) const;
     void prove();
     void subscribe();
     void requestSamples();
     void startRead(uint64_t now);
     void startClear(Unit unit, uint64_t now);
-    void apply(ReaderEvent event, uint64_t now);
+    void apply(ReaderEvent event);
 
     void draw();
     void drawHome(unsigned state);
@@ -49,7 +55,9 @@ private:
     void drawResult(unsigned state);
     void row(unsigned state, unsigned index, const char* text, bool hide_empty = false);
 
-    Task tick_, proof_, registration_;
+    enum { registration_delay_ms = 3000, proof_delay_ms = 120000 };
+    Task tick_, rescue_, proof_, registration_;
+    page_runtime::Wakeup wakeup_, proof_clock_, registration_clock_;
     const uint64_t created_;
     Permission permission_;
     Reader reader_;
@@ -57,6 +65,8 @@ private:
     Route routes_[last_state + 1], cds_routes_[2], clear_routes_[all];
     uint64_t asked_[2];
     unsigned focused_, last_focused_, unit_page_[all];
+    unsigned timer_, queued_, live_, proof_posts_, registration_posts_;
+    bool proof_done_;
     bool closing_, subscribed_, pending_, show_units_;
     UnitResult units_[all];
     char read_line_[160], clear_line_[all][160];

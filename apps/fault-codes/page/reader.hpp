@@ -15,6 +15,7 @@ public:
     bool start(Kind kind, Unit unit, uint64_t now);
     ReaderEvent poll(uint64_t now);
     bool progress(Progress& out) const;
+    uint64_t started() const { return started_; }
     bool running() const { return child_ > 0; }
 
     Operation operation;

@@ -11,4 +11,4 @@ from page_layout import TEXTS, write
 
 if __name__ == "__main__":
     build(HERE, "FaultCodes", ["entry.cpp", "page.cpp", "draw.cpp", "operations.cpp",
-                              "records.cpp", "reader.cpp", "subscriptions.cpp"], TEXTS, (), layout=write)
+                              "records.cpp", "reader.cpp", "subscriptions.cpp", "timers.cpp"], TEXTS, (), layout=write)
