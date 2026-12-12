@@ -16,3 +16,5 @@ known_hosts
 # Python
 __pycache__/
 *.pyc
+
+node_modules/

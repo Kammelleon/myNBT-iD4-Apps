@@ -1,0 +1,43 @@
+{
+  "name": "nbt-id4-plugins-installer",
+  "productName": "NBT iD4 Plugins",
+  "version": "1.0.0",
+  "private": true,
+  "license": "GPL-3.0-only",
+  "author": "Kamil Bugla (Kammelleon)",
+  "main": "installer/src/main/index.js",
+  "imports": {
+    "#nbt/*": "./installer/src/nbt/*.js",
+    "#main/*": "./installer/src/main/*.js",
+    "#tools/*": "./installer/tools/*.js",
+    "#boost/*": "./plugins/boost-and-torque/installer/*.js"
+  },
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test",
+    "dist": "electron-builder --win portable",
+    "screens": "electron installer/tools/screens.js"
+  },
+  "dependencies": {
+    "ssh2": "^1.17.0"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.kammelleon.nbtid4plugins",
+    "productName": "NBT iD4 Plugins",
+    "directories": { "output": "build/installer" },
+    "win": { "target": "portable" },
+    "files": [
+      "package.json",
+      "installer/src/**/*",
+      "plugins/*/installer/*.js",
+      "docs/images/boost-and-torque.png"
+    ],
+    "extraResources": [
+      { "from": "build/payload", "to": "payload" }
+    ]
+  }
+}
