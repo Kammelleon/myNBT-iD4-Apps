@@ -5,16 +5,30 @@ const { readFile, realpath } = require('node:fs/promises');
 const { createHash } = require('node:crypto');
 const { join, relative, isAbsolute, sep } = require('node:path');
 const { InstallError } = require('#nbt/errors');
-const { RT, PLUGIN } = require('./paths');
+const { RT, PLUGIN, LOCK, RECORDS } = require('./paths');
 
 const OLD_PAYLOAD = 'The package is from before the slots (2026-12-06): rebuild it with make_payload.py.';
 const components = path => typeof path === 'string' && path.split('/').every(part =>
   part.length && !/[^a-zA-Z0-9._-]/.test(part) && part !== '.' && part !== '..');
 
-function validEntry({ source, target, mode }) {
-  const base = typeof target === 'string' && ['{slot}', RT, PLUGIN].find(path => target.startsWith(path + '/'));
-  return components(source) && base && components(target.slice(base.length + 1)) &&
-    typeof mode === 'string' && /^[0-7]{3,4}$/.test(mode);
+const LOADER = [PLUGIN + '/libNbtAndroidAuto.so', PLUGIN + '/NbtAndroidAuto.manifest'];
+const RESERVED = new Set([LOCK, 'version', ...RECORDS]);
+const flatName = name => /^[a-zA-Z0-9._-]+$/.test(name) && name !== '.' && name !== '..' && !name.endsWith('.tmp');
+
+// one file per target: a flat name in the slot or in the runtime folder, or one of the loader pair
+function validEntry({ source, target, mode, data }) {
+  if (!components(source) || typeof mode !== 'string' || !/^[0-7]{3,4}$/.test(mode) || !data.length) return false;
+  if (LOADER.includes(target)) return true;
+  const base = ['{slot}', RT].find(path => typeof target === 'string' && target.startsWith(path + '/'));
+  const name = base && target.slice(base.length + 1);
+  return Boolean(name) && flatName(name) && !RESERVED.has(name) && name !== 'slot';
+}
+
+function checkComplete(entries) {
+  const targets = entries.map(entry => entry.target);
+  const missing = [...LOADER, '{slot}/boot.sh'].filter(target => !targets.includes(target));
+  if (missing.length) throw new InstallError('Invalid payload: missing ' + missing.join(', '));
+  if (new Set(targets).size !== targets.length) throw new InstallError('Invalid payload: a target is listed twice');
 }
 
 async function loadPayload(directory) {
@@ -45,6 +59,7 @@ async function loadPayload(directory) {
   for (const entry of entries) {
     if (!validEntry(entry)) throw new InstallError('Invalid payload target or mode: ' + entry.target);
   }
+  checkComplete(entries);
   const version = manifest.version ?? '?';
   if (typeof version !== 'string' || /[^\x20-\x7e]/.test(version)) {
     throw new InstallError('Invalid payload version: ' + version);
