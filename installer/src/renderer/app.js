@@ -28,7 +28,9 @@ function summary(state) {
   if (!connected) return 'Not connected';
   if (!state || state.error) return 'Status unavailable';
   if (state.flags?.disabled) return 'Turned off';
-  return state.installed ? 'Installed' : 'Not installed';
+  if (!state.installed) return 'Not installed';
+  // install writes armed last, so a folder without it is an install or uninstall that did not finish
+  return state.flags?.armed ? 'Installed' : 'Incomplete';
 }
 
 function render() {
@@ -39,16 +41,17 @@ function render() {
     choice.setAttribute('aria-pressed', String(choice.dataset.id === selected));
     const status = summary(states.get(choice.dataset.id));
     choice.querySelector('span').textContent = status;
-    choice.querySelector('span').dataset.tone = status === 'Installed' ? 'good' : status === 'Turned off' ? 'bad' : '';
+    choice.querySelector('span').dataset.tone = status === 'Installed' ? 'good' : ['Turned off', 'Incomplete'].includes(status) ? 'bad' : '';
     choice.disabled = busy;
   }
   byId('connect').disabled = busy;
-  byId('search').disabled = busy && !searching;
+  // the session's head unit stays fixed until Disconnect, so the form cannot point at another one
+  byId('search').disabled = (busy && !searching) || connected;
   byId('search').setAttribute('aria-busy', String(searching));
   byId('search').dataset.tip = searching ? 'Stop the search' : 'Search the ENET network (169.254.x.x) for the head unit';
   byId('connect').textContent = connected ? 'Disconnect' : 'Connect';
   byId('connect').classList.toggle('primary', !connected);
-  for (const input of form.querySelectorAll('input, select')) input.disabled = busy;
+  for (const input of form.querySelectorAll('input, select')) input.disabled = busy || connected;
   byId('app').hidden = !descriptor;
   byId('intro').hidden = Boolean(descriptor);
   if (!descriptor) return;
@@ -56,7 +59,8 @@ function render() {
   const badge = byId('install-state');
   badge.hidden = !connected;
   badge.textContent = summary(state);
-  badge.dataset.tone = state?.flags?.disabled || state?.error ? 'bad' : installed ? 'good' : '';
+  const shown = summary(state);
+  badge.dataset.tone = shown === 'Installed' ? 'good' : ['Turned off', 'Incomplete', 'Status unavailable'].includes(shown) ? 'bad' : '';
   byId('consent').hidden = consent || !connected;
   for (const action of actions) {
     const operation = action.dataset.operation;
