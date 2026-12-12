@@ -1,0 +1,1788 @@
+{
+  "check": [
+    [
+      "cksum '/opt/hmi/lib/libAppFramework.A.so'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "cat '/opt/hmi/lib/libAppFramework.A.so'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "cksum '/opt/hmi/lib/libCoreFramework.A.so'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "cat '/opt/hmi/lib/libCoreFramework.A.so'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ]
+  ],
+  "install": [
+    [
+      "cksum '/opt/hmi/lib/libAppFramework.A.so'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "cat '/opt/hmi/lib/libAppFramework.A.so'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "cksum '/opt/hmi/lib/libCoreFramework.A.so'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "cat '/opt/hmi/lib/libCoreFramework.A.so'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "mkdir '/var/opt/hmi/data/rw/Plugins/BoostAndTorque'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/libBoostAndTorque.so'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/libBoostAndTorque.so'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.xml'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.xml'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque_ALL_Texts.zip'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque_ALL_Texts.zip'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque_ALL_Images.zip'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque_ALL_Images.zip'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.manifest'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.manifest'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/armed'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/armed'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/attempt'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/attempt'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/disabled'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/disabled'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/speed'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/speed'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/nbt_boost'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/nbt_boost'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/libBoostAndTorque.so.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/libBoostAndTorque.so.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.xml.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.xml.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque_ALL_Texts.zip.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque_ALL_Texts.zip.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque_ALL_Images.zip.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque_ALL_Images.zip.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.manifest.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.manifest.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/armed.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/armed.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/attempt.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/attempt.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/disabled.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/disabled.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/speed.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/speed.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/nbt_boost.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/nbt_boost.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "rm -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.manifest'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "rm -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/armed'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "chmod 0755 '/var/opt/hmi/data/rw/Plugins/BoostAndTorque'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "rm -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/libBoostAndTorque.so.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "cat > '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/libBoostAndTorque.so.tmp'",
+      "840c6af966a15215a6ecbc226f26eb970b8a243f95b654bf868ed6c44d6a0a15"
+    ],
+    [
+      "cat '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/libBoostAndTorque.so.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "chmod 0755 '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/libBoostAndTorque.so.tmp' && mv '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/libBoostAndTorque.so.tmp' '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/libBoostAndTorque.so'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "rm -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.xml.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "cat > '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.xml.tmp'",
+      "75674799c03515726cba180859d51b53660dc9c659337d5aecf2e4e4100adc15"
+    ],
+    [
+      "cat '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.xml.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "chmod 0644 '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.xml.tmp' && mv '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.xml.tmp' '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.xml'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "rm -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque_ALL_Texts.zip.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "cat > '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque_ALL_Texts.zip.tmp'",
+      "3a05d7f8ece941246e72bd05f68932058cfbf32b51c44c534c0a53ab339edf22"
+    ],
+    [
+      "cat '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque_ALL_Texts.zip.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "chmod 0644 '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque_ALL_Texts.zip.tmp' && mv '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque_ALL_Texts.zip.tmp' '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque_ALL_Texts.zip'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "rm -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque_ALL_Images.zip.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "cat > '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque_ALL_Images.zip.tmp'",
+      "9dfcdaad8b2bcfc367865f0b219bf6f62d07367f8c448fc77702b03281ae30c4"
+    ],
+    [
+      "cat '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque_ALL_Images.zip.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "chmod 0644 '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque_ALL_Images.zip.tmp' && mv '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque_ALL_Images.zip.tmp' '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque_ALL_Images.zip'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "rm -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.manifest.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "cat > '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.manifest.tmp'",
+      "613331082fd18a2dcded80933c56991b1f62c674a03226b480dd19f4a31ece01"
+    ],
+    [
+      "cat '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.manifest.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "chmod 0644 '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.manifest.tmp' && mv '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.manifest.tmp' '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.manifest'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "rm -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/nbt_boost.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "cat > '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/nbt_boost.tmp'",
+      "4fb6f40d8cb2b0b6be046512e0ca8e973ab42afde38bd6b8cedd7a331a1235d9"
+    ],
+    [
+      "cat '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/nbt_boost.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "chmod 0755 '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/nbt_boost.tmp' && mv '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/nbt_boost.tmp' '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/nbt_boost'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "rm -f '/fs/ram3/nbt_boost'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "rm -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/disabled'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "rm -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/attempt'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "rm -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/disabled.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "rm -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/attempt.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "rm -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/armed.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "cat > '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/armed.tmp'",
+      "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+    ],
+    [
+      "cat '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/armed.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "chmod 0644 '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/armed.tmp' && mv '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/armed.tmp' '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/armed'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ]
+  ],
+  "uninstall": [
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -d '/var/opt/hmi/data/rw/Plugins/BoostAndTorque'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/libBoostAndTorque.so'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/libBoostAndTorque.so'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/libBoostAndTorque.so'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.xml'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.xml'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.xml'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque_ALL_Texts.zip'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque_ALL_Texts.zip'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque_ALL_Texts.zip'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque_ALL_Images.zip'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque_ALL_Images.zip'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque_ALL_Images.zip'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.manifest'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.manifest'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.manifest'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/armed'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/armed'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/armed'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/attempt'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/attempt'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/disabled'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/disabled'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/speed'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/speed'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/nbt_boost'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/nbt_boost'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/nbt_boost'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/libBoostAndTorque.so.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/libBoostAndTorque.so.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.xml.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.xml.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque_ALL_Texts.zip.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque_ALL_Texts.zip.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque_ALL_Images.zip.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque_ALL_Images.zip.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.manifest.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.manifest.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/armed.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/armed.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/attempt.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/attempt.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/disabled.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/disabled.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/speed.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/speed.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/nbt_boost.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/nbt_boost.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "rm -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.manifest'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "rm -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/libBoostAndTorque.so'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "rm -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.xml'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "rm -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque_ALL_Texts.zip'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "rm -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque_ALL_Images.zip'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "rm -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/armed'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "rm -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/attempt'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "rm -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/disabled'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "rm -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/speed'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "rm -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/nbt_boost'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "rm -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/libBoostAndTorque.so.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "rm -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.xml.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "rm -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque_ALL_Texts.zip.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "rm -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque_ALL_Images.zip.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "rm -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.manifest.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "rm -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/armed.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "rm -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/attempt.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "rm -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/disabled.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "rm -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/speed.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "rm -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/nbt_boost.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "rm -f '/fs/ram3/nbt_boost'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "rmdir '/var/opt/hmi/data/rw/Plugins/BoostAndTorque'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ]
+  ],
+  "uninstall-absent": [
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ]
+  ],
+  "speed-1": [
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -d '/var/opt/hmi/data/rw/Plugins/BoostAndTorque'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/libBoostAndTorque.so'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/libBoostAndTorque.so'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/libBoostAndTorque.so'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.xml'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.xml'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.xml'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque_ALL_Texts.zip'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque_ALL_Texts.zip'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque_ALL_Texts.zip'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque_ALL_Images.zip'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque_ALL_Images.zip'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque_ALL_Images.zip'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.manifest'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.manifest'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.manifest'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/armed'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/armed'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/armed'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/attempt'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/attempt'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/disabled'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/disabled'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/speed'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/speed'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/nbt_boost'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/nbt_boost'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/nbt_boost'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/libBoostAndTorque.so.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/libBoostAndTorque.so.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.xml.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.xml.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque_ALL_Texts.zip.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque_ALL_Texts.zip.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque_ALL_Images.zip.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque_ALL_Images.zip.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.manifest.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.manifest.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/armed.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/armed.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/attempt.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/attempt.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/disabled.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/disabled.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/speed.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/speed.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/nbt_boost.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/nbt_boost.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "rm -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/speed.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "cat > '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/speed.tmp'",
+      "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+    ],
+    [
+      "cat '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/speed.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "chmod 0644 '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/speed.tmp' && mv '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/speed.tmp' '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/speed'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ]
+  ],
+  "speed-2": [
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -d '/var/opt/hmi/data/rw/Plugins/BoostAndTorque'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/libBoostAndTorque.so'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/libBoostAndTorque.so'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/libBoostAndTorque.so'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.xml'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.xml'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.xml'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque_ALL_Texts.zip'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque_ALL_Texts.zip'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque_ALL_Texts.zip'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque_ALL_Images.zip'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque_ALL_Images.zip'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque_ALL_Images.zip'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.manifest'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.manifest'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.manifest'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/armed'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/armed'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/armed'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/attempt'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/attempt'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/disabled'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/disabled'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/speed'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/speed'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/nbt_boost'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/nbt_boost'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/nbt_boost'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/libBoostAndTorque.so.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/libBoostAndTorque.so.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.xml.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.xml.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque_ALL_Texts.zip.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque_ALL_Texts.zip.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque_ALL_Images.zip.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque_ALL_Images.zip.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.manifest.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.manifest.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/armed.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/armed.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/attempt.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/attempt.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/disabled.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/disabled.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/speed.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/speed.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/nbt_boost.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/nbt_boost.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "rm -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/speed.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "cat > '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/speed.tmp'",
+      "53c234e5e8472b6ac51c1ae1cab3fe06fad053beb8ebfd8977b010655bfdd3c3"
+    ],
+    [
+      "cat '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/speed.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "chmod 0644 '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/speed.tmp' && mv '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/speed.tmp' '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/speed'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ]
+  ],
+  "speed-3": [
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -d '/var/opt/hmi/data/rw/Plugins/BoostAndTorque'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/libBoostAndTorque.so'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/libBoostAndTorque.so'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/libBoostAndTorque.so'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.xml'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.xml'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.xml'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque_ALL_Texts.zip'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque_ALL_Texts.zip'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque_ALL_Texts.zip'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque_ALL_Images.zip'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque_ALL_Images.zip'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque_ALL_Images.zip'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.manifest'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.manifest'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.manifest'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/armed'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/armed'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/armed'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/attempt'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/attempt'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/disabled'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/disabled'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/speed'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/speed'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/nbt_boost'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/nbt_boost'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/nbt_boost'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/libBoostAndTorque.so.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/libBoostAndTorque.so.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.xml.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.xml.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque_ALL_Texts.zip.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque_ALL_Texts.zip.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque_ALL_Images.zip.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque_ALL_Images.zip.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.manifest.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.manifest.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/armed.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/armed.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/attempt.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/attempt.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/disabled.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/disabled.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/speed.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/speed.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/nbt_boost.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/nbt_boost.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "rm -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/speed.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "cat > '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/speed.tmp'",
+      "1121cfccd5913f0a63fec40a6ffd44ea64f9dc135c66634ba001d10bcf4302a2"
+    ],
+    [
+      "cat '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/speed.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "chmod 0644 '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/speed.tmp' && mv '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/speed.tmp' '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/speed'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ]
+  ],
+  "status": [
+    [
+      "cat '/fs/ram3/nbt-aa-torque'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "cat '/fs/ram3/nbt-aa-boost-v2'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "cat '/fs/ram3/nbt-boost-and-torque-want'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -d '/var/opt/hmi/data/rw/Plugins/BoostAndTorque'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/armed'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/attempt'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/disabled'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/speed'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/speed'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "cat '/fs/ram3/nbt-boost-and-torque.log'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ]
+  ],
+  "logs": [
+    [
+      "cat '/fs/ram3/nbt-boost-and-torque.log'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "cat '/fs/ram3/nbt-aa-boost.log'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ]
+  ],
+  "boost-once": [
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -d '/var/opt/hmi/data/rw/Plugins/BoostAndTorque'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/nbt_boost'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/libBoostAndTorque.so'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/libBoostAndTorque.so'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/libBoostAndTorque.so'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.xml'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.xml'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.xml'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque_ALL_Texts.zip'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque_ALL_Texts.zip'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque_ALL_Texts.zip'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque_ALL_Images.zip'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque_ALL_Images.zip'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque_ALL_Images.zip'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.manifest'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.manifest'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.manifest'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/armed'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/armed'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/armed'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/attempt'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/attempt'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/disabled'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/disabled'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/speed'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/speed'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/nbt_boost'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/nbt_boost'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/nbt_boost'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/libBoostAndTorque.so.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/libBoostAndTorque.so.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.xml.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.xml.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque_ALL_Texts.zip.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque_ALL_Texts.zip.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque_ALL_Images.zip.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque_ALL_Images.zip.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.manifest.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.manifest.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/armed.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/armed.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/attempt.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/attempt.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/disabled.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/disabled.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/speed.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/speed.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/nbt_boost.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/nbt_boost.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "cp '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/nbt_boost' '/fs/ram3/nbt_boost' && chmod 700 '/fs/ram3/nbt_boost' && LD_LIBRARY_PATH=/opt/sys/lib:/lib:/usr/lib '/fs/ram3/nbt_boost' --once --verbose 2>&1",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ]
+  ],
+  "boost-run-60": [
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -d '/var/opt/hmi/data/rw/Plugins/BoostAndTorque'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/nbt_boost'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/libBoostAndTorque.so'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/libBoostAndTorque.so'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/libBoostAndTorque.so'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.xml'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.xml'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.xml'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque_ALL_Texts.zip'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque_ALL_Texts.zip'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque_ALL_Texts.zip'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque_ALL_Images.zip'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque_ALL_Images.zip'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque_ALL_Images.zip'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.manifest'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.manifest'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.manifest'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/armed'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/armed'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/armed'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/attempt'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/attempt'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/disabled'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/disabled'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/speed'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/speed'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/nbt_boost'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/nbt_boost'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/nbt_boost'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/libBoostAndTorque.so.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/libBoostAndTorque.so.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.xml.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.xml.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque_ALL_Texts.zip.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque_ALL_Texts.zip.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque_ALL_Images.zip.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque_ALL_Images.zip.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.manifest.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.manifest.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/armed.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/armed.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/attempt.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/attempt.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/disabled.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/disabled.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/speed.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/speed.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -L '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/nbt_boost.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/nbt_boost.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "cp '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/nbt_boost' '/fs/ram3/nbt_boost' && chmod 700 '/fs/ram3/nbt_boost' && LD_LIBRARY_PATH=/opt/sys/lib:/lib:/usr/lib '/fs/ram3/nbt_boost' --seconds 60 2>&1",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ]
+  ]
+}

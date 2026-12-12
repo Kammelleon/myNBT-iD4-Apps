@@ -1,0 +1,100 @@
+// SPDX-License-Identifier: GPL-3.0-only
+const { app } = require('electron');
+const fs = require('node:fs/promises');
+const { mkdirSync } = require('node:fs');
+const { join } = require('node:path');
+const { setTimeout: delay } = require('node:timers/promises');
+const { registerHandlers } = require('#main/ipc');
+const { openWindow } = require('#main/window');
+const { FILES, DIRECTORY, FRAMEWORK } = require('#boost/paths');
+const { FakeHeadUnit } = require('./fake-head-unit');
+const { elf, fakePayload } = require('./fake-payload');
+
+const root = process.cwd();
+const output = join(root, 'build/screens');
+const work = join(root, 'build/screens-work');
+const profile = join(work, 'profile');
+mkdirSync(profile, { recursive: true });
+app.setPath('userData', profile);
+app.setPath('sessionData', profile);
+app.setPath('crashDumps', profile);
+app.commandLine.appendSwitch('disable-background-networking');
+app.commandLine.appendSwitch('force-device-scale-factor', '1');
+app.disableHardwareAcceleration();
+
+async function screenshots() {
+  const workDir = await fs.mkdtemp(join(work, 'run-'));
+  const consent = join(workDir, 'consent');
+  const payload = join(workDir, 'payload');
+  const fake = new FakeHeadUnit(join(workDir, 'car'));
+  try {
+    await fs.mkdir(output, { recursive: true });
+    await fake.seed();
+    await fakePayload(join(payload, 'boost-and-torque'));
+    registerHandlers({
+      root, payload, userData: consent,
+      connectHeadUnit: async ({ user, host, port }, log) => {
+        log('SSH ' + user + '@' + host + ':' + port + '  host key ssh-rsa ' + '0'.repeat(32));
+        return fake;
+      },
+    });
+
+    const { window, loaded } = openWindow(root, { offscreen: true });
+    await loaded;
+    const evaluate = script => window.webContents.executeJavaScript(script);
+    async function until(condition) {
+      for (let tries = 0; tries < 200; tries += 1) {
+        if (await evaluate(condition)) return;
+        await delay(50);
+      }
+      throw new Error('Screenshot state unavailable: ' + condition);
+    }
+    async function save(name) {
+      await evaluate('window.scrollTo(0, 0)');
+      await delay(100);
+      const capture = await window.webContents.capturePage();
+      if (capture.isEmpty()) throw new Error('Screenshot is empty: ' + name);
+      await fs.writeFile(join(output, name + '.png'), capture.toPNG());
+      console.log('Saved build/screens/' + name + '.png');
+    }
+
+    await until("!document.querySelector('#plugin').hidden && !document.querySelector('#consent').hidden && " +
+      "document.querySelector('#plugin-image').naturalWidth > 0");
+    await save('consent');
+    await evaluate("document.querySelector('#understands').click(); document.querySelector('#accepts-risk').click()");
+    await until("document.querySelector('#consent').hidden");
+    await save('disconnected');
+
+    await evaluate("document.querySelector('#connection').requestSubmit()");
+    await until("document.querySelector('#connection-state').textContent === 'Connected'");
+    await save('connected-not-installed');
+
+    const pause = Promise.withResolvers();
+    fake.beforeCommand = command => command === "cat > '" + DIRECTORY + '/' + FILES[2] + ".tmp'" ? pause.promise : undefined;
+    const installButton = "document.querySelector('[data-operation=install]')";
+    await evaluate(installButton + '.click()');
+    try {
+      await until("document.querySelector('#steps [aria-current=step]')?.textContent === 'Copy files (2/6)'");
+      await save('installing');
+    } finally {
+      pause.resolve();
+      fake.beforeCommand = null;
+    }
+
+    await until("document.querySelector('#message').textContent.startsWith('Installed.')");
+    await save('installed');
+
+    await fs.writeFile(fake.path(FRAMEWORK['libCoreFramework.A.so']), elf([], ['core_export']));
+    await evaluate(installButton + '.click()');
+    await until("document.querySelector('#message').textContent.startsWith('Missing framework symbols:')");
+    await save('error');
+    window.destroy();
+  } finally {
+    await fs.rm(workDir, { recursive: true, force: true });
+  }
+}
+
+app.whenReady().then(screenshots).then(() => app.exit(0)).catch(error => {
+  console.error(error.message);
+  app.exit(1);
+});
