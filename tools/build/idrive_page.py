@@ -61,7 +61,7 @@ def build_images(target, frames):
         raise ValueError(f"{target.name} exceeds {IMAGE_LIMIT_BYTES:,} bytes")
 
 
-def build(page, name, sources, labels, frames):
+def build(page, name, sources, labels, frames, layout=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--sdp", type=Path, default=qnx.sdp_root())
     parser.add_argument("--fw", type=Path, required=True, help="directory with the two Classic HMI framework libraries")
@@ -72,8 +72,13 @@ def build(page, name, sources, labels, frames):
         staging = Path(temp)
         library = staging / ("lib" + name + ".so")
         nm, providers = build_library(args, library, [page / source for source in sources])
-        for ext in (".xml", ".manifest"):
-            shutil.copyfile(page / (name + ext), staging / (name + ext))
+        xml = staging / (name + ".xml")
+        if layout is None:
+            shutil.copyfile(page / xml.name, xml)
+        else:
+            layout(xml)
+        manifest = name + ".manifest"
+        shutil.copyfile(page / manifest, staging / manifest)
         with ZipFile(staging / (name + "_ALL_Texts.zip"), "w", ZIP_DEFLATED) as texts:
             entries = "".join(f"{i}={text}\n" for i, text in enumerate(labels, 1))
             for language in LANGUAGES:
