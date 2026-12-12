@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// Delay one dispatch using elapsed time even when the head unit sets its wall clock.
-#ifndef APPS_BOOST_SPORT_PAGE_WAKEUP_HPP
-#define APPS_BOOST_SPORT_PAGE_WAKEUP_HPP
+// delay a dispatch using elapsed time across wall-clock changes
+#ifndef PLATFORM_IDRIVE_WAKEUP_HPP
+#define PLATFORM_IDRIVE_WAKEUP_HPP
 #include <errno.h>
 #include <pthread.h>
 #include <time.h>
 
-namespace sport_page {
+namespace page_runtime {
 class Wakeup {
 public:
     typedef void (*Notify)(void*, unsigned);
