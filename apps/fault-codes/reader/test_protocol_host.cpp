@@ -16,6 +16,12 @@ void udsRecords() {
     const uint8_t wrong[] = {0x59, 3, 0xFF, 0x18, 0, 1, 0xAD};
     assert(decode(read, empty, sizeof empty, true).state == kOk);
     assert(decode(read, empty, sizeof empty, true).faults.empty());
+    const uint8_t unsupported[] = {0x59, 2, 0x01};
+    const uint8_t pending_only[] = {0x59, 2, 0x04};
+    const uint8_t confirmed_only[] = {0x59, 2, 0x08};
+    assert(decode(read, unsupported, sizeof unsupported, true).state == kIncomplete);
+    assert(decode(read, pending_only, sizeof pending_only, true).state == kOk);
+    assert(decode(read, confirmed_only, sizeof confirmed_only, true).state == kOk);
     const Reply good = decode(read, list, sizeof list, true);
     assert(good.state == kOk && good.faults.size() == 2);
     assert(good.faults[0].code == 0x180001 && good.faults[0].status == 0xAD);

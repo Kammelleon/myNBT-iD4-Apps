@@ -35,13 +35,16 @@ void Tunnel::receive(const most::View& m, most::MsgClass kind, void* self) {
         !matches(m, t.target_, t.device_)) return;
 
     if (kind == most::kNormal || kind == most::kNoInfo) {
-        if (t.fragments_.active()) t.accept(t.fragments_.decode(t.request_, false), at_ms);
-        else t.accept(decodeTunnel(t.request_, m.data, m.len, true), at_ms);
+        const Reply reply = decodeTunnel(t.request_, m.data, m.len, true);
+        if (reply.state == kUnrelated) return;
+        t.accept(t.fragments_.active() ? t.fragments_.decode(t.request_, false) : reply, at_ms);
         return;
     }
+    if (kind != most::kSegFirst && !t.fragments_.active()) return;
     const bool appended = t.fragments_.add(m, kind);
     if (!appended || kind == most::kSegLast) {
-        t.accept(t.fragments_.decode(t.request_, appended), at_ms);
+        const Reply reply = t.fragments_.decode(t.request_, appended);
+        if (reply.state != kUnrelated) t.accept(reply, at_ms);
         t.fragments_.reset();
     }
 }

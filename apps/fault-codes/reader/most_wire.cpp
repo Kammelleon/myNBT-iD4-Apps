@@ -39,6 +39,12 @@ most::Msg tunnelRequest(const Request& req, unsigned target) {
     return msg;
 }
 
+static bool anotherService(const Request& req, const uint8_t* p, size_t size) {
+    if (!size || (p[0] == 0x7F && size != 3)) return false;
+    const int service = p[0] == 0x7F ? p[1] : p[0] - 0x40;
+    return service != req.service() && (service == kIdentify || service == kRead || service == kClear);
+}
+
 Reply decodeTunnel(const Request& req, const uint8_t* p, size_t size, bool complete) {
     Reply reply(kIncomplete);
     reply.bytes = size;
@@ -48,7 +54,9 @@ Reply decodeTunnel(const Request& req, const uint8_t* p, size_t size, bool compl
     if (size < 9 || p[2] != 0x71 || p[3] != 1 || be16(p + 4) != 0x0F0B || p[6] != kEngine)
         return reply;
     const size_t declared = be16(p + 7);
-    reply = decode(req, p + 9, std::min(size - 9, declared), complete && size - 9 == declared);
+    const bool full = complete && size - 9 == declared;
+    if (full && anotherService(req, p + 9, declared)) reply.state = kUnrelated;
+    else reply = decode(req, p + 9, std::min(size - 9, declared), full);
     reply.bytes = size;
     return reply;
 }

@@ -10,7 +10,8 @@
 namespace faults {
 
 enum { kEngine = 0x12, kHead = 0x63, kListed = 64, kReplyBytes = 4096 };
-enum State { kOk, kNoReply, kRefused, kIncomplete, kBusy, kPending, kRoutineRefused, kLink };
+enum State { kOk, kNoReply, kRefused, kIncomplete, kBusy, kPending, kRoutineRefused,
+             kLink, kLate, kUnknown, kUnrelated };
 enum Service { kIdentify = 0x22, kRead = 0x19, kClear = 0x14 };
 
 struct Request {

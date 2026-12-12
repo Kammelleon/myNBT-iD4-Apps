@@ -38,7 +38,7 @@ Reply decode(const Request& req, const uint8_t* p, size_t size, bool complete) {
             const Fault fault = {(unsigned(p[i]) << 16) | be16(p + i + 1), p[i + 3]};
             if (reply.total++ < kListed) reply.faults.push_back(fault);
         }
-        if (complete && (size - 3) % 4 == 0) reply.state = kOk;
+        if (complete && (p[2] & req.bytes[2]) && (size - 3) % 4 == 0) reply.state = kOk;
     }
     return reply;
 }

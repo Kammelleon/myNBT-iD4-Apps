@@ -61,7 +61,6 @@ private:
         const Reply identity = ask(address, transport, kIdentify, "identifying");
         Reply reply = ask(address, transport, kRead, op_.clear() ? "rereading" : "reading");
         memcpy(reply.variant, identity.variant, sizeof reply.variant);
-        if (identity.state == kIncomplete && reply.state != kRefused) reply.state = kIncomplete;
         return result + unitRecord(address, reply, folder, deadline_ms_);
     }
 
