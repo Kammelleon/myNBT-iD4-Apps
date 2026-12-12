@@ -7,7 +7,7 @@ const { createHash } = require('node:crypto');
 const { test } = require('node:test');
 const { fileURLToPath } = require('node:url');
 const { discoverApps } = require('#main/apps');
-const { RT, PLUGIN, SLOT_FILE, SLOT_INFO } = require('#nbt/phone/paths');
+const { RT, PLUGIN, SLOT_FILE, SLOT_INFO, SLOT_FILES, RT_FILES, REQUIRED } = require('#nbt/phone/paths');
 const { refused, readsOnly } = require('#nbt/phone/command-safety');
 
 const ROOT = resolve(__dirname, '../..');
@@ -51,13 +51,17 @@ function scripted(answers, commands) {
 
 test('phone status reads the loader, selected version and running slot without writes', async () => {
   const commands = [];
-  const complete = [[0, ''], [0, 'running=a\nselected=b\n'], [0, '\x1fb\n'], [0, 'sample-version\n'], [1, '']];
+  const complete = [[0, ''], [0, 'running=a\nselected=b\n'], [0, '\x1fb\n'], [0, 'sample-version\n'], [0, ''],
+    [1, ''], [0, '1 0\n']];
   assert.deepEqual(await phone.status(scripted(complete, commands), quiet), { installed: true, selected: 'b',
     running: 'a', version: 'sample-version', flags: { armed: true, disabled: false } });
   assert.deepEqual(commands, [
     `test -d '${PLUGIN}' && test -f '${PLUGIN}/libNbtAndroidAuto.so' && ` +
       `test -f '${PLUGIN}/NbtAndroidAuto.manifest' && test -d '${RT}'`,
-    `cat '${SLOT_INFO}'`, `cat '${SLOT_FILE}'`, `cat '${RT}/slot-b/version'`, `test -e '${RT}/disabled'`,
+    `cat '${SLOT_INFO}'`, `cat '${SLOT_FILE}'`, `cat '${RT}/slot-b/version'`,
+    `test -f '${RT}/slot-b/boot.sh' && test -f '${RT}/slot-b/libNbtAndroidAutoMain.so' && ` +
+      `test ! -e '${RT}/slot-b/installing'`,
+    `test -e '${RT}/disabled'`, `cat '${RT}/boot.guard'`,
   ]);
   const absent = [[1, ''], [1, ''], [1, ''], [1, ''], [1, '']];
   assert.deepEqual(await phone.status(scripted(absent, []), quiet), { installed: false, selected: 'a',
@@ -66,21 +70,26 @@ test('phone status reads the loader, selected version and running slot without w
 
 test('phone status shows a half-removed package as incomplete and a turned-off one as disabled', async () => {
   const commands = [];
-  const partial = [[1, ''], [0, ''], [1, ''], [1, ''], [1, ''], [1, '']];
+  const partial = [[1, ''], [0, ''], [1, ''], [1, ''], [1, '']];
   const state = await phone.status(scripted(partial, commands), quiet);
   assert.deepEqual([state.installed, state.flags], [true, { armed: false, disabled: false }]);
   assert.equal(commands[1], `test -e '${PLUGIN}' -o -e '${RT}'`);
-  const off = [[0, ''], [0, 'running=disabled\n'], [0, 'a\n'], [0, 'v1\n']];
+  const off = [[0, ''], [0, 'running=disabled\n'], [0, 'a\n'], [0, 'v1\n'], [0, '']];
   const turnedOff = await phone.status(scripted(off, []), quiet);
   assert.deepEqual([turnedOff.installed, turnedOff.flags], [true, { armed: true, disabled: true }]);
+  const guarded = [[0, ''], [0, 'running=a\n'], [0, 'a\n'], [0, 'v1\n'], [0, ''], [1, ''], [0, '0 2\n']];
+  assert.equal((await phone.status(scripted(guarded, []), quiet)).flags.disabled, true);
+  const locked = [[0, ''], [0, 'running=a\n'], [0, 'a\n'], [0, 'v1\n'], [1, '']];
+  assert.deepEqual((await phone.status(scripted(locked, []), quiet)).flags, { armed: false, disabled: false });
 });
 
 test('a phone payload without the loader pair or with odd targets is refused before any command', async t => {
   const directory = await fs.mkdtemp(join(ROOT, 'build', 'phone-payload-'));
   t.after(() => fs.rm(directory, { force: true, recursive: true }));
   const file = (source, target, data = 'x') => ({ source, target, mode: '644', data });
-  const good = [file('slot/boot.sh', '{slot}/boot.sh'), file('plugin/loader', PLUGIN + '/libNbtAndroidAuto.so'),
-    file('plugin/manifest', PLUGIN + '/NbtAndroidAuto.manifest'), file('rt/icon', RT + '/icon.png')];
+  const good = [...REQUIRED.map(name => file('slot/' + name, '{slot}/' + name)),
+    file('plugin/loader', PLUGIN + '/libNbtAndroidAuto.so'), file('plugin/manifest', PLUGIN + '/NbtAndroidAuto.manifest'),
+    file('rt/icon', RT + '/carplay.oem-icon.png')];
   async function load(entries) {
     for (const { source, data } of entries) {
       await fs.mkdir(join(directory, source, '..'), { recursive: true });
@@ -91,8 +100,11 @@ test('a phone payload without the loader pair or with odd targets is refused bef
     await fs.writeFile(join(directory, 'manifest.json'), JSON.stringify({ layout: 'slots', version: 'v', files }));
     return phone.loadPayload(directory);
   }
-  assert.equal((await load(good)).files.length, 4);
-  await assert.rejects(load(good.slice(0, 2)), /missing .*NbtAndroidAuto\.manifest/);
+  assert.equal((await load(good)).files.length, good.length);
+  await assert.rejects(load(good.filter(({ target }) => !target.endsWith('nbt_carplay'))), /missing \{slot\}\/nbt_carplay/);
+  await assert.rejects(load(good.filter(({ target }) => !target.endsWith('.manifest'))), /missing .*\.manifest/);
+  await assert.rejects(load([...good, file('rt/s', RT + '/slot-b')]), /Invalid payload target/);
+  await assert.rejects(load([...good, file('slot/v', '{slot}/vid.dpi')]), /Invalid payload target/);
   await assert.rejects(load([...good, file('slot/x', '{slot}/sub/x')]), /Invalid payload target/);
   await assert.rejects(load([...good, file('slot/y', RT + '/slot-a/native_service')]), /Invalid payload target/);
   await assert.rejects(load([...good, file('slot/z', '{slot}/proven')]), /Invalid payload target/);
@@ -104,4 +116,12 @@ test('phone remote refuses a command before reaching the transport', async () =>
   const remote = phone.remote({ execute() { assert.fail('transport was reached'); } });
   await assert.rejects(remote.run(`rm -rf '${RT}/slot-a/..'`), /Refused.*'\.\.' in/);
   assert.throws(() => remote.read(`touch '${RT}/file'`), /Expected a read-only command/);
+});
+
+test('the Apps Manager accepts exactly the files make_payload.py can produce', async () => {
+  const source = await fs.readFile(join(ROOT, 'installer', 'make_payload.py'), 'utf8');
+  const slot = [...new Set([...source.matchAll(/SLOT \+ '\/([^']+)'/g)].map(([, name]) => name))].sort();
+  const runtime = [...source.matchAll(/RT \+ '\/([^']+)'/g)].map(([, name]) => name);
+  assert.deepEqual([...SLOT_FILES].sort(), slot);
+  assert.deepEqual(RT_FILES, runtime);
 });

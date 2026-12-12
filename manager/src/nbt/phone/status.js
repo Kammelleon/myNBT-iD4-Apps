@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // read the selected and running phone package slots
-const { RT, PLUGIN, SLOT_FILE, SLOT_INFO, quote } = require('./paths');
+const { RT, PLUGIN, SLOT_FILE, SLOT_INFO, LOCK, quote } = require('./paths');
 
 const ascii = data => data.toString('latin1').replace(/[^\x00-\x7f]/g, '\uFFFD');
 // the characters Python's str.strip() and str.split() treat as whitespace
@@ -21,6 +21,21 @@ async function slotState(nbt) {
   return { running, selected, disabled };
 }
 
+// the loader skips a slot that is still locked or misses its start files
+async function slotComplete(nbt, slot) {
+  const { code } = await nbt.read(`test -f '${slot}/boot.sh' && test -f '${slot}/libNbtAndroidAutoMain.so' && ` +
+    `test ! -e '${slot}/${LOCK}'`);
+  return code === 0;
+}
+
+// the disabled mark, or boot.sh's restart guard after two starts in a row without the service
+async function turnedOff(nbt) {
+  if ((await nbt.read(`test -e '${RT}/disabled'`)).code === 0) return true;
+  const { code, stdout } = await nbt.read(`cat '${RT}/boot.guard'`);
+  const skipped = code === 0 ? split(ascii(stdout))[1] : undefined;
+  return /^\d+$/.test(skipped ?? '') && Number(skipped) >= 2;
+}
+
 function packageStatus(installed, running, selected, version, { complete = installed, disabled = false } = {}) {
   return { installed, running, selected, version, flags: { armed: complete, disabled } };
 }
@@ -29,13 +44,14 @@ async function status(nbt, log = console.log) {
   const loader = quote(PLUGIN + '/libNbtAndroidAuto.so');
   const manifest = quote(PLUGIN + '/NbtAndroidAuto.manifest');
   const command = `test -d ${quote(PLUGIN)} && test -f ${loader} && test -f ${manifest} && test -d ${quote(RT)}`;
-  const complete = (await nbt.read(command)).code === 0;
+  const pair = (await nbt.read(command)).code === 0;
   // an install or uninstall that stopped half way leaves one of the folders
-  const installed = complete || (await nbt.read(`test -e ${quote(PLUGIN)} -o -e ${quote(RT)}`)).code === 0;
+  const installed = pair || (await nbt.read(`test -e ${quote(PLUGIN)} -o -e ${quote(RT)}`)).code === 0;
   const { running, selected, disabled: loaderOff } = await slotState(nbt);
   const { code, stdout } = await nbt.read(`cat '${RT}/slot-${selected}/version'`);
   const version = code === 0 ? strip(ascii(stdout)) || null : null;
-  const disabled = installed && (loaderOff || (await nbt.read(`test -e '${RT}/disabled'`)).code === 0);
+  const complete = pair && await slotComplete(nbt, `${RT}/slot-${selected}`);
+  const disabled = complete && (loaderOff || await turnedOff(nbt));
   const state = !installed ? 'not installed' : disabled ? 'turned off' : complete ? 'installed' : 'incomplete';
   log(`Phone package: ${state}, selected slot ${selected.toUpperCase()}` +
     `, running slot ${running?.toUpperCase() ?? 'none'}${version ? ', version ' + version : ''}.`);
