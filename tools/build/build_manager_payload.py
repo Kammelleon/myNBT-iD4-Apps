@@ -47,6 +47,12 @@ def main():
     run("node", "manager/tools/stage_payload.js", "engine-temperatures", temperatures)
     run(sys.executable, "-B", REPOSITORY / "apps/boost-sport/build.py", "--fw", args.hmi_libs)
     run("node", "apps/boost-sport/installer/stage.js")
+    faults = REPOSITORY / "build" / "fault-codes"
+    reader_build = REPOSITORY / "apps/fault-codes/reader/build.py"
+    if reader_build.is_file():
+        run(sys.executable, "-B", reader_build, "--out", faults / "reader")
+    run(sys.executable, REPOSITORY / "apps/fault-codes/page/build.py", "--fw", args.hmi_libs, "--out", faults / "page")
+    run("node", "manager/tools/stage_payload.js", "fault-codes", faults / "page")
 
 
 if __name__ == "__main__":
