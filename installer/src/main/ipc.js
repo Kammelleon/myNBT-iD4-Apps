@@ -2,14 +2,17 @@
 const { BrowserWindow, dialog, ipcMain } = require('electron');
 const { join } = require('node:path');
 const { DEFAULT_HOST, connect } = require('#nbt/ssh');
+const { discover } = require('#nbt/discover');
 const { InstallError } = require('#nbt/errors');
 const { consentStore } = require('./consent');
 const { discoverPlugins } = require('./plugins');
 
-function registerHandlers({ root, payload, userData, plugins = discoverPlugins(root), connectHeadUnit = connect }) {
+function registerHandlers({ root, payload, userData, plugins = discoverPlugins(root), connectHeadUnit = connect,
+  findHeadUnit = discover }) {
   const consent = consentStore(userData);
   let transport;
   let busy = false;
+  let search;
 
   function handle(channel, action, exclusive = false) {
     ipcMain.handle(channel, async (event, args) => {
@@ -38,6 +41,17 @@ function registerHandlers({ root, payload, userData, plugins = discoverPlugins(r
     plugins: [...plugins.values()].map(({ id, name, description, image, fileCount, readerDurations }) =>
       ({ id, name, description, image, fileCount, readerDurations })),
   }));
+
+  handle('installer:search', async (_args, { log, send }) => {
+    search = new AbortController();
+    try {
+      return await findHeadUnit({ signal: search.signal, log, onProgress: progress => send('installer:search-progress', progress) });
+    } finally {
+      search = null;
+    }
+  }, true);
+
+  handle('installer:search-cancel', async () => search?.abort());
 
   handle('installer:consent', async ({ understands, acceptsRisk }) => {
     if (understands !== true || acceptsRisk !== true) throw new InstallError('Both confirmations are required.');
