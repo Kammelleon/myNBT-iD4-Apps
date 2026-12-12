@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // declarations of the head unit's iDrive framework classes the page calls, matching the symbols that
 // libAppFramework.A.so and libCoreFramework.A.so export (see symbols.txt of a page build)
-#ifndef APPS_BOOST_AND_TORQUE_PAGE_IDRIVE_FRAMEWORK_HPP
-#define APPS_BOOST_AND_TORQUE_PAGE_IDRIVE_FRAMEWORK_HPP
+#ifndef PLATFORM_IDRIVE_IDRIVE_FRAMEWORK_HPP
+#define PLATFORM_IDRIVE_IDRIVE_FRAMEWORK_HPP
 
 namespace bmw {
 class IDispatcher;
@@ -55,6 +55,8 @@ public:
     void addHandler(unsigned component, unsigned event, const FocusHandler& handler);
     bool updateModel(unsigned model, const ImageID& image);
     bool updateModel(unsigned model, const char* text);
+    bool updateModel(unsigned model, const BasicString<unsigned short>& text);
+    void cdsGetPropertyAsync(BasicString<char>& property, const CdsDelegate& handler);
     void cdsAddPropertyChangedEventHandler(BasicString<char>& property, unsigned interval_ms, const CdsDelegate& handler);
     void cdsRemovePropertyChangedEventHandler(BasicString<char>& property);
 private:

@@ -4,12 +4,7 @@
 #define APPS_BOOST_AND_TORQUE_PAGE_PAGE_RUNTIME_HPP
 
 #include "apps/boost-and-torque/ram_files.h"
-#include "apps/boost-and-torque/page/startup_guard.hpp"
-#include <fcntl.h>
-#include <stdint.h>
-#include <stdio.h>
-#include <time.h>
-#include <unistd.h>
+#include "platform/idrive/page_runtime.hpp"
 
 namespace page_runtime {
 #define BOOST_AND_TORQUE_DIR "/var/opt/hmi/data/rw/Plugins/BoostAndTorque"
@@ -22,19 +17,7 @@ const char speed_path[] = BOOST_AND_TORQUE_DIR "/speed";
 const char reader_path[] = BOOST_AND_TORQUE_DIR "/nbt_boost";
 #undef BOOST_AND_TORQUE_DIR
 const char log_path[] = RAM3_BOOST_PAGE_LOG;
-const off_t log_limit = 256 * 1024;
-
-inline void log(const char* message) {
-    char buffer[160];
-    const int length = snprintf(buffer, sizeof buffer, "%s\n", message);
-    if (length <= 0 || unsigned(length) >= sizeof buffer) return;
-    const int fd = open(log_path, O_WRONLY | O_CREAT | O_APPEND, 0644);
-    if (fd >= 0) {
-        if (lseek(fd, 0, SEEK_END) > log_limit) ftruncate(fd, 0);
-        write(fd, buffer, length);
-        close(fd);
-    }
-}
+inline void log(const char* message) { log(log_path, message); }
 
 inline bool allow() {
     const char* decision;
@@ -45,12 +28,6 @@ inline bool allow() {
 
 inline void prove() {
     log(page_guard::prove(guard_paths) ? "proof: attempt removed" : "proof: unlink failed");
-}
-
-inline uint64_t now_ms() {
-    timespec now = {0, 0};
-    clock_gettime(CLOCK_MONOTONIC, &now);
-    return uint64_t(now.tv_sec) * 1000 + unsigned(now.tv_nsec) / 1000000;
 }
 }
 #endif

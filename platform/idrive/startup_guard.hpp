@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // file markers for page startup and proof
-#ifndef APPS_BOOST_AND_TORQUE_PAGE_STARTUP_GUARD_HPP
-#define APPS_BOOST_AND_TORQUE_PAGE_STARTUP_GUARD_HPP
+#ifndef PLATFORM_IDRIVE_STARTUP_GUARD_HPP
+#define PLATFORM_IDRIVE_STARTUP_GUARD_HPP
 
 #include <errno.h>
 #include <fcntl.h>

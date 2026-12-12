@@ -5,7 +5,7 @@
 
 #include "apps/boost-and-torque/page/reader_start_policy.hpp"
 #include "apps/boost-and-torque/page/shown_dials.hpp"
-#include "apps/boost-and-torque/page/idrive_framework.hpp"
+#include "platform/idrive/idrive_framework.hpp"
 #include "apps/boost-and-torque/page/torque_sample.hpp"
 #include <pthread.h>
 
