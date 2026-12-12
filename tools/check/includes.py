@@ -11,6 +11,8 @@ FOREIGN = ["platform/most-dsi/", "apps/android-auto/session/", "third_party/"]
 # GPL-3.0-only programs may not include core's PolyForm-Noncommercial-1.0.0 folders (see their README.md);
 # apps/carplay/launch/ and apps/carplay/knob/ are PolyForm parts inside the GPL app folder
 SHARED_CORE = ["core/base", "core/contract", "core/knob", "core/supervisor"]
+# shared by every iDrive page app: the framework declarations, the startup guard and the page log
+SHARED_PLATFORM = ["platform/idrive"]
 POLYFORM_CORE = ["core/base/", "core/knob/", "core/supervisor/"]
 POLYFORM_IN_GPL = ["apps/carplay/knob/", "apps/carplay/launch/"]
 GPL_PROGRAMS = ["runtime/decoder/", "apps/carplay/", "runtime/reset/", "runtime/hmi-loader/", "runtime/cluster/",
@@ -101,7 +103,7 @@ def check_include(rel, target, report):
         report("an app includes another app: %s" % target)
     folder = module_of(target)
     outside = not module_of(rel).startswith(folder)
-    shared = (any(folder == s or folder.startswith(s + "/") for s in SHARED_CORE)
+    shared = (any(folder == s or folder.startswith(s + "/") for s in SHARED_CORE + SHARED_PLATFORM)
               or any(target.startswith(f) for f in FOREIGN))
     app_parts = module_of(rel).split("/")
     plugin_part = folder.split("/")[2:]
