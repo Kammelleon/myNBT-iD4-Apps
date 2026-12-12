@@ -1,6 +1,6 @@
 {
   "name": "Engine temperatures",
-  "description": "Coolant and engine oil temperature gauges.",
+  "description": "Coolant and engine oil gauges with warm-up trends and time estimates.",
   "image": "docs/images/engine-temperatures.png",
   "license": "GPL-3.0-only",
   "installer": "installer/descriptor.js"

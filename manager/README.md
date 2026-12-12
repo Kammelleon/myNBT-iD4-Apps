@@ -61,10 +61,12 @@ for scale settings, startup protection and unverified hardware behavior.
 <p>
 <img src="../docs/images/engine-temperatures-cold.png" width="376" alt="Both gauges Cold with the engine running timer">
 <img src="../docs/images/engine-temperatures-hot.png" width="376" alt="Both gauges Ready with the frozen warm-up time">
+<img src="../docs/images/engine-temperatures-unavailable.png" width="376" alt="Oil temperature unavailable">
 </p>
 
 The coolant and oil bars show readings from 0 to 160 °C with warm-up state, trend and time to the display reference.
-The page also shows elapsed engine time and freezes the warm-up time when both gauges are Ready.
+The Boost Sport-style painter shows elapsed engine time and freezes the warm-up time when both gauges are Ready.
+Manager installs the painter and removes the old image archive during an update.
 See the [app guide](../apps/engine-temperatures/README.md) for the display references and color thresholds.
 
 ### CarPlay and Android Auto
