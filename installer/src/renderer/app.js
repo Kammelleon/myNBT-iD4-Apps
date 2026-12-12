@@ -315,6 +315,20 @@ api.initialize().then(settings => {
     item.append(document.createTextNode(plugin.name), document.createElement('span'));
     item.addEventListener('click', () => select(plugin));
     picker.append(item);
+
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'card-plugin';
+    const image = document.createElement('img');
+    image.src = plugin.image;
+    image.alt = '';
+    const name = document.createElement('strong');
+    name.textContent = plugin.name;
+    const about = document.createElement('span');
+    about.textContent = plugin.description;
+    card.append(image, name, about);
+    card.addEventListener('click', () => select(plugin));
+    byId('featured').append(card);
   }
   render();
 }).catch(error => {

@@ -117,7 +117,8 @@ form .primary { margin-top: 4px; }
 }
 .plugin-choice span { display: block; font-size: 13px; color: var(--muted); }
 
-#intro { display: grid; gap: 16px; max-width: 560px; padding-top: 8px; }
+#intro { display: grid; gap: 16px; max-width: 720px; padding-top: 8px; }
+#intro .lead { max-width: 560px; }
 .lead { color: var(--muted); }
 .how { display: grid; gap: 12px; margin: 8px 0 0; padding: 0; list-style: none; counter-reset: how; }
 .how li { display: grid; grid-template-columns: 28px 1fr; column-gap: 12px; counter-increment: how; }
@@ -327,3 +328,23 @@ form label { position: relative; }
 }
 .connection-state[data-state="found"] { color: var(--good); }
 .connection-state[data-state="found"]::before { background: var(--good); }
+
+.featured { margin-top: 16px; padding-top: 24px; border-top: 1px solid var(--line); }
+.featured h2 { margin-bottom: 12px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+.card-plugin {
+  display: grid;
+  gap: 2px;
+  height: auto;
+  padding: 0 0 12px;
+  overflow: hidden;
+  text-align: left;
+  background: var(--page);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.card-plugin:not(:disabled):hover { background: var(--page); border-color: var(--text); }
+.card-plugin img { display: block; width: 100%; aspect-ratio: 1280 / 480; object-fit: cover; margin-bottom: 10px; background: #111; }
+.card-plugin strong, .card-plugin span { padding: 0 12px; }
+.card-plugin strong { font-weight: 600; }
+.card-plugin span { font-size: 13px; color: var(--muted); }
