@@ -34,20 +34,12 @@ extern bool installImage(bmw::PluginApp*, unsigned, const bmw::Image&)
 extern void registerAction(bmw::PluginApp*, unsigned, const bmw::FocusHandler&)
     __asm__("_ZN3bmw9PluginApp10addHandlerEjRKNS_8DelegateIbRKNS_6ParcelEvvvEE");
 
-inline bool show(bmw::PluginApp* page, const unsigned char* png, unsigned count) {
+inline bool show(bmw::PluginApp* page, const unsigned char* png, unsigned count, unsigned& calls) {
     bmw::Image image(png, count);
     const bmw::BufferStream& stream = image.getImageStream();
-    return stream.cursor() == count && stream.getBuffer() && installImage(page, 31, image);
-}
-
-// A transparent pixel clears cached readings on blur or failure.
-inline bool clearImage(bmw::PluginApp* page) {
-    static const unsigned char empty[] = {
-        137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82, 0, 0, 0, 1, 0, 0, 0, 1, 8, 6, 0, 0, 0,
-        31, 21, 196, 137, 0, 0, 0, 13, 73, 68, 65, 84, 120, 156, 99, 96, 96, 96, 96, 0, 0, 0, 5, 0, 1,
-        165, 246, 69, 64, 0, 0, 0, 0, 73, 69, 78, 68, 174, 66, 96, 130
-    };
-    return show(page, empty, sizeof empty);
+    if (stream.cursor() != count || !stream.getBuffer()) return false;
+    ++calls;
+    return installImage(page, 31, image);
 }
 
 inline unsigned bigEndian(const unsigned char* s) {

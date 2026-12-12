@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include "apps/boost-sport/page/test_hmi_host.hpp"
 #include "apps/boost-sport/page/page.cpp"
+#include "apps/boost-sport/page/display.cpp"
 #include "apps/boost-sport/page/subscriptions.cpp"
 #include "apps/boost-sport/page/tick.cpp"
 
@@ -82,19 +83,7 @@ static void guards() {
     assert(allow());
 }
 
-int main() {
-    using namespace sport_page;
-    char dir[] = "sport-XXXXXX";
-    assert(mkdtemp(dir) && !chdir(dir));
-    guards();
-    bmw::IDispatcher dispatcher;
-    bmw::Bundle bundle;
-    Page page(dispatcher, "test", bundle, bundle);
-    // the proof is asked for on elapsed time and runs on the dispatcher
-    page.schedule();
-    bmw::dispatch();
-    assert(access("attempt", F_OK) != 0 && access("proven", F_OK) == 0);
-    usleep(3100000);
+static void cdsHandover() {
     bmw::setFocus(true);
     bmw::dispatch();
     assert(bmw::subscriptions == 4 && bmw::requests == 1 && access("active", F_OK) == 0);
@@ -110,8 +99,38 @@ int main() {
     bmw::setFocus(true);
     bmw::dispatch();
     assert(!(input().data.valid & SPORT_RPM) && bmw::requests == 2 && access("active", F_OK) != 0);
+    assert(bmw::refresh.function(bmw::refresh.object, bmw::Parcel()));
+    bmw::dispatch();
+    assert(bmw::requests == 2);
+    bmw::setFocus(false);
+    bmw::BasicString<unsigned short> error(0);
+    assert(bmw::rpm.function(bmw::rpm.object, error));
+    bmw::setFocus(true);
+    bmw::dispatch();
+    assert(bmw::requests == 3);
+    for (unsigned i = 0; i < 34; ++i) bmw::dispatch();
+    rpmValue(1200);
+    assert(bmw::refresh.function(bmw::refresh.object, bmw::Parcel()));
+    bmw::dispatch();
+    assert(bmw::requests == 3 && input().data.rpm == 1200);
     bmw::setFocus(false);
     bmw::dispatch();
+}
+
+int main() {
+    using namespace sport_page;
+    char dir[] = "sport-XXXXXX";
+    assert(mkdtemp(dir) && !chdir(dir));
+    guards();
+    bmw::IDispatcher dispatcher;
+    bmw::Bundle bundle;
+    Page page(dispatcher, "test", bundle, bundle);
+    // the proof is asked for on elapsed time and runs on the dispatcher
+    page.schedule();
+    bmw::dispatch();
+    assert(access("attempt", F_OK) != 0 && access("proven", F_OK) == 0);
+    usleep(3100000);
+    cdsHandover();
     page.close();
     // a value that still arrives after the close is dropped
     rpmValue(1200);
@@ -119,5 +138,5 @@ int main() {
     assert(bmw::subscriptions == 4 && access("disabled", F_OK) != 0);
     newBoot();
     assert(allow() && access("attempt", F_OK) != 0);
-    puts("PASS both proofs once per installation, CDS subscription, quiet value, new visit and clean exit");
+    puts("PASS both proofs, CDS subscription and GET timeout across refresh and re-entry");
 }

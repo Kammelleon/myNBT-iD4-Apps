@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include "apps/boost-sport/page/test_hmi_host.hpp"
 #include "apps/boost-sport/page/page.cpp"
+#include "apps/boost-sport/page/display.cpp"
 #include "apps/boost-sport/page/subscriptions.cpp"
 #include "apps/boost-sport/page/tick.cpp"
 
@@ -31,6 +32,7 @@ static void quickReturn() {
     bmw::dispatch();
     assert(visible);
     bmw::setFocus(false);
+    assert(visible && !clears);
     bmw::setFocus(true);
     broken = true;
     bmw::dispatch();
@@ -47,8 +49,9 @@ static void blurWhilePresenting() {
     bmw::setFocus(true);
     blur = true;
     bmw::dispatch();
-    assert(!visible && clears == 1 && !bmw::queue.load());
+    assert(visible && !clears && !bmw::queue.load());
     page.close();
+    assert(visible && !clears);
 }
 
 static void transientRefusal(unsigned failures) {
@@ -67,6 +70,7 @@ static void transientRefusal(unsigned failures) {
     if (failures == 3) {
         usleep(190000);
         assert(!bmw::queue.load());
+        bmw::setFocus(false);
         bmw::setFocus(true);
     }
     bmw::dispatch();
@@ -104,7 +108,7 @@ static void closeDuringWait() {
     assert(visible);
     page.close();
     usleep(190000);
-    assert(!bmw::queue.load());
+    assert(!bmw::queue.load() && !clears);
 }
 
 int main() {

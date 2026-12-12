@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include "apps/boost-sport/page/test_hmi_host.hpp"
 #include "apps/boost-sport/page/page.cpp"
+#include "apps/boost-sport/page/display.cpp"
 #include "apps/boost-sport/page/subscriptions.cpp"
 #include "apps/boost-sport/page/tick.cpp"
 
@@ -34,8 +35,7 @@ static void faultsAreBounded() {
         bmw::dispatch();
         assert(visible == (visit == 1));
         bmw::setFocus(false);
-        if (visible) bmw::dispatch();
-        assert(!visible);
+        assert(visible == (visit == 1));
     }
     broken = true;
     bmw::setFocus(true);
@@ -43,7 +43,7 @@ static void faultsAreBounded() {
     bmw::setFocus(false);
     broken = false;
     bmw::setFocus(true);
-    usleep(190000);
+    bmw::dispatch();
     assert(!visible && !bmw::queue.load());
     page.close();
     leftClean();

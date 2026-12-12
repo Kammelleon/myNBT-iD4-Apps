@@ -15,13 +15,14 @@
 #define RAM3_SPORT_LOADED "test-sport-loaded"
 #define RAM3_SPORT_PAGE_LOG "test-sport-page-log"
 #include "apps/boost-sport/page/page.hpp"
+#include "apps/boost-sport/page/clear_png.hpp"
 #include <assert.h>
 #include <atomic>
 
 namespace bmw {
 class IDispatcher {};
 class Bundle {};
-static FocusHandler focus;
+static FocusHandler focus, refresh;
 static bool focused;
 static std::atomic<Runnable*> queue(0);
 static CdsDelegate rpm;
@@ -62,7 +63,8 @@ static void dispatch() {
 
 namespace sport_page {
 static bool visible, blur, broken;
-static unsigned clears, rejected;
+static unsigned frames, clears, rejected, checksum;
+static void (*clearing)();
 static unsigned panels, readers, gone, counted;
 // the page ties its proofs to the library file it was loaded from
 static void library(const char* contents) {
@@ -78,16 +80,20 @@ static bool alive(pid_t pid) {
     if (pid == 7 && gone) return --gone, false;
     return pid == 7;
 }
-void registerAction(bmw::PluginApp*, unsigned, const bmw::FocusHandler&) {}
-static bool show(bmw::PluginApp*, const unsigned char*, unsigned) {
+void registerAction(bmw::PluginApp*, unsigned, const bmw::FocusHandler& flag) { bmw::refresh = flag; }
+static bool show(bmw::PluginApp*, const unsigned char* png, unsigned bytes, unsigned& calls) {
+    ++calls;
+    if (png == clear_png) {
+        assert(bytes == sizeof clear_png);
+        ++clears;
+        if (clearing) clearing();
+        if (clears <= rejected) return false;
+        visible = false;
+        return true;
+    }
+    ++frames;
     visible = true;
     if (blur) bmw::setFocus(false);
-    return true;
-}
-static bool clearImage(bmw::PluginApp*) {
-    ++clears;
-    if (clears <= rejected) return false;
-    visible = false;
     return true;
 }
 static int receiveImage(Response& h, unsigned char*, unsigned, unsigned last, uint64_t now) {
@@ -95,6 +101,7 @@ static int receiveImage(Response& h, unsigned char*, unsigned, unsigned last, ui
     h.sequence = last + 1;
     h.stamp = now;
     h.bytes = 64;
+    h.checksum = checksum;
     return broken ? -1 : 2;
 }
 }

@@ -38,26 +38,33 @@ A rebuild replaces the staged copy. These settings affect only the bars and labe
   Image ID 56892 is only the factory flag. The app creates no WAL window and changes no camera or system routing.
 * `sport_panel` runs separately from HMI. It draws the 1024 × 374 panel on the CPU, coalesces identical frames
   and publishes at most 128 KiB per image. The page checks ownership, session, age and checksum. The refresh
-  interval is at least 150 ms. Actual frame rate on the head unit remains unmeasured. A painter that left is
-  started again at most once per visit.
+  interval is at least 150 ms. Within a visit it skips image updates when the checksum and size are unchanged.
+  The painter starts at round-robin priority 8 and falls back to inherited scheduling if explicit scheduling
+  fails. A painter that left is started again at most once per visit. Actual frame rate on the head unit remains
+  unmeasured.
 * The page subscribes to [BMW CDS](https://bimmergestalt.github.io/BMWConnectedAnalysis/cds/) change events at its
   first visit, three seconds after the start at the earliest: 200 ms for the fast fields, one second for the
   temperatures. The framework stores a subscription's handler before the request leaves, so the reply always finds
   it. A steady value sends no event, so the focused page asks for a field that stayed quiet for one second
-  (temperatures: 2.5 s). A lost reply only means the next question. Fast readings expire after 2.2 s, temperatures
-  after 5 s. Events that arrive while the page is hidden are dropped. The handlers are never removed, because the
-  framework's handler table has no lock against a delivery that is looking one up.
+  (temperatures: 2.5 s). Each property can have one unanswered GET. After five seconds without a delivery,
+  polling for that property stops for the HMI session. The subscription stays active. Deliveries while the
+  page is hidden settle pending GETs. Fast readings expire after 2.2 s, temperatures after 5 s. The handlers
+  stay registered because the framework's handler table has no lock against a delivery that is looking one up.
 * Delayed work in the Classic framework is stamped with the wall clock and would wait if the clock were set back.
   The refresh and the startup proof are therefore timed by two small threads on elapsed time, which only post to
   the page's dispatcher.
-* Only after the first accepted image and a 2.2 s grace period can the page request missing fields from
+* The page can request missing fields after it logs `image update accepted` and CDS has had 2.2 s to deliver.
+  The fallback comes from
   [nbt_sport](reader/README.md). It shares the Boost and Torque reader lock, reads one DID at a time and
   never writes ECU settings. A failed reader leaves the page on CDS until the next entry. The RPM signal
   at nonzero engine speed and all four fallback replies still require verification on the installed DME.
   The [MEVD172 reference](https://emdzej.github.io/ediabasx-docs-sgbd/sgbd/mevd172/) is a starting point.
-* Focus loss withdraws demand, clears the image on the dispatcher and stops publishing panel requests.
-  Helpers exit after inactivity. There is no global input hook. The panel and reader use the app's RAM files
-  and the shared reader lock. Persistent changes are confined to `/var/opt/hmi/data/rw/Plugins/BoostSport`.
+* Focus loss withdraws demand and stops publishing panel requests. On entry, the dispatcher clears any retained
+  image with a transparent 1024 × 374 PNG before submitting the first frame. The HMI session allows 40,000 image
+  updates, including clears. The last update clears the image, withdraws demand and leaves the page blank until
+  the HMI restarts. Helpers exit after inactivity. There is no global input hook. The panel and reader use
+  the app's RAM files and the shared reader lock. Persistent changes are confined to
+  `/var/opt/hmi/data/rw/Plugins/BoostSport`.
 
 ## Build and check from the repository root
 
@@ -87,10 +94,12 @@ two minutes cannot disable the app, and only the second load within one boot sti
 `disable_aacp.txt` vetoes loading when detected. The guard cannot prevent a first crash or a loader fault before
 the guard runs.
 
-Drawing the panel is new to the head unit, so its first display is proven once as well. The first visit writes
-`active` before the first image. When a visit has drawn for 20 seconds the page writes `displayed` and removes
-`active`; leaving earlier removes `active` and the next visit tries again. If the head unit goes down while
-`active` is there, the next start disables the app. After `displayed` exists no visit writes to flash, so
+The page proves image updates once per installation. A trial visit writes `active` before its first image
+call, including an entry clear. After 20 seconds the page writes `displayed`, removes `active` and logs
+`image updates stable`. It logs `image stability proof not written` if it cannot write the proof. If the visit
+ends earlier, the page removes `active` after the last image call returns and tries again on the next visit.
+If the head unit goes down while `active` is there, the next start disables the app. After `displayed` exists
+no visit writes to flash, so
 switching the car off on the page is harmless.
 
 A reinstall removes `proven`, `displayed` and `active` once the new files are in place and before it arms them,
@@ -99,8 +108,8 @@ with the one it was loaded from and leaves these markers alone. When that lookup
 and tries again, and a display that is not proven yet stays blank for that visit.
 
 A fault while the page is shown (no frame from the painter, a refused image, a failed timer) ends that visit and
-clears the panel. Nothing is written to flash and the next visit tries again; after three faults the page stays
-blank until the next start of the head unit.
+clears the panel with up to three attempts while focused. The next visit tries again. After three faults the
+page stays blank until the next start of the head unit. Running out of image updates leaves the fault count alone.
 
 Verify on a parked vehicle. Check startup in Manager, open the page and compare RPM, signed torque and both
 temperatures against independent readings. Verify the stationary speed and the return to iDrive via Back.

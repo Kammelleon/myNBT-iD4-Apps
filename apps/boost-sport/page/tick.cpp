@@ -60,40 +60,17 @@ bool Page::update(uint64_t now) {
     const int result = receiveImage(header, png_, generation_, sequence_, now);
     if (result < 0 || !recent(now, lastFrame_, sequence_ ? 2200 : 5000)) return false;
     if (result) lastFrame_ = header.stamp;
-    if (result == 2) {
-        const bool first = !sequence_;
-        const unsigned epoch = generation_;
-        hasImage_ = true;
-        blankTries_ = 0;
-        pthread_mutex_unlock(&lock_);
-        const bool sent = show(this, png_, header.bytes);
-        pthread_mutex_lock(&lock_);
-        if (!shown_ || !started_ || failed_ || closing_ || generation_ != epoch) return true;
-        now = page_runtime::now_ms();
-        if (!sent || !now) return false;
-        sequence_ = header.sequence;
-        if (first) firstShown_ = now;
-        if (first) note("image accepted");
-    }
+    const bool updated = result != 2 || frame(header, now);
+    if (stopForBudget() || !started_ || !shown_) return true;
+    if (!updated) return false;
     if (trial_ && firstShown_ && now - firstShown_ >= SPORT_DRAW_PROOF_MS) {
         trial_ = false;
         drawn_ = endDrawing(install_, true);
-        note(drawn_ ? "display proven" : "display proof not written");
+        note(drawn_ ? "image updates stable" : "image stability proof not written");
     }
     const bool ready = sequence_ && recent(now, lastFrame_, 1400) && alive(panel_);
     requestReader(now, ready ? demandMask(samples_, now, firstQuery_) : 0);
     return true;
-}
-
-// Only the dispatcher changes the image. Focus can change while updateModel runs.
-void Page::blank() {
-    if (!hasImage_ || closing_ || blankTries_ >= 3) return;
-    ++blankTries_;
-    pthread_mutex_unlock(&lock_);
-    const bool ok = clearImage(this);
-    pthread_mutex_lock(&lock_);
-    hasImage_ = !ok;
-    if (!ok && !failed_ && !closing_) fail("image clear failed");
 }
 
 void Page::dispatch(unsigned slot) {
@@ -105,33 +82,25 @@ void Page::dispatch(unsigned slot) {
     }
     live_ = 0;
     ++timer_;
-    const bool clearing = !started_ && hasImage_;
-    if (clearing) blank();
-    const uint64_t now = page_runtime::now_ms();
-    if (shown_ && !closing_ && !started_) {
-        started_ = true;
-        ++generation_;
-        entered_ = lastFrame_ = now;
-        memset(samples_, 0, sizeof samples_);
-        for (int i = 0; i < 4; ++i) polls_[i].refresh();
-        clearRequests();
-        firstQuery_ = firstShown_ = readerAsked_ = 0;
-        seen_ = permission_.mask = sequence_ = panelStarts_ = readerStarts_ = 0;
-        unlink(RAM3_SPORT_FRAME);
-        // only the first display is guarded on flash, until one visit has drawn for a while
-        const Owner who = drawn_ ? ours : owner(install_);
-        trial_ = !drawn_ && who == ours;
-        if (!drawn_ && who == unknown) fail("display guard unavailable");
-        else if (trial_ && !beginDrawing()) fail("display guard write failed");
+    uint64_t now = page_runtime::now_ms();
+    const bool entering = visitPending_;
+    visitPending_ = false;
+    if (entering && !stopForBudget()) {
+        startVisit(now);
+        now = page_runtime::now_ms();
     }
-    if (shown_ && !closing_ && (!now || !update(now))) fail("panel or heartbeat failed");
-    if ((!shown_ || !started_) && !clearing) blank();
-    const bool retry = hasImage_ && failed_ && blankTries_ < 3;
-    pending_ = !closing_ && (shown_ || retry) && wakeup_.arm(150, ++timer_);
-    if (shown_ && !closing_ && !pending_) {
-        fail("refresh timer failed");
+    if (!stopForBudget() && shown_ && started_ && (!now || !update(now))) fail("panel or heartbeat failed");
+    if (started_ && failed_ && hasImage_ && !budgetNoted_ && blankTries_ < 3 && (!entering || !blankTries_))
         blank();
+    stopForBudget();
+    const bool retry = started_ && failed_ && hasImage_ && !budgetNoted_ && blankTries_ < 3;
+    pending_ = !closing_ && (visitPending_ || shown_ || retry) && wakeup_.arm(150, ++timer_);
+    if (shown_ && started_ && !pending_) {
+        fail("refresh timer failed");
+        if (hasImage_) blank();
+        stopForBudget();
     }
+    if (!shown_ && (!retry || !pending_)) finishDrawing();
     const bool query = shown_ && pending_ && started_ && !recent(now, created_, 3000);
     if (query && !firstQuery_) firstQuery_ = now;
     pthread_mutex_unlock(&lock_);

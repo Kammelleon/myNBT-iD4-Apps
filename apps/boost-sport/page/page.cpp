@@ -13,9 +13,12 @@ Page::Page(bmw::IDispatcher& d, const char* name, const bmw::Bundle& params, con
       proof_(*this, &Page::prove), tick_(*this, &Page::tick), rescue_(*this, &Page::rescue),
       wakeup_(wake, this), proofClock_(proofDue, this), install_(installed()),
       routes_(), polls_(), permission_(), samples_(),
-      shown_(false), pending_(false), closing_(false), started_(false), failed_(false), hasImage_(false),
+      focused_(false), shown_(false), pending_(false), closing_(false), started_(false), failed_(false),
+      hasImage_(false),
       subscribed_(false), proofDone_(present(started)), drawn_(present(drawn)), trial_(false),
+      imagePending_(false), visitPending_(false), budgetNoted_(false),
       generation_(0), sequence_(0), seen_(0), timer_(0), queued_(0), live_(0), blankTries_(0),
+      frameBytes_(0), frameChecksum_(0),
       faults_(0), panelStarts_(0), readerStarts_(0), proofTries_(0), proofAsks_(0),
       created_(page_runtime::now_ms()), entered_(0),
       lastFrame_(0), firstQuery_(0), firstShown_(0), readerAsked_(0), panel_(0), reader_(0) {
@@ -78,19 +81,18 @@ void Page::prove() {
     if (open && age < proof_ms) post(&proof_, proof_ms - unsigned(age));
 }
 
-// A fault ends the visit and writes nothing to flash. A later visit may try again.
 void Page::fail(const char* reason) {
     failed_ = true;
     shown_ = false;
     ++faults_;
     note(reason);
-    leave();
+    clearRequests();
 }
 
 void Page::leave() {
     clearRequests();
-    if (trial_) endDrawing(install_, false);
-    trial_ = started_ = false;
+    visitPending_ = started_ = false;
+    finishDrawing();
 }
 
 bool Page::focus(void* object, const bmw::Parcel& parcel) {
@@ -98,13 +100,20 @@ bool Page::focus(void* object, const bmw::Parcel& parcel) {
     bool active = false;
     const bool ok = parcel.readBool(active);
     pthread_mutex_lock(&p.lock_);
-    const bool enter = ok && active && !p.closing_;
-    if (enter && p.failed_ && p.faults_ < max_faults) p.failed_ = false;
-    p.shown_ = enter && !p.failed_;
-    if (!p.shown_) p.leave();
-    const bool clear = enter && p.failed_ && p.hasImage_;
-    const bool queue = (p.shown_ || clear) && !p.pending_;
-    if (queue) p.blankTries_ = 0;
+    const bool focused = ok && active && !p.closing_;
+    const bool enter = focused && !p.focused_;
+    p.focused_ = focused;
+    if (enter) {
+        if (p.faults_ < max_faults) p.failed_ = false;
+        p.shown_ = !p.failed_;
+        p.visitPending_ = true;
+        p.budgetNoted_ = false;
+    }
+    if (!focused) {
+        p.shown_ = false;
+        p.leave();
+    }
+    const bool queue = enter && !p.pending_;
     if (queue) p.pending_ = true;
     const unsigned ticket = queue ? ++p.timer_ : 0;
     const bool shown = p.shown_;
@@ -128,7 +137,7 @@ void Page::close() {
     pthread_mutex_lock(&cds_lock_);
     pthread_mutex_lock(&lock_);
     closing_ = true;
-    shown_ = false;
+    focused_ = shown_ = false;
     leave();
     pthread_mutex_unlock(&lock_);
     pthread_mutex_unlock(&cds_lock_);
