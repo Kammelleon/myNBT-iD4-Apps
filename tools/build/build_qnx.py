@@ -537,6 +537,16 @@ SUPERVISOR_SOURCES = ("nbt_native_service.c", "../../core/base/clock.c", "../../
                       "decoder_mode.c", "modes.c", "environment.c", "startup.c", "finish.c")
 
 
+def cluster_command(b, work, output):
+    md = work / "platform" / "most-dsi"
+    cluster = work / "runtime" / "cluster"
+    sources = [cluster / "shift" / name for name in ("config.cpp", "stages.cpp")]
+    sources += [cluster / "shift_hud" / name for name in ("hud.cpp", "pending.cpp")]
+    sources += [md / "dsi_client.cpp", md / "most/client.cpp"]
+    return b.cxx("-I" + md.as_posix(), "-I" + work.as_posix(), "nbt_cluster.cpp",
+                 *(p.as_posix() for p in sources), "-o", output.as_posix(), "-lm")
+
+
 def compile_all(b, work, out, hmi_libs):
     def o(name):
         return (out / name).as_posix()
@@ -583,7 +593,7 @@ def compile_all(b, work, out, hmi_libs):
     b.must_all([(b.cxx(mdinc, top, *KNOB_SOURCES, *ref, (md / "car/ccs_input.cpp").as_posix(), "-o", o("nbt_knob")),
                  w / "runtime" / "knob"),
                 (b.cxx(mdinc, top, "nbt_hwvideo.cpp", *ref, "-o", o("nbt_hwvideo")), video),
-                (b.cxx(mdinc, top, "nbt_cluster.cpp", *ref, "-o", o("nbt_cluster"), "-lm"), w / "runtime" / "cluster"),
+                (cluster_command(b, w, out / "nbt_cluster"), w / "runtime" / "cluster"),
                 (b.cxx(mdinc, top, "nbt_key.cpp", *ref, "-o", o("nbt_key")), w / "tools" / "car")])
 
     b.section("nbt_hmi_peek (test: reads values of the running HMI, docs/PARKING-RETURN.md)")
