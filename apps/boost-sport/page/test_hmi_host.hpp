@@ -64,7 +64,7 @@ static void dispatch() {
 namespace sport_page {
 static bool visible, blur, broken;
 static unsigned clears, rejected;
-static unsigned panels, readers, gone;
+static unsigned panels, readers, gone, counted;
 static pid_t launch(bool panel) {
     ++(panel ? panels : readers);
     return panel ? 7 : 9;
@@ -86,6 +86,7 @@ static bool clearImage(bmw::PluginApp*) {
     return true;
 }
 static int receiveImage(Response& h, unsigned char*, unsigned, unsigned last, uint64_t now) {
+    counted = last;
     h.sequence = last + 1;
     h.stamp = now;
     h.bytes = 64;

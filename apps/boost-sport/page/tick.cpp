@@ -47,6 +47,9 @@ bool Page::update(uint64_t now) {
         // an idle painter may leave while the page returns
         if (panelStarts_ >= panel_starts) return false;
         ++panelStarts_;
+        // a new painter counts its frames from one again
+        sequence_ = 0;
+        unlink(RAM3_SPORT_FRAME);
         panel_ = launch(true);
         lastFrame_ = now;
         if (!alive(panel_)) return false;

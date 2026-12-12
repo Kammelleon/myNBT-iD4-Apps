@@ -56,10 +56,12 @@ static void painterLeft() {
     Page page(dispatcher, "test", bundle, bundle);
     bmw::setFocus(true);
     bmw::dispatch();
-    assert(visible && panels == 1);
+    bmw::dispatch();
+    assert(visible && panels == 1 && counted == 1);
+    // a new painter counts from one again, so its first frame must not look like the last one shown
     gone = 1;
     bmw::dispatch();
-    assert(visible && panels == 2);
+    assert(visible && panels == 2 && counted == 0);
     gone = 2;
     bmw::dispatch();
     assert(!visible && panels == 2);
