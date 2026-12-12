@@ -50,7 +50,8 @@ bool Page::update(uint64_t now) {
         // a new painter counts its frames from one again, and the display proof waits for its first one
         sequence_ = 0;
         firstShown_ = 0;
-        unlink(RAM3_SPORT_FRAME);
+        // a frame of the old painter that stayed would pass for the first one of the new painter
+        if (unlink(RAM3_SPORT_FRAME) != 0 && errno != ENOENT) return false;
         panel_ = launch(true);
         lastFrame_ = now;
         if (!alive(panel_)) return false;

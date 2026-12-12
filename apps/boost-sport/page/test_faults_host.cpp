@@ -70,10 +70,29 @@ static void painterLeft() {
     leftClean();
 }
 
+// No new painter is started over a frame of the old one that cannot be removed.
+static void frameStuck() {
+    start();
+    bmw::IDispatcher dispatcher;
+    bmw::Bundle bundle;
+    Page page(dispatcher, "test", bundle, bundle);
+    bmw::setFocus(true);
+    bmw::dispatch();
+    bmw::dispatch();
+    assert(visible && panels == 1);
+    assert(!mkdir(RAM3_SPORT_FRAME, 0755));
+    gone = 1;
+    bmw::dispatch();
+    assert(!visible && panels == 1 && !rmdir(RAM3_SPORT_FRAME));
+    page.close();
+    leftClean();
+}
+
 int main() {
     char dir[] = "sport-faults-XXXXXX";
     assert(mkdtemp(dir) && !chdir(dir));
     faultsAreBounded();
     painterLeft();
+    frameStuck();
     puts("Sport faults end only the visit, and the painter is started again at most once");
 }
