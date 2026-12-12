@@ -36,7 +36,7 @@ function stage(root, page, ...args) {
 test('Fault memory is discoverable with its icon and seven payload files', async () => {
   assert.equal(app.name, 'Fault memory');
   assert.equal(app.description, 'Read and clear the fault memory of the engine and the head unit.');
-  assert.equal(app.license, 'GPL-3.0-only');
+  assert.equal(app.license, 'GPL-3.0-only AND PolyForm-Noncommercial-1.0.0');
   assert.equal(app.fileCount, 7);
   await fs.access(fileURLToPath(app.image));
 });
