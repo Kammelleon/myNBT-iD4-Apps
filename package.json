@@ -33,6 +33,7 @@
     "files": [
       "package.json",
       "manager/src/**/*",
+      "apps/*/app.json",
       "apps/*/installer/*.js",
       "docs/images/boost-and-torque.png",
       "docs/images/engine-temperatures.png"

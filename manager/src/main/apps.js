@@ -1,18 +1,31 @@
 // SPDX-License-Identifier: GPL-3.0-only
-const { existsSync, readdirSync } = require('node:fs');
+const { existsSync, readFileSync, readdirSync } = require('node:fs');
 const { join } = require('node:path');
 const { pathToFileURL } = require('node:url');
 
+const FIELDS = ['name', 'description', 'image', 'license'];
+
+// every apps/<id>/app.json is one app; an app without an installer yet is not offered
+function readApp(root, id) {
+  const folder = join(root, 'apps', id);
+  const file = join(folder, 'app.json');
+  if (!existsSync(file)) return null;
+  const entry = JSON.parse(readFileSync(file, 'utf8'));
+  for (const field of FIELDS) {
+    if (typeof entry[field] !== 'string' || !entry[field]) throw new Error(id + '/app.json: no ' + field);
+  }
+  if (!entry.installer) return null;
+  if (!/^installer\/[a-z0-9-]+\.js$/.test(entry.installer)) throw new Error(id + '/app.json: bad installer path');
+  const installer = require(join(folder, entry.installer));
+  const { name, description, image, license } = entry;
+  return { ...installer, id, name, description, license, image: pathToFileURL(join(root, image)).href };
+}
+
 function discoverApps(root) {
-  const folder = join(root, 'apps');
-  return new Map(readdirSync(folder, { withFileTypes: true })
+  return new Map(readdirSync(join(root, 'apps'), { withFileTypes: true })
     .filter(entry => entry.isDirectory() && /^[a-z0-9-]+$/.test(entry.name))
-    .flatMap(({ name: id }) => {
-      const file = join(folder, id, 'installer/descriptor.js');
-      if (!existsSync(file)) return [];
-      const app = require(file);
-      return [[id, { ...app, id, image: pathToFileURL(join(root, app.image)).href }]];
-    }));
+    .map(({ name: id }) => [id, readApp(root, id)])
+    .filter(([, app]) => app));
 }
 
 module.exports = { discoverApps };

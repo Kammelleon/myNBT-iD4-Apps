@@ -9,9 +9,6 @@ const paths = require('./paths');
 const commands = pageCommands(paths);
 
 module.exports = {
-  name: 'Engine temperatures',
-  description: 'Coolant and engine oil temperature gauges.',
-  image: 'docs/images/engine-temperatures.png',
   fileCount: paths.PAYLOAD.length,
   remote: transport => new PageRemote(transport, paths, command => commands.has(command)),
   loadPayload: loadPayload.bind(null, paths),

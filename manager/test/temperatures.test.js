@@ -16,6 +16,7 @@ const app = apps.get('engine-temperatures');
 test('Apps Manager discovers both pages and the temperature preview', async () => {
   assert.ok(apps.has('boost-and-torque'));
   assert.equal(app.name, 'Engine temperatures');
+  assert.equal(app.license, 'GPL-3.0-only');
   assert.equal(app.fileCount, 5);
   await fs.access(fileURLToPath(app.image));
 });
@@ -66,4 +67,14 @@ test('bad temperature payload and failed read-back leave the guard unarmed', asy
   unit.corrupt = MANIFEST;
   await assert.rejects(install(), /Read-back mismatch/);
   await assert.rejects(fs.stat(unit.path(DIRECTORY + '/armed')), { code: 'ENOENT' });
+});
+
+test('every apps/<id>/app.json names a preview and a license, and an app without an installer is not offered', async () => {
+  const root = resolve(__dirname, '../..');
+  for (const id of ['boost-and-torque', 'engine-temperatures', 'carplay', 'android-auto']) {
+    const entry = JSON.parse(await fs.readFile(join(root, 'apps', id, 'app.json'), 'utf8'));
+    for (const field of ['name', 'description', 'image', 'license']) assert.equal(typeof entry[field], 'string', id + ' ' + field);
+    await fs.access(join(root, 'apps', id, 'LICENSE.md'));
+    assert.equal(apps.has(id), Boolean(entry.installer), id);
+  }
 });
