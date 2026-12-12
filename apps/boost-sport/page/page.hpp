@@ -33,7 +33,6 @@ private:
     static bool receive(void*, const bmw::BasicString<unsigned short>&);
     void subscribe();
     void requestCurrent();
-    void unsubscribe();
     static void wake(void*, unsigned);
     static void proofDue(void*, unsigned);
     void leave();

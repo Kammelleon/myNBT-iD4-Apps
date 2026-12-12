@@ -14,13 +14,16 @@ const char* const first[] = {"CDS rpm", "CDS speed", "CDS torque", "CDS coolant"
 // Subscribing stores the handler before the request leaves, so a later GET finds it in place.
 void Page::subscribe() {
     pthread_mutex_lock(&cds_lock_);
-    for (int i = 0; !subscribed_ && i < 4; ++i) {
+    pthread_mutex_lock(&lock_);
+    const bool add = !subscribed_ && !closing_;
+    pthread_mutex_unlock(&lock_);
+    for (int i = 0; add && i < 4; ++i) {
         bmw::BasicString<char> name(property[i]);
         bmw::CdsDelegate handler = {&routes_[i], receive};
         cdsAddPropertyChangedEventHandler(name, interval_ms[i], handler);
     }
-    if (!subscribed_) note("CDS subscribed");
-    subscribed_ = true;
+    if (add) note("CDS subscribed");
+    if (add) subscribed_ = true;
     pthread_mutex_unlock(&cds_lock_);
 }
 
@@ -38,16 +41,6 @@ void Page::requestCurrent() {
             cdsGetPropertyAsync(name, handler);
         }
     }
-    pthread_mutex_unlock(&cds_lock_);
-}
-
-void Page::unsubscribe() {
-    pthread_mutex_lock(&cds_lock_);
-    for (int i = 0; subscribed_ && i < 4; ++i) {
-        bmw::BasicString<char> name(property[i]);
-        cdsRemovePropertyChangedEventHandler(name);
-    }
-    subscribed_ = false;
     pthread_mutex_unlock(&cds_lock_);
 }
 

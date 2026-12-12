@@ -71,7 +71,8 @@ int main() {
     bmw::setFocus(false);
     bmw::dispatch();
     page.close();
-    assert(!bmw::subscriptions && access("disabled", F_OK) != 0);
+    // the handlers stay with the framework
+    assert(bmw::subscriptions == 4 && access("disabled", F_OK) != 0);
     assert(!unlink(RAM3_SPORT_LOADED));
     assert(allow());
     puts("PASS start guard, first display proof, CDS subscription, quiet value, new visit and clean exit");

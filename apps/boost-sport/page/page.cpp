@@ -118,13 +118,15 @@ bool Page::refresh(void* object, const bmw::Parcel&) {
     return live;
 }
 
+// The CDS handlers stay registered: removing one could meet a delivery that is looking it up.
 void Page::close() {
+    pthread_mutex_lock(&cds_lock_);
     pthread_mutex_lock(&lock_);
     closing_ = true;
     shown_ = false;
     leave();
     pthread_mutex_unlock(&lock_);
-    unsubscribe();
+    pthread_mutex_unlock(&cds_lock_);
     proofClock_.close();
     wakeup_.close();
     stop();

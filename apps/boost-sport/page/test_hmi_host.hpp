@@ -48,7 +48,6 @@ void PluginApp::cdsAddPropertyChangedEventHandler(BasicString<char>& name, unsig
     if (!strcmp(name.data(), "engine.RPMSpeed")) rpm = delegate;
     ++subscriptions;
 }
-void PluginApp::cdsRemovePropertyChangedEventHandler(BasicString<char>&) { --subscriptions; }
 static void setFocus(bool active) {
     focused = active;
     assert(focus.function(focus.object, Parcel()));

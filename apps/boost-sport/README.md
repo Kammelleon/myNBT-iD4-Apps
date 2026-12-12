@@ -45,7 +45,8 @@ A rebuild replaces the staged copy. These settings affect only the bars and labe
   temperatures. The framework stores a subscription's handler before the request leaves, so the reply always finds
   it. A steady value sends no event, so the focused page asks for a field that stayed quiet for one second
   (temperatures: 2.5 s). A lost reply only means the next question. Fast readings expire after 2.2 s, temperatures
-  after 5 s. Events that arrive while the page is hidden are dropped.
+  after 5 s. Events that arrive while the page is hidden are dropped. The handlers are never removed, because the
+  framework's handler table has no lock against a delivery that is looking one up.
 * Delayed work in the Classic framework is stamped with the wall clock and would wait if the clock were set back.
   The refresh and the startup proof are therefore timed by two small threads on elapsed time, which only post to
   the page's dispatcher.
