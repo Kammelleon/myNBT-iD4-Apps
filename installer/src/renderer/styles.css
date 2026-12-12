@@ -39,7 +39,7 @@ button, input, select { font: inherit; color: inherit; }
   border-right: 1px solid var(--line);
   overflow-y: auto;
 }
-.sidebar h2 { margin-bottom: 12px; color: var(--muted); }
+.sidebar h2 { margin-bottom: 12px; font-size: 15px; }
 form { display: grid; gap: 12px; }
 form label { display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
 .row { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 8px; }
@@ -330,7 +330,7 @@ form label { position: relative; }
 .connection-state[data-state="found"]::before { background: var(--good); }
 
 .featured { margin-top: 16px; padding-top: 24px; border-top: 1px solid var(--line); }
-.featured h2 { margin-bottom: 12px; }
+.featured h2 { margin-bottom: 12px; font-size: 15px; }
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
 .card-plugin {
   display: grid;
