@@ -5,7 +5,8 @@
 namespace faults {
 
 Tunnel::Tunnel() : target_(0), device_(0), broken_(false), ready_(false), dispatch_(false),
-                   sent_(false), finished_(false), active_(false), request_(kIdentify), window_(0, 0) {}
+                   attempted_(false), sent_(false), finished_(false), active_(false),
+                   started_ms_(-1), request_(kIdentify), window_(0, 0) {}
 
 bool Tunnel::open(Millis deadline_ms) {
     const Millis due_ms = std::min(deadline_ms, nowMs() + 5000);
@@ -28,15 +29,19 @@ bool Tunnel::open(Millis deadline_ms) {
     return false;
 }
 
-Reply Tunnel::ask(const Request& req, Millis deadline_ms) {
+Reply Tunnel::ask(const Request& req, Millis deadline_ms, Millis started_ms) {
+    const bool clear = req.service() == kClear;
     {
         Guard guard(lock_);
-        if (broken_ || nowMs() >= deadline_ms) return Reply(kLink);
+        const Millis now_ms = nowMs();
+        if (clear && clearLate(started_ms, now_ms)) return Reply(kLate);
+        if (broken_ || now_ms >= deadline_ms) return Reply(kLink);
+        started_ms_ = started_ms;
         request_ = req;
-        window_ = ReplyWindow(nowMs(), deadline_ms);
+        window_ = ReplyWindow(now_ms, deadline_ms);
         reply_ = Reply();
         fragments_.reset();
-        sent_ = finished_ = false;
+        attempted_ = sent_ = finished_ = false;
         active_ = dispatch_ = true;
         pthread_cond_signal(&wake_);
     }
@@ -46,10 +51,19 @@ Reply Tunnel::ask(const Request& req, Millis deadline_ms) {
         {
             Guard guard(lock_);
             due_ms = window_.due();
-            if (sent_ && finished_) { active_ = false; return reply_; }
-            if (broken_ || nowMs() >= due_ms) {
+            if (sent_ && finished_) {
+                active_ = false;
+                return clear ? clearReply(reply_) : reply_;
+            }
+            const Millis now_ms = nowMs();
+            const bool late = clear && !attempted_ && clearLate(started_ms_, now_ms);
+            if (late || broken_ || now_ms >= due_ms) {
                 active_ = dispatch_ = false;
                 if (!sent_) broken_ = true;
+                if (clear) {
+                    if (attempted_) return clearReply(reply_);
+                    return Reply(late ? kLate : kLink);
+                }
                 if (fragments_.active()) return fragments_.decode(req, false);
                 if (broken_ && reply_.state != kIncomplete) reply_.state = kLink;
                 if (reply_.state == kPending) reply_.state = kNoReply;
@@ -84,6 +98,8 @@ bool Tunnel::send() {
             return false;
         }
         message = tunnelRequest(request_, target_);
+        if (request_.service() == kClear && clearLate(started_ms_, nowMs())) return true;
+        attempted_ = true;
     }
     const bool success = client_.send(message);
     Guard guard(lock_);

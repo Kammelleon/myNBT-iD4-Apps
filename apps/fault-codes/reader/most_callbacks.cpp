@@ -31,7 +31,7 @@ void Tunnel::receive(const most::View& m, most::MsgClass kind, void* self) {
     Tunnel& t = *static_cast<Tunnel*>(self);
     Guard guard(t.lock_);
     const Millis at_ms = nowMs();
-    if (!t.active_ || t.dispatch_ || t.broken_ || t.finished_ || at_ms >= t.window_.due() ||
+    if (!t.active_ || !t.attempted_ || t.broken_ || t.finished_ || at_ms >= t.window_.due() ||
         !matches(m, t.target_, t.device_)) return;
 
     if (kind == most::kNormal || kind == most::kNoInfo) {

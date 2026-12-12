@@ -27,3 +27,9 @@ compile "$READER/test_hsfz_host.cpp" "$READER/scan.cpp" "$READER/hsfz.cpp" "$REA
     "$MOST/dsi_client.cpp" "$MOST/most/client.cpp" -ldl -o local
 ./local
 echo "HSFZ and clear sequencing tests passed"
+
+compile -Wl,--wrap=clock_gettime "$READER/test_most_host.cpp" "$READER/protocol.cpp" \
+    "$READER/most_wire.cpp" "$READER/most_transport.cpp" "$READER/most_callbacks.cpp" \
+    "$READER/scan.cpp" "$READER/files.cpp" "$READER/records.cpp" "$READER/texts.cpp" -o most
+./most
+echo "MOST reply routing and clear outcome tests passed"

@@ -40,6 +40,11 @@ void lockBusy() {
         assert(lockReader("reader.lock", started_ms + 550, busy, &op, "progress") < 0 && busy);
         assert(nowMs() - started_ms >= 550);
         assert(bytes("progress") == "op 005 12 waiting-lock\n");
+        Operation clear = op;
+        clear.action = "clear";
+        const Millis clear_ms = nowMs();
+        assert(lockReader("reader.lock", clear_ms + 2000, busy, &clear) < 0 && busy);
+        assert(nowMs() - clear_ms < kLockRetryMs);
         _exit(0);
     }
     int result;
@@ -48,6 +53,28 @@ void lockBusy() {
     const int next = lockReader("reader.lock", nowMs() + 100, busy);
     assert(next >= 0 && !busy && !close(next));
     assert(!access("reader.lock", F_OK));
+}
+
+void lockReleased() {
+    bool busy = true;
+    const int fd = lockReader("reader.lock", nowMs() + 100, busy);
+    assert(fd >= 0);
+    unlink("progress");
+    const pid_t child = fork();
+    assert(child >= 0);
+    if (!child) {
+        close(fd);
+        const Operation op = reading();
+        const int next = lockReader("reader.lock", nowMs() + 3000, busy, &op, "progress");
+        assert(next >= 0 && !busy);
+        _exit(0);
+    }
+    const Millis deadline_ms = nowMs() + 2000;
+    while (access("progress", F_OK) && nowMs() < deadline_ms) usleep(1000);
+    assert(bytes("progress") == "op 005 12 waiting-lock\n");
+    assert(!close(fd));
+    int status;
+    assert(waitpid(child, &status, 0) == child && WIFEXITED(status) && !WEXITSTATUS(status));
 }
 
 void exactTexts(const char* source) {
@@ -89,7 +116,8 @@ void records() {
     assert(clearRecord(kHead, negative(0x33, 3, kRefused)) == "clear 63 refused-33\n");
     assert(clearRecord(kEngine, negative(0x22, 5, kRoutineRefused)) == "clear 12 blocked-routine-22\n");
     assert(clearRecord(kEngine, Reply(kBusy)) == "clear 12 blocked-busy\n");
-    assert(clearRecord(kHead, Reply()) == "clear 63 no-reply\n");
+    assert(clearRecord(kHead, Reply()) == "clear 63 unknown\n");
+    assert(clearRecord(kHead, Reply(kLate)) == "clear 63 blocked-late\n");
 
     assert(publish("log", std::string(kLogBytes, 'x')));
     logReply("log", op, kEngine, kRead, nowMs(), negative(0x31, 5, kRoutineRefused));
@@ -103,6 +131,7 @@ void records() {
 int main(int argc, char** argv) {
     assert(argc == 2);
     lockBusy();
+    lockReleased();
     exactTexts(argv[1]);
     records();
 }

@@ -11,7 +11,7 @@ class Hsfz {
 public:
     Hsfz() : socket_(-1) {}
     ~Hsfz() { disconnect(); }
-    Reply ask(const Request& req, Millis deadline_ms);
+    Reply ask(const Request& req, Millis deadline_ms, Millis started_ms = -1);
 
 private:
     Hsfz(const Hsfz&);

@@ -26,12 +26,12 @@ of the clear unknown. Record diagnostic evidence before clearing.
 
 - One request at a time, with at least 250 ms between the end of one exchange and the start of the next.
 - The DME path holds the shared Boost lock from before MOST registration until process exit. The reader retries
-  a contended lock every 500 ms for up to 25 seconds, subject to the operation deadline.
+  a contended lock every 500 ms for up to 25 seconds, subject to the operation deadline. A clear tries once.
 - The MOST registration and route limit is five seconds. The HSFZ connect limit is one second. Both transports
   wait up to two seconds for the initial reply. The first valid `7F <service> 78` grants up to five seconds
   to finish the exchange. Repeated pending replies leave that deadline fixed.
-- Read has a 60-second budget and clear has a 30-second budget. A separate watchdog attempts to publish a
-  timeout result before the process is forced to exit at 90 seconds.
+- Read has a 60-second budget and clear has a 30-second budget. A clear send must start within two seconds.
+  A separate watchdog attempts to publish a timeout result before the process is forced to exit at 90 seconds.
 - Up to 64 fault lines per unit are published. Within the 4 KiB receive limits, `more` counts the complete
   additional records. A cut reply can leave the actual total unknown.
 - The reader retains the UDS status byte as received. Texts are looked up by exact unit and six-digit code.
@@ -58,11 +58,11 @@ routine refusal (`routine-refused-XX`) from a unit refusal (`refused-XX`).
 | --- | --- |
 | `cleared` | The unit returned a valid positive clear response. |
 | `refused-XX` | The unit refused the clear with negative response code `XX`. |
-| `no-reply` | The reader received no terminal response to the clear request. |
+| `unknown` | The clear may have reached the unit without a definitive reply. |
 | `blocked-busy` | The reader could not take the shared MOST lock. |
 | `blocked-link` | The transport could not complete the clear exchange. |
 | `blocked-routine-XX` | The MOST routine refused the clear with outer response code `XX`. |
-| `blocked-incomplete` | The clear reply was malformed or cut. |
+| `blocked-late` | The send window expired before the request was sent. |
 
 `end done` means the operation finished processing its unit outcomes. `end busy` means the MOST lock timed out.
 `end failed unit` means the clear target was invalid. `end failed timeout` means the operation exceeded its

@@ -13,7 +13,7 @@ class Tunnel {
 public:
     Tunnel();
     bool open(Millis deadline_ms);
-    Reply ask(const Request& req, Millis deadline_ms);
+    Reply ask(const Request& req, Millis deadline_ms, Millis started_ms = -1);
 
 private:
     static void* worker(void* self);
@@ -27,7 +27,8 @@ private:
     pthread_mutex_t lock_;
     pthread_cond_t wake_;
     unsigned target_, device_;
-    bool broken_, ready_, dispatch_, sent_, finished_, active_;
+    bool broken_, ready_, dispatch_, attempted_, sent_, finished_, active_;
+    Millis started_ms_;
     Request request_;
     ReplyWindow window_;
     Reply reply_;

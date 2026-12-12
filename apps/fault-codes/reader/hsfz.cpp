@@ -61,17 +61,31 @@ void Hsfz::disconnect() {
     socket_ = -1;
 }
 
-Reply Hsfz::ask(const Request& req, Millis deadline_ms) {
-    if (socket_ < 0 && !connectLocal(deadline_ms)) {
+Reply Hsfz::ask(const Request& req, Millis deadline_ms, Millis started_ms) {
+    const bool clear = req.service() == kClear;
+    const Millis send_ms = clear ? std::min(deadline_ms, started_ms + kClearSendMs + 1) : deadline_ms;
+    if (clear && clearLate(started_ms, nowMs())) return Reply(kLate);
+    if (socket_ < 0 && !connectLocal(send_ms)) {
         disconnect();
-        return Reply(kLink);
+        return Reply(clear && clearLate(started_ms, nowMs()) ? kLate : kLink);
     }
     ReplyWindow window(nowMs(), deadline_ms);
     uint8_t frame[12] = {0, 0, 0, uint8_t(req.size + 2), 0, kData, kTester, kHead};
     std::copy(req.bytes, req.bytes + req.size, frame + 8);
     Reply reply(kLink);
-    if (transfer(socket_, frame, req.size + 8, window.due(), true) == req.size + 8)
+    if (clear) {
+        const bool writable = ready(socket_, POLLOUT, send_ms);
+        if (clearLate(started_ms, nowMs())) reply.state = kLate;
+        else if (writable) {
+            const ssize_t sent = write(socket_, frame, req.size + 8);
+            if (sent == ssize_t(req.size + 8)) {
+                ReplyWindow response(nowMs(), deadline_ms);
+                reply = clearReply(receive(req, response));
+            } else if (sent > 0) reply.state = kUnknown;
+        }
+    } else if (transfer(socket_, frame, req.size + 8, window.due(), true) == req.size + 8) {
         reply = receive(req, window);
+    }
     if (reply.state != kOk && reply.state != kRefused) disconnect();
     return reply;
 }

@@ -54,14 +54,18 @@ int lockReader(const char* path, Millis deadline_ms, bool& busy, const Operation
     if (fd < 0) return -1;
     struct stat status;
     if (fstat(fd, &status) || !S_ISREG(status.st_mode)) { close(fd); return -1; }
-    for (Millis now_ms = nowMs(); now_ms < deadline_ms; now_ms = nowMs()) {
+    const bool clear = op && op->clear();
+    bool contended = false;
+    for (Millis now_ms = nowMs(); now_ms >= 0 && now_ms < deadline_ms; now_ms = nowMs()) {
         if (lockFile(fd)) return fd;
         if (errno == EINTR) continue;
-        if (errno != EACCES && errno != EAGAIN) { busy = false; break; }
-        if (!busy && op && progress_path) progress(progress_path, *op, kEngine, "waiting-lock");
-        busy = true;
+        if (errno != EACCES && errno != EAGAIN) { contended = false; break; }
+        if (clear) { busy = true; break; }
+        if (!contended && op && progress_path) progress(progress_path, *op, kEngine, "waiting-lock");
+        contended = true;
         sleepUntil(std::min(deadline_ms, now_ms + kLockRetryMs));
     }
+    busy = busy || (contended && nowMs() >= deadline_ms);
     close(fd);
     return -1;
 }

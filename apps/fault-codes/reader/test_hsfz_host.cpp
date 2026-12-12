@@ -109,6 +109,8 @@ int main() {
     }
     assert(!close(server));
     Hsfz local;
+    const Millis late_ms = nowMs();
+    assert(local.ask(Request(kClear), late_ms + 5000, late_ms - kClearSendMs - 1).state == kLate);
     const Request req(kRead);
     const Reply found = local.ask(req, nowMs() + 1000);
     assert(found.state == kOk && found.faults.size() == 1 && found.faults[0].code == 0x180001);
@@ -125,7 +127,8 @@ int main() {
     op.action = "clear";
     op.target = "63";
     op.unit = kHead;
-    assert(scan(paths, op, ".", nowMs() + 5000) == "fault-codes 1\nop 17 clear 63\nclear 63 refused-21\n"
+    const Millis clear_ms = nowMs();
+    assert(scan(paths, op, ".", clear_ms, clear_ms + 5000) == "fault-codes 1\nop 17 clear 63\nclear 63 refused-21\n"
                                                   "unit 63 ok 0 00ABCD\nend done\n");
     std::ifstream progress(paths.progress, std::ios::binary);
     const std::string bytes((std::istreambuf_iterator<char>(progress)), std::istreambuf_iterator<char>());

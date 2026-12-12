@@ -34,6 +34,7 @@ struct Reply {
 
 inline unsigned be16(const uint8_t* p) { return (unsigned(p[0]) << 8) | p[1]; }
 Reply decode(const Request& req, const uint8_t* p, size_t size, bool complete);
+Reply clearReply(Reply reply);
 Reply negative(unsigned nrc, size_t size, State refusal);
 
 }

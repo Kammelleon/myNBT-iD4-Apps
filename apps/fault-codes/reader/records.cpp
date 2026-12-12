@@ -24,10 +24,11 @@ std::string outcome(const Reply& reply, bool clearing) {
         case kOk: return clearing ? "cleared" : "ok";
         case kRefused: return withNrc("refused", reply.nrc);
         case kRoutineRefused: return clearing ? withNrc("blocked-routine", reply.nrc) : "incomplete";
-        case kIncomplete: return clearing ? "blocked-incomplete" : "incomplete";
+        case kIncomplete: return clearing ? "unknown" : "incomplete";
         case kBusy: return clearing ? "blocked-busy" : "busy";
         case kLink: return clearing ? "blocked-link" : "no-reply";
-        default: return "no-reply";
+        case kLate: return clearing ? "blocked-late" : "no-reply";
+        default: return clearing ? "unknown" : "no-reply";
     }
 }
 

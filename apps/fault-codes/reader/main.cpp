@@ -66,11 +66,15 @@ bool setup() {
 
 int main(int argc, char** argv) {
     using namespace faults;
+    const Millis started_ms = nowMs();
     Operation op;
     if (!parse(argc, argv, op)) return 2;
     Watchdog watchdog;
-    watchdog.start_ms = nowMs();
-    watchdog.timeout = op.header() + "end failed timeout\n";
+    watchdog.start_ms = started_ms;
+    watchdog.timeout = op.header();
+    if (op.clear() && (op.unit == kEngine || op.unit == kHead))
+        watchdog.timeout += clearRecord(op.unit, Reply(kUnknown));
+    watchdog.timeout += "end failed timeout\n";
     watchdog.published = false;
     pthread_t thread;
     if (watchdog.start_ms < 0 || !setup() || pthread_mutex_init(&watchdog.lock, NULL)) {
@@ -83,7 +87,7 @@ int main(int argc, char** argv) {
         _exit(1);
     }
     const Millis deadline_ms = watchdog.start_ms + (op.clear() ? kClearMs : kReadMs);
-    const std::string record = scan(paths, op, argv[1], deadline_ms);
+    const std::string record = scan(paths, op, argv[1], started_ms, deadline_ms);
     pthread_mutex_lock(&watchdog.lock);
     if (watchdog.published) _exit(1);
     const bool published = publish(paths.result, record);

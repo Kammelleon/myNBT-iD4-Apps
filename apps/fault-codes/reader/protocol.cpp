@@ -12,6 +12,11 @@ Request::Request(Service service) : bytes(), size(service == kClear ? 4 : 3) {
     bytes[3] = 0xFF;
 }
 
+Reply clearReply(Reply reply) {
+    if (reply.state != kOk && reply.state != kRefused && reply.state != kRoutineRefused) reply.state = kUnknown;
+    return reply;
+}
+
 Reply negative(unsigned nrc, size_t size, State refusal) {
     Reply reply(nrc == 0x78 ? kPending : refusal);
     reply.nrc = nrc;

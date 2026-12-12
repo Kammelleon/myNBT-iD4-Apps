@@ -12,12 +12,16 @@ namespace faults {
 
 typedef long long Millis;
 enum { kReplyMs = 2000, kPendingMs = 5000, kSpacingMs = 250, kReadMs = 60000,
-       kClearMs = 30000, kWatchdogMs = 90000 };
+       kClearSendMs = 2000, kClearMs = 30000, kWatchdogMs = 90000 };
 
 inline Millis nowMs() {
     struct timespec time;
     if (clock_gettime(CLOCK_MONOTONIC, &time)) return -1;
     return Millis(time.tv_sec) * 1000 + time.tv_nsec / 1000000;
+}
+
+inline bool clearLate(Millis started_ms, Millis at_ms) {
+    return started_ms < 0 || at_ms < started_ms || at_ms - started_ms > kClearSendMs;
 }
 
 inline void sleepUntil(Millis end_ms) {

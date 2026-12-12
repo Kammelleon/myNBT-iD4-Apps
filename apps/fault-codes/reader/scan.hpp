@@ -14,7 +14,8 @@ struct Paths {
     const char* lock;
 };
 
-std::string scan(const Paths& paths, const Operation& operation, const std::string& folder, Millis deadline_ms);
+std::string scan(const Paths& paths, const Operation& operation, const std::string& folder,
+                 Millis started_ms, Millis deadline_ms);
 
 }
 
