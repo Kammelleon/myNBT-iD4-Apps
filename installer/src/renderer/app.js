@@ -5,8 +5,6 @@ const form = byId('connection');
 const picker = byId('apps');
 const actions = [...document.querySelectorAll('[data-operation]')];
 const speedInputs = [...document.querySelectorAll('input[name="speed"]')];
-const readerDialog = byId('reader-dialog');
-const readerDuration = byId('reader-duration');
 const checks = [byId('understands'), byId('accepts-risk')];
 const steps = [
   ['connect', 'Connect'], ['framework', 'Check head unit'], ['copy', 'Copy files'],
@@ -32,14 +30,6 @@ function summary(state) {
   if (!state || state.error) return 'Status unavailable';
   if (state.flags?.disabled) return 'Turned off';
   return state.installed ? 'Installed' : 'Not installed';
-}
-
-function guardText(state) {
-  if (!state?.installed) return '—';
-  if (state.flags?.disabled) return 'Turned the page off after an early restart. Install again to retry.';
-  if (state.proven && !state.flags?.attempt) return 'Passed: the page survived its first start';
-  if (state.flags?.armed) return 'Armed: the next start is checked for two minutes';
-  return '—';
 }
 
 function render() {
@@ -72,7 +62,6 @@ function render() {
   byId('settings').hidden = !installed;
   for (const action of actions) {
     const operation = action.dataset.operation;
-    if (operation === 'boost-run') action.hidden = !descriptor.readerDurations?.length;
     action.disabled = busy || !connected || (['install', 'uninstall'].includes(operation) && !consent);
   }
   // Install while the app is not there, Update and Uninstall once it is
@@ -80,10 +69,6 @@ function render() {
   else byId('update').disabled = byId('uninstall').disabled = true;
   byId('refresh').disabled = busy || !installed;
   for (const speed of speedInputs) speed.checked = Number(speed.value) === (state?.speed ?? 2);
-  byId('guard-state').textContent = connected ? guardText(state) : '—';
-  const framework = state?.framework;
-  byId('framework-state').textContent = framework === 'Passed' ? 'Passed: the head unit has everything the page needs' :
-    framework === 'Failed' ? 'Failed: see the log' : 'Not run yet';
 }
 
 function connectionState(state, label) {
@@ -122,8 +107,6 @@ function select(app) {
   byId('app-description').textContent = app.description;
   byId('app-image').src = app.image;
   byId('app-image').alt = app.name + ' in iDrive';
-  readerDuration.replaceChildren(...(app.readerDurations ?? []).map(seconds =>
-    new Option(seconds + ' seconds', seconds, seconds === 120, seconds === 120)));
   byId('progress').hidden = true;
   message(states.get(selected)?.error, 'error');
   render();
@@ -150,7 +133,7 @@ function appendLog(text) {
   log.scrollTop = log.scrollHeight;
 }
 
-async function operate(operation, { level, seconds } = {}) {
+async function operate(operation, { level } = {}) {
   if (busy) return;
   busy = true;
   progress = null;
@@ -158,33 +141,25 @@ async function operate(operation, { level, seconds } = {}) {
   byId('progress').hidden = true;
   render();
   try {
-    const result = await api.operate({ id: selected, operation, level, seconds });
+    const result = await api.operate({ id: selected, operation, level });
     const state = appState() ?? {};
     if (operation === 'install') {
-      states.set(selected, { installed: true, flags: { armed: true }, speed: state.speed ?? 2, framework: 'Passed' });
+      states.set(selected, { installed: true, flags: { armed: true }, speed: state.speed ?? 2 });
       message('Installed. Restart the head unit to load the page.', 'good');
     } else if (operation === 'uninstall') {
-      states.set(selected, { installed: false, flags: {}, speed: 2, framework: state.framework });
+      states.set(selected, { installed: false, flags: {}, speed: 2 });
       message('Uninstalled.', 'good');
-    } else if (operation === 'check') {
-      states.set(selected, { ...state, framework: 'Passed' });
-      message('The head unit has everything the page needs.', 'good');
     } else if (operation === 'status') {
-      states.set(selected, { ...result, framework: state.framework });
-      byId('log-panel').open = true;
+      states.set(selected, result);
+      message('Status refreshed.', 'good');
     } else if (operation === 'speed') {
       states.set(selected, { ...state, speed: result });
-    } else if (!result?.canceled) {
-      message(operation === 'logs' ? 'Logs saved.' : 'Boost reader finished (exit code ' + result + ').',
-        operation === 'logs' || result === 0 ? 'good' : 'error');
+    } else if (operation === 'logs' && !result?.canceled) {
+      message('Logs saved.', 'good');
     }
   } catch (error) {
-    if (operation === 'check' || (operation === 'install' && progress === 'framework')) {
-      states.set(selected, { ...appState(), framework: 'Failed' });
-    } else if (operation === 'install' && ['copy', 'guard'].includes(progress)) {
-      states.set(selected, { error: error.message, framework: 'Passed' });
-    } else if (operation === 'uninstall' || operation === 'status') {
-      states.set(selected, { error: error.message, framework: appState()?.framework });
+    if ((operation === 'install' && ['copy', 'guard'].includes(progress)) || ['uninstall', 'status'].includes(operation)) {
+      states.set(selected, { error: error.message });
     }
     byId('progress').hidden = true;
     message(error.message, 'error');
@@ -347,15 +322,7 @@ for (const check of checks) check.addEventListener('change', async () => {
   }
 });
 
-for (const action of actions) action.addEventListener('click', () => {
-  if (action.dataset.operation === 'boost-run') {
-    readerDialog.returnValue = '';
-    readerDialog.showModal();
-  } else operate(action.dataset.operation);
-});
-readerDialog.addEventListener('close', () => {
-  if (readerDialog.returnValue === 'run') operate('boost-run', { seconds: Number(readerDuration.value) });
-});
+for (const action of actions) action.addEventListener('click', () => operate(action.dataset.operation));
 for (const speed of speedInputs) speed.addEventListener('change', () => operate('speed', { level: Number(speed.value) }));
 
 api.onProgress(showProgress);

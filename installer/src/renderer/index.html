@@ -122,16 +122,9 @@
 
       <details class="drawer" id="tools">
         <summary>Tools</summary>
-        <dl class="facts">
-          <dt>Startup guard</dt><dd id="guard-state">—</dd>
-          <dt>Framework check</dt><dd id="framework-state">—</dd>
-        </dl>
         <div class="buttons">
-          <button type="button" data-operation="check">Check framework</button>
-          <button type="button" data-operation="status">Show status</button>
+          <button type="button" data-operation="status">Refresh status</button>
           <button type="button" data-operation="logs">Save logs…</button>
-          <button type="button" data-operation="boost-once">Read boost once</button>
-          <button type="button" data-operation="boost-run">Run boost reader…</button>
         </div>
       </details>
     </section>
@@ -144,15 +137,5 @@
 
   <div class="cursor-tip" id="cursor-tip" role="tooltip" hidden>Connect to the NBT to manage apps.</div>
 
-  <dialog id="reader-dialog" aria-labelledby="reader-title">
-    <h2 id="reader-title">Run boost reader</h2>
-    <form method="dialog">
-      <label>Duration<select id="reader-duration"></select></label>
-      <div class="buttons">
-        <button value="cancel">Cancel</button>
-        <button class="primary" value="run">Choose folder…</button>
-      </div>
-    </form>
-  </dialog>
 </body>
 </html>

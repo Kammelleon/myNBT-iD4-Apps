@@ -38,8 +38,8 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
     consent: await consent.read(),
     version: require(join(root, 'package.json')).version.split('.').slice(0, 2).join('.'),
     host: DEFAULT_HOST,
-    apps: [...apps.values()].map(({ id, name, description, image, fileCount, readerDurations }) =>
-      ({ id, name, description, image, fileCount, readerDurations })),
+    apps: [...apps.values()].map(({ id, name, description, image, fileCount }) =>
+      ({ id, name, description, image, fileCount })),
   }));
 
   // an adapter chosen in the window must still be one of the PC's adapters; none means automatic
@@ -109,7 +109,7 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
     return Object.fromEntries(states);
   }, true);
 
-  handle('installer:operate', async ({ id, operation, level, seconds }, { log, send, event }) => {
+  handle('installer:operate', async ({ id, operation, level }, { log, send, event }) => {
     const app = apps.get(id);
     if (!app || !transport) throw new InstallError('Connect to the head unit first.');
     const nbt = app.remote(transport);
@@ -123,30 +123,19 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
         return app.install(nbt, providers, files, log, (step, copied) =>
           send('installer:progress', { step, copied }));
       }
-      case 'check': {
-        const { providers } = await app.loadPayload(join(payload, id));
-        return app.check(nbt, providers, log);
-      }
       case 'uninstall':
         return app.uninstall(nbt, log);
       case 'status':
         return app.status(nbt, log);
       case 'speed':
         return app.setSpeed(nbt, level, log);
-      case 'logs':
-      case 'boost-once':
-      case 'boost-run': {
-        if (operation === 'boost-run' && !app.readerDurations?.includes(seconds)) {
-          throw new InstallError('Choose a supported boost reader duration.');
-        }
+      case 'logs': {
         const selection = await dialog.showOpenDialog(BrowserWindow.fromWebContents(event.sender), {
-          title: operation === 'logs' ? 'Save logs' : 'Save boost reading',
+          title: 'Save logs',
           properties: ['openDirectory', 'createDirectory'],
         });
         if (selection.canceled) return { canceled: true };
-        const [output] = selection.filePaths;
-        if (operation === 'logs') return app.saveLogs(nbt, output, log);
-        return app.runReader(nbt, output, operation === 'boost-run' ? seconds : null, log);
+        return app.saveLogs(nbt, selection.filePaths[0], log);
       }
       default:
         throw new InstallError('Unknown installer operation.');

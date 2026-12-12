@@ -99,6 +99,9 @@ async function screenshots() {
 
     await until("document.querySelector('#message strong').textContent.startsWith('Installed.')");
     await save('installed');
+    await evaluate("document.querySelector('#tools').open = true; document.querySelector('#tools').scrollIntoView()");
+    await save('tools');
+    await evaluate("document.querySelector('#tools').open = false; window.scrollTo(0, 0)");
 
     await fs.writeFile(fake.path(FRAMEWORK['libCoreFramework.A.so']), elf([], ['core_export']));
     await evaluate("document.querySelector('#update').click()");

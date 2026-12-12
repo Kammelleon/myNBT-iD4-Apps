@@ -225,8 +225,6 @@ fieldset:disabled .segments span { cursor: default; }
 summary { width: fit-content; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer; }
 summary:hover { color: var(--text); }
 .drawer[open] > summary { margin-bottom: 12px; }
-.facts { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin-bottom: 12px; font-size: 13px; }
-.facts dt { color: var(--muted); }
 .drawer .buttons button { height: 32px; padding: 0 12px; font-size: 13px; }
 pre {
   margin: 0;
@@ -242,12 +240,6 @@ pre {
   color: var(--muted);
 }
 
-dialog { padding: 24px; width: 320px; color: var(--text); background: var(--page); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 16px 48px rgb(0 0 0 / 16%); }
-dialog::backdrop { background: rgb(29 29 27 / 24%); }
-dialog h2 { margin-bottom: 16px; font-size: 14px; }
-dialog form label { display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
-dialog select { height: 36px; padding: 0 8px; border: 1px solid var(--field); border-radius: 6px; background: var(--page); color: var(--text); }
-dialog .buttons { justify-content: flex-end; margin-top: 16px; }
 
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) {
