@@ -37,7 +37,7 @@ static bool faultLine(char* rest, Fault& fault) {
 
 static bool clearLine(const char* rest, Result& result) {
     if (*result.outcome || !singleWord(rest, sizeof result.outcome)) return false;
-    if (!same(rest, "cleared") && !same(rest, "no-reply") && !refusal(rest) &&
+    if (!same(rest, "cleared") && !same(rest, "no-reply") && !same(rest, "unknown") && !refusal(rest) &&
         !(strncmp(rest, "blocked-", 8) == 0 && rest[8])) return false;
     strcpy(result.outcome, rest);
     return true;

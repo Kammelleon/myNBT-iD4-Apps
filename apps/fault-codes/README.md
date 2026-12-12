@@ -17,9 +17,10 @@ Clearing affects the selected unit and erases stored faults and freeze-frame dat
 A fault still present can come back on the next read. Cancel is the first choice on the confirmation screen.
 
 **Clear now** requires a confirmation visit less than 60 seconds old and an explicit button press on that
-visit. The permission is used at most once. It also requires an OK or incomplete read from this page
-process less than five minutes old, zero engine speed and zero vehicle speed from CDS (each at most five
-seconds old), no running reader, 30 seconds since startup and 60 seconds since any clear was started.
+visit. The permission is used at most once. The selected unit needs an OK read from this page process
+that started less than five minutes ago. Engine and vehicle speed must both be zero in CDS samples at
+most five seconds old, with no nonzero sample in the last ten seconds. The reader must be idle, at least
+30 seconds must have passed since startup, and at least 60 seconds since any clear was started.
 An unavailable speed or RPM blocks clearing. Focusing a restored result screen without a new button press
 cannot launch a clear. The reader reports the clear outcome and reads the selected unit again.
 

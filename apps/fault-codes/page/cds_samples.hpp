@@ -17,7 +17,7 @@ inline bool token(const char*& text, const char* expected) {
 }
 
 inline Sample decodeSample(const char* text, unsigned property, uint64_t stamp) {
-    const Sample missing_sample = {0, 0};
+    const Sample missing_sample = {stamp, -1, 0};
     if (!text || !stamp || property >= 2 || !token(text, "{") ||
         !token(text, property == 0 ? "\"RPMSpeed\"" : "\"speedActual\"") ||
         !token(text, ":") || !token(text, "")) return missing_sample;
@@ -28,7 +28,7 @@ inline Sample decodeSample(const char* text, unsigned property, uint64_t stamp) 
         if (value > (property == 0 ? 9000 : 400)) return missing_sample;
     } while (*text >= '0' && *text <= '9');
     if (!token(text, "}") || !token(text, "") || *text) return missing_sample;
-    const Sample sample = {stamp, value};
+    const Sample sample = {stamp, value, value ? stamp : 0};
     return sample;
 }
 }

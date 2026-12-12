@@ -48,7 +48,7 @@ static void readAndCooldown() {
     confirm(permission, head, now - 1, now);
     permission.read(engine, ok, now - 1);
     assert(permission.take(head, now, false));
-    const Status rejected[] = {missing, busy, no_reply, refused};
+    const Status rejected[] = {missing, busy, no_reply, refused, incomplete};
     for (unsigned i = 0; i < sizeof rejected / sizeof *rejected; ++i) {
         permission.read(head, rejected[i], now - 1);
         confirm(permission, head, now - 1, now);
@@ -57,7 +57,7 @@ static void readAndCooldown() {
     permission.read(head, ok, now - 300000);
     confirm(permission, head, now - 1, now);
     assert(permission.take(head, now, false));
-    permission.read(head, incomplete, now - 299999);
+    permission.read(head, ok, now - 299999);
     confirm(permission, head, now - 1, now);
     assert(permission.take(head, now, true));
     assert(permission.take(head, now, false));
@@ -89,7 +89,7 @@ static void samples() {
         const uint64_t later = now + 100;
         stationary(permission, later);
         permission.samples[i] = decodeSample(invalid[i], i, later);
-        assert(!permission.samples[i].stamp);
+        assert(permission.samples[i].value < 0);
         confirm(permission, engine, now, later);
         assert(permission.take(engine, later, false));
         permission.samples[i] = decodeSample(moving[i], i, later);
@@ -101,6 +101,23 @@ static void samples() {
         permission.samples[i] = decodeSample(stopped[i], i, later - 5000);
         confirm(permission, engine, now, later);
         assert(!permission.take(engine, later, false));
+    }
+}
+
+static void motion() {
+    const uint64_t now = 100000;
+    const char* const moving[] = {"{\"RPMSpeed\":815}", "{\"speedActual\":12}"};
+    for (unsigned i = 0; i < 2; ++i) {
+        Permission permission(1);
+        permission.read(engine, ok, now - 10000);
+        stationary(permission, now);
+        permission.sample(i, decodeSample(moving[i], i, now - 9999));
+        permission.sample(i, decodeSample(i ? "{\"speedActual\":0}" : "{\"RPMSpeed\":0}", i, now));
+        assert(permission.samples[i].value == 0 && permission.samples[i].motion_ms == now - 9999);
+        confirm(permission, engine, now, now);
+        assert(permission.take(engine, now, false));
+        confirm(permission, engine, now, now);
+        assert(!permission.take(engine, now + 1, false));
     }
 }
 
@@ -120,5 +137,6 @@ int main() {
     confirmation();
     readAndCooldown();
     samples();
+    motion();
     paging();
 }

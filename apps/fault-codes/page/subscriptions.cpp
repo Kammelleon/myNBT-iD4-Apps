@@ -32,7 +32,8 @@ void Page::requestSamples() {
         pthread_mutex_lock(&lock_);
         // one outstanding request per value: a CDS that never answers is asked again only after 3 s
         const uint64_t now = page_runtime::now_ms();
-        const uint64_t sample = permission_.samples[i].stamp;
+        const Sample& current = permission_.samples[i];
+        const uint64_t sample = current.value >= 0 ? current.stamp : 0;
         const bool request = !closing_ && focused_ && !fresh(now, sample, 1500) &&
                              (sample >= asked_[i] || !fresh(now, asked_[i], 3000));
         if (request) asked_[i] = now;
@@ -47,6 +48,7 @@ void Page::requestSamples() {
 }
 
 bool Page::receive(void* object, const bmw::BasicString<unsigned short>& value) {
+    const uint64_t stamp = page_runtime::now_ms();
     const Route& route = *static_cast<Route*>(object);
     Page& page = *route.page;
     const unsigned short* source = value.data();
@@ -57,11 +59,9 @@ bool Page::receive(void* object, const bmw::BasicString<unsigned short>& value) 
         ++used;
     }
     text[used] = 0;
+    const Sample sample = decodeSample(source && !source[used] ? text : 0, route.id, stamp);
     pthread_mutex_lock(&page.lock_);
-    if (!page.closing_) {
-        const bool complete = source && !source[used];
-        page.permission_.samples[route.id] = decodeSample(complete ? text : 0, route.id, page_runtime::now_ms());
-    }
+    if (!page.closing_) page.permission_.sample(route.id, sample);
     pthread_mutex_unlock(&page.lock_);
     return true;
 }

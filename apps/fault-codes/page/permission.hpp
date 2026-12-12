@@ -9,6 +9,7 @@ namespace faults {
 struct Sample {
     uint64_t stamp;
     int value;
+    uint64_t motion_ms;
 };
 
 inline bool fresh(uint64_t now, uint64_t stamp, uint64_t limit_ms) {
@@ -33,7 +34,16 @@ public:
     }
 
     void read(Unit unit, Status status, uint64_t stamp) {
-        read_[unit] = status == ok || status == incomplete ? stamp : 0;
+        read_[unit] = status == ok ? stamp : 0;
+    }
+
+    void sample(unsigned property, Sample next) {
+        Sample& current = samples[property];
+        if (next.motion_ms > current.motion_ms) current.motion_ms = next.motion_ms;
+        if (next.stamp >= current.stamp) {
+            current.stamp = next.stamp;
+            current.value = next.value;
+        }
     }
 
     const char* take(Unit unit, uint64_t now, bool running) {
@@ -44,10 +54,12 @@ public:
         leave();
         if (running) return "A diagnostic reader is still running.";
         if (!fresh(now, read_[unit], 300000)) return "Read this unit again before clearing.";
-        if (!fresh(now, samples[0].stamp, 5001)) return "Engine speed is unavailable or stale.";
-        if (samples[0].value != 0) return "Stop the engine before clearing.";
-        if (!fresh(now, samples[1].stamp, 5001)) return "Vehicle speed is unavailable or stale.";
-        if (samples[1].value != 0) return "Stop the vehicle before clearing.";
+        if (samples[0].value < 0 || !fresh(now, samples[0].stamp, 5001))
+            return "Engine speed is unavailable or stale.";
+        if (samples[0].value || fresh(now, samples[0].motion_ms, 10000)) return "Stop the engine before clearing.";
+        if (samples[1].value < 0 || !fresh(now, samples[1].stamp, 5001))
+            return "Vehicle speed is unavailable or stale.";
+        if (samples[1].value || fresh(now, samples[1].motion_ms, 10000)) return "Stop the vehicle before clearing.";
         if (!created_ || now < created_ || now - created_ < 30000) return "Wait 30 seconds after startup.";
         if (last_clear_ && (now < last_clear_ || now - last_clear_ < 60000)) return "Wait 60 seconds between clears.";
         return 0;

@@ -32,10 +32,14 @@ void Page::startClear(Unit unit, uint64_t now) {
     }
 }
 
+static const char unknown_clear[] = "Clear outcome unknown. Read again before clearing.";
+
 static void clearOutcome(char* message, size_t capacity, const Result& result) {
     const char* outcome = result.outcome;
     if (!strcmp(outcome, "cleared")) snprintf(message, capacity, "Fault memory cleared.");
-    else if (!strcmp(outcome, "no-reply")) snprintf(message, capacity, "No reply to the clear request.");
+    else if (!strcmp(outcome, "unknown") || !strcmp(outcome, "no-reply"))
+        snprintf(message, capacity, "%s", unknown_clear);
+    else if (!strcmp(outcome, "blocked-late")) snprintf(message, capacity, "Clear not sent: took too long.");
     else if (!strncmp(outcome, "refused-", 8)) snprintf(message, capacity, "Clear refused (%s).", outcome + 8);
     else if (!strncmp(outcome, "blocked-", 8)) snprintf(message, capacity, "Clear blocked (%s).", outcome + 8);
     else snprintf(message, capacity, "Clear outcome unavailable.");
@@ -49,11 +53,11 @@ void Page::apply(ReaderEvent event) {
     const size_t capacity = sizeof read_line_;
     switch (event) {
     case timed_out:
-        strcpy(message, "The reader did not finish within 120 seconds.");
+        strcpy(message, read ? "The reader did not finish within 120 seconds." : unknown_clear);
         log("reader timed out");
         return;
     case invalid_result:
-        strcpy(message, "No complete result from the diagnostic reader.");
+        strcpy(message, read ? "No complete result from the diagnostic reader." : unknown_clear);
         log("reader result missing or invalid");
         return;
     default:
