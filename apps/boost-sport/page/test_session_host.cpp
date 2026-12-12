@@ -33,7 +33,14 @@ static void provenStart() {
     using namespace sport_page;
     const Install first = installed();
     assert(allow() && access("attempt", F_OK) == 0);
-    assert(proveStart(first) && access("proven", F_OK) == 0 && access("attempt", F_OK) != 0);
+    // a proof that could not be written is not reported, and the next try writes it
+    assert(!mkdir("proven.tmp", 0755) && !proveStart(first) && access("attempt", F_OK) != 0);
+    assert(!rmdir("proven.tmp") && access("proven", F_OK) != 0);
+    assert(proveStart(first) && access("proven", F_OK) == 0);
+    // a power cut between the proof and the attempt leaves both, and the proof wins
+    assert(page_guard::mark(".", "attempt", "attempt.tmp"));
+    newBoot();
+    assert(allow() && !unlink("attempt"));
     newBoot();
     assert(allow() && access("attempt", F_OK) != 0);
     newBoot();

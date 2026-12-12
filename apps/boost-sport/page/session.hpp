@@ -67,9 +67,11 @@ inline bool allow() {
     return false;
 }
 // Either proof is written before its attempt goes, so a power cut between the two leaves the proof.
+// The attempt goes even when the proof could not be written; false asks for another try.
 inline bool proveStart(const Install& origin) {
-    if (current(origin)) page_guard::mark(guard.directory, started, SPORT_HOME "/proven.tmp");
-    return page_guard::prove(guard) || page_guard::absent(guard.attempt);
+    const bool kept = !current(origin) || page_guard::mark(guard.directory, started, SPORT_HOME "/proven.tmp");
+    const bool cleared = page_guard::prove(guard) || page_guard::absent(guard.attempt);
+    return kept && cleared;
 }
 inline bool beginDrawing() {
     return page_guard::mark(guard.directory, drawing, SPORT_HOME "/active.tmp");
