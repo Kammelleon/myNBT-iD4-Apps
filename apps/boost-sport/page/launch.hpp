@@ -27,7 +27,20 @@ inline pid_t launch(bool panel) {
     if (fd < 0) return -1;
     if (lseek(fd, 0, SEEK_END) > 262144) ftruncate(fd, 0);
     const int fds[] = {SPAWN_FDCLOSED, fd, fd};
-    pid_t pid = spawn(path, 3, fds, &inh, args, env);
+    pid_t pid = -1;
+    if (panel) {
+        inh.flags |= SPAWN_EXPLICIT_SCHED;
+        inh.policy = SCHED_RR;
+        inh.param.sched_priority = 8;
+        pid = spawn(path, 3, fds, &inh, args, env);
+        if (pid < 0) {
+            static bool logged;
+            if (!logged) note("painter explicit scheduling failed, using inherited scheduling");
+            logged = true;
+            inh.flags &= ~SPAWN_EXPLICIT_SCHED;
+        }
+    }
+    if (pid < 0) pid = spawn(path, 3, fds, &inh, args, env);
     close(fd);
     return pid;
 }
