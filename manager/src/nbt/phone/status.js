@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // read the selected and running phone package slots
-const { RT, PLUGIN, SLOT_FILE, SLOT_INFO, GUARD_RAM, LOCK, quote } = require('./paths');
+const { RT, PLUGIN, SLOT_FILE, SLOT_INFO, GUARD_RAM, LOCK, REQUIRED, quote } = require('./paths');
 
 const ascii = data => data.toString('latin1').replace(/[^\x00-\x7f]/g, '\uFFFD');
 // the characters Python's str.strip() and str.split() treat as whitespace
@@ -23,10 +23,10 @@ async function slotState(nbt) {
   return { running, selected, disabled, idle };
 }
 
-// the loader skips a slot that is still locked or misses its start files
+// a slot still locked by an install, or one without every file both apps need, cannot serve them
 async function slotComplete(nbt, slot) {
-  const { code } = await nbt.read(`test -f '${slot}/boot.sh' && test -f '${slot}/libNbtAndroidAutoMain.so' && ` +
-    `test ! -e '${slot}/${LOCK}'`);
+  const { code } = await nbt.read([...REQUIRED.map(name => `test -f '${slot}/${name}'`),
+    `test ! -e '${slot}/${LOCK}'`].join(' && '));
   return code === 0;
 }
 

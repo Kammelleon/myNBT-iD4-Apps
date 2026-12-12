@@ -59,8 +59,7 @@ test('phone status reads the loader, selected version and running slot without w
     `test -d '${PLUGIN}' && test -f '${PLUGIN}/libNbtAndroidAuto.so' && ` +
       `test -f '${PLUGIN}/NbtAndroidAuto.manifest' && test -d '${RT}'`,
     `cat '${SLOT_INFO}'`, `cat '${SLOT_FILE}'`, `cat '${RT}/slot-b/version'`,
-    `test -f '${RT}/slot-b/boot.sh' && test -f '${RT}/slot-b/libNbtAndroidAutoMain.so' && ` +
-      `test ! -e '${RT}/slot-b/installing'`,
+    [...REQUIRED.map(name => `test -f '${RT}/slot-b/${name}'`), `test ! -e '${RT}/slot-b/installing'`].join(' && '),
     `test -e '${RT}/disabled'`, `cat '${RT}/boot.guard'`, `cat '/fs/ram3/nbt-aa-guard'`,
   ]);
   const absent = [[1, ''], [1, ''], [1, ''], [1, ''], [1, '']];
