@@ -106,7 +106,7 @@ jobs:
         if: steps.toolchain.outputs.ok == 'true'
         uses: actions/upload-artifact@v5
         with:
-          name: nbt-id4-plugins-${{ steps.version.outputs.version }}
+          name: nbt-id4-apps-${{ steps.version.outputs.version }}
           path: |
             build/installer/*.exe
             build/payload/
@@ -118,14 +118,14 @@ jobs:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
           mkdir -p release
-          cp build/installer/*.exe "release/NBT-iD4-Plugins-Manager-$VERSION.exe"
+          cp build/installer/*.exe "release/NBT-iD4-Apps-Manager-$VERSION.exe"
           (cd release && sha256sum * > SHA256SUMS.txt)
           previous=$(gh release list --limit 50 --json tagName --jq '.[].tagName' | grep -E '^v[0-9]{4}\.' | head -n 1 || true)
           range=${previous:+$previous..HEAD}
           {
             echo "Built from ${GITHUB_SHA::8} by run #${GITHUB_RUN_NUMBER}."
             echo
-            echo "Run \`NBT-iD4-Plugins-Manager-$VERSION.exe\` on Windows, connect to the head unit and install."
+            echo "Run \`NBT-iD4-Apps-Manager-$VERSION.exe\` on Windows, connect to the head unit and install."
             echo
             echo "Changes${previous:+ since $previous}:"
             echo

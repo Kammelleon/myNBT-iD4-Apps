@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' file: data:; base-uri 'none'; form-action 'none'">
-  <title>NBT iD4 Plugins Manager</title>
+  <title>NBT iD4 Apps Manager</title>
   <link rel="stylesheet" href="styles.css">
   <script defer src="explain.js"></script>
   <script defer src="app.js"></script>
@@ -42,7 +42,7 @@
       <div class="notice" id="connection-notice" role="alert" hidden><strong></strong><span></span></div>
     </section>
     <nav aria-labelledby="plugins-title">
-      <h2 id="plugins-title">Plugins</h2>
+      <h2 id="plugins-title">Apps</h2>
       <div id="plugins"></div>
     </nav>
     <p class="version" id="version"></p>
@@ -50,16 +50,16 @@
 
   <main>
     <section id="intro" aria-labelledby="intro-title">
-      <h1 id="intro-title">NBT iD4 Plugins Manager</h1>
+      <h1 id="intro-title">NBT iD4 Apps Manager</h1>
       <p class="lead">Adds your own pages to iDrive on a BMW NBT head unit, over the ENET cable. The pages run on the head
         unit itself, without a phone.</p>
       <ol class="how">
         <li><strong>Connect</strong><span>Enter the root password, or let the magnifier find the head unit.</span></li>
-        <li><strong>Select a plugin</strong><span>Pick one from the list on the left to see what it does.</span></li>
+        <li><strong>Select an app</strong><span>Pick one from the list on the left to see what it does.</span></li>
         <li><strong>Install</strong><span>Then restart the head unit; the page appears in the iDrive menu.</span></li>
       </ol>
       <section class="featured" aria-labelledby="featured-title">
-        <h2 id="featured-title">Featured plugins</h2>
+        <h2 id="featured-title">Featured apps</h2>
         <div class="cards" id="featured"></div>
       </section>
     </section>
@@ -82,7 +82,7 @@
         <label><input type="checkbox" id="accepts-risk"> I use it at my own risk</label>
       </section>
 
-      <p class="card offline" id="offline">Connect to the head unit to install or update this plugin.</p>
+      <p class="card offline" id="offline">Connect to the head unit to install or update this app.</p>
 
       <section class="card" id="actions" aria-label="Install">
         <div class="buttons">

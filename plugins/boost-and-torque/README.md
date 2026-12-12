@@ -7,7 +7,7 @@ plugin (`BoostAndTorque`) with its own installer. The main package does not cont
 |---|---|---|
 | `page/` | the iDrive plugin `libBoostAndTorque.so`, its layout, images and texts | GPL-3.0-only |
 | `reader/` | `nbt_boost`, which reads boost from the engine over the MOST diagnostic tunnel | GPL-3.0-only |
-| `installer/` | Boost and torque descriptor and SSH operations for NBT iD4 Plugins Manager | GPL-3.0-only |
+| `installer/` | Boost and torque descriptor and SSH operations for NBT iD4 Apps Manager | GPL-3.0-only |
 | `simulate_records.py` | moving boost samples for a PC or QEMU run of the page | GPL-3.0-only |
 
 The page's own iDrive plugin subscribes to CDS `engine.torque` three seconds after startup, with a 100 ms
@@ -99,7 +99,7 @@ and stdin hashes with the Python reference fixture.
 ## Install
 
 1. Connect the Windows PC to the original NBT over ENET with the ignition on and SSH root access enabled.
-2. Open the **NBT iD4 Plugins Manager** portable app. Enter the head unit address (normally `169.254.199.99`), SSH port
+2. Open the **NBT iD4 Apps Manager** portable app. Enter the head unit address (normally `169.254.199.99`), SSH port
    (normally `22`), user (`root`) and password, then select **Connect**.
 3. Select **Boost and torque** in the list. Read the note and tick both boxes to enable **Install**. Under **Tools**,
    **Check framework** verifies the required framework symbols before installing.

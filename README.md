@@ -52,11 +52,11 @@ More pages are planned on the same base: other engine values, temperatures, pres
 - [ ] **BMW with the original NBT** (shows up as **HU_NBT** in coding tools).
 - [ ] **SSH root access to the NBT**, unlocked once (for example with a feature code, or through the debug serial port).
 - [ ] **An ENET cable** from the laptop to the OBD port, with the ignition on. The NBT is normally at `169.254.199.99`.
-- [ ] **A Windows PC** for **NBT iD4 Plugins Manager**, the installer app.
+- [ ] **A Windows PC** for **NBT iD4 Apps Manager**, the installer app.
 
 ### Steps
 
-1. **Download** `NBT-iD4-Plugins-Manager-<version>.exe` from the [releases](../../releases) page, or build it as in
+1. **Download** `NBT-iD4-Apps-Manager-<version>.exe` from the [releases](../../releases) page, or build it as in
    [Building](#building). It runs without installing.
 2. **Connect:** enter the root password and select **Connect**. If the address is not the usual `169.254.199.99`, the
    magnifier in the address field searches the ENET network for the head unit on ports 22 and 31.
@@ -125,7 +125,7 @@ is the template for new pages.
 ```
 plugins/<name>/     one folder per plugin: page/, reader/, installer/, ram_files.h, its README
 platform/most-dsi/  MOST and DSI client used by readers
-installer/          NBT iD4 Plugins Manager, the Windows installer app
+installer/          NBT iD4 Apps Manager, the Windows installer app
 tools/build/        QNX toolchain lookup and ELF helper
 tools/ci/           packing of the private build inputs for GitHub Actions
 ```
