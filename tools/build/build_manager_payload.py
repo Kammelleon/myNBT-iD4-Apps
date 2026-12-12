@@ -3,6 +3,7 @@
 # usage: python tools/build/build_manager_payload.py [--hmi-libs local/hmi-libs]
 import argparse
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 
@@ -16,11 +17,26 @@ def run(*command):
     subprocess.run([str(part) for part in command], cwd=REPOSITORY, check=True)
 
 
+def stage_phone():
+    source = REPOSITORY / "installer" / "payload"
+    target = REPOSITORY / "build" / "payload" / "phone"
+    if not (source / "manifest.json").is_file():
+        print("Phone payload missing: run installer/make_payload.py to stage CarPlay and Android Auto.", flush=True)
+        return
+    if target.resolve() != target:
+        raise ValueError(f"Phone staging folder resolves outside its expected path: {target}")
+    if target.exists():
+        shutil.rmtree(target)
+    shutil.copytree(source, target)
+    print(f"Phone payload staged: {target}", flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description="Build the apps and stage them for the installer app.")
     parser.add_argument("--hmi-libs", type=Path, default=REPOSITORY / "local" / "hmi-libs",
                         help="folder with libAppFramework.A.so and libCoreFramework.A.so from the head unit")
     args = parser.parse_args()
+    stage_phone()
     run(sys.executable, BOOST_AND_TORQUE / "page" / "build.py", "--fw", args.hmi_libs, "--out", BUILD / "page")
     run(sys.executable, "-B", BOOST_AND_TORQUE / "reader" / "build.py", "--out", BUILD / "reader")
     run("node", "manager/tools/stage_payload.js", "boost-and-torque", BUILD / "page", BUILD / "reader" / "nbt_boost")
