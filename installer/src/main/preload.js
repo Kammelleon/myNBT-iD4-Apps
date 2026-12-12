@@ -1,0 +1,22 @@
+// SPDX-License-Identifier: GPL-3.0-only
+const { contextBridge, ipcRenderer } = require('electron');
+
+async function invoke(channel, args) {
+  const result = await ipcRenderer.invoke('installer:' + channel, args);
+  if (result.error) throw new Error(result.error);
+  return result.value;
+}
+
+function listen(channel, callback) {
+  ipcRenderer.on('installer:' + channel, (_event, data) => callback(data));
+}
+
+contextBridge.exposeInMainWorld('installer', {
+  initialize: () => invoke('initialize'),
+  connect: options => invoke('connect', options),
+  consent: checks => invoke('consent', checks),
+  operate: options => invoke('operate', options),
+  onLog: callback => listen('log', callback),
+  onProgress: callback => listen('progress', callback),
+  onDisconnect: callback => listen('disconnected', callback),
+});

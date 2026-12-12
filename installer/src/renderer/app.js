@@ -1,0 +1,249 @@
+// SPDX-License-Identifier: GPL-3.0-only
+const api = window.installer;
+const byId = id => document.getElementById(id);
+const form = byId('connection');
+const picker = byId('plugins');
+const actions = [...document.querySelectorAll('[data-operation]')];
+const speedInputs = [...document.querySelectorAll('input[name="speed"]')];
+const readerDialog = byId('reader-dialog');
+const readerDuration = byId('reader-duration');
+const checks = [byId('understands'), byId('accepts-risk')];
+const steps = [
+  ['connect', 'Connect'], ['framework', 'Check framework'], ['copy', 'Copy files'],
+  ['guard', 'Arm guard'], ['restart', 'Restart head unit'],
+];
+
+const states = new Map();
+let plugins = [];
+let selected;
+let connected = false;
+let consent = false;
+let busy = false;
+let progress;
+let accepting = false;
+
+function pluginState() {
+  return states.get(selected);
+}
+
+function summary(state) {
+  if (!connected) return 'Disconnected';
+  if (!state || state.error) return 'Status unavailable';
+  if (state.flags?.disabled) return 'Turned off by the startup guard';
+  return state.installed ? 'Installed' : 'Not installed';
+}
+
+function render() {
+  const descriptor = plugins.find(({ id }) => id === selected);
+  const state = pluginState();
+  for (const choice of picker.children) {
+    choice.setAttribute('aria-current', String(choice.dataset.id === selected));
+    choice.querySelector('span').textContent = summary(states.get(choice.dataset.id));
+    choice.disabled = busy;
+  }
+  byId('consent').hidden = consent;
+  byId('plugin').hidden = !descriptor;
+  byId('connect').disabled = busy;
+  byId('connect').textContent = connected ? 'Reconnect' : 'Connect';
+  for (const input of form.querySelectorAll('input')) input.disabled = busy;
+  if (!descriptor) return;
+  for (const action of actions) {
+    const operation = action.dataset.operation;
+    if (operation === 'boost-run') action.hidden = !descriptor.readerDurations?.length;
+    action.disabled = busy || !connected ||
+      (['install', 'uninstall'].includes(operation) && !consent) ||
+      (operation === 'uninstall' && state?.installed === false);
+  }
+  byId('refresh').disabled = busy || !connected || !state?.installed;
+  for (const speed of speedInputs) speed.checked = Number(speed.value) === (state?.speed ?? 2);
+  byId('install-state').textContent = state?.flags?.disabled ? 'Installed' : summary(state);
+  byId('install-state').dataset.tone = connected && state?.installed ? 'good' : '';
+  const guard = state?.flags?.disabled ? 'Turned off' :
+    state?.proven && !state.flags?.attempt ? 'Proven' :
+    state?.flags?.armed ? 'Armed' : '—';
+  byId('guard-state').textContent = 'Guard: ' + guard;
+  byId('guard-state').dataset.tone = guard === 'Turned off' ? 'error' : guard === 'Proven' ? 'good' : '';
+  const framework = state?.framework ?? 'Unchecked';
+  byId('framework-state').textContent = 'Framework: ' + framework;
+  byId('framework-state').dataset.tone = framework === 'Passed' ? 'good' : framework === 'Failed' ? 'error' : '';
+}
+
+function connectionState(state, label) {
+  const element = byId('connection-state');
+  element.dataset.state = state;
+  element.textContent = label;
+}
+
+function message(text = '', tone = '') {
+  const element = byId('message');
+  element.textContent = text.length > 180 ? text.slice(0, 177) + '…' : text;
+  element.dataset.tone = tone;
+  element.hidden = !text;
+}
+
+function select(plugin) {
+  selected = plugin.id;
+  byId('plugin-name').textContent = plugin.name;
+  byId('plugin-description').textContent = plugin.description;
+  byId('plugin-image').src = plugin.image;
+  byId('plugin-image').alt = plugin.name + ' in iDrive';
+  readerDuration.replaceChildren(...(plugin.readerDurations ?? []).map(seconds =>
+    new Option(seconds + ' seconds', seconds, seconds === 120, seconds === 120)));
+  byId('progress').hidden = true;
+  message(states.get(selected)?.error?.split('\n')[0], 'error');
+  render();
+}
+
+function showProgress({ step, copied }) {
+  progress = step;
+  const total = plugins.find(({ id }) => id === selected).fileCount;
+  const active = steps.findIndex(([id]) => id === step);
+  byId('steps').replaceChildren(...steps.map(([id, label], index) => {
+    const item = document.createElement('li');
+    item.textContent = id === 'copy' ? label + ' (' + (copied ?? (index < active ? total : 0)) + '/' + total + ')' : label;
+    if (index < active) item.className = 'complete';
+    if (index === active) item.setAttribute('aria-current', 'step');
+    return item;
+  }));
+  byId('progress-bar').value = [8, 20, 35 + (copied ?? 0) * 43 / total, 90, 100][active];
+  byId('progress').hidden = false;
+}
+
+function appendLog(text) {
+  const log = byId('log');
+  log.append(document.createTextNode(text + '\n'));
+  log.scrollTop = log.scrollHeight;
+}
+
+async function operate(operation, { level, seconds } = {}) {
+  if (busy) return;
+  busy = true;
+  progress = null;
+  message();
+  byId('progress').hidden = true;
+  render();
+  try {
+    const result = await api.operate({ id: selected, operation, level, seconds });
+    const state = pluginState() ?? {};
+    if (operation === 'install') {
+      states.set(selected, { installed: true, flags: { armed: true }, speed: state.speed ?? 2, framework: 'Passed' });
+      message('Installed. Restart the head unit to load the page.', 'good');
+    } else if (operation === 'uninstall') {
+      states.set(selected, { installed: false, flags: {}, speed: 2, framework: state.framework });
+      message('Uninstalled.', 'good');
+    } else if (operation === 'check') {
+      states.set(selected, { ...state, framework: 'Passed' });
+      message('Framework check passed.', 'good');
+    } else if (operation === 'status') {
+      states.set(selected, { ...result, framework: state.framework });
+      byId('log-panel').open = true;
+    } else if (operation === 'speed') {
+      states.set(selected, { ...state, speed: result });
+    } else if (!result?.canceled) {
+      message(operation === 'logs' ? 'Logs saved.' : 'Boost reader finished (exit ' + result + ').',
+        operation === 'logs' || result === 0 ? 'good' : 'error');
+    }
+  } catch (error) {
+    if (operation === 'check' || (operation === 'install' && progress === 'framework')) {
+      states.set(selected, { ...pluginState(), framework: 'Failed' });
+    } else if (operation === 'install' && ['copy', 'guard'].includes(progress)) {
+      states.set(selected, { error: error.message, framework: 'Passed' });
+    } else if (operation === 'uninstall' || operation === 'status') {
+      states.set(selected, { error: error.message, framework: pluginState()?.framework });
+    }
+    byId('progress').hidden = true;
+    message(error.message.split('\n')[0], 'error');
+    byId('log-panel').open = true;
+  } finally {
+    busy = false;
+    render();
+  }
+}
+
+form.addEventListener('submit', async event => {
+  event.preventDefault();
+  if (busy) return;
+  const data = Object.fromEntries(new FormData(form));
+  form.elements.password.value = '';
+  data.port = Number(data.port);
+  busy = true;
+  connected = false;
+  byId('progress').hidden = true;
+  message();
+  connectionState('working', 'Connecting…');
+  render();
+  try {
+    const result = await api.connect(data);
+    states.clear();
+    for (const [id, state] of Object.entries(result)) states.set(id, state);
+    connected = true;
+    connectionState('connected', 'Connected');
+    if (pluginState()?.error) message(pluginState().error.split('\n')[0], 'error');
+  } catch (error) {
+    states.clear();
+    connectionState('error', 'Connection failed');
+    message(error.message.split('\n')[0], 'error');
+    byId('log-panel').open = true;
+  } finally {
+    data.password = '';
+    busy = false;
+    render();
+  }
+});
+
+for (const check of checks) check.addEventListener('change', async () => {
+  if (accepting || !checks.every(input => input.checked)) return;
+  accepting = true;
+  try {
+    await api.consent({ understands: true, acceptsRisk: true });
+    const moveFocus = checks.includes(document.activeElement);
+    consent = true;
+    render();
+    if (moveFocus) (actions[0].disabled ? byId('connect') : actions[0]).focus();
+  } catch (error) {
+    checks[1].checked = false;
+    message(error.message.split('\n')[0], 'error');
+  } finally {
+    accepting = false;
+  }
+});
+
+for (const action of actions) action.addEventListener('click', () => {
+  if (action.dataset.operation === 'boost-run') {
+    readerDialog.returnValue = '';
+    readerDialog.showModal();
+  } else operate(action.dataset.operation);
+});
+readerDialog.addEventListener('close', () => {
+  if (readerDialog.returnValue === 'run') operate('boost-run', { seconds: Number(readerDuration.value) });
+});
+for (const speed of speedInputs) speed.addEventListener('change', () => operate('speed', { level: Number(speed.value) }));
+
+api.onProgress(showProgress);
+api.onLog(appendLog);
+api.onDisconnect(() => {
+  connected = false;
+  states.clear();
+  connectionState('offline', 'Disconnected');
+  render();
+});
+
+api.initialize().then(settings => {
+  consent = settings.consent;
+  byId('host').value = settings.host;
+  plugins = settings.plugins;
+  for (const plugin of plugins) {
+    const item = document.createElement('button');
+    item.type = 'button';
+    item.className = 'plugin-choice';
+    item.dataset.id = plugin.id;
+    item.append(document.createTextNode(plugin.name), document.createElement('span'));
+    item.addEventListener('click', () => select(plugin));
+    picker.append(item);
+  }
+  if (plugins.length) select(plugins[0]);
+  else render();
+}).catch(error => {
+  appendLog('Error: ' + error.message);
+  byId('log-panel').open = true;
+});

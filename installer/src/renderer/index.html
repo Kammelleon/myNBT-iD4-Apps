@@ -1,0 +1,103 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+  <title>NBT iD4 Plugins</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true"></span>NBT iD4 Plugins</div>
+    <section aria-labelledby="head-unit-title">
+      <h2 id="head-unit-title">Head unit</h2>
+      <form id="connection">
+        <div class="address">
+          <label>IP address<input id="host" name="host" value="169.254.199.99" required spellcheck="false"></label>
+          <label>Port<input name="port" type="number" min="1" max="65535" value="22" required></label>
+        </div>
+        <label>User<input name="user" value="root" required spellcheck="false"></label>
+        <label>Password<input name="password" type="password" autocomplete="off"></label>
+        <button class="primary" id="connect" type="submit">Connect</button>
+      </form>
+      <p class="connection-state" id="connection-state" data-state="offline" role="status">Disconnected</p>
+    </section>
+    <nav aria-labelledby="plugins-title">
+      <h2 id="plugins-title">Plugins</h2>
+      <div id="plugins"></div>
+    </nav>
+  </aside>
+
+  <main>
+    <section class="panel consent" id="consent" aria-labelledby="consent-title" hidden>
+      <h2 id="consent-title">Before you install</h2>
+      <p><strong>Unofficial, experimental hobby project.</strong> It is not affiliated with, authorised by or endorsed by BMW AG or Harman. BMW, iDrive and NBT are trademarks of their owners and are named only to say which systems the project works with.</p>
+      <p><strong>No warranty.</strong> The software is provided &quot;as is&quot;, without warranty of any kind. It runs inside the head unit's iDrive and may cause restarts, loss of functions or, in the worst case, a head unit that needs specialist repair. Installing and using it is at your own risk. Keep your eyes on the road: don't operate the head unit in a way that distracts you from driving.</p>
+      <label><input type="checkbox" id="understands"> I understand this modifies my head unit</label>
+      <label><input type="checkbox" id="accepts-risk"> I use it at my own risk</label>
+    </section>
+
+    <section id="plugin" aria-labelledby="plugin-name" hidden>
+      <img class="hero" id="plugin-image" alt="Boost pressure and engine torque gauges on the iDrive display">
+      <div class="plugin-heading">
+        <h1 id="plugin-name"></h1>
+        <p id="plugin-description"></p>
+        <ul class="chips" aria-label="Plugin status">
+          <li id="install-state"></li>
+          <li id="guard-state"></li>
+          <li id="framework-state"></li>
+        </ul>
+      </div>
+      <div class="panel controls">
+        <div class="action-row">
+          <div class="buttons">
+            <button type="button" class="primary" data-operation="install">Install / update</button>
+            <button type="button" data-operation="uninstall">Uninstall</button>
+          </div>
+          <fieldset id="refresh">
+            <legend>Refresh</legend>
+            <div class="segments">
+              <label><input type="radio" name="speed" value="1"><span>Slow</span></label>
+              <label><input type="radio" name="speed" value="2" checked><span>Normal</span></label>
+              <label><input type="radio" name="speed" value="3"><span>Fast</span></label>
+            </div>
+          </fieldset>
+        </div>
+        <p class="message" id="message" role="status" hidden></p>
+        <section id="progress" aria-label="Installation progress" hidden>
+          <ol id="steps"></ol>
+          <progress id="progress-bar" max="100" value="0" aria-label="Installation progress"></progress>
+        </section>
+        <div class="diagnostics">
+          <h2>Diagnostics</h2>
+          <div class="buttons">
+            <button type="button" data-operation="check">Check framework</button>
+            <button type="button" data-operation="boost-once">Read boost once</button>
+            <button type="button" data-operation="boost-run">Run boost reader&hellip;</button>
+            <button type="button" data-operation="logs">Save logs&hellip;</button>
+            <button type="button" data-operation="status">Status</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <details class="panel log" id="log-panel">
+      <summary>Log</summary>
+      <pre id="log" tabindex="0" aria-label="Installer log"></pre>
+    </details>
+  </main>
+  <dialog class="panel" id="reader-dialog" aria-labelledby="reader-title">
+    <h2 id="reader-title">Run boost reader</h2>
+    <form method="dialog">
+      <label>Duration <select id="reader-duration"></select></label>
+      <div class="buttons">
+        <button value="cancel">Cancel</button>
+        <button class="primary" value="run">Choose output folder&hellip;</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
