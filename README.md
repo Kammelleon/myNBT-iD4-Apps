@@ -1,6 +1,6 @@
-# NBT iD4 Plugins
+# NBT iD4 Apps
 
-[![Latest release](https://img.shields.io/github/v/release/Kammelleon/NBT-iD4-Plugins?label=release&include_prereleases)](https://github.com/Kammelleon/NBT-iD4-Plugins/releases)
+[![Latest release](https://img.shields.io/github/v/release/Kammelleon/NBT-iD4-Apps?label=release&include_prereleases)](https://github.com/Kammelleon/NBT-iD4-Apps/releases)
 [![License](https://img.shields.io/badge/license-GPL--3.0%20%2B%20attribution-blue)](#credits-and-license)
 [![Head unit](https://img.shields.io/badge/BMW-NBT%20%C2%B7%20iDrive%204-0066b1)](#requirements)
 [![Platform](https://img.shields.io/badge/QNX-6.5%20x86-555)](#building)
@@ -156,7 +156,7 @@ Tests: `tools/test/run_host_tests.sh` (Linux or the `qnx-open-host` container) a
 Licensed under the [GNU GPL version 3](LICENSE-GPL-3.0.txt) with an **author attribution** term: every copy and every
 work based on it must keep
 
-> Based on NBT-iD4-Plugins by Kamil Bugla (Kammelleon), https://github.com/Kammelleon
+> Based on NBT-iD4-Apps by Kamil Bugla (Kammelleon), https://github.com/Kammelleon
 
 The MOST and DSI client stays under the
 [PolyForm Noncommercial License 1.0.0](LICENSE-PolyForm-Noncommercial-1.0.0.md), so the boost reader built with it may

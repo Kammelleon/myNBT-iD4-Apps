@@ -2,7 +2,7 @@
 
 ## This project
 
-NBT-iD4-Plugins: custom user interfaces for the BMW NBT head unit (iDrive 4).
+NBT-iD4-Apps: custom user interfaces for the BMW NBT head unit (iDrive 4).
 
 Copyright (C) 2026 Kamil Bugla (Kammelleon, <https://github.com/Kammelleon>)
 
@@ -22,7 +22,7 @@ below, except the files listed under [Files from other projects](#files-from-oth
 
 Any conveyed copy of this program or of a work based on it, in source or object form, must preserve this attribution:
 
-    Based on NBT-iD4-Plugins by Kamil Bugla (Kammelleon), https://github.com/Kammelleon
+    Based on NBT-iD4-Apps by Kamil Bugla (Kammelleon), https://github.com/Kammelleon
 
 It must appear in the documentation that comes with the work (such as its README or NOTICE file) and in the
 Appropriate Legal Notices that the work displays, if it displays any.

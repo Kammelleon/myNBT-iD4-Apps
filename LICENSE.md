@@ -8,7 +8,7 @@ This repository consists of parts under different licenses. [NOTICE.md](NOTICE.m
 | The MOST and DSI client (`platform/most-dsi/`, from NBT-AAD) | [PolyForm Noncommercial License 1.0.0](LICENSE-PolyForm-Noncommercial-1.0.0.md) |
 
 **Author attribution:** every copy of this project or of a work based on it must keep
-"Based on NBT-iD4-Plugins by Kamil Bugla (Kammelleon), https://github.com/Kammelleon" in its documentation and in the
+"Based on NBT-iD4-Apps by Kamil Bugla (Kammelleon), https://github.com/Kammelleon" in its documentation and in the
 legal notices it displays.
 
 **Built programs:** the boost reader contains the MOST and DSI client, which is under the PolyForm Noncommercial
