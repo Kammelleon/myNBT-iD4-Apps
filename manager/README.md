@@ -29,7 +29,7 @@ the iDrive controller like any stock page and filled with live data from the car
 | **Live car data** | Engine values over the MOST diagnostic tunnel (DIDs, like ISTA reads them) and CDS values from iDrive |
 | **Light on the head unit** | Pages use CDS directly and refresh their gauges only while visible. Boost uses a separate reader |
 | **Startup guard** | A page that does not survive two minutes after loading is not loaded again: no boot loops |
-| **One app to manage them** | NBT iD4 Apps Manager finds the head unit, installs, updates and removes apps; each app keeps its own folder and the stock iDrive files stay untouched |
+| **One app to manage them** | NBT iD4 Apps Manager finds the head unit, installs, updates and removes packages in their own folders |
 
 ## Available apps
 
@@ -57,6 +57,12 @@ times a second while the page is on screen. Details: [apps/boost-and-torque](../
 Coolant and engine oil temperature as two bars from 0 to 160 °C: blue while the engine is cold, amber when warm and
 red when hot (coolant from 117 °C, oil from 140 °C), with the reading in °C next to each bar. Details:
 [apps/engine-temperatures](../apps/engine-temperatures/README.md).
+
+### CarPlay and Android Auto
+
+CarPlay connects an iPhone over USB. Android Auto connects an Android phone. Both use the same phone package, so
+installing, updating or removing either one does the same for both. Use the Apps Manager or the
+[older Python installer](../installer/README.md).
 
 ## NBT iD4 Apps Manager
 
@@ -169,8 +175,9 @@ npm ci
 npm run dist
 ```
 
-`build_manager_payload.py` builds every app and stages it in `build/payload/`; `npm run dist` packs the installer app with it
-into `build/installer/`. `npm start` runs the app from source.
+`build_manager_payload.py` builds the iDrive pages and stages them in `build/payload/`. Build the phone package with
+`installer/make_payload.py` first so the staging script can copy it to `build/payload/phone/`. `npm run dist` packs the
+Apps Manager and staged payloads into `build/installer/`. `npm start` runs the app from source.
 
 Tests: `tools/test/run_host_tests.sh` (Linux or the `qnx-open-host` container) and `npm test`.
 

@@ -85,6 +85,12 @@ From upstream, unchanged in this fork:
 - **For wireless (optional):** a wired-to-wireless adapter for Android Auto ([docs/WIRELESS.md](docs/WIRELESS.md)), or
   the bridge board for CarPlay ([docs/WIRELESS-BRIDGE.md](docs/WIRELESS-BRIDGE.md)).
 
+## Available apps
+
+**CarPlay** connects an iPhone over USB. **Android Auto** connects an Android phone. Both apps share one phone
+package. You can install, update or remove it with the [NBT iD4 Apps Manager](manager/README.md#nbt-id4-apps-manager)
+or the [older Python installer](installer/README.md).
+
 ## Install
 
 > [!WARNING]
@@ -95,6 +101,12 @@ From upstream, unchanged in this fork:
 
 Installers of this fork will be published under [Releases](../../releases). Until then, build it from source
 ([docs/DEVELOPMENT.md](docs/DEVELOPMENT.md#building-everything)) or ask at the address above.
+
+In the Apps Manager, connect to the head unit, select **CarPlay** or **Android Auto**, then choose **Install** or
+**Update**. The app panel shows the selected and running slots. Use **Tools → Save logs** for diagnostics.
+After installing, [restart iDrive](runtime/reset/README.md) and hold **BACK** to open the phone app.
+
+For the Python installer:
 
 1. **Get the installer**: on Windows the `.exe`, on other systems the Python version
    ([how to run it](installer/README.md#without-the-app-windows-macos-linux)).
