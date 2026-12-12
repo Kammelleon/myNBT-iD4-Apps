@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
+// exercise temperature and RPM parsing and the gauge reading rules
 #include "apps/engine-temperatures/page/temperature_parser.hpp"
 #include <assert.h>
 
@@ -13,7 +14,7 @@ static void check(const char* json, int coolant = missing, int oil = missing) {
     assert(utf16.coolant == coolant && utf16.oil == oil);
 }
 
-int main() {
+static void parserRules() {
     check("{\"temperature\":{\"engine\":40,\"oil\":35}}", 40, 35);
     check("{\"temperature\":{\"engine\":95,\"oil\":105}}", 95, 105);
     check(" { \"temperature\" : { \"oil\" : 140, \"engine\":118 } } \n", 118, 140);
@@ -35,12 +36,27 @@ int main() {
     check("{\"error\":400}");
     check("");
     assert(parse(static_cast<const unsigned short*>(0)).oil == missing);
+    assert(parseRpm(" { \"RPMSpeed\" : 720 } ") == 720);
+    assert(parseRpm("{\"RPMSpeed\":0}") == 0);
+    assert(parseRpm("{\"RPMSpeed\":null}") == missing);
+    assert(parseRpm("{\"RPMSpeed\":-1}") == missing);
+    assert(parseRpm("{\"RPMSpeed\":9001}") == missing);
+    assert(parseRpm("{\"RPMSpeed\":1.5}") == missing);
+    assert(parseRpm("{\"RPMSpeed\":720}x") == missing);
+    const unsigned short rpm[] = {'{', '"', 'R', 'P', 'M', 'S', 'p', 'e', 'e', 'd', '"', ':', '7', '}', 0};
+    assert(parseRpm(rpm) == 7);
+}
 
+static void gaugeRules() {
     assert(requestDue(100, 0, 0));
     assert(!requestDue(7600, 0, 101));
     assert(requestDue(7600, 100, 0));
     assert(!requestDue(7600, 200, 100));
     assert(!requestDue(10, 100, 0));
+    assert(askDue(100, 0, 0, false));
+    assert(!askDue(10100, 0, 100, true));
+    assert(askDue(15100, 0, 100, true));
+    assert(!askDue(7000, 0, 100, false));
     Sample sample;
     assert(sample.at(0).coolant == missing);
     sample.received = 100;
@@ -54,5 +70,9 @@ int main() {
     assert(image(56000, 95) == 56096);
     assert(image(56200, 105) == 56306);
     assert(image(56200, 200) == 56361);
-    return 0;
+}
+
+int main() {
+    parserRules();
+    gaugeRules();
 }

@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
+"""Generate the Classic iDrive layout for the temperature page."""
 from pathlib import Path
 import xml.etree.ElementTree as ET
 
@@ -46,9 +47,16 @@ def write(output):
         widget("label", model + 1, 802, y, 190, 42, "--")
         widget("image", model, 114, y + 46, WIDTH, HEIGHT)
         for i, n in enumerate(TICKS):
-            # Classic insets text by 16 pixels.
+            # Classic insets text by 16 pixels
             widget("label", 54 + i, 124 + n * 5 - 16 - len(str(n)) * 10, y + 116,
                    120, 42, str(n), False)
+        status = 70 + 3 * row
+        widget("label", status, 174, y + 148, 180, 34, "--")
+        widget("label", status + 1, 345, y + 148, 246, 34)
+        widget("label", status + 2, 591, y + 148, 400, 34)
+    for model in range(70, 77):
+        ET.SubElement(models, "raDataModel", id=str(model))
+    widget("label", 76, 392, 22, 410, 42)
     ET.indent(root, space="  ")
     body = ET.tostring(root, encoding="unicode").replace(" />", "/>")
     header = '<?xml version="1.0" encoding="UTF-8"?>\n<!-- SPDX-License-Identifier: GPL-3.0-only -->\n'

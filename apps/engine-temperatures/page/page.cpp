@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
+// start, stop and refresh the temperature page
 #include "apps/engine-temperatures/page/page.hpp"
+#include <string.h>
 
 namespace temperatures {
 namespace {
@@ -16,10 +18,17 @@ const page_guard::Paths paths = {
 Page::Page(bmw::IDispatcher& dispatcher, const char* name, const bmw::Bundle& params, const bmw::Bundle& cfg)
     : PluginApp(dispatcher, bmw::BasicString<char>(name), params, cfg),
       tick_(*this, &Page::refresh), proof_(*this, &Page::prove), registration_(*this, &Page::subscribe),
+      poll_(*this, &Page::requestCurrent),
       started_(page_runtime::now_ms()), visible_(false), pending_(false), closing_(false),
-      subscribed_(false), redraw_(true), logged_(0), last_request_(0) {
+      subscribed_(false), redraw_(true), logged_(0) {
     pthread_mutex_init(&lock_, 0);
     pthread_mutex_init(&subscription_lock_, 0);
+    for (unsigned i = 0; i < subscription_count; ++i) {
+        routes_[i].page = this;
+        routes_[i].index = i;
+        last_request_[i] = 0;
+        waiting_[i] = false;
+    }
     bmw::FocusHandler handler = {this, focus};
     addHandler(10, 1, handler);
 }
@@ -81,16 +90,18 @@ void Page::refresh() {
     pending_ = visible_ && !closing_;
     const bool active = pending_;
     const uint64_t now = page_runtime::now_ms();
-    const Readings current = sample_.at(now);
-    const bool request = active && requestDue(now, sample_.received, last_request_);
-    if (request) last_request_ = now;
-    if (redraw_) shown_.coolant = shown_.oil = missing - 1;
+    const Readings current = warmup_.sample().at(now);
+    const WarmupView view = active ? warmup_.view(now) : WarmupView();
+    if (redraw_) {
+        shown_.coolant = shown_.oil = missing - 1;
+        memset(labels_, 0xff, sizeof labels_);
+    }
     redraw_ = false;
     pthread_mutex_unlock(&lock_);
     if (!active) return;
-    if (request) requestCurrent();
     draw(31, 56000, current.coolant, shown_.coolant);
     draw(33, 56200, current.oil, shown_.oil);
+    drawWarmup(view);
     post(&tick_, 500);
 }
 
@@ -112,7 +123,7 @@ bmw::PluginApp* create(bmw::IDispatcher& dispatcher, const char* name,
 }
 
 void destroy(bmw::PluginApp* app) {
-    // The dispatcher may still reach the page after stop.
+    // the dispatcher may still reach the page after stop
     static_cast<Page*>(app)->close();
 }
 
