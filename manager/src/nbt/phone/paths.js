@@ -5,6 +5,8 @@ const RT = HMI + '/NbtAndroidAutoRT';
 const PLUGIN = HMI + '/Plugins/NbtAndroidAuto';
 const SLOT_FILE = RT + '/slot';
 const SLOT_INFO = '/fs/ram3/nbt-aa-slot-info';
+// boot.sh's restart guard, this start: blocked when the service stays off
+const GUARD_RAM = '/fs/ram3/nbt-aa-guard';
 const SLOT_LINK = '/fs/ram3/nbt-aa-slot';
 const SLOT_LOADED = '/fs/ram3/nbt-aa-loaded';
 const MARK = 'unproven';
@@ -23,5 +25,5 @@ const REQUIRED = ['native_service', 'oneplus_native', 'nbt_knob', 'nbt_hwvideo',
   'NbtAndroidAuto_ALL_Images.zip', 'nbt_carplay', 'nbt_decoder'];
 const quote = value => "'" + value.replaceAll("'", "'\\''") + "'";
 
-module.exports = { HMI, RT, PLUGIN, SLOT_FILE, SLOT_INFO, SLOT_LINK, SLOT_LOADED, MARK, LOCK, RECORDS, SLOT_FILES,
+module.exports = { HMI, RT, PLUGIN, SLOT_FILE, SLOT_INFO, GUARD_RAM, SLOT_LINK, SLOT_LOADED, MARK, LOCK, RECORDS, SLOT_FILES,
   RT_FILES, REQUIRED, quote };

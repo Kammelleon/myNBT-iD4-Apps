@@ -52,7 +52,7 @@ function scripted(answers, commands) {
 test('phone status reads the loader, selected version and running slot without writes', async () => {
   const commands = [];
   const complete = [[0, ''], [0, 'running=a\nselected=b\n'], [0, '\x1fb\n'], [0, 'sample-version\n'], [0, ''],
-    [1, ''], [0, '1 0\n']];
+    [1, ''], [0, '1 1\n'], [1, '']];
   assert.deepEqual(await phone.status(scripted(complete, commands), quiet), { installed: true, selected: 'b',
     running: 'a', version: 'sample-version', flags: { armed: true, disabled: false, idle: false } });
   assert.deepEqual(commands, [
@@ -61,7 +61,7 @@ test('phone status reads the loader, selected version and running slot without w
     `cat '${SLOT_INFO}'`, `cat '${SLOT_FILE}'`, `cat '${RT}/slot-b/version'`,
     `test -f '${RT}/slot-b/boot.sh' && test -f '${RT}/slot-b/libNbtAndroidAutoMain.so' && ` +
       `test ! -e '${RT}/slot-b/installing'`,
-    `test -e '${RT}/disabled'`, `cat '${RT}/boot.guard'`,
+    `test -e '${RT}/disabled'`, `cat '${RT}/boot.guard'`, `cat '/fs/ram3/nbt-aa-guard'`,
   ]);
   const absent = [[1, ''], [1, ''], [1, ''], [1, ''], [1, '']];
   assert.deepEqual(await phone.status(scripted(absent, []), quiet), { installed: false, selected: 'a',
@@ -83,6 +83,8 @@ test('phone status shows a half-removed package as incomplete and a turned-off o
   assert.deepEqual((await phone.status(scripted(locked, []), quiet)).flags, { armed: false, disabled: false, idle: false });
   const blocked = [[0, ''], [0, 'running=none\nselected=a\n'], [0, 'a\n'], [0, 'v1\n'], [0, ''], [1, ''], [1, '']];
   assert.deepEqual((await phone.status(scripted(blocked, []), quiet)).flags, { armed: true, disabled: false, idle: true });
+  const skipped = [[0, ''], [0, 'running=a\n'], [0, 'a\n'], [0, 'v1\n'], [0, ''], [1, ''], [0, '0 1\n'], [0, 'blocked\n']];
+  assert.deepEqual((await phone.status(scripted(skipped, []), quiet)).flags, { armed: true, disabled: false, idle: true });
 });
 
 test('a phone payload without the loader pair or with odd targets is refused before any command', async t => {

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // read the selected and running phone package slots
-const { RT, PLUGIN, SLOT_FILE, SLOT_INFO, LOCK, quote } = require('./paths');
+const { RT, PLUGIN, SLOT_FILE, SLOT_INFO, GUARD_RAM, LOCK, quote } = require('./paths');
 
 const ascii = data => data.toString('latin1').replace(/[^\x00-\x7f]/g, '\uFFFD');
 // the characters Python's str.strip() and str.split() treat as whitespace
@@ -38,6 +38,11 @@ async function turnedOff(nbt) {
   return /^\d+$/.test(skipped ?? '') && Number(skipped) >= 2;
 }
 
+async function guardBlocked(nbt) {
+  const { code, stdout } = await nbt.read(`cat '${GUARD_RAM}'`);
+  return code === 0 && strip(ascii(stdout)) === 'blocked';
+}
+
 function packageStatus(installed, running, selected, version, { complete = installed, disabled = false, idle = false } = {}) {
   return { installed, running, selected, version, flags: { armed: complete, disabled, idle } };
 }
@@ -54,8 +59,8 @@ async function status(nbt, log = console.log) {
   const version = code === 0 ? strip(ascii(stdout)) || null : null;
   const complete = pair && await slotComplete(nbt, `${RT}/slot-${selected}`);
   const disabled = complete && (loaderOff || await turnedOff(nbt));
-  // the loader ran in this start of the head unit and found no slot it may start
-  const idle = complete && !disabled && loaderIdle;
+  // the loader found no slot it may start, or boot.sh's guard keeps the service off in this start
+  const idle = complete && !disabled && (loaderIdle || await guardBlocked(nbt));
   const state = !installed ? 'not installed' : disabled ? 'turned off' : !complete ? 'incomplete' :
     idle ? 'not started in this start of the head unit' : 'installed';
   log(`Phone package: ${state}, selected slot ${selected.toUpperCase()}` +
