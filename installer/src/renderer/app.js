@@ -90,11 +90,21 @@ function connectionState(state, label) {
   element.textContent = label;
 }
 
-function message(text = '', tone = '') {
-  const element = byId('message');
-  element.textContent = text.length > 180 ? text.slice(0, 177) + '…' : text;
+function fill(element, text, tone) {
+  const { title, advice } = tone === 'error' ? explainError(text) : { title: text, advice: '' };
+  element.querySelector('strong').textContent = title;
+  element.querySelector('span').textContent = advice;
   element.dataset.tone = tone;
   element.hidden = !text;
+}
+
+function message(text = '', tone = '') {
+  fill(byId('message'), text, tone);
+  byId('show-log').hidden = tone !== 'error';
+}
+
+function notice(text = '') {
+  fill(byId('connection-notice'), text, 'error');
 }
 
 function select(plugin) {
@@ -106,7 +116,7 @@ function select(plugin) {
   readerDuration.replaceChildren(...(plugin.readerDurations ?? []).map(seconds =>
     new Option(seconds + ' seconds', seconds, seconds === 120, seconds === 120)));
   byId('progress').hidden = true;
-  message(states.get(selected)?.error?.split('\n')[0], 'error');
+  message(states.get(selected)?.error, 'error');
   render();
 }
 
@@ -168,8 +178,7 @@ async function operate(operation, { level, seconds } = {}) {
       states.set(selected, { error: error.message, framework: pluginState()?.framework });
     }
     byId('progress').hidden = true;
-    message(error.message.split('\n')[0], 'error');
-    byId('log-panel').open = true;
+    message(error.message, 'error');
   } finally {
     busy = false;
     render();
@@ -186,6 +195,7 @@ form.addEventListener('submit', async event => {
   connected = false;
   byId('progress').hidden = true;
   message();
+  notice();
   connectionState('working', 'Connecting…');
   render();
   try {
@@ -194,12 +204,11 @@ form.addEventListener('submit', async event => {
     for (const [id, state] of Object.entries(result)) states.set(id, state);
     connected = true;
     connectionState('connected', 'Connected');
-    if (pluginState()?.error) message(pluginState().error.split('\n')[0], 'error');
+    if (pluginState()?.error) message(pluginState().error, 'error');
   } catch (error) {
     states.clear();
-    connectionState('error', 'Connection failed');
-    message(error.message.split('\n')[0], 'error');
-    byId('log-panel').open = true;
+    connectionState('offline', 'Not connected');
+    notice(error.message);
   } finally {
     data.password = '';
     busy = false;
@@ -215,6 +224,7 @@ byId('search').addEventListener('click', async () => {
   if (busy) return;
   busy = true;
   searching = true;
+  notice();
   connectionState('working', 'Searching for the head unit…');
   render();
   try {
@@ -222,12 +232,14 @@ byId('search').addEventListener('click', async () => {
     if (found) {
       byId('host').value = found.host;
       byId('port').value = found.port;
-      connectionState('found', 'Found at ' + found.host + ', port ' + found.port);
+      connectionState('found', 'Found at ' + found.host + ':' + found.port);
     } else {
-      connectionState('error', 'No head unit found. Check the ENET cable and the ignition.');
+      connectionState('offline', 'Not connected');
+      notice('No head unit found');
     }
   } catch (error) {
-    connectionState('error', 'Search failed: ' + error.message.split('\n')[0]);
+    connectionState('offline', 'Not connected');
+    notice(error.message);
   } finally {
     busy = false;
     searching = false;
@@ -236,8 +248,13 @@ byId('search').addEventListener('click', async () => {
   }
 });
 
+byId('show-log').addEventListener('click', () => {
+  byId('log-panel').open = true;
+  byId('log-panel').scrollIntoView({ behavior: 'smooth', block: 'end' });
+});
+
 api.onSearchProgress(({ checked, total }) => {
-  if (searching) connectionState('working', 'Searching 169.254.x.x… ' + Math.floor(checked * 100 / total) + '%');
+  if (searching) connectionState('working', 'Searching… ' + Math.floor(checked * 100 / total) + '%');
 });
 
 for (const check of checks) check.addEventListener('change', async () => {
@@ -251,7 +268,7 @@ for (const check of checks) check.addEventListener('change', async () => {
     if (moveFocus) (actions[0].disabled ? byId('connect') : actions[0]).focus();
   } catch (error) {
     checks[1].checked = false;
-    message(error.message.split('\n')[0], 'error');
+    message(error.message, 'error');
   } finally {
     accepting = false;
   }

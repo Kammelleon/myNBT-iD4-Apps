@@ -79,8 +79,8 @@ button.quiet:not(:disabled):hover { background: transparent; color: var(--bad); 
 button:disabled { opacity: .4; cursor: default; }
 form .primary { margin-top: 4px; }
 
-.connection-state { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 13px; color: var(--muted); }
-.connection-state::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #b9b9b3; }
+.connection-state { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 13px; color: var(--muted); white-space: nowrap; }
+.connection-state::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: #b9b9b3; }
 .connection-state[data-state="working"]::before { background: var(--accent); }
 .connection-state[data-state="connected"] { color: var(--good); }
 .connection-state[data-state="connected"]::before { background: var(--good); }
@@ -120,9 +120,35 @@ main { overflow-y: auto; padding: 24px 32px 32px; }
 .consent p { font-size: 13px; color: var(--muted); }
 .consent label { display: flex; align-items: center; gap: 8px; width: fit-content; font-size: 13px; cursor: pointer; }
 
-.message { margin-top: 12px; font-size: 13px; }
-.message[data-tone="good"] { color: var(--good); }
-.message[data-tone="error"] { color: var(--bad); }
+/* messages: a bold title, one line of advice, and for errors a link to the log */
+.message, .notice { display: grid; gap: 2px; font-size: 13px; }
+.message { margin-top: 12px; }
+.message strong, .notice strong { font-weight: 600; }
+.message span, .notice span { color: var(--muted); }
+.message span:empty { display: none; }
+.message[data-tone="good"] strong { color: var(--good); }
+.message[data-tone="good"] strong::before { content: "\2713  "; }
+.message[data-tone="error"], .notice {
+  padding: 10px 12px 10px 14px;
+  background: var(--bad-bg);
+  border-radius: 6px;
+  box-shadow: inset 3px 0 0 var(--bad);
+}
+.message[data-tone="error"] strong, .notice strong { color: var(--bad); }
+.notice { margin-top: 12px; }
+button.link {
+  justify-self: start;
+  height: auto;
+  margin-top: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+button.link:not(:disabled):hover { background: none; color: var(--accent); }
 
 #progress { margin-top: 16px; }
 #steps { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0 0 8px; padding: 0; list-style: none; font-size: 13px; color: var(--muted); }

@@ -7,6 +7,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' file:; base-uri 'none'; form-action 'none'">
   <title>NBT iD4 Plugins</title>
   <link rel="stylesheet" href="styles.css">
+  <script defer src="explain.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
@@ -38,6 +39,7 @@
         <button class="primary" id="connect" type="submit">Connect</button>
       </form>
       <p class="connection-state" id="connection-state" data-state="offline" role="status">Not connected</p>
+      <div class="notice" id="connection-notice" role="alert" hidden><strong></strong><span></span></div>
     </section>
     <nav aria-labelledby="plugins-title">
       <h2 id="plugins-title">Plugins</h2>
@@ -72,7 +74,10 @@
           <button type="button" class="primary" data-operation="install" id="install">Install</button>
           <button type="button" class="quiet" data-operation="uninstall">Uninstall</button>
         </div>
-        <p class="message" id="message" role="status" hidden></p>
+        <div class="message" id="message" role="status" hidden>
+          <strong></strong><span></span>
+          <button type="button" class="link" id="show-log">Show log</button>
+        </div>
         <div id="progress" aria-label="Installation progress" hidden>
           <ol id="steps"></ol>
           <progress id="progress-bar" max="100" value="0" aria-label="Installation progress"></progress>

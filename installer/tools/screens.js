@@ -33,6 +33,7 @@ async function screenshots() {
     await fakePayload(join(payload, 'boost-and-torque'));
     registerHandlers({
       root, payload, userData: consent,
+      findHeadUnit: async () => null,
       connectHeadUnit: async ({ user, host, port }, log) => {
         log('SSH ' + user + '@' + host + ':' + port + '  host key ssh-rsa ' + '0'.repeat(32));
         return fake;
@@ -65,6 +66,9 @@ async function screenshots() {
     await delay(500);
     await save('tooltip');
     await evaluate("delete document.querySelectorAll('.hint')[1].dataset.open");
+    await evaluate("document.querySelector('#search').click()");
+    await until("!document.querySelector('#connection-notice').hidden");
+    await save('not-found');
 
     await evaluate("document.querySelector('#connection').requestSubmit()");
     await until("document.querySelector('#connection-state').textContent === 'Connected' && " +
@@ -86,12 +90,12 @@ async function screenshots() {
       fake.beforeCommand = null;
     }
 
-    await until("document.querySelector('#message').textContent.startsWith('Installed.')");
+    await until("document.querySelector('#message strong').textContent.startsWith('Installed.')");
     await save('installed');
 
     await fs.writeFile(fake.path(FRAMEWORK['libCoreFramework.A.so']), elf([], ['core_export']));
     await evaluate(installButton + '.click()');
-    await until("document.querySelector('#message').textContent.startsWith('Missing framework symbols:')");
+    await until("document.querySelector('#message strong').textContent === 'This head unit is not supported'");
     await save('error');
     window.destroy();
   } finally {
