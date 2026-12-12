@@ -6,10 +6,11 @@
 namespace sport_page {
 Page::Page(bmw::IDispatcher& d, const char* name, const bmw::Bundle& params, const bmw::Bundle& config)
     : PluginApp(d, bmw::BasicString<char>(name), params, config),
-      proof_(*this, &Page::prove), tick_(*this, &Page::tick), wakeup_(wake, this),
+      proof_(*this, &Page::prove), tick_(*this, &Page::tick), rescue_(*this, &Page::rescue), wakeup_(wake, this),
       routes_(), polls_(), permission_(), samples_(),
       shown_(false), pending_(false), closing_(false), started_(false), failed_(false),
       hasImage_(false), readerTried_(false), generation_(0), sequence_(0), seen_(0),
+      timer_(0), queued_(0), live_(0), blankTries_(0),
       created_(page_runtime::now_ms()), entered_(0), lastFrame_(0),
       firstQuery_(0), panel_(0), reader_(0) {
     pthread_mutex_init(&lock_, 0);
@@ -22,9 +23,21 @@ Page::Page(bmw::IDispatcher& d, const char* name, const bmw::Bundle& params, con
     registerAction(this, 21, flag);
 }
 
-void Page::wake(void* context) {
-    Page& page = *static_cast<Page*>(context);
-    page.post(&page.tick_, 0);
+// Classic timestamps even post(0) with wall time. One spare slot can pass a
+// stranded message after a backward clock step. Late duplicates do no work.
+void Page::wake(void* context, unsigned ticket) {
+    Page& p = *static_cast<Page*>(context);
+    Task* task = 0;
+    pthread_mutex_lock(&p.lock_);
+    if (!p.closing_ && p.pending_ && ticket == p.timer_ && p.queued_ != 3) {
+        const unsigned slot = (p.queued_ & 1) ? 2 : 1;
+        task = slot == 1 ? &p.tick_ : &p.rescue_;
+        p.queued_ |= slot;
+        p.live_ |= slot;
+        if (p.queued_ != 3) p.wakeup_.arm(600, ++p.timer_);
+    }
+    pthread_mutex_unlock(&p.lock_);
+    if (task) p.post(task, 0);
 }
 
 void Page::schedule() {
@@ -63,11 +76,14 @@ bool Page::focus(void* object, const bmw::Parcel& parcel) {
         else clearRequests();
         p.started_ = false;
     }
-    const bool queue = p.shown_ && !p.pending_;
+    const bool clear = ok && active && p.failed_ && p.hasImage_ && !p.closing_;
+    const bool queue = (p.shown_ || clear) && !p.pending_;
+    if (queue && clear) p.blankTries_ = 0;
     if (queue) p.pending_ = true;
+    const unsigned ticket = queue ? ++p.timer_ : 0;
     note(p.shown_ ? "focus=1" : "focus=0");
     pthread_mutex_unlock(&p.lock_);
-    if (queue) p.post(&p.tick_, 0);
+    if (queue) wake(&p, ticket);
     return ok;
 }
 

@@ -14,7 +14,7 @@ static void start() {
     assert(page_guard::mark(".", "armed", "armed.tmp"));
     broken = false;
     blur = false;
-    clears = 0;
+    rejected = clears = 0;
     visible = false;
 }
 
@@ -46,6 +46,48 @@ static void blurWhilePresenting() {
     page.close();
 }
 
+static void transientRefusal(unsigned failures) {
+    start();
+    bmw::IDispatcher dispatcher;
+    bmw::Bundle bundle;
+    Page page(dispatcher, "test", bundle, bundle);
+    bmw::setFocus(true);
+    bmw::dispatch();
+    rejected = failures;
+    broken = true;
+    for (unsigned i = 0; i < failures; ++i) {
+        bmw::dispatch();
+        assert(visible);
+    }
+    if (failures == 3) {
+        usleep(190000);
+        assert(!bmw::queue.load());
+        bmw::setFocus(true);
+    }
+    bmw::dispatch();
+    assert(!visible && clears == failures + 1);
+    page.close();
+}
+
+static void backwardStep() {
+    start();
+    bmw::IDispatcher dispatcher;
+    bmw::Bundle bundle;
+    Page page(dispatcher, "test", bundle, bundle);
+    bmw::setFocus(true);
+    bmw::dispatch();
+    assert(visible);
+    for (unsigned i = 0; i < 100 && !bmw::queue.load(); ++i) usleep(10000);
+    bmw::Runnable* stranded = bmw::queue.exchange(0);
+    assert(stranded);
+    broken = true;
+    bmw::dispatch();
+    assert(!visible && clears == 1);
+    stranded->run();
+    assert(!visible && clears == 1);
+    page.close();
+}
+
 static void closeDuringWait() {
     start();
     bmw::IDispatcher dispatcher;
@@ -66,5 +108,8 @@ int main() {
     quickReturn();
     blurWhilePresenting();
     closeDuringWait();
+    transientRefusal(1);
+    transientRefusal(3);
+    backwardStep();
     puts("Sport page re-entry, blur during update and timer shutdown passed");
 }

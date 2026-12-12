@@ -47,6 +47,7 @@ bool Page::update(uint64_t now) {
         const bool first = !sequence_;
         const unsigned epoch = generation_;
         hasImage_ = true;
+        blankTries_ = 0;
         pthread_mutex_unlock(&lock_);
         const bool sent = show(this, png_, header.bytes);
         pthread_mutex_lock(&lock_);
@@ -63,7 +64,8 @@ bool Page::update(uint64_t now) {
 
 // Only the dispatcher changes the image. Focus can change while updateModel runs.
 void Page::blank() {
-    if (!hasImage_ || closing_) return;
+    if (!hasImage_ || closing_ || blankTries_ >= 3) return;
+    ++blankTries_;
     pthread_mutex_unlock(&lock_);
     const bool ok = clearImage(this);
     pthread_mutex_lock(&lock_);
@@ -71,9 +73,17 @@ void Page::blank() {
     if (!ok && !failed_ && !closing_) fail("image clear failed");
 }
 
-void Page::tick() {
+void Page::dispatch(unsigned slot) {
     pthread_mutex_lock(&lock_);
-    if (!started_) blank();
+    queued_ &= ~slot;
+    if (closing_ || !(live_ & slot)) {
+        pthread_mutex_unlock(&lock_);
+        return;
+    }
+    live_ = 0;
+    ++timer_;
+    const bool clearing = !started_ && hasImage_;
+    if (clearing) blank();
     const uint64_t now = page_runtime::now_ms();
     if (shown_ && !closing_ && !started_) {
         if (!beginSession()) fail("session guard failed");
@@ -91,14 +101,14 @@ void Page::tick() {
         }
     }
     if (shown_ && !closing_ && (veto() || !now || !update(now))) fail("panel or heartbeat failed");
-    if (!shown_ || !started_) blank();
-    if (shown_ && !closing_ && !failed_ && !wakeup_.arm(150)) {
+    if ((!shown_ || !started_) && !clearing) blank();
+    const bool retry = hasImage_ && failed_ && blankTries_ < 3;
+    pending_ = !closing_ && (shown_ || retry) && wakeup_.arm(150, ++timer_);
+    if (shown_ && !closing_ && !pending_) {
         fail("refresh timer failed");
         blank();
     }
-    pending_ = shown_ && !failed_ && !closing_;
-    const bool again = pending_;
-    const bool query = again && started_ && !recent(now, created_, 3000);
+    const bool query = shown_ && pending_ && started_ && !recent(now, created_, 3000);
     if (query && !firstQuery_) firstQuery_ = now;
     pthread_mutex_unlock(&lock_);
     if (query) requestCurrent();

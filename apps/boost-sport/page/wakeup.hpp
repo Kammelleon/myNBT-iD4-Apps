@@ -9,21 +9,22 @@
 namespace sport_page {
 class Wakeup {
 public:
-    typedef void (*Notify)(void*);
+    typedef void (*Notify)(void*, unsigned);
     Wakeup(Notify notify, void* context)
-        : notify_(notify), context_(context), running_(false), armed_(false), closed_(false), fault_(false) {
+        : notify_(notify), context_(context), token_(0), running_(false), armed_(false), closed_(false), fault_(false) {
         valid_ = pthread_mutex_init(&mutex_, 0) == 0;
     }
 
-    bool arm(unsigned delay_ms) {
+    bool arm(unsigned delay_ms, unsigned token) {
         if (!valid_) return false;
         pthread_mutex_lock(&mutex_);
-        bool ok = !closed_ && !fault_ && !armed_ && clock_gettime(CLOCK_MONOTONIC, &due_) == 0;
+        bool ok = !closed_ && !fault_ && clock_gettime(CLOCK_MONOTONIC, &due_) == 0;
         if (ok && !running_) ok = start();
         if (ok) {
             due_.tv_nsec += long(delay_ms % 1000) * 1000000;
             due_.tv_sec += delay_ms / 1000 + due_.tv_nsec / 1000000000;
             due_.tv_nsec %= 1000000000;
+            token_ = token;
             armed_ = true;
             pthread_cond_signal(&changed_);
         }
@@ -66,10 +67,11 @@ private:
             if (closed_) break;
             if (!result) continue;
             const bool notify = armed_;
+            const unsigned token = token_;
             armed_ = false;
             if (result != ETIMEDOUT) fault_ = true;
             pthread_mutex_unlock(&mutex_);
-            if (notify) notify_(context_);
+            if (notify) notify_(context_, token);
             pthread_mutex_lock(&mutex_);
         }
         pthread_mutex_unlock(&mutex_);
@@ -81,6 +83,7 @@ private:
     pthread_cond_t changed_;
     pthread_t thread_;
     timespec due_;
+    unsigned token_;
     bool valid_, running_, armed_, closed_, fault_;
 };
 }

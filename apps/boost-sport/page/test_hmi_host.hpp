@@ -57,7 +57,7 @@ static void dispatch() {
 
 namespace sport_page {
 static bool visible, blur, broken;
-static unsigned clears;
+static unsigned clears, rejected;
 static pid_t launch(bool) { return 7; }
 static bool alive(pid_t pid) { return pid == 7; }
 void registerAction(bmw::PluginApp*, unsigned, const bmw::FocusHandler&) {}
@@ -67,8 +67,9 @@ static bool show(bmw::PluginApp*, const unsigned char*, unsigned) {
     return true;
 }
 static bool clearImage(bmw::PluginApp*) {
-    visible = false;
     ++clears;
+    if (clears <= rejected) return false;
+    visible = false;
     return true;
 }
 static int receiveImage(Response& h, unsigned char*, unsigned, unsigned last, uint64_t now) {

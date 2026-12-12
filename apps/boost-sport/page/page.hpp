@@ -32,15 +32,17 @@ private:
     static bool refresh(void*, const bmw::Parcel&);
     static bool receive(void*, const bmw::BasicString<unsigned short>&);
     void requestCurrent();
-    static void wake(void*);
+    static void wake(void*, unsigned);
     void blank();
     void prove();
-    void tick();
+    void tick() { dispatch(1); }
+    void rescue() { dispatch(2); }
+    void dispatch(unsigned);
     void fail(const char*);
     bool update(uint64_t);
     void writePermission();
     void requestReader(uint64_t, unsigned);
-    Task proof_, tick_;
+    Task proof_, tick_, rescue_;
     Wakeup wakeup_;
     pthread_mutex_t lock_;
     Subscription routes_[4];
@@ -48,7 +50,7 @@ private:
     Permission permission_;
     Sample samples_[5];
     bool shown_, pending_, closing_, started_, failed_, hasImage_, readerTried_;
-    unsigned generation_, sequence_, seen_;
+    unsigned generation_, sequence_, seen_, timer_, queued_, live_, blankTries_;
     uint64_t created_, entered_, lastFrame_, firstQuery_;
     pid_t panel_, reader_;
     unsigned char png_[max_bytes];
