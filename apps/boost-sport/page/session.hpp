@@ -5,6 +5,10 @@
 #include "apps/boost-sport/exchange/exchange.h"
 #include "platform/idrive/page_runtime.hpp"
 
+#ifndef SPORT_PROOF_MS
+#define SPORT_PROOF_MS 120000
+#endif
+
 namespace sport_page {
 const page_guard::Paths guard = {
     SPORT_HOME, SPORT_HOME "/armed", SPORT_HOME "/attempt", SPORT_HOME "/attempt.tmp",

@@ -35,6 +35,7 @@ private:
     void requestCurrent();
     void unsubscribe();
     static void wake(void*, unsigned);
+    static void proofDue(void*, unsigned);
     void blank();
     void prove();
     void tick() { dispatch(1); }
@@ -45,13 +46,13 @@ private:
     void writePermission();
     void requestReader(uint64_t, unsigned);
     Task proof_, tick_, rescue_;
-    Wakeup wakeup_;
+    Wakeup wakeup_, proofClock_;
     pthread_mutex_t lock_, cds_lock_;
     Subscription routes_[4];
     Poll polls_[4];
     Permission permission_;
     Sample samples_[5];
-    bool shown_, pending_, closing_, started_, failed_, hasImage_, readerTried_, subscribed_;
+    bool shown_, pending_, closing_, started_, failed_, hasImage_, readerTried_, subscribed_, proofDone_;
     unsigned generation_, sequence_, seen_, timer_, queued_, live_, blankTries_;
     uint64_t created_, entered_, lastFrame_, firstQuery_;
     pid_t panel_, reader_;

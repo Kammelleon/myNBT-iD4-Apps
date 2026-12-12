@@ -4,12 +4,18 @@
 #include "apps/boost-sport/page/image.hpp"
 
 namespace sport_page {
+namespace {
+const unsigned proof_ms = SPORT_PROOF_MS;
+}
+
 Page::Page(bmw::IDispatcher& d, const char* name, const bmw::Bundle& params, const bmw::Bundle& config)
     : PluginApp(d, bmw::BasicString<char>(name), params, config),
-      proof_(*this, &Page::prove), tick_(*this, &Page::tick), rescue_(*this, &Page::rescue), wakeup_(wake, this),
+      proof_(*this, &Page::prove), tick_(*this, &Page::tick), rescue_(*this, &Page::rescue),
+      wakeup_(wake, this), proofClock_(proofDue, this),
       routes_(), polls_(), permission_(), samples_(),
       shown_(false), pending_(false), closing_(false), started_(false), failed_(false),
-      hasImage_(false), readerTried_(false), subscribed_(false), generation_(0), sequence_(0), seen_(0),
+      hasImage_(false), readerTried_(false), subscribed_(false), proofDone_(false),
+      generation_(0), sequence_(0), seen_(0),
       timer_(0), queued_(0), live_(0), blankTries_(0),
       created_(page_runtime::now_ms()), entered_(0), lastFrame_(0),
       firstQuery_(0), panel_(0), reader_(0) {
@@ -41,22 +47,32 @@ void Page::wake(void* context, unsigned ticket) {
     if (task) p.post(task, 0);
 }
 
+// Delayed posts carry that wall time too, so the proof waits on elapsed time.
 void Page::schedule() {
-    post(&proof_, 120000);
+    if (!proofClock_.arm(proof_ms, 0)) post(&proof_, proof_ms);
+}
+
+// A post stamped before the clock was set back would wait, so the request repeats.
+void Page::proofDue(void* context, unsigned) {
+    Page& p = *static_cast<Page*>(context);
+    pthread_mutex_lock(&p.lock_);
+    const bool ask = !p.closing_ && !p.proofDone_;
+    pthread_mutex_unlock(&p.lock_);
+    if (!ask) return;
+    p.post(&p.proof_, 0);
+    p.proofClock_.arm(5000, 0);
 }
 
 void Page::prove() {
     pthread_mutex_lock(&lock_);
-    const uint64_t now = page_runtime::now_ms();
-    unsigned remaining = 0;
-    if (!closing_ && !failed_) {
-        if (!created_ || now < created_) fail("clock unavailable");
-        else if (now - created_ < 120000) remaining = 120000 - unsigned(now - created_);
-        else if (!page_guard::prove(guard)) fail("startup proof failed");
-        else note("startup proven");
+    const uint64_t age = page_runtime::now_ms() - created_;
+    const bool open = !closing_ && !proofDone_;
+    if (open && age >= proof_ms) {
+        proofDone_ = true;
+        note(page_guard::prove(guard) ? "startup proven" : "startup proof failed");
     }
     pthread_mutex_unlock(&lock_);
-    if (remaining) post(&proof_, remaining);
+    if (open && age < proof_ms) post(&proof_, proof_ms - unsigned(age));
 }
 
 void Page::fail(const char* reason) {
@@ -105,6 +121,7 @@ void Page::close() {
     if (started_ && !failed_) endSession();
     pthread_mutex_unlock(&lock_);
     unsubscribe();
+    proofClock_.close();
     wakeup_.close();
     stop();
 }

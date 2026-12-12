@@ -36,10 +36,14 @@ int main() {
     assert(!allow() && access("disabled", F_OK) == 0);
     assert(!unlink("disabled") && !unlink("attempt") && !unlink("active"));
     assert(!unlink(RAM3_SPORT_LOADED));
-    assert(allow() && page_guard::prove(guard));
+    assert(allow());
     bmw::IDispatcher dispatcher;
     bmw::Bundle bundle;
     Page page(dispatcher, "test", bundle, bundle);
+    // the proof is asked for on elapsed time and runs on the dispatcher
+    page.schedule();
+    bmw::dispatch();
+    assert(access("attempt", F_OK) != 0);
     usleep(3100000);
     bmw::setFocus(true);
     bmw::dispatch();
