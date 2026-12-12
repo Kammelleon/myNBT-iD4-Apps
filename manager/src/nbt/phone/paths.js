@@ -10,6 +10,16 @@ const SLOT_LOADED = '/fs/ram3/nbt-aa-loaded';
 const MARK = 'unproven';
 const LOCK = 'installing';
 const RECORDS = ['state', 'keyoff', 'retry', MARK, 'proven'];
+// the files installer/make_payload.py can put into a slot and into the runtime folder
+const SLOT_FILES = ['NbtAndroidAuto.xml', 'NbtAndroidAuto_ALL_Images.zip', 'NbtAndroidAuto_ALL_Texts.zip', 'a2i-shim.sh',
+  'accessory_window', 'boot.sh', 'ca.pem', 'cert.pem', 'decode_runner', 'fifo_http', 'gpu-watch.sh', 'key.pem',
+  'libNbtAndroidAutoMain.so', 'libnbt_a2i_shim.so', 'native_service', 'nbt_carplay', 'nbt_cluster', 'nbt_decoder',
+  'nbt_hmi_peek', 'nbt_hwvideo', 'nbt_knob', 'nbt_reset', 'oneplus_native', 'restart.sh'];
+const RT_FILES = ['carplay.oem-icon.png'];
+// both apps need these in every package
+const REQUIRED = ['boot.sh', 'native_service', 'libNbtAndroidAutoMain.so', 'NbtAndroidAuto.xml', 'nbt_carplay',
+  'nbt_decoder'];
 const quote = value => "'" + value.replaceAll("'", "'\\''") + "'";
 
-module.exports = { HMI, RT, PLUGIN, SLOT_FILE, SLOT_INFO, SLOT_LINK, SLOT_LOADED, MARK, LOCK, RECORDS, quote };
+module.exports = { HMI, RT, PLUGIN, SLOT_FILE, SLOT_INFO, SLOT_LINK, SLOT_LOADED, MARK, LOCK, RECORDS, SLOT_FILES,
+  RT_FILES, REQUIRED, quote };

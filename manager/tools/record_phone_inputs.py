@@ -7,7 +7,11 @@ from record_phone_unit import PLUGIN, RT, b64
 PAYLOAD = [
     ('slot/native_service', '{slot}/native_service', '700', b'\x7fELF\x00service\xff'),
     ('slot/boot.sh', '{slot}/boot.sh', '700', b'#!/bin/sh\nexit 0\n'),
-    ('rt/car-icon.png', RT + '/car-icon.png', '644', b'\x89PNG\r\n\x1a\n'),
+    ('slot/libNbtAndroidAutoMain.so', '{slot}/libNbtAndroidAutoMain.so', '755', b'\x7fELF\x00plugin'),
+    ('slot/NbtAndroidAuto.xml', '{slot}/NbtAndroidAuto.xml', '644', b'<pluginApp/>\n'),
+    ('slot/nbt_carplay', '{slot}/nbt_carplay', '700', b'\x7fELF\x00carplay'),
+    ('slot/nbt_decoder', '{slot}/nbt_decoder', '700', b'\x7fELF\x00decoder'),
+    ('rt/carplay.oem-icon.png', RT + '/carplay.oem-icon.png', '644', b'\x89PNG\r\n\x1a\n'),
     ('plugin/libNbtAndroidAuto.so', PLUGIN + '/libNbtAndroidAuto.so', '755', b'\x7fELF\x00loader\xa0'),
     ('plugin/NbtAndroidAuto.manifest', PLUGIN + '/NbtAndroidAuto.manifest', '644', b'loader=libNbtAndroidAuto.so\n'),
 ]
