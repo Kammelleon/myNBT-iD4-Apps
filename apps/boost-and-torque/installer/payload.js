@@ -33,7 +33,7 @@ async function loadPayload(directory, install = false) {
       for (const name of [...FILES, READER]) {
         if (name !== LIBRARY) files[name] = await fs.readFile(join(directory, name));
       }
-      if (Object.values(files).some(data => data.length === 0)) throw new Error('empty plugin file');
+      if (Object.values(files).some(data => data.length === 0)) throw new Error('empty app file');
     }
     return { providers, files };
   } catch (error) {

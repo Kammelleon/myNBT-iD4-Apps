@@ -5,9 +5,9 @@ const { DEFAULT_HOST, connect } = require('#nbt/ssh');
 const { discover, isLinkLocal, listAdapters } = require('#nbt/discover');
 const { InstallError } = require('#nbt/errors');
 const { consentStore } = require('./consent');
-const { discoverPlugins } = require('./plugins');
+const { discoverApps } = require('./apps');
 
-function registerHandlers({ root, payload, userData, plugins = discoverPlugins(root), connectHeadUnit = connect,
+function registerHandlers({ root, payload, userData, apps = discoverApps(root), connectHeadUnit = connect,
   findHeadUnit = discover, adapters = listAdapters }) {
   const consent = consentStore(userData);
   let transport;
@@ -38,7 +38,7 @@ function registerHandlers({ root, payload, userData, plugins = discoverPlugins(r
     consent: await consent.read(),
     version: require(join(root, 'package.json')).version.split('.').slice(0, 2).join('.'),
     host: DEFAULT_HOST,
-    plugins: [...plugins.values()].map(({ id, name, description, image, fileCount, readerDurations }) =>
+    apps: [...apps.values()].map(({ id, name, description, image, fileCount, readerDurations }) =>
       ({ id, name, description, image, fileCount, readerDurations })),
   }));
 
@@ -96,9 +96,9 @@ function registerHandlers({ root, payload, userData, plugins = discoverPlugins(r
     });
     transport = session;
     const states = [];
-    for (const [id, plugin] of plugins) {
+    for (const [id, app] of apps) {
       try {
-        states.push([id, await plugin.status(plugin.remote(session), log)]);
+        states.push([id, await app.status(app.remote(session), log)]);
       } catch (error) {
         if (transport !== session) throw new InstallError('SSH error: Connection lost.');
         log('Error: ' + error.message);
@@ -110,33 +110,33 @@ function registerHandlers({ root, payload, userData, plugins = discoverPlugins(r
   }, true);
 
   handle('installer:operate', async ({ id, operation, level, seconds }, { log, send, event }) => {
-    const plugin = plugins.get(id);
-    if (!plugin || !transport) throw new InstallError('Connect to the head unit first.');
-    const nbt = plugin.remote(transport);
+    const app = apps.get(id);
+    if (!app || !transport) throw new InstallError('Connect to the head unit first.');
+    const nbt = app.remote(transport);
     if (operation === 'install' || operation === 'uninstall') {
       if (!await consent.read()) throw new InstallError('Accept the disclaimer before changing the head unit.');
     }
     switch (operation) {
       case 'install': {
         send('installer:progress', { step: 'connect' });
-        const { providers, files } = await plugin.loadPayload(join(payload, id), true);
-        return plugin.install(nbt, providers, files, log, (step, copied) =>
+        const { providers, files } = await app.loadPayload(join(payload, id), true);
+        return app.install(nbt, providers, files, log, (step, copied) =>
           send('installer:progress', { step, copied }));
       }
       case 'check': {
-        const { providers } = await plugin.loadPayload(join(payload, id));
-        return plugin.check(nbt, providers, log);
+        const { providers } = await app.loadPayload(join(payload, id));
+        return app.check(nbt, providers, log);
       }
       case 'uninstall':
-        return plugin.uninstall(nbt, log);
+        return app.uninstall(nbt, log);
       case 'status':
-        return plugin.status(nbt, log);
+        return app.status(nbt, log);
       case 'speed':
-        return plugin.setSpeed(nbt, level, log);
+        return app.setSpeed(nbt, level, log);
       case 'logs':
       case 'boost-once':
       case 'boost-run': {
-        if (operation === 'boost-run' && !plugin.readerDurations?.includes(seconds)) {
+        if (operation === 'boost-run' && !app.readerDurations?.includes(seconds)) {
           throw new InstallError('Choose a supported boost reader duration.');
         }
         const selection = await dialog.showOpenDialog(BrowserWindow.fromWebContents(event.sender), {
@@ -145,8 +145,8 @@ function registerHandlers({ root, payload, userData, plugins = discoverPlugins(r
         });
         if (selection.canceled) return { canceled: true };
         const [output] = selection.filePaths;
-        if (operation === 'logs') return plugin.saveLogs(nbt, output, log);
-        return plugin.runReader(nbt, output, operation === 'boost-run' ? seconds : null, log);
+        if (operation === 'logs') return app.saveLogs(nbt, output, log);
+        return app.runReader(nbt, output, operation === 'boost-run' ? seconds : null, log);
       }
       default:
         throw new InstallError('Unknown installer operation.');

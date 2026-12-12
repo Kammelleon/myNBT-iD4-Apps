@@ -18,7 +18,7 @@ test('known errors get a plain title', () => {
     'Read-back mismatch: /x': 'A file did not copy correctly',
     'Invalid checksum for /x': 'A file did not copy correctly',
     'Page directory is a symbolic link': 'Unexpected files on the head unit',
-    'Invalid payload in /x: empty plugin file': 'This installer is damaged',
+    'Invalid payload in /x: empty app file': 'This installer is damaged',
     'Install BoostAndTorque before running the boost reader': 'Install the page first',
     'Boost and torque log unavailable': 'No log yet',
     'Command failed (1): rm /x\nno such file': 'The head unit refused a command',

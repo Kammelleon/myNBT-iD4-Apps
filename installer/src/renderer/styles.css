@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* Two text sizes (13 and 14 px) plus the plugin title; spacing on a 4 px grid: 8, 12, 16, 24. */
+/* Two text sizes (13 and 14 px) plus the app title; spacing on a 4 px grid: 8, 12, 16, 24. */
 :root {
   color-scheme: light;
   --page: #ffffff;
@@ -87,9 +87,9 @@ form .primary { margin-top: 4px; }
 .connection-state[data-state="error"] { color: var(--bad); }
 .connection-state[data-state="error"]::before { background: var(--bad); }
 
-#plugins { display: grid; gap: 4px; }
-/* a plugin in the list is a toggle: a box on the left shows whether it is selected */
-.plugin-choice {
+#apps { display: grid; gap: 4px; }
+/* a app in the list is a toggle: a box on the left shows whether it is selected */
+.app-choice {
   position: relative;
   height: auto;
   padding: 8px 12px 8px 38px;
@@ -97,7 +97,7 @@ form .primary { margin-top: 4px; }
   background: transparent;
   border-color: transparent;
 }
-.plugin-choice::before {
+.app-choice::before {
   content: "";
   position: absolute;
   top: calc(50% - 8px);
@@ -108,16 +108,16 @@ form .primary { margin-top: 4px; }
   border-radius: 4px;
   background: var(--page) center / 10px no-repeat;
 }
-.plugin-choice:not(:disabled):hover { background: #efefec; }
-.plugin-choice[aria-pressed="true"], .plugin-choice[aria-pressed="true"]:hover { background: var(--page); border-color: var(--text); }
-.plugin-choice[aria-pressed="true"]::before {
+.app-choice:not(:disabled):hover { background: #efefec; }
+.app-choice[aria-pressed="true"], .app-choice[aria-pressed="true"]:hover { background: var(--page); border-color: var(--text); }
+.app-choice[aria-pressed="true"]::before {
   border-color: var(--text);
   background-color: var(--text);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M1.5 5.2 4 7.6 8.6 2.6' fill='none' stroke='white' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
-.plugin-choice span { display: block; font-size: 13px; color: var(--muted); }
-.plugin-choice span[data-tone="good"] { color: var(--good); }
-.plugin-choice span[data-tone="bad"] { color: var(--bad); }
+.app-choice span { display: block; font-size: 13px; color: var(--muted); }
+.app-choice span[data-tone="good"] { color: var(--good); }
+.app-choice span[data-tone="bad"] { color: var(--bad); }
 
 #intro { display: grid; gap: 16px; max-width: 720px; padding-top: 8px; }
 #intro .lead { max-width: 560px; }
@@ -138,13 +138,13 @@ form .primary { margin-top: 4px; }
 }
 .how strong { font-weight: 600; }
 .how span { font-size: 13px; color: var(--muted); }
-.plugin-choice:disabled { opacity: 1; }
+.app-choice:disabled { opacity: 1; }
 
 /* main */
 main { overflow-y: auto; padding: 24px 32px 32px; }
-#plugin { display: grid; gap: 16px; max-width: 720px; }
-.plugin-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
-.plugin-header p { margin-top: 4px; color: var(--muted); }
+#app { display: grid; gap: 16px; max-width: 720px; }
+.app-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.app-header p { margin-top: 4px; color: var(--muted); }
 .badge { flex: none; padding: 2px 10px; border-radius: 999px; font-size: 13px; background: #efefec; color: var(--muted); }
 .badge[data-tone="good"] { background: var(--good-bg); color: var(--good); }
 .badge[data-tone="bad"] { background: var(--bad-bg); color: var(--bad); }
@@ -332,7 +332,7 @@ form label { position: relative; }
 .featured { margin-top: 16px; padding-top: 24px; border-top: 1px solid var(--line); }
 .featured h2 { margin-bottom: 12px; font-size: 15px; }
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
-.card-plugin {
+.app-card {
   display: grid;
   gap: 2px;
   height: auto;
@@ -343,11 +343,11 @@ form label { position: relative; }
   border: 1px solid var(--line);
   border-radius: 8px;
 }
-.card-plugin:not(:disabled):hover { background: var(--page); border-color: var(--text); }
-.card-plugin img { display: block; width: 100%; aspect-ratio: 1280 / 480; object-fit: cover; margin-bottom: 10px; background: #111; }
-.card-plugin strong, .card-plugin span { padding: 0 12px; }
-.card-plugin strong { font-weight: 600; }
-.card-plugin span { font-size: 13px; color: var(--muted); }
+.app-card:not(:disabled):hover { background: var(--page); border-color: var(--text); }
+.app-card img { display: block; width: 100%; aspect-ratio: 1280 / 480; object-fit: cover; margin-bottom: 10px; background: #111; }
+.app-card strong, .app-card span { padding: 0 12px; }
+.app-card strong { font-weight: 600; }
+.app-card span { font-size: 13px; color: var(--muted); }
 
 form select {
   width: 100%;

@@ -7,7 +7,7 @@ const { InstallError } = require('#nbt/errors');
 const { posixCksum } = require('#nbt/cksum');
 const { BoostAndTorqueNbt } = require('#boost/remote');
 const { DIRECTORY, FILES, FRAMEWORK, LIBRARY, LOG, MANIFEST, READER, READER_RUN, readerCommand } = require('#boost/paths');
-const plugin = require('#boost/descriptor');
+const app = require('#boost/descriptor');
 const { FakeHeadUnit } = require('#tools/fake-head-unit');
 const { elf, fakePayload } = require('#tools/fake-payload');
 
@@ -19,10 +19,10 @@ async function setup(t) {
   const payload = join(root, 'payload');
   await fake.seed();
   await fakePayload(payload);
-  const { providers, files } = await plugin.loadPayload(payload, true);
+  const { providers, files } = await app.loadPayload(payload, true);
   const lines = [];
   const log = line => lines.push(line);
-  const install = () => plugin.install(nbt, providers, files, log);
+  const install = () => app.install(nbt, providers, files, log);
   const output = join(root, 'logs');
   return { fake, nbt, providers, files, lines, log, install, output };
 }
@@ -46,7 +46,7 @@ test('install, uninstall and command scope', async t => {
     [...FILES, READER, 'armed'].map(name => "cat > '" + DIRECTORY + '/' + name + ".tmp'"));
   assert.ok(fake.sent.at(-1).endsWith("'" + DIRECTORY + "/armed'"));
   const start = fake.sent.length;
-  await plugin.uninstall(nbt, log);
+  await app.uninstall(nbt, log);
   assert.equal(fake.sent.slice(start).find(command => command.startsWith('rm ')), "rm -f '" + DIRECTORY + '/' + MANIFEST + "'");
   assert.equal(fake.sent.at(-1), "rmdir '" + DIRECTORY + "'");
   await absent(fake.path(DIRECTORY));
@@ -75,22 +75,22 @@ test('reinstall clears disabled and attempt markers', async t => {
 
 test('boost reader exits, output and RAM records', async t => {
   const { fake, nbt, install, output, log, lines } = await setup(t);
-  await assert.rejects(plugin.runReader(nbt, output, null, log), InstallError);
+  await assert.rejects(app.runReader(nbt, output, null, log), InstallError);
   await install();
-  assert.equal(await plugin.runReader(nbt, output, null, log), 5);
+  assert.equal(await app.runReader(nbt, output, null, log), 5);
   assert.equal(fake.sent.at(-1), readerCommand());
   assert.ok(lines.includes('reader --once --verbose'));
   assert.ok(lines.includes('exit 5: timeout, refusal or implausible pressure'));
   const saved = (await fs.readdir(output)).find(name => /^nbt-boost-once-\d{6}\.txt$/.test(name));
   assert.match(await fs.readFile(join(output, saved), 'utf8'), /^reader --once --verbose[\s\S]+pressure\n$/);
-  await plugin.runReader(nbt, output, 60, log);
+  await app.runReader(nbt, output, 60, log);
   assert.ok(lines.includes('reader --seconds 60'));
   await assert.rejects(nbt.run(readerCommand(61)), InstallError);
   await fs.writeFile(fake.path('/fs/ram3/boost-and-torque-boost'), '7 123456 1000 123000 1013\n');
-  await plugin.status(nbt, log);
+  await app.status(nbt, log);
   assert.ok(lines.includes('boost-and-torque-boost = 7 123456 1000 123000 1013'));
   assert.ok(lines.includes('boost-and-torque-want = absent'));
-  await plugin.uninstall(nbt, log);
+  await app.uninstall(nbt, log);
   await absent(fake.path(READER_RUN));
 });
 
@@ -99,29 +99,29 @@ test('speed names and levels, invalid stored value, reinstall and cleanup', asyn
   await install();
   const speed = fake.path(DIRECTORY + '/speed');
   for (const [value, expected] of [['1', 1], ['2', 2], ['3', 3], ['slow', 1], ['normal', 2], ['fast', 3]]) {
-    await plugin.setSpeed(nbt, value, log);
+    await app.setSpeed(nbt, value, log);
     assert.equal(await fs.readFile(speed, 'utf8'), expected + '\n');
   }
   assert.equal(lines.at(-1), 'speed = 3 (fast)');
   assert.ok(fake.sent.includes("cat > '" + DIRECTORY + "/speed.tmp'"));
   await install();
   assert.equal(await fs.readFile(speed, 'utf8'), '3\n');
-  await plugin.status(nbt, log);
+  await app.status(nbt, log);
   assert.ok(lines.includes('speed = 3 (fast)'));
   await fs.writeFile(speed, '3');
-  await plugin.status(nbt, log);
+  await app.status(nbt, log);
   assert.equal(lines.at(-2), 'speed = 2 (normal)');
   await fs.writeFile(speed + '.tmp', '');
-  await plugin.uninstall(nbt, log);
+  await app.uninstall(nbt, log);
   await absent(fake.path(DIRECTORY));
 });
 
-test('speed requires a valid level and an existing plugin', async t => {
+test('speed requires a valid level and an existing app', async t => {
   const { fake, nbt, log } = await setup(t);
-  await assert.rejects(plugin.setSpeed(nbt, undefined, log), InstallError);
-  await assert.rejects(plugin.setSpeed(nbt, '4', log), InstallError);
+  await assert.rejects(app.setSpeed(nbt, undefined, log), InstallError);
+  await assert.rejects(app.setSpeed(nbt, '4', log), InstallError);
   assert.deepEqual(fake.sent, []);
-  await assert.rejects(plugin.setSpeed(nbt, 1, log), /Install BoostAndTorque before setting its speed/);
+  await assert.rejects(app.setSpeed(nbt, 1, log), /Install BoostAndTorque before setting its speed/);
   await absent(fake.path(DIRECTORY));
 });
 
@@ -148,14 +148,14 @@ test('status shows last 20 lines and logs copy both available files', async t =>
   const pageLog = Array.from({ length: 25 }, (_, index) => 'line ' + index);
   const bytes = Buffer.from(pageLog.join('\n') + '\n');
   await fs.writeFile(fake.path(LOG), bytes);
-  await plugin.status(nbt, log);
+  await app.status(nbt, log);
   assert.deepEqual(lines.slice(-5, -1), ['armed = present', 'attempt = absent', 'disabled = absent', 'speed = 2 (normal)']);
   assert.deepEqual(lines.at(-1).split('\n'), pageLog.slice(5));
-  await plugin.saveLogs(nbt, output, log);
+  await app.saveLogs(nbt, output, log);
   assert.deepEqual(await fs.readFile(join(output, 'boost-and-torque-page.log')), bytes);
   await absent(join(output, 'boost-and-torque-reader.log'));
   await fs.writeFile(fake.path('/fs/ram3/boost-and-torque-reader.log'), 'nbt_boost: requests=39\n');
-  await plugin.saveLogs(nbt, output, log);
+  await app.saveLogs(nbt, output, log);
   assert.equal(await fs.readFile(join(output, 'boost-and-torque-reader.log'), 'utf8'), 'nbt_boost: requests=39\n');
 });
 
@@ -190,17 +190,17 @@ test('remote command and stdin sequences equal the Python fixture', async t => {
   const fixturePath = join(__dirname, 'fixtures', 'python-sequences.json');
   const expected = JSON.parse(await fs.readFile(fixturePath, 'utf8'));
   const flows = {
-    check: ({ nbt, providers, log }) => plugin.check(nbt, providers, log),
+    check: ({ nbt, providers, log }) => app.check(nbt, providers, log),
     install: ({ install }) => install(),
-    uninstall: ({ nbt, log }) => plugin.uninstall(nbt, log),
-    'uninstall-absent': ({ nbt, log }) => plugin.uninstall(nbt, log),
-    'speed-1': ({ nbt, log }) => plugin.setSpeed(nbt, 1, log),
-    'speed-2': ({ nbt, log }) => plugin.setSpeed(nbt, 2, log),
-    'speed-3': ({ nbt, log }) => plugin.setSpeed(nbt, 3, log),
-    status: ({ nbt, log }) => plugin.status(nbt, log),
-    logs: ({ nbt, output, log }) => plugin.saveLogs(nbt, output, log),
-    'boost-once': ({ nbt, output, log }) => plugin.runReader(nbt, output, null, log),
-    'boost-run-60': ({ nbt, output, log }) => plugin.runReader(nbt, output, 60, log),
+    uninstall: ({ nbt, log }) => app.uninstall(nbt, log),
+    'uninstall-absent': ({ nbt, log }) => app.uninstall(nbt, log),
+    'speed-1': ({ nbt, log }) => app.setSpeed(nbt, 1, log),
+    'speed-2': ({ nbt, log }) => app.setSpeed(nbt, 2, log),
+    'speed-3': ({ nbt, log }) => app.setSpeed(nbt, 3, log),
+    status: ({ nbt, log }) => app.status(nbt, log),
+    logs: ({ nbt, output, log }) => app.saveLogs(nbt, output, log),
+    'boost-once': ({ nbt, output, log }) => app.runReader(nbt, output, null, log),
+    'boost-run-60': ({ nbt, output, log }) => app.runReader(nbt, output, 60, log),
   };
   assert.deepEqual(Object.keys(expected).sort(), Object.keys(flows).sort());
   for (const [name, run] of Object.entries(flows)) {

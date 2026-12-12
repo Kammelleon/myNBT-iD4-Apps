@@ -59,10 +59,10 @@ async function screenshots() {
       console.log('Saved build/screens/' + name + '.png');
     }
 
-    await until("!document.querySelector('#intro').hidden && document.querySelector('.plugin-choice')");
+    await until("!document.querySelector('#intro').hidden && document.querySelector('.app-choice')");
     await save('start');
-    await evaluate("document.querySelector('.plugin-choice').click()");
-    await until("!document.querySelector('#plugin').hidden && document.querySelector('#plugin-image').naturalWidth > 0");
+    await evaluate("document.querySelector('.app-choice').click()");
+    await until("!document.querySelector('#app').hidden && document.querySelector('#app-image').naturalWidth > 0");
     await save('disconnected');
     await evaluate("(() => { const row = document.querySelector('#actions .buttons'); const box = document.querySelector('#update').getBoundingClientRect(); " +
       "row.dispatchEvent(new PointerEvent('pointermove', { clientX: box.left + 40, clientY: box.top + 18, bubbles: true })); })()");

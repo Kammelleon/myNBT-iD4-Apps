@@ -2,7 +2,7 @@
 const api = window.installer;
 const byId = id => document.getElementById(id);
 const form = byId('connection');
-const picker = byId('plugins');
+const picker = byId('apps');
 const actions = [...document.querySelectorAll('[data-operation]')];
 const speedInputs = [...document.querySelectorAll('input[name="speed"]')];
 const readerDialog = byId('reader-dialog');
@@ -14,7 +14,7 @@ const steps = [
 ];
 
 const states = new Map();
-let plugins = [];
+let apps = [];
 let selected;
 let connected = false;
 let consent = false;
@@ -23,7 +23,7 @@ let progress;
 let accepting = false;
 let searching = false;
 
-function pluginState() {
+function appState() {
   return states.get(selected);
 }
 
@@ -43,8 +43,8 @@ function guardText(state) {
 }
 
 function render() {
-  const descriptor = plugins.find(({ id }) => id === selected);
-  const state = pluginState();
+  const descriptor = apps.find(({ id }) => id === selected);
+  const state = appState();
   const installed = connected && state?.installed === true;
   for (const choice of picker.children) {
     choice.setAttribute('aria-pressed', String(choice.dataset.id === selected));
@@ -60,7 +60,7 @@ function render() {
   byId('connect').textContent = connected ? 'Disconnect' : 'Connect';
   byId('connect').classList.toggle('primary', !connected);
   for (const input of form.querySelectorAll('input, select')) input.disabled = busy;
-  byId('plugin').hidden = !descriptor;
+  byId('app').hidden = !descriptor;
   byId('intro').hidden = Boolean(descriptor);
   if (!descriptor) return;
 
@@ -109,20 +109,20 @@ function notice(text = '') {
   fill(byId('connection-notice'), text, 'error');
 }
 
-function select(plugin) {
+function select(app) {
   byId('progress').hidden = true;
-  if (selected === plugin.id) {
+  if (selected === app.id) {
     selected = undefined;
     message();
     render();
     return;
   }
-  selected = plugin.id;
-  byId('plugin-name').textContent = plugin.name;
-  byId('plugin-description').textContent = plugin.description;
-  byId('plugin-image').src = plugin.image;
-  byId('plugin-image').alt = plugin.name + ' in iDrive';
-  readerDuration.replaceChildren(...(plugin.readerDurations ?? []).map(seconds =>
+  selected = app.id;
+  byId('app-name').textContent = app.name;
+  byId('app-description').textContent = app.description;
+  byId('app-image').src = app.image;
+  byId('app-image').alt = app.name + ' in iDrive';
+  readerDuration.replaceChildren(...(app.readerDurations ?? []).map(seconds =>
     new Option(seconds + ' seconds', seconds, seconds === 120, seconds === 120)));
   byId('progress').hidden = true;
   message(states.get(selected)?.error, 'error');
@@ -131,7 +131,7 @@ function select(plugin) {
 
 function showProgress({ step, copied }) {
   progress = step;
-  const total = plugins.find(({ id }) => id === selected).fileCount;
+  const total = apps.find(({ id }) => id === selected).fileCount;
   const active = steps.findIndex(([id]) => id === step);
   byId('steps').replaceChildren(...steps.map(([id, label], index) => {
     const item = document.createElement('li');
@@ -159,7 +159,7 @@ async function operate(operation, { level, seconds } = {}) {
   render();
   try {
     const result = await api.operate({ id: selected, operation, level, seconds });
-    const state = pluginState() ?? {};
+    const state = appState() ?? {};
     if (operation === 'install') {
       states.set(selected, { installed: true, flags: { armed: true }, speed: state.speed ?? 2, framework: 'Passed' });
       message('Installed. Restart the head unit to load the page.', 'good');
@@ -180,11 +180,11 @@ async function operate(operation, { level, seconds } = {}) {
     }
   } catch (error) {
     if (operation === 'check' || (operation === 'install' && progress === 'framework')) {
-      states.set(selected, { ...pluginState(), framework: 'Failed' });
+      states.set(selected, { ...appState(), framework: 'Failed' });
     } else if (operation === 'install' && ['copy', 'guard'].includes(progress)) {
       states.set(selected, { error: error.message, framework: 'Passed' });
     } else if (operation === 'uninstall' || operation === 'status') {
-      states.set(selected, { error: error.message, framework: pluginState()?.framework });
+      states.set(selected, { error: error.message, framework: appState()?.framework });
     }
     byId('progress').hidden = true;
     message(error.message, 'error');
@@ -231,7 +231,7 @@ form.addEventListener('submit', async event => {
     for (const [id, state] of Object.entries(result)) states.set(id, state);
     connected = true;
     connectionState('connected', 'Connected');
-    if (pluginState()?.error) message(pluginState().error, 'error');
+    if (appState()?.error) message(appState().error, 'error');
   } catch (error) {
     states.clear();
     connectionState('offline', 'Not connected');
@@ -299,8 +299,8 @@ byId('search').addEventListener('click', async () => {
 });
 
 byId('back').addEventListener('click', () => {
-  const plugin = plugins.find(({ id }) => id === selected);
-  if (plugin && !busy) select(plugin);
+  const app = apps.find(({ id }) => id === selected);
+  if (app && !busy) select(app);
 });
 
 for (const close of document.querySelectorAll('.close')) {
@@ -372,28 +372,28 @@ api.initialize().then(settings => {
   document.title = 'NBT iD4 Apps Manager ' + settings.version;
   byId('host').value = settings.host;
   loadAdapters();
-  plugins = settings.plugins;
-  for (const plugin of plugins) {
+  apps = settings.apps;
+  for (const app of apps) {
     const item = document.createElement('button');
     item.type = 'button';
-    item.className = 'plugin-choice';
-    item.dataset.id = plugin.id;
-    item.append(document.createTextNode(plugin.name), document.createElement('span'));
-    item.addEventListener('click', () => select(plugin));
+    item.className = 'app-choice';
+    item.dataset.id = app.id;
+    item.append(document.createTextNode(app.name), document.createElement('span'));
+    item.addEventListener('click', () => select(app));
     picker.append(item);
 
     const card = document.createElement('button');
     card.type = 'button';
-    card.className = 'card-plugin';
+    card.className = 'app-card';
     const image = document.createElement('img');
-    image.src = plugin.image;
+    image.src = app.image;
     image.alt = '';
     const name = document.createElement('strong');
-    name.textContent = plugin.name;
+    name.textContent = app.name;
     const about = document.createElement('span');
-    about.textContent = plugin.description;
+    about.textContent = app.description;
     card.append(image, name, about);
-    card.addEventListener('click', () => select(plugin));
+    card.addEventListener('click', () => select(app));
     byId('featured').append(card);
   }
   render();
