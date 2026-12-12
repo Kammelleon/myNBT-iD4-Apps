@@ -35,6 +35,10 @@ run test_temperatures_host
 TEMP="$ROOT/apps/engine-temperatures/page"
 g++ -std=c++03 $F "$TEMP/test_warmup_host.cpp" "$TEMP/warmup.cpp" -o test_warmup_host
 run test_warmup_host
+EXCHANGE="$TEMP/../exchange"
+g++ -std=c++03 $F "$EXCHANGE/test_exchange_host.cpp" "$EXCHANGE/exchange.cpp" -o test_temperature_exchange
+run test_temperature_exchange
+sh "$TEMP/../painter/test_host.sh" "$ROOT/apps/engine-temperatures/painter"
 FAULTS="$ROOT/apps/fault-codes/page"
 g++ -std=c++03 $F "$FAULTS/test_records_host.cpp" "$FAULTS/records.cpp" -o test_fault_records_host
 run test_fault_records_host
