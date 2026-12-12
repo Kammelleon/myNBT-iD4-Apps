@@ -86,7 +86,9 @@ jobs:
       - name: Version
         id: version
         if: steps.toolchain.outputs.ok == 'true'
-        run: echo "version=$(date -u +%Y.%m.%d).${GITHUB_RUN_NUMBER}-${GITHUB_SHA::8}" >> "$GITHUB_OUTPUT"
+        run: |
+          echo "version=$(date -u +%Y.%m.%d).${GITHUB_RUN_NUMBER}-${GITHUB_SHA::8}" >> "$GITHUB_OUTPUT"
+          echo "npm=$(date -u +%Y.%-m.%-d)-${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
       - name: Build the plugins
         if: steps.toolchain.outputs.ok == 'true'
         run: |
@@ -95,10 +97,10 @@ jobs:
       - name: Build the installer
         if: steps.toolchain.outputs.ok == 'true'
         env:
-          VERSION: ${{ steps.version.outputs.version }}
+          NPM_VERSION: ${{ steps.version.outputs.npm }}
         run: |
           npm ci
-          npm version --no-git-tag-version --allow-same-version "${VERSION%%-*}"
+          npm version --no-git-tag-version --allow-same-version "$NPM_VERSION"
           npm run dist
       - name: Upload
         if: steps.toolchain.outputs.ok == 'true'
