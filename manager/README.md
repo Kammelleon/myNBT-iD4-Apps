@@ -11,9 +11,10 @@ the iDrive controller like any stock page and filled with live data from the car
 
 <img src="../docs/images/boost-and-torque.png" width="760" alt="Boost and Torque page on the NBT screen: 1.28 bar and 520 Nm">
 
-<sub>The Boost and Torque page in iDrive's own HMI (shown here in the NBT emulator).</sub>
+<sub>The Boost and Torque page in iDrive's own HMI (shown here in the NBT emulator). All apps:
+[Available apps](#available-apps).</sub>
 
-[![Apps](https://img.shields.io/badge/Apps-0969da?style=for-the-badge&logo=bmw&logoColor=white)](#apps)
+[![Apps](https://img.shields.io/badge/Apps-0969da?style=for-the-badge&logo=bmw&logoColor=white)](#available-apps)
 [![Install](https://img.shields.io/badge/Install-2ea44f?style=for-the-badge&logo=githubactions&logoColor=white)](#install)
 [![Make your own](https://img.shields.io/badge/Make%20your%20own-8250df?style=for-the-badge&logo=readme&logoColor=white)](#make-your-own-page)
 [![Troubleshooting](https://img.shields.io/badge/Troubleshooting-bf8700?style=for-the-badge&logo=stackoverflow&logoColor=white)](#troubleshooting)
@@ -26,17 +27,36 @@ the iDrive controller like any stock page and filled with live data from the car
 | **Own look** | Any layout, dials, needles, images and texts, in 11 iDrive languages |
 | **Stock controls** | Opens from the iDrive menu, works with the controller, <kbd>BACK</kbd> and <kbd>MENU</kbd> as usual |
 | **Live car data** | Engine values over the MOST diagnostic tunnel (DIDs, like ISTA reads them) and CDS values from iDrive |
-| **Light on the head unit** | The data is read only while the page is on screen, in a separate process |
+| **Light on the head unit** | Pages use CDS directly and refresh their gauges only while visible. Boost uses a separate reader |
 | **Startup guard** | A page that does not survive two minutes after loading is not loaded again: no boot loops |
 | **One app to manage them** | NBT iD4 Apps Manager finds the head unit, installs, updates and removes apps; each app keeps its own folder and the stock iDrive files stay untouched |
 
-## Apps
+## Available apps
 
 | App | Where | What it shows | Data |
 |---|---|---|---|
-| [**Boost and Torque**](../apps/boost-and-torque/) | **Multimedia > Boost** | Two dials: boost in bar (0 to 2.0) and engine torque in Nm (0 to 640) | Boost from the DME over MOST (DIDs 4205 and 4201); torque from CDS `engine.torque` |
+| [**Boost and Torque**](#boost-and-torque) | **Multimedia > Boost** | Two dials: boost in bar (0 to 2.0) and engine torque in Nm (0 to 640) | Boost from the DME over MOST (DIDs 4205 and 4201); torque from CDS `engine.torque` |
+| [**Engine temperatures**](#engine-temperatures) | **Multimedia > Engine temperatures** | Coolant and engine oil temperatures as bars in °C (0 to 160) | CDS `engine.temperature` |
 
-More pages are planned on the same base: other engine values, temperatures, pressures.
+### Boost and Torque
+
+<img src="../docs/images/boost-and-torque.png" width="760" alt="Boost and Torque page: 1.28 bar boost and 520 Nm torque">
+
+Boost pressure in bar on the left dial, engine torque in Nm on the right. The dials move with the car's values a few
+times a second while the page is on screen. Details: [apps/boost-and-torque](../apps/boost-and-torque/README.md).
+
+### Engine temperatures
+
+<img src="../docs/images/engine-temperatures.png" width="760" alt="Engine temperatures page: coolant 95 °C and engine oil 105 °C">
+
+<p>
+<img src="../docs/images/engine-temperatures-cold.png" width="376" alt="Engine temperatures page with a cold engine: coolant 40 °C and oil 35 °C">
+<img src="../docs/images/engine-temperatures-hot.png" width="376" alt="Engine temperatures page with a hot engine: coolant 118 °C and oil 140 °C">
+</p>
+
+Coolant and engine oil temperature as two bars from 0 to 160 °C: blue while the engine is cold, amber when warm and
+red when hot (coolant from 117 °C, oil from 140 °C), with the reading in °C next to each bar. Details:
+[apps/engine-temperatures](../apps/engine-temperatures/README.md).
 
 ## NBT iD4 Apps Manager
 
@@ -115,21 +135,22 @@ Save the logs: the page log shows the first value it got.
 
 ## Make your own page
 
-Every app is a folder in `apps/` with the same parts:
+Every app has a folder in `apps/`. A page that gets all its data from CDS needs no reader.
 
 | Part | Where it runs | What it does |
 |---|---|---|
 | **Page** (`page/`) | inside iDrive (`HmiMain3D`), as a shared library | registers the page with iDrive's HMI framework, reacts to focus, subscribes to car data from CDS, swaps images and texts in the page's models |
 | **Layout and art** (`page/page_layout.py`, `page/dial_images.py`) | on the PC, at build time | the page's XML and manifest, generated images and the texts in every language |
-| **Reader** (`reader/`) | on the head unit, as a separate process | reads values the page cannot subscribe to (here: boost over MOST) and writes them to small records in `/fs/ram3` |
+| **Optional reader** (`reader/`) | on the head unit, as a separate process | reads values the page cannot subscribe to (here: boost over MOST) and writes them to small records in `/fs/ram3` |
 | **Installer** (`installer/`) | in the Windows installer app, over SSH | the app's entry in the Apps Manager: its files, the framework check, install, uninstall and diagnostics |
 
-The page only reads the reader's records, so a failing reader cannot take iDrive down with it, and the reader asks the car only
+The Boost page reads pressure records from RAM, so a failing reader cannot take iDrive down with it, and the reader asks the car only
 while the page is on screen. [Boost and Torque](../apps/boost-and-torque/README.md) describes each part in detail and
 is the template for new pages.
 
 ```
-apps/<name>/     one folder per app: page/, reader/, installer/, ram_files.h, its README
+apps/<name>/        page/, installer/, README and optional reader/ with ram_files.h
+platform/idrive/    shared PluginApp declarations, startup guard and logging
 platform/most-dsi/  MOST and DSI client used by readers
 manager/            NBT iD4 Apps Manager, the Windows installer app
 tools/build/        QNX toolchain lookup and ELF helper
