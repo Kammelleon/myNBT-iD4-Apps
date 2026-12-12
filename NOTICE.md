@@ -44,11 +44,12 @@ from: Valentin Radu's GPL programs (`nbt_decoder`, `nbt_carplay`, `nbt_reset`) u
 version 3 (see [LICENSE-GPL-3.0.txt](LICENSE-GPL-3.0.txt)) with the additional permission under
 [GPLv3 parts by Valentin Radu](#gplv3-parts-by-valentin-radu), the installer under the GNU General Public License
 version 3 (see [GPLv3 files of this project](#gplv3-files-of-this-project)), the Apps Manager and the apps' page
-libraries and renderer (`libBoostAndTorque.so`, `libBoostSport.so`, `libEngineTemperatures.so`, `sport_panel`) under
+libraries and renderer (`libBoostAndTorque.so`, `libBoostSport.so`, `libEngineTemperatures.so`, `libFaultCodes.so`,
+`sport_panel`) under
 the GNU General Public License version 3 (see [NBT-iD4-Apps parts](#nbt-id4-apps-parts)), and the other programs
 under the PolyForm Noncommercial License 1.0.0 (see
-[LICENSE-PolyForm-Noncommercial-1.0.0.md](LICENSE-PolyForm-Noncommercial-1.0.0.md)). The readers `nbt_boost` and
-`nbt_sport` are built with PolyForm parts as well, so a release as a whole may only be used for noncommercial
+[LICENSE-PolyForm-Noncommercial-1.0.0.md](LICENSE-PolyForm-Noncommercial-1.0.0.md)). The readers `nbt_boost`,
+`nbt_sport` and `nbt_faults` are built with PolyForm parts, so a release as a whole may only be used for noncommercial
 purposes.
 
 Valentin Radu's Additional Permission for Binary Releases was granted to JayJay3071 for the releases of
@@ -188,6 +189,7 @@ These files come from NBT-iD4-Apps by Kamil Bugla (Kammelleon), merged into this
 - the Apps Manager, the Windows app that installs the apps: `manager/`, `package.json`, `package-lock.json`
 - the apps Boost and torque (`apps/boost-and-torque/`) and Engine temperatures (`apps/engine-temperatures/`)
 - the new Boost Sport app (`apps/boost-sport/`) and its preview (`docs/images/boost-sport.png`)
+- the Fault memory app (`apps/fault-codes/`) and its preview (`docs/images/fault-codes.png`)
 - the code every page app shares: `platform/idrive/` (iDrive framework declarations, startup guard, page log)
   and `tools/build/idrive_page.py`
 - `tools/build/build_manager_payload.py`, `tools/build/elf_symbols.py`, `tools/build/qnx_toolchain.py`,
@@ -224,13 +226,20 @@ of such a combination shall not include the source code for the parts of the hea
 the PolyForm Noncommercial License keep that license, so a work that contains them may only be used and conveyed for
 noncommercial purposes.
 
-The readers `nbt_boost` and `nbt_sport` are built with the MOST and DSI client of NBT-AAD
-(`platform/most-dsi/`, see [NBT-AAD](#nbt-aad)), which is under the PolyForm Noncommercial License 1.0.0, so both readers
-may only be used and conveyed for noncommercial purposes. The page libraries `libBoostAndTorque.so`,
-`libBoostSport.so` and `libEngineTemperatures.so` and the renderer `sport_panel` use GPL version 3 sources.
+The readers `nbt_boost`, `nbt_sport` and `nbt_faults` are built with the MOST and DSI client of NBT-AAD
+(`platform/most-dsi/`, see [NBT-AAD](#nbt-aad)), which is under the PolyForm Noncommercial License 1.0.0, so these
+readers may only be used and conveyed for noncommercial purposes. The page libraries and the renderer `sport_panel`
+use GPL version 3 sources.
 Engine temperatures reads CDS and has no reader. The Apps Manager carries the app files it installs as separate
 programs that keep their own terms, and it bundles Electron and ssh2, both under the MIT License; a release of it therefore may only be
 conveyed for noncommercial purposes as long as it carries the reader.
+
+## Fault memory page
+
+The Fault memory page adapts the focus callbacks and non-null delegate objects from
+`src/idrive/car_panel_plugin.cpp:520–541,565–582`, and the native string-model navigation pattern from
+`src/idrive/NbtCarPanel.xml:115–146` by Fotios (biofotis, <https://github.com/biofotis/nbt-android-auto>),
+under the GNU General Public License version 3 (`GPL-3.0-only`).
 
 ## Mbed TLS
 
