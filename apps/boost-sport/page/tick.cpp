@@ -59,9 +59,15 @@ bool Page::update(uint64_t now) {
         pthread_mutex_lock(&lock_);
         if (!shown_ || !started_ || failed_ || closing_ || generation_ != epoch) return true;
         now = page_runtime::now_ms();
-        if (!sent || !now || veto()) return false;
+        if (!sent || !now) return false;
         sequence_ = header.sequence;
+        if (first) firstShown_ = now;
         if (first) note("image accepted");
+    }
+    if (trial_ && firstShown_ && now - firstShown_ >= SPORT_DRAW_PROOF_MS) {
+        trial_ = false;
+        drawn_ = endDrawing(true);
+        note(drawn_ ? "display proven" : "display proof write failed");
     }
     const bool ready = sequence_ && recent(now, lastFrame_, 1400) && alive(panel_);
     requestReader(now, ready ? demandMask(samples_, now, firstQuery_) : 0);
@@ -92,23 +98,21 @@ void Page::dispatch(unsigned slot) {
     if (clearing) blank();
     const uint64_t now = page_runtime::now_ms();
     if (shown_ && !closing_ && !started_) {
-        if (!beginSession()) fail("session guard failed");
-        else {
-            started_ = true;
-            ++generation_;
-            entered_ = lastFrame_ = now;
-            memset(samples_, 0, sizeof samples_);
-            for (int i = 0; i < 4; ++i) polls_[i].refresh();
-            clearRequests();
-            firstQuery_ = 0;
-            seen_ = permission_.mask = sequence_ = 0;
-            readerStarts_ = 0;
-            readerAsked_ = 0;
-            if (!alive(panel_)) panel_ = 0;
-            unlink(RAM3_SPORT_FRAME);
-        }
+        started_ = true;
+        ++generation_;
+        entered_ = lastFrame_ = now;
+        memset(samples_, 0, sizeof samples_);
+        for (int i = 0; i < 4; ++i) polls_[i].refresh();
+        clearRequests();
+        firstQuery_ = firstShown_ = readerAsked_ = 0;
+        seen_ = permission_.mask = sequence_ = readerStarts_ = 0;
+        if (!alive(panel_)) panel_ = 0;
+        unlink(RAM3_SPORT_FRAME);
+        // only the first display is guarded on flash, until one visit has drawn for a while
+        trial_ = !drawn_;
+        if (trial_ && !beginDrawing()) fail("display guard write failed");
     }
-    if (shown_ && !closing_ && (veto() || !now || !update(now))) fail("panel or heartbeat failed");
+    if (shown_ && !closing_ && (!now || !update(now))) fail("panel or heartbeat failed");
     if ((!shown_ || !started_) && !clearing) blank();
     const bool retry = hasImage_ && failed_ && blankTries_ < 3;
     pending_ = !closing_ && (shown_ || retry) && wakeup_.arm(150, ++timer_);

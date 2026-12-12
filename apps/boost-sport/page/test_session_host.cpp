@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// Check recovery with the actual page guard in a temporary directory.
+// Both guards and the CDS handover, with the actual page code in a temporary directory.
 #include <stdlib.h>
 #include "apps/boost-sport/page/test_hmi_host.hpp"
 #include "apps/boost-sport/page/page.cpp"
@@ -24,19 +24,27 @@ static void rpmValue(int rpm) {
     bmw::rpm.function(bmw::rpm.object, str);
 }
 
+static void guards() {
+    using namespace sport_page;
+    assert(!allow());
+    assert(page_guard::mark(".", "armed", "armed.tmp"));
+    assert(allow() && page_guard::prove(guard));
+    // a first display that never ended disables the app at the next start
+    assert(beginDrawing() && !unlink(RAM3_SPORT_LOADED));
+    assert(!allow() && access("disabled", F_OK) == 0);
+    assert(!unlink("disabled") && !unlink("attempt") && !unlink(RAM3_SPORT_LOADED));
+    // a proof written right before the power went wins over the attempt next to it
+    assert(page_guard::mark(".", "displayed", "displayed.tmp"));
+    assert(allow() && page_guard::prove(guard));
+    assert(!unlink("displayed") && !unlink("active") && !unlink(RAM3_SPORT_LOADED));
+    assert(allow());
+}
+
 int main() {
     using namespace sport_page;
     char dir[] = "sport-XXXXXX";
     assert(mkdtemp(dir) && !chdir(dir));
-    assert(!allow());
-    assert(page_guard::mark(".", "armed", "armed.tmp"));
-    assert(allow() && page_guard::prove(guard));
-    assert(beginSession());
-    assert(!unlink(RAM3_SPORT_LOADED));
-    assert(!allow() && access("disabled", F_OK) == 0);
-    assert(!unlink("disabled") && !unlink("attempt") && !unlink("active"));
-    assert(!unlink(RAM3_SPORT_LOADED));
-    assert(allow());
+    guards();
     bmw::IDispatcher dispatcher;
     bmw::Bundle bundle;
     Page page(dispatcher, "test", bundle, bundle);
@@ -47,24 +55,24 @@ int main() {
     usleep(3100000);
     bmw::setFocus(true);
     bmw::dispatch();
-    assert(bmw::subscriptions == 4 && bmw::requests == 1);
+    assert(bmw::subscriptions == 4 && bmw::requests == 1 && access("active", F_OK) == 0);
     rpmValue(900);
     bmw::dispatch();
     const SportData fresh = input().data;
     assert(fresh.rpm == 900 && (fresh.valid & SPORT_RPM) && bmw::requests == 1);
-    // a value that stays quiet is asked for again
+    // a value that stays quiet is asked for again, and a visit that drew for a while proves the display
     for (unsigned i = 0; i < 9; ++i) bmw::dispatch();
-    assert(bmw::requests == 2);
+    assert(bmw::requests == 2 && access("displayed", F_OK) == 0 && access("active", F_OK) != 0);
     bmw::setFocus(false);
     bmw::dispatch();
     bmw::setFocus(true);
     bmw::dispatch();
-    assert(!(input().data.valid & SPORT_RPM) && bmw::requests == 3);
+    assert(!(input().data.valid & SPORT_RPM) && bmw::requests == 3 && access("active", F_OK) != 0);
     bmw::setFocus(false);
     bmw::dispatch();
     page.close();
-    assert(!bmw::subscriptions && access("active", F_OK) != 0);
+    assert(!bmw::subscriptions && access("disabled", F_OK) != 0);
     assert(!unlink(RAM3_SPORT_LOADED));
     assert(allow());
-    puts("PASS interrupted visit after proof, CDS subscription, quiet value, new visit, clean exit and next startup");
+    puts("PASS start guard, first display proof, CDS subscription, quiet value, new visit and clean exit");
 }

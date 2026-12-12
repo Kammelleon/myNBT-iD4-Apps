@@ -7,6 +7,7 @@
 #define APPS_BOOST_SPORT_RAM_FILES_H
 #define SPORT_HOME "."
 #define SPORT_PROOF_MS 300
+#define SPORT_DRAW_PROOF_MS 400
 #define RAM3_SPORT_WANT "test-sport-want"
 #define RAM3_SPORT_INPUT "test-sport-input"
 #define RAM3_SPORT_FRAME "test-sport-frame"

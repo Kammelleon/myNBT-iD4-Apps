@@ -38,7 +38,7 @@ A rebuild replaces the staged copy. These settings affect only the bars and labe
   Image ID 56892 is only the factory flag. The app creates no WAL window and changes no camera or system routing.
 * `sport_panel` runs separately from HMI. It draws the 1024 × 374 panel on the CPU, coalesces identical frames
   and publishes at most 128 KiB per image. The page checks ownership, session, age and checksum. The refresh
-  interval is at least 150 ms. Actual frame rate on the G98 head unit remains unmeasured.
+  interval is at least 150 ms. Actual frame rate on the head unit remains unmeasured.
 * The page subscribes to [BMW CDS](https://bimmergestalt.github.io/BMWConnectedAnalysis/cds/) change events at its
   first visit, three seconds after the start at the earliest: 200 ms for the fast fields, one second for the
   temperatures. The framework stores a subscription's handler before the request leaves, so the reply always finds
@@ -69,7 +69,8 @@ npm test
 ```
 
 The local package test installs and removes all seven actual files on a disposable directory using the extracted
-framework libraries. The C++ tests in `tools/test/run_host_tests.sh` exercise the reader, polling and page lifecycle.
+framework libraries. The C++ tests in `tools/test/run_host_tests.sh` exercise the reader, both guards, faults and
+the page lifecycle.
 `python -B apps/boost-sport/panel/test_panel.py` also requires a host C compiler and zlib development files.
 
 Use [Apps Manager](../../manager/README.md) with `build/payload/boost-sport`. The ZIP in
@@ -78,16 +79,26 @@ Use [Apps Manager](../../manager/README.md) with `build/payload/boost-sport`. Th
 ## Recovery and first hardware verification
 
 The shared guard writes `attempt` before creating the page. It clears the marker after at least two minutes.
-A second load during the same head unit boot or an unfinished attempt disables the app. A separate `active` marker
-covers an interrupted visit even after startup. Abrupt power loss on the page can therefore cause a conservative
-disable. A panel fault also disables the page. A USB drive with `disable_aacp.txt` vetoes loading when detected.
-The guard cannot prevent a first crash or a loader fault before the guard runs.
+A second load during the same head unit boot or an unfinished attempt disables the app. A USB drive with
+`disable_aacp.txt` vetoes loading when detected. The guard cannot prevent a first crash or a loader fault before
+the guard runs.
+
+Drawing the panel is new to the head unit, so its first display is proven once as well. The first visit writes
+`active` before the first image. When a visit has drawn for 20 seconds the page writes `displayed` and removes
+`active`; leaving earlier removes `active` and the next visit tries again. If the head unit goes down while
+`active` is there, the next start disables the app. After `displayed` exists no visit writes to flash, so
+switching the car off on the page is harmless. A reinstall removes `displayed`.
+
+A fault while the page is shown (no frame from the painter, a refused image, a failed timer) ends that visit and
+clears the panel. Nothing is written to flash and the next visit tries again; after three faults the page stays
+blank until the next start of the head unit.
 
 Verify on a parked vehicle. Check startup in Manager, open the page and compare RPM, signed torque and both
 temperatures against independent readings. Verify the stationary speed and the return to iDrive via Back.
 Export the page, reader and panel logs. Confirm units, byte order and nonzero RPM before relying on any reading.
 Do not infer camera priority or stability from a successful build or an accepted image. Verify camera handoff
 separately under controlled conditions. If a guard trips, collect the logs before considering a reinstall.
-The Manager can remove the app. An interrupted visit may leave its `active` marker until a successful reinstall.
+The Manager can remove the app. An interrupted first display leaves its `active` marker until a successful
+reinstall.
 
 See [LICENSE.md](LICENSE.md) for the noncommercial restriction on the linked diagnostic reader.

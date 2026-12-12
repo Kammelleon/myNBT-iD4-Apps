@@ -9,13 +9,16 @@
 using namespace sport_page;
 
 static void start() {
-    unlink("disabled");
     unlink("active");
-    assert(page_guard::mark(".", "armed", "armed.tmp"));
+    assert(page_guard::mark(".", "displayed", "displayed.tmp"));
     broken = false;
     blur = false;
     rejected = clears = 0;
     visible = false;
+}
+
+static void leftClean() {
+    assert(access("disabled", F_OK) != 0 && access("active", F_OK) != 0);
 }
 
 static void quickReturn() {
@@ -30,8 +33,9 @@ static void quickReturn() {
     bmw::setFocus(true);
     broken = true;
     bmw::dispatch();
-    assert(!visible && clears == 1 && access("disabled", F_OK) == 0);
+    assert(!visible && clears == 1);
     page.close();
+    leftClean();
 }
 
 static void blurWhilePresenting() {

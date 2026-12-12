@@ -25,7 +25,10 @@ class SportRemote extends PageRemote {
     validatePayload(files, providers);
     const snapshot = Object.fromEntries(paths.PAYLOAD.map(name => [name, Buffer.from(files[name])]));
     const imports = new Map(providers);
-    const reset = await this.directoryExists() && await this.exists(managedPath('active'));
+    const present = await this.directoryExists();
+    const reset = present && await this.exists(managedPath('active'));
+    // the new library has to prove its own first display
+    if (present) for (const name of ['displayed', 'displayed.tmp']) await this.remove(name);
     await install(this, imports, snapshot, log, progress);
     if (!reset) return;
     this.#clearActive = true;

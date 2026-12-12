@@ -5,20 +5,18 @@
 
 namespace sport_page {
 namespace {
-const unsigned proof_ms = SPORT_PROOF_MS;
+const unsigned proof_ms = SPORT_PROOF_MS, max_faults = 3;
 }
 
 Page::Page(bmw::IDispatcher& d, const char* name, const bmw::Bundle& params, const bmw::Bundle& config)
     : PluginApp(d, bmw::BasicString<char>(name), params, config),
       proof_(*this, &Page::prove), tick_(*this, &Page::tick), rescue_(*this, &Page::rescue),
-      wakeup_(wake, this), proofClock_(proofDue, this),
-      routes_(), polls_(), permission_(), samples_(),
-      shown_(false), pending_(false), closing_(false), started_(false), failed_(false),
-      hasImage_(false), subscribed_(false), proofDone_(false),
-      generation_(0), sequence_(0), seen_(0),
-      timer_(0), queued_(0), live_(0), blankTries_(0), readerStarts_(0),
-      created_(page_runtime::now_ms()), entered_(0), lastFrame_(0),
-      firstQuery_(0), readerAsked_(0), panel_(0), reader_(0) {
+      wakeup_(wake, this), proofClock_(proofDue, this), routes_(), polls_(), permission_(), samples_(),
+      shown_(false), pending_(false), closing_(false), started_(false), failed_(false), hasImage_(false),
+      subscribed_(false), proofDone_(false), drawn_(drawingProven()), trial_(false),
+      generation_(0), sequence_(0), seen_(0), timer_(0), queued_(0), live_(0), blankTries_(0),
+      faults_(0), readerStarts_(0), created_(page_runtime::now_ms()), entered_(0),
+      lastFrame_(0), firstQuery_(0), firstShown_(0), readerAsked_(0), panel_(0), reader_(0) {
     pthread_mutex_init(&lock_, 0);
     pthread_mutex_init(&cds_lock_, 0);
     for (int i = 0; i < 4; ++i) {
@@ -75,11 +73,19 @@ void Page::prove() {
     if (open && age < proof_ms) post(&proof_, proof_ms - unsigned(age));
 }
 
+// A fault ends the visit and writes nothing to flash. A later visit may try again.
 void Page::fail(const char* reason) {
     failed_ = true;
     shown_ = false;
+    ++faults_;
+    note(reason);
+    leave();
+}
+
+void Page::leave() {
     clearRequests();
-    disable(reason);
+    if (trial_) endDrawing(false);
+    trial_ = started_ = false;
 }
 
 bool Page::focus(void* object, const bmw::Parcel& parcel) {
@@ -87,19 +93,18 @@ bool Page::focus(void* object, const bmw::Parcel& parcel) {
     bool active = false;
     const bool ok = parcel.readBool(active);
     pthread_mutex_lock(&p.lock_);
-    p.shown_ = ok && active && !p.closing_ && !p.failed_;
-    if (!p.shown_) {
-        if (p.started_ && !p.failed_) endSession();
-        else clearRequests();
-        p.started_ = false;
-    }
-    const bool clear = ok && active && p.failed_ && p.hasImage_ && !p.closing_;
+    const bool enter = ok && active && !p.closing_;
+    if (enter && p.failed_ && p.faults_ < max_faults) p.failed_ = false;
+    p.shown_ = enter && !p.failed_;
+    if (!p.shown_) p.leave();
+    const bool clear = enter && p.failed_ && p.hasImage_;
     const bool queue = (p.shown_ || clear) && !p.pending_;
-    if (queue && clear) p.blankTries_ = 0;
+    if (queue) p.blankTries_ = 0;
     if (queue) p.pending_ = true;
     const unsigned ticket = queue ? ++p.timer_ : 0;
-    note(p.shown_ ? "focus=1" : "focus=0");
+    const bool shown = p.shown_;
     pthread_mutex_unlock(&p.lock_);
+    note(shown ? "focus=1" : "focus=0");
     if (queue) wake(&p, ticket);
     return ok;
 }
@@ -117,8 +122,7 @@ void Page::close() {
     pthread_mutex_lock(&lock_);
     closing_ = true;
     shown_ = false;
-    clearRequests();
-    if (started_ && !failed_) endSession();
+    leave();
     pthread_mutex_unlock(&lock_);
     unsubscribe();
     proofClock_.close();

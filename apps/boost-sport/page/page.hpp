@@ -36,6 +36,7 @@ private:
     void unsubscribe();
     static void wake(void*, unsigned);
     static void proofDue(void*, unsigned);
+    void leave();
     void blank();
     void prove();
     void tick() { dispatch(1); }
@@ -52,9 +53,9 @@ private:
     Poll polls_[4];
     Permission permission_;
     Sample samples_[5];
-    bool shown_, pending_, closing_, started_, failed_, hasImage_, subscribed_, proofDone_;
-    unsigned generation_, sequence_, seen_, timer_, queued_, live_, blankTries_, readerStarts_;
-    uint64_t created_, entered_, lastFrame_, firstQuery_, readerAsked_;
+    bool shown_, pending_, closing_, started_, failed_, hasImage_, subscribed_, proofDone_, drawn_, trial_;
+    unsigned generation_, sequence_, seen_, timer_, queued_, live_, blankTries_, faults_, readerStarts_;
+    uint64_t created_, entered_, lastFrame_, firstQuery_, firstShown_, readerAsked_;
     pid_t panel_, reader_;
     unsigned char png_[max_bytes];
 };

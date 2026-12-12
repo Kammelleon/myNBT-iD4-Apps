@@ -1,0 +1,56 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// A fault ends at most the visit, and nothing is written to flash.
+#include <stdlib.h>
+#include "apps/boost-sport/page/test_hmi_host.hpp"
+#include "apps/boost-sport/page/page.cpp"
+#include "apps/boost-sport/page/subscriptions.cpp"
+#include "apps/boost-sport/page/tick.cpp"
+
+using namespace sport_page;
+
+static void start() {
+    unlink("active");
+    assert(page_guard::mark(".", "displayed", "displayed.tmp"));
+    broken = false;
+    blur = false;
+    rejected = clears = 0;
+    visible = false;
+}
+
+static void leftClean() {
+    assert(access("disabled", F_OK) != 0 && access("active", F_OK) != 0);
+}
+
+// After three faults the page stays off until the next start.
+static void faultsAreBounded() {
+    start();
+    bmw::IDispatcher dispatcher;
+    bmw::Bundle bundle;
+    Page page(dispatcher, "test", bundle, bundle);
+    for (unsigned visit = 0; visit < 3; ++visit) {
+        broken = visit != 1;
+        bmw::setFocus(true);
+        bmw::dispatch();
+        assert(visible == (visit == 1));
+        bmw::setFocus(false);
+        if (visible) bmw::dispatch();
+        assert(!visible);
+    }
+    broken = true;
+    bmw::setFocus(true);
+    bmw::dispatch();
+    bmw::setFocus(false);
+    broken = false;
+    bmw::setFocus(true);
+    usleep(190000);
+    assert(!visible && !bmw::queue.load());
+    page.close();
+    leftClean();
+}
+
+int main() {
+    char dir[] = "sport-faults-XXXXXX";
+    assert(mkdtemp(dir) && !chdir(dir));
+    faultsAreBounded();
+    puts("Sport faults end only the visit");
+}

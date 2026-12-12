@@ -86,6 +86,14 @@ test('another app\'s library and damaged descriptors are refused before any comm
   assert.deepEqual(unit.sent, []);
 });
 
+test('a reinstall makes the new library prove its first display again', async t => {
+  const { directory, install } = await setup(t);
+  await install();
+  await fs.writeFile(join(directory, 'displayed'), '1\n');
+  await install();
+  assert.deepEqual((await fs.readdir(directory)).sort(), [...PAYLOAD, 'armed'].sort());
+});
+
 test('failed update and uninstall retain active until a successful reinstall', async t => {
   const { directory, unit, remote, install } = await setup(t);
   await install();
@@ -149,10 +157,11 @@ test('invalid scales abort staging and installation before any transport request
   assert.deepEqual(unit.sent, []);
 });
 
-test('status uses the latest Sport startup result and both session guards', async t => {
+test('status uses the latest Sport startup result and both guards', async t => {
   const { remote, unit, install, directory } = await setup(t);
   await install();
-  for (const event of ['startup proof failed', 'load: attempt recorded', 'skip: disabled', 'interrupted session']) {
+  const interrupted = 'skip: first display interrupted; disabled';
+  for (const event of ['startup proof failed', 'load: attempt recorded', 'skip: disabled', interrupted]) {
     await fs.writeFile(unit.path(LOGS[0]), 'startup proven\r\n' + event + '\r\n');
     assert.equal((await app.status(remote, quiet)).proven, false);
   }
