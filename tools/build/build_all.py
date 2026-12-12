@@ -1,0 +1,30 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# build every plugin and stage it for the installer app: the page, the boost reader, then build/payload/
+# usage: python tools/build/build_all.py [--hmi-libs local/hmi-libs]
+import argparse
+from pathlib import Path
+import subprocess
+import sys
+
+REPOSITORY = Path(__file__).resolve().parents[2]
+PLUGIN = REPOSITORY / "plugins" / "boost-and-torque"
+BUILD = REPOSITORY / "build" / "boost-and-torque"
+
+
+def run(*command):
+    print("+", " ".join(str(part) for part in command), flush=True)
+    subprocess.run([str(part) for part in command], cwd=REPOSITORY, check=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Build the plugins and stage them for the installer app.")
+    parser.add_argument("--hmi-libs", type=Path, default=REPOSITORY / "local" / "hmi-libs",
+                        help="folder with libAppFramework.A.so and libCoreFramework.A.so from the head unit")
+    args = parser.parse_args()
+    run(sys.executable, PLUGIN / "page" / "build.py", "--fw", args.hmi_libs, "--out", BUILD / "page")
+    run(sys.executable, "-B", PLUGIN / "reader" / "build.py", "--out", BUILD / "reader")
+    run("node", "installer/tools/stage_payload.js", BUILD / "page", BUILD / "reader" / "nbt_boost")
+
+
+if __name__ == "__main__":
+    main()
