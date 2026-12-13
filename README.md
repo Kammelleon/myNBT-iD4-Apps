@@ -150,16 +150,6 @@ Android phone, CarPlay with an iPhone. Install it with the myNBT Apps Manager or
 - After changing the picture mode or the decoder, the picture comes back only after a system restart (the iDrive page
   asks for it).
 
-### Slots and recovery
-
-The installer only writes to its own two folders, checks every file it copies and never saves your password
-([python-installer/README.md](apps/android-auto-and-carplay/python-installer/README.md)). It keeps two versions side by side, slot A and slot B: by default a new version goes
-into the slot that is not running, so the one you are running stays. You can switch between them on the About page (OPTION on the CarPlay /
-Android Auto page, then Settings > About); the other version starts after a reboot. If a new version crashes before
-it has run for 2 minutes once, it is skipped from then on and the other one starts instead; after those first 2
-minutes it is trusted (an older version of valinet's that writes no proof is checked at every start). If iDrive does not come up properly, a USB stick with a `disable_aacp.txt` file on it switches
-the whole thing off ([details](apps/android-auto-and-carplay/python-installer/README.md#slots-and-the-usb-stick)).
-
 ### With the older Python installer
 
 <details>
