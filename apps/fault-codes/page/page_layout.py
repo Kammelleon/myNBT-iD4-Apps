@@ -128,7 +128,6 @@ def write(output):
             layout.unit(unit, page)
         layout.clear(unit, name)
     layout.detail()
-    ET.indent(layout.root, space="  ")
     header = '<?xml version="1.0" encoding="UTF-8"?>\n<!-- SPDX-License-Identifier: GPL-3.0-only -->\n'
     header += "<!-- native fault memory screens -->\n"
     body = ET.tostring(layout.root, encoding="unicode").replace(" />", "/>")
