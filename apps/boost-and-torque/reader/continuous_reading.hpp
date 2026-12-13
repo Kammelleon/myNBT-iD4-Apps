@@ -135,7 +135,7 @@ inline int continuous(Transport& tunnel, const Options& opts, long long start_ms
         if (next) {
             did = next;
             counted = false;
-            tunnel.submit(kEngine, did, want.period_ms, now_ms);
+            tunnel.submit(profile().ecu, did, want.period_ms, now_ms);
         }
         usleep(!did && !want.period_ms && want.refresh_ms > now_ms ? (want.refresh_ms - now_ms) * 1000 : 5000);
     }

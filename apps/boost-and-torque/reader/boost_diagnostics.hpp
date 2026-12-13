@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// diagnostic request, reply decoding and pressure arithmetic; the DIDs are known for the N55 (MEVD17.2) only
+// diagnostic request, reply decoding and pressure arithmetic
 #ifndef APPS_BOOST_AND_TORQUE_READER_BOOST_DIAGNOSTICS_HPP
 #define APPS_BOOST_AND_TORQUE_READER_BOOST_DIAGNOSTICS_HPP
 
+#include "apps/boost-and-torque/reader/engine_profile.hpp"
 #include <stddef.h>
 #include <stdint.h>
 #include <vector>
 
 namespace boost {
 
-enum { kAmbient = 0x4201, kLive = 0x4205, kEngine = 0x12 };
 enum Status { kWaiting, kValue, kPending, kNegative, kHeadUnit, kImplausible, kTimeout, kLink, kNoWant, kSendBlocked };
 
 struct Reply {
@@ -31,19 +31,15 @@ inline std::vector<uint8_t> request(uint8_t ecu, uint16_t did) {
 
 inline unsigned be16(const uint8_t* p) { return (p[0] << 8) | p[1]; }
 
-inline unsigned pressureTimes128(unsigned did, unsigned raw) {
-    return raw * (did == kLive ? 10u : 5u);
-}
-
 inline bool plausible(unsigned did, unsigned raw) {
-    const unsigned scaled = pressureTimes128(did, raw);
-    if (did == kAmbient) return scaled >= 500u * 128 && scaled <= 1100u * 128;
-    if (did == kLive) return scaled >= 200u * 128 && scaled <= 3500u * 128;
+    const long long hpa = pressure(did, raw);
+    if (did == profile().ambient) return hpa >= 500 * kHpaUnit && hpa <= 1100 * kHpaUnit;
+    if (did == profile().live) return hpa >= 200 * kHpaUnit && hpa <= 3500 * kHpaUnit;
     return true;
 }
 
 inline int millibar(unsigned live, unsigned ambient) {
-    return ((2 * (int)live - (int)ambient) * 10) / 256;
+    return (int)((pressure(profile().live, live) - pressure(profile().ambient, ambient)) / kHpaUnit);
 }
 
 inline Reply decode(unsigned op, unsigned sender, unsigned target, const uint8_t* p, size_t len,

@@ -48,15 +48,15 @@ public:
     unsigned take(long long now_ms, bool ready) {
         skipExpired(now_ms);
         if (!ready || (returned_ms_ >= 0 && now_ms < returned_ms_ + period_ms_)) return 0;
-        if (now_ms >= ambient_ms_) return kAmbient;
-        return now_ms >= live_ms_ ? kLive : 0;
+        if (now_ms >= ambient_ms_) return profile().ambient;
+        return now_ms >= live_ms_ ? profile().live : 0;
     }
 
     void returned(unsigned did, long long returned_ms) {
         skipExpired(returned_ms);
         returned_ms_ = returned_ms;
-        if (did == kAmbient) ambient_ms_ = returned_ms + kAmbientMs;
-        if (did == kLive) {
+        if (did == profile().ambient) ambient_ms_ = returned_ms + kAmbientMs;
+        if (did == profile().live) {
             live_ms_ += period_ms_;
             live_started_ = true;
         }

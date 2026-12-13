@@ -17,7 +17,7 @@ for t in test_dial_values_host test_shown_dials_host test_startup_guard_host tes
     g++ -std=c++03 $F -pthread "$P/page/$t.cpp" -o "$t"
     run "$t"
 done
-for t in test_pending_request_host test_read_schedule_host; do
+for t in test_pending_request_host test_read_schedule_host test_engine_profile_host; do
     g++ -std=c++11 $F "$P/reader/$t.cpp" -o "$t"
     run "$t"
 done

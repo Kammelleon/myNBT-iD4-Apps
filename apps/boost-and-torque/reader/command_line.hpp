@@ -15,7 +15,7 @@ struct Options {
     unsigned period_ms, seconds, idle_exit, ecu;
     std::vector<unsigned> dids;
 
-    Options() : once(false), verbose(false), period_ms(0), seconds(0), idle_exit(0), ecu(kEngine) {}
+    Options() : once(false), verbose(false), period_ms(0), seconds(0), idle_exit(0), ecu(profile().ecu) {}
 };
 
 inline bool number(const char* text, int base, unsigned max, unsigned& value) {
@@ -58,8 +58,8 @@ inline bool parse(int argc, char** argv, Options& out) {
     if (!out.once) return !override_ecu;
     if (continuous_option) return false;
     if (out.dids.empty()) {
-        out.dids.push_back(kAmbient);
-        out.dids.push_back(kLive);
+        out.dids.push_back(profile().ambient);
+        out.dids.push_back(profile().live);
     }
     return true;
 }

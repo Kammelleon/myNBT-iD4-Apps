@@ -69,7 +69,7 @@ struct Samples {
 
     void accept(unsigned did, const Reply& reply) {
         ++seq;
-        if (did == kLive) {
+        if (did == profile().live) {
             live = reply.raw;
             live_ms = reply.at_ms;
         } else {
@@ -80,7 +80,8 @@ struct Samples {
 
     bool publish() const {
         char line[96];
-        const int n = snprintf(line, sizeof(line), "%llu %lld %u %lld %u\n", seq, live_ms, live, ambient_ms, ambient);
+        const int n = snprintf(line, sizeof(line), "%llu %lld %u %lld %u\n", seq, live_ms,
+                               recordUnits(profile().live, live), ambient_ms, recordUnits(profile().ambient, ambient));
         if (n < 0 || n >= (int)sizeof(line)) return false;
         const int fd = open(RAM3_BOOST_RECORD ".new", O_WRONLY | O_CREAT | O_TRUNC, 0644);
         if (fd < 0) return false;

@@ -48,9 +48,9 @@ int connect(Transport& tunnel) {
 // one write per line: the frame trace prints to the same stream from the receive thread
 void printReply(FILE* out, unsigned did, const Reply& reply) {
     char line[224], pressure[32] = "n/a";
-    if (did == kLive || did == kAmbient) {
-        const unsigned scaled = pressureTimes128(did, reply.raw);
-        snprintf(pressure, sizeof pressure, "%u.%07u", scaled / 128, scaled % 128 * 78125);
+    if (did == profile().live || did == profile().ambient) {
+        const long long hpa = boost::pressure(did, reply.raw);
+        snprintf(pressure, sizeof pressure, "%lld.%07lld", hpa / kHpaUnit, hpa % kHpaUnit);
     }
     snprintf(line, sizeof line,
              "sender=%04X target=%04X dst=%04X hdrTag=%08X op=%X header=%02X%02X ecu=%02X did=%04X "
@@ -86,7 +86,7 @@ int once(Transport& tunnel, const Options& opts, FILE* out) {
             if (reply.status == kValue || reply.status == kSendBlocked) printReply(out, did, reply);
             if (reply.status == kValue) {
                 next_ms = x.returned_ms + kDefaultPeriodMs;
-                if (did == kAmbient || did == kLive) samples.accept(did, reply);
+                if (did == profile().ambient || did == profile().live) samples.accept(did, reply);
                 break;
             }
             if (reply.status != kWaiting) return reportFailure(did, reply);
@@ -130,6 +130,10 @@ FILE* quietMost(bool once) {
 
 int main(int argc, char** argv) {
     using namespace boost;
+    if (!loadProfile(kProfilePath)) {
+        fprintf(stderr, "nbt_boost: %s is not a valid DID profile\n", kProfilePath);
+        return 2;
+    }
     Options opts;
     if (!parse(argc, argv, opts)) return usage();
     if (!installSignals()) { perror("nbt_boost: signals"); return 6; }
