@@ -139,23 +139,6 @@ Android phone, CarPlay with an iPhone. Install it with the myNBT Apps Manager or
 | **Wireless Android Auto** | With a wired-to-wireless adapter on the USB port (tested: E-Boda AA30) ([WIRELESS.md](apps/android-auto-and-carplay/docs/WIRELESS.md)) |
 | **Recovers by itself** | Unplug and replug, ignition off and on, service restarts: the session comes back without a reboot |
 
-### Changes in this fork
-
-On top of valinet's release `2026.12.04.13-fbab094a`:
-
-- **Reset when shifting into reverse:** the CarPlay picture now goes as soon as reverse is engaged or the parking
-  assistant comes on, not about half a second later. Before, BMW's window server could stop when the camera closed and
-  the head unit restarted, usually from the second reverse of a boot on ([DECODER.md](apps/android-auto-and-carplay/docs/DECODER.md)).
-- **Logging:** more diagnostic entries for USB, the iPhone's authentication, the screen stream and the parking
-  assistant, and the logs are kept on flash so they survive a reset ([DIAGNOSTICS.md](apps/android-auto-and-carplay/docs/DIAGNOSTICS.md)).
-- **JayJay3071's changes up to his version 2026.12.08** (merged): his installer, with this fork's confirmation page;
-  the start script's restart guard (a head unit that restarts three times in a row shortly after the service starts
-  gets its next start without it); CarPlay navigation in the instrument cluster with roundabout exits and lanes; the
-  radio panel's skip keys; the call screen again on a turn of the roller. Releases of this fork up to 2026.12.07.1 do
-  not contain them yet.
-
-Per version: [CHANGELOG.md](CHANGELOG.md).
-
 ### Known limitations
 
 - Off-the-shelf wired-to-wireless CarPlay adapters do not work: they need a USB role switch the NBT cannot do
