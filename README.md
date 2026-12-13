@@ -59,7 +59,6 @@ the head unit and installs them over the ENET cable in a few clicks.
 - [Android Auto and CarPlay](#android-auto-and-carplay)
 - [Testers welcome](#testers-welcome)
 - [Reporting problems](#reporting-problems)
-- [Documentation](#documentation)
 - [Credits](#credits) · [License](#license) · [Disclaimer](#disclaimer-and-limitation-of-liability)
 
 ## Apps
@@ -223,28 +222,6 @@ Click **Save diagnostic logs** in the installer and attach the zip to a
 the phone. How a release works on your car as a whole goes to
 [Compatibility Reports](../../discussions/new?category=compatibility-reports).
 The logs contain the car's VIN and the phone's name: remove them if you do not want them public.
-
-## Documentation
-
-| Document | Content |
-|---|---|
-| [CARPLAY.md](apps/android-auto-and-carplay/docs/CARPLAY.md) | Wired CarPlay on the NBT: USB, authentication chip, iAP2, AirPlay |
-| [WIRELESS.md](apps/android-auto-and-carplay/docs/WIRELESS.md) | Wireless adapters: what works, what does not and why |
-| [WIRELESS-BRIDGE.md](apps/android-auto-and-carplay/docs/WIRELESS-BRIDGE.md) | Wireless CarPlay through a Radxa ZERO 3W bridge board |
-| [DECODER.md](apps/android-auto-and-carplay/docs/DECODER.md) | Picture path, settings files, hardware decoding, trip computer widget, the reverse reset |
-| [DIAGNOSTICS.md](apps/android-auto-and-carplay/docs/DIAGNOSTICS.md) | The logs this fork adds and when they are kept |
-| [CLUSTER-LISTS.md](apps/android-auto-and-carplay/docs/CLUSTER-LISTS.md) | The instrument cluster's lists: CarPlay's calls, the track, the overlay menu |
-| [FORK-CHANGES.md](apps/android-auto-and-carplay/docs/FORK-CHANGES.md) | Controller, steering wheel, audio sources, microphone and iDrive page in detail |
-| [ANDROID-AUTO.md](apps/android-auto-and-carplay/docs/ANDROID-AUTO.md) | Development log of the Android Auto USB and TLS bring-up |
-| [SOURCE-MAP.md](apps/android-auto-and-carplay/docs/SOURCE-MAP.md) | Which program on the head unit comes from which source files |
-| [DEVELOPMENT.md](apps/android-auto-and-carplay/docs/DEVELOPMENT.md) | Setting up the QNX 6.5 toolchain, building, working on the car |
-| [CAR_INPUTS.md](apps/android-auto-and-carplay/docs/CAR_INPUTS.md) | Values the code still needs from the car (`CAR-INPUT(...)`), and how to collect them |
-| [WORKFLOW.md](apps/android-auto-and-carplay/docs/WORKFLOW.md) | Everyday build, install and debug commands |
-| [CONTRIBUTING.md](CONTRIBUTING.md) | How to contribute |
-
-Everything builds from this repository with one command and the QNX SDP 6.5.0 toolchain: `python apps/android-auto-and-carplay/tools/build/build_all.py`;
-`python apps/android-auto-and-carplay/tools/build/build_all.py --install` also installs it on the car and reboots the head unit
-([DEVELOPMENT.md](apps/android-auto-and-carplay/docs/DEVELOPMENT.md#building-everything)).
 
 ## Credits
 
