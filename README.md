@@ -211,9 +211,8 @@ the whole thing off ([details](apps/android-auto-and-carplay/python-installer/RE
 
 ## Testers welcome
 
-The Android Auto and CarPlay fixes and the gauges have been tested on one car so far. Reports from other cars, NBT software levels and phones are very welcome,
-whether it works or not: post a [compatibility report](../../discussions/new?category=compatibility-reports) or
-write to **kamilbugla22@icloud.com**. Pull requests are welcome too ([CONTRIBUTING.md](CONTRIBUTING.md)).
+Reports from other cars, NBT software levels and phones are very welcome, whether it works or not: post a
+[compatibility report](../../discussions/new?category=compatibility-reports) or write to **kamilbugla22@icloud.com**.
 
 ## Reporting problems
 
