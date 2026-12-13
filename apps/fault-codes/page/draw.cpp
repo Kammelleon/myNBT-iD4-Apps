@@ -108,21 +108,6 @@ void Page::drawResult(unsigned state) {
     row(state, 1, text, true);
 }
 
-static const char* wrap(const char* source, char (&text)[56]) {
-    size_t count = strlen(source);
-    if (count >= sizeof text) {
-        count = sizeof text - 1;
-        size_t space = count;
-        while (space && source[space] != ' ') --space;
-        if (space >= 40) count = space;
-    }
-    memcpy(text, source, count);
-    text[count] = 0;
-    source += count;
-    while (*source == ' ') ++source;
-    return source;
-}
-
 void Page::drawDetail(unsigned state) {
     const Unit unit = stateUnit(state, detail_base, page_size);
     const unsigned slot = (state - detail_base) % page_size;
@@ -134,7 +119,7 @@ void Page::drawDetail(unsigned state) {
     const char* source = fault ? description(*fault) : "";
     for (unsigned i = 0; i < 3; ++i) {
         char text[56];
-        source = wrap(source, text);
+        source = wrap(source, text, 2 - i);
         row(state, 2 + i, text, true);
     }
     static const char* const labels[] = {
