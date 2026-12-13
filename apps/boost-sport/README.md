@@ -4,16 +4,25 @@
 # Boost Sport for NBT Classic
 
 Open **Multimedia → Boost Sport**. The header reads **Boost**. The separate menu entry lets the original
-Boost and Torque app stay installed. The flag requests fresh readings and Back belongs to iDrive.
+Boost and Torque app stay installed. The flag requests fresh readings on either screen.
+Select the stopwatch below the flag to open [Acceleration](screens/acceleration/README.md). Back returns to
+Boost, and Back from Boost returns to Multimedia. Both screens time the same speed samples. Last and best
+times stay in memory while the plugin is loaded.
 
 ![M Track instruments with simulated readings](../../docs/images/boost-sport.png)
 
 The preview is the 1024 × 374 page cropped from a QEMU frame with simulated CDS readings. iDrive draws the
-header and flag toolbar outside this area. The PC build renders Saira Condensed Bold for values and Medium
+header and toolbar outside this area. The PC build renders Saira Condensed Bold for values and Medium
 for captions and scales under the [SIL Open Font License 1.1](panel/fonts/OFL.txt).
 The deployable app contains no recorded values, generated telemetry, video source or emulator adapter.
 
-## What appears on the page
+![Acceleration with simulated speed](../../docs/images/boost-sport-acceleration-running.png)
+
+The timer covers 0–100, 100–200 and 80–120 km/h. Open the Acceleration screen and wait for READY before a
+launch: only that screen asks for a steady speed often enough to arm the timer. The screen shows estimates
+rounded to tenths of a second. Use a closed course for performance runs.
+
+## What appears on the main page
 
 | Reading | Primary BMW CDS property | DME fallback | Display |
 |---|---|---|---|
@@ -36,7 +45,8 @@ A rebuild replaces the staged copy. These settings affect only the bars and labe
 
 ## Lifecycle and isolation
 
-* `libBoostSport.so` loads as one toolbar state, Etch 216. Classic loads `BoostSport_ALL_Images.zip` at startup.
+* `libBoostSport.so` loads as one Etch 216 plugin with two toolbar states.
+  Classic loads `BoostSport_ALL_Images.zip` at startup.
   The PC build generates the graphite background, glyphs, scale labels and tracks. Image ID 56892
   is the factory flag. The app creates no WAL window and changes no camera or system routing.
 * The dispatcher selects installed image IDs at intervals of at least 150 ms. It sends only changed models.
@@ -82,7 +92,9 @@ npm test
 
 The local package test installs and removes all seven actual files on a disposable directory using the extracted
 framework libraries. The C++ tests in `tools/test/run_host_tests.sh` exercise the reader, both guards, faults and
-the page lifecycle. The panel test checks the generated XML and image archive with Pillow.
+the page lifecycle. The suite also runs the acceleration timing and image selection tests. The panel test
+checks both states, the stopwatch action and the installed images with Pillow. In QEMU, check that the stopwatch
+opens Acceleration, Back returns to Boost and selecting the stopwatch again retains the results.
 
 Use [Apps Manager](../../manager/README.md) with `build/payload/boost-sport`. The ZIP in
 `build/boost-sport/page` omits the arming marker and the Manager symbol map. Copying that ZIP alone is insufficient.

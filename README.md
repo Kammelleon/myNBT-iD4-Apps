@@ -88,7 +88,8 @@ From upstream, unchanged in this fork:
 ## Available apps
 
 [**Boost Sport**](apps/boost-sport/README.md) adds an N55 instruments page in **Multimedia** with engine speed,
-road speed, signed torque, coolant and oil temperatures. The [Apps Manager](manager/README.md) installs it separately.
+road speed, signed torque, coolant and oil temperatures. Its stopwatch opens an acceleration timer for
+0–100, 100–200 and 80–120 km/h. The [Apps Manager](manager/README.md) installs Boost Sport separately.
 
 **CarPlay** connects an iPhone over USB. **Android Auto** connects an Android phone. Both apps share one phone
 package. You can install, update or remove it with the [NBT iD4 Apps Manager](manager/README.md#nbt-id4-apps-manager)
