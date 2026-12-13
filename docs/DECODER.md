@@ -401,8 +401,8 @@ The message will auto dismiss in 0:10.
 - Only when a check is running as `nbt_decoder` starts (`/fs/ram3/nbt-aa-notice` exists): then the thread, the lock
   and the boot picture; the thread ends with the check. A proven version starts none of them (the lock calls do
   nothing), native_service writes no `hmi.ready`, and the decoder runs as it did before the notice.
-- Emulator: `tools/emulator/notice_emu.c` draws the same picture with the same code into the GL bridge's overlay
-  (`tools/emulator/emulator.py`).
+- Emulator: `apps/android-auto-and-carplay/tools/emulator/notice_emu.c` draws the same picture with the same code into the GL bridge's overlay
+  (`apps/android-auto-and-carplay/tools/emulator/emulator.py`).
 - Car 2026-12-11 (the first version of it): shown over CarPlay / Android Auto, but in blue and with the phone's picture
   stuttering (both fixed above); not seen over iDrive, why is not known yet (its `notice:` and `boot picture:` log
   lines tell: docs/CAR_INPUTS.md `stability-notice`). Not car-tested: the box over iDrive, the 30 presents a second

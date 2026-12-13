@@ -1,7 +1,7 @@
 """Compile every program of the installed package with the QNX SDP 6.5.0 cross toolchain on this PC (local/QNX650).
 
 Started by tools/build/build_all.py, which prepares the work folder:
-  apps/ platform/ tools/car/   this repository's sources
+  apps/ platform/       this repository's sources
   reference/           NBT-AAD milestone-7 src/ and include/ with our overlay and patches applied
   mbedtls-3.6.7/       Mbed TLS release with the legacy-UTCTime patch and the QNX config
   ffmpeg/, ffmpeg-config/, ffmpeg-asm/   FFmpeg for nbt_decoder (tools/build/ffmpeg_qnx.py)
@@ -33,7 +33,7 @@ CONFIGURATION_PLACES = ([Path("C:/Program Files (x86)/QNX Software Systems"),
 LOCAL_CONFIGURATION = ROOT / "local" / "qnxconfig"
 CC = ["-V4.4.2,gcc_ntox86"]
 CXX = ["-V4.4.2,gcc_ntox86_cpp", "-lang-c++", "-O1", "-Wall", "-D_QNX_SOURCE", "-Wc,-std=gnu++0x"]
-# nbt_knob's sources, named from the phone app's runtime/knob (tools/emulator/emulator.py builds them too)
+# nbt_knob's sources, named from the phone app's runtime/knob (its tools/emulator/emulator.py builds them too)
 KNOB_SOURCES = ["main.cpp", "globals.cpp", "start_routes.cpp", "start_clients.cpp", "run_loop.cpp", "fifo.cpp",
                 "controller.cpp", "session.cpp", "wheel.cpp", "wheel_phone.cpp", "source_table.cpp",
                 "source_request.cpp", "prompt.cpp", "bt_state.cpp", "bt_files.cpp", "bt_unit.cpp", "bt_connect.cpp",
@@ -586,13 +586,13 @@ def compile_all(b, work, out, hmi_libs):
                  app / "runtime" / "knob"),
                 (b.cxx(mdinc, top, "nbt_hwvideo.cpp", *ref, "-o", o("nbt_hwvideo")), video),
                 (b.cxx(mdinc, top, "nbt_cluster.cpp", *ref, "-o", o("nbt_cluster"), "-lm"), app / "runtime" / "cluster"),
-                (b.cxx(mdinc, top, "nbt_key.cpp", *ref, "-o", o("nbt_key")), w / "tools" / "car")])
+                (b.cxx(mdinc, top, "nbt_key.cpp", *ref, "-o", o("nbt_key")), app / "tools" / "car")])
 
     b.section("nbt_hmi_peek (test: reads values of the running HMI, docs/PARKING-RETURN.md)")
-    b.must(b.cc("-O2", "-Wall", "-Wextra", top, (w / "tools/car/nbt_hmi_peek.c").as_posix(), "-o", o("nbt_hmi_peek")), w)
+    b.must(b.cc("-O2", "-Wall", "-Wextra", top, (app / "tools/car/nbt_hmi_peek.c").as_posix(), "-o", o("nbt_hmi_peek")), w)
 
     b.section("nbt_a2i_beep (test: beeps into an io-amp input)")
-    b.must(b.cc("-Wall", top, (w / "tools/car/nbt_a2i_beep.c").as_posix(), "-o", o("nbt_a2i_beep"), "-lm"), w)
+    b.must(b.cc("-Wall", top, (app / "tools/car/nbt_a2i_beep.c").as_posix(), "-o", o("nbt_a2i_beep"), "-lm"), w)
 
     b.section("libnbt_a2i_shim.so (CarPlay calls in the car's call audio, loaded into natp by a2i-shim.sh)")
     if not b.run(b.cc("-O2", "-Wall", "-shared", "-fPIC", top, *[(w / ("apps/android-auto-and-carplay/carplay/calls/a2i/%s.c" % n)).as_posix()
@@ -629,7 +629,7 @@ def compile_all(b, work, out, hmi_libs):
 
     b.section("nbt_carplay_probe (test: CarPlay first steps, docs/CARPLAY.md)")
     if not b.run(b.cc("-O2", "-Wall", "-Wextra", "-Wc,-std=gnu99", *tlsinc, top,
-                      (w / "tools/car/carplay_probe/carplay_probe.c").as_posix(), *tlslibs,
+                      (app / "tools/car/carplay_probe/carplay_probe.c").as_posix(), *tlslibs,
                       "-lusbdi", "-o", o("nbt_carplay_probe")), w):
         b.say("SKIPPED: nbt_carplay_probe did not compile (see above)")
 

@@ -17,7 +17,7 @@ What it does:
   8. with --install: installs the payload on the car and reboots the head unit (apps/android-auto-and-carplay/python-installer/nbt_aa_installer.py; the
      root password comes from local/password.txt, checked at the start, so the rest runs unattended)
   9. with --emulator <folder>: starts the BMW NBT Emulator (github.com/DAviS0d/BMW-NBT-Emulator) with the plugin in
-     its image, to test the menus without a car (tools/emulator/emulator.py)
+     its image, to test the menus without a car (apps/android-auto-and-carplay/tools/emulator/emulator.py)
 
 Requirements: Python 3.8+; --install also paramiko 3.x. On Linux / macOS git on PATH (on Windows the build fetches
 its own git, MinGit).
@@ -40,7 +40,7 @@ import urllib.request
 from pathlib import Path
 
 import build_qnx
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools/emulator"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "apps/android-auto-and-carplay/tools/emulator"))
 import emulator  # noqa: E402
 import local_setup
 from aa_session_overlay import harden_session
@@ -164,7 +164,7 @@ def add_nbt_aad(archive, checkout):
 
 
 def add_repo_sources(archive):
-    for folder in ("apps", "platform", "tools/car"):
+    for folder in ("apps", "platform"):
         for path in sorted((ROOT / folder).rglob("*")):
             if path.is_file() and path.suffix in (".c", ".cpp", ".h", ".hpp", ".inc"):
                 archive.add(path.relative_to(ROOT).as_posix(), text(path))
@@ -193,7 +193,7 @@ def main():
                         help="--install: send only the commands that read and print the others; no reboot")
     parser.add_argument("--emulator", type=Path, nargs="?", const=os.environ.get("NBT_EMULATOR"),
                         help="then start the BMW NBT Emulator in this folder (default: NBT_EMULATOR) with the plugin, "
-                             "to test the menus (tools/emulator/emulator.py)")
+                             "to test the menus (apps/android-auto-and-carplay/tools/emulator/emulator.py)")
     parser.add_argument("--phone", choices=emulator.PHONES,
                         help="--emulator: the phone session it plays (default carplay; none = no phone connected)")
     args = parser.parse_args()

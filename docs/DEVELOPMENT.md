@@ -169,7 +169,7 @@ python tools\build\build_all.py --emulator D:\BMW-NBT-Emulator
 ```
 
 Or set the folder once (`set NBT_EMULATOR=D:\BMW-NBT-Emulator`) and pass `--emulator` alone. It works together with
-`--install`. With the payload already built, `tools\emulator\emulator.py <emulator folder>` deploys without a full build.
+`--install`. With the payload already built, `apps\android-auto-and-carplay\tools\emulator\emulator.py <emulator folder>` deploys without a full build.
 
 - The emulator has to be cloned with Git LFS (its image is otherwise a 134-byte pointer) and to have run once from
   its own `RUN_NBT.cmd` (which installs its Python requirements). Close it before building: a running emulator stops
@@ -186,8 +186,8 @@ Or set the folder once (`set NBT_EMULATOR=D:\BMW-NBT-Emulator`) and pass `--emul
 - Without help the HMI creates the plugin about 2 minutes after the start (about 94 s after HmiMain3D starts). The
   cause is in the emulator (2026-12-07): HmiMain3D's thread `tHMI_Platform` (priority 11) waits on its queue with a
   timeout taken from a data item (0x1000006) that nothing provides there, so the timeout is 0 and the thread spins;
-  the start thread (priority 10) got 4 ms of CPU in the first 90 s. `nbt_hmi_start` (`tools/emulator/hmi_start.c`,
-  built and started by `tools/emulator/emulator.py` at priority 30) lowers that thread to 9 until the loader has run
+  the start thread (priority 10) got 4 ms of CPU in the first 90 s. `nbt_hmi_start` (`apps/android-auto-and-carplay/tools/emulator/hmi_start.c`,
+  built and started by `apps/android-auto-and-carplay/tools/emulator/emulator.py` at priority 30) lowers that thread to 9 until the loader has run
   (`/fs/ram3/nbt-aa-slot-info`), then puts its priority back (left at 9 it starved later: grey main-menu entries, no
   controller). Emulator 2026-12-07: the plugin created about 10 s after HmiMain3D started (about 27 s after the
   deploy began), our page up by itself at 51 s; the main menu all white, the controller worked. Other HmiMain3D
@@ -201,24 +201,24 @@ Or set the folder once (`set NBT_EMULATOR=D:\BMW-NBT-Emulator`) and pass `--emul
   There is no menu entry since 2026-12-06 (applicationType CarSharing): with the emulated phone the page opens by
   itself; else hold BACK (the viewer's Back button held, or Esc / Backspace held).
 - The emulator runs NBT software `003_009_004`; the plugin is linked against your car's HMI libraries.
-- The emulator plays the car's parts our programs talk to (`tools\emulator\emulator.py`): nbt_knob runs there as
+- The emulator plays the car's parts our programs talk to (`apps\android-auto-and-carplay\tools\emulator\emulator.py`): nbt_knob runs there as
   native_service starts it; the iDrive controller sends its keys on MOST as the car's does
-  (`tools/emulator/ccs_controller.py`, which replaces the emulator's keyboard path), so iDrive and nbt_knob both
+  (`apps/android-auto-and-carplay/tools/emulator/ccs_controller.py`, which replaces the emulator's keyboard path), so iDrive and nbt_knob both
   get them; a CarPlay session (`/fs/ram3/nbt-aa-state`, rewritten every 2 s as native_service does:
   the plugin takes an older file as "service down" and ignores show requests). HmiMain3D's trace goes unfiltered, and
   is copied again at 260 s. nbt_knob is built with the QNX
   toolchain; its MOST client needs `libcpp.so.4`, which the emulator's image lacks: the SDK's copy is added. If
   nbt_knob does not build, only the plugin goes in. `--phone none` (on `build_all.py --emulator` or
-  `tools\emulator\emulator.py`) plays native_service without a phone instead (`--phone android` an Android Auto session).
+  `apps\android-auto-and-carplay\tools\emulator\emulator.py`) plays native_service without a phone instead (`--phone android` an Android Auto session).
   The viewer's buttons and keys hold as the car's controller does:
   the press when the mouse button or key goes down, the release when it comes up, so a long BACK can be held from the
   window. RADIO does nothing there (it is not on the controller). To drive it from a script, append
   `{"action": "press:back"}`, `"release:back"`, `"tilt_left"`, `"menu"`, ... lines to the run's
   `controller-actions.jsonl`. `"stop"` ends the run (the viewer's window stays: close it).
 - The stability notice (`docs/DECODER.md`) appears over iDrive through an overlay in a copy of the emulator's GL
-  bridge (`tools/emulator/overlay_*.c`). The emulator's Zig toolchain builds it into `local\emulator\bridge\`.
-  Pass `--no-overlay` to `tools\emulator\emulator.py` to disable it. The guest program `nbt_notice`
-  (`tools/emulator/notice_emu.c`) uses the decoder's drawing code and keeps nbt_decoder and FFmpeg out of the image.
+  bridge (`apps/android-auto-and-carplay/tools/emulator/overlay_*.c`). The emulator's Zig toolchain builds it into `local\emulator\bridge\`.
+  Pass `--no-overlay` to `apps\android-auto-and-carplay\tools\emulator\emulator.py` to disable it. The guest program `nbt_notice`
+  (`apps/android-auto-and-carplay/tools/emulator/notice_emu.c`) uses the decoder's drawing code and keeps nbt_decoder and FFmpeg out of the image.
   Each emulator start uses a fresh slot. To skip the notice, set
   `NBT_EMULATOR_SETUP=echo x > /var/opt/hmi/data/rw/NbtAndroidAutoRT/slot-a/proven;`.
   `NBT_EMULATOR_NOTICE_LOOK=picture` draws the notice as it appears over the phone picture.
@@ -235,17 +235,17 @@ Or set the folder once (`set NBT_EMULATOR=D:\BMW-NBT-Emulator`) and pass `--emul
 set NBT_EMULATOR_SETUP=/boot/bin/cp -r /var/opt/hmi/data/rw/NbtAndroidAutoRT/slot-a /var/opt/hmi/data/rw/NbtAndroidAutoRT/slot-b; echo x > /var/opt/hmi/data/rw/NbtAndroidAutoRT/slot-b/unproven; echo b > /var/opt/hmi/data/rw/NbtAndroidAutoRT/slot;
 ```
 - The head unit's own diagnostic server (`NbtDiagHuHighApp`, port 6801), which nbt_reset (Advanced > Reboot) talks
-  to, does not run in the emulator. `tools/emulator/fake_diag.c` plays it: a reset that is answered but not done.
+  to, does not run in the emulator. `apps/android-auto-and-carplay/tools/emulator/fake_diag.c` plays it: a reset that is answered but not done.
   nbt_reset goes into slot A. A request can be made to fail once, e.g.
   `set NBT_EMULATOR_SETUP=echo silent11 > /fs/ram3/fake-diag-fail;` (the keys: `fake_diag.c`). Its lines and
   nbt_reset's output are in `serial_com1.log`. The plugin starts nbt_reset through `/bin/sh` with iDrive's
   environment; in the emulator that has `LD_PRELOAD` with the emulator's libraries for HmiMain3D, which stop any other
-  program ("ldd:FATAL: Could not resolve all symbols"), so the emulator's `/bin/sh` is `tools/emulator/sh_wrapper.c`
+  program ("ldd:FATAL: Could not resolve all symbols"), so the emulator's `/bin/sh` is `apps/android-auto-and-carplay/tools/emulator/sh_wrapper.c`
   (static), which drops it (the car's HmiMain3D has none) and logs each command (`SH_WRAPPER`). Emulator 2026-12-07:
   Reboot's 11 01 was accepted.
 - The session's stages on the main page (`/fs/ram3/nbt-aa-step`, written by native_service, nbt_carplay and
   oneplus_native) are played by the emulator too, as those programs write them (`EMULATED_STEPS` in
-  `tools/emulator/emulator.py`, one every 2 s from 36 s after the HMI start, then `ready`): the emulated phone's list by default,
+  `apps/android-auto-and-carplay/tools/emulator/emulator.py`, one every 2 s from 36 s after the HMI start, then `ready`): the emulated phone's list by default,
   `set NBT_EMULATOR_STEPS=all` for wired CarPlay, wireless CarPlay and Android Auto one after the other (`none`: no
   stages, "Device connected" at once). Emulator 2026-12-07 with `all`: every stage on one or two lines in place of the
   status line, then "Device connected"; a line of 34 characters lost its start (iDrive shows the end of a label too
@@ -294,12 +294,12 @@ the offline TLS and protocol tests (simulated phone) in the VM.
 
 ## Working on the car
 
-`tools/car/nbt_ssh_session.py` keeps one SSH session open (you type the root password in your own terminal; it is never
-stored) and `tools/car/nbt_request.py` sends single commands or scripts through it:
+`apps/android-auto-and-carplay/tools/car/nbt_ssh_session.py` keeps one SSH session open (you type the root password in your own terminal; it is never
+stored) and `apps/android-auto-and-carplay/tools/car/nbt_request.py` sends single commands or scripts through it:
 
 ```sh
-python tools/car/nbt_ssh_session.py
-python tools/car/nbt_request.py "tr -d '\015' | sh -s list" --input-file tools/car/car-dev-leftovers.sh
+python apps/android-auto-and-carplay/tools/car/nbt_ssh_session.py
+python apps/android-auto-and-carplay/tools/car/nbt_request.py "tr -d '\015' | sh -s list" --input-file apps/android-auto-and-carplay/tools/car/car-dev-leftovers.sh
 ```
 
 Pin the NBT host key in `local/nbt_known_hosts` first. The NBT shell lacks many tools (`head`, `printf`, `env`,

@@ -14,6 +14,8 @@ from includes import FOREIGN, PHONE, check_include_spelling, include_lines
 
 ROOT = Path(__file__).resolve().parents[2]
 FOLDERS = ["apps", "platform"]
+# the phone app's development and car tools are not programs of the layout
+UNCHECKED = [PHONE + "tools/"]
 SOURCES = {".c", ".h", ".cpp", ".hpp", ".inc"}
 LIMITS = {"file": 150, "function": 50, "line": 120, "comment": 2}
 BANNED = [
@@ -112,7 +114,7 @@ def check_file(path):
     def report(what, line=None):
         problems.append("%s:%s: %s" % (rel, line or 1, what))
 
-    if any(rel.startswith(f) for f in FOREIGN):
+    if any(rel.startswith(f) for f in FOREIGN + UNCHECKED):
         return problems
     lines = path.read_text(encoding="utf-8-sig", errors="replace").splitlines()
     if len(lines) > LIMITS["file"]:

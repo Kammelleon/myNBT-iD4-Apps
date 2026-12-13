@@ -109,11 +109,11 @@ They contain no code from NBT-AAD:
   PolyForm-Noncommercial-1.0.0), including `nbt_carplay`, its parts and host tests, `lwip_port/` and the probe,
   `docs/CARPLAY.md`, `tools/build/mbedtls_empty_name.py`, `tools/build/carplay_deps.py`, `tools/test/carplay_test.py`,
   `tools/test/carplay_wireless_test.py`
-- the wireless CarPlay bridge board: `tools/wireless-bridge/common/` and `tools/wireless-bridge/radxa-zero-3w/`,
+- the wireless CarPlay bridge board: `apps/android-auto-and-carplay/tools/wireless-bridge/common/` and `apps/android-auto-and-carplay/tools/wireless-bridge/radxa-zero-3w/`,
   `docs/WIRELESS-BRIDGE.md`
 - `docs/DECODER.md`, `docs/FORK-CHANGES.md`, `docs/WORKFLOW.md`, `docs/SSH-ACCESS-SERIAL.md`, `docs/WIRELESS.md`
 - `apps/android-auto-and-carplay/core/knob/kombi_list.hpp` with its host test `apps/android-auto-and-carplay/core/knob/test_kombi_list_host.cpp` (the instrument cluster's list
-  messages), `tools/car/nbt_hmi_peek.c`, `apps/android-auto-and-carplay/runtime/boot/nbt-a2i-shim.sh`, and every other file that carries
+  messages), `apps/android-auto-and-carplay/tools/car/nbt_hmi_peek.c`, `apps/android-auto-and-carplay/runtime/boot/nbt-a2i-shim.sh`, and every other file that carries
   `SPDX-License-Identifier: GPL-3.0-only` with his copyright line
 - `tools/build/build-ffmpeg-qnx.sh` (the FFmpeg build for a QNX VM, as used until 2026-11-29)
 
@@ -151,11 +151,11 @@ below:
 - the installer `apps/android-auto-and-carplay/python-installer/nbt_aa_installer.py` (this project's version: restart through the gateway, versions in
   the log, restart guard)
 - `apps/android-auto-and-carplay/runtime/cluster/` (the navigation in the instrument cluster, with roundabouts and lanes)
-- the Raspberry Pi 3 A+ variant of the wireless CarPlay bridge: `tools/wireless-bridge/raspberry-pi-3a-plus/`
+- the Raspberry Pi 3 A+ variant of the wireless CarPlay bridge: `apps/android-auto-and-carplay/tools/wireless-bridge/raspberry-pi-3a-plus/`
   (adapted from Valentin Radu's Radxa files; `nbt-gadget.sh` keeps his copyright line) and
-  `tools/wireless-bridge/README.md`
-- `apps/android-auto-and-carplay/runtime/legacy-video/h264_sps_timing.hpp`, `test_fifo_http.c`, the car test scripts `tools/car/car-*.sh` and
-  `tools/car/Install-NbtDecoderBeta.ps1`
+  `apps/android-auto-and-carplay/tools/wireless-bridge/README.md`
+- `apps/android-auto-and-carplay/runtime/legacy-video/h264_sps_timing.hpp`, `test_fifo_http.c`, the car test scripts `apps/android-auto-and-carplay/tools/car/car-*.sh` and
+  `apps/android-auto-and-carplay/tools/car/Install-NbtDecoderBeta.ps1`
 - the sound path of the versions 2026.11.24.2 to 2026.11.28 (the phone as a Bluetooth music device with title and
   cover), no longer in this branch but kept on the `attic` branch under the same licence:
   `src/android_auto/nbt_a2i_play.c`, `nbt_aa_wms.c`, `nbt_ipod_tap.c`, `nbt_aa_ipod.c`, `nbt_bt_inject.c`,

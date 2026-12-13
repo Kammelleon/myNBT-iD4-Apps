@@ -16,10 +16,10 @@ Old experiments and unused sources are on the `attic` branch.
 | `tools/build/` | the build, the same-build proof, the toolchain smoke test |
 | `tools/check/` | the code rule checker and its baseline |
 | `tools/test/` | tests that run in a QNX VM or against a test client |
-| `tools/emulator/` | runs the package in the NBT emulator |
-| `tools/car/` | diagnostic programs and scripts for the car |
-| `tools/setup/` | sets up a laptop for the car |
-| `tools/wireless-bridge/` | the bridge board for wireless CarPlay: `common/` (the relay), `radxa-zero-3w/`, `raspberry-pi-3a-plus/` |
+| `apps/android-auto-and-carplay/tools/emulator/` | runs the package in the NBT emulator |
+| `apps/android-auto-and-carplay/tools/car/` | diagnostic programs and scripts for the car |
+| `apps/android-auto-and-carplay/tools/setup/` | sets up a laptop for the car |
+| `apps/android-auto-and-carplay/tools/wireless-bridge/` | the bridge board for wireless CarPlay: `common/` (the relay), `radxa-zero-3w/`, `raspberry-pi-3a-plus/` |
 
 ## The processes on the NBT
 

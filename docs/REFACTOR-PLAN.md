@@ -70,7 +70,7 @@ The tables give the target of stage 5. Stage 2 moved whole files, names unchange
 | `decoder/nbt_decoder.c`, `nbt_hwdec.h`, `nbt_panel_font.h` | `apps/android-auto-and-carplay/runtime/decoder/` |
 | `decoder/ffmpeg/` | `apps/android-auto-and-carplay/third_party/ffmpeg-config/`; the configure line recorded in its `config.h` keeps the old path, since FFmpeg compiles that text in |
 | `nbt_decode_runner.c`, `nbt_fifo_http.c`, `accessory_window.c`, `knob/nbt_hwvideo.cpp`, `h264_sps_timing.hpp` and their tests | `apps/android-auto-and-carplay/runtime/legacy-video/` |
-| `knob/nbt_key.cpp`, `idrive/nbt_hmi_peek.c`, `audio/nbt_a2i_beep.c` | `tools/car/` |
+| `knob/nbt_key.cpp`, `idrive/nbt_hmi_peek.c`, `audio/nbt_a2i_beep.c` | `apps/android-auto-and-carplay/tools/car/` |
 | `idrive/aa_entry_plugin.cpp`, `nbt_image_abi.hpp`, `NbtAndroidAuto.xml`, `.manifest`, `make_aa_entry_resources.py` | `apps/android-auto-and-carplay/runtime/hmi-plugin/` |
 | `idrive/aa_loader.c` | `apps/android-auto-and-carplay/runtime/hmi-loader/` |
 | `idrive/reboot/` | `apps/android-auto-and-carplay/runtime/reset/` |
@@ -117,7 +117,7 @@ bodies moved unchanged; long functions are still whole.
 | `audio/` | queues, stream input, outputs, gain, mixer, microphone |
 | `calls/`, `calls/callplan/`, `calls/callshm/`, `calls/a2i/` | call state and audio, the call plan, the A2I shim library |
 | `input/` | knob and touch input |
-| `tools/car/carplay_probe/` | the first-steps probe |
+| `apps/android-auto-and-carplay/tools/car/carplay_probe/` | the first-steps probe |
 | `*/test_*_host.c` | PC tests next to the module they test |
 
 ### 3.3. Android Auto
@@ -150,22 +150,22 @@ package or live script uses them:
 
 Kept, because something still uses them: `audio/nbt_a2i_beep.c` (built as a test program), `src/hello_nbt.c` (the
 `Makefile` and `docs/DEVELOPMENT.md`), `usb_inventory.c`, `connection_inventory.c` and `tls_capabilities.c`
-(`scripts/Test-AndroidAutoCore.py`). Stage 2 put them in `tools/car/`, `tools/build/` and `apps/android-auto-and-carplay/android-auto/`.
+(`scripts/Test-AndroidAutoCore.py`). Stage 2 put them in `apps/android-auto-and-carplay/tools/car/`, `tools/build/` and `apps/android-auto-and-carplay/android-auto/`.
 
-`nbt_key.cpp` and `nbt_hmi_peek.c` are built but are diagnostic tools: `tools/car/`.
+`nbt_key.cpp` and `nbt_hmi_peek.c` are built but are diagnostic tools: `apps/android-auto-and-carplay/tools/car/`.
 
 ### 3.5. `scripts/` (stage 2b, done)
 
 | Group | Files | After |
 |---|---|---|
 | Build | `build_*.py`, `ffmpeg_qnx.py`, `build-ffmpeg-qnx.sh`, `carplay_deps.py`, `mbedtls_*.py`, `aa_session_overlay.py`, `gen_panel_font.py`, `local_setup.py`, `compare_with_release.py`, `prove_same_build.py`, `Invoke-QnxBuild.ps1` | `tools/build/` |
-| Emulator | `emulator.py`, `emulator/` | `tools/emulator/` |
+| Emulator | `emulator.py`, `emulator/` | `apps/android-auto-and-carplay/tools/emulator/` |
 | Tests | `carplay_test.py`, `carplay_wireless_test.py`, `Test-*.py`, `test_aa_tls_inspection.py` | `tools/test/` |
 | Package | `nbt-aa-boot.sh`, `nbt-aa-restart.sh`, `nbt-gpu-watch.sh`, `nbt-a2i-shim.sh`, and their tests `test-boot-*.sh` | `apps/android-auto-and-carplay/runtime/boot/`: they are programs of the package, so they sit with the others |
-| Car | `car-*.sh`, `Inspect-*`, `Install-*`, `Upload-*`, `nbt-cluster-trace.sh`, `nbt_reset.py`, `Audit-NbtMediaAbi.py`, `tools/nbt_request.py`, `tools/nbt_ssh_session.py` | `tools/car/`; which of them are one-off and go to `attic` is decided one by one later |
-| Laptop setup | `Setup-Laptop.ps1`, `Connect-QnxBootstrap.ps1`, `Initialize-QnxTrust.ps1`, `verify-host-key.cjs` | `tools/setup/` |
+| Car | `car-*.sh`, `Inspect-*`, `Install-*`, `Upload-*`, `nbt-cluster-trace.sh`, `nbt_reset.py`, `Audit-NbtMediaAbi.py`, `tools/nbt_request.py`, `tools/nbt_ssh_session.py` | `apps/android-auto-and-carplay/tools/car/`; which of them are one-off and go to `attic` is decided one by one later |
+| Laptop setup | `Setup-Laptop.ps1`, `Connect-QnxBootstrap.ps1`, `Initialize-QnxTrust.ps1`, `verify-host-key.cjs` | `apps/android-auto-and-carplay/tools/setup/` |
 
-`radxa/` is now `tools/wireless-bridge/`; `config/` stays.
+`radxa/` is now `apps/android-auto-and-carplay/tools/wireless-bridge/`; `config/` stays.
 
 ### 3.6. `/fs/ram3` names (stage 3, done)
 
@@ -209,7 +209,7 @@ from line 2400 on (new volume handlers) and the other files differ by a few line
 | 2356–2447 | `onTripStatus`, `onVolume` and the wheel and knob volume handlers, `tripIfNeeded` | `core/status/` |
 | 2448–2751 | `listenIfNeeded`, `resumeBackIfNeeded`, `openMode`, `leaveForIdrive`, `tuiKeysIfNeeded`, `oemIfNeeded`, `sendHmiKey` | `core/input/hmi_keys/` |
 | 2752–2898 | `onKnob` | `core/input/controller/dispatch` |
-| 2899–3007 | `notifyAll`, `onTap`, `probe` | `tools/car/` |
+| 2899–3007 | `notifyAll`, `onTap`, `probe` | `apps/android-auto-and-carplay/tools/car/` |
 | 3008–3503 | `onKombi`, lists and menus (40 functions) | `core/cluster/lists/` |
 | 3504– | `main` | `apps/android-auto-and-carplay/runtime/knob/main.cpp` |
 

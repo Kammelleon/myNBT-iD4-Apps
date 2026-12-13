@@ -1,7 +1,7 @@
 # Android Auto audio without Bluetooth – status 7.11.2026
 
 ## Findings
-- **Beep test via A2I** (`nbt_a2i_beep`, source in `tools/car/`, scripts in `experiments/audio/` on the `attic` branch):
+- **Beep test via A2I** (`nbt_a2i_beep`, source in `apps/android-auto-and-carplay/tools/car/`, scripts in `experiments/audio/` on the `attic` branch):
   - Writes to `input_stereo_1` through `_5` succeeded, but nothing was audible.
   - `input_stereo_0` hung on open because it is in use (BT/Media).
   - Result: An input is only audible if the corresponding source is active in the audio management.

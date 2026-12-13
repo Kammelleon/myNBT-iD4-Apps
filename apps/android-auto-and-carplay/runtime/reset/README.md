@@ -41,13 +41,13 @@ Test without a reset: `nbt_reset -n` (only connects). It needs `libsocket.so.3`,
 `ssh host "..."` does not find (no login profile); there, prefix the HMI's library path:
 `LD_LIBRARY_PATH=/lib:/opt/sys/lib:/boot/lib:/opt/hmi/lib nbt_reset -n`. The plugin passes the HMI's environment.
 
-In the emulator a fake server plays `NbtDiagHuHighApp` (`tools/emulator/fake_diag.c`, docs/DEVELOPMENT.md).
+In the emulator a fake server plays `NbtDiagHuHighApp` (`apps/android-auto-and-carplay/tools/emulator/fake_diag.c`, docs/DEVELOPMENT.md).
 
-## From a PC: `tools/car/nbt_reset.py`
+## From a PC: `apps/android-auto-and-carplay/tools/car/nbt_reset.py`
 
 The same reset from a laptop on the ENET cable, through the car's gateway (from the laptop the gateway is the way in),
 Python 3 standard library only:
 
-    python tools\car\nbt_reset.py                 find the gateway with the HSFZ 6811 broadcast, then reset
-    python tools\car\nbt_reset.py --host IP       skip discovery, use this gateway address
-    python tools\car\nbt_reset.py --type 2        1 hardReset (default), 2 keyOffOnReset, 3 softReset
+    python apps\android-auto-and-carplay\tools\car\nbt_reset.py                 find the gateway with the HSFZ 6811 broadcast, then reset
+    python apps\android-auto-and-carplay\tools\car\nbt_reset.py --host IP       skip discovery, use this gateway address
+    python apps\android-auto-and-carplay\tools\car\nbt_reset.py --type 2        1 hardReset (default), 2 keyOffOnReset, 3 softReset
