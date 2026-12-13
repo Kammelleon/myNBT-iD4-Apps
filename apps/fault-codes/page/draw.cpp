@@ -52,7 +52,7 @@ void Page::row(unsigned state, unsigned index, const char* text, bool hide_empty
 void Page::draw() {
     if (focused_ == home) drawHome(focused_);
     else if (isUnit(focused_)) drawUnit(focused_);
-    else if (isDetail(focused_)) drawDetail(focused_);
+    else if (focused_ == detail) drawDetail(focused_);
     else if (isResult(focused_)) drawResult(focused_);
 }
 
@@ -109,13 +109,10 @@ void Page::drawResult(unsigned state) {
 }
 
 void Page::drawDetail(unsigned state) {
-    const Unit unit = stateUnit(state, detail_base, page_size);
-    const unsigned slot = (state - detail_base) % page_size;
-    const unsigned index = unit_page_[unit] * page_size + slot;
-    const UnitResult& entry = units_[unit];
-    const Fault* fault = index < entry.count ? &entry.faults[index] : 0;
+    const Unit unit = isUnit(detail_origin_) ? stateUnit(detail_origin_, unit_base, page_count) : all;
+    const Fault* fault = unit != all && detail_index_ < units_[unit].count ? &units_[unit].faults[detail_index_] : 0;
     row(state, 0, fault ? fault->code : "Fault unavailable");
-    row(state, 1, unitName(unit));
+    row(state, 1, unit == all ? "" : unitName(unit));
     const char* source = fault ? description(*fault) : "";
     for (unsigned i = 0; i < 3; ++i) {
         char text[56];

@@ -8,8 +8,9 @@ diagnostic server at 127.0.0.1:6801. Both paths work without an external adapter
 The app has no gateway route, discovery, broadcasts or other targets.
 
 Select a unit to see its faults, and select a fault to see the description and status bits. Lists show up to
-15 faults per screen and up to 64 per unit. The app reports an incomplete reply and any faults omitted by
-the reader. Only an OK reply with zero faults is reported as **no faults**.
+15 faults per screen and up to 64 per unit. The **Fault memory** detail screen shows the unit below the
+fault code. Press **Back** to return to the same list page. The app reports an incomplete reply and any
+faults omitted by the reader. Only an OK reply with zero faults is reported as **no faults**.
 
 ## Clearing fault memory
 

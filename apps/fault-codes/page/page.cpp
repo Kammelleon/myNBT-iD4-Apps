@@ -11,7 +11,8 @@ Page::Page(bmw::IDispatcher& dispatcher, const char* name, const bmw::Bundle& pa
       tick_(*this, &Page::tick), rescue_(*this, &Page::rescue), proof_(*this, &Page::prove),
       registration_(*this, &Page::subscribe), wakeup_(wake, this), proof_clock_(startupDue, this),
       registration_clock_(startupDue, this), created_(page_runtime::now_ms()), permission_(created_),
-      reader_(created_), asked_(), focused_(0), last_focused_(0), unit_page_(), timer_(0), queued_(0), live_(0),
+      reader_(created_), asked_(), focused_(0), last_focused_(0), detail_origin_(0), detail_index_(fault_limit),
+      timer_(0), queued_(0), live_(0),
       proof_posts_(0), registration_posts_(0), proof_done_(false), closing_(false), subscribed_(false),
       pending_(false), show_units_(false), units_(),
       read_line_(), clear_line_(), drawn_(), shown_() {
@@ -21,8 +22,14 @@ Page::Page(bmw::IDispatcher& dispatcher, const char* name, const bmw::Bundle& pa
     bmw::FocusHandler read_handler = {this, pressRead};
     addHandler(read_action, read_handler);
     addHandler(read_again_action, read_handler);
-    for (unsigned state = unit_base; state <= last_state; ++state) {
-        if (isUnit(state) || isConfirm(state) || isResult(state) || isDetail(state)) registerFocus(state);
+    for (unsigned state = unit_base; state <= detail; ++state) {
+        if (isUnit(state) || isConfirm(state) || isResult(state) || state == detail) registerFocus(state);
+    }
+    for (unsigned slot = 0; slot < page_size; ++slot) {
+        detail_routes_[slot].page = this;
+        detail_routes_[slot].id = slot;
+        bmw::FocusHandler handler = {&detail_routes_[slot], pressDetail};
+        addHandler(detail_action + slot, handler);
     }
     for (unsigned i = 0; i < all; ++i) {
         clear_routes_[i].page = this;
@@ -64,6 +71,23 @@ bool Page::focus(void* object, const bmw::Parcel& parcel) {
     return true;
 }
 
+bool Page::pressDetail(void* object, const bmw::Parcel&) {
+    const Route& route = *static_cast<Route*>(object);
+    Page& page = *route.page;
+    pthread_mutex_lock(&page.lock_);
+    if (!page.closing_ && isUnit(page.focused_)) {
+        page.detail_origin_ = page.focused_;
+        const Unit unit = stateUnit(page.detail_origin_, unit_base, page_count);
+        const unsigned index = (page.detail_origin_ - unit_base) % page_count * page_size + route.id;
+        page.detail_index_ = index < page.units_[unit].count ? index : unsigned(fault_limit);
+        memset(page.drawn_, 0, sizeof page.drawn_);
+        page.drawDetail(detail);
+        memset(page.drawn_, 0, sizeof page.drawn_);
+    }
+    pthread_mutex_unlock(&page.lock_);
+    return true;
+}
+
 bool Page::pressClear(void* object, const bmw::Parcel&) {
     const Route& route = *static_cast<Route*>(object);
     Page& page = *route.page;
@@ -86,7 +110,6 @@ bool Page::pressRead(void* object, const bmw::Parcel&) {
 void Page::switchScreen(unsigned state, uint64_t now) {
     const unsigned previous = last_focused_;
     focused_ = last_focused_ = state;
-    if (isUnit(state)) unit_page_[stateUnit(state, unit_base, page_count)] = (state - unit_base) % page_count;
     memset(drawn_, 0, sizeof drawn_);
     if (isResult(state)) {
         const Unit unit = stateUnit(state, result_base);

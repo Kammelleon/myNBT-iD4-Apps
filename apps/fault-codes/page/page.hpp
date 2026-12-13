@@ -31,6 +31,7 @@ private:
     struct Route { Page* page; unsigned id; };
     static bool focus(void* object, const bmw::Parcel& parcel);
     static bool pressRead(void* object, const bmw::Parcel& parcel);
+    static bool pressDetail(void* object, const bmw::Parcel& parcel);
     static bool pressClear(void* object, const bmw::Parcel& parcel);
     static bool receive(void* object, const bmw::BasicString<unsigned short>& value);
     void registerFocus(unsigned state);
@@ -62,9 +63,9 @@ private:
     Permission permission_;
     Reader reader_;
     pthread_mutex_t lock_, cds_lock_;
-    Route routes_[last_state + 1], cds_routes_[2], clear_routes_[all];
+    Route routes_[detail + 1], detail_routes_[page_size], cds_routes_[2], clear_routes_[all];
     uint64_t asked_[2];
-    unsigned focused_, last_focused_, unit_page_[all];
+    unsigned focused_, last_focused_, detail_origin_, detail_index_;
     unsigned timer_, queued_, live_, proof_posts_, registration_posts_;
     bool proof_done_;
     bool closing_, subscribed_, pending_, show_units_;

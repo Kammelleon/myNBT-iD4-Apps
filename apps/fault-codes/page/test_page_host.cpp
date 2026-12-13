@@ -36,14 +36,15 @@ static void readPage() {
     bmw::focus(unit);
     assert(visible(unit, 0) && !visible(unit, 1) && !visible(unit, more_row));
     assert(text(unit, 0) == "A1B201  Description unavailable  Present");
-    bmw::focus(detail_base);
-    assert(text(detail_base, 0) == "A1B201");
-    assert(text(detail_base, 1) == "Engine electronics");
-    assert(text(detail_base, 5) == "Test failed now: Yes");
-    assert(text(detail_base, 6) == "Pending: Yes");
-    assert(text(detail_base, 7) == "Confirmed: Yes");
-    assert(text(detail_base, 8) == "Failed since last clear: Yes");
-    assert(text(detail_base, 9) == "Warning lamp requested: Yes");
+    bmw::press(detail_action);
+    bmw::focus(detail);
+    assert(text(detail, 0) == "A1B201");
+    assert(text(detail, 1) == "Engine electronics");
+    assert(text(detail, 5) == "Test failed now: Yes");
+    assert(text(detail, 6) == "Pending: Yes");
+    assert(text(detail, 7) == "Confirmed: Yes");
+    assert(text(detail, 8) == "Failed since last clear: Yes");
+    assert(text(detail, 9) == "Warning lamp requested: Yes");
 }
 
 static void clearPage() {
@@ -93,6 +94,8 @@ static void staleResults() {
     assert(text(home, 3) == "The reader did not finish within 120 seconds.");
 }
 
+#include "apps/fault-codes/page/test_page_detail.hpp"
+
 static void silentCds() {
     bmw::focus(home);
     const unsigned before = bmw::cds_gets;
@@ -115,6 +118,10 @@ int main() {
     readPage();
     clearPage();
     staleResults();
+    headDetails();
+    staleDetail();
+    clearHead();
+    sharedDetails();
     silentCds();
     page.close();
     assert(bmw::stopped == 1);

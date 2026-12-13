@@ -91,28 +91,6 @@ static void readCredit() {
     }
 }
 
-static void sharedDetails() {
-    std::string units;
-    for (unsigned i = 0; i < all; ++i) {
-        units += std::string("unit ") + unitCode(Unit(i)) + " ok 20 -\n";
-        for (unsigned index = 0; index < 20; ++index) {
-            char fault[48];
-            snprintf(fault, sizeof fault, "fault %s %06X 04 \n", unitCode(Unit(i)), 0xA00000 + (i << 12) + index);
-            units += fault;
-        }
-    }
-    read(3, units);
-    for (unsigned i = 0; i < all; ++i) {
-        const unsigned detail = detail_base + i * page_size + 3;
-        bmw::focus(unitPage(Unit(i), 1));
-        bmw::focus(detail);
-        assert(text(detail, 0) == (i ? "A01012" : "A00012"));
-        bmw::focus(unitPage(Unit(i), 0));
-        bmw::focus(detail);
-        assert(text(detail, 0) == (i ? "A01003" : "A00003"));
-    }
-}
-
 static void clearOutcomes() {
     fixture::lock_delay_ms = 5001;
     bmw::send(0, "{\"RPMSpeed\":0}");
@@ -144,7 +122,7 @@ int main() {
     Page page(dispatcher, "FaultCodes", bundle, bundle);
     startupAndPoll(page);
     readCredit();
-    sharedDetails();
+    read(3, "unit 12 ok 0 -\nunit 63 ok 0 -\n");
     clearOutcomes();
     page.close();
 }

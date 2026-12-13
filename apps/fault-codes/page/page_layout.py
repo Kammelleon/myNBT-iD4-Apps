@@ -6,7 +6,7 @@ import xml.etree.ElementTree as ET
 
 TITLE = "Fault memory"
 HOME, UNIT, CONFIRM, RESULT, DETAIL = 100, 110, 130, 132, 200
-CLEAR_ACTION = 480
+DETAIL_ACTION, DETAIL_COMBINED, CLEAR_ACTION = 400, 420, 480
 LIMIT, PAGE_SIZE, PAGES = 64, 15, 5
 NAMES = ("Engine electronics", "Head unit")
 TEXTS = [TITLE, *NAMES, "Read fault memory", "Read again", "Clear fault memory ...",
@@ -42,6 +42,10 @@ class Layout:
         again = element(element(self.actions, "combinedAction", id=477), "actions")
         element(again, "raAction", id=476)
         element(again, "hmiAction", id=478, target=HOME)
+        for slot in range(PAGE_SIZE):
+            actions = element(element(self.actions, "combinedAction", id=DETAIL_COMBINED + slot), "actions")
+            element(actions, "raAction", id=DETAIL_ACTION + slot)
+            element(actions, "hmiAction", id=440 + slot, target=DETAIL)
         self.events = element(app, "events")
         self.states = element(app, "hmiStates")
 
@@ -82,16 +86,16 @@ class Layout:
         self.row(screen, 19)
         for index in range(page * PAGE_SIZE, min((page + 1) * PAGE_SIZE, LIMIT)):
             slot = index % PAGE_SIZE
-            detail = DETAIL + unit * PAGE_SIZE + slot
-            self.row(screen, slot, action=target(detail), hidden=True)
+            self.row(screen, slot, action=DETAIL_COMBINED + slot, hidden=True)
         self.row(screen, 15, hidden=True)
         if page + 1 < PAGES:
             self.row(screen, 16, action=target(state + 1), hidden=True)
         self.row(screen, 17, "Read again", 477)
         self.row(screen, 18, "Clear fault memory ...", target(CONFIRM + unit))
 
-    def detail(self, state, parent, title):
-        screen = self.state(state, title, parent)
+    def detail(self):
+        # leave the parent unset so Back follows iDrive history to the originating list
+        screen = self.state(DETAIL, TITLE)
         for slot in range(10):
             self.row(screen, slot, hidden=slot >= 2)
 
@@ -122,9 +126,8 @@ def write(output):
     for unit, name in enumerate(NAMES):
         for page in range(PAGES):
             layout.unit(unit, page)
-        for slot in range(PAGE_SIZE):
-            layout.detail(DETAIL + unit * PAGE_SIZE + slot, UNIT + unit * PAGES, name)
         layout.clear(unit, name)
+    layout.detail()
     ET.indent(layout.root, space="  ")
     header = '<?xml version="1.0" encoding="UTF-8"?>\n<!-- SPDX-License-Identifier: GPL-3.0-only -->\n'
     header += "<!-- native fault memory screens -->\n"

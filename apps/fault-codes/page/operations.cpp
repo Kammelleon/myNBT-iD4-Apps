@@ -7,6 +7,7 @@
 namespace faults {
 void Page::startRead(uint64_t now) {
     if (reader_.running()) return;
+    detail_origin_ = 0;
     show_units_ = false;
     memset(units_, 0, sizeof units_);
     for (unsigned i = 0; i < all; ++i) permission_.read(Unit(i), missing, 0);
@@ -26,6 +27,7 @@ void Page::startClear(Unit unit, uint64_t now) {
         log("clear launch failed");
     } else {
         permission_.started(unit, now);
+        detail_origin_ = 0;
         memset(&units_[unit], 0, sizeof units_[unit]);
         strcpy(message, "Starting diagnostic reader ...");
         log("clear started");

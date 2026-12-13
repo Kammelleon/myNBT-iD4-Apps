@@ -7,7 +7,7 @@
 
 namespace faults {
 enum { home = 100, unit_base = 110, confirm_base = 130, result_base = 132 };
-enum { detail_base = 200, last_state = detail_base + all * page_size - 1, clear_action = 480 };
+enum { detail = 200, detail_action = 400, clear_action = 480 };
 enum { read_action = 475, read_again_action = 476 };
 enum { notice_row = 15, more_row = 16, read_row = 17, clear_row = 18, heading_row = 19 };
 
@@ -17,7 +17,6 @@ inline unsigned unitPage(Unit unit, unsigned page) { return unit_base + unit * p
 inline bool isUnit(unsigned state) { return state >= unit_base && state < unit_base + all * page_count; }
 inline bool isConfirm(unsigned state) { return state >= confirm_base && state < confirm_base + all; }
 inline bool isResult(unsigned state) { return state >= result_base && state < result_base + all; }
-inline bool isDetail(unsigned state) { return state >= detail_base && state <= last_state; }
 inline Unit stateUnit(unsigned state, unsigned base, unsigned stride = 1) {
     return Unit((state - base) / stride);
 }
