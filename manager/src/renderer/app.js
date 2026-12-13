@@ -84,6 +84,7 @@ function render() {
   // Install while the app is not there, Update and Uninstall once it is
   if (installed) byId('install').disabled = true;
   else byId('update').disabled = byId('uninstall').disabled = true;
+  byId('install').textContent = installed ? 'Installed' : 'Install';
 }
 
 function connectionState(state, label) {
