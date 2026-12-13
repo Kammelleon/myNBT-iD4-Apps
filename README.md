@@ -237,12 +237,22 @@ This fork stands on the work of others:
 
 ## License
 
-Licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE-PolyForm-Noncommercial-1.0.0.md): free for private
-and other noncommercial use, **no commercial use**. CarPlay (`nbt_carplay`), the decoder (`nbt_decoder`), the
-installer and the other files listed in [NOTICE.md](NOTICE.md#gplv3-parts-by-valentin-radu) are licensed under the
-[GNU GPL version 3](LICENSE-GPL-3.0.txt). The changes made in this fork are under the same licenses as the files they
-change. Overview: [LICENSE.md](LICENSE.md). Third-party notices (Mbed TLS, FFmpeg, lwIP,
-Monocypher): [NOTICE.md](NOTICE.md).
+The repository has parts under different licences: overview in [LICENSE.md](LICENSE.md), file by file in
+[NOTICE.md](NOTICE.md).
+
+- **Kamil Bugla's (Kammelleon) parts**: the myNBT Apps Manager, the apps Performance, Acceleration Timer and Boost
+  and torque, and the code they share. [GNU GPL version 3](LICENSE-GPL-3.0.txt) with an author attribution term
+  (section 7(b)): every copy of these files, or of a work based on them, must keep the Required Notice below in its
+  documentation and in the legal notices it shows.
+- **Valentin Radu's GPL parts** (`nbt_carplay`, `nbt_decoder`, `nbt_reset` and the others listed in NOTICE.md) and
+  **JayJay3071's** (the Python installer, `nbt_cluster`): GNU GPL version 3.
+- **Everything else**, including Android Auto and the NBT-AAD parts: [PolyForm Noncommercial License
+  1.0.0](LICENSE-PolyForm-Noncommercial-1.0.0.md), free for private and other noncommercial use, **no commercial use**.
+
+Changes made in this fork to someone else's files are under the licence of the file they change. Third-party notices
+(Mbed TLS, FFmpeg, lwIP, Monocypher): [NOTICE.md](NOTICE.md).
+
+Required Notice: Based on myNBT-iD4-Apps by Kamil Bugla (Kammelleon), https://github.com/Kammelleon
 
 Required Notice: Copyright (c) 2026 nanaisu - NBT-AAD (https://github.com/Sq00ky/Supra-iDrive6-Android-Auto)
 
