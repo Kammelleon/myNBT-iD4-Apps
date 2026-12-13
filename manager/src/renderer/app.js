@@ -48,7 +48,7 @@ function render() {
   const descriptor = apps.find(({ id }) => id === selected);
   const state = appState();
   const installed = connected && state?.installed === true;
-  for (const card of picker.children) {
+  for (const card of document.querySelectorAll('.app-card')) {
     const status = summary(states.get(card.dataset.id));
     const label = card.querySelector('.app-status');
     // every tile would say Not connected, so the status appears only with a head unit
@@ -446,6 +446,31 @@ api.onDisconnect(() => {
   render();
 });
 
+const ENGINE_TIP = 'These apps read data straight from the engine control unit, which differs between engines. ' +
+  'They work only with the one named here.';
+
+// apps tied to one engine control unit get their own section, one per engine, after the general apps
+function engineList(engine) {
+  const lists = byId('engine-lists');
+  const found = [...lists.children].find(section => section.dataset.engine === engine);
+  if (found) return found.querySelector('.cards');
+  const section = document.createElement('section');
+  section.className = 'app-list';
+  section.dataset.engine = engine;
+  const title = document.createElement('h2');
+  const hint = document.createElement('span');
+  hint.className = 'hint';
+  hint.tabIndex = 0;
+  hint.setAttribute('aria-label', 'Why only this engine');
+  hint.dataset.tip = ENGINE_TIP;
+  title.append(engine, hint);
+  const cards = document.createElement('div');
+  cards.className = 'cards';
+  section.append(title, cards);
+  lists.append(section);
+  return cards;
+}
+
 api.initialize().then(async settings => {
   consent = settings.consent;
   document.title = 'myNBT Apps Manager ' + settings.version;
@@ -469,7 +494,7 @@ api.initialize().then(async settings => {
     status.className = 'app-status';
     card.append(image, name, about, status);
     card.addEventListener('click', () => select(app));
-    picker.append(card);
+    (app.engine ? engineList(app.engine) : picker).append(card);
   }
   render();
   if (!consent) {

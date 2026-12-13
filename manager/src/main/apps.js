@@ -18,7 +18,9 @@ function readApp(root, id) {
   if (!/^installer\/[a-z0-9-]+\.js$/.test(entry.installer)) throw new Error(id + '/app.json: bad installer path');
   const installer = require(join(folder, entry.installer));
   const { name, description, image, license } = entry;
-  return { ...installer, id, name, description, license, image: pathToFileURL(join(root, image)).href };
+  // an app that reads values only one engine control unit is known to have names that engine
+  const engine = typeof entry.engine === 'string' && entry.engine ? entry.engine : undefined;
+  return { ...installer, id, name, description, license, engine, image: pathToFileURL(join(root, image)).href };
 }
 
 function discoverApps(root) {

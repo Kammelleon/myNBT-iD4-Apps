@@ -327,7 +327,9 @@ form label { position: relative; }
 
 .app-list { margin-top: 16px; padding-top: 24px; border-top: 1px solid var(--line); }
 .app-list h2 { margin-bottom: 12px; font-size: 15px; }
-.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.app-list h2:has(.hint) { position: relative; display: flex; align-items: center; gap: 6px; }
+.app-list h2 .hint::after { top: 24px; width: 260px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; }
 .app-card {
   display: grid;
   align-content: start;

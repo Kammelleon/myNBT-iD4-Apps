@@ -3,6 +3,9 @@
 A page in **Multimedia > Boost** with two dials: boost in bar and engine torque in Nm. It is a separate iDrive
 app (`BoostAndTorque`) with its own installer. The main package does not contain it.
 
+**N55B30 only (MEVD17.2).** Boost is not in iDrive's car data (CDS), so `nbt_boost` reads it from the engine control
+unit by DID. The DIDs and their scaling are known for the N55's MEVD17.2 only; other control units need their own.
+
 | Folder | What it is | Licence |
 |---|---|---|
 | `page/` | the iDrive library `libBoostAndTorque.so`, its layout, images and texts | GPL-3.0-only |

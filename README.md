@@ -89,10 +89,13 @@ From upstream, unchanged in this fork:
 
 ## Available apps
 
-[**Performance**](apps/boost-sport/README.md) adds an N55 instruments page in **Multimedia** with engine speed,
+[**Performance**](apps/boost-sport/README.md) adds an instruments page in **Multimedia** with engine speed,
 road speed, signed torque, coolant and oil temperatures.
 [**Acceleration Timer**](apps/acceleration-timer/README.md) adds its own **Multimedia** entry that times
-0–100, 100–200 and 80–120 km/h. The [Apps Manager](manager/README.md) installs each of them separately.
+0–100, 100–200 and 80–120 km/h. Both read iDrive's own car data (CDS), so they are not tied to one engine.
+[**Boost and torque**](apps/boost-and-torque/README.md) shows boost and torque dials and works on the **N55B30 only
+(MEVD17.2)**: boost comes straight from the engine control unit, whose values differ for every control unit.
+The [Apps Manager](manager/README.md) installs each of them separately.
 
 **Android Auto and CarPlay** is one app ([apps/android-auto-and-carplay](apps/android-auto-and-carplay/README.md)):
 Android Auto starts with an Android phone, CarPlay with an iPhone, both over USB. You can install, update or remove it
