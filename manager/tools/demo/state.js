@@ -17,6 +17,7 @@ const CHOICES = {
     ['mismatch', 'A file does not copy correctly']]],
   update: ['Check for updates', [
     ['current', 'The head unit has the latest version'], ['older', 'The head unit has an older version']]],
+  restart: ['Restart NBT', [['ok', 'The head unit restarts'], ['refused', 'The head unit refuses the restart']]],
   adapters: ['Network adapters', [
     ['one', 'One ENET adapter'], ['two', 'ENET and Wi-Fi'], ['none', 'Wi-Fi only, no ENET']]],
   speed: ['Speed', [['normal', 'Normal'], ['slow', 'Slow, to watch every step']]],

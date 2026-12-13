@@ -99,6 +99,13 @@ async function search({ signal, onProgress, log, localAddress }) {
   return null;
 }
 
+async function restart(_session, _localAddress, log) {
+  log('[demo] restart signal, nothing is sent');
+  await wait(1200);
+  if (settings.restart === 'refused') throw new InstallError('The head unit refused the reset (7F 11 22).');
+  log('The head unit is restarting.');
+}
+
 async function connect({ host, port, user }, log, onClose) {
   await wait(700);
   if (settings.connect === 'password') throw new InstallError('Login failed for ' + user + ' (demo).');
@@ -109,4 +116,4 @@ async function connect({ host, port, user }, log, onClose) {
   return { close: () => { clearTimeout(timer); dropSession = () => {}; } };
 }
 
-module.exports = { adapters, connect, demoApp, search };
+module.exports = { adapters, connect, demoApp, restart, search };

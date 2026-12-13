@@ -7,11 +7,13 @@ const { InstallError } = require('#nbt/errors');
 const { DISCLAIMER_CHECKS, consentStore } = require('./consent');
 const { discoverApps } = require('./apps');
 const { checkPageUpdate } = require('#nbt/page-update');
+const { restartHeadUnit } = require('#nbt/restart');
 
 function registerHandlers({ root, payload, userData, apps = discoverApps(root), connectHeadUnit = connect,
-  findHeadUnit = discover, adapters = listAdapters }) {
+  findHeadUnit = discover, adapters = listAdapters, restart = restartHeadUnit }) {
   const consent = consentStore(userData);
   let transport;
+  let transportFrom;
   let busy = false;
   let search;
 
@@ -77,6 +79,15 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
     if (session) log('Disconnected from the head unit.');
   }, true);
 
+  handle('installer:restart', async (_args, { log }) => {
+    const session = transport;
+    if (!session) throw new InstallError('Connect to the head unit first.');
+    await restart(session, transportFrom, log);
+    // the head unit goes down now; close the session so its loss is not reported as an error
+    if (transport === session) transport = null;
+    session.close();
+  }, true);
+
   handle('installer:consent', async ({ checks }) => {
     if (checks !== DISCLAIMER_CHECKS) throw new InstallError('Tick all the boxes first.');
     await consent.accept();
@@ -99,6 +110,7 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
       send('installer:disconnected');
     });
     transport = session;
+    transportFrom = from;
     const states = [];
     const packages = new Map();
     for (const [id, app] of apps) {

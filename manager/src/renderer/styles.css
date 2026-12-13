@@ -359,6 +359,9 @@ form select:disabled { color: var(--muted); background: var(--side); }
 /* the remove button is red; every button of the row lets the pointer through when dimmed, so the row can explain why */
 button.danger { color: var(--bad); border-color: #e7b4b0; }
 button.danger:not(:disabled):hover { background: var(--bad-bg); border-color: var(--bad); }
+#restart { background: #fff; border-color: var(--bad); }
+#restart:not(:disabled):hover { background: var(--bad-bg); }
+.restarted { margin-top: 0; font-weight: 400; }
 #actions .buttons button:disabled { pointer-events: none; }
 #actions .buttons button { min-width: 104px; }
 

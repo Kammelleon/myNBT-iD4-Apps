@@ -63,6 +63,8 @@ function render() {
   byId('search').setAttribute('aria-busy', String(searching));
   byId('search').dataset.tip = searching ? 'Stop the search' : 'Search the ENET network (169.254.x.x) for the head unit';
   byId('connect').textContent = connected ? 'Disconnect' : 'Connect';
+  byId('restart').hidden = !connected;
+  byId('restart').disabled = busy;
   byId('connect').classList.toggle('primary', !connected);
   for (const input of form.querySelectorAll('input, select')) input.disabled = busy || connected;
   byId('app').hidden = !descriptor;
@@ -257,6 +259,7 @@ form.addEventListener('submit', async event => {
   notice();
   connectionState('working', 'Connecting…');
   byId('found').hidden = true;
+  byId('restarted').hidden = true;
   render();
   try {
     const result = await api.connect(data);
@@ -273,6 +276,45 @@ form.addEventListener('submit', async event => {
     notice(error.message);
   } finally {
     data.password = '';
+    busy = false;
+    render();
+  }
+});
+
+function confirmRestart() {
+  const dialog = byId('restart-confirm');
+  return new Promise(resolve => {
+    const finish = answer => {
+      byId('restart-cancel').onclick = byId('restart-confirm-button').onclick = dialog.oncancel = null;
+      dialog.close();
+      resolve(answer);
+    };
+    byId('restart-cancel').onclick = () => finish(false);
+    byId('restart-confirm-button').onclick = () => finish(true);
+    dialog.oncancel = event => { event.preventDefault(); finish(false); };
+    dialog.showModal();
+  });
+}
+
+byId('restart').addEventListener('click', async () => {
+  if (busy || !connected || !await confirmRestart()) return;
+  busy = true;
+  notice();
+  connectionState('working', 'Restarting…');
+  render();
+  try {
+    await api.restart();
+    connected = false;
+    states.clear();
+    updates.clear();
+    byId('progress').hidden = true;
+    message();
+    connectionState('offline', 'Not connected');
+    showRestarted();
+  } catch (error) {
+    connectionState('connected', 'Connected');
+    notice(error.message);
+  } finally {
     busy = false;
     render();
   }
@@ -340,6 +382,10 @@ byId('search').addEventListener('click', async () => {
 });
 
 let foundTimer;
+function showRestarted() {
+  byId('restarted').hidden = false;
+}
+
 function showFound() {
   clearTimeout(foundTimer);
   byId('found').hidden = false;

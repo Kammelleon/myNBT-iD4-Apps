@@ -7,7 +7,7 @@ const { registerHandlers } = require('#main/ipc');
 const { openWindow } = require('#main/window');
 const { discoverApps } = require('#main/apps');
 const { CHOICES, settings, resetHeadUnit } = require('./state');
-const { adapters, connect, demoApp, search } = require('./head-unit');
+const { adapters, connect, demoApp, restart, search } = require('./head-unit');
 
 const root = process.cwd();
 const userData = join(app.getPath('temp'), 'mynbt-apps-manager-demo');
@@ -60,7 +60,7 @@ app.whenReady().then(() => {
   const ids = [...apps.keys()];
   resetHeadUnit(ids);
   registerHandlers({ root, payload: join(root, 'build/payload'), userData, apps,
-    adapters, findHeadUnit: search, connectHeadUnit: connect });
+    adapters, findHeadUnit: search, connectHeadUnit: connect, restart });
   const { window, loaded } = openWindow(root);
   window.on('page-title-updated', event => event.preventDefault());
   window.setTitle(TITLE);
