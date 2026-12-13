@@ -94,7 +94,8 @@ public:
     long long refresh_ms;
 };
 
-inline int continuous(Transport& tunnel, const Options& opts, long long start_ms) {
+inline int continuous(Transport& tunnel, const Options& opts, long long start_ms,
+                      const char* stop_path = RAM3_BOOST_STOP) {
     const long long end_ms = start_ms + 1000LL * opts.seconds;
     long long wanted_ms = start_ms;
     Report report(start_ms);
@@ -103,7 +104,7 @@ inline int continuous(Transport& tunnel, const Options& opts, long long start_ms
     Samples samples;
     unsigned did = 0;
     bool counted = false;
-    while (!stop) {
+    while (!stop && !stopRequested(stop_path)) {
         const long long now_ms = nowMs();
         if (now_ms < 0) return 6;
         if (tunnel.linkLost()) return reportFailure(did, Reply(kLink));

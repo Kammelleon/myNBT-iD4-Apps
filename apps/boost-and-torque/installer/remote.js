@@ -10,6 +10,16 @@ class BoostAndTorqueNbt extends PageRemote {
     super(transport, paths, allowed);
   }
 
+  async remove(name) {
+    // both replacement and removal start by disarming the page
+    if (name === 'armed' && !await this.exists(paths.STOP, '-d')) await this.run("mkdir '" + paths.STOP + "'");
+    return super.remove(name);
+  }
+
+  async resetProofs() {
+    for (const name of paths.PROOFS) await this.remove(name);
+  }
+
   clearRuntime(options) {
     return this.run("rm -f '" + READER_RUN + "'", options);
   }

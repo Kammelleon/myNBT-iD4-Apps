@@ -6,7 +6,8 @@ const { test } = require('node:test');
 const { InstallError } = require('#nbt/errors');
 const { posixCksum } = require('#nbt/cksum');
 const { BoostAndTorqueNbt } = require('#boost/remote');
-const { DIRECTORY, FILES, FRAMEWORK, LIBRARY, LOG, MANIFEST, READER, READER_RUN, readerCommand } = require('#boost/paths');
+const { DIRECTORY, FILES, FRAMEWORK, LIBRARY, LOG, MANIFEST, PROOFS, READER, READER_RUN, STOP, readerCommand } =
+  require('#boost/paths');
 const app = require('#boost/descriptor');
 const { FakeHeadUnit } = require('#tools/fake-head-unit');
 const { elf, fakePayload } = require('#tools/fake-payload');
@@ -56,6 +57,7 @@ test('install, uninstall and command scope', async t => {
     for (const [, path] of command.matchAll(/'(\/[^']*)'/g)) {
       if (Object.values(FRAMEWORK).includes(path)) assert.match(command, /^(cat|cksum) /);
       else if (path === READER_RUN) assert.equal(command, "rm -f '" + READER_RUN + "'");
+      else if (path === STOP) assert.match(command, /^(test -d|mkdir) /);
       else assert.ok(path === DIRECTORY || path.startsWith(DIRECTORY + '/'), command);
     }
   }
@@ -206,6 +208,11 @@ test('framework validates POSIX checksums, retries three reads and rejects overs
 
 // Unlike the Python installer, install also removes a refresh setting left by an older version,
 // so the page always runs at the normal rate.
+// The stop marker and the display proof markers came after the Python installer; the fixture checks
+// everything else.
+const pythonSteps = entries => entries.filter(([command]) => !command.includes("'" + STOP + "'") &&
+  !PROOFS.some(name => command.includes("'" + DIRECTORY + '/' + name + "'")));
+
 function withNormalSpeed(sequence) {
   const after = sequence.findIndex(([command]) => command === "rm -f '" + DIRECTORY + "/attempt.tmp'");
   const removals = ['speed', 'speed.tmp'].map(name => ["rm -f '" + DIRECTORY + '/' + name + "'", sequence[after][1]]);
@@ -238,7 +245,8 @@ test('remote command and stdin sequences equal the Python fixture', async t => {
       }
       context.fake.entries.length = 0;
       await run(context);
-      assert.deepEqual(context.fake.entries, name === 'install' ? withNormalSpeed(expected.install) : expected[name]);
+      assert.deepEqual(pythonSteps(context.fake.entries),
+        name === 'install' ? withNormalSpeed(expected.install) : expected[name]);
     });
   }
 });

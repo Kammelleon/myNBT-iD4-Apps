@@ -5,6 +5,7 @@ const { READER_LOG, READER_RUN, READER_SECONDS, RECORDS, SPEED, managedPath, rea
 const { DIDS } = require('./dids');
 
 const commands = pageCommands(paths);
+for (const verb of ['test -d', 'mkdir']) commands.add(verb + " '" + paths.STOP + "'");
 for (const path of [READER_LOG, managedPath(SPEED), managedPath(DIDS), ...RECORDS]) {
   commands.add("cat '" + path + "'");
 }

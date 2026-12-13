@@ -14,6 +14,10 @@
 
 namespace boost {
 
+inline bool stopRequested(const char* path = RAM3_BOOST_STOP) {
+    return access(path, F_OK) == 0 || errno != ENOENT;
+}
+
 inline long long nowMs(long long* rounded_up_ms = NULL) {
     struct timespec t;
     if (clock_gettime(CLOCK_MONOTONIC, &t) != 0) return -1;

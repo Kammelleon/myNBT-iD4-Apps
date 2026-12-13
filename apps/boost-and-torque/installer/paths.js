@@ -6,7 +6,10 @@ const READER = 'nbt_boost';
 const page = pagePaths('BoostAndTorque', '/fs/ram3/boost-and-torque-page.log', {
   settings: [SPEED, DIDS], programs: [READER],
 });
+const PROOFS = ['drawing', 'drawing.tmp', 'displayed'];
+page.MANAGED.push(...PROOFS);
 const { managedPath } = page;
+const STOP = '/fs/ram3/boost-and-torque-stop';
 const READER_LOG = '/fs/ram3/boost-and-torque-reader.log';
 const READER_RUN = '/fs/ram3/nbt_boost';
 const READER_SECONDS = [60, 120, 300, 600];
@@ -18,4 +21,4 @@ function readerCommand(seconds) {
     "' && LD_LIBRARY_PATH=/opt/sys/lib:/lib:/usr/lib '" + READER_RUN + "' " + args + ' 2>&1';
 }
 
-module.exports = { ...page, READER, READER_LOG, READER_RUN, READER_SECONDS, RECORDS, SPEED, readerCommand };
+module.exports = { ...page, PROOFS, STOP, READER, READER_LOG, READER_RUN, READER_SECONDS, RECORDS, SPEED, readerCommand };

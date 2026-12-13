@@ -27,19 +27,19 @@ int usage() {
 int connect(Transport& tunnel) {
     if (!tunnel.start()) return 3;
     long long now_ms = nowMs(), until_ms = now_ms + 5000;
-    while (!stop && now_ms >= 0 && now_ms < until_ms && !tunnel.up() && !tunnel.linkLost()) {
+    while (!stop && !stopRequested() && now_ms >= 0 && now_ms < until_ms && !tunnel.up() && !tunnel.linkLost()) {
         usleep(10000);
         now_ms = nowMs();
     }
-    if (stop) return 0;
+    if (stop || stopRequested()) return 0;
     if (now_ms < 0) return 6;
     if (!tunnel.up() || tunnel.linkLost()) return 3;
     until_ms = now_ms + 3000;
-    while (!stop && now_ms >= 0 && now_ms < until_ms && !tunnel.target() && !tunnel.linkLost()) {
+    while (!stop && !stopRequested() && now_ms >= 0 && now_ms < until_ms && !tunnel.target() && !tunnel.linkLost()) {
         usleep(10000);
         now_ms = nowMs();
     }
-    if (stop) return 0;
+    if (stop || stopRequested()) return 0;
     if (now_ms < 0) return 6;
     if (tunnel.linkLost()) return 3;
     return tunnel.target() ? 0 : 4;
@@ -69,15 +69,15 @@ int once(Transport& tunnel, const Options& opts, FILE* out) {
     for (size_t i = 0; i < opts.dids.size() && !stop; ++i) {
         const unsigned did = opts.dids[i];
         long long start_ms = nowMs();
-        while (!stop && start_ms >= 0 && start_ms < next_ms) {
+        while (!stop && !stopRequested() && start_ms >= 0 && start_ms < next_ms) {
             usleep((next_ms - start_ms) * 1000);
             start_ms = nowMs();
         }
-        if (stop) break;
+        if (stop || stopRequested()) break;
         if (start_ms < 0) return 6;
         if (tunnel.linkLost()) return reportFailure(did, Reply(kLink));
         tunnel.submit(opts.ecu, did, 0, start_ms);
-        while (!stop) {
+        while (!stop && !stopRequested()) {
             const long long now_ms = nowMs();
             if (now_ms < 0) return 6;
             if (tunnel.linkLost()) return reportFailure(did, Reply(kLink));
@@ -104,7 +104,7 @@ int run(Transport& tunnel, const Options& opts, FILE* out) {
     const int status = connect(tunnel);
     if (status == 3) fprintf(stderr, "nbt_boost: MOST registration refused or link unavailable\n");
     if (status == 4) fprintf(stderr, "nbt_boost: tunnel key 06F0 absent from MOST registry\n");
-    if (status || stop) return status;
+    if (status || stop || stopRequested()) return status;
     const long long start_ms = nowMs();
     if (start_ms < 0) return 6;
     return opts.once ? once(tunnel, opts, out) : continuous(tunnel, opts, start_ms);
@@ -130,6 +130,7 @@ FILE* quietMost(bool once) {
 
 int main(int argc, char** argv) {
     using namespace boost;
+    if (stopRequested()) return 0;
     if (!loadProfile(kProfilePath)) {
         fprintf(stderr, "nbt_boost: %s is not a valid DID profile\n", kProfilePath);
         return 2;

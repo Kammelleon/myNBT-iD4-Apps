@@ -7,6 +7,7 @@
 #define RAM3_BOOST_WANT "/fs/ram3/boost-and-torque-want"
 /* <seq> <live_ms> <raw4205> <ambient_ms> <raw4201> from the reader. */
 #define RAM3_BOOST_RECORD "/fs/ram3/boost-and-torque-boost"
+#define RAM3_BOOST_STOP "/fs/ram3/boost-and-torque-stop"
 /* The reader's process lock: one reader at a time. */
 #define RAM3_BOOST_LOCK "/fs/ram3/boost-and-torque-reader.lock"
 /* The reader's copy in RAM and its log, written by the page's start command. */

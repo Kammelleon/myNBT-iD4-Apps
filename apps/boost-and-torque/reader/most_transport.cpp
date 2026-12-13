@@ -89,7 +89,7 @@ void Transport::sendOne() {
         msg.dst = target_; msg.src = 0; msg.fblock = kBlock; msg.inst = kInstance; msg.fkt = kFunction;
         msg.opType = 0; msg.txType = 0; msg.varTag = 1; msg.varVal = 0; msg.hdrTag = 0xFFFFu;
         msg.data = request(ecu_, did_);
-        if (stop || failure_.status != kWaiting) return;
+        if (stop || stopRequested() || failure_.status != kWaiting) return;
         if (period_ms_ && readWantPeriod(override_ms_) != period_ms_) {
             failure_ = Reply(kNoWant);
             return;

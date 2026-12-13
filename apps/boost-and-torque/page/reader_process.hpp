@@ -19,7 +19,7 @@ const char command[] =
 
 // a new process group, no zombie, stdio on /dev/null
 inline bool start() {
-    if (access(page_runtime::reader_path, X_OK) != 0) return false;
+    if (page_runtime::stopped() || access(page_runtime::reader_path, X_OK) != 0) return false;
     const int nul = open("/dev/null", O_RDWR);
     if (nul < 0) return false;
     int fdmap[3] = {nul, nul, nul};
