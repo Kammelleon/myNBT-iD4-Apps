@@ -49,7 +49,7 @@ function demoApp(app) {
       if (state.error) throw new InstallError(state.error);
       return state;
     },
-    async install(_nbt, _providers, _files, log, progress) {
+    async install(_nbt, _providers, _files, log, progress, options) {
       progress('framework');
       await wait(600);
       if (settings.operation === 'unsupported') {
@@ -59,7 +59,11 @@ function demoApp(app) {
       progress('guard');
       await wait(500);
       progress('restart');
-      return setState(app.id, installed(app.id));
+      const state = installed(app.id);
+      // the phone app's AirPlay option: on with a board code or kept, off when unticked
+      if (options && 'mirror' in options) state.mirror = Boolean(options.mirror);
+      else if (stateOf(app.id).mirror) state.mirror = true;
+      return setState(app.id, state);
     },
     async checkUpdate(_nbt, _payload, log) {
       await wait(900);
