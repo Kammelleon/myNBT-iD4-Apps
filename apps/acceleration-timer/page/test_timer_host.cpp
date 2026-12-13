@@ -43,6 +43,26 @@ static void drive() {
 
 int main() {
     drive();
+    for (int valid = 0; valid <= 1; ++valid) {
+        AccelerationState state = AccelerationState();
+        AccelerationRun *run = &state.runs[ACC_80_120];
+        acceleration_sample(&state, 100, 79, 1);
+        acceleration_sample(&state, 300, 115, 1);
+        acceleration_sample(&state, 299, 351, valid);
+        assert(run->phase == ACC_RUNNING);
+        acceleration_sample(&state, 300, 351, valid);
+        acceleration_sample(&state, 500, 120, 1);
+        assert(run->reason == (valid ? ACC_RANGE : ACC_MISSING) && !run->best_ms);
+    }
+    SportData data = SportData();
+    data.valid = SPORT_KMH;
+    Timer speed;
+    for (int kmh = 350; kmh <= 351; ++kmh) {
+        data.kmh = kmh;
+        speed.select(AccelerationState(), data);
+        assert(speed.at(209) == (kmh == 350 ? 55017u : 55027u));
+        assert(speed.at(212) == (kmh == 350 ? 55662u : 55622u));
+    }
     Timer t;
     AccelerationRun run = AccelerationRun();
     const unsigned limits[] = {5000, 10000, 20000, 30000, 60000, 120000};

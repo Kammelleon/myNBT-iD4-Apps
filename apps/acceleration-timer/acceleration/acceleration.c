@@ -2,7 +2,7 @@
 // detect upward crossings and keep bounded traces and results
 #include "apps/acceleration-timer/acceleration/intervals.h"
 
-enum { STAND_MS = 1000, GAP_MS = 650, STALL_MS = 2000, TIMEOUT_MS = 120000, FALL_KMH = 4, MAX_KMH = 350 };
+enum { STAND_MS = 1000, GAP_MS = 650, STALL_MS = 2000, TIMEOUT_MS = 120000, FALL_KMH = 4 };
 
 static void trace(AccelerationRun *run, uint64_t stamp_ms, unsigned kmh)
 {
@@ -115,12 +115,14 @@ void acceleration_expire(AccelerationState *state, uint64_t now_ms)
 void acceleration_sample(AccelerationState *state, uint64_t stamp_ms, int kmh, int valid)
 {
     unsigned interval;
-    if (state->seen && stamp_ms <= state->sample_ms)
+    if (state->seen && stamp_ms < state->sample_ms)
         return;
     acceleration_expire(state, stamp_ms);
-    if (!valid || kmh < 0 || kmh > MAX_KMH) {
+    if (!valid || kmh < 0 || kmh > ACC_MAX_KMH) {
         interrupt(state, stamp_ms, valid ? ACC_RANGE : ACC_MISSING);
     } else {
+        if (state->seen && stamp_ms == state->sample_ms)
+            return;
         if (state->valid)
             for (interval = 0; interval < ACC_INTERVALS; ++interval)
                 advance(state, interval, stamp_ms, kmh);

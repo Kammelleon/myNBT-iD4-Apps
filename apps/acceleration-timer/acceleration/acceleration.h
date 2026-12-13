@@ -14,7 +14,7 @@ enum AccelerationPhase { ACC_WAITING, ACC_RUNNING, ACC_DONE, ACC_ABORTED };
 enum AccelerationAbort {
     ACC_NO_ABORT, ACC_GAP, ACC_MISSING, ACC_RANGE, ACC_SLOWING, ACC_STALLED, ACC_TIMEOUT, ACC_RESOLUTION
 };
-enum { ACC_TRACE_POINTS = 96 };
+enum { ACC_TRACE_POINTS = 96, ACC_MAX_KMH = 350 };
 
 typedef struct {
     uint32_t elapsed_ms;

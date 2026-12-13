@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // the Acceleration page arms at a sampled standstill, times a run and asks for a quiet speed often
 #include <stdlib.h>
+#define SPORT_DME_FALLBACK 1
 #include "platform/sport-page/test_hmi_host.hpp"
 namespace page_runtime {
 static uint64_t simulated_ms;
@@ -53,6 +54,15 @@ static void timedRun() {
     advance(451);
     bmw::dispatch();
     assert(bmw::models[202] == 55610 && bmw::models[206] == 55621);
+    bmw::rejectModel = 202;
+    bmw::rejected = 1;
+    bmw::sample(40, true);
+    bmw::dispatch();
+    assert(bmw::models[209] == 55027 && bmw::models[212] == 55622);
+    for (unsigned i = 0; i < 2; ++i) bmw::dispatch();
+    bmw::rejectModel = 0;
+    bmw::dispatch();
+    assert(bmw::models[202] == 55605);
     page.close();
 }
 
@@ -76,10 +86,47 @@ static void quietSpeed() {
     page.close();
 }
 
+static void displayGuard() {
+    unlink("displayed");
+    library("trial");
+    bmw::subscriptions = bmw::calls = readers = 0;
+    bmw::IDispatcher dispatcher;
+    bmw::Bundle bundle;
+    Runs screen;
+    Page page(dispatcher, "test", bundle, bundle, screen);
+    advance(3100);
+    bmw::setFocus(true);
+    bmw::dispatch();
+    advance(2300);
+    bmw::dispatch();
+    assert(!bmw::calls && present("active") && !present("displayed"));
+    assert(bmw::subscriptions == 1 && readers == 1);
+    FILE* file = fopen(RAM3_SPORT_WANT, "r");
+    unsigned mask;
+    assert(file && fscanf(file, "%*u 250 %u", &mask) == 1 && !fclose(file) && mask == 2);
+    bmw::setFocus(false);
+    assert(!present("active") && !present("displayed"));
+    bmw::setFocus(true);
+    bmw::dispatch();
+    bmw::sample(100, true);
+    bmw::dispatch();
+    assert(!bmw::calls);
+    advance(100);
+    bmw::sample(8, true);
+    bmw::dispatch();
+    assert(bmw::calls && present("active"));
+    advance(400);
+    bmw::dispatch();
+    assert(present("displayed") && !present("active"));
+    page.close();
+}
+
 int main() {
     char dir[] = "timer-page-XXXXXX";
     assert(mkdtemp(dir) && !chdir(dir));
+    bmw::expected = 1;
     timedRun();
     quietSpeed();
+    displayGuard();
     puts("Acceleration page arming, run, abort and quiet speed passed");
 }

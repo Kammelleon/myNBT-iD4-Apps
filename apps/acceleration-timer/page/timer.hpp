@@ -64,8 +64,9 @@ struct Timer : ImageSet<201, 257> {
         at(201) = 55602 + index;
         at(202) = state.armed ? 55606 : status[run.phase];
         elapsed(state.armed ? 0 : run.elapsed_ms, !state.armed && run.phase == ACC_ABORTED);
-        number(209, 55017, 3, data.kmh, data.valid & SPORT_KMH);
-        const int kmh = data.valid & SPORT_KMH ? data.kmh : 0;
+        const bool valid = (data.valid & SPORT_KMH) && data.kmh >= 0 && data.kmh <= ACC_MAX_KMH;
+        number(209, 55017, 3, data.kmh, valid);
+        const int kmh = valid ? data.kmh : 0;
         at(212) = 55622 + level(kmh - int(lower), upper-lower, 40);
         at(213) = 55663 + index;
         chart(run, lower, upper-lower, state.armed);
