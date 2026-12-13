@@ -58,9 +58,11 @@ async function runningSlot(nbt, state, existing) {
   if (record.code === 0) {
     const loaded = /^([ab])(?:\s+\d+-\d+)?$/.exec(ascii(record.stdout).trim())?.[1];
     if (loaded && (!state.running || loaded === state.running)) return loaded;
-  } else if ((await nbt.read(`test ! -e '${SLOT_LOADED}'`)).code === 0 &&
-      (state.running || state.idle || state.disabled || !existing)) {
-    return state.running;
+  } else if ((await nbt.read(`test ! -e '${SLOT_LOADED}'`)).code === 0) {
+    if (state.running || state.idle || state.disabled || !existing) return state.running;
+    // an older package without slots, or a first install that stopped before any slot: no slot can be running
+    const slots = `test -d '${RT}/slot-a' -o -d '${RT}/slot-b'`;
+    if ((await nbt.read(slots)).code === 1) return null;
   }
   throw new InstallError('Cannot identify the running phone slot. Restart the NBT and reconnect.');
 }

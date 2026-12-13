@@ -38,7 +38,8 @@ test('unsupported platforms and NbtAad stop before package writes', async () => 
 });
 
 test('missing information blocks writes and the loaded record protects a live slot', async () => {
-  const unknown = simulate(cmd => cmd.includes(SLOT_INFO) ? answer('', 1) : undefined);
+  const slots = `test -d '${RT}/slot-a' -o -d '${RT}/slot-b'`;
+  const unknown = simulate(cmd => cmd.includes(SLOT_INFO) ? answer('', 1) : cmd === slots ? answer() : undefined);
   await assert.rejects(unknown.run(), /Cannot identify/);
   assert.ok(!unknown.calls.some(cmd => cmd.startsWith('mkdir')));
   const loaded = simulate(cmd => {
@@ -46,6 +47,14 @@ test('missing information blocks writes and the loaded record protects a live sl
     if (cmd.includes(SLOT_LOADED)) return answer('a 123-456');
   });
   await assert.rejects(loaded.run({ slot: 'a' }), /running phone slot/);
+});
+
+test('a package without slots, as older versions installed it, can be upgraded', async () => {
+  const slots = `test -d '${RT}/slot-a' -o -d '${RT}/slot-b'`;
+  const { calls, run } = simulate(cmd => cmd.includes(SLOT_INFO) ? answer('', 1) : cmd === slots ? answer('', 1) : undefined);
+  const outcome = await run().then(() => null, error => error);
+  assert.ok(!/Cannot identify/.test(outcome?.message ?? ''), outcome?.message);
+  assert.ok(calls.includes(slots));
 });
 
 test('a loader choice after the initial read aborts before changing slot contents', async () => {
