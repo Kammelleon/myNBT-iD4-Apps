@@ -67,9 +67,6 @@ bool Page::apply(const unsigned* target, bool clearing) {
         if (!ok) {
             if (!clearing) return false;
             accepted = false;
-        } else if (!clearing && !firstShown_) {
-            firstShown_ = page_runtime::now_ms();
-            note("panel ready");
         }
     }
     return accepted;

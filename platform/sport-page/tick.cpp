@@ -54,6 +54,11 @@ bool Page::update(uint64_t now) {
     if (!started_ || !shown_) return true;
     now = page_runtime::now_ms();
     if (!now) return false;
+    // the proof runs from the first shown panel, so a drive with steady values still completes it
+    if (!firstShown_) {
+        firstShown_ = now;
+        note("panel ready");
+    }
     if (trial_ && firstShown_ && now - firstShown_ >= SPORT_DRAW_PROOF_MS) {
         trial_ = false;
         drawn_ = endDrawing(install_, true);
