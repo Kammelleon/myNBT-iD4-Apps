@@ -191,8 +191,8 @@ These files are from myNBT-iD4-Apps by Kamil Bugla (Kammelleon) and its further 
 - the new Performance app (`apps/boost-sport/`) and its preview (`docs/images/performance-boost.png`)
 - the code every page app shares: `platform/idrive/` (iDrive framework declarations, startup guard, page log)
   and `tools/build/idrive_page.py`
-- the code the Sport pages share: `platform/sport-page/` (page lifecycle, CDS plumbing, image sets) and
-  `platform/sport-reader/` (the DME reader `nbt_sport` and its record format)
+- the code the Sport pages share: `platform/sport-page/` (page lifecycle, CDS plumbing, image sets, panel
+  drawing) and `platform/sport-reader/` (the DME reader `nbt_sport` and its record format)
 - `tools/build/build_manager_payload.py`, `tools/build/elf_symbols.py`, `tools/build/qnx_toolchain.py`,
   `tools/ci/pack_toolchain.py`, `tools/test/run_host_tests.sh`, `.github/workflows/apps-manager.yml`
 - `docs/images/apps-manager.png` and `docs/images/boost-and-torque.png`
@@ -316,7 +316,7 @@ code is included.
 ## Saira Condensed
 
 Performance renders its instruments with Saira Condensed Bold and Medium by The Saira Project Authors.
-The font files use the [SIL Open Font License 1.1](apps/boost-sport/panel/fonts/OFL.txt).
+The font files use the [SIL Open Font License 1.1](platform/sport-page/panel/fonts/OFL.txt).
 Saira is a reserved font name. The installed images contain rasterized glyphs.
 
 ## DejaVu fonts

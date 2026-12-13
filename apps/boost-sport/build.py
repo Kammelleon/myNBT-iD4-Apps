@@ -13,6 +13,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 OUT = ROOT / "build/boost-sport"
 sys.path.insert(0, str(ROOT / "tools/build"))
+sys.path.insert(0, str(ROOT / "platform/sport-page/panel"))
 sys.path.insert(0, str(HERE / "panel"))
 from layout import Panel
 import qnx_toolchain as qnx

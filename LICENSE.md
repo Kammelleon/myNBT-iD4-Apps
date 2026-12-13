@@ -8,7 +8,7 @@ This repository consists of parts under different licenses. [NOTICE.md](NOTICE.m
 | Valentin Radu's GPL parts: `nbt_decoder`, everything in `apps/android-auto-and-carplay/carplay/`, `nbt_reset`, the bridge board's relay and Radxa setup in `apps/android-auto-and-carplay/tools/wireless-bridge/` and the other files listed in NOTICE.md | [GNU General Public License version 3](LICENSE-GPL-3.0.txt) (`GPL-3.0-only`), with his additional permissions in NOTICE.md |
 | JayJay3071's files from his nbt-android-auto: the installer, `nbt_cluster`, the earlier sound path kept in source; this fork's Raspberry Pi 3 A+ bridge in `apps/android-auto-and-carplay/tools/wireless-bridge/raspberry-pi-3a-plus/` | GNU General Public License version 3 (`GPL-3.0-only`), with the additional permission in NOTICE.md |
 | Kamil Bugla's myNBT-iD4-Apps parts: the Apps Manager in `manager/`, the apps in `apps/boost-and-torque/` and `apps/boost-sport/`, `platform/idrive/`, `platform/sport-page/`, `platform/sport-reader/` and their tools, listed in NOTICE.md | GNU General Public License version 3 (`GPL-3.0-only`) with an author attribution term and the additional permission in NOTICE.md; both diagnostic readers contain the PolyForm NBT-AAD client |
-| Saira Condensed Bold and Medium | [SIL Open Font License 1.1](apps/boost-sport/panel/fonts/OFL.txt) |
+| Saira Condensed Bold and Medium | [SIL Open Font License 1.1](platform/sport-page/panel/fonts/OFL.txt) |
 
 **Binary releases** of this fork (installer and payload): each program under the license of the files it is built
 from, Valentin Radu's GPL programs, the installer, the Apps Manager and the apps' page libraries

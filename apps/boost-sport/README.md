@@ -10,7 +10,7 @@ Boost and Torque app stay installed. The flag requests fresh readings. Back retu
 
 The preview is the 1024 × 374 page cropped from a QEMU frame with simulated CDS readings. iDrive draws the
 header and toolbar outside this area. The PC build renders Saira Condensed Bold for values and Medium
-for captions and scales under the [SIL Open Font License 1.1](panel/fonts/OFL.txt).
+for captions and scales under the [SIL Open Font License 1.1](../../platform/sport-page/panel/fonts/OFL.txt).
 The deployable app contains no recorded values, generated telemetry, video source or emulator adapter.
 
 ## What appears on the main page
