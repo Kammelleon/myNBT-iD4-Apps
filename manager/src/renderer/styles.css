@@ -298,10 +298,7 @@ form label { position: relative; }
   border-radius: 50%;
   animation: spin 900ms linear infinite;
 }
-.found {
-  margin-top: -4px; padding: 6px 10px; font-size: 13px; font-weight: 600; color: var(--good);
-  background: var(--good-bg); border-radius: 6px; box-shadow: inset 3px 0 0 var(--good);
-}
+.found { margin-top: -6px; font-size: 13px; font-weight: 600; color: var(--good); }
 .version { margin-left: 6px; font-size: 14px; font-weight: 400; color: var(--muted); }
 .found::before { content: "\2713  "; }
 
