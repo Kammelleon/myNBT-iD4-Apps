@@ -1010,7 +1010,7 @@ nbt_carplay host test: the log's repeat limit, the result and phase names, the s
       apps/android-auto-and-carplay/carplay/util/test_util_host.c -o test_util -lpthread
   ./test_util [FILE]      (exit 0 = every check passed; FILE: where the log lines under test are kept meanwhile,
                            default test_util_host.tmp in the current folder)
-<work>: a work folder of tools/build/build_all.py or tools/build/build_carplay_open.py (only Mbed TLS's headers used:
+<work>: a work folder of apps/android-auto-and-carplay/tools/build/build_all.py or apps/android-auto-and-carplay/tools/build/build_carplay_open.py (only Mbed TLS's headers used:
 util/util.c includes them; the generator itself is replaced below). Also with -DSAY_BURST=1 (one line a second per
 call site from the start) and with a small -DSAY_SITES=8.
 

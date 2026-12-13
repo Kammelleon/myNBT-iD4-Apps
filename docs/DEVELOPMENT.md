@@ -1,7 +1,7 @@
 # Development guide
 
 This page explains how the pieces are built and how to work on the car safely. **One command builds every program of
-the installed package** with the QNX SDP 6.5.0 toolchain on your PC: `python tools/build/build_all.py`, and with
+the installed package** with the QNX SDP 6.5.0 toolchain on your PC: `python apps/android-auto-and-carplay/tools/build/build_all.py`, and with
 `--install` it also installs it on the car and reboots the head unit (see [Building everything](#building-everything)).
 Built from this repository, the programs are byte-identical to the ones in installer 2026.11.10.2 (details below).
 
@@ -16,7 +16,7 @@ Private files belong in `local\` and build output in `build\`; both are ignored 
 
 ## The local folder
 
-`python tools\build\build_all.py` checks these first; all are required. When one is missing, it prints the list (green
+`python apps\android-auto-and-carplay\tools\build\build_all.py` checks these first; all are required. When one is missing, it prints the list (green
 check: there, red cross: missing) and stops.
 
 | In `local\` | What |
@@ -132,7 +132,7 @@ Once: fill [the local folder](#the-local-folder). Then, with the laptop on the c
 build, install on the car and reboot the head unit in one command:
 
 ```
-python tools\build\build_all.py --install
+python apps\android-auto-and-carplay\tools\build\build_all.py --install
 ```
 
 It logs in to the head unit first (root, the password from `local\password.txt`), so a wrong password or a missing
@@ -144,7 +144,7 @@ write every file, also the unchanged ones.
 Only build (no car needed):
 
 ```
-python tools\build\build_all.py
+python apps\android-auto-and-carplay\tools\build\build_all.py
 ```
 
 `--compare apps\android-auto-and-carplay\python-installer\payload` compares the result with an installer payload (for example unpacked from a release
@@ -165,7 +165,7 @@ With `--emulator <its folder>`, `build_all.py` puts the iDrive plugin into a cop
 starts it, so the menu entry, the page, the settings and the focus handling can be tried without a car:
 
 ```
-python tools\build\build_all.py --emulator D:\BMW-NBT-Emulator
+python apps\android-auto-and-carplay\tools\build\build_all.py --emulator D:\BMW-NBT-Emulator
 ```
 
 Or set the folder once (`set NBT_EMULATOR=D:\BMW-NBT-Emulator`) and pass `--emulator` alone. It works together with
@@ -251,12 +251,12 @@ set NBT_EMULATOR_SETUP=/boot/bin/cp -r /var/opt/hmi/data/rw/NbtAndroidAutoRT/slo
   status line, then "Device connected"; a line of 34 characters lost its start (iDrive shows the end of a label too
   long for it), so the plugin wraps at 30.
 
-What `build_all.py` puts together and `tools/build/build_qnx.py` compiles:
+What `build_all.py` puts together and `apps/android-auto-and-carplay/tools/build/build_qnx.py` compiles:
 
 | Step | What |
 |---|---|
-| Mbed TLS 3.6.7 | release archive + `tools/build/mbedtls_legacy_time.py` (old phone certificate dates) + QNX config (no AES-NI/ASM/PadLock), static libraries |
-| NBT-AAD core `libnbt_aa_core.a` | upstream `milestone-7/src` + `tools/build/aa_session_overlay.py` + `apps/android-auto-and-carplay/android-auto/patches/*.patch` + our `aa_cryptor_mbedtls.cpp` (Mbed TLS instead of OpenSSL) |
+| Mbed TLS 3.6.7 | release archive + `apps/android-auto-and-carplay/tools/build/mbedtls_legacy_time.py` (old phone certificate dates) + QNX config (no AES-NI/ASM/PadLock), static libraries |
+| NBT-AAD core `libnbt_aa_core.a` | upstream `milestone-7/src` + `apps/android-auto-and-carplay/tools/build/aa_session_overlay.py` + `apps/android-auto-and-carplay/android-auto/patches/*.patch` + our `aa_cryptor_mbedtls.cpp` (Mbed TLS instead of OpenSSL) |
 | `oneplus_native` | `oneplus_aoa.c` (`-DNBT_AA_TLS_HANDSHAKE -DNBT_AA_CAPTURE`), `aa_video_capture.cpp`, `tls_usb_probe.cpp` + core + Mbed TLS, `-lsocket -lm -lusbdi` |
 | `native_service`, `decode_runner` | C, `-O2` |
 | `fifo_http`, `accessory_window` | C, no optimisation (as shipped) |

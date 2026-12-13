@@ -3,9 +3,9 @@ folder and writes the compile steps for the toolchain's container.
 
 SPDX-License-Identifier: GPL-3.0-only
 
-  python tools/build/build_carplay_open.py <work folder> [--source <tree>] [--again]
+  python apps/android-auto-and-carplay/tools/build/build_carplay_open.py <work folder> [--source <tree>] [--again]
 
-The steps are not written by hand: tools/build/build_qnx.py's own mbedtls() and carplay() run against a recorder in place
+The steps are not written by hand: build_qnx.py's own mbedtls() and carplay() run against a recorder in place
 of the SDP build, so the files, their order and their flags are the official build's. What differs is on the compiler's
 command line: qcc's "-V4.4.2,gcc_ntox86" becomes the cross gcc, "-Wc,-std=gnu99" becomes "-std=gnu99", nbt_carplay's own
 files get -I for the declarations the open sysroot lacks, and the link gets the stubs with the names it lacks and
@@ -215,7 +215,7 @@ def main():
     tlslibs = [(work / "mbedtls-3.6.7/library" / n).as_posix() for n in ("libmbedtls.a", "libmbedx509.a",
                                                                          "libmbedcrypto.a")]
     build_qnx.carplay(recorder, tlsinc, tlslibs)
-    lines = ["#!/bin/sh", "# written by tools/build/build_carplay_open.py: the steps of tools/build/build_qnx.py for nbt_carplay",
+    lines = ["#!/bin/sh", "# written by build_carplay_open.py: the steps of build_qnx.py for nbt_carplay",
              "PATH=/opt/qnx-open/bin:$PATH", "LC_ALL=C; export LC_ALL", "set -e", "rm -f /w/failed",
              'CPU="${CPU:-%s}"; export CPU' % CPU]
     for name, symbols in sorted(EXTRA_STUBS.items()):

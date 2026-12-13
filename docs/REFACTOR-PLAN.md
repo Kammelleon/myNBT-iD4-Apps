@@ -74,7 +74,7 @@ The tables give the target of stage 5. Stage 2 moved whole files, names unchange
 | `idrive/aa_entry_plugin.cpp`, `nbt_image_abi.hpp`, `NbtAndroidAuto.xml`, `.manifest`, `make_aa_entry_resources.py` | `apps/android-auto-and-carplay/runtime/hmi-plugin/` |
 | `idrive/aa_loader.c` | `apps/android-auto-and-carplay/runtime/hmi-loader/` |
 | `idrive/reboot/` | `apps/android-auto-and-carplay/runtime/reset/` |
-| `hello_nbt.c` | `tools/build/` |
+| `hello_nbt.c` | `apps/android-auto-and-carplay/tools/build/` |
 | `src/README.md` | `docs/SOURCE-MAP.md` |
 
 ### 3.1. Shared programs
@@ -150,7 +150,7 @@ package or live script uses them:
 
 Kept, because something still uses them: `audio/nbt_a2i_beep.c` (built as a test program), `src/hello_nbt.c` (the
 `Makefile` and `docs/DEVELOPMENT.md`), `usb_inventory.c`, `connection_inventory.c` and `tls_capabilities.c`
-(`scripts/Test-AndroidAutoCore.py`). Stage 2 put them in `apps/android-auto-and-carplay/tools/car/`, `tools/build/` and `apps/android-auto-and-carplay/android-auto/`.
+(`scripts/Test-AndroidAutoCore.py`). Stage 2 put them in `apps/android-auto-and-carplay/tools/car/`, `apps/android-auto-and-carplay/tools/build/` and `apps/android-auto-and-carplay/android-auto/`.
 
 `nbt_key.cpp` and `nbt_hmi_peek.c` are built but are diagnostic tools: `apps/android-auto-and-carplay/tools/car/`.
 

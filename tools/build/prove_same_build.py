@@ -23,6 +23,8 @@ ROOT = Path(__file__).resolve().parents[2]
 WORKTREE = ROOT / "build" / "prove-tree"
 OBJDUMP = Path("C:/QNX650/host/win32/x86/usr/bin/ntox86-objdump.exe")
 RUN_ID = re.compile(rb"qnx-build-\d{8}T\d{6}")
+# where build_all.py sits: in the phone app, or in tools/build or scripts in older commits
+BUILD_FOLDERS = ["apps/android-auto-and-carplay/tools/build", "tools/build", "scripts"]
 
 
 def git(*args, cwd=ROOT):
@@ -36,8 +38,9 @@ def build(ref, keep_to):
     try:
         subprocess.run(["cmd", "/c", "mklink", "/J", str(WORKTREE / "local"), str(ROOT / "local")],
                        check=True, capture_output=True)
-        code = ("import sys; sys.path[0:0] = ['tools/build', 'scripts']; import build_all; "
-                "build_all.fetch_nbt_aad(build_all.NBT_AAD); print(build_all.build(None, None))")
+        folder = next(f for f in BUILD_FOLDERS if (WORKTREE / f / "build_all.py").is_file())
+        code = ("import sys; sys.path[0:0] = [%r]; import build_all; "
+                "build_all.fetch_nbt_aad(build_all.NBT_AAD); print(build_all.build(None, None))" % folder)
         out = subprocess.run([sys.executable, "-c", code], cwd=WORKTREE, capture_output=True, text=True)
         if out.returncode:
             sys.exit("%s: build failed\n%s" % (ref, out.stdout[-3000:] + out.stderr[-3000:]))

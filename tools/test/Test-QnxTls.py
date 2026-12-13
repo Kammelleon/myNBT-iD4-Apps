@@ -16,7 +16,7 @@ import time
 import urllib.request
 import uuid
 from datetime import datetime, timezone
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools/build"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "apps/android-auto-and-carplay/tools/build"))
 from mbedtls_legacy_time import patch_x509  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]

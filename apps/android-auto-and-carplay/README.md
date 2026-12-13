@@ -12,8 +12,9 @@ in an Android phone or an iPhone and the matching projection starts.
   `make_payload.py`, which collects the phone package.
 - `third_party/ffmpeg-config/`: FFmpeg's configuration for `nbt_decoder`.
 - `config/ssh_config.example`: the SSH settings of the old QNX build VM.
-- `tools/`: `car/` (diagnostic programs and scripts for the head unit), `emulator/` (the BMW NBT Emulator with the
-  phone package), `setup/` (laptop and QNX VM setup) and [wireless-bridge/](tools/wireless-bridge/README.md) (the
-  wireless CarPlay bridge boards).
+- `tools/`: `build/` (the QNX build of every program of the phone package), `car/` (diagnostic programs and scripts
+  for the head unit), `emulator/` (the BMW NBT Emulator with the phone package), `setup/` (laptop and QNX VM setup)
+  and [wireless-bridge/](tools/wireless-bridge/README.md) (the wireless CarPlay bridge boards).
 
+Build the phone package with `python apps/android-auto-and-carplay/tools/build/build_all.py`.
 Licensing: [LICENSE.md](LICENSE.md).

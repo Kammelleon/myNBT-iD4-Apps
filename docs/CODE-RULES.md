@@ -137,7 +137,7 @@ It catches mistakes in code written in the project's style; it is not a C prepro
 deliberate evasion, so review still reads every include.
 Run it before every commit.
 
-`tools/build/build_all.py` runs `tools/check/ratchet.py` before it builds. The old code still breaks the rules, so
+`apps/android-auto-and-carplay/tools/build/build_all.py` runs `tools/check/ratchet.py` before it builds. The old code still breaks the rules, so
 `tools/check/baseline.txt` holds how many problems each file has today. The build stops when a file gets more problems
 than its line allows, or when a file that is not listed has any. When a file gets better, run
 `python tools/check/ratchet.py --update` in the same commit so the lower count becomes the new limit.

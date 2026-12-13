@@ -2,11 +2,11 @@
 
 SPDX-License-Identifier: GPL-3.0-only
 
-  python tools/build/build_decoder_open.py <work folder> [--source <tree>] [--layout single|split] [--yasm <yasm 1.3.0>]
+  python apps/android-auto-and-carplay/tools/build/build_decoder_open.py <work folder> [--source <tree>] [--layout single|split] [--yasm <yasm 1.3.0>]
                                        [--release <its nbt_decoder>] [--ffmpeg-from <earlier work folder>]
 
-The steps are not written by hand: tools/build/ffmpeg_qnx.py's add_ffmpeg() prepares FFmpeg (its files SHA-256 checked, its
-assembly assembled with yasm 1.3.0) and tools/build/build_qnx.py's own ffmpeg() runs against a builder that sends every
+The steps are not written by hand: ffmpeg_qnx.py's add_ffmpeg() prepares FFmpeg (its files SHA-256 checked, its
+assembly assembled with yasm 1.3.0) and build_qnx.py's own ffmpeg() runs against a builder that sends every
 command into the toolchain's container (qnx-open-host, the toolchain at /opt/qnx-open, the work folder at /w), so the
 files, their order, the probes and the flags are the official build's; nbt_decoder's own compile is build_qnx.py's
 line. What differs is on the compiler's command line: qcc's "-V4.4.2,gcc_ntox86" becomes the cross gcc with the
@@ -281,7 +281,7 @@ def main():
             if code:
                 raise SystemExit("listing failed")
             if args.release:
-                sys.path.insert(0, str(Path(__file__).resolve().parent))
+                sys.path.insert(0, str(ROOT / "tools/build"))
                 from compare_with_release import Elf
                 extra = sorted(Elf(str(b.out / "nbt_decoder")).imports - Elf(str(args.release)).imports)
                 b.say("imports the release does not have: " + (" ".join(extra) or "none"))

@@ -84,7 +84,7 @@ OVERLAY_FILE = next(
     if line.startswith("#define RAM3_OVERLAY ")
 )
 NOTICE_FONT = (APP + "/runtime/decoder/nbt_notice.font", "/boot/aa/nbt_notice.font")
-# the emulator's own guest programs and ours it runs (QNX toolchain, tools/build/build_qnx.py's flags): name -> source,
+# the emulator's own guest programs and ours it runs (QNX toolchain, apps/android-auto-and-carplay/tools/build/build_qnx.py's flags): name -> source,
 # path in the image. nbt_reset (runtime/reset) is copied into slot a as the installer puts it.
 GUEST = {"nbt_hmi_start": ("apps/android-auto-and-carplay/tools/emulator/hmi_start.c", "/boot/aa/nbt_hmi_start", []),
          "fake_diag": ("apps/android-auto-and-carplay/tools/emulator/fake_diag.c", "/boot/aa/fake_diag", ["-lsocket"]),
@@ -226,9 +226,9 @@ def patch_startup(data, services=False, guest=(), version="emulator build", over
 
 
 def build_knob(folder):
-    """nbt_knob for the car's QNX (the project's toolchain, as tools/build/build_qnx.py builds it, with the MOST client
+    """nbt_knob for the car's QNX (the project's toolchain, as apps/android-auto-and-carplay/tools/build/build_qnx.py builds it, with the MOST client
     nbt_key and nbt_hwvideo use); returns its path."""
-    sys.path.insert(0, str(ROOT / "tools/build"))
+    sys.path.insert(0, str(ROOT / APP / "tools/build"))
     import build_qnx
     build_qnx.use_toolchain()
     folder.mkdir(parents=True, exist_ok=True)
@@ -244,7 +244,7 @@ def build_knob(folder):
 def build_guest(folder):
     """The GUEST programs for the emulator's QNX; returns {name: path} of those that built (a failed one is left out,
     with a message)."""
-    sys.path.insert(0, str(ROOT / "tools/build"))
+    sys.path.insert(0, str(ROOT / APP / "tools/build"))
     import build_qnx
     build_qnx.use_toolchain()
     folder.mkdir(parents=True, exist_ok=True)

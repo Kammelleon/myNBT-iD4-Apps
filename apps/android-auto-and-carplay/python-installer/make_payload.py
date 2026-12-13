@@ -8,7 +8,7 @@ texts, boot.sh and the programs) are in slot/ and have the target {slot}/<name>,
 NbtAndroidAutoRT/slot-a or slot-b; plugin/ holds only the loader libNbtAndroidAuto.so and the manifest, the files of
 Plugins/NbtAndroidAuto; rt/ the files shared by both slots (CarPlay's car icon).
 Rebuild libNbtAndroidAuto.so in the QNX VM after any change to the sources of apps/android-auto-and-carplay/runtime/hmi-plugin first.
---built takes the programs and plugin files from a tools/build/build_all.py run instead of the developer's build folders,
+--built takes the programs and plugin files from a apps/android-auto-and-carplay/tools/build/build_all.py run instead of the developer's build folders,
 plus nbt_reset (Advanced > Reboot);
 the PEM files (public NBT-AAD head-unit identity) then come from --pem-dir (default: slot/ of an existing payload, rt/
 before the slots, e.g. unpacked from a release ZIP).
@@ -61,8 +61,8 @@ FILES = [
 
 
 def plugin_sources():
-    """the plugin's sources (tools/build/build_qnx.py PLUGIN) and the headers beside them"""
-    sys.path.insert(0, str(REPO / 'tools' / 'build'))
+    """the plugin's sources (apps/android-auto-and-carplay/tools/build/build_qnx.py PLUGIN) and the headers beside them"""
+    sys.path.insert(0, str(REPO / 'apps' / 'android-auto-and-carplay' / 'tools' / 'build'))
     import build_qnx
     folder = REPO / 'apps' / 'android-auto-and-carplay' / 'runtime' / 'hmi-plugin'
     return [folder / name for name in build_qnx.PLUGIN] + sorted(folder.glob('*.hpp'))
@@ -74,7 +74,7 @@ def plugin_newer_sources(plugin_bin):
 
 
 def built_files(built, pem_dir):
-    """FILES with the sources replaced by a tools/build/build_all.py output folder."""
+    """FILES with the sources replaced by a apps/android-auto-and-carplay/tools/build/build_all.py output folder."""
     programs, resources = built / 'programs', built / 'plugin-resources'
     result = []
     for source, name, target, mode in FILES:
@@ -119,7 +119,7 @@ def build_version(base=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('version', nargs='?', help='the package version (default: build_version())')
-    parser.add_argument('--built', type=Path, help='output folder of tools/build/build_all.py')
+    parser.add_argument('--built', type=Path, help='output folder of apps/android-auto-and-carplay/tools/build/build_all.py')
     parser.add_argument('--pem-dir', type=Path, default=OUT / 'slot' if (OUT / 'slot' / 'cert.pem').is_file() else OUT / 'rt',
                         help='folder with cert.pem, key.pem, ca.pem')
     parser.add_argument('--decoder', type=Path,

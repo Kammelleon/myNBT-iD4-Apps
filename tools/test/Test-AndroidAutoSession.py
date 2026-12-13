@@ -14,7 +14,7 @@ import tarfile
 import time
 import uuid
 import sys
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools/build"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "apps/android-auto-and-carplay/tools/build"))
 from aa_session_overlay import harden_session  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]

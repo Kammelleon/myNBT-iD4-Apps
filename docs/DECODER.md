@@ -190,14 +190,14 @@ Plugged in later, nothing waits.
 ## FFmpeg build
 
 FFmpeg 2.8.22 with only the H.264 decoder, LGPL 2.1 (no GPL or non-free parts). The QNX toolchain has no bash, perl or yasm,
-so FFmpeg's `configure` and assembler cannot run with it (details in `tools/build/ffmpeg_qnx.py`):
+so FFmpeg's `configure` and assembler cannot run with it (details in `apps/android-auto-and-carplay/tools/build/ffmpeg_qnx.py`):
 
 - `configure` ran once on Linux for a 32-bit x86 QNX target; its `config.h` / `config.asm` were adjusted for QNX 6.5
   and GCC 4.4.2 and are kept in `apps/android-auto-and-carplay/third_party/ffmpeg-config/` with the list of needed files and their SHA-256.
 - `build_all.py` clones FFmpeg `n2.8.22` once into `local/`, checks every file, assembles the 22 assembly files with
   yasm 1.3.0 (on Windows always the official `yasm-1.3.0-win64.exe`, downloaded once into `local/`, SHA-256 checked) and
   puts sources and objects into the work folder.
-- `tools/build/build_qnx.py` probes the QNX C library for the values configure would have checked, compiles the C files
+- `apps/android-auto-and-carplay/tools/build/build_qnx.py` probes the QNX C library for the values configure would have checked, compiles the C files
   with qcc and puts everything into `libavcodec.a` / `libavutil.a`. The libraries are kept in
   `local/ffmpeg-lib-<key>` and reused until an input changes (the first build takes a few minutes).
 
@@ -369,7 +369,7 @@ The message will auto dismiss in 0:10.
   left over and not shown.
 - DejaVu Sans Bold 32 px, the lines centred in a box centred 20 px above the bottom edge (about 900x150). Text and
   drawing: `apps/android-auto-and-carplay/runtime/decoder/nbt_notice.h`. The font is not in the program (user 2026-12-11: the decoder grew
-  by about 75 KB with it): `nbt_notice.font` lies next to `nbt_decoder` in the slot (`tools/build/gen_notice_font.py`
+  by about 75 KB with it): `nbt_notice.font` lies next to `nbt_decoder` in the slot (`apps/android-auto-and-carplay/tools/build/gen_notice_font.py`
   makes it) and is read from there (`NbtAndroidAutoRT/$NBT_AA_SLOT/`) only when a check runs; no font, no notice.
 - The drawing is quick (car 2026-12-11: CarPlay / Android Auto stuttered while the notice was up: each second the
   rounded panel was sampled 32 times per pixel, about 4 million samples, while the main thread waited on the lock).

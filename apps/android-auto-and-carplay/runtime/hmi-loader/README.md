@@ -42,7 +42,7 @@ time iDrive creates the plugin (`docs/CAR_INPUTS.md`).
 
 ## Build
 
-Built with no library (no NEEDED entry, no start files, `tools/build/build_qnx.py`): the functions come from the
+Built with no library (no NEEDED entry, no start files, `apps/android-auto-and-carplay/tools/build/build_qnx.py`): the functions come from the
 `libc.so.3` iDrive itself runs on, which the real plugin's version does not change. No constructors, no allocation,
 no errno; C only.
 

@@ -31,7 +31,7 @@ struct panel_state {
     long long text_at;
 };
 
-/* our own icons (tools/build/gen_panel_font.py), characters 1..12 in the strings */
+/* our own icons (apps/android-auto-and-carplay/tools/build/gen_panel_font.py), characters 1..12 in the strings */
 #define I_CLOCK "\x01"
 #define I_STOPWATCH "\x02"
 #define I_ROAD "\x03"
