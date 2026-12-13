@@ -55,6 +55,7 @@ the head unit and installs them over the ENET cable in a few clicks.
 - [Apps](#apps)
 - [Requirements](#requirements)
 - [Install](#install)
+- [Android Auto and CarPlay](#android-auto-and-carplay)
 - [Testers welcome](#testers-welcome)
 - [Reporting problems](#reporting-problems)
 - [Credits](#credits) · [License](#license) · [Disclaimer](#disclaimer-and-limitation-of-liability)
@@ -63,7 +64,7 @@ the head unit and installs them over the ENET cable in a few clicks.
 
 | | |
 |---|---|
-| <img src="docs/images/android-auto-and-carplay.png" alt="Android Auto and CarPlay" width="420"> | **[Android Auto and CarPlay](apps/android-auto-and-carplay/README.md)**<br>Android Auto from an Android phone or CarPlay from an iPhone, on the USB cable or wirelessly through a bridge board. Full screen, with the iDrive controller, steering wheel, car microphone and sound. |
+| <img src="docs/images/android-auto-and-carplay.png" alt="Android Auto and CarPlay" width="420"> | **[Android Auto and CarPlay](#android-auto-and-carplay)**<br>Android Auto from an Android phone or CarPlay from an iPhone, on the USB cable or wirelessly through a bridge board. Full screen, with the iDrive controller, steering wheel, car microphone and sound. |
 | <img src="docs/images/performance-boost.png" alt="Performance Dashboard" width="420"> | **[Performance Dashboard](apps/boost-sport/README.md)**<br>An instruments page in **Multimedia**: engine speed, road speed, signed torque, coolant and oil temperatures. Reads them from iDrive's car data (CDS): `engine.RPMSpeed`, `driving.speedActual`, `engine.torque` and `engine.temperature`. |
 | <img src="docs/images/acceleration-timer.png" alt="Acceleration Timer" width="420"> | **[Acceleration Timer](apps/acceleration-timer/README.md)**<br>Its own **Multimedia** entry that times 0–100, 100–200 and 80–120 km/h, with the last and best results. Times them from the road speed in iDrive's car data (CDS `driving.speedActual`). |
 | <img src="docs/images/boost-and-torque.png" alt="Boost and torque" width="420"> | **[Boost and torque](apps/boost-and-torque/README.md)** · *N55B30 only (MEVD17.2)*<br>Boost and torque dials. Boost comes straight from the engine control unit by DID; another control unit's DIDs and scales can be entered in the Manager before installing. |
@@ -80,7 +81,7 @@ the head unit and installs them over the ENET cable in a few clicks.
   adapters.
 - **SSH root access to the NBT.** The stock unit does not allow it, so it has to be unlocked once, for example with
   FeatureInstaller and a feature code (FC).
-- **Whatever an app needs on its own**, such as a phone cable or a supported engine: see the app's README.
+- **Whatever an app needs on its own**, such as a phone cable or a supported engine: see the app's section or README.
 
 ## Install
 
@@ -99,6 +100,15 @@ The myNBT Apps Manager will be published under [Releases](../../releases).
    the Manager and offers **Update** when they differ; **Uninstall** removes the app.
 4. **Restart the head unit** with **Restart NBT** under Disconnect. After the restart the app shows up in iDrive,
    where its README says.
+
+## Android Auto and CarPlay
+
+One app ([apps/android-auto-and-carplay](apps/android-auto-and-carplay/README.md)): Android Auto starts with an
+Android phone, CarPlay with an iPhone. After the restart, hold **BACK** on any iDrive screen to open it.
+
+It needs a good quality USB cable that carries data, plugged into the NBT's own USB port. Wireless is optional: a
+wired-to-wireless adapter for Android Auto ([WIRELESS.md](apps/android-auto-and-carplay/docs/WIRELESS.md)), or the
+bridge board for CarPlay ([WIRELESS-BRIDGE.md](apps/android-auto-and-carplay/docs/WIRELESS-BRIDGE.md)).
 
 ## Testers welcome
 
