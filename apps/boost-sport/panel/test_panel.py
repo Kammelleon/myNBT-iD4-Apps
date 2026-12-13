@@ -77,6 +77,11 @@ def main():
         starts = [images[base+i].getbbox()[0] for i in range(4)]
         assert starts == [starts[0]+width*i for i in range(4)]
     assert len({images[i].tobytes() for i in range(55160, 55172)}) == 12
+    # the two full-size images carry captions only: a filled edge would show against iDrive's background
+    for base in (55000, 55600):
+        alpha = images[base].getchannel("A")
+        assert images[base].size == (1024, 374) and alpha.histogram()[0] > 0.95 * 1024 * 374
+        assert not any(alpha.crop(box).getbbox() for box in ((0, 0, 1024, 4), (0, 370, 1024, 374), (0, 0, 4, 374)))
     print(len(images), "installed images verified")
 
 

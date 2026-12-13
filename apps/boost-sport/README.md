@@ -47,8 +47,8 @@ A rebuild replaces the staged copy. These settings affect only the bars and labe
 
 * `libBoostSport.so` loads as one Etch 216 plugin with two toolbar states.
   Classic loads `BoostSport_ALL_Images.zip` at startup.
-  The PC build generates the graphite background, glyphs, scale labels and tracks. Image ID 56892
-  is the factory flag. The app creates no WAL window and changes no camera or system routing.
+  The PC build generates the captions, glyphs, scale labels and tracks. No image fills the panel, so
+  iDrive's own background shows between them. Image ID 56892 is the factory flag. The app creates no WAL window and changes no camera or system routing.
 * The dispatcher selects installed image IDs at intervals of at least 150 ms. It sends only changed models.
   RPM and torque round to the nearest whole segment out of 40 and 30 respectively. RPM segments 29 through 34
   light up blue and the final six light up red. Each temperature bar has 32 segments from 40 to 160 °C.

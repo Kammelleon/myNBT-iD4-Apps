@@ -28,7 +28,7 @@ def backdrop():
     label(image, "LAST", 878, 38, 16, 3)
     label(image, "BEST", 971, 38, 16, 3)
     label(image, "KM/H · SECONDS", 763, 362, 14, 2, SCALE)
-    draw = ImageDraw.Draw(image, "RGBA")
+    draw = ImageDraw.Draw(image)
     for y in range(52, 341, 96):
         draw.line((763, y, 1020, y), (255, 255, 255, 36))
     draw.line((18, 334, 693, 334), (255, 255, 255, 36))

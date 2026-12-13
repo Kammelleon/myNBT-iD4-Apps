@@ -1,6 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# rasterize the graphite panel, captions and Saira Condensed numerals
-from math import hypot
+# rasterize the captions, marks and Saira Condensed numerals that sit on iDrive's own background
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
@@ -65,24 +64,12 @@ def captions(text, width):
         yield image
 
 
-def graphite():
-    image = Image.new("RGB", (1024, 374))
-    pixels = image.load()
-    for y in range(image.height):
-        for x in range(image.width):
-            r = hypot((x-674)/1536, (y-116)/432)
-            stripe = 4 if (x+y) % 17 in (0, 1, 2, 9, 10, 11) else 0
-            pixels[x, y] = (round(21-23*r)+stripe, round(25-27*r)+stripe, round(31-32*r)+stripe)
-    return image
-
-
+# no panel fill: a filled rectangle shows its edge against iDrive's background
 def frame():
-    image = graphite()
+    image = Image.new("RGBA", (1024, 374))
     draw = ImageDraw.Draw(image)
     for y in range(16, 356):
-        alpha = (170-abs(186-y)) / 1062
-        pixel = image.getpixel((730, y))
-        draw.point((730, y), tuple(round(c+(255-c)*alpha) for c in pixel))
+        draw.point((730, y), (255, 255, 255, round(255 * (170-abs(186-y)) / 1062)))
     for x, color in zip((18, 56, 94), (LIGHT, BLUE, RED)):
         draw.polygon([(x+2, 6), (x+35, 6), (x+33, 11), (x, 11)], color)
     return image
