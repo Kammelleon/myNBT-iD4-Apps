@@ -1,21 +1,21 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// A single local dispatcher and a replaceable image model for the page lifecycle tests.
-#ifndef APPS_BOOST_SPORT_PAGE_TEST_HMI_HOST_HPP
-#define APPS_BOOST_SPORT_PAGE_TEST_HMI_HOST_HPP
+// page lifecycle harness for every Sport app; include it first, then the screen, then TEST_SPORT_FILES
+#ifndef PLATFORM_SPORT_PAGE_TEST_HMI_HOST_HPP
+#define PLATFORM_SPORT_PAGE_TEST_HMI_HOST_HPP
 #define PLATFORM_SPORT_PAGE_LAUNCH_HPP
-#define SPORT_HOME "."
 #define SPORT_PROOF_MS 300
 #define SPORT_DRAW_PROOF_MS 400
 #define RAM3_SPORT_WANT "test-sport-want"
 #define RAM3_SPORT_DID "test-sport-did"
 #define RAM3_SPORT_LOADED "test-sport-loaded"
 #define RAM3_SPORT_PAGE_LOG "test-sport-page-log"
-#include "apps/boost-sport/page/boost.hpp"
+#include "platform/sport-page/sport-page.hpp"
 #include <assert.h>
 #include <atomic>
 
-const sport_page::Files sport_page::files = SPORT_PAGE_FILES(SPORT_HOME, "libBoostSport.so", RAM3_SPORT_WANT,
-    RAM3_SPORT_DID, RAM3_SPORT_LOADED, RAM3_SPORT_PAGE_LOG, "test-sport-reader-log", "BOOST_SPORT");
+#define TEST_SPORT_FILES(library, tag)                                                                      \
+    const sport_page::Files sport_page::files = SPORT_PAGE_FILES(".", library, RAM3_SPORT_WANT, RAM3_SPORT_DID, \
+        RAM3_SPORT_LOADED, RAM3_SPORT_PAGE_LOG, "test-sport-reader-log", tag)
 
 namespace bmw {
 class IDispatcher {};
@@ -23,7 +23,7 @@ class Bundle {};
 static FocusHandler focus, refresh;
 static std::atomic<Runnable*> queue(0);
 static CdsDelegate rpm, road;
-static unsigned requests, subscriptions;
+static unsigned requests, speedRequests, subscriptions;
 
 template<class T> BasicString<T>::BasicString(const T* text) : characters_(const_cast<T*>(text)) {}
 template<class T> BasicString<T>::~BasicString() {}
@@ -46,6 +46,7 @@ void PluginApp::post(Runnable* task, unsigned delay_ms) {
 void PluginApp::cdsGetPropertyAsync(BasicString<char>& name, const CdsDelegate&) {
     assert(subscriptions == 4);
     if (!strcmp(name.data(), "engine.RPMSpeed")) ++requests;
+    if (!strcmp(name.data(), "driving.speedActual")) ++speedRequests;
 }
 void PluginApp::cdsAddPropertyChangedEventHandler(BasicString<char>& name, unsigned, const CdsDelegate& delegate) {
     if (!strcmp(name.data(), "engine.RPMSpeed")) rpm = delegate;
@@ -67,8 +68,8 @@ namespace sport_page {
 static unsigned readers;
 // the page ties its proofs to the library file it was loaded from
 static void library(const char* contents) {
-    unlink("libBoostSport.so");
-    const int fd = open("libBoostSport.so", O_WRONLY | O_CREAT | O_EXCL, 0644);
+    unlink(files.library);
+    const int fd = open(files.library, O_WRONLY | O_CREAT | O_EXCL, 0644);
     assert(fd >= 0 && write(fd, contents, strlen(contents)) == ssize_t(strlen(contents)) && !close(fd));
 }
 static pid_t launch() { return ++readers, 9; }
@@ -76,11 +77,11 @@ static bool alive(pid_t) { return false; }
 }
 
 namespace bmw {
-static unsigned calls, rejected, id, models[57];
+static unsigned calls, rejected, id, models[258];
 static bool blur;
 ImageID::ImageID(unsigned value) { id = value; }
 bool PluginApp::updateModel(unsigned model, const ImageID&) {
-    assert(model >= 32 && model <= 56);
+    assert(model >= 32 && model <= 257);
     ++calls;
     if (blur) setFocus(false);
     if (rejected) return --rejected, false;

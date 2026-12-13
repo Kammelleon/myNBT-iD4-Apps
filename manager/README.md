@@ -36,7 +36,8 @@ the iDrive controller like any stock page and filled with live data from the car
 | App | Where | What it shows | Data |
 |---|---|---|---|
 | [**Boost and Torque**](#boost-and-torque) | **Multimedia > Boost** | Two dials: boost in bar (0 to 2.0) and engine torque in Nm (0 to 640) | Boost from the DME over MOST (DIDs 4205 and 4201); torque from CDS `engine.torque` |
-| [**Performance**](../apps/boost-sport/README.md) | **Multimedia > Performance** | N55 RPM, speed, torque, coolant and oil | CDS with a read-only DME fallback for missing readings except torque |
+| [**Performance**](#performance) | **Multimedia > Performance** | N55 RPM, speed, torque, coolant and oil | CDS with a read-only DME fallback for missing readings except torque |
+| [**Acceleration Timer**](#acceleration-timer) | **Multimedia > Acceleration** | 0–100, 100–200 and 80–120 km/h times with last and best results | Road speed from CDS with a read-only DME fallback |
 
 ### Boost and Torque
 
@@ -52,6 +53,15 @@ times a second while the page is on screen. Details: [apps/boost-and-torque](../
 The preview illustrates the instruments. iDrive supplies the page background, header and flag toolbar.
 The default scales cover 8000 RPM and 600 Nm. See the [app guide](../apps/boost-sport/README.md)
 for scale settings, startup protection and unverified hardware behavior.
+
+### Acceleration Timer
+
+<img src="../docs/images/performance-acceleration.png" width="760" alt="Acceleration page in iDrive with a timed run, the speed trace and last and best times">
+
+Stop until the page reads **READY**, then accelerate: the page times 0–100, 100–200 and 80–120 km/h and keeps the
+last and best time of each while the head unit runs. It installs separately from Performance; both can be
+installed together and use one diagnostic reader at a time. See the
+[app guide](../apps/acceleration-timer/README.md) for timing accuracy and limits.
 
 ### Android Auto and CarPlay
 

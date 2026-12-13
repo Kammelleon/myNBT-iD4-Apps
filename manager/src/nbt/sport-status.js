@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// startup state, page and reader logs, staging and removal of an app with a Sport page
+// startup state, page and reader logs, staging, removal and the Manager entry of an app with a Sport page
 const fs = require('node:fs/promises');
 const { join, posix } = require('node:path');
 const { InstallError } = require('./errors');
+const { check } = require('./page-install');
+const { sportRemote } = require('./sport-page');
 
 function sportStatus(paths) {
   const { DIRECTORY, FLAGS, LOGS, MANAGED, MANIFEST, NAME, managedPath } = paths;
@@ -64,4 +66,17 @@ async function stageSport(paths, loadPayload, source, target) {
   await fs.writeFile(join(target, 'symbols.txt'), symbols);
 }
 
-module.exports = { sportStatus, stageSport };
+// what the Apps Manager calls for an app with a Sport page
+function sportDescriptor(paths, loadPayload, validatePayload) {
+  const SportRemote = sportRemote(paths, validatePayload);
+  return {
+    fileCount: paths.PAYLOAD.length,
+    remote: transport => new SportRemote(transport),
+    loadPayload,
+    install: (nbt, ...args) => nbt.install(...args),
+    check,
+    ...sportStatus(paths),
+  };
+}
+
+module.exports = { sportDescriptor, sportStatus, stageSport };

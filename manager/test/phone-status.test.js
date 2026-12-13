@@ -131,7 +131,7 @@ test('the Apps Manager accepts exactly the files make_payload.py can produce', a
 test('every apps/<id>/app.json names a preview and a license, and an app without an installer is not offered', async () => {
   const root = resolve(__dirname, '../..');
   const apps = discoverApps(root);
-  for (const id of ['boost-and-torque', 'boost-sport', 'android-auto-and-carplay']) {
+  for (const id of ['boost-and-torque', 'boost-sport', 'acceleration-timer', 'android-auto-and-carplay']) {
     const entry = JSON.parse(await fs.readFile(join(root, 'apps', id, 'app.json'), 'utf8'));
     for (const field of ['name', 'description', 'image', 'license']) assert.equal(typeof entry[field], 'string', id + ' ' + field);
     await fs.access(join(root, 'apps', id, 'LICENSE.md'));

@@ -14,7 +14,7 @@
   },
   "scripts": {
     "start": "electron .",
-    "test": "node --test \"manager/test/*.test.js\" \"apps/boost-sport/installer/tests/*.test.js\"",
+    "test": "node --test \"manager/test/*.test.js\" \"apps/*/installer/tests/*.test.js\"",
     "dist": "electron-builder --win portable",
     "screens": "electron manager/tools/screens.js",
     "demo": "electron manager/tools/demo/main.js",
@@ -40,7 +40,8 @@
       "apps/*/installer/*.js",
       "docs/images/android-auto-and-carplay.png",
       "docs/images/boost-and-torque.png",
-      "docs/images/performance-boost.png"
+      "docs/images/performance-boost.png",
+      "docs/images/performance-acceleration.png"
     ],
     "extraResources": [
       { "from": "build/payload", "to": "payload" },

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Both guards and the CDS handover, with the actual page code in a temporary directory.
 #include <stdlib.h>
-#include "apps/boost-sport/page/test_hmi_host.hpp"
+#include "apps/boost-sport/page/test_boost_host.hpp"
 #include "platform/sport-page/page.cpp"
 #include "platform/sport-page/visit.cpp"
 #include "platform/sport-page/subscriptions.cpp"

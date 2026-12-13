@@ -5,6 +5,8 @@
 
 Open **Multimedia → Performance**. The header reads **Boost**. The separate menu entry lets the original
 Boost and Torque app stay installed. The flag requests fresh readings. Back returns to Multimedia.
+The acceleration timer is a separate app, [Acceleration Timer](../acceleration-timer/README.md), with its own
+menu entry. Either app can be installed alone or next to the other.
 
 ![Performance Boost page in iDrive with simulated readings](../../docs/images/performance-boost.png)
 
@@ -59,7 +61,8 @@ A rebuild replaces the staged copy. These settings affect only the bars and labe
   the page's dispatcher.
 * The page can request missing fields after it logs `panel ready` and CDS has had 2.2 s to deliver.
   The fallback comes from
-  [nbt_sport](../../platform/sport-reader/README.md). It shares the Boost and Torque reader lock, reads one DID at a time and
+  its own copy of [nbt_sport](../../platform/sport-reader/README.md). It shares one reader lock with Boost and Torque
+  and the Acceleration Timer, reads one DID at a time and
   never writes ECU settings. Later starts skip DME-refused fields for the rest of the visit.
   The RPM signal
   at nonzero engine speed and all four fallback replies still require verification on the installed DME.
@@ -77,7 +80,7 @@ Use QNX SDP 6.5 for x86, Python with Pillow, Node and the two Classic framework 
 python -B apps/boost-sport/build.py
 python -B apps/boost-sport/panel/test_panel.py
 node apps/boost-sport/installer/stage.js
-node apps/boost-sport/test_package.js
+node tools/test/sport_package.js boost-sport
 npm test
 ```
 

@@ -44,7 +44,7 @@ from: Valentin Radu's GPL programs (`nbt_decoder`, `nbt_carplay`, `nbt_reset`) u
 version 3 (see [LICENSE-GPL-3.0.txt](LICENSE-GPL-3.0.txt)) with the additional permission under
 [GPLv3 parts by Valentin Radu](#gplv3-parts-by-valentin-radu), the installer under the GNU General Public License
 version 3 (see [GPLv3 files of this project](#gplv3-files-of-this-project)), the Apps Manager and the apps' page
-libraries (`libBoostAndTorque.so`, `libBoostSport.so`) under
+libraries (`libBoostAndTorque.so`, `libBoostSport.so`, `libAccelerationTimer.so`) under
 the GNU General Public License version 3 (see [myNBT-iD4-Apps parts](#mynbt-id4-apps-parts)), and the other programs
 under the PolyForm Noncommercial License 1.0.0 (see
 [LICENSE-PolyForm-Noncommercial-1.0.0.md](LICENSE-PolyForm-Noncommercial-1.0.0.md)). The readers `nbt_boost` and
@@ -189,6 +189,8 @@ These files are from myNBT-iD4-Apps by Kamil Bugla (Kammelleon) and its further 
 - the Apps Manager, the Windows app that installs the apps: `manager/`, `package.json`, `package-lock.json`
 - the app Boost and torque (`apps/boost-and-torque/`)
 - the new Performance app (`apps/boost-sport/`) and its preview (`docs/images/performance-boost.png`)
+- the Acceleration Timer app (`apps/acceleration-timer/`) and its preview
+  (`docs/images/performance-acceleration.png`)
 - the code every page app shares: `platform/idrive/` (iDrive framework declarations, startup guard, page log)
   and `tools/build/idrive_page.py`
 - the code the Sport pages share: `platform/sport-page/` (page lifecycle, CDS plumbing, image sets, panel
@@ -315,7 +317,8 @@ code is included.
 
 ## Saira Condensed
 
-Performance renders its instruments with Saira Condensed Bold and Medium by The Saira Project Authors.
+Performance and Acceleration Timer render their instruments with Saira Condensed Bold and Medium by The Saira Project
+Authors.
 The font files use the [SIL Open Font License 1.1](platform/sport-page/panel/fonts/OFL.txt).
 Saira is a reserved font name. The installed images contain rasterized glyphs.
 

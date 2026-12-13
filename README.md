@@ -90,8 +90,9 @@ From upstream, unchanged in this fork:
 ## Available apps
 
 [**Performance**](apps/boost-sport/README.md) adds an N55 instruments page in **Multimedia** with engine speed,
-road speed, signed torque, coolant and oil temperatures. Its stopwatch opens an acceleration timer for
-0–100, 100–200 and 80–120 km/h. The [Apps Manager](manager/README.md) installs Performance separately.
+road speed, signed torque, coolant and oil temperatures.
+[**Acceleration Timer**](apps/acceleration-timer/README.md) adds its own **Multimedia** entry that times
+0–100, 100–200 and 80–120 km/h. The [Apps Manager](manager/README.md) installs each of them separately.
 
 **Android Auto and CarPlay** is one app ([apps/android-auto-and-carplay](apps/android-auto-and-carplay/README.md)):
 Android Auto starts with an Android phone, CarPlay with an iPhone, both over USB. You can install, update or remove it

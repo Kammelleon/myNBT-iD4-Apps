@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // model faults and diagnostic refusals are bounded
 #include <stdlib.h>
-#include "apps/boost-sport/page/test_hmi_host.hpp"
+#include "apps/boost-sport/page/test_boost_host.hpp"
 namespace page_runtime {
 static uint64_t simulated_ms;
 static uint64_t testTime() { return simulated_ms ? simulated_ms : now_ms(); }

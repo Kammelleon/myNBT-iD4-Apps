@@ -39,4 +39,13 @@ for t in page/test_scales_host page/test_lifecycle_host page/test_faults_host \
     echo "$t"
     run sport_test
 done
+TIMER="$ROOT/apps/acceleration-timer"
+gcc -std=c99 $F -c "$TIMER/acceleration/acceleration.c" "$TIMER/acceleration/view.c"
+gcc -std=c99 $F "$TIMER/acceleration/test_logic.c" acceleration.o -o test_acceleration
+run test_acceleration </dev/null
+for t in page/test_timer_host page/test_page_host; do
+    g++ -std=c++11 $F -pthread "$TIMER/$t.cpp" acceleration.o view.o -o timer_test
+    echo "$t"
+    run timer_test
+done
 echo "all host tests passed"
