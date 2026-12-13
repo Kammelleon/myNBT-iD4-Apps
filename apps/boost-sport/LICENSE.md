@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
-<!-- licensing of the Sport page and its native helpers -->
+<!-- licensing of the Sport page and its diagnostic reader -->
 
 # Boost Sport licensing
 
@@ -14,5 +14,5 @@ The resulting reader is for noncommercial use.
 
 Required Notice: Copyright (c) 2026 nanaisu - NBT-AAD (https://github.com/Sq00ky/Supra-iDrive6-Android-Auto)
 
-The preview shows the local instrument renderer with a representative background. The equipment vendor's graphics, fonts, libraries and tools
+The preview shows the instrument artwork with a representative background. The equipment vendor's graphics, fonts, libraries and tools
 remain subject to their own terms. The installer does not distribute BMW libraries or a QNX image.

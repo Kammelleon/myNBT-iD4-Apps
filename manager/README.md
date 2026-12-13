@@ -65,7 +65,7 @@ for scale settings, startup protection and unverified hardware behavior.
 </p>
 
 The coolant and oil bars show readings from 0 to 160 °C with warm-up state, trend and time to the display reference.
-The Boost Sport-style painter shows elapsed engine time and freezes the warm-up time when both gauges are Ready.
+The temperature painter shows elapsed engine time and freezes the warm-up time when both gauges are Ready.
 Manager installs the painter and removes the old image archive during an update.
 See the [app guide](../apps/engine-temperatures/README.md) for the display references and color thresholds.
 

@@ -34,14 +34,14 @@ A rebuild replaces the staged copy. These settings affect only the bars and labe
 
 ## Lifecycle and isolation
 
-* `libBoostSport.so` loads as one toolbar state, Etch 216. Model 31 takes a dynamic transparent PNG.
-  Image ID 56892 is only the factory flag. The app creates no WAL window and changes no camera or system routing.
-* `sport_panel` runs separately from HMI. It draws the 1024 × 374 panel on the CPU, coalesces identical frames
-  and publishes at most 128 KiB per image. The page checks ownership, session, age and checksum. The refresh
-  interval is at least 150 ms. Within a visit it skips image updates when the checksum and size are unchanged.
-  The painter starts at round-robin priority 8 and falls back to inherited scheduling if explicit scheduling
-  fails. A painter that left is started again at most once per visit. Actual frame rate on the head unit remains
-  unmeasured.
+* `libBoostSport.so` loads as one toolbar state, Etch 216. Classic loads `BoostSport_ALL_Images.zip` at startup.
+  The PC build generates the transparent 1024 ? 374 background, glyphs, scale labels and tracks. Image ID 56892
+  is the factory flag. The app creates no WAL window and changes no camera or system routing.
+* The dispatcher selects installed image IDs at intervals of at least 150 ms. It sends only changed models.
+  RPM and torque round to the nearest whole segment out of 25 and 20. Each temperature track has a missing
+  state and one position per degree from 0 to 160. The number can extend beyond the bar. The overlapping
+  half-digit positions center the temperature and its unit. The page reads both scales on entry and falls back
+  to 8000 RPM and 600 Nm together if the file is absent or invalid.
 * The page subscribes to [BMW CDS](https://bimmergestalt.github.io/BMWConnectedAnalysis/cds/) change events at its
   first visit, three seconds after the start at the earliest: 200 ms for the fast fields, one second for the
   temperatures. The framework stores a subscription's handler before the request leaves, so the reply always finds
@@ -53,19 +53,17 @@ A rebuild replaces the staged copy. These settings affect only the bars and labe
 * Delayed work in the Classic framework is stamped with the wall clock and would wait if the clock were set back.
   The refresh and the startup proof are therefore timed by two small threads on elapsed time, which only post to
   the page's dispatcher.
-* The page can request missing fields after it logs `image update accepted` and CDS has had 2.2 s to deliver.
+* The page can request missing fields after it logs `panel ready` and CDS has had 2.2 s to deliver.
   The fallback comes from
   [nbt_sport](reader/README.md). It shares the Boost and Torque reader lock, reads one DID at a time and
   never writes ECU settings. Later starts skip DME-refused fields for the rest of the visit.
   The RPM signal
   at nonzero engine speed and all four fallback replies still require verification on the installed DME.
   The [MEVD172 reference](https://emdzej.github.io/ediabasx-docs-sgbd/sgbd/mevd172/) is a starting point.
-* Focus loss withdraws demand and stops publishing panel requests. On entry, the dispatcher clears any retained
-  image with a transparent 1024 × 374 PNG before submitting the first frame. The HMI session allows 40,000 image
-  updates, including clears. The last update clears the image, withdraws demand and leaves the page blank until
-  the HMI restarts. Helpers exit after inactivity. There is no global input hook. The panel and reader use
-  the app's RAM files and the shared reader lock. Persistent changes are confined to
-  `/var/opt/hmi/data/rw/Plugins/BoostSport`.
+* Focus loss withdraws demand. Re-entry discards earlier samples and restores dashes until fresh data arrives.
+  A model call already in progress may complete after focus loss. The dispatcher checks focus before continuing
+  and records accepted IDs so re-entry can clear even a partially updated number. The reader exits after
+  inactivity. Persistent changes are confined to `/var/opt/hmi/data/rw/Plugins/BoostSport`.
 
 ## Build and check from the repository root
 
@@ -73,6 +71,7 @@ Use QNX SDP 6.5 for x86, Python with Pillow, Node and the two Classic framework 
 
 ```sh
 python -B apps/boost-sport/build.py
+python -B apps/boost-sport/panel/test_panel.py
 node apps/boost-sport/installer/stage.js
 node apps/boost-sport/test_package.js
 npm test
@@ -80,8 +79,7 @@ npm test
 
 The local package test installs and removes all seven actual files on a disposable directory using the extracted
 framework libraries. The C++ tests in `tools/test/run_host_tests.sh` exercise the reader, both guards, faults and
-the page lifecycle.
-`python -B apps/boost-sport/panel/test_panel.py` also requires a host C compiler and zlib development files.
+the page lifecycle. The panel test checks the generated XML and image archive with Pillow.
 
 Use [Apps Manager](../../manager/README.md) with `build/payload/boost-sport`. The ZIP in
 `build/boost-sport/page` omits the arming marker and the Manager symbol map. Copying that ZIP alone is insufficient.
@@ -95,26 +93,24 @@ two minutes cannot disable the app, and only the second load within one boot sti
 `disable_aacp.txt` vetoes loading when detected. The guard cannot prevent a first crash or a loader fault before
 the guard runs.
 
-The page proves image updates once per installation. A trial visit writes `active` before its first image
-call, including an entry clear. After 20 seconds the page writes `displayed`, removes `active` and logs
-`image updates stable`. It logs `image stability proof not written` if it cannot write the proof. If the visit
-ends earlier, the page removes `active` after the last image call returns and tries again on the next visit.
-If the head unit goes down while `active` is there, the next start disables the app. After `displayed` exists
-no visit writes to flash, so
-switching the car off on the page is harmless.
+A trial visit writes `active` before selecting any models. After 20 seconds of focused refreshes without a
+failed update the page writes `displayed`, removes `active` and logs `image updates stable`. Unchanged data and
+the default dashes count because they need no calls. This records a working dispatch loop, not confirmation
+of pixels on screen. Leaving early removes `active` after any in-flight call returns. An interrupted trial
+leaves `active` without `displayed` and disables loading on the next start. With `displayed` in place later
+visits leave no marker. The guard covers early restart loops only.
 
 A reinstall removes `proven`, `displayed` and `active` once the new files are in place and before it arms them,
 so the new library proves itself. A page that keeps running from the replaced library compares the library file
 with the one it was loaded from and leaves these markers alone. When that lookup fails, the page writes no proof
-and tries again, and a display that is not proven yet stays blank for that visit.
+and tries again, and skips live updates for that visit.
 
-A fault while the page is shown (no frame from the painter, a refused image, a failed timer) ends that visit and
-clears the panel with up to three attempts while focused. The next visit tries again. After three faults the
-page stays blank until the next start of the head unit. Running out of image updates leaves the fault count alone.
+A failed model update, clock or timer ends that visit. The dispatcher tries to restore dashes and empty bars
+up to three times while focused. The next visit retries. After three faults live updates stop until restart.
 
 Verify on a parked vehicle. Check startup in Manager, open the page and compare RPM, signed torque and both
 temperatures against independent readings. Verify the stationary speed and the return to iDrive via Back.
-Export the page, reader and panel logs. Confirm units, byte order and nonzero RPM before relying on any reading.
+Export the page and reader logs. Confirm units, byte order and nonzero RPM before relying on any reading.
 Do not infer camera priority or stability from a successful build or an accepted image. Verify camera handoff
 separately under controlled conditions. If a guard trips, collect the logs before considering a reinstall.
 The Manager can remove the app. An interrupted first display leaves its `active` marker until a successful
