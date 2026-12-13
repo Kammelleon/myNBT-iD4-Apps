@@ -33,12 +33,20 @@ def spread(image, texts, left, right, baseline, size, spacing, red=True):
         left += width + gap
 
 
+# each number sits under its own value on the bar, which is 678 wide and starts 4 left of the image
 def scale_labels(limit, rpm):
-    image = Image.new("RGBA", (676, 22))
+    image = Image.new("RGBA", (712, 22))
     step = 1000 if rpm else NM_STEPS[limit]
-    texts = [str(i // 1000 if rpm else i) for i in range(0, limit+1, step)]
-    texts[-1] += " ×1000" if rpm else " NM"
-    spread(image, texts, 0, 675, 16, 15, 1, rpm)
+    values = range(0, limit+1, step)
+    face = font(15)
+    for value in values:
+        text = str(value // 1000 if rpm else value)
+        width = face.getlength(text) + len(text) - 1
+        x = max(0, value * 678 / limit - 4 - width / 2)
+        last = value == values[-1]
+        label(image, text, x, 16, 15, 1, RED if rpm and last else SCALE)
+    tail = "×1000" if rpm else "NM"
+    label(image, tail, x + width + 3, 16, 12, 0, RED if rpm else SCALE)
     return image
 
 
