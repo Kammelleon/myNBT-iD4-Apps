@@ -1,6 +1,6 @@
-"""Collect the car-tested build outputs into installer/payload (+ manifest.json with SHA-256 per file).
-Usage: python installer/make_payload.py [version]
-       python installer/make_payload.py [version] --built build/qnx-build-<time> [--pem-dir <folder>]
+"""Collect the car-tested build outputs into python-installer/payload (+ manifest.json with SHA-256 per file).
+Usage: python apps/android-auto-and-carplay/python-installer/make_payload.py [version]
+       python apps/android-auto-and-carplay/python-installer/make_payload.py [version] --built build/qnx-build-<time> [--pem-dir <folder>]
 version: as given; without it build_version() (user 2026-12-07): <date>-<commit>+CLEAN or +DIRTY.
 The payload contains binaries and the head-unit TLS identity; it is not committed (see .gitignore) but bundled into the
 release builds. Slots (user 2026-12-06): the files of one version (the real plugin libNbtAndroidAutoMain.so, its XML and
@@ -22,8 +22,8 @@ import sys
 import time
 from pathlib import Path
 
-REPO = Path(__file__).resolve().parent.parent
-OUT = REPO / 'installer' / 'payload'
+REPO = Path(__file__).resolve().parents[3]
+OUT = Path(__file__).resolve().parent / 'payload'
 RT = '/var/opt/hmi/data/rw/NbtAndroidAutoRT'
 PLUGIN = '/var/opt/hmi/data/rw/Plugins/NbtAndroidAuto'
 SLOT = '{slot}'   # the installer's slot folder, NbtAndroidAutoRT/slot-a or slot-b

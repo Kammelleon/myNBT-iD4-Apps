@@ -10,7 +10,7 @@ The stock NBT does not accept SSH logins, so SSH has to be unlocked once:
 
 - with **FeatureInstaller**. It can take several attempts, and the last step sometimes reports errors although SSH
   works: test the connection afterwards, e.g. `ssh root@169.254.199.99`;
-- or yourself through the debug serial port: [../docs/SSH-ACCESS-SERIAL.md](../docs/SSH-ACCESS-SERIAL.md).
+- or yourself through the debug serial port: [docs/SSH-ACCESS-SERIAL.md](../../../docs/SSH-ACCESS-SERIAL.md).
 
 The root password is given in this forum thread (about the NBT Evo in the Toyota Supra):
 [SSH access guide (supramkv.com)](https://www.supramkv.com/threads/ssh-access-guide-supra-nbtevo-headunit.24190/).
@@ -108,7 +108,7 @@ installed, straight through the car's gateway). `--dry-run` sends only the comma
 
 ## For developers
 
-- `python installer/make_payload.py [version]` collects the build's files into `installer/payload/`, with
+- `python apps/android-auto-and-carplay/python-installer/make_payload.py [version]` collects the build's files into `apps/android-auto-and-carplay/python-installer/payload/`, with
   `manifest.json` (SHA-256 per file): `slot/` the files of a slot (target `{slot}/<name>`), `plugin/` the loader and
   the manifest, `rt/` the files both slots share. The folder is not checked in.
 - The package version, which the installer writes into the slot (`version`) and Settings > About shows, is named as
@@ -116,6 +116,6 @@ installed, straight through the car's gateway). `--dry-run` sends only the comma
   `2026.12.07-b345a1ff` from a build here; then `+CLEAN` when the working tree had no change and the commit is on
   GitHub, else `+DIRTY` (modified or new files, or commits not pushed yet). `make_payload.py` without a version
   makes it so; `build_all.py` makes it before it builds.
-- `installer/build_windows.ps1` builds the Windows .exe, `installer/build_mac.sh` the app on a Mac.
+- `apps/android-auto-and-carplay/python-installer/build_windows.ps1` builds the Windows .exe, `apps/android-auto-and-carplay/python-installer/build_mac.sh` the app on a Mac.
 - For tests in a QNX VM there are hidden options `--key <ssh-key>` and `--root <test folder>`, which install below a
   test folder instead of the system.

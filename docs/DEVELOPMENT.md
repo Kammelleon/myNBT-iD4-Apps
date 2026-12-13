@@ -92,7 +92,7 @@ tar -xf local\jayjay.zip -C local\pem --strip-components=3 NBT-AndroidAuto-Pytho
 ### `password.txt`: the car's SSH password
 
 For `--install`, which installs on the car without asking. The first line of the file is the root password
-(see "First: SSH access" in the [installer README](../installer/README.md#first-ssh-access)):
+(see "First: SSH access" in the [installer README](../apps/android-auto-and-carplay/python-installer/README.md#first-ssh-access)):
 ```
 echo YOUR-PASSWORD>local\password.txt
 ```
@@ -147,16 +147,16 @@ Only build (no car needed):
 python tools\build\build_all.py
 ```
 
-`--compare installer\payload` compares the result with an installer payload (for example unpacked from a release
+`--compare apps\android-auto-and-carplay\python-installer\payload` compares the result with an installer payload (for example unpacked from a release
 ZIP); `--version` sets the start of the package version, `+CLEAN` or `+DIRTY` follows (default:
-`<UTC date>-<commit>`, see [installer/README.md](../installer/README.md#for-developers)); `-j N` runs N compilers at once (default: one per
+`<UTC date>-<commit>`, see [apps/android-auto-and-carplay/python-installer/README.md](../apps/android-auto-and-carplay/python-installer/README.md#for-developers)); `-j N` runs N compilers at once (default: one per
 CPU). It prints how long each part took and leaves:
 
 - `build/qnx-build-<time>/programs/` - all programs for the head unit, plus `boot.sh` / `restart.sh`
 - `build/qnx-build-<time>/plugin-resources/` - plugin XML, manifest and the text/image ZIPs
 - `build/qnx-build-<time>/build.log` - every compiler command and its output, with the comparison table
 - `build/qnx-build-<time>/work/` - the sources as they were compiled
-- `installer/payload/` - the installer payload, with the three `.pem` files in `local\pem\`
+- `apps/android-auto-and-carplay/python-installer/payload/` - the installer payload, with the three `.pem` files in `local\pem\`
 
 ### Testing the menus in the BMW NBT Emulator
 
@@ -278,11 +278,11 @@ read-only diagnostic option (`--registry-all`, 2026-11-08) than the shipped prog
 
 ## Installer and release
 
-1. `build_all.py` runs `python installer/make_payload.py <version> --built build/qnx-build-<time> --pem-dir local/pem`
-   itself (with the three PEM files): it collects everything into `installer/payload/` and writes `manifest.json` with SHA-256 per file. The PEM files are
+1. `build_all.py` runs `python apps/android-auto-and-carplay/python-installer/make_payload.py <version> --built build/qnx-build-<time> --pem-dir local/pem`
+   itself (with the three PEM files): it collects everything into `apps/android-auto-and-carplay/python-installer/payload/` and writes `manifest.json` with SHA-256 per file. The PEM files are
    the public NBT-AAD head-unit identity; take them from `rt/` of a release payload. (Without `--built` the script
    uses the original developer's private build folders.)
-2. `installer/build_windows.ps1` builds the Windows .exe, `installer/build_mac.sh` the macOS app (on a Mac).
+2. `apps/android-auto-and-carplay/python-installer/build_windows.ps1` builds the Windows .exe, `apps/android-auto-and-carplay/python-installer/build_mac.sh` the macOS app (on a Mac).
    paramiko must stay below 4 (the NBT only offers `ssh-rsa`).
 3. Test against the VM first: the installer has hidden options `--key <ssh key>` and `--root <test dir>` to install
    below a test folder instead of the system. Then test on a car.

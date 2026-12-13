@@ -193,7 +193,7 @@ FFmpeg 2.8.22 with only the H.264 decoder, LGPL 2.1 (no GPL or non-free parts). 
 so FFmpeg's `configure` and assembler cannot run with it (details in `tools/build/ffmpeg_qnx.py`):
 
 - `configure` ran once on Linux for a 32-bit x86 QNX target; its `config.h` / `config.asm` were adjusted for QNX 6.5
-  and GCC 4.4.2 and are kept in `third_party/ffmpeg-config/` with the list of needed files and their SHA-256.
+  and GCC 4.4.2 and are kept in `apps/android-auto-and-carplay/third_party/ffmpeg-config/` with the list of needed files and their SHA-256.
 - `build_all.py` clones FFmpeg `n2.8.22` once into `local/`, checks every file, assembles the 22 assembly files with
   yasm 1.3.0 (on Windows always the official `yasm-1.3.0-win64.exe`, downloaded once into `local/`, SHA-256 checked) and
   puts sources and objects into the work folder.

@@ -47,17 +47,17 @@ Tested on a BMW F07 (2014) with the original NBT and a OnePlus 7 Pro.
   - Checks beforehand QNX, `/var/opt/hmi/data/rw`, NmeCmdLine, Cinemo XML, DSI library, DisplayManager and a
     possibly installed NbtAad.
   - Every file: `.tmp` → read back and compare → chmod → mv. The plugin manifest comes last.
-- **Payload:** `make_payload.py` collects the payload into `installer/payload/` (+ manifest.json with SHA-256).
+- **Payload:** `make_payload.py` collects the payload into `apps/android-auto-and-carplay/python-installer/payload/` (+ manifest.json with SHA-256).
   - Sources: `build/aa-entry-20261106/` (service, knob, hwvideo, decoder, plugin) and
     `build/native-prototype-20261106/package/` (accessory_window, fifo_http, PEMs).
   - Aborts if `libNbtAndroidAuto.so` is older than `aa_entry_plugin.cpp`.
 - **Builds:**
-  - `build_windows.ps1` → `installer/dist/NBT-AndroidAuto-Installer.exe` (onefile, about 18 MB, window starts, tested).
+  - `build_windows.ps1` → `apps/android-auto-and-carplay/python-installer/dist/NBT-AndroidAuto-Installer.exe` (onefile, about 18 MB, window starts, tested).
   - `build_mac.sh` → .app, must be built on a Mac, unsigned. Alternatively `python3 nbt_aa_installer.py`.
 
 **Status 8.11.2026:**
 - The plugin was rebuilt without restart code (18085 bytes, logic as in the 30-min test).
-- The payload is version 2026.11.08. installer/dist/NBT-AndroidAuto-Installer.exe is built with this payload and
+- The payload is version 2026.11.08. apps/android-auto-and-carplay/python-installer/dist/NBT-AndroidAuto-Installer.exe is built with this payload and
   paramiko 3.5.1.
 - Tested in the QNX VM via a --root test folder: install, update (15 s), logs ZIP and uninstall
   run without errors, oot.sh passes sh -n, no .tmp leftovers remain.
@@ -65,7 +65,7 @@ Tested on a BMW F07 (2014) with the original NBT and a OnePlus 7 Pro.
 
 **Important findings:**
 - **paramiko must be < 4:** The NBT (like the VM) has OpenSSH 5.2 and only offers ssh-rsa host keys.
-  paramiko 4+ rejects that ("Incompatible ssh peer"). Fixed in installer/requirements.txt and the build scripts.
+  paramiko 4+ rejects that ("Incompatible ssh peer"). Fixed in apps/android-auto-and-carplay/python-installer/requirements.txt and the build scripts.
 - **Smart App Control blocks the unsigned .exe:** Windows 11 with Smart App Control switched on (active on this
   PC) reports "An application control policy has blocked this file".
   - For the release a code signature is needed (e.g. free via SignPath Foundation for open source, or a

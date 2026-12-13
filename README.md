@@ -96,7 +96,7 @@ road speed, signed torque, coolant and oil temperatures. Its stopwatch opens an 
 **Android Auto and CarPlay** is one app ([apps/android-auto-and-carplay](apps/android-auto-and-carplay/README.md)):
 Android Auto starts with an Android phone, CarPlay with an iPhone, both over USB. You can install, update or remove it
 with the [myNBT Apps Manager](manager/README.md#mynbt-apps-manager)
-or the [older Python installer](installer/README.md).
+or the [older Python installer](apps/android-auto-and-carplay/python-installer/README.md).
 
 ## Install
 
@@ -116,7 +116,7 @@ After installing, [restart iDrive](apps/android-auto-and-carplay/runtime/reset/R
 For the Python installer:
 
 1. **Get the installer**: on Windows the `.exe`, on other systems the Python version
-   ([how to run it](installer/README.md#without-the-app-windows-macos-linux)).
+   ([how to run it](apps/android-auto-and-carplay/python-installer/README.md#without-the-app-windows-macos-linux)).
 2. **Connect the laptop** with the ENET cable and turn the ignition on.
 3. **Run the installer**, enter the NBT's IP address and the root password, and click **Install / Update**. Every file
    shows up as `write` (copied and checked) or `same` (already on the head unit). If it ends with **Slot A is
@@ -141,12 +141,12 @@ For the Python installer:
 **Removing:** click **Uninstall** in the installer, then restart the head unit.
 
 The installer only writes to its own two folders, checks every file it copies and never saves your password
-([installer/README.md](installer/README.md)). It keeps two versions side by side, slot A and slot B: by default a new version goes
+([apps/android-auto-and-carplay/python-installer/README.md](apps/android-auto-and-carplay/python-installer/README.md)). It keeps two versions side by side, slot A and slot B: by default a new version goes
 into the slot that is not running, so the one you are running stays. You can switch between them on the About page (OPTION on the CarPlay /
 Android Auto page, then Settings > About); the other version starts after a reboot. If a new version crashes before
 it has run for 2 minutes once, it is skipped from then on and the other one starts instead; after those first 2
 minutes it is trusted (an older version of valinet's that writes no proof is checked at every start). If iDrive does not come up properly, a USB stick with a `disable_aacp.txt` file on it switches
-the whole thing off ([details](installer/README.md#slots-and-the-usb-stick)).
+the whole thing off ([details](apps/android-auto-and-carplay/python-installer/README.md#slots-and-the-usb-stick)).
 
 ## Reporting problems
 

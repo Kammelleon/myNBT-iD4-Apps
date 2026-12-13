@@ -13,8 +13,8 @@ What it does:
   4. puts all of it with src/ into build/qnx-build-<time>/work/ and compiles it there (tools/build/build_qnx.py)
   5. writes the programs to build/qnx-build-<time>/programs/ and creates the plugin's text/image files
   6. optionally compares the result with an installer payload (byte by byte, also with symbols stripped)
-  7. makes the installer payload with local/pem/{cert,key,ca}.pem (installer/make_payload.py)
-  8. with --install: installs the payload on the car and reboots the head unit (installer/nbt_aa_installer.py; the
+  7. makes the installer payload with local/pem/{cert,key,ca}.pem (apps/android-auto-and-carplay/python-installer/make_payload.py)
+  8. with --install: installs the payload on the car and reboots the head unit (apps/android-auto-and-carplay/python-installer/nbt_aa_installer.py; the
      root password comes from local/password.txt, checked at the start, so the rest runs unattended)
   9. with --emulator <folder>: starts the BMW NBT Emulator (github.com/DAviS0d/BMW-NBT-Emulator) with the plugin in
      its image, to test the menus without a car (tools/emulator/emulator.py)
@@ -24,7 +24,7 @@ its own git, MinGit).
 Examples:
   python tools/build/build_all.py --install
   python tools/build/build_all.py --emulator D:\\BMW-NBT-Emulator
-  python tools/build/build_all.py --compare installer/payload
+  python tools/build/build_all.py --compare apps/android-auto-and-carplay/python-installer/payload
 """
 import argparse
 import hashlib
@@ -52,6 +52,7 @@ from mbedtls_empty_name import patch_x509_empty_name
 ROOT = Path(__file__).resolve().parents[2]
 NBT_AAD_URL = "https://github.com/Sq00ky/Supra-iDrive6-Android-Auto"
 NBT_AAD = ROOT / "local/reference-nbt-aad"
+INSTALLER = ROOT / "apps/android-auto-and-carplay/python-installer"
 NBT_AAD_REVISION = "41975f269b065dbdbc77af9f568387cd22b9ed27"
 MBEDTLS_VERSION = "3.6.7"
 MBEDTLS_SHA256 = "a7e8bcbec0e6f761b4af24f25677626b35f762f68eef79c08677a363212d11f6"
@@ -59,7 +60,7 @@ MBEDTLS_URL = ("https://github.com/Mbed-TLS/mbedtls/releases/download/mbedtls-%s
                % (MBEDTLS_VERSION, MBEDTLS_VERSION))
 # Mbed TLS options the QNX 6.5 gcc 4.4 cannot build
 MBEDTLS_DISABLED = ["MBEDTLS_AESNI_C", "MBEDTLS_HAVE_ASM", "MBEDTLS_PADLOCK_C"]
-# payload binaries built here (installer/payload/<name>)
+# payload binaries built here (python-installer/payload/<name>)
 PROGRAMS = {"oneplus_native": "slot", "native_service": "slot", "decode_runner": "slot", "fifo_http": "slot",
             "accessory_window": "slot", "nbt_knob": "slot", "nbt_hwvideo": "slot", "nbt_cluster": "slot",
             "libNbtAndroidAuto.so": "plugin", "libNbtAndroidAutoMain.so": "slot", "nbt_reset": "slot", "nbt_key": "test",
@@ -178,9 +179,9 @@ def add_expected(archive, payload):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--compare", type=Path, help="installer payload folder to compare with (e.g. installer/payload)")
+    parser.add_argument("--compare", type=Path, help="installer payload folder to compare with (e.g. the python-installer/payload)")
     parser.add_argument("--version", help="the start of the package version, +CLEAN or +DIRTY follows (default: "
-                                          "<UTC date>-<commit>; installer/make_payload.py build_version())")
+                                          "<UTC date>-<commit>; python-installer/make_payload.py build_version())")
     parser.add_argument("-j", "--jobs", type=int, help="compiler runs at once (default: one per CPU)")
     parser.add_argument("--install", action="store_true",
                         help="then install the payload on the car and reboot the head unit")
@@ -209,25 +210,25 @@ def main():
     car = car_login(args.car) if args.install else None
     local_setup.use_mingit()
     # before the build: +CLEAN / +DIRTY describe the sources it starts from
-    sys.path.insert(0, str(ROOT / "installer"))
+    sys.path.insert(0, str(INSTALLER))
     from make_payload import build_version
     version = build_version(args.version)
     print("package version", version)
     fetch_nbt_aad(NBT_AAD)
     out = build(args.compare, args.jobs)
-    subprocess.run([sys.executable, str(ROOT / "installer/make_payload.py"), version, "--built", str(out),
+    subprocess.run([sys.executable, str(INSTALLER / "make_payload.py"), version, "--built", str(out),
                     "--pem-dir", str(local_setup.AA_PEM)], check=True)
     if car:
         install_on_car(*car, force=args.force, dry_run=args.dry_run, slot=args.slot)
     if args.emulator:
-        emulator.deploy(args.emulator, ROOT / "installer/payload", local_setup.LOCAL / "emulator",
+        emulator.deploy(args.emulator, INSTALLER / "payload", local_setup.LOCAL / "emulator",
                         phone=args.phone)
     print("done in", build_qnx.duration(time.monotonic() - started))
     return 0
 
 
 def installer():
-    sys.path.insert(0, str(ROOT / "installer"))
+    sys.path.insert(0, str(INSTALLER))
     import nbt_aa_installer
     return nbt_aa_installer
 
@@ -248,7 +249,7 @@ def car_login(host):
 
 
 def install_on_car(host, password, force=False, dry_run=False, slot=None):
-    """The fresh installer/payload onto the car (as installer --cli install), then the reboot. dry_run: only the
+    """The fresh python-installer/payload onto the car (as installer --cli install), then the reboot. dry_run: only the
     commands that read are sent, the others printed, no reboot (the installer's safety net, user 2026-12-07)."""
     tool = installer()
     try:

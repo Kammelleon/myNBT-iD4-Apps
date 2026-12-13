@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Test of what "Save logs" does on the PC, without a head unit:  python installer/test_installer_safety.py
+"""Test of what "Save logs" does on the PC, without a head unit:  python apps/android-auto-and-carplay/python-installer/test_installer_safety.py
 
 The privacy filter (scrub, privacy.txt) and the session journal's summary (summary.txt). save_logs() runs for real: its
 shell commands are executed by a POSIX sh below a folder that stands for the head unit (the installer's own --root

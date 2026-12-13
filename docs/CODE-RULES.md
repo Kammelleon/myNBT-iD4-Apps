@@ -50,7 +50,7 @@ In this file `runtime/`, `core/` and their folders are the ones in `apps/android
 
 A file that needs a section banner is two files.
 
-Code under another licence (`platform/most`, `platform/dsi`, the NBT-AAD session core, `third_party/`) keeps its
+Code under another licence (`platform/most`, `platform/dsi`, the NBT-AAD session core, the phone app's `third_party/`) keeps its
 original shape and notices. The limits do not apply to it, and any of its headers may be included.
 
 ## Names

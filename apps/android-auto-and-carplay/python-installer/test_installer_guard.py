@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Copyright (C) 2026 Valentin Radu
-"""The installer's safety net (user 2026-12-07): python installer/test_installer_guard.py
+"""The installer's safety net (user 2026-12-07): python apps/android-auto-and-carplay/python-installer/test_installer_guard.py
 
 A stand-in head unit (no SSH) runs the real install, uninstall and "Save diagnostic logs" with the payload in
-installer/payload: every command they send must pass the check, the slot cleanup must not see '.' and '..' (the head
+apps/android-auto-and-carplay/python-installer/payload: every command they send must pass the check, the slot cleanup must not see '.' and '..' (the head
 unit's ls lists them for root), and the dry run must send only commands that read. Then the commands the check must
 refuse: the two of the 2026-12-07 slot cleanup and others outside our folders."""
 import os

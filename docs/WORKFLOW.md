@@ -11,8 +11,8 @@ Set this once per `cmd` window; every car command below starts with `%CAR%`:
 set CAR=ssh -oHostKeyAlgorithms=+ssh-rsa -oPubkeyAcceptedAlgorithms=+ssh-rsa -oMACs=+hmac-sha1 -oPreferredAuthentications=password,keyboard-interactive -oPubkeyAuthentication=no -oIdentitiesOnly=yes root@169.254.199.99
 ```
 
-For the root password see "First: SSH access" in the [installer README](../installer/README.md#first-ssh-access). SSH has to be enabled once first: see
-[First: SSH access](../installer/README.md#first-ssh-access) or the free serial method in
+For the root password see "First: SSH access" in the [installer README](../apps/android-auto-and-carplay/python-installer/README.md#first-ssh-access). SSH has to be enabled once first: see
+[First: SSH access](../apps/android-auto-and-carplay/python-installer/README.md#first-ssh-access) or the free serial method in
 [SSH-ACCESS-SERIAL.md](SSH-ACCESS-SERIAL.md).
 
 The head unit's shell has no `head`: use `sed 3q` instead (`tail` exists). Its `grep` has no `-A` / `-B`.
@@ -35,8 +35,8 @@ everything anyway, add `--force`; another head unit address: `--car <ip>`. It in
 running (2026-12-06), so the version before stays as the fallback; to keep a trusted version in one slot and test in
 the other, install with the installer's `--slot b` (Settings > About in iDrive shows and switches the slots).
 
-Separately: `python tools\build\build_all.py` only builds; `python installer\nbt_aa_installer.py --cli install` installs
-the last payload; `python installer\nbt_aa_installer.py --cli reboot` reboots. Or on the car: ConnectedDrive → CarPlay /
+Separately: `python tools\build\build_all.py` only builds; `python apps\android-auto-and-carplay\python-installer\nbt_aa_installer.py --cli install` installs
+the last payload; `python apps\android-auto-and-carplay\python-installer\nbt_aa_installer.py --cli reboot` reboots. Or on the car: ConnectedDrive → CarPlay /
 Android Auto → **Restart system**.
 
 Undo the last patch before it is pushed: `git reset --hard HEAD~1`. Undo a pushed commit: `git revert <commit>`.

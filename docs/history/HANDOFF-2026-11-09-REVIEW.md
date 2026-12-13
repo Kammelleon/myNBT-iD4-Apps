@@ -34,7 +34,7 @@ The user logs in via SSH. Car parked, no route active.
      cluster, second decoder). Otherwise clearly decline to the user. Expectation from the drive capture: 1 image every 1–4 s.
 3. **Install fixes:** copy the plugin to `build/aa-entry-20261106/NbtAndroidAuto/`, `native_service` and
    `decode_runner` to `build/aa-entry-20261106/`, then `scripts/Update-NbtAaPackage.ps1`. Active after an
-   iDrive restart. Then rebuild the installer: `installer/make_payload.py`, `installer/build_windows.ps1`.
+   iDrive restart. Then rebuild the installer: `apps/android-auto-and-carplay/python-installer/make_payload.py`, `apps/android-auto-and-carplay/python-installer/build_windows.ps1`.
 4. **Hardware decoding only with the user's OK:** `decode_runner` to `/fs/ram3/nbt-center-test`, then
    `car-hwdec-ram-test.sh` with `sh -s 1`, phone connected.
    - Check: picture present, smoother, `decoder-N.log` ("Video decoded fps").

@@ -9,7 +9,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path[:0] = [str(ROOT / 'installer'), str(Path(__file__).resolve().parent)]
+sys.path[:0] = [str(ROOT / 'apps' / 'android-auto-and-carplay' / 'python-installer'), str(Path(__file__).resolve().parent)]
 
 import nbt_aa_installer as installer
 from record_phone_inputs import CURRENT_JOURNAL, LOG_LINES, OLDER_JOURNAL, PAYLOAD, corpora

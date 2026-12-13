@@ -8,5 +8,9 @@ in an Android phone or an iPhone and the matching projection starts.
 - `runtime/`: the programs on the head unit that both use: the supervisor, decoder, iDrive page, knob, cluster, reset
   and the boot scripts.
 - `core/`: the headers and modules those programs share, with the list of state files in `core/contract/`.
+- [python-installer/](python-installer/README.md): the older installer for Windows, macOS and Linux and
+  `make_payload.py`, which collects the phone package.
+- `third_party/ffmpeg-config/`: FFmpeg's configuration for `nbt_decoder`.
+- `config/ssh_config.example`: the SSH settings of the old QNX build VM.
 
 Licensing: [LICENSE.md](LICENSE.md).

@@ -212,7 +212,7 @@ and sound).
 
 Page 56. [ ] Enable persistent logging * (`session-logs` in the package, off by default). boot.sh reads it at the next
 start of the service: the session programs' logs go to the package's logs folder instead of RAM, and native_service
-keeps that folder and `logs.prev` under 20 MB (`installer/payload/slot/boot.sh`). Under it, in grey and only while
+keeps that folder and `logs.prev` under 20 MB (`apps/android-auto-and-carplay/python-installer/payload/slot/boot.sh`). Under it, in grey and only while
 logging is on or was on at this start (`/fs/ram3/nbt-aa-logging`, boot.sh): whether it runs ("since the last start",
 "starts after a reboot", "stops after a reboot"), the sessions logged (CarPlay's and Android Auto's session logs in
 `logs` and `logs.prev`), the space the two folders take of the 20 MB, and the free and whole size of the storage they

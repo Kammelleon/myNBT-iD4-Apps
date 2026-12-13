@@ -5,7 +5,7 @@ The emulator boots the original NBT firmware image in QEMU, with nothing on disk
 installed into it the usual way. Instead this builds a copy of its native-profile image with the plugin inside:
 
   - the plugin's six files go into the image under /boot/aa/NbtAndroidAuto: the loader and the manifest
-    (installer/payload/plugin/), the real plugin, its XML and its texts and images (installer/payload/slot/);
+    (apps/android-auto-and-carplay/python-installer/payload/plugin/), the real plugin, its XML and its texts and images (apps/android-auto-and-carplay/python-installer/payload/slot/);
   - the startup script copies them as the installer does on the car, right before HmiMain3D starts (its RAM disk):
     the loader and the manifest to /var/opt/hmi/data/rw/Plugins/NbtAndroidAuto, the others to slot a
     (NbtAndroidAutoRT/slot-a, with the payload's version in its version file; the slot file says a), and creates
@@ -50,7 +50,7 @@ get to the main menu.
 
 See tools/emulator/README.md for the stability notice overlay.
 
-Standalone, with the plugin files already in installer/payload (plugin/ and slot/):
+Standalone, with the plugin files already in apps/android-auto-and-carplay/python-installer/payload (plugin/ and slot/):
   python tools/emulator/emulator.py <emulator folder> [--phone carplay|android|none] [--no-overlay]
 (--phone: the session it plays, CarPlay by default; none = native_service running without a phone)
 """
@@ -66,7 +66,7 @@ from overlay_build import build_overlay
 
 NATIVE_IFS = "work/bridge-v2/ifs/walthread_keyboard_dma_v2_native.ifs"
 RUNNER = "work/graphics-port/hmi-runner"
-# the plugin's files in the payload (installer/payload/<folder>/<name>), as the installer places them: the loader and
+# the plugin's files in the payload (apps/android-auto-and-carplay/python-installer/payload/<folder>/<name>), as the installer places them: the loader and
 # the manifest in Plugins/NbtAndroidAuto, the rest in a slot (user 2026-12-06)
 PLUGIN_FILES = ("libNbtAndroidAuto.so", "NbtAndroidAuto.manifest")
 SLOT_FILES = ("libNbtAndroidAutoMain.so", "NbtAndroidAuto.xml", "NbtAndroidAuto_ALL_Texts.zip",
@@ -352,7 +352,7 @@ PHONES = ("carplay", "android", "none")
 
 
 def deploy(emulator, payload, folder, phone=None, overlay=True):
-    """Build the image with the plugin from the payload (installer/payload) into folder/ and start the emulator on it;
+    """Build the image with the plugin from the payload (apps/android-auto-and-carplay/python-installer/payload) into folder/ and start the emulator on it;
     with nbt_knob and the emulated session when nbt_knob builds; phone: the session it plays (PHONES, default
     EMULATED_PHONE); overlay enables the stability notice over iDrive."""
     global EMULATED_PHONE
@@ -404,4 +404,4 @@ if __name__ == "__main__":
     if len(arguments) != 1:
         raise SystemExit("usage: python tools/emulator/emulator.py <emulator folder> [--phone carplay|android|none] "
                          "[--no-overlay]")
-    deploy(arguments[0], ROOT / "installer/payload", ROOT / "local/emulator", phone, "--no-overlay" not in sys.argv)
+    deploy(arguments[0], ROOT / APP / "python-installer/payload", ROOT / "local/emulator", phone, "--no-overlay" not in sys.argv)

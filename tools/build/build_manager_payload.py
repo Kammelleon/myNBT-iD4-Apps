@@ -18,7 +18,7 @@ def run(*command):
 
 
 def stage_phone():
-    source = REPOSITORY / "installer" / "payload"
+    source = REPOSITORY / "apps" / "android-auto-and-carplay" / "python-installer" / "payload"
     target = REPOSITORY / "build" / "payload" / "phone"
     if target.resolve() != target:
         raise ValueError(f"Phone staging folder resolves outside its expected path: {target}")
@@ -26,7 +26,8 @@ def stage_phone():
     if target.exists():
         shutil.rmtree(target)
     if not (source / "manifest.json").is_file():
-        print("Phone payload missing: run installer/make_payload.py to stage CarPlay and Android Auto.", flush=True)
+        print("Phone payload missing: run apps/android-auto-and-carplay/python-installer/make_payload.py to stage CarPlay "
+              "and Android Auto.", flush=True)
         return
     shutil.copytree(source, target)
     print(f"Phone payload staged: {target}", flush=True)

@@ -1,7 +1,7 @@
 # Handoff 2026-11-12: Android Auto sound, stability, input delay
 
 Status after the sessions of 11 and 12.11.2026. Everything described here is installed on the car unless
-noted otherwise. The installer (`installer/payload`, exe) is **not** at this state.
+noted otherwise. The installer (`apps/android-auto-and-carplay/python-installer/payload`, exe) is **not** at this state.
 
 ## Access (short)
 
@@ -345,7 +345,7 @@ attributes, a blocking read would hold up everything else).
 ## Backups
 
 - `build/aa-entry-20261106/prev-20261112-pacing/` (state with fps limit, before flow control; the old `fifo_http`
-  is in `installer/payload`)
+  is in `apps/android-auto-and-carplay/python-installer/payload`)
 - `build/aa-entry-20261106/prev-20261111/` (programs before 11.11., plugin .so + .xml before the changeover)
 - `build/aa-entry-20261106/prev-before-aud/` (before the end-of-picture marker)
 

@@ -179,6 +179,6 @@ label is not found, and a 17 character build name may be replaced. Look through 
 - The journal and the log limits: `apps/android-auto-and-carplay/runtime/supervisor/test_native_journal_host.c`, and with real files and the
   service's own code `apps/android-auto-and-carplay/runtime/supervisor/test_native_guard_host.c` (needs `fork()`: Linux, not Windows); the summary
   line and the repeat limit: `apps/android-auto-and-carplay/carplay/util/test_util_host.c`; the time in `knob.log`: `apps/android-auto-and-carplay/core/knob/test_log_stamp_host.cpp`; the
-  installer's summary and filter: `installer/test_installer_safety.py`.
+  installer's summary and filter: `apps/android-auto-and-carplay/python-installer/test_installer_safety.py`.
 
 Not checked: the head unit's own commands (`pidin info`, `df -k /fs/ram3`) and the cost of the close watch there.

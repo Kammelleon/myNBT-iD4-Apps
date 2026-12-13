@@ -57,7 +57,7 @@ for scale settings, startup protection and unverified hardware behavior.
 
 One app installs both: Android Auto starts with an Android phone, CarPlay with an iPhone, both over USB. Use the
 Apps Manager or the
-[older Python installer](../installer/README.md).
+[older Python installer](../apps/android-auto-and-carplay/python-installer/README.md).
 
 ## myNBT Apps Manager
 
@@ -171,7 +171,7 @@ npm run dist
 ```
 
 `build_manager_payload.py` builds the iDrive pages and stages them in `build/payload/`. Build the phone package with
-`installer/make_payload.py` first so the staging script can copy it to `build/payload/phone/`. `npm run dist` packs the
+`apps/android-auto-and-carplay/python-installer/make_payload.py` first so the staging script can copy it to `build/payload/phone/`. `npm run dist` packs the
 Apps Manager and staged payloads into `build/installer/`. `npm start` runs the app from source.
 
 Tests: `tools/test/run_host_tests.sh` (Linux or the `qnx-open-host` container) and `npm test`.

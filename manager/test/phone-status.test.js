@@ -117,7 +117,7 @@ test('phone remote refuses a command before reaching the transport', async () =>
 });
 
 test('the Apps Manager accepts exactly the files make_payload.py can produce', async () => {
-  const source = await fs.readFile(join(ROOT, 'installer', 'make_payload.py'), 'utf8');
+  const source = await fs.readFile(join(ROOT, 'apps', 'android-auto-and-carplay', 'python-installer', 'make_payload.py'), 'utf8');
   const slot = [...new Set([...source.matchAll(/SLOT \+ '\/([^']+)'/g)].map(([, name]) => name))].sort();
   const runtime = [...source.matchAll(/RT \+ '\/([^']+)'/g)].map(([, name]) => name);
   assert.deepEqual([...SLOT_FILES].sort(), slot);

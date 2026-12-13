@@ -68,7 +68,7 @@ The tables give the target of stage 5. Stage 2 moved whole files, names unchange
 | `knob/nbt_cluster.cpp` | `apps/android-auto-and-carplay/runtime/cluster/` |
 | `nbt_native_service.c`, `nbt_journal.h` and their tests | `apps/android-auto-and-carplay/runtime/supervisor/` |
 | `decoder/nbt_decoder.c`, `nbt_hwdec.h`, `nbt_panel_font.h` | `apps/android-auto-and-carplay/runtime/decoder/` |
-| `decoder/ffmpeg/` | `third_party/ffmpeg-config/`; the configure line recorded in its `config.h` keeps the old path, since FFmpeg compiles that text in |
+| `decoder/ffmpeg/` | `apps/android-auto-and-carplay/third_party/ffmpeg-config/`; the configure line recorded in its `config.h` keeps the old path, since FFmpeg compiles that text in |
 | `nbt_decode_runner.c`, `nbt_fifo_http.c`, `accessory_window.c`, `knob/nbt_hwvideo.cpp`, `h264_sps_timing.hpp` and their tests | `apps/android-auto-and-carplay/runtime/legacy-video/` |
 | `knob/nbt_key.cpp`, `idrive/nbt_hmi_peek.c`, `audio/nbt_a2i_beep.c` | `tools/car/` |
 | `idrive/aa_entry_plugin.cpp`, `nbt_image_abi.hpp`, `NbtAndroidAuto.xml`, `.manifest`, `make_aa_entry_resources.py` | `apps/android-auto-and-carplay/runtime/hmi-plugin/` |
@@ -86,7 +86,7 @@ The tables give the target of stage 5. Stage 2 moved whole files, names unchange
 | `src/android_auto/decoder/nbt_decoder.c` | `apps/android-auto-and-carplay/runtime/decoder/main.c` + `core/video/*` + `platform/nvideo`, `platform/wal`, `platform/kd` |
 | `src/android_auto/decoder/nbt_hwdec.h` | `core/video/decode/picture_info.h` |
 | `src/android_auto/decoder/nbt_panel_font.h` | `core/video/panel/font.h` |
-| `src/android_auto/decoder/ffmpeg/` | `third_party/ffmpeg-config/` |
+| `src/android_auto/decoder/ffmpeg/` | `apps/android-auto-and-carplay/third_party/ffmpeg-config/` |
 | `src/android_auto/knob/nbt_knob.cpp` | `apps/android-auto-and-carplay/runtime/knob/main.cpp` + `core/input/*`, `core/audio/*`, `core/telephony/*`, `core/cluster/lists/` |
 | `src/android_auto/knob/nbt_cluster.cpp`, `kombi_list.hpp` | `apps/android-auto-and-carplay/runtime/cluster/main.cpp` + `core/cluster/*` |
 | `src/android_auto/knob/log_stamp.hpp` | `apps/android-auto-and-carplay/core/base/log_stamp.hpp` |

@@ -12,7 +12,7 @@ Old experiments and unused sources are on the `attic` branch.
 | `apps/android-auto-and-carplay/carplay/`, `apps/android-auto-and-carplay/android-auto/` | the two phone sessions |
 | `apps/android-auto-and-carplay/core/contract/` | the names of the files the programs share in `/fs/ram3`, one header per topic |
 | `platform/most-dsi/` | the MOST/DSI client and iDrive controller decoder from NBT-AAD |
-| `third_party/ffmpeg-config/` | FFmpeg's configuration for `nbt_decoder` |
+| `apps/android-auto-and-carplay/third_party/ffmpeg-config/` | FFmpeg's configuration for `nbt_decoder` |
 | `tools/build/` | the build, the same-build proof, the toolchain smoke test |
 | `tools/check/` | the code rule checker and its baseline |
 | `tools/test/` | tests that run in a QNX VM or against a test client |
@@ -57,7 +57,7 @@ settings, and the slots `slot-a/` and `slot-b/`, each a complete version) and `/
 | `accessory_window` | `apps/android-auto-and-carplay/runtime/legacy-video/accessory_window.c` | Adapted from NBT-AAD. |
 | `nbt_knob` | `apps/android-auto-and-carplay/runtime/knob/` + `platform/most-dsi/` | |
 | `nbt_hwvideo` | `apps/android-auto-and-carplay/runtime/legacy-video/nbt_hwvideo.cpp` + `platform/most-dsi/` | Background: [HW-VIDEO-PATH.md](HW-VIDEO-PATH.md). |
-| `nbt_decoder` | `apps/android-auto-and-carplay/runtime/decoder/` + FFmpeg 2.8.22 (`third_party/ffmpeg-config/`, `tools/build/ffmpeg_qnx.py`, `tools/build/build_qnx.py`) | Decoder mode (default, `decoder.off` = the old path). Background: [DECODER.md](DECODER.md). |
+| `nbt_decoder` | `apps/android-auto-and-carplay/runtime/decoder/` + FFmpeg 2.8.22 (`apps/android-auto-and-carplay/third_party/ffmpeg-config/`, `tools/build/ffmpeg_qnx.py`, `tools/build/build_qnx.py`) | Decoder mode (default, `decoder.off` = the old path). Background: [DECODER.md](DECODER.md). |
 | `nbt_cluster` | `apps/android-auto-and-carplay/runtime/cluster/nbt_cluster.cpp` + `platform/most-dsi/` | This project's version (roundabout exits and lanes for CarPlay). Background: [CLUSTER-HUDTERMINAL.md](CLUSTER-HUDTERMINAL.md). |
 | `nbt_carplay` | `apps/android-auto-and-carplay/carplay/` + lwIP, Monocypher, Mbed TLS, libopus, FAAD2 | An iPhone instead of an Android phone: the whole CarPlay session, same FIFOs and state files. GPLv3. Its route guidance for the cluster (`apps/android-auto-and-carplay/carplay/link/iap2/iap2.c`, `nav.state`) is this project's. Background: [CARPLAY.md](CARPLAY.md). |
 | `libnbt_a2i_shim.so` | `apps/android-auto-and-carplay/carplay/calls/a2i/shim.c`, `apps/android-auto-and-carplay/runtime/boot/nbt-a2i-shim.sh` | CarPlay calls in the car's hands-free audio while "Maintain Bluetooth" is ticked. GPLv3. |

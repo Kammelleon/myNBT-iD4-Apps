@@ -24,9 +24,9 @@ __pycache__/
 venv/
 
 # Installer build output (payload and apps are release assets, not source)
-/installer/payload/
-/installer/dist/
-/installer/build/
+/apps/android-auto-and-carplay/python-installer/payload/
+/apps/android-auto-and-carplay/python-installer/dist/
+/apps/android-auto-and-carplay/python-installer/build/
 *.spec
 
 # Apps Manager: packages and the payload it carries
