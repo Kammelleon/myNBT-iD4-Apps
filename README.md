@@ -62,8 +62,6 @@ the head unit and installs them over the ENET cable in a few clicks.
 
 ## Apps
 
-Every app is installed, updated and removed on its own.
-
 | | |
 |---|---|
 | <img src="docs/images/android-auto-and-carplay.png" alt="Android Auto and CarPlay" width="420"> | **[Android Auto and CarPlay](#android-auto-and-carplay)**<br>Android Auto from an Android phone or CarPlay from an iPhone, on the USB cable or wirelessly through a bridge board. Full screen, with the iDrive controller, steering wheel, car microphone and sound over USB. |
