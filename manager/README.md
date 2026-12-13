@@ -176,6 +176,13 @@ Apps Manager and staged payloads into `build/installer/`. `npm start` runs the a
 
 Tests: `tools/test/run_host_tests.sh` (Linux or the `qnx-open-host` container) and `npm test`.
 
+### Demo mode
+
+`npm run demo` opens the Apps Manager with a pretend head unit, so every screen can be tried without a car. Nothing is
+sent over the network. The **Demo** menu switches what the pretend head unit does: which apps it has installed, what
+the search finds, whether Connect works, whether install and uninstall succeed or fail, which network adapters the PC
+has, and a slow speed to watch each install step. A red **DEMO** badge stays in the corner.
+
 ## Credits and license
 
 - Created by **Kamil Bugla** ([Kammelleon](https://github.com/Kammelleon)).
