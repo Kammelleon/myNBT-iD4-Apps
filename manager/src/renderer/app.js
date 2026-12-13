@@ -15,6 +15,9 @@ let running = 'install';
 const states = new Map();
 // apps whose package on the head unit differs from the one in this build, found by Check for updates
 const updates = new Set();
+// values typed for an app stay until it is installed or the head unit changes; until then the fields show the head
+// unit's values, then the defaults
+const editedSettings = new Map();
 let apps = [];
 let selected;
 let connected = false;
@@ -66,6 +69,7 @@ function render() {
   byId('connect').textContent = connected ? 'Disconnect' : 'Connect';
   byId('restart').hidden = !connected;
   for (const input of byId('settings-fields').querySelectorAll('input')) input.disabled = busy;
+  if (descriptor?.settingsFields && !editedSettings.has(descriptor.id)) fillSettings(descriptor, savedSettings(descriptor));
   byId('settings-reset').disabled = busy;
   byId('restart').disabled = busy;
   byId('connect').classList.toggle('primary', !connected);
@@ -91,10 +95,12 @@ function render() {
     const operation = action.dataset.operation;
     action.disabled = busy || !connected || (['install', 'uninstall'].includes(operation) && !consent);
   }
-  // Install while the app is not there, Update and Uninstall once it is
-  if (installed) byId('install').disabled = true;
-  else byId('update').disabled = byId('uninstall').disabled = true;
-  byId('install').textContent = installed ? 'Installed' : 'Install';
+  // Install while the app is not there, Update and Uninstall once it is; Reinstall repairs an app the guard
+  // turned off or an unfinished install, and applies changed values, even when the version is the same
+  const reinstall = installed && (['Turned off', 'Incomplete'].includes(shown) || editedSettings.has(selected));
+  if (installed && !reinstall) byId('install').disabled = true;
+  if (!installed) byId('update').disabled = byId('uninstall').disabled = true;
+  byId('install').textContent = reinstall ? 'Reinstall' : installed ? 'Installed' : 'Install';
 }
 
 // shown once, right after the disclaimer is accepted
@@ -208,7 +214,9 @@ async function operate(operation) {
         'The head unit has a different version. Press Update to install the one in this Apps Manager.');
     } else if (operation === 'install') {
       updates.delete(selected);
-      updateState(descriptor, result ?? { installed: true, flags: { armed: true } });
+      editedSettings.delete(selected);
+      // the values just written are what the head unit has now
+      updateState(descriptor, { ...(result ?? { installed: true, flags: { armed: true } }), ...settings });
       const note = descriptor.packageNote ? 'Restart iDrive, then hold BACK to open CarPlay or Android Auto.' :
         'Restart the head unit to load the page.';
       finishProgress();
@@ -251,6 +259,7 @@ form.addEventListener('submit', async event => {
       connected = false;
       states.clear();
       updates.clear();
+      editedSettings.clear();
       byId('progress').hidden = true;
       message();
       connectionState('offline', 'Not connected');
@@ -266,7 +275,7 @@ form.addEventListener('submit', async event => {
   byId('progress').hidden = true;
   message();
   notice();
-  connectionState('working', 'Connecting…');
+  connectionState('working', 'Connectingâ€¦');
   byId('found').hidden = true;
   byId('restarted').hidden = true;
   render();
@@ -274,6 +283,7 @@ form.addEventListener('submit', async event => {
     const result = await api.connect(data);
     states.clear();
     updates.clear();
+    editedSettings.clear();
     for (const [id, state] of Object.entries(result)) states.set(id, state);
     connected = true;
     connectionState('connected', 'Connected');
@@ -309,13 +319,14 @@ byId('restart').addEventListener('click', async () => {
   if (busy || !connected || !await confirmRestart()) return;
   busy = true;
   notice();
-  connectionState('working', 'Restarting…');
+  connectionState('working', 'Restartingâ€¦');
   render();
   try {
     await api.restart();
     connected = false;
     states.clear();
     updates.clear();
+    editedSettings.clear();
     byId('progress').hidden = true;
     message();
     connectionState('offline', 'Not connected');
@@ -343,7 +354,7 @@ async function loadAdapters() {
   const linked = adapters.filter(adapter => adapter.linkLocal);
   const automatic = new Option(linked.length === 1 ? 'Automatic (' + linked[0].name + ')' : 'Automatic', '');
   choice.replaceChildren(automatic, ...adapters.map(adapter => new Option(
-    adapter.name + ' · ' + adapter.address + (adapter.linkLocal ? '' : ' (no ENET address)'), adapter.address)));
+    adapter.name + ' Â· ' + adapter.address + (adapter.linkLocal ? '' : ' (no ENET address)'), adapter.address)));
   choice.value = adapters.some(adapter => adapter.address === current) ? current : '';
 }
 
@@ -361,7 +372,7 @@ byId('search').addEventListener('click', async () => {
   searching = true;
   searchStopped = false;
   notice();
-  connectionState('working', 'Searching for the head unit…');
+  connectionState('working', 'Searching for the head unitâ€¦');
   render();
   let found;
   try {
@@ -445,7 +456,7 @@ byId('show-log').addEventListener('click', () => {
 });
 
 api.onSearchProgress(({ checked, total }) => {
-  if (searching) connectionState('working', 'Searching… ' + Math.floor(checked * 100 / total) + '%');
+  if (searching) connectionState('working', 'Searchingâ€¦ ' + Math.floor(checked * 100 / total) + '%');
 });
 
 for (const action of actions) action.addEventListener('click', () => operate(action.dataset.operation));
@@ -456,6 +467,7 @@ api.onDisconnect(() => {
   connected = false;
   states.clear();
   updates.clear();
+  editedSettings.clear();
   connectionState('error', 'Connection lost');
   notice('SSH error: Connection lost.');
   render();
@@ -464,8 +476,17 @@ api.onDisconnect(() => {
 const ENGINE_TIP = 'These apps read data straight from the engine control unit, which differs between engines. ' +
   'They work only with the one named here.';
 
-// values typed for an app stay until the window closes; otherwise the head unit's values, then the defaults
-const editedSettings = new Map();
+
+function savedSettings(app) {
+  const saved = states.get(app.id)?.dids ?? {};
+  return Object.fromEntries(app.settingsFields.map(({ key, value }) => [key, saved[key] ?? value]));
+}
+
+function fillSettings(app, values) {
+  for (const input of byId('settings-fields').querySelectorAll('input')) {
+    if (input.name in values && input.value !== values[input.name]) input.value = values[input.name];
+  }
+}
 
 function settingValues(app) {
   const values = {};
@@ -479,7 +500,7 @@ function showSettings(app) {
   byId('settings').hidden = !app.settingsFields;
   fields.replaceChildren();
   if (!app.settingsFields) return;
-  const current = editedSettings.get(app.id) ?? states.get(app.id)?.dids ?? {};
+  const current = editedSettings.get(app.id) ?? savedSettings(app);
   for (const field of app.settingsFields) {
     const label = document.createElement('label');
     const title = document.createElement('span');
@@ -495,7 +516,10 @@ function showSettings(app) {
     input.value = current[field.key] ?? field.value;
     input.spellcheck = false;
     input.autocomplete = 'off';
-    input.addEventListener('input', () => editedSettings.set(app.id, settingValues(app)));
+    input.addEventListener('input', () => {
+      editedSettings.set(app.id, settingValues(app));
+      render();
+    });
     label.append(title, input);
     fields.append(label);
   }
@@ -504,10 +528,11 @@ function showSettings(app) {
 byId('settings-reset').addEventListener('click', () => {
   const app = apps.find(({ id }) => id === selected);
   if (!app?.settingsFields || busy) return;
-  editedSettings.delete(app.id);
-  for (const input of byId('settings-fields').querySelectorAll('input')) {
-    input.value = app.settingsFields.find(({ key }) => key === input.name).value;
-  }
+  // the defaults count as typed values, so the next install writes them
+  const defaults = Object.fromEntries(app.settingsFields.map(({ key, value }) => [key, value]));
+  editedSettings.set(app.id, defaults);
+  fillSettings(app, defaults);
+  render();
 });
 
 function engineLabel({ engine, controlUnit }) {
