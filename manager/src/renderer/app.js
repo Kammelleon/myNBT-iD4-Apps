@@ -392,6 +392,15 @@ function showFound() {
   foundTimer = setTimeout(() => { byId('found').hidden = true; }, 5000);
 }
 
+// the app picture at full size over a darkened window; a click anywhere or Esc closes it
+byId('app-image').addEventListener('click', () => {
+  const viewer = byId('viewer');
+  byId('viewer-image').src = byId('app-image').src;
+  byId('viewer-image').alt = byId('app-image').alt;
+  viewer.showModal();
+});
+byId('viewer').addEventListener('click', () => byId('viewer').close());
+
 byId('back').addEventListener('click', () => {
   const app = apps.find(({ id }) => id === selected);
   if (app && !busy) select(app);
