@@ -30,7 +30,7 @@ test('packaging refuses missing, incomplete, unversioned and stale phone bundles
     await assert.rejects(load('v-abcdef12+CLEAN', files.filter(file => !file.target.endsWith(name))), /missing/);
   }
   for (const version of ['v', 'v-abcdef12+DIRTY', 'v-12345678+CLEAN']) {
-    await assert.rejects(load(version), /current phone sources/);
+    await assert.rejects(load(version), /current phone sources|commit on GitHub/);
   }
   const record = await load('v-abcdef12+CLEAN');
   assert.equal(record.phone.revision, 'abcdef12'.repeat(5));

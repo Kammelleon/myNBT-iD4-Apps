@@ -40,7 +40,7 @@ async function digest(folder) {
   return hash.digest('hex');
 }
 
-async function validate(apps, folder, commit) {
+async function validate(apps, folder, commit, local = false) {
   const bundles = {};
   for (const [id, app] of apps) {
     const key = app.payloadFolder ?? id;
@@ -49,7 +49,11 @@ async function validate(apps, folder, commit) {
     if (key === 'phone') {
       // built from a clean commit whose phone sources are the same as now: later commits that change only the
       // Manager, the docs or other apps keep it current
-      const match = /-([0-9a-f]{8,40})\+CLEAN$/.exec(providers);
+      // +DIRTY marks a commit not on GitHub yet (or a changed tree): fine for a local test build, refused on CI
+      const match = /-([0-9a-f]{8,40})\+(CLEAN|DIRTY)$/.exec(providers);
+      if (match?.[2] === 'DIRTY' && (process.env.CI || !local)) {
+        throw new Error('Phone payload must come from a commit on GitHub with a clean tree.');
+      }
       if (!match || !(commit.startsWith(match[1]) || sameSources(match[1], commit))) {
         throw new Error('Phone payload is not built from the current phone sources. Rebuild it with --built.');
       }
@@ -64,7 +68,7 @@ async function verify(record) {
   const file = join(root, 'build', 'manager-bundles.json');
   const commit = revision();
   if (record && record !== commit) throw new Error('Source revision changed during staging.');
-  const bundles = await validate(discoverApps(root), folder, commit);
+  const bundles = await validate(discoverApps(root), folder, commit, true);
   const data = JSON.stringify(bundles, null, 2);
   if (record) await fs.writeFile(file, data);
   else if (await fs.readFile(file, 'utf8') !== data) throw new Error('Stale payload. Run build_manager_payload.py.');
