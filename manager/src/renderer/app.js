@@ -7,7 +7,7 @@ const actions = [...document.querySelectorAll('[data-operation]')];
 const STEPS = {
   install: [['connect', 'Connect'], ['framework', 'Check head unit'], ['copy', 'Copy files'],
     ['guard', 'Arm startup guard'], ['restart', 'Restart head unit']],
-  uninstall: [['connect', 'Connect'], ['remove', 'Remove app files']],
+  uninstall: [['connect', 'Connect'], ['remove', 'Disable loading']],
 };
 const BAR = { install: [8, 20, 35, 90, 100], uninstall: [20, 60] };
 let running = 'install';
@@ -41,6 +41,8 @@ function updateState(descriptor, state) {
 function summary(state) {
   if (!connected) return 'Not connected';
   if (!state || state.error) return 'Status unavailable';
+  if (state.restartRequired) return 'Restart required';
+  if (state.flags?.rejected) return 'Repair required';
   if (state.flags?.disabled) return 'Turned off';
   if (!state.installed) return 'Not installed';
   // install writes armed last, so a folder without it is an install or uninstall that did not finish
@@ -79,7 +81,7 @@ function render() {
     // every tile would say Not connected, so the status appears only with a head unit
     label.textContent = connected ? status : '';
     label.dataset.tone = status === 'Installed' ? 'good' :
-      ['Turned off', 'Incomplete', 'Not started'].includes(status) ? 'bad' : '';
+      ['Restart required', 'Repair required', 'Turned off', 'Incomplete', 'Not started'].includes(status) ? 'bad' : '';
     card.disabled = busy;
   }
   byId('connect').disabled = busy;
@@ -109,22 +111,25 @@ function render() {
   badge.textContent = summary(state);
   const shown = summary(state);
   badge.dataset.tone = shown === 'Installed' ? 'good' :
-    ['Turned off', 'Incomplete', 'Not started', 'Status unavailable'].includes(shown) ? 'bad' : '';
+    ['Restart required', 'Repair required', 'Turned off', 'Incomplete', 'Not started', 'Status unavailable']
+      .includes(shown) ? 'bad' : '';
   const update = byId('update');
-  update.dataset.operation = updates.has(selected) ? 'install' : 'check-update';
+  update.dataset.operation = updates.has(selected) ? 'replace' : 'check-update';
   update.textContent = updates.has(selected) ? 'Update' : 'Check for updates';
   for (const action of actions) {
     const operation = action.dataset.operation;
-    action.disabled = busy || !connected || (['install', 'uninstall'].includes(operation) && !consent);
+    action.disabled = busy || !connected || (['install', 'replace', 'uninstall'].includes(operation) && !consent);
   }
-  // Install while the app is not there, Update and Uninstall once it is; Reinstall repairs an app the guard
-  // turned off or an unfinished install, and applies changed values, even when the version is the same; Apply
-  // changes turns the phone app's AirPlay option on or off
-  const reinstall = installed && (['Turned off', 'Incomplete'].includes(shown) || editedSettings.has(selected));
+  const repair = ['Repair required', 'Turned off', 'Incomplete'].includes(shown);
+  const reinstall = installed && (repair || editedSettings.has(selected));
   const apply = installed && !reinstall && changed;
   if (installed && !reinstall) byId('install').disabled = !apply || busy || !consent;
   if (!installed) byId('update').disabled = byId('uninstall').disabled = true;
   byId('install').textContent = reinstall ? 'Reinstall' : apply ? 'Apply changes' : installed ? 'Installed' : 'Install';
+  if (state?.restartRequired) {
+    byId('install').textContent = 'Restart required';
+    byId('install').disabled = true;
+  }
   if (descriptor.payloadFolder === 'phone' && state?.error) byId('install').disabled = true;
 }
 
@@ -222,6 +227,8 @@ function appendLog(text) {
 async function operate(operation) {
   if (busy) return;
   busy = true;
+  const replace = operation === 'replace';
+  if (replace) operation = 'install';
   progress = null;
   running = operation === 'uninstall' ? 'uninstall' : 'install';
   message();
@@ -234,7 +241,7 @@ async function operate(operation) {
     if (descriptor.payloadFolder === 'phone' && operation === 'install') {
       args.mirror = mirrorToggle.checked && (mirrorCode.value || (appState()?.mirror ? true : ''));
       // Apply changes on an installed package touches only the board code, never the package or the guard
-      if (byId('install').textContent === 'Apply changes') args.operation = 'mirror';
+      if (!replace && byId('install').textContent === 'Apply changes') args.operation = 'mirror';
     }
     const result = await api.operate(args);
     if (args.operation === 'mirror') {
@@ -261,7 +268,9 @@ async function operate(operation) {
       updates.delete(selected);
       updateState(descriptor, result ?? { installed: false, flags: {} });
       finishProgress();
-      message('Uninstalled', 'good', descriptor.restartNote ?? '');
+      if (result?.restartRequired) {
+        message('Restart required', 'info', 'Restart the NBT and reconnect to finish removal.');
+      } else message('Uninstalled', 'good', descriptor.restartNote ?? '');
     } else if (operation === 'status') {
       updateState(descriptor, result);
       message('Status refreshed', 'good');
@@ -368,8 +377,9 @@ byId('restart').addEventListener('click', async () => {
     connectionState('offline', 'Not connected');
     showRestarted();
   } catch (error) {
-    connectionState('connected', 'Connected');
-    notice(error.message);
+    if (connected) connectionState('connected', 'Connected');
+    notice(!connected && !error.message.includes('not confirmed') ?
+      'Restart not confirmed. Reconnect and check before trying again.' : error.message);
   } finally {
     busy = false;
     render();

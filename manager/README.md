@@ -115,7 +115,9 @@ installing.
    - On that first start the page checks itself for **2 minutes**. Don't turn off the ignition until then. If the
      head unit restarts sooner, the page is not loaded again until you install it once more.
 
-**Removing:** select **Uninstall** in the app, then restart the head unit.
+**Removing** ? Select **Uninstall**, restart the head unit and reconnect to finish removing the files.
+If the local restart helper is missing, restart manually. A manual restart also clears an abandoned Manager
+lock. Wait for any other Manager to finish before restarting.
 
 ## Usage
 
@@ -175,14 +177,20 @@ You need the QNX SDP 6.5.0 (`qcc`, `ntox86-g++`), Python 3 with Pillow, Node.js 
 this repository).
 
 ```powershell
+python apps/android-auto-and-carplay/python-installer/make_payload.py --built <QNX-output> --pem-dir <PEM-folder>
 python tools/build/build_manager_payload.py
 npm ci
 npm run dist
 ```
 
-`build_manager_payload.py` builds the iDrive pages and stages them in `build/payload/`. Build the phone package with
-`apps/android-auto-and-carplay/python-installer/make_payload.py` first so the staging script can copy it to `build/payload/phone/`. `npm run dist` packs the
-Apps Manager and staged payloads into `build/installer/`. `npm start` runs the app from source.
+Build the phone programs and plugin resources with `apps/android-auto-and-carplay/tools/build/build_all.py`
+from the same clean, published Git revision. Use its output folder for `--built`, including `nbt_carplay`
+and `nbt_decoder`. Supply `cert.pem`, `key.pem` and `ca.pem` with `--pem-dir`. Keep the default phone version
+so the manifest identifies the commit and ends in `+CLEAN`.
+
+`build_manager_payload.py` stages the pages and phone package, runs each production loader and records the
+revision and checksums in `build/manager-bundles.json`. `npm run dist` repeats the checks before packaging.
+Rebuild after changing revisions or staged files. `npm start` runs the app from source.
 
 Tests: `tools/test/run_host_tests.sh` (Linux or the `qnx-open-host` container) and `npm test`.
 

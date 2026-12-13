@@ -2,6 +2,9 @@
 // turn an installer error into a short title and one line of advice; the full error stays in the log
 (function (root) {
   const RULES = [
+    [/^Restart not confirmed\. (.*)/, (_, reason) => ['Restart not confirmed', reason]],
+    [/^Another Manager holds the lock\. (.*)/, (_, advice) => ['Another Manager holds the lock', advice]],
+    [/^(Only QNX .*|Remove NbtAad .*)/, (_, reason) => ['Phone installation blocked', reason]],
     [/^Login failed/, () => ['Wrong password', 'The head unit didn\'t accept this user and password.']],
     [/^No connection to (\S+?):(\d+)/, (_, host, port) => ['Can\'t reach the head unit',
       'Nothing answered at ' + host + ':' + port + '. Check the ENET cable and the ignition, or search for it.']],

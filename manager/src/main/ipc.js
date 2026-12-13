@@ -8,10 +8,11 @@ const { InstallError } = require('#nbt/errors');
 const { DISCLAIMER_CHECKS, consentStore } = require('./consent');
 const { discoverApps } = require('./apps');
 const { checkPageUpdate } = require('#nbt/page-update');
+const { exclusive, removal } = require('#nbt/operations');
 const { restartHeadUnit } = require('#nbt/restart');
 
 function registerHandlers({ root, payload, userData, apps = discoverApps(root), connectHeadUnit = connect,
-  findHeadUnit = discover, adapters = listAdapters, restart = restartHeadUnit }) {
+  findHeadUnit = discover, adapters = listAdapters, restart = restartHeadUnit, lock = exclusive, manage = removal }) {
   const consent = consentStore(userData);
   let transport;
   let transportFrom;
@@ -84,7 +85,10 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
   handle('installer:restart', async (_args, { log }) => {
     const session = transport;
     if (!session) throw new InstallError('Connect to the head unit first.');
-    await restart(session, transportFrom, log);
+    await lock(session, () => {
+      if (transport !== session) throw new InstallError('Restart not confirmed. Connection lost.');
+      return restart(session, transportFrom, log);
+    }, log);
     // the head unit goes down now; close the session so its loss is not reported as an error
     if (transport === session) transport = null;
     session.close();
@@ -124,7 +128,7 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
       let state;
       try {
         const remote = app.remote(session);
-        state = await app.status(remote, log);
+        state = await manage(app, remote, log).status();
         if (app.payloadFolder === 'phone') state = await withMirror(remote, state);
       } catch (error) {
         if (transport !== session) throw new InstallError('SSH error: Connection lost.');
@@ -142,33 +146,33 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
     const app = apps.get(id);
     if (!app || !transport) throw new InstallError('Connect to the head unit first.');
     const nbt = app.remote(transport);
-    if (operation === 'install' || operation === 'uninstall') {
+    const manager = manage(app, nbt, log);
+    if (['install', 'uninstall', 'mirror'].includes(operation)) {
       if (!await consent.read()) throw new InstallError('Accept the disclaimer first.');
     }
     switch (operation) {
       case 'install': {
         send('installer:progress', { step: 'connect' });
         const { providers, files } = await app.loadPayload(join(payload, app.payloadFolder ?? id), true);
-        return app.install(nbt, providers, files, log, (step, copied) =>
-          send('installer:progress', { step, copied }), app.payloadFolder === 'phone' ? { mirror } : settings);
+        return manager.write(operation, () => app.install(nbt, providers, files, log, (step, copied) =>
+          send('installer:progress', { step, copied }), app.payloadFolder === 'phone' ? { mirror } : settings));
       }
       case 'uninstall': {
         send('installer:progress', { step: 'connect' });
         send('installer:progress', { step: 'remove' });
-        return app.uninstall(nbt, log);
+        return manager.write(operation);
       }
       case 'status':
-        return app.payloadFolder === 'phone' ? withMirror(nbt, await app.status(nbt, log)) : app.status(nbt, log);
+        return app.payloadFolder === 'phone' ? withMirror(nbt, await manager.status()) : manager.status();
       case 'mirror': {
         if (app.payloadFolder !== 'phone') throw new InstallError('Unknown installer operation.');
-        if (!await consent.read()) throw new InstallError('Accept the disclaimer first.');
-        await (app.applyMirror ?? applyMirror)(nbt, mirror, log);
+        await manager.write(operation, () => (app.applyMirror ?? applyMirror)(nbt, mirror, log));
         return withMirror(nbt, await app.status(nbt, log));
       }
       case 'check-update': {
         const bundle = await app.loadPayload(join(payload, app.payloadFolder ?? id), true);
         const result = app.checkUpdate ? await app.checkUpdate(nbt, bundle, log) : await checkPageUpdate(nbt, bundle.files);
-        log(app.name + (result.current ? ' is up to date.' : ': a newer version is available.'));
+        log(app.name + (result.current ? ' is up to date.' : ': a different version is available.'));
         return result;
       }
       case 'logs': {

@@ -6,6 +6,10 @@ const { explainError } = require('../src/renderer/explain.js');
 
 test('known errors get a plain title', () => {
   const cases = {
+    'Restart not confirmed. Reconnect.': 'Restart not confirmed',
+    'Another Manager holds the lock. Wait.': 'Another Manager holds the lock',
+    'Remove NbtAad before installing the phone package.': 'Phone installation blocked',
+    'Only QNX 6.5 x86 is supported. Found QNX arm 6.5.': 'Phone installation blocked',
     'Login failed: wrong user or password.': 'Wrong password',
     'No connection to 169.254.199.99:22 (connect ETIMEDOUT)': "Can't reach the head unit",
     'No ENET link: this PC has no 169.254 address, so the subnet was not searched.': 'No ENET connection',

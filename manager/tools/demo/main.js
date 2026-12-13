@@ -60,6 +60,11 @@ app.whenReady().then(() => {
   const ids = [...apps.keys()];
   resetHeadUnit(ids);
   registerHandlers({ root, payload: join(root, 'build/payload'), userData, apps,
+    lock: (_session, action) => action(),
+    manage: (entry, session, log) => ({
+      status: () => entry.status(session, log),
+      write: (operation, action) => operation === 'uninstall' ? entry.uninstall(session, log) : action(),
+    }),
     adapters, findHeadUnit: search, connectHeadUnit: connect, restart });
   const { window, loaded } = openWindow(root);
   window.on('page-title-updated', event => event.preventDefault());
