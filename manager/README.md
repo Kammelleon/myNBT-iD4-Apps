@@ -48,7 +48,7 @@ times a second while the page is on screen. Details: [apps/boost-and-torque](../
 
 ### Performance
 
-<img src="../docs/images/performance-boost.png" width="760" alt="Performance Boost page in iDrive with coolant and oil on the right">
+<img src="../docs/images/performance-boost.png" width="760" alt="Performance Dashboard page in iDrive with coolant and oil on the right">
 
 The preview illustrates the instruments. iDrive supplies the page background, header and flag toolbar.
 The default scales cover 8000 RPM and 600 Nm. See the [app guide](../apps/boost-sport/README.md)
@@ -56,7 +56,7 @@ for scale settings, startup protection and unverified hardware behavior.
 
 ### Acceleration Timer
 
-<img src="../docs/images/performance-acceleration.png" width="760" alt="Acceleration page in iDrive with a timed run, the speed trace and last and best times">
+<img src="../docs/images/acceleration-timer.png" width="760" alt="Acceleration page in iDrive with a timed run, the speed trace and last and best times">
 
 Stop until the page reads **READY**, then accelerate: the page times 0–100, 100–200 and 80–120 km/h and keeps the
 last and best time of each while the head unit runs. It installs separately from Performance; both can be

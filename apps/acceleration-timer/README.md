@@ -7,7 +7,7 @@ Open **Multimedia → Acceleration**. The header reads **Acceleration**. The fla
 returns to Multimedia. The app installs into its own folder and can stay installed next to
 [Performance](../boost-sport/README.md) and Boost and Torque. Results stay in memory while the plugin is loaded.
 
-![Acceleration page in iDrive with simulated speed](../../docs/images/performance-acceleration.png)
+![Acceleration page in iDrive with simulated speed](../../docs/images/acceleration-timer.png)
 
 The preview is a QEMU frame with simulated CDS speed. iDrive draws the header and toolbar.
 The PC build renders Saira Condensed Bold and Medium under the

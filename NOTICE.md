@@ -190,7 +190,7 @@ These files are from myNBT-iD4-Apps by Kamil Bugla (Kammelleon) and its further 
 - the app Boost and torque (`apps/boost-and-torque/`)
 - the new Performance app (`apps/boost-sport/`) and its preview (`docs/images/performance-boost.png`)
 - the Acceleration Timer app (`apps/acceleration-timer/`) and its preview
-  (`docs/images/performance-acceleration.png`)
+  (`docs/images/acceleration-timer.png`)
 - the code every page app shares: `platform/idrive/` (iDrive framework declarations, startup guard, page log)
   and `tools/build/idrive_page.py`
 - the code the Sport pages share: `platform/sport-page/` (page lifecycle, CDS plumbing, image sets, panel

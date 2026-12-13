@@ -8,7 +8,7 @@ Boost and Torque app stay installed. The flag requests fresh readings. Back retu
 The acceleration timer is a separate app, [Acceleration Timer](../acceleration-timer/README.md), with its own
 menu entry. Either app can be installed alone or next to the other.
 
-![Performance Boost page in iDrive with simulated readings](../../docs/images/performance-boost.png)
+![Performance Dashboard page in iDrive with simulated readings](../../docs/images/performance-boost.png)
 
 The preview is the 1024 × 374 page cropped from a QEMU frame with simulated CDS readings. iDrive draws the
 header and toolbar outside this area. The PC build renders Saira Condensed Bold for values and Medium
