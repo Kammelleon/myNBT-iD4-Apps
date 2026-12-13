@@ -138,6 +138,10 @@ function select(app) {
   selected = app.id;
   byId('app-name').textContent = app.name;
   byId('app-description').textContent = app.description;
+  byId('engine-warning').hidden = !app.engine;
+  byId('engine-warning').textContent = app.engine ? 'Only for the ' + app.engine + ' engine' +
+    (app.controlUnit ? ' (' + app.controlUnit + ')' : '') + '. It reads values from the engine control unit by DID, ' +
+    'and those differ between control units.' : '';
   byId('package-note').textContent = app.packageNote ?? '';
   byId('package-note').hidden = !app.packageNote;
   byId('app-image').src = app.image;
@@ -449,6 +453,10 @@ api.onDisconnect(() => {
 const ENGINE_TIP = 'These apps read data straight from the engine control unit, which differs between engines. ' +
   'They work only with the one named here.';
 
+function engineLabel({ engine, controlUnit }) {
+  return engine + ' only' + (controlUnit ? ' (' + controlUnit + ')' : '');
+}
+
 // apps tied to one engine control unit get their own section, one per engine, after the general apps
 function engineList(engine) {
   const lists = byId('engine-lists');
@@ -494,7 +502,7 @@ api.initialize().then(async settings => {
     status.className = 'app-status';
     card.append(image, name, about, status);
     card.addEventListener('click', () => select(app));
-    (app.engine ? engineList(app.engine) : picker).append(card);
+    (app.engine ? engineList(engineLabel(app)) : picker).append(card);
   }
   render();
   if (!consent) {

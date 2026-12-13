@@ -20,7 +20,9 @@ function readApp(root, id) {
   const { name, description, image, license } = entry;
   // an app that reads values only one engine control unit is known to have names that engine
   const engine = typeof entry.engine === 'string' && entry.engine ? entry.engine : undefined;
-  return { ...installer, id, name, description, license, engine, image: pathToFileURL(join(root, image)).href };
+  const controlUnit = engine && typeof entry.controlUnit === 'string' && entry.controlUnit ? entry.controlUnit : undefined;
+  return { ...installer, id, name, description, license, engine, controlUnit,
+    image: pathToFileURL(join(root, image)).href };
 }
 
 function discoverApps(root) {
