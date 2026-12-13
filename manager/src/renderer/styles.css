@@ -298,8 +298,11 @@ form label { position: relative; }
   border-radius: 50%;
   animation: spin 900ms linear infinite;
 }
-.connection-state[data-state="found"] { color: var(--good); }
-.connection-state[data-state="found"]::before { background: var(--good); }
+.found {
+  margin-top: -4px; padding: 6px 10px; font-size: 13px; font-weight: 600; color: var(--good);
+  background: var(--good-bg); border-radius: 6px; box-shadow: inset 3px 0 0 var(--good);
+}
+.found::before { content: "\2713  "; }
 
 .app-list { margin-top: 16px; padding-top: 24px; border-top: 1px solid var(--line); }
 .app-list h2 { margin-bottom: 12px; font-size: 15px; }

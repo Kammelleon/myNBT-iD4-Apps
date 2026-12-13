@@ -280,14 +280,16 @@ byId('search').addEventListener('click', async () => {
   notice();
   connectionState('working', 'Searching for the head unit…');
   render();
+  let found;
   try {
-    const found = await api.search({ localAddress: byId('adapter').value });
+    found = await api.search({ localAddress: byId('adapter').value });
     if (found) {
       byId('host').value = found.host;
       byId('port').value = found.port;
       await loadAdapters();
       if (found.localAddress) byId('adapter').value = found.localAddress;
-      connectionState('found', 'Head unit found');
+      connectionState('offline', 'Not connected');
+      showFound();
     } else {
       connectionState('offline', 'Not connected');
       notice('No head unit found');
@@ -300,12 +302,19 @@ byId('search').addEventListener('click', async () => {
     searching = false;
     render();
     // the address is already in the form; with a password typed the search goes straight on to Connect
-    if (byId('connection-state').dataset.state === 'found') {
+    if (found) {
       if (form.elements.password.value) form.requestSubmit();
       else form.elements.password.focus();
     }
   }
 });
+
+let foundTimer;
+function showFound() {
+  clearTimeout(foundTimer);
+  byId('found').hidden = false;
+  foundTimer = setTimeout(() => { byId('found').hidden = true; }, 5000);
+}
 
 byId('back').addEventListener('click', () => {
   const app = apps.find(({ id }) => id === selected);
