@@ -7,25 +7,37 @@ Everything in the repository is written in English: code, comments, documentatio
 ## Layout
 
 ```
-runtime/     one folder per program shared by CarPlay and Android Auto: main and wiring only
-apps/        one folder per app of the Apps Manager: android-auto, carplay, boost-and-torque
-core/        services every app shares
-platform/    thin wrappers over the car's libraries and QNX
+apps/        one folder per app of the Apps Manager: android-auto-and-carplay, boost-and-torque, boost-sport
+platform/    thin wrappers over the car's libraries and QNX that several apps use
 ```
 
-1. Includes go down only: `runtime -> apps -> core -> platform`. An app never includes another app.
+The Android Auto and CarPlay app keeps its own layers inside `apps/android-auto-and-carplay/`:
+
+```
+runtime/     one folder per program shared by CarPlay and Android Auto: main and wiring only
+android-auto/, carplay/   the two phone parts
+core/        services both phone parts share
+platform/    thin wrappers used only by the phone programs
+```
+
+1. Includes go down only: `runtime -> apps -> core -> platform`; inside the phone app its `android-auto/` and
+   `carplay/` are the apps layer. An app never includes another app.
 2. A folder is a module. Its public header has the folder's name (`core/video/window/window.h`). Everything else in
    the folder is private to it.
-3. Includes use the full path from the repository root: `#include "core/video/window/window.h"`.
+3. Includes use the full path from the repository root:
+   `#include "apps/android-auto-and-carplay/core/contract/ram3_car.h"`.
 4. Only `platform/` loads the car's libraries (`dlopen`, `dlsym`).
 5. Modules in `core/` do not include each other. They share data through `core/contract/`, which is the one place
    that names the state files and FIFOs. `core/base/` (time, logging) is open to every module.
    `core/base/`, `core/contract/`, `core/supervisor/` and `core/knob/` are shared folders with public headers
-   throughout. `core/base/` may be linked only by programs of its licence pool (PolyForm, see `core/base/README.md`);
+   throughout. `core/base/` may be linked only by programs of its licence pool (PolyForm, see
+   [core/base/README.md](../apps/android-auto-and-carplay/core/base/README.md));
    `tools/check/check_rules.py` reports a GPL-3.0-only program that includes it.
 6. The supervisor may include headers from an app's `launch/` folder, and each runtime program may include headers from
    an app's `<program>/` folder with the same name as that program.
 7. Tests sit next to the code they test.
+
+In this file `runtime/`, `core/` and their folders are the ones in `apps/android-auto-and-carplay/`.
 
 ## Size
 

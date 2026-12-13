@@ -3,7 +3,7 @@
 #ifndef NBT_SUPERVISOR_ANDROID_CHAIN_H
 #define NBT_SUPERVISOR_ANDROID_CHAIN_H
 
-#include "core/supervisor/service.h"
+#include "apps/android-auto-and-carplay/core/supervisor/service.h"
 
 void fifo_drain(int fd);
 void hmi_visible(void);

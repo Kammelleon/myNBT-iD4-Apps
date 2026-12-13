@@ -2,7 +2,7 @@
 
 The default picture path: `nbt_decoder` decodes the phone's H.264 on the CPU with FFmpeg and hands every picture to
 the car's NVIDIA video library, which shows it in iDrive's EARLYVIDEO window. It replaces `fifo_http` + Cinemo
-(`decode_runner`) + `nbt_hwvideo` for the session. Source: `runtime/decoder/` (`nbt_decoder.c` and the files
+(`decode_runner`) + `nbt_hwvideo` for the session. Source: `apps/android-auto-and-carplay/runtime/decoder/` (`nbt_decoder.c` and the files
 beside it; its README has the details).
 
 Why: Cinemo's software decoder needs about 45 % CPU for about 28 pictures/s on this head unit. With the USB sound
@@ -368,7 +368,7 @@ The message will auto dismiss in 0:10.
   into the running slot keeps the mark. A slot proven before writes nothing. A check 15 s past its end is taken as
   left over and not shown.
 - DejaVu Sans Bold 32 px, the lines centred in a box centred 20 px above the bottom edge (about 900x150). Text and
-  drawing: `runtime/decoder/nbt_notice.h`. The font is not in the program (user 2026-12-11: the decoder grew
+  drawing: `apps/android-auto-and-carplay/runtime/decoder/nbt_notice.h`. The font is not in the program (user 2026-12-11: the decoder grew
   by about 75 KB with it): `nbt_notice.font` lies next to `nbt_decoder` in the slot (`tools/build/gen_notice_font.py`
   makes it) and is read from there (`NbtAndroidAutoRT/$NBT_AA_SLOT/`) only when a check runs; no font, no notice.
 - The drawing is quick (car 2026-12-11: CarPlay / Android Auto stuttered while the notice was up: each second the
@@ -390,7 +390,7 @@ The message will auto dismiss in 0:10.
   (user 2026-12-11: at 4 a second iDrive drew over the box), and at once when the box changes.
 - That needs the car stream, which otherwise comes with the first phone picture: during a check native_service
   starts `nbt_decoder` right after its "MARKER HMIReady" wait (it writes `hmi.ready` into its RAM folder), and
-  `nbt_decoder` decodes one black 1280x480 H.264 picture (`runtime/decoder/nbt_boot_picture.h`, from the badge) the way the phones'
+  `nbt_decoder` decodes one black 1280x480 H.264 picture (`apps/android-auto-and-carplay/runtime/decoder/nbt_boot_picture.h`, from the badge) the way the phones'
   are: the stream is set up as CarPlay's 1280x480 pictures set it up, and Android Auto's 1280x720 ones reconfigure it
   in place, as when the phone changes. Only for the full 1280x480 window and when no stream existed in this boot
   (`decoder.streamed`). Without a check nothing of this runs: the decoder starts with the first session as before.

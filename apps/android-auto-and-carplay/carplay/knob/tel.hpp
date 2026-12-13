@@ -3,7 +3,7 @@
 // nbt_knob: the CarPlay-only call mode
 
 #pragma once
-#include "core/knob/knob.hpp"
+#include "apps/android-auto-and-carplay/core/knob/knob.hpp"
 
 namespace knob {
 enum { AM_REG_HEADER, AM_REG_PAYLOAD, AM_REG_NONE };

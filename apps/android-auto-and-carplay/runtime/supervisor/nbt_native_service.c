@@ -1,0 +1,110 @@
+/* native_service: the supervisor of Android Auto and CarPlay on the NBT (see README.md) */
+#include <fcntl.h>
+#include <signal.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
+#include <unistd.h>
+
+#include "apps/android-auto-and-carplay/core/base/clock.h"
+#include "apps/android-auto-and-carplay/runtime/supervisor/decoder_mode.h"
+#include "apps/android-auto-and-carplay/runtime/supervisor/environment.h"
+#include "apps/android-auto-and-carplay/runtime/supervisor/finish.h"
+#include "apps/android-auto-and-carplay/core/supervisor/journal.h"
+#include "apps/android-auto-and-carplay/core/supervisor/log_guard.h"
+#include "apps/android-auto-and-carplay/runtime/supervisor/modes.h"
+#include "apps/android-auto-and-carplay/runtime/supervisor/phone_loop.h"
+#include "apps/android-auto-and-carplay/core/supervisor/program_logs.h"
+#include "apps/android-auto-and-carplay/core/supervisor/runtime.h"
+#include "apps/android-auto-and-carplay/core/supervisor/service.h"
+#include "apps/android-auto-and-carplay/runtime/supervisor/startup.h"
+#include "apps/android-auto-and-carplay/core/supervisor/stop.h"
+
+volatile sig_atomic_t stopping;
+
+static void stopped(int signal_number)
+{
+    (void)signal_number;
+    stopping = 1;
+}
+
+/* the first line of native.log: date, version, slot and where the session logs go */
+static void log_banner(void)
+{
+    const char* version = getenv("NBT_AA_VERSION");
+    const char* slot = getenv("NBT_AA_SLOT");
+    time_t now = time(0);
+    char date[32] = "";
+    strftime(date, sizeof(date), "%Y-%m-%d %H:%M:%S", gmtime(&now));
+    printf("=== native.log %s UTC, version %s (%s)\n[native] session logs: %s%s\n", date,
+           version ? version : "unknown", slot ? slot : "no slot", g_log_dir ? g_log_dir : "in RAM",
+           g_log_dir ? " (persistent logging)" : "");
+}
+
+/* the runtime directory, the native.log banner, the stop signals and the lock of the one instance; 2 = exit */
+static int claim(int argc)
+{
+    int lock = -1;
+    if (argc != 1 || geteuid() != 0 || chdir(RUNTIME_DIR))
+        return 2;
+    setvbuf(stdout, 0, _IOLBF, 0);   /* native.log (boot.sh): each line as it happens */
+    g_log_dir = getenv("NBT_AA_LOG_DIR");
+    if (g_log_dir && !g_log_dir[0])
+        g_log_dir = 0;
+    log_banner();
+    signal(SIGTERM, stopped);
+    signal(SIGINT, stopped);
+    signal(SIGPIPE, SIG_IGN);
+    /* one instance only */
+    lock = open("service.lock", O_WRONLY | O_CREAT | O_EXCL, 0600);
+    if (lock < 0)
+        return 2;
+    close(lock);
+    return 0;
+}
+
+int main(int argc, char** argv)
+{
+    Service service = {.sess_bus = -1, .sess_device = -1, .guard = -1, .dmode_sharp = 1, .dmode_want60 = 1};
+    Service* s = &service;
+    (void)argv;
+
+    if (claim(argc))
+        return 2;
+    own_log_appends();
+    journal_add("service start pid=%d", (int)getpid());
+    if (open_fifos(s))
+        goto done;
+
+    /* environment for oneplus_native and the NBT-AAD core */
+    tls_environment();
+    phone_environment();
+    audio_environment();
+
+    /* mode switches are files in the runtime directory (see README.md, Mode files) */
+
+    read_shadow(s);
+    read_wal(s);
+    picture_modes(s);
+    decoder_mode(s);
+
+    decoder_and_carplay(s);
+
+    /* processes that run for the whole service life */
+    if (s->live && start_live_file(s))
+        goto done;
+    if (start_window(s))
+        goto done;
+    start_knob(s);
+
+    /* right after boot the phone is not touched until "MARKER HMIReady" is in the system log, plus decoder.delay
+     * seconds, because a decoder started earlier never gets stable uploads (see README.md, Decoder mode at boot) */
+    if (s->dmode && clock_ms() < 90000)
+        wait_for_hmi_ready(s->session);
+
+    phone_loop(s);
+
+done:
+    service_finish(s);
+    return 0;
+}

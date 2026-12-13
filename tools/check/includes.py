@@ -7,23 +7,39 @@ import re
 from pathlib import Path
 
 LAYERS = ["runtime", "apps", "core", "platform"]
-FOREIGN = ["platform/most-dsi/", "apps/android-auto-and-carplay/android-auto/session/", "third_party/"]
+# the phone app keeps its own runtime/, core/ and platform/ layers; the repository has only apps/ and platform/
+PHONE = "apps/android-auto-and-carplay/"
+PHONE_LAYERS = ["runtime", "core", "platform"]
+FOREIGN = ["platform/most-dsi/", PHONE + "android-auto/session/", PHONE + "third_party/"]
 # GPL-3.0-only programs may not include core's PolyForm-Noncommercial-1.0.0 folders (see their README.md);
-# apps/android-auto-and-carplay/carplay/launch/ and apps/android-auto-and-carplay/carplay/knob/ are PolyForm parts inside the GPL app folder
-SHARED_CORE = ["core/base", "core/contract", "core/knob", "core/supervisor"]
+# carplay/launch/ and carplay/knob/ are PolyForm parts inside the GPL phone app
+SHARED_CORE = [PHONE + "core/" + name for name in ("base", "contract", "knob", "supervisor")]
 # shared by every iDrive page app: the framework declarations, the startup guard and the page log
 SHARED_PLATFORM = ["platform/idrive"]
-POLYFORM_CORE = ["core/base/", "core/knob/", "core/supervisor/"]
-POLYFORM_IN_GPL = ["apps/android-auto-and-carplay/carplay/knob/", "apps/android-auto-and-carplay/carplay/launch/"]
-GPL_PROGRAMS = ["runtime/decoder/", "apps/android-auto-and-carplay/carplay/", "runtime/reset/", "runtime/hmi-loader/", "runtime/cluster/",
-                "apps/boost-and-torque/reader/"]
+POLYFORM_CORE = [PHONE + "core/base/", PHONE + "core/knob/", PHONE + "core/supervisor/"]
+POLYFORM_IN_GPL = [PHONE + "carplay/knob/", PHONE + "carplay/launch/"]
+GPL_PROGRAMS = [PHONE + "runtime/decoder/", PHONE + "carplay/", PHONE + "runtime/reset/", PHONE + "runtime/hmi-loader/",
+                PHONE + "runtime/cluster/", "apps/boost-and-torque/reader/"]
 INCLUDE = re.compile(r'^\s*#\s*include\s+(?:"([^"]+)"|<([^>]+)>)')
 DIRECTIVE = re.compile(r"^\s*#\s*include\b")
 
 
+def inner(rel):
+    """The path inside the phone app for its own layers, else the path itself."""
+    rest = rel[len(PHONE):]
+    return rest if rel.startswith(PHONE) and rest.split("/")[0] in PHONE_LAYERS else rel
+
+
 def layer_of(rel):
+    first = rel.split("/")[0]
+    if rel.startswith(PHONE) and inner(rel) != rel:
+        return inner(rel).split("/")[0]
+    return first if first in ("apps", "platform") else None
+
+
+def app_of(rel):
     parts = rel.split("/")
-    return parts[0] if parts[0] in LAYERS else None
+    return parts[1] if parts[0] == "apps" and len(parts) > 2 else None
 
 
 def module_of(rel):
@@ -89,25 +105,25 @@ def check_include(rel, target, report):
         return report("include without the full path: %s" % target)
     own, other = layer_of(rel), layer_of(target)
     if other is None:
-        return None if target.startswith("third_party/") else report("include outside the layers: %s" % target)
+        return None if target.startswith(PHONE + "third_party/") else report("include outside the layers: %s" % target)
     if LAYERS.index(other) < LAYERS.index(own):
         report("include goes up a layer: %s" % target)
     if any(rel.startswith(g) for g in GPL_PROGRAMS) and not any(rel.startswith(p) for p in POLYFORM_IN_GPL):
         for prefix in POLYFORM_CORE + POLYFORM_IN_GPL:
             if target.startswith(prefix):
-                if prefix == "core/knob/":
+                if prefix == PHONE + "core/knob/":
                     report("GPL program depends on PolyForm nbt_knob code in core/knob: %s" % target)
                 else:
                     report("GPL program includes PolyForm %s: %s" % (prefix.rstrip("/"), target))
-    if own == other == "apps" and rel.split("/")[1] != target.split("/")[1]:
+    if app_of(rel) and app_of(target) and app_of(rel) != app_of(target):
         report("an app includes another app: %s" % target)
     folder = module_of(target)
     outside = not module_of(rel).startswith(folder)
     shared = (any(folder == s or folder.startswith(s + "/") for s in SHARED_CORE + SHARED_PLATFORM)
               or any(target.startswith(f) for f in FOREIGN))
-    app_parts = module_of(rel).split("/")
-    # a phone app sits one folder deeper, under apps/android-auto-and-carplay
-    plugin_part = folder.split("/")[3 if folder.startswith("apps/android-auto-and-carplay/") else 2:]
+    app_parts = module_of(inner(rel)).split("/")
+    # the phone app's parts sit one folder deeper, under apps/android-auto-and-carplay
+    plugin_part = folder.split("/")[3 if folder.startswith(PHONE) else 2:]
     app_interface = (
         own == "runtime" and other == "apps" and len(app_parts) > 1
         and (plugin_part == [app_parts[1]] or (app_parts[1] == "supervisor" and plugin_part == ["launch"]))
@@ -115,5 +131,5 @@ def check_include(rel, target, report):
     if outside and not shared and not app_interface and Path(target).stem != folder.split("/")[-1]:
         report("private header of another module: %s" % target)
     if own == other == "core" and outside and not shared:
-        if folder.split("/")[1] != rel.split("/")[1]:
+        if inner(folder).split("/")[1] != inner(rel).split("/")[1]:
             report("core module includes another core module: %s" % target)

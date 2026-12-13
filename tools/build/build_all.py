@@ -163,7 +163,7 @@ def add_nbt_aad(archive, checkout):
 
 
 def add_repo_sources(archive):
-    for folder in ("runtime", "apps", "core", "platform", "tools/car"):
+    for folder in ("apps", "platform", "tools/car"):
         for path in sorted((ROOT / folder).rglob("*")):
             if path.is_file() and path.suffix in (".c", ".cpp", ".h", ".hpp", ".inc"):
                 archive.add(path.relative_to(ROOT).as_posix(), text(path))
@@ -274,7 +274,7 @@ def build(compare, jobs=None):
         sys.exit("the code rules got worse (docs/CODE-RULES.md); fix the files listed above")
     names = ROOT / "tools/check/check_shell_names.py"
     if names.exists() and subprocess.run([sys.executable, str(names)]).returncode:
-        sys.exit("a shell script names a /fs/ram3 file that core/contract does not list")
+        sys.exit("a shell script names a /fs/ram3 file that the phone app's core/contract does not list")
     run_id = "qnx-build-" + time.strftime("%Y%m%dT%H%M%S")
     out = ROOT / "build" / run_id
     work = out / "work"
@@ -304,9 +304,10 @@ def build(compare, jobs=None):
         if name not in built:
             print("not built:", name)
     resources = out / "plugin-resources"
-    subprocess.run([sys.executable, str(ROOT / "runtime/hmi-plugin/make_aa_entry_resources.py"), str(resources)], check=True)
-    shutil.copy(ROOT / "runtime/boot/nbt-aa-boot.sh", programs / "boot.sh")
-    shutil.copy(ROOT / "runtime/boot/nbt-aa-restart.sh", programs / "restart.sh")
+    runtime = ROOT / "apps/android-auto-and-carplay/runtime"
+    subprocess.run([sys.executable, str(runtime / "hmi-plugin/make_aa_entry_resources.py"), str(resources)], check=True)
+    shutil.copy(runtime / "boot/nbt-aa-boot.sh", programs / "boot.sh")
+    shutil.copy(runtime / "boot/nbt-aa-restart.sh", programs / "restart.sh")
     print("programs:", programs)
     print("plugin XML/manifest/texts:", resources)
     return out

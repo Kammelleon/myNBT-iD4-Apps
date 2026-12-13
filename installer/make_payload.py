@@ -7,7 +7,7 @@ release builds. Slots (user 2026-12-06): the files of one version (the real plug
 texts, boot.sh and the programs) are in slot/ and have the target {slot}/<name>, which the installer puts into
 NbtAndroidAutoRT/slot-a or slot-b; plugin/ holds only the loader libNbtAndroidAuto.so and the manifest, the files of
 Plugins/NbtAndroidAuto; rt/ the files shared by both slots (CarPlay's car icon).
-Rebuild libNbtAndroidAuto.so in the QNX VM after any change to the sources of runtime/hmi-plugin first.
+Rebuild libNbtAndroidAuto.so in the QNX VM after any change to the sources of apps/android-auto-and-carplay/runtime/hmi-plugin first.
 --built takes the programs and plugin files from a tools/build/build_all.py run instead of the developer's build folders,
 plus nbt_reset (Advanced > Reboot);
 the PEM files (public NBT-AAD head-unit identity) then come from --pem-dir (default: slot/ of an existing payload, rt/
@@ -42,10 +42,10 @@ FILES = [
     (PROTO / 'cert.pem', 'slot/cert.pem', SLOT + '/cert.pem', '600'),
     (PROTO / 'key.pem', 'slot/key.pem', SLOT + '/key.pem', '600'),
     (PROTO / 'ca.pem', 'slot/ca.pem', SLOT + '/ca.pem', '600'),
-    (REPO / 'runtime' / 'boot' / 'nbt-aa-boot.sh', 'slot/boot.sh', SLOT + '/boot.sh', '700'),
-    (REPO / 'runtime' / 'boot' / 'nbt-aa-restart.sh', 'slot/restart.sh', SLOT + '/restart.sh', '700'),
-    (REPO / 'runtime' / 'boot' / 'nbt-gpu-watch.sh', 'slot/gpu-watch.sh', SLOT + '/gpu-watch.sh', '700'),
-    (REPO / 'runtime' / 'boot' / 'nbt-a2i-shim.sh', 'slot/a2i-shim.sh', SLOT + '/a2i-shim.sh', '700'),
+    (REPO / 'apps' / 'android-auto-and-carplay' / 'runtime' / 'boot' / 'nbt-aa-boot.sh', 'slot/boot.sh', SLOT + '/boot.sh', '700'),
+    (REPO / 'apps' / 'android-auto-and-carplay' / 'runtime' / 'boot' / 'nbt-aa-restart.sh', 'slot/restart.sh', SLOT + '/restart.sh', '700'),
+    (REPO / 'apps' / 'android-auto-and-carplay' / 'runtime' / 'boot' / 'nbt-gpu-watch.sh', 'slot/gpu-watch.sh', SLOT + '/gpu-watch.sh', '700'),
+    (REPO / 'apps' / 'android-auto-and-carplay' / 'runtime' / 'boot' / 'nbt-a2i-shim.sh', 'slot/a2i-shim.sh', SLOT + '/a2i-shim.sh', '700'),
     (ENTRY / 'NbtAndroidAuto' / 'libNbtAndroidAutoMain.so', 'slot/libNbtAndroidAutoMain.so',
      SLOT + '/libNbtAndroidAutoMain.so', '755'),
     (ENTRY / 'NbtAndroidAuto' / 'NbtAndroidAuto.xml', 'slot/NbtAndroidAuto.xml', SLOT + '/NbtAndroidAuto.xml', '644'),
@@ -64,7 +64,7 @@ def plugin_sources():
     """the plugin's sources (tools/build/build_qnx.py PLUGIN) and the headers beside them"""
     sys.path.insert(0, str(REPO / 'tools' / 'build'))
     import build_qnx
-    folder = REPO / 'runtime' / 'hmi-plugin'
+    folder = REPO / 'apps' / 'android-auto-and-carplay' / 'runtime' / 'hmi-plugin'
     return [folder / name for name in build_qnx.PLUGIN] + sorted(folder.glob('*.hpp'))
 
 
@@ -84,11 +84,11 @@ def built_files(built, pem_dir):
         elif leaf.startswith('NbtAndroidAuto'):   # the XML, the manifest, the texts and images
             source = resources / leaf
         elif leaf.endswith('.sh'):
-            pass  # boot.sh, restart.sh, gpu-watch.sh: straight from runtime/boot/
+            pass  # boot.sh, restart.sh, gpu-watch.sh: straight from apps/android-auto-and-carplay/runtime/boot/
         else:
             source = programs / leaf
         result.append((source, name, target, mode))
-    # Advanced > Reboot (runtime/reset): UDS to the head unit's own diagnostic server
+    # Advanced > Reboot (apps/android-auto-and-carplay/runtime/reset): UDS to the head unit's own diagnostic server
     result.append((programs / 'nbt_reset', 'slot/nbt_reset', SLOT + '/nbt_reset', '700'))
     # read-only test tool for the parking screen analysis (docs/PARKING-RETURN.md)
     result.append((programs / 'nbt_hmi_peek', 'slot/nbt_hmi_peek', SLOT + '/nbt_hmi_peek', '700'))
@@ -124,7 +124,7 @@ def main():
                         help='folder with cert.pem, key.pem, ca.pem')
     parser.add_argument('--decoder', type=Path,
                         help='nbt_decoder to include (decoder mode). Default: the one --built has '
-                             '(runtime/decoder/nbt_decoder.c)')
+                             '(apps/android-auto-and-carplay/runtime/decoder/nbt_decoder.c)')
     args = parser.parse_args()
     version = args.version or build_version()
     if args.built:

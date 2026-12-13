@@ -18,7 +18,7 @@
 #include <unistd.h>
 #include "apps/android-auto-and-carplay/carplay/calls/a2i/a2i.h"
 #include "apps/android-auto-and-carplay/carplay/calls/callshm/callshm.h"
-#include "core/contract/ram3_audio.h"
+#include "apps/android-auto-and-carplay/core/contract/ram3_audio.h"
 
 #pragma GCC visibility push(hidden)
 #ifndef REAL_LIB

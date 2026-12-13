@@ -10,7 +10,7 @@
 #include <string.h>
 #include <unistd.h>
 #include "apps/android-auto-and-carplay/carplay/carplay.h"
-#include "core/contract/ram3_phone.h"
+#include "apps/android-auto-and-carplay/core/contract/ram3_phone.h"
 
 static int g_select, g_back, g_home;
 

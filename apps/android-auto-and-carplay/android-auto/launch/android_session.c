@@ -8,12 +8,12 @@
 #include "apps/android-auto-and-carplay/android-auto/launch/android_capture.h"
 #include "apps/android-auto-and-carplay/android-auto/launch/android_chain.h"
 #include "apps/android-auto-and-carplay/android-auto/launch/android_usb.h"
-#include "core/supervisor/child.h"
-#include "core/base/clock.h"
-#include "core/supervisor/ended.h"
-#include "core/supervisor/phone_usb.h"
-#include "core/supervisor/status.h"
-#include "core/supervisor/stop.h"
+#include "apps/android-auto-and-carplay/core/supervisor/child.h"
+#include "apps/android-auto-and-carplay/core/base/clock.h"
+#include "apps/android-auto-and-carplay/core/supervisor/ended.h"
+#include "apps/android-auto-and-carplay/core/supervisor/phone_usb.h"
+#include "apps/android-auto-and-carplay/core/supervisor/status.h"
+#include "apps/android-auto-and-carplay/core/supervisor/stop.h"
 
 static void android_teardown(Service* s)
 {

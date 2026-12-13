@@ -5,19 +5,19 @@
 #include <unistd.h>
 
 #include "apps/android-auto-and-carplay/carplay/launch/carplay_session.h"
-#include "core/supervisor/car_config.h"
-#include "core/supervisor/child.h"
-#include "core/base/clock.h"
-#include "core/supervisor/decoder.h"
-#include "core/supervisor/ended.h"
-#include "core/supervisor/journal.h"
-#include "core/supervisor/log_guard.h"
-#include "core/supervisor/phone_ignored.h"
-#include "core/supervisor/phone_usb.h"
-#include "core/supervisor/status.h"
-#include "core/supervisor/stop.h"
-#include "core/contract/ram3_audio.h"
-#include "core/contract/ram3_phone.h"
+#include "apps/android-auto-and-carplay/core/supervisor/car_config.h"
+#include "apps/android-auto-and-carplay/core/supervisor/child.h"
+#include "apps/android-auto-and-carplay/core/base/clock.h"
+#include "apps/android-auto-and-carplay/core/supervisor/decoder.h"
+#include "apps/android-auto-and-carplay/core/supervisor/ended.h"
+#include "apps/android-auto-and-carplay/core/supervisor/journal.h"
+#include "apps/android-auto-and-carplay/core/supervisor/log_guard.h"
+#include "apps/android-auto-and-carplay/core/supervisor/phone_ignored.h"
+#include "apps/android-auto-and-carplay/core/supervisor/phone_usb.h"
+#include "apps/android-auto-and-carplay/core/supervisor/status.h"
+#include "apps/android-auto-and-carplay/core/supervisor/stop.h"
+#include "apps/android-auto-and-carplay/core/contract/ram3_audio.h"
+#include "apps/android-auto-and-carplay/core/contract/ram3_phone.h"
 
 /* nbt_carplay's command line: the board's --wireless, and the decoder mode's shape and frame rate */
 static void carplay_args(Service* s, char** args)

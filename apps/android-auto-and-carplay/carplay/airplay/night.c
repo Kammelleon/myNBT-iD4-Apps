@@ -5,7 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "apps/android-auto-and-carplay/carplay/airplay/session.h"
-#include "core/contract/ram3_car.h"
+#include "apps/android-auto-and-carplay/core/contract/ram3_car.h"
 
 #define COLOR_SCHEME_FILE "/var/opt/hmi/data/rw/NbtAndroidAutoRT/color-scheme"
 #define HEADLIGHTS_FILE RAM3_HEADLIGHTS

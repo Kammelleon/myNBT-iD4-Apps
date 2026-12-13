@@ -6,7 +6,7 @@
 #include <mbedtls/platform_util.h>
 #include <string.h>
 #include "apps/android-auto-and-carplay/carplay/airplay/session.h"
-#include "core/contract/ram3_audio.h"
+#include "apps/android-auto-and-carplay/core/contract/ram3_audio.h"
 
 static void session_end(struct session* s)
 {

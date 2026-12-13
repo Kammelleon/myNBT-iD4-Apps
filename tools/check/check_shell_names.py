@@ -1,4 +1,4 @@
-"""Checks that every /fs/ram3 path in the package's shell scripts is listed in core/contract.
+"""Checks that every /fs/ram3 path in the phone package's shell scripts is listed in its core/contract.
 
 SPDX-License-Identifier: GPL-3.0-only
 
@@ -11,6 +11,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+APP = ROOT / "apps/android-auto-and-carplay"
 DEFINE = re.compile(r'^#define\s+RAM3_\w+\s+"(/fs/ram3[^"]*)"', re.M)
 PATH = re.compile(r"/fs/ram3/[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)*")
 
@@ -32,9 +33,9 @@ def unknown(path, names):
 
 
 def main():
-    names = listed(ROOT)
+    names = listed(APP)
     problems = ["%s:%d: %s is not in core/contract" % (s.relative_to(ROOT).as_posix(), n, p)
-                for s in sorted((ROOT / "runtime/boot").glob("*.sh")) for n, p in unknown(s, names)]
+                for s in sorted((APP / "runtime/boot").glob("*.sh")) for n, p in unknown(s, names)]
     print("\n".join(problems + ["shell names: %d not in core/contract" % len(problems)]))
     return 1 if problems else 0
 

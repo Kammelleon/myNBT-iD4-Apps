@@ -17,7 +17,7 @@
 #include "apps/android-auto-and-carplay/carplay/calls/callshm/callshm.h"
 #include "apps/android-auto-and-carplay/carplay/airplay/crypto/crypto.h"
 #include "apps/android-auto-and-carplay/carplay/calls/calls.h"
-#include "core/contract/ram3_audio.h"
+#include "apps/android-auto-and-carplay/core/contract/ram3_audio.h"
 
 #define MIC_FLAG RAM3_MIC
 extern volatile int mic_closing;

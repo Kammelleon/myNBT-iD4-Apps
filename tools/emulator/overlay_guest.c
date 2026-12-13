@@ -4,7 +4,7 @@
 /* Copyright (C) 2026 Valentin Radu */
 #include "nbt_guest.h"
 
-#include "core/contract/ram3_screen.h"
+#include "apps/android-auto-and-carplay/core/contract/ram3_screen.h"
 
 NBT_IMPORT int open(const char *path, int oflag, ...);
 

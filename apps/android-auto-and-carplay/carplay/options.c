@@ -8,7 +8,7 @@
 #include <string.h>
 #include <unistd.h>
 #include "apps/android-auto-and-carplay/carplay/carplay.h"
-#include "core/contract/ram3_package.h"
+#include "apps/android-auto-and-carplay/core/contract/ram3_package.h"
 #include "apps/android-auto-and-carplay/carplay/options.h"
 
 static const char* steps[] = {"", "usb", "iap2", "net", "airplay", "video"};

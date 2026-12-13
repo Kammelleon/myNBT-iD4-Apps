@@ -26,7 +26,7 @@
 #include <mbedtls/base64.h>
 #include <mbedtls/oid.h>
 #include <psa/crypto.h>
-#include "core/contract/ram3_phone.h"
+#include "apps/android-auto-and-carplay/core/contract/ram3_phone.h"
 
 #define ACP_NODE "/dev/i2c/i2c_0/acp"
 #define CERT_FILE RAM3_ACP_CERT

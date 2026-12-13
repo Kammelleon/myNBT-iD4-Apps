@@ -3,7 +3,7 @@
 #ifndef NBT_SUPERVISOR_CARPLAY_SESSION_H
 #define NBT_SUPERVISOR_CARPLAY_SESSION_H
 
-#include "core/supervisor/service.h"
+#include "apps/android-auto-and-carplay/core/supervisor/service.h"
 
 void carplay_session(Service* s);
 

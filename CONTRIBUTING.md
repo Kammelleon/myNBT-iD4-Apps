@@ -32,7 +32,7 @@ starts in [Discussions](../../discussions):
 2. **Android Auto on this version**: the assistant, calls and the microphone through the car, tested with more phones.
 3. **NBT Evo** (different DSI library) is not supported; someone with such a car would have to start that.
 4. **Latency**: the Cinemo HTTP buffer adds controller delay. Hardware decoding (`-wd 1`) was tried and made it worse
-   (larger io-nme queue), see the comment in `runtime/legacy-video/nbt_decode_runner.c`.
+   (larger io-nme queue), see the comment in `apps/android-auto-and-carplay/runtime/legacy-video/nbt_decode_runner.c`.
 5. **Signed release builds** (Windows code signing, macOS notarization).
 6. **Lane guidance** in the cluster has not been seen with a real phone yet.
 

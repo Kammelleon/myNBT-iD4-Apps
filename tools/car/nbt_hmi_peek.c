@@ -14,8 +14,8 @@
 #include <sys/procfs.h>
 #include <time.h>
 #include <unistd.h>
-#include "core/contract/ram3_car.h"
-#include "core/contract/ram3_screen.h"
+#include "apps/android-auto-and-carplay/core/contract/ram3_car.h"
+#include "apps/android-auto-and-carplay/core/contract/ram3_screen.h"
 
 #define RETURN_APP 0x98bf47cu
 

@@ -22,11 +22,11 @@ end up in another module once their bodies are read.
 | 0 | Preparation: valinet merged, rule checker, same-build proof | done | no |
 | 1 | Unused code and scripts to the `attic` branch | programs identical (done) | no |
 | 2 | Moves only, into the new tree | programs identical (done) | no |
-| 2b | `scripts/` sorted into `tools/` and `runtime/boot/` | programs identical (done) | no |
-| 3 | One list of `/fs/ram3` names in `core/contract/` | programs identical (done) | no |
+| 2b | `scripts/` sorted into `tools/` and `apps/android-auto-and-carplay/runtime/boot/` | programs identical (done) | no |
+| 3 | One list of `/fs/ram3` names in `apps/android-auto-and-carplay/core/contract/` | programs identical (done) | no |
 | 4 | Comments and documentation by the rules | programs identical (done) | no |
 | 5 | Splitting the programs into modules, one program at a time | host tests, emulator, stand-ins, then a drive | yes |
-| 6 | CarPlay and Android Auto code out of the shared programs: the supervisor's sessions to `apps/*/launch/` and their modules to `core/supervisor/`, nbt_knob's CarPlay-only call mode to `apps/android-auto-and-carplay/carplay/knob/` and its headers to `core/knob/`; the iDrive plugin stays as it is | programs identical (done) | no |
+| 6 | CarPlay and Android Auto code out of the shared programs: the supervisor's sessions to `apps/*/launch/` and their modules to `apps/android-auto-and-carplay/core/supervisor/`, nbt_knob's CarPlay-only call mode to `apps/android-auto-and-carplay/carplay/knob/` and its headers to `apps/android-auto-and-carplay/core/knob/`; the iDrive plugin stays as it is | programs identical (done) | no |
 
 "Programs identical" means `python tools/build/prove_same_build.py BASE NEW [MORE ...]` reports no difference: every
 built file is the same byte for byte, has the same machine code where only a path compiled into it changed, or is a
@@ -35,7 +35,7 @@ shell script whose only changes are comment lines.
 Since stage 2 every build runs `tools/check/ratchet.py`: no file may get more rule problems than
 `tools/check/baseline.txt` allows. Stage 4 rewrote the comments of our sources by the rules and moved the longer
 explanations into a `README.md` in each folder; the German documents in `docs/` and `docs/history/` are now English.
-CarPlay and the programs in `runtime/` include headers by their full path; Android Auto and `runtime/legacy-video/` keep
+CarPlay and the programs in `runtime/` include headers by their full path; Android Auto and `apps/android-auto-and-carplay/runtime/legacy-video/` keep
 short includes, since `tools/test/Test-AndroidAuto*.py` stage their files into one flat folder. What the checker still
 reports is for stage 5: file and function length, long code lines.
 
@@ -64,16 +64,16 @@ The tables give the target of stage 5. Stage 2 moved whole files, names unchange
 | `src/carplay/` | `apps/android-auto-and-carplay/carplay/` |
 | `src/android_auto/` Android Auto files, its tests and diagnostics, `patches/` | `apps/android-auto-and-carplay/android-auto/` |
 | `src/android_auto/knob/ref/` | `platform/most-dsi/`, one folder: its files include each other as `car/...` and `most/...`, and splitting it would change PolyForm code |
-| `knob/nbt_knob.cpp`, `kombi_list.hpp`, `log_stamp.hpp` and their tests | `runtime/knob/` |
-| `knob/nbt_cluster.cpp` | `runtime/cluster/` |
-| `nbt_native_service.c`, `nbt_journal.h` and their tests | `runtime/supervisor/` |
-| `decoder/nbt_decoder.c`, `nbt_hwdec.h`, `nbt_panel_font.h` | `runtime/decoder/` |
+| `knob/nbt_knob.cpp`, `kombi_list.hpp`, `log_stamp.hpp` and their tests | `apps/android-auto-and-carplay/runtime/knob/` |
+| `knob/nbt_cluster.cpp` | `apps/android-auto-and-carplay/runtime/cluster/` |
+| `nbt_native_service.c`, `nbt_journal.h` and their tests | `apps/android-auto-and-carplay/runtime/supervisor/` |
+| `decoder/nbt_decoder.c`, `nbt_hwdec.h`, `nbt_panel_font.h` | `apps/android-auto-and-carplay/runtime/decoder/` |
 | `decoder/ffmpeg/` | `third_party/ffmpeg-config/`; the configure line recorded in its `config.h` keeps the old path, since FFmpeg compiles that text in |
-| `nbt_decode_runner.c`, `nbt_fifo_http.c`, `accessory_window.c`, `knob/nbt_hwvideo.cpp`, `h264_sps_timing.hpp` and their tests | `runtime/legacy-video/` |
+| `nbt_decode_runner.c`, `nbt_fifo_http.c`, `accessory_window.c`, `knob/nbt_hwvideo.cpp`, `h264_sps_timing.hpp` and their tests | `apps/android-auto-and-carplay/runtime/legacy-video/` |
 | `knob/nbt_key.cpp`, `idrive/nbt_hmi_peek.c`, `audio/nbt_a2i_beep.c` | `tools/car/` |
-| `idrive/aa_entry_plugin.cpp`, `nbt_image_abi.hpp`, `NbtAndroidAuto.xml`, `.manifest`, `make_aa_entry_resources.py` | `runtime/hmi-plugin/` |
-| `idrive/aa_loader.c` | `runtime/hmi-loader/` |
-| `idrive/reboot/` | `runtime/reset/` |
+| `idrive/aa_entry_plugin.cpp`, `nbt_image_abi.hpp`, `NbtAndroidAuto.xml`, `.manifest`, `make_aa_entry_resources.py` | `apps/android-auto-and-carplay/runtime/hmi-plugin/` |
+| `idrive/aa_loader.c` | `apps/android-auto-and-carplay/runtime/hmi-loader/` |
+| `idrive/reboot/` | `apps/android-auto-and-carplay/runtime/reset/` |
 | `hello_nbt.c` | `tools/build/` |
 | `src/README.md` | `docs/SOURCE-MAP.md` |
 
@@ -81,23 +81,23 @@ The tables give the target of stage 5. Stage 2 moved whole files, names unchange
 
 | Today | After |
 |---|---|
-| `src/android_auto/nbt_native_service.c` | `runtime/supervisor/main.c` + `core/supervisor/*` |
+| `src/android_auto/nbt_native_service.c` | `apps/android-auto-and-carplay/runtime/supervisor/main.c` + `apps/android-auto-and-carplay/core/supervisor/*` |
 | `src/android_auto/nbt_journal.h` | `core/journal/` |
-| `src/android_auto/decoder/nbt_decoder.c` | `runtime/decoder/main.c` + `core/video/*` + `platform/nvideo`, `platform/wal`, `platform/kd` |
+| `src/android_auto/decoder/nbt_decoder.c` | `apps/android-auto-and-carplay/runtime/decoder/main.c` + `core/video/*` + `platform/nvideo`, `platform/wal`, `platform/kd` |
 | `src/android_auto/decoder/nbt_hwdec.h` | `core/video/decode/picture_info.h` |
 | `src/android_auto/decoder/nbt_panel_font.h` | `core/video/panel/font.h` |
 | `src/android_auto/decoder/ffmpeg/` | `third_party/ffmpeg-config/` |
-| `src/android_auto/knob/nbt_knob.cpp` | `runtime/knob/main.cpp` + `core/input/*`, `core/audio/*`, `core/telephony/*`, `core/cluster/lists/` |
-| `src/android_auto/knob/nbt_cluster.cpp`, `kombi_list.hpp` | `runtime/cluster/main.cpp` + `core/cluster/*` |
-| `src/android_auto/knob/log_stamp.hpp` | `core/base/log_stamp.hpp` |
+| `src/android_auto/knob/nbt_knob.cpp` | `apps/android-auto-and-carplay/runtime/knob/main.cpp` + `core/input/*`, `core/audio/*`, `core/telephony/*`, `core/cluster/lists/` |
+| `src/android_auto/knob/nbt_cluster.cpp`, `kombi_list.hpp` | `apps/android-auto-and-carplay/runtime/cluster/main.cpp` + `core/cluster/*` |
+| `src/android_auto/knob/log_stamp.hpp` | `apps/android-auto-and-carplay/core/base/log_stamp.hpp` |
 | `src/android_auto/knob/ref/most/`, `ref/dsi_client.*` | `platform/most/`, `platform/dsi/` (content unchanged) |
 | `src/android_auto/knob/ref/car/`, `ref/aa_keys.hpp`, `ref/nbt_env.hpp` | `core/input/controller/` (content unchanged) |
-| `src/idrive/aa_entry_plugin.cpp` | `runtime/hmi-plugin/entry.cpp` + `core/hmi/*` |
-| `src/idrive/aa_loader.c` | `runtime/hmi-loader/loader.c` |
+| `src/idrive/aa_entry_plugin.cpp` | `apps/android-auto-and-carplay/runtime/hmi-plugin/entry.cpp` + `core/hmi/*` |
+| `src/idrive/aa_loader.c` | `apps/android-auto-and-carplay/runtime/hmi-loader/loader.c` |
 | `src/idrive/NbtAndroidAuto.xml`, `.manifest`, `make_aa_entry_resources.py` | `core/hmi/resources/` |
 | `src/idrive/nbt_image_abi.hpp` | `core/hmi/abi/` |
-| `src/idrive/reboot/` | `runtime/reset/` |
-| `runtime/boot/nbt-aa-boot.sh`, `nbt-aa-restart.sh`, `nbt-gpu-watch.sh`, `nbt-a2i-shim.sh` | `runtime/boot/` |
+| `src/idrive/reboot/` | `apps/android-auto-and-carplay/runtime/reset/` |
+| `apps/android-auto-and-carplay/runtime/boot/nbt-aa-boot.sh`, `nbt-aa-restart.sh`, `nbt-gpu-watch.sh`, `nbt-a2i-shim.sh` | `apps/android-auto-and-carplay/runtime/boot/` |
 
 ### 3.2. CarPlay
 
@@ -132,7 +132,7 @@ bodies moved unchanged; long functions are still whole.
 | Android Auto `test_*` files | next to their module |
 
 Open: `nbt_decode_runner.c`, `nbt_fifo_http.c`, `accessory_window.c` and `knob/nbt_hwvideo.cpp` are in the package but
-belong to the video path used before `nbt_decoder`. Either `runtime/legacy-video/`, or out of the package once it is
+belong to the video path used before `nbt_decoder`. Either `apps/android-auto-and-carplay/runtime/legacy-video/`, or out of the package once it is
 shown that `boot.sh` no longer starts them.
 
 ### 3.4. On the `attic` branch (stage 1, done)
@@ -161,7 +161,7 @@ Kept, because something still uses them: `audio/nbt_a2i_beep.c` (built as a test
 | Build | `build_*.py`, `ffmpeg_qnx.py`, `build-ffmpeg-qnx.sh`, `carplay_deps.py`, `mbedtls_*.py`, `aa_session_overlay.py`, `gen_panel_font.py`, `local_setup.py`, `compare_with_release.py`, `prove_same_build.py`, `Invoke-QnxBuild.ps1` | `tools/build/` |
 | Emulator | `emulator.py`, `emulator/` | `tools/emulator/` |
 | Tests | `carplay_test.py`, `carplay_wireless_test.py`, `Test-*.py`, `test_aa_tls_inspection.py` | `tools/test/` |
-| Package | `nbt-aa-boot.sh`, `nbt-aa-restart.sh`, `nbt-gpu-watch.sh`, `nbt-a2i-shim.sh`, and their tests `test-boot-*.sh` | `runtime/boot/`: they are programs of the package, so they sit with the others |
+| Package | `nbt-aa-boot.sh`, `nbt-aa-restart.sh`, `nbt-gpu-watch.sh`, `nbt-a2i-shim.sh`, and their tests `test-boot-*.sh` | `apps/android-auto-and-carplay/runtime/boot/`: they are programs of the package, so they sit with the others |
 | Car | `car-*.sh`, `Inspect-*`, `Install-*`, `Upload-*`, `nbt-cluster-trace.sh`, `nbt_reset.py`, `Audit-NbtMediaAbi.py`, `tools/nbt_request.py`, `tools/nbt_ssh_session.py` | `tools/car/`; which of them are one-off and go to `attic` is decided one by one later |
 | Laptop setup | `Setup-Laptop.ps1`, `Connect-QnxBootstrap.ps1`, `Initialize-QnxTrust.ps1`, `verify-host-key.cjs` | `tools/setup/` |
 
@@ -169,10 +169,10 @@ Kept, because something still uses them: `audio/nbt_a2i_beep.c` (built as a test
 
 ### 3.6. `/fs/ram3` names (stage 3, done)
 
-The files the programs share in `/fs/ram3` are listed in five headers in `core/contract/`: `ram3_package.h`,
+The files the programs share in `/fs/ram3` are listed in five headers in `apps/android-auto-and-carplay/core/contract/`: `ram3_package.h`,
 `ram3_screen.h`, `ram3_car.h`, `ram3_audio.h` and `ram3_phone.h`. Each entry says what the file means and who writes
 it. The C sources use those names only; `tools/check/check_rules.py` reports a `/fs/ram3` path written anywhere else,
-and `tools/check/check_shell_names.py` checks the paths in `runtime/boot/*.sh` against the list.
+and `tools/check/check_shell_names.py` checks the paths in `apps/android-auto-and-carplay/runtime/boot/*.sh` against the list.
 
 Found while listing them, nothing removed:
 
@@ -197,7 +197,7 @@ from line 2400 on (new volume handlers) and the other files differ by a few line
 |---|---|---|
 | 131–233 | `forward`, `onC20`, `onE5`, `hardKeyMsg`, `rebaseMsg` | `core/input/controller/` |
 | 235–416 | `wheelKey` … `wheelLongIfNeeded`, `onPanelSkip` | `core/input/wheel/` |
-| 423–453 | `sessionRunning`, `carPlaySession`, `mediaState` | `core/contract/session` |
+| 423–453 | `sessionRunning`, `carPlaySession`, `mediaState` | `apps/android-auto-and-carplay/core/contract/session` |
 | 454–671, 2093–2218, 2269–2355 | `sourceNotification` … `onSourceResult`, `onSource`, `playSwitchIfNeeded`, `restoreSourceIfNeeded` | `core/audio/source/` |
 | 672–1162 | `telModeOff`, `bt*` (20 functions) | `core/audio/bluetooth/` |
 | 1163–1217, 1342–1480 | `isBmwMicConnection`, `noPlayInCall`, `onHfData`, `hf*`, `siriMicIfNeeded` | `core/telephony/handsfree/`, `voice/` |
@@ -211,7 +211,7 @@ from line 2400 on (new volume handlers) and the other files differ by a few line
 | 2752–2898 | `onKnob` | `core/input/controller/dispatch` |
 | 2899–3007 | `notifyAll`, `onTap`, `probe` | `tools/car/` |
 | 3008–3503 | `onKombi`, lists and menus (40 functions) | `core/cluster/lists/` |
-| 3504– | `main` | `runtime/knob/main.cpp` |
+| 3504– | `main` | `apps/android-auto-and-carplay/runtime/knob/main.cpp` |
 
 ### 4.2. `aa_entry_plugin.cpp`
 
@@ -232,13 +232,13 @@ from line 2400 on (new volume handlers) and the other files differ by a few line
 | 2162–2465 | `oeResolve*`, `oeApplyRowLabelLocked`, `oeProcessLeaveBack` | `core/hmi/takeover/resolve` |
 | 2466–2753 | `oeHook*` (17 functions) | `core/hmi/takeover/hooks` |
 | 2754–2997 | `oeTakeoverAttempt`, `oeRestoreVtables`, `oeDeferredTick` | `core/hmi/takeover/attempt` |
-| 2998– | `create`, `destroy` | `runtime/hmi-plugin/entry.cpp` |
+| 2998– | `create`, `destroy` | `apps/android-auto-and-carplay/runtime/hmi-plugin/entry.cpp` |
 
 ### 4.3. `nbt_decoder.c`
 
 | Lines | Functions | Module |
 |---|---|---|
-| 224–264 | `now_us`, `say`, `read_number`, `on_signal` | `core/base/` |
+| 224–264 | `now_us`, `say`, `read_number`, `on_signal` | `apps/android-auto-and-carplay/core/base/` |
 | 265–586 | `car_open`, `car_stream_with`, `car_release`, `car_close`, `car_present*`, `window_set` | `platform/nvideo/`, `platform/wal/` |
 | 587–945 | `panel_glyph` … `panel_compose` | `core/video/panel/` |
 | 946–1386 | `shape_samples`, `corner_mask`, `sub_*`, `panel_open`, `box_*` | `core/video/panel/subpicture` + `platform/nvideo/subpicture` |
@@ -250,7 +250,7 @@ from line 2400 on (new volume handlers) and the other files differ by a few line
 | 2115–2331 | `hw_*`, `car_reconfigure_hw` | `core/video/decode/hw` |
 | 2332–2505 | `decoder_open`, `decoder_reset`, `to_nv12`, `decode`, `picture_out` | `core/video/decode/` |
 | 2506–2601 | `nal_unit`, `read_session` | `core/video/feed/` |
-| 2602– | `run`, `kd_main`, `usage`, `main` | `runtime/decoder/main.c` |
+| 2602– | `run`, `kd_main`, `usage`, `main` | `apps/android-auto-and-carplay/runtime/decoder/main.c` |
 
 The frame path (`nal_unit`, `decode`, `hw_render`, `post_picture`) stays in as few files as possible: qcc 4.4.2 does
 not optimise across files.
@@ -259,16 +259,16 @@ not optimise across files.
 
 | Lines | Functions | Module |
 |---|---|---|
-| 63–98 | `stopped`, `ms` | `core/base/` |
+| 63–98 | `stopped`, `ms` | `apps/android-auto-and-carplay/core/base/` |
 | 99–177 | `journal` | `core/journal/` |
-| 178–383 | `guard_*`, `log_guard`, `old_logs`, `own_log_appends` | `core/supervisor/logs/guard` |
-| 384–509 | `alive`, `end`, `status_text`, `noted`, `file_tail`, `session_end_noted` | `core/supervisor/children/`, `state/` |
-| 510–601 | `log_kind`, `log_scan`, `log_trim`, `log_place` | `core/supervisor/logs/` |
-| 602–739 | `spawn`, `report`, `step`, `keep_reported` | `core/supervisor/children/`, `state/` |
-| 740–901 | `ignored`, `ignore_dev`, `find_phone`, `log_has`, `reset_phone` | `core/supervisor/phones/` |
-| 959–1085 | `is_decoder`, `keep_decoder`, `decoder_ready` | `core/supervisor/decoder/` |
-| 1086–1186 | `side_*`, `drive_side`, `interface_dpi` | `core/supervisor/car_config/` |
-| 1187– | `main` (731 lines) | `runtime/supervisor/main.c` + the session loop; in stage 6 each plugin's start moves to `apps/*/launch` |
+| 178–383 | `guard_*`, `log_guard`, `old_logs`, `own_log_appends` | `apps/android-auto-and-carplay/core/supervisor/logs/guard` |
+| 384–509 | `alive`, `end`, `status_text`, `noted`, `file_tail`, `session_end_noted` | `apps/android-auto-and-carplay/core/supervisor/children/`, `state/` |
+| 510–601 | `log_kind`, `log_scan`, `log_trim`, `log_place` | `apps/android-auto-and-carplay/core/supervisor/logs/` |
+| 602–739 | `spawn`, `report`, `step`, `keep_reported` | `apps/android-auto-and-carplay/core/supervisor/children/`, `state/` |
+| 740–901 | `ignored`, `ignore_dev`, `find_phone`, `log_has`, `reset_phone` | `apps/android-auto-and-carplay/core/supervisor/phones/` |
+| 959–1085 | `is_decoder`, `keep_decoder`, `decoder_ready` | `apps/android-auto-and-carplay/core/supervisor/decoder/` |
+| 1086–1186 | `side_*`, `drive_side`, `interface_dpi` | `apps/android-auto-and-carplay/core/supervisor/car_config/` |
+| 1187– | `main` (731 lines) | `apps/android-auto-and-carplay/runtime/supervisor/main.c` + the session loop; in stage 6 each plugin's start moves to `apps/*/launch` |
 
 ## 5. Open decisions
 
@@ -290,7 +290,7 @@ were split (each step proven on its own), `nbt_carplay_probe` differs in bytes o
 Not done:
 - a drive with each changed program, one program per drive;
 - the wireless test's audio part, which needs ffmpeg in the test image (the Bluetooth, pairing and tunnel parts pass);
-- the iDrive plugin's CarPlay screens stay in `runtime/hmi-plugin/`;
-- Android Auto and `runtime/legacy-video/` are not split (see decision 3);
+- the iDrive plugin's CarPlay screens stay in `apps/android-auto-and-carplay/runtime/hmi-plugin/`;
+- Android Auto and `apps/android-auto-and-carplay/runtime/legacy-video/` are not split (see decision 3);
 - low review points on `tools/check/` (header-only plugin interfaces, folder-boundary match for private headers,
   `launch` as a reserved app name, fixture licence lines) and on the open decoder builder.

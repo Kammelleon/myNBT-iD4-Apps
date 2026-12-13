@@ -8,7 +8,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
-#include "core/contract/ram3_audio.h"
+#include "apps/android-auto-and-carplay/core/contract/ram3_audio.h"
 
 namespace nbt {
 namespace mic {

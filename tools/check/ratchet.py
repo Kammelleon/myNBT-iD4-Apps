@@ -19,7 +19,7 @@ BASELINE = Path(__file__).resolve().parent / "baseline.txt"
 
 
 def current():
-    files = [p for layer in check_rules.LAYERS for p in sorted((check_rules.ROOT / layer).rglob("*"))
+    files = [p for folder in check_rules.FOLDERS for p in sorted((check_rules.ROOT / folder).rglob("*"))
              if p.suffix in check_rules.SOURCES]
     counts = Counter()
     for path in files:

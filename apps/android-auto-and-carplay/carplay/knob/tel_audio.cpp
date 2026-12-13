@@ -2,13 +2,13 @@
 
 // nbt_knob: the CarPlay-only call mode: the audio manager and the ring and call focus requests
 
-#include "core/knob/knob.hpp"
+#include "apps/android-auto-and-carplay/core/knob/knob.hpp"
 #include "apps/android-auto-and-carplay/carplay/knob/tel.hpp"
 #define printf stamped
 
 namespace knob {
 // the CarPlay-only call mode, the car's own ring and call connections:
-// see runtime/knob/README.md, CarPlay-only call mode
+// see apps/android-auto-and-carplay/runtime/knob/README.md, CarPlay-only call mode
 const char* const kTelWant = RAM3_CP_TEL_WANT;
 const char* const kTelHave = RAM3_CP_TEL_HAVE;
 pthread_mutex_t g_amMx = PTHREAD_MUTEX_INITIALIZER;

@@ -12,7 +12,7 @@
 #include <time.h>
 #include <unistd.h>
 
-#include "core/contract/ram3_screen.h"
+#include "apps/android-auto-and-carplay/core/contract/ram3_screen.h"
 
 static long long now_ms(void)
 {
@@ -38,7 +38,7 @@ static void say(const char* fmt, ...)
 #define NOTICE_EDGE 11
 #define NOTICE_CORNER 13
 #define NOTICE_TO_FILE
-#include "runtime/decoder/nbt_notice.h"
+#include "apps/android-auto-and-carplay/runtime/decoder/nbt_notice.h"
 
 static volatile int g_quit;
 static void on_signal(int sig)

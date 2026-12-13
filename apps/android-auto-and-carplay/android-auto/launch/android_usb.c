@@ -6,9 +6,9 @@
 #include <unistd.h>
 
 #include "apps/android-auto-and-carplay/android-auto/launch/android_usb.h"
-#include "core/supervisor/child.h"
-#include "core/base/clock.h"
-#include "core/supervisor/phone_usb.h"
+#include "apps/android-auto-and-carplay/core/supervisor/child.h"
+#include "apps/android-auto-and-carplay/core/base/clock.h"
+#include "apps/android-auto-and-carplay/core/supervisor/phone_usb.h"
 
 /* 1 if the file contains token on one of its lines */
 int android_log_has(const char* path, const char* token)

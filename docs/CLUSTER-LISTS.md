@@ -81,7 +81,7 @@ Favourites are shown as "★ name", so the list in front is clear at a glance.
 
 FBlock CA (KombiMiscFkts) instance 00, Status messages from our device to the cluster (0101). Three per list, a new
 list id (80..FE here; the HMI counts from 01) for every new content. The exact layout is in
-`core/knob/kombi_list.hpp`, and its host test compares it byte for byte with the HMI's messages.
+`apps/android-auto-and-carplay/core/knob/kombi_list.hpp`, and its host test compares it byte for byte with the HMI's messages.
 
 | fkt | Name | Content |
 |---|---|---|

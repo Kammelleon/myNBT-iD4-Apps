@@ -10,7 +10,7 @@
 #include <string.h>
 #include <time.h>
 #include <unistd.h>
-#include "core/contract/ram3_audio.h"
+#include "apps/android-auto-and-carplay/core/contract/ram3_audio.h"
 
 namespace nbt {
 namespace mediaout {

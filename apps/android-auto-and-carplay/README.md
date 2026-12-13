@@ -5,6 +5,8 @@ in an Android phone or an iPhone and the matching projection starts.
 
 - [android-auto/](android-auto/README.md): the Android Auto session, its launcher and the code taken from NBT-AAD.
 - [carplay/](carplay/README.md): `nbt_carplay`, the CarPlay link, AirPlay screen and audio, calls and the knob.
+- `runtime/`: the programs on the head unit that both use: the supervisor, decoder, iDrive page, knob, cluster, reset
+  and the boot scripts.
+- `core/`: the headers and modules those programs share, with the list of state files in `core/contract/`.
 
-The supervisor, decoder, iDrive page and knob programs that both use are in `runtime/`.
 Licensing: [LICENSE.md](LICENSE.md).

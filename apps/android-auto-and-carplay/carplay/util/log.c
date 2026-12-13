@@ -8,7 +8,7 @@
 #include <time.h>
 #include "apps/android-auto-and-carplay/carplay/carplay.h"
 #include "apps/android-auto-and-carplay/carplay/util/util.h"
-#include "core/contract/ram3_screen.h"
+#include "apps/android-auto-and-carplay/core/contract/ram3_screen.h"
 #include "apps/android-auto-and-carplay/carplay/util/log_state.h"
 
 pthread_mutex_t g_log = PTHREAD_MUTEX_INITIALIZER;

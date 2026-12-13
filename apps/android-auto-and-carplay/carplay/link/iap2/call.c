@@ -7,7 +7,7 @@
 #include <unistd.h>
 #include "apps/android-auto-and-carplay/carplay/carplay.h"
 #include "apps/android-auto-and-carplay/carplay/calls/calls.h"
-#include "core/contract/ram3_phone.h"
+#include "apps/android-auto-and-carplay/core/contract/ram3_phone.h"
 #include "apps/android-auto-and-carplay/carplay/link/iap2/session.h"
 
 volatile int g_call_status;

@@ -6,9 +6,9 @@
 #include <stdlib.h>
 #include <string.h>
 #include "apps/android-auto-and-carplay/carplay/airplay/session.h"
-#include "core/contract/ram3_audio.h"
-#include "core/contract/ram3_phone.h"
-#include "core/contract/ram3_screen.h"
+#include "apps/android-auto-and-carplay/core/contract/ram3_audio.h"
+#include "apps/android-auto-and-carplay/core/contract/ram3_phone.h"
+#include "apps/android-auto-and-carplay/core/contract/ram3_screen.h"
 
 /* modesChanged: who owns the screen and the sound; the speech state (Siri) for nbt_knob (nbt-aa-voice) */
 void handle_command(struct session* s, const struct bp* body)

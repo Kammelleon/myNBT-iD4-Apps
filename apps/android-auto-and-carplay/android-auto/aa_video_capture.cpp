@@ -17,10 +17,10 @@
 #include <string>
 #include <deque>
 #include <vector>
-#include "core/contract/ram3_audio.h"
-#include "core/contract/ram3_car.h"
-#include "core/contract/ram3_package.h"
-#include "core/contract/ram3_screen.h"
+#include "apps/android-auto-and-carplay/core/contract/ram3_audio.h"
+#include "apps/android-auto-and-carplay/core/contract/ram3_car.h"
+#include "apps/android-auto-and-carplay/core/contract/ram3_package.h"
+#include "apps/android-auto-and-carplay/core/contract/ram3_screen.h"
 
 // session stage for the CarPlay / Android Auto page, see README.md, "Session stage"
 extern "C" void nbt_session_step(const char* what)

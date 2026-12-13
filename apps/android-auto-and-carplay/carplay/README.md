@@ -363,7 +363,7 @@ direction: 1 in, 2 out, 0 not known
 
 nbt_carplay -> libnbt_a2i_shim.so: the CarPlay call's sound, for the car's own call audio.
 
-During a call the car's hands-free engine (natp, /opt/speech/bin/natp) writes the call's sound to the io-amp input input_stereo_4, which the call connection (090) plays. With the iPhone's call on CarPlay that sound is silence. nbt_carplay puts the CarPlay telephony stream here (48 kHz mono, a ring in shared memory); the shim, loaded into natp in place of liba2i_client.so (by boot.sh, runtime/boot/nbt-aa-boot.sh), writes it into channel 2 (the downlink to the amplifier) of natp's input_stereo_4 buffers while it is fresh; channel 1, the Bluetooth uplink, is natp's.
+During a call the car's hands-free engine (natp, /opt/speech/bin/natp) writes the call's sound to the io-amp input input_stereo_4, which the call connection (090) plays. With the iPhone's call on CarPlay that sound is silence. nbt_carplay puts the CarPlay telephony stream here (48 kHz mono, a ring in shared memory); the shim, loaded into natp in place of liba2i_client.so (by boot.sh, apps/android-auto-and-carplay/runtime/boot/nbt-aa-boot.sh), writes it into channel 2 (the downlink to the amplifier) of natp's input_stereo_4 buffers while it is fresh; channel 1, the Bluetooth uplink, is natp's.
 
 
 ### `MICSHM_NAME`

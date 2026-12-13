@@ -22,8 +22,8 @@
 #include "apps/android-auto-and-carplay/carplay/calls/callshm/callshm.h"
 #include "apps/android-auto-and-carplay/carplay/airplay/crypto/crypto.h"
 #include "apps/android-auto-and-carplay/carplay/calls/calls.h"
-#include "core/contract/ram3_audio.h"
-#include "core/contract/ram3_package.h"
+#include "apps/android-auto-and-carplay/core/contract/ram3_audio.h"
+#include "apps/android-auto-and-carplay/core/contract/ram3_package.h"
 
 extern int g_rate;
 #define RATE g_rate

@@ -1,0 +1,17 @@
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+
+// nbt_knob: the FIFO to the phone session and the stop flag
+
+#pragma once
+#include "apps/android-auto-and-carplay/core/knob/knob.hpp"
+
+namespace knob {
+extern volatile sig_atomic_t g_stop;
+void onSignal(int);
+extern const char* g_fifo;
+extern pthread_mutex_t g_mx;
+extern unsigned g_sent;
+extern unsigned g_dropped;
+void forward(const char* line, size_t n);
+void wheelKeyLine(unsigned key, int down, const char* what);
+}  // namespace knob

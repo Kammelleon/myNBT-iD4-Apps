@@ -7,7 +7,7 @@
 #include <mbedtls/oid.h>
 #include "apps/android-auto-and-carplay/carplay/carplay.h"
 #include "apps/android-auto-and-carplay/carplay/link/lockdown/lockdown.h"
-#include "core/contract/ram3_phone.h"
+#include "apps/android-auto-and-carplay/core/contract/ram3_phone.h"
 #include "apps/android-auto-and-carplay/carplay/link/lockdown/session.h"
 
 struct pair_state g_pair;

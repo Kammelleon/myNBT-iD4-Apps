@@ -6,9 +6,9 @@
 #include <string.h>
 #include <unistd.h>
 #include "apps/android-auto-and-carplay/carplay/carplay.h"
-#include "core/contract/ram3_audio.h"
-#include "core/contract/ram3_package.h"
-#include "core/contract/ram3_phone.h"
+#include "apps/android-auto-and-carplay/core/contract/ram3_audio.h"
+#include "apps/android-auto-and-carplay/core/contract/ram3_package.h"
+#include "apps/android-auto-and-carplay/core/contract/ram3_phone.h"
 #include "apps/android-auto-and-carplay/carplay/link/iap2/session.h"
 
 static void csm_in(struct link* l, const unsigned char* b, unsigned n)

@@ -4,15 +4,16 @@ SPDX-License-Identifier: GPL-3.0-only
 
   python tools/check/check_rules.py [FILE or FOLDER ...]
 
-Without arguments it checks runtime/, apps/, core/ and platform/. Exit code 1 when any rule is broken.
+Without arguments it checks apps/ and platform/. Exit code 1 when any rule is broken.
 """
 import re
 import sys
 from pathlib import Path
 
-from includes import FOREIGN, LAYERS, check_include_spelling, include_lines, layer_of
+from includes import FOREIGN, PHONE, check_include_spelling, include_lines
 
 ROOT = Path(__file__).resolve().parents[2]
+FOLDERS = ["apps", "platform"]
 SOURCES = {".c", ".h", ".cpp", ".hpp", ".inc"}
 LIMITS = {"file": 150, "function": 50, "line": 120, "comment": 2}
 BANNED = [
@@ -64,8 +65,8 @@ def check_comments(lines, report):
 
 
 def check_ram3(rel, lines, report):
-    """/fs/ram3 paths are named only in core/contract or in an app's own apps/<app>/ram_files.h."""
-    if rel.startswith("core/contract/") or re.fullmatch(r"apps/[^/]+/ram_files\.h", rel):
+    """/fs/ram3 paths are named only in the phone app's core/contract or in an app's own apps/<app>/ram_files.h."""
+    if rel.startswith(PHONE + "core/contract/") or re.fullmatch(r"apps/[^/]+/ram_files\.h", rel):
         return
     in_block = False
     for n, raw in enumerate(lines, 1):
@@ -134,7 +135,7 @@ def source_files(targets):
 
 
 def main(args):
-    files = source_files([Path(a) for a in args] or [ROOT / layer for layer in LAYERS])
+    files = source_files([Path(a) for a in args] or [ROOT / folder for folder in FOLDERS])
     problems = [p for f in files for p in check_file(f)]
     print("\n".join(problems + ["%d files, %d problems" % (len(files), len(problems))]))
     return 1 if problems else 0

@@ -2,19 +2,19 @@
 
 // nbt_knob: a call only over CarPlay: the source goes to CarPlay's for it and back
 
-#include "core/knob/knob.hpp"
-#include "core/knob/bluetooth.hpp"
-#include "core/knob/call.hpp"
-#include "core/knob/session.hpp"
-#include "core/knob/source.hpp"
+#include "apps/android-auto-and-carplay/core/knob/knob.hpp"
+#include "apps/android-auto-and-carplay/core/knob/bluetooth.hpp"
+#include "apps/android-auto-and-carplay/core/knob/call.hpp"
+#include "apps/android-auto-and-carplay/core/knob/session.hpp"
+#include "apps/android-auto-and-carplay/core/knob/source.hpp"
 #include "apps/android-auto-and-carplay/carplay/knob/tel.hpp"
-#include "core/knob/wheel.hpp"
-#include "core/base/clock.h"
+#include "apps/android-auto-and-carplay/core/knob/wheel.hpp"
+#include "apps/android-auto-and-carplay/core/base/clock.h"
 #define printf stamped
 
 namespace knob {
 // a call only over CarPlay: the source goes to CarPlay's for it and back afterwards,
-// see runtime/knob/README.md, A call only over CarPlay
+// see apps/android-auto-and-carplay/runtime/knob/README.md, A call only over CarPlay
 static bool g_callSwitched = false;            // we switched to CarPlay's source for the call
 static int g_sourceBeforeCall = -1;            // the source then (-2 none)
 static bool g_phoneSeen = false;               // kPhoneCall seen at the last check

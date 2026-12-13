@@ -6,7 +6,7 @@
 #include <stdio.h>
 #include <unistd.h>
 #include "apps/android-auto-and-carplay/carplay/carplay.h"
-#include "core/contract/ram3_package.h"
+#include "apps/android-auto-and-carplay/core/contract/ram3_package.h"
 #include "apps/android-auto-and-carplay/carplay/link/iap2/session.h"
 
 static struct {

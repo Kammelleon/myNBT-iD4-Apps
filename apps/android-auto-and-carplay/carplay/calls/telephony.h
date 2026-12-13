@@ -18,9 +18,9 @@
 #include "apps/android-auto-and-carplay/carplay/calls/a2i/a2i.h"
 #include "apps/android-auto-and-carplay/carplay/calls/callplan/callplan.h"
 #include "apps/android-auto-and-carplay/carplay/calls/calls.h"
-#include "core/contract/ram3_audio.h"
-#include "core/contract/ram3_phone.h"
-#include "core/contract/ram3_screen.h"
+#include "apps/android-auto-and-carplay/core/contract/ram3_audio.h"
+#include "apps/android-auto-and-carplay/core/contract/ram3_phone.h"
+#include "apps/android-auto-and-carplay/core/contract/ram3_screen.h"
 
 #define TEL_WANT RAM3_CP_TEL_WANT
 #define TEL_HAVE RAM3_CP_TEL_HAVE

@@ -3,7 +3,7 @@
 #ifndef NBT_SUPERVISOR_ANDROID_CAPTURE_H
 #define NBT_SUPERVISOR_ANDROID_CAPTURE_H
 
-#include "core/supervisor/service.h"
+#include "apps/android-auto-and-carplay/core/supervisor/service.h"
 
 void android_capture(Service* s);
 

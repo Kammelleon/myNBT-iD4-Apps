@@ -6,7 +6,7 @@
 #define NBT_CARPLAY_CALLSHM_H
 
 #include <stdint.h>
-#include "core/contract/ram3_audio.h"
+#include "apps/android-auto-and-carplay/core/contract/ram3_audio.h"
 
 #define CALLSHM_NAME "/nbt-cp-call"   /* /dev/shmem/nbt-cp-call */
 #define CALLSHM_MAGIC 0x4e425443u     /* "NBTC" */

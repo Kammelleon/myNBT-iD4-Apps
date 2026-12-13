@@ -111,7 +111,7 @@ Installers of this fork will be published under [Releases](../../releases). Unti
 
 In the Apps Manager, connect to the head unit, select **Android Auto and CarPlay**, then choose **Install** or
 **Update**. The app panel shows the selected and running slots. Use **Tools → Save logs** for diagnostics.
-After installing, [restart iDrive](runtime/reset/README.md) and hold **BACK** to open the phone app.
+After installing, [restart iDrive](apps/android-auto-and-carplay/runtime/reset/README.md) and hold **BACK** to open the phone app.
 
 For the Python installer:
 

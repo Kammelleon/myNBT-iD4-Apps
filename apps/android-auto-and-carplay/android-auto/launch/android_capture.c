@@ -4,12 +4,12 @@
 #include <unistd.h>
 
 #include "apps/android-auto-and-carplay/android-auto/launch/android_capture.h"
-#include "core/supervisor/car_config.h"
-#include "core/supervisor/child.h"
-#include "core/base/clock.h"
-#include "core/supervisor/status.h"
-#include "core/supervisor/stop.h"
-#include "core/contract/ram3_audio.h"
+#include "apps/android-auto-and-carplay/core/supervisor/car_config.h"
+#include "apps/android-auto-and-carplay/core/supervisor/child.h"
+#include "apps/android-auto-and-carplay/core/base/clock.h"
+#include "apps/android-auto-and-carplay/core/supervisor/status.h"
+#include "apps/android-auto-and-carplay/core/supervisor/stop.h"
+#include "apps/android-auto-and-carplay/core/contract/ram3_audio.h"
 
 /* oneplus_native --capture-video: the Android Auto session */
 static void capture_start(Service* s)

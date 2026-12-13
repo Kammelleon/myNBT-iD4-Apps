@@ -97,7 +97,7 @@ the parameters:
   - Way A: analyze the serializer in the controller (`ctl.dis`, CIcHudComm / HUDTerminal classes).
   - Way B: query unused function numbers of 82/00 with tx=0 and analyze the error codes (op F):
     04 = OpType, 05/06 = length/parameter.
-- **nbt_cluster v1:** Code in `runtime/cluster/nbt_cluster.cpp`. It ran only in RAM, is gone after the restart and
+- **nbt_cluster v1:** Code in `apps/android-auto-and-carplay/runtime/cluster/nbt_cluster.cpp`. It ran only in RAM, is gone after the restart and
   is not in the package. The nav export in `aa_video_capture.cpp` (`nav.state`) is built (`center-test/oneplus_native`), but
   is likewise not in the package. To fix: wrong BMW detection (remember sent commands), cleanup on exit,
   1 km logic, outline arrow.

@@ -12,7 +12,7 @@ files, their order, the probes and the flags are the official build's; nbt_decod
 line. What differs is on the compiler's command line: qcc's "-V4.4.2,gcc_ntox86" becomes the cross gcc with the
 processor qcc builds for, "-Wc,X" becomes "X", and -I / -L for what the open sysroot lacks (tools/build/
 build_carplay_open.py: its 64 bit types' alignment above all).
---source takes runtime/decoder from another tree (the release's commit, to compare what the toolchain makes of
+--source takes the decoder from another tree (the release's commit, to compare what the toolchain makes of
 the same source with the release's binary: tools/build/compare_with_release.py).
 --layout: single compiles nbt_decoder.c alone. Split compiles build_qnx.DECODER and requires its parts and headers.
 Without --layout, use split when --source is this repository (the default source) and single for another tree.
@@ -180,10 +180,19 @@ def decoder_sources(names):
     return listed
 
 
+def decoder_folder(tree):
+    """The decoder's folder in a tree and where it is staged; a tree from before the new layout is staged as
+    runtime/decoder."""
+    for folder in ("apps/android-auto-and-carplay/runtime/decoder", "runtime/decoder"):
+        if (tree / folder).is_dir():
+            return tree / folder, folder
+    return tree / "src" / "android_auto" / "decoder", "runtime/decoder"
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("work", type=Path)
-    parser.add_argument("--source", type=Path, default=ROOT, help="the tree whose runtime/decoder is built")
+    parser.add_argument("--source", type=Path, default=ROOT, help="the tree whose decoder is built")
     parser.add_argument("--layout", choices=("single", "split"),
                         help="single: nbt_decoder.c alone; split: build_qnx.DECODER "
                              "(default: split when --source is this repository, the default source, "
@@ -202,18 +211,13 @@ def main():
             raise SystemExit("%s is not yasm 1.3.0" % args.yasm)
         ffmpeg_qnx.yasm = lambda: args.yasm
     layout = args.layout
+    source, staged = decoder_folder(args.source.resolve())
     if layout == "split":
-        source = args.source.resolve() / "runtime" / "decoder"
-        if not source.is_dir():
-            source = args.source.resolve() / "src" / "android_auto" / "decoder"
         split_files = [item for item in sorted(source.iterdir()) if item.is_file()]
         sources = decoder_sources({item.name for item in split_files})
     stage = Stage(work)
     ffmpeg_qnx.add_ffmpeg(stage)
     if layout != "split":
-        source = args.source.resolve() / "runtime" / "decoder"
-        if not source.is_dir():   # a tree from before the new layout
-            source = args.source.resolve() / "src" / "android_auto" / "decoder"
         if layout is None:
             layout = "split" if args.source.resolve() == ROOT.resolve() else "single"
             if layout == "split":
@@ -222,15 +226,16 @@ def main():
     if layout == "split":
         for item in split_files:
             if item.suffix in (".c", ".h", ".inc"):
-                stage.add("runtime/decoder/" + item.name, text(item))
+                stage.add(staged + "/" + item.name, text(item))
     else:
         sources = ["nbt_decoder.c"]
         for item in sorted(source.iterdir()):
             if item.is_file() and item.suffix in (".c", ".h"):
-                stage.add("runtime/decoder/" + item.name, text(item))
-    contract = args.source.resolve() / "core" / "contract"
-    for item in sorted(contract.glob("*.h")) if contract.is_dir() else []:
-        stage.add("core/contract/" + item.name, text(item))
+                stage.add(staged + "/" + item.name, text(item))
+    for folder in ("apps/android-auto-and-carplay/core/contract", "core/contract"):
+        contract = args.source.resolve() / folder
+        for item in sorted(contract.glob("*.h")) if contract.is_dir() else []:
+            stage.add(folder + "/" + item.name, text(item))
     print("decoder sources of %s" % source)
     (work / "out").mkdir(exist_ok=True)
     (work / "open-extra/lib").mkdir(parents=True, exist_ok=True)
@@ -262,7 +267,7 @@ def main():
             w = work
             ok = b.run(b.cc("-O2", "-Wall", "-Wextra", "-Wc,-std=gnu99",
                             "-I" + (w / "ffmpeg-lib/include").as_posix(), "-I" + (w / "ffmpeg").as_posix(),
-                            "-I" + w.as_posix(), *[(w / "runtime/decoder" / n).as_posix() for n in sources],
+                            "-I" + w.as_posix(), *[(w / staged / n).as_posix() for n in sources],
                             (w / "open-extra/qnx_note.o").as_posix(),
                             (w / "ffmpeg-lib/libavcodec.a").as_posix(),
                             (w / "ffmpeg-lib/libavutil.a").as_posix(), "-lm", "-o",

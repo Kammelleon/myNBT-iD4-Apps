@@ -2,10 +2,10 @@
 
 // nbt_knob: the CarPlay-only call mode: what nbt_carplay wants, our answer, what an earlier run left held
 
-#include "core/knob/knob.hpp"
-#include "core/knob/handsfree.hpp"
+#include "apps/android-auto-and-carplay/core/knob/knob.hpp"
+#include "apps/android-auto-and-carplay/core/knob/handsfree.hpp"
 #include "apps/android-auto-and-carplay/carplay/knob/tel.hpp"
-#include "core/base/clock.h"
+#include "apps/android-auto-and-carplay/core/base/clock.h"
 #define printf stamped
 
 namespace knob {

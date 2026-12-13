@@ -8,7 +8,7 @@
 #include <string.h>
 #include <unistd.h>
 #include "apps/android-auto-and-carplay/carplay/carplay.h"
-#include "core/contract/ram3_screen.h"
+#include "apps/android-auto-and-carplay/core/contract/ram3_screen.h"
 #include "apps/android-auto-and-carplay/carplay/screen/stream_state.h"
 
 int fifo_write(const unsigned char* b, unsigned n)

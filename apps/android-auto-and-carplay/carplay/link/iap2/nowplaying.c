@@ -6,8 +6,8 @@
 #include <string.h>
 #include <sys/stat.h>
 #include "apps/android-auto-and-carplay/carplay/carplay.h"
-#include "core/contract/ram3_audio.h"
-#include "core/contract/ram3_phone.h"
+#include "apps/android-auto-and-carplay/core/contract/ram3_audio.h"
+#include "apps/android-auto-and-carplay/core/contract/ram3_phone.h"
 #include "apps/android-auto-and-carplay/carplay/link/iap2/session.h"
 
 void text_of(char* out, unsigned size, const unsigned char* v, unsigned n)
