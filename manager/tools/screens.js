@@ -116,7 +116,7 @@ async function screenshots() {
 
     await fs.writeFile(fake.path(FRAMEWORK['libCoreFramework.A.so']), elf([], ['core_export']));
     await evaluate("document.querySelector('#update').click()");
-    await until("document.querySelector('#message strong').textContent === 'This head unit is not supported'");
+    await until("document.querySelector('#message strong').textContent === "This head unit isn't supported");
     await save('error');
 
     await evaluate("document.querySelector('#connect').click()");

@@ -49,7 +49,7 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
   function adapterAddress(localAddress) {
     if (localAddress === undefined || localAddress === null || localAddress === '') return undefined;
     if (!adapters().some(({ address }) => address === localAddress)) {
-      throw new InstallError('That network adapter is gone. Pick the adapter again.');
+      throw new InstallError('That network adapter is no longer there. Choose it again.');
     }
     return localAddress;
   }
@@ -77,14 +77,14 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
   }, true);
 
   handle('installer:consent', async ({ checks }) => {
-    if (checks !== DISCLAIMER_CHECKS) throw new InstallError('Tick every box of the disclaimer first.');
+    if (checks !== DISCLAIMER_CHECKS) throw new InstallError('Tick all the boxes first.');
     await consent.accept();
   });
 
   handle('installer:connect', async ({ host, port, user, password, localAddress }, { log, send }) => {
     if (typeof host !== 'string' || !host.trim() || !Number.isInteger(port) || port < 1 || port > 65535 ||
         typeof user !== 'string' || !user.trim() || typeof password !== 'string') {
-      throw new InstallError('Enter a host, a port from 1 to 65535 and a user.');
+      throw new InstallError('Fill in the address, the port (1 to 65535) and the user.');
     }
     // automatic: a head unit on the ENET link is reached from the PC's only 169.254 adapter, if there is just one
     let from = adapterAddress(localAddress);
@@ -126,7 +126,7 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
     if (!app || !transport) throw new InstallError('Connect to the head unit first.');
     const nbt = app.remote(transport);
     if (operation === 'install' || operation === 'uninstall') {
-      if (!await consent.read()) throw new InstallError('Accept the disclaimer before changing the head unit.');
+      if (!await consent.read()) throw new InstallError('Accept the disclaimer first.');
     }
     switch (operation) {
       case 'install': {
