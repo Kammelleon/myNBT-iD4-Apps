@@ -25,12 +25,16 @@ unit itself.
 > unusable. You do so **at your own risk**; to the extent permitted by law, the authors accept no liability. Read the
 > [disclaimer](#disclaimer-and-limitation-of-liability) before you install anything.
 
+<div align="center">
+
 <table>
   <tr>
     <td align="center"><img src="docs/images/performance-boost.png" alt="Performance Dashboard" width="420"><br><b>Performance Dashboard</b></td>
     <td align="center"><img src="docs/images/acceleration-timer.png" alt="Acceleration" width="420"><br><b>Acceleration</b></td>
   </tr>
 </table>
+
+</div>
 
 ## myNBT Apps Manager
 
@@ -43,7 +47,9 @@ the head unit and installs them over the ENET cable in a few clicks.
 - **Restart NBT** sends the same diagnostic reset as iDrive's own Reboot, never a shutdown.
 - **Tools → Save logs** collects the diagnostic logs of an app.
 
-<img src="docs/images/apps-manager.png" alt="The myNBT Apps Manager" width="820">
+<p align="center">
+  <img src="docs/images/apps-manager.png" alt="The myNBT Apps Manager" width="820">
+</p>
 
 ## Contents
 
