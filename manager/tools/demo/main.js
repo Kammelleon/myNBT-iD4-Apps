@@ -12,7 +12,7 @@ const { adapters, connect, demoApp, search } = require('./head-unit');
 const root = process.cwd();
 const userData = join(app.getPath('temp'), 'mynbt-apps-manager-demo');
 app.setPath('userData', userData);
-const TITLE = 'myNBT Apps Manager - DEMO, no head unit';
+const TITLE = 'myNBT Apps Manager ' + require('../../../package.json').version + ' - DEMO, no head unit';
 // insertCSS is not bound by the page's style policy and adds nothing to the page's layout
 const BADGE = 'body::after { content: "DEMO \\00b7  no head unit"; position: fixed; right: 14px; bottom: 12px; ' +
   'z-index: 9999; pointer-events: none; background: #c62828; color: #fff; font: 600 12px "Segoe UI", sans-serif; ' +

@@ -363,6 +363,7 @@ api.onDisconnect(() => {
 api.initialize().then(async settings => {
   consent = settings.consent;
   document.title = 'myNBT Apps Manager ' + settings.version;
+  byId('version').textContent = 'v' + settings.version;
   byId('host').value = settings.host;
   loadAdapters();
   apps = settings.apps;

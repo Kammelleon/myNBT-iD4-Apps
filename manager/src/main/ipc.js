@@ -37,7 +37,7 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
 
   handle('installer:initialize', async () => ({
     consent: await consent.read(),
-    version: require(join(root, 'package.json')).version.split('.').slice(0, 2).join('.'),
+    version: require(join(root, 'package.json')).version,
     host: DEFAULT_HOST,
     apps: [...apps.values()].map(({ id, name, description, image, fileCount, payloadFolder, packageNote, restartNote }) => ({
       id, name, description, image, payloadFolder, packageNote, restartNote,
