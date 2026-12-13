@@ -188,9 +188,6 @@ These files are from NBT-iD4-Apps by Kamil Bugla (Kammelleon) and its further wo
 - the Apps Manager, the Windows app that installs the apps: `manager/`, `package.json`, `package-lock.json`
 - the app Boost and torque (`apps/boost-and-torque/`)
 - the new Performance app (`apps/boost-sport/`) and its preview (`docs/images/boost-sport.png`)
-- the Shift light app (`apps/shift-light/`), preview (`docs/images/shift-light.png`), and cluster sources and
-  host tests (`runtime/cluster/shift/`, `runtime/cluster/shift_hud/`, `runtime/cluster/part_shift*.inc`,
-  `runtime/cluster/test_shift_runtime_host.cpp`)
 - the code every page app shares: `platform/idrive/` (iDrive framework declarations, startup guard, page log)
   and `tools/build/idrive_page.py`
 - `tools/build/build_manager_payload.py`, `tools/build/elf_symbols.py`, `tools/build/qnx_toolchain.py`,

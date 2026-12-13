@@ -102,40 +102,7 @@ The shield number comes from the road name: "A 66", "A66 Frankfurt" and "Richtun
 | Option | What it does |
 | --- | --- |
 | `--demo` | fixed navigation data instead of the phone (with `--seconds`) |
-| `--shift-demo --seconds N` | parked 6WB test with synthetic RPM and automatic cleanup (1–3600 seconds) |
 | `--frames` | test frames in the drawing areas 0x1D, 0x21 and 0x23 |
 | `--bmp VARIANT INST ROAD` | try one layout of the C05 parameters, for example `--bmp 1 18 A66`; variant 2 fails with ErrorAck 06 04 |
 | `--bench`, `--bench2` | time from sending a bitmap to its answer, on the control and the asynchronous channel (car parked, no route) |
 | `--mapdemo`, `--mapinst AREA` | a moving test map in an area (default 0x21), as fast as the cluster takes it, for `--seconds` seconds |
-
-## Shift light on the 6WB
-
-The Apps Manager installs the opt-in file at `/var/opt/hmi/data/rw/NbtAndroidAutoRT/shift-light`. It
-requires the shared CarPlay or Android Auto package. The cluster reads the file at startup. Removing the
-file disables the feature on the next head unit start.
-
-| Key | Default | Accepted values |
-| --- | --- | --- |
-| `mode` | `light` | `light` draws on the lane row, `listen` logs the broadcast only |
-| `start` | 4800 | 2000–7000 rpm |
-| `step` | 400 | 100–1500 rpm between the three segments |
-| `cue` | 6000 | 2000–7000 rpm, above the third segment |
-| `hysteresis` | 150 | 0–500 rpm |
-| `stale_ms` | 400 | 100–2000 ms |
-
-Use one `key=value` per line. An inconsistent start, step and cue restores those three defaults.
-Diagnostic lines start with `[shift]` in the cluster log. CD0 reports counts and gaps for each logging
-window. The selector log records raw 228 and CC2 changes with relative timestamps. Begin with `mode=listen`.
-The 228 codes for D, S, M and neutral need vehicle correlation before a moving test.
-
-For the parked demo, terminate the running `nbt_cluster` with SIGTERM and wait for it to exit. With the
-car secured in Park, run the same binary as the normal service with the library path above and
-`--shift-demo --seconds 25`. Start with both navigation sources idle, then test each one independently.
-The demo works with a synthetic RPM ramp and takes no live RPM input. Start the regular renderer again
-after the demo.
-
-The renderer checks visibility before claiming the parent and lane row. It withdraws on foreign draws,
-phone guidance or link loss. The 205 visibility reply and 21F removal (`[handle][item ID][item ID]`)
-need verification on the target cluster. A silent or rejected command disables shift output until the
-link recovers. When the transport drops, the renderer discards ownership locally and checks the scene
-again after reconnecting.

@@ -16,19 +16,10 @@
 #include "core/contract/ram3_package.h"
 #include "core/contract/ram3_screen.h"
 
-#include "runtime/cluster/shift_hud/shift_hud.h"
 #include "runtime/cluster/part_link.inc"
-#include "runtime/cluster/part_nav.inc"
-#include "runtime/cluster/part_shift_input.inc"
-#include "runtime/cluster/part_shift_events.inc"
-#include "runtime/cluster/part_shift_terminal.inc"
-#include "runtime/cluster/part_shift.inc"
-#include "runtime/cluster/part_shift_demo.inc"
 namespace {
 
-void onMsg(const nbt::most::View& m, nbt::most::MsgClass cls, void* context) {
-    ShiftRuntime* shift = static_cast<ShiftRuntime*>(context);
-    if (shift && shiftTap(*shift, m, cls)) return;
+void onMsg(const nbt::most::View& m, nbt::most::MsgClass cls, void*) {
     if (m.fblock == kFb && m.src == kKombi && m.fkt == 0x000 && m.op == 0xC && !g_probeFktDone) {
         // FktIDs answer: packed 12-bit values; 6WB has C01..C0A, 6WA C03..C0A (see README.md, Cluster models)
         const size_t nvals = (m.len * 2) / 3;
@@ -77,10 +68,6 @@ void onMsg(const nbt::most::View& m, nbt::most::MsgClass cls, void* context) {
         const bool drawing = m.fkt == 0x21D || m.fkt == 0x20E || m.fkt == 0xC06 || m.fkt == 0x227 || m.fkt == 0xC09;
         if (t - first > 3000) { first = t; count = 0; }
         if (drawing) ++count;
-        if (shift && shift->config.mode == shift::Light && m.inst == 0 && drawingFunction(m.fkt)) {
-            ShiftLock lock(*shift);
-            blockShift(*shift, t);
-        }
         static long long lastLog = 0;
         if (t - lastLog > 1000) {
             lastLog = t;
@@ -98,6 +85,7 @@ void onMsg(const nbt::most::View& m, nbt::most::MsgClass cls, void* context) {
 #include "runtime/cluster/part_arrow_6wa.inc"
 #include "runtime/cluster/part_detect.inc"
 #include "runtime/cluster/part_lanes_maneuver.inc"
+#include "runtime/cluster/part_nav.inc"
 #include "runtime/cluster/part_bitmap.inc"
 #include "runtime/cluster/part_picture.inc"
 #include "runtime/cluster/part_road.inc"
@@ -107,14 +95,11 @@ void onMsg(const nbt::most::View& m, nbt::most::MsgClass cls, void* context) {
 
 int main(int argc, char** argv) {
     long seconds = 0;
-    const char* secondsArg = NULL;
-    bool shiftDemo = false;
     bool demo = false, frames = false, doBench = false, doBench2 = false, doMapDemo = false; unsigned mapInst = 0x21;
     int forceCluster = 0;   // 0 auto, 1 = 6WA, 2 = 6WB
     int bmpVariant = -1; unsigned bmpInst = 0x18; std::string bmpRoad = "A66";
     for (int i = 1; i < argc; ++i) {
-        if (!strcmp(argv[i], "--seconds") && i + 1 < argc) seconds = atol(secondsArg = argv[++i]);
-        else if (!strcmp(argv[i], "--shift-demo")) shiftDemo = true;
+        if (!strcmp(argv[i], "--seconds") && i + 1 < argc) seconds = atol(argv[++i]);
         else if (!strcmp(argv[i], "--6wa")) forceCluster = 1;
         else if (!strcmp(argv[i], "--6wb")) forceCluster = 2;
         else if (!strcmp(argv[i], "--frames")) frames = true;   // test frames in the drawing areas 0x1D, 0x21, 0x23
@@ -129,30 +114,15 @@ int main(int argc, char** argv) {
         }
         else { fprintf(stderr, "usage: %s [--seconds N] | --bmp VARIANT INST ROAD\n", argv[0]); return 2; }
     }
-    if (shiftDemo && (!validShiftDuration(secondsArg) || demo || frames || doBench || doBench2 ||
-                      doMapDemo || bmpVariant >= 0 || forceCluster == 1)) {
-        fprintf(stderr, "usage: %s --shift-demo --seconds N (1-3600, 6WB only)\n", argv[0]);
-        return 2;
-    }
-    if (shiftDemo && !soleClusterWriter()) {
-        fprintf(stderr, "[shift] cannot confirm sole HUDTerminal writer, stop the running nbt_cluster first\n");
-        return 2;
-    }
     setvbuf(stdout, NULL, _IOLBF, 0);
     signal(SIGTERM, onSignal); signal(SIGINT, onSignal); signal(SIGPIPE, SIG_IGN);
-    ShiftRuntime* shift = startShift(shiftDemo);
-    if (shift && !shiftRoutes(*shift)) return 3;
-    if (!g_most.setTap(&onMsg, shift) || !g_most.start("NBTPROJ_CLUSTER")) return 3;
+    if (!g_most.setTap(&onMsg, NULL) || !g_most.start("NBTPROJ_CLUSTER")) return 3;
     for (int w = 0; w < 50 && g_most.state() != nbt::most::kUp && !g_stop; ++w) usleep(100000);
     if (g_most.state() != nbt::most::kUp) { printf("[cluster] MOST link not up\n"); return 3; }
     printf("[cluster] v2 up, own device 0x%04X\n", g_most.deviceId());
     if (forceCluster == 1) { g_6wa = true; printf("[cluster] forced 6WA\n"); }
     else if (forceCluster == 2) { g_6wa = false; printf("[cluster] forced 6WB\n"); }
     else detectCluster();
-    if (shift && shift->config.mode == shift::Light && !shiftDisplaySupported(*shift, forceCluster)) {
-        fprintf(stderr, "[shift] output requires a confirmed 6WB cluster\n");
-        if (shiftDemo) return 2;
-    }
     if (doBench) { bench(); fflush(stdout); _exit(0); }
     if (doBench2) { bench2(); fflush(stdout); _exit(0); }
     if (doMapDemo) { mapDemo(seconds ? seconds : 40, mapInst); fflush(stdout); _exit(0); }
@@ -222,7 +192,6 @@ int main(int argc, char** argv) {
         }
         const bool want = !bmw && fresh && (n.status == 1 || n.status == 3) && (demo || aaRunning());
         if (want && !shown) {
-            if (shift) shiftTurn(*shift, true, false);
             printf("[cluster] show (%s navigation active)\n", g_6wa ? "6WA" : "6WB");
             if (g_6wa) {
                 clearInst(k6waDrawA); clearInst(k6waDrawB);
@@ -322,10 +291,8 @@ int main(int argc, char** argv) {
             } else printf("[cluster] handing the cluster to the iDrive navigation\n");
             shown = false;
         }
-        if (shift) shiftWait(*shift, shown, seconds ? t0 + seconds * 1000LL : 0);
-        else usleep(250000);
+        usleep(250000);
     }
-    if (shift) shiftExit(*shift, shown);
     if (shown && !(nowMs() < g_bmwUntil)) {
         if (g_6wa) {
             visible(k6waDist, false); visible(k6waUnit, false);
