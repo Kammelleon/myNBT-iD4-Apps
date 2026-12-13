@@ -29,7 +29,8 @@ async function exclusive(session, action, log) {
     return await action();
   } finally {
     try {
-      await command(session, `rmdir '${owner}' && rmdir '${LOCK}'`);
+      // no rmdir on the head unit; only the owner's own lock is removed
+      await command(session, `test -d '${owner}' && rm -r '${LOCK}'`);
     } catch {
       log('Lock release not confirmed. A manual NBT restart clears an abandoned lock.');
     }

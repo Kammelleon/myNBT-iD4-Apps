@@ -58,7 +58,7 @@ async function uninstall(nbt, log = console.log) {
     await nbt.remove(MANIFEST);
     for (const name of MANAGED) if (name !== MANIFEST && name !== 'armed') await nbt.remove(name);
     await nbt.clearRuntime?.();
-    await nbt.run("rmdir '" + DIRECTORY + "'");
+    await nbt.removeDirectory();
   }
   log(NAME + ' is uninstalled.');
 }

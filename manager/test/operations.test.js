@@ -25,7 +25,10 @@ function unit() {
       const has = files.has(name);
       if (verb === 'mkdir' && has) code = 1;
       else if (verb === 'mkdir' || verb === 'touch') files.add(name);
-      else if (verb === 'rmdir') code = files.delete(name) ? 0 : 1;
+      else if (verb === 'rm -r') {
+        code = has ? 0 : 1;
+        for (const file of [...files]) if (file === name || file.startsWith(name + '/')) files.delete(file);
+      }
       else if (verb === 'rm -f') files.delete(name);
       else if (verb === 'test -L') code = 1;
       else if (verb === 'test ! -e') code = has ? 1 : 0;
@@ -43,7 +46,7 @@ test('overlapping writers cannot enter or release the owner lock, including on f
   const head = unit();
   await assert.rejects(exclusive(head, async () => {
     await assert.rejects(exclusive(head, assert.fail, quiet), /Another Manager.*restart/);
-    assert.ok(!head.calls.some(cmd => cmd.startsWith('rmdir')));
+    assert.ok(!head.calls.some(cmd => cmd.startsWith('rm -r') || cmd.includes('rmdir')));
     throw new Error('interrupted');
   }, quiet), /interrupted/);
   assert.equal(await exclusive(head, () => 42, quiet), 42);

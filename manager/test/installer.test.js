@@ -50,7 +50,7 @@ test('install, uninstall and command scope', async t => {
   const start = fake.sent.length;
   await app.uninstall(nbt, log);
   assert.equal(fake.sent.slice(start).find(command => command.startsWith('rm ')), "rm -f '" + DIRECTORY + "/armed'");
-  assert.equal(fake.sent.at(-1), "rmdir '" + DIRECTORY + "'");
+  assert.equal(fake.sent.at(-1), "rm -r '" + DIRECTORY + "'");
   await absent(fake.path(DIRECTORY));
 
   for (const command of fake.sent) {

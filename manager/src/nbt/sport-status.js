@@ -52,7 +52,7 @@ function sportStatus(paths) {
         if (name !== MANIFEST && name !== 'active' && name !== 'armed') await nbt.remove(name);
       }
       if (await nbt.exists(managedPath('active'))) log('Keeping the active marker until reinstall.');
-      else await nbt.run("rmdir '" + DIRECTORY + "'");
+      else await nbt.removeDirectory();
     }
     log(NAME + ' is uninstalled.');
   }

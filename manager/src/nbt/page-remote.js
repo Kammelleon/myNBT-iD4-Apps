@@ -39,6 +39,13 @@ class PageRemote {
     }
   }
 
+  // the head unit has no rmdir: list the folder and remove it only when nothing is left in it
+  async removeDirectory() {
+    const { stdout } = await this.run("ls -A '" + this.paths.DIRECTORY + "'");
+    if (stdout.toString('latin1').trim()) throw new InstallError('Unknown files left in ' + this.paths.DIRECTORY);
+    await this.run("rm -r '" + this.paths.DIRECTORY + "'");
+  }
+
   remove(name) {
     return this.run("rm -f '" + this.paths.managedPath(name) + "'");
   }
