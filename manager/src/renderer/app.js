@@ -182,7 +182,7 @@ async function operate(operation) {
     if (operation === 'check-update') {
       if (result.current) updates.delete(selected);
       else updates.add(selected);
-      message(result.current ? 'Up to date' : 'Update available', 'good', result.current ?
+      message(result.current ? 'Up to date' : 'Update available', result.current ? 'good' : 'info', result.current ?
         'The head unit already has the version in this Apps Manager.' :
         'The head unit has an older version. Press Update to install the new one.');
     } else if (operation === 'install') {

@@ -12,6 +12,8 @@
   --accent: #1c69d4;
   --good: #1e7b3c;
   --good-bg: #e6f4ea;
+  --info: #1a3a7a;
+  --info-bg: #e7eef9;
   --bad: #b3261e;
   --bad-bg: #fcebea;
   font: 14px/1.5 "Segoe UI Variable Text", "Segoe UI", sans-serif;
@@ -151,7 +153,9 @@ main { overflow-y: auto; padding: 24px 32px 32px; }
 .message[data-tone="good"] strong { color: var(--good); }
 .message[data-tone="good"] strong::before { content: "\2713  "; }
 .message[data-tone="good"] span { color: var(--text); }
-.message[data-tone="good"], .message[data-tone="error"], .notice {
+.message[data-tone="info"] strong { color: var(--info); }
+.message[data-tone="info"] span { color: var(--text); }
+.message[data-tone="good"], .message[data-tone="info"], .message[data-tone="error"], .notice {
   position: relative;
   padding: 10px 34px 10px 14px;
   background: var(--bad-bg);
@@ -161,6 +165,9 @@ main { overflow-y: auto; padding: 24px 32px 32px; }
 .message[data-tone="good"] .close { color: var(--good); }
 .message[data-tone="good"] .close:not(:disabled):hover { background: rgb(30 123 60 / 10%); }
 .message[data-tone="good"] { background: var(--good-bg); box-shadow: inset 3px 0 0 var(--good); }
+.message[data-tone="info"] .close { color: var(--info); }
+.message[data-tone="info"] .close:not(:disabled):hover { background: rgb(26 58 122 / 10%); }
+.message[data-tone="info"] { background: var(--info-bg); box-shadow: inset 3px 0 0 var(--info); }
 .message[data-tone="error"] strong, .notice strong { color: var(--bad); }
 .notice { margin-top: 12px; }
 button.link {
@@ -378,7 +385,7 @@ button.close {
   line-height: 1;
 }
 button.close:not(:disabled):hover { background: rgb(179 38 30 / 10%); }
-.message:not([data-tone="error"]):not([data-tone="good"]) .close { display: none; }
+.message:not([data-tone="error"]):not([data-tone="good"]):not([data-tone="info"]) .close { display: none; }
 
 button.back {
   justify-self: start;
