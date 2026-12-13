@@ -107,4 +107,4 @@ The protocol itself (version exchange, TLS, service discovery, channels) is **NB
   certificate formats, H.264 splitting, decoder supervision).
 - `apps/android-auto-and-carplay/android-auto/usb_inventory.c`, `connection_inventory.c`, `tls_capabilities.c`: read-only diagnostics used while
   exploring the head unit.
-- `apps/android-auto-and-carplay/tools/build/hello_nbt.c`: toolchain smoke test (`Makefile`).
+- `apps/android-auto-and-carplay/tools/build/hello_nbt.c`: toolchain smoke test (`apps/android-auto-and-carplay/Makefile`).

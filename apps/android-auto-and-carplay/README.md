@@ -16,5 +16,6 @@ in an Android phone or an iPhone and the matching projection starts.
   for the head unit), `emulator/` (the BMW NBT Emulator with the phone package), `setup/` (laptop and QNX VM setup)
   and [wireless-bridge/](tools/wireless-bridge/README.md) (the wireless CarPlay bridge boards).
 
-Build the phone package with `python apps/android-auto-and-carplay/tools/build/build_all.py`.
+Build the phone package with `python apps/android-auto-and-carplay/tools/build/build_all.py`. `setup-laptop.cmd`
+prepares a Windows laptop for the old QNX build VM, `build.cmd` and the `Makefile` build its toolchain smoke test.
 Licensing: [LICENSE.md](LICENSE.md).

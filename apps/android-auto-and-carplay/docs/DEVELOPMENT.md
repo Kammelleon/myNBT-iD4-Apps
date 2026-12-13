@@ -121,7 +121,7 @@ set QNX_CONFIGURATION=C:\Program Files (x86)\QNX Software Systems
 set PATH=%QNX_HOST%\usr\bin;%PATH%
 ```
 ```
-qcc -V4.4.2,gcc_ntox86 -O2 -Wall -Wextra src\hello_nbt.c -o hello_nbt
+qcc -V4.4.2,gcc_ntox86 -O2 -Wall -Wextra apps\android-auto-and-carplay\tools\build\hello_nbt.c -o hello_nbt
 ```
 
 ## Building everything
