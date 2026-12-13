@@ -28,12 +28,14 @@ async function install(nbt, providers, files, log = console.log, progress = () =
   progress('copy', 0);
   if (!await nbt.directoryExists()) await nbt.run("mkdir '" + DIRECTORY + "'");
   await nbt.validateFiles();
-  await nbt.remove(MANIFEST);
+  // armed goes first and the manifest comes back last: a copy cut short leaves a folder that iDrive does not load
+  // and that the Manager shows as Incomplete, with Reinstall and Uninstall
   await nbt.remove('armed');
+  await nbt.remove(MANIFEST);
   for (const name of OBSOLETE) await nbt.remove(name);
   await nbt.run("chmod 0755 '" + DIRECTORY + "'");
   let copied = 0;
-  for (const name of PAYLOAD) {
+  for (const name of [...PAYLOAD.filter(name => name !== MANIFEST), MANIFEST]) {
     await nbt.write(name, files[name]);
     progress('copy', ++copied);
   }
@@ -52,8 +54,9 @@ async function uninstall(nbt, log = console.log) {
   const { DIRECTORY, MANIFEST, NAME, MANAGED } = nbt.paths;
   if (await nbt.directoryExists()) {
     await nbt.validateFiles();
+    await nbt.remove('armed');
     await nbt.remove(MANIFEST);
-    for (const name of MANAGED) if (name !== MANIFEST) await nbt.remove(name);
+    for (const name of MANAGED) if (name !== MANIFEST && name !== 'armed') await nbt.remove(name);
     await nbt.clearRuntime?.();
     await nbt.run("rmdir '" + DIRECTORY + "'");
   }

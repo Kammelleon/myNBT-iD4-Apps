@@ -7,16 +7,19 @@ const { check } = require('./page-install');
 const { sportRemote } = require('./sport-page');
 
 function sportStatus(paths) {
-  const { DIRECTORY, FLAGS, LOGS, MANAGED, MANIFEST, NAME, managedPath } = paths;
+  const { DIRECTORY, FLAGS, LIBRARY, LOGS, MANAGED, MANIFEST, NAME, managedPath } = paths;
 
   async function status(nbt, log = console.log) {
     const present = await nbt.directoryExists();
-    const installed = present && await nbt.exists(managedPath(MANIFEST), '-f');
+    const manifest = present && await nbt.exists(managedPath(MANIFEST), '-f');
+    // the page's library without its manifest: an install or uninstall that was cut short, shown as Incomplete
+    const installed = manifest || (present && await nbt.exists(managedPath(LIBRARY), '-f'));
     const flags = {};
     for (const name of FLAGS) {
       flags[name] = present && await nbt.exists(managedPath(name));
       log(name + ' = ' + (flags[name] ? 'present' : 'absent'));
     }
+    if (!manifest) flags.armed = false;
     const data = await nbt.readLog();
     const lines = data?.toString('utf8').trimEnd().split(/\r?\n/) ?? [];
     log(lines.slice(-20).join('\n') || NAME + ' page log unavailable.');
@@ -43,9 +46,10 @@ function sportStatus(paths) {
   async function uninstall(nbt, log = console.log) {
     if (await nbt.directoryExists()) {
       await nbt.validateFiles();
+      await nbt.remove('armed');
       await nbt.remove(MANIFEST);
       for (const name of MANAGED) {
-        if (name !== MANIFEST && name !== 'active') await nbt.remove(name);
+        if (name !== MANIFEST && name !== 'active' && name !== 'armed') await nbt.remove(name);
       }
       if (await nbt.exists(managedPath('active'))) log('Keeping the active marker until reinstall.');
       else await nbt.run("rmdir '" + DIRECTORY + "'");

@@ -2,7 +2,7 @@
 const fs = require('node:fs/promises');
 const { join, posix } = require('node:path');
 const { InstallError } = require('#nbt/errors');
-const { FLAGS, LOG, READER, READER_LOG, RECORDS, SPEED, managedPath } = require('./paths');
+const { FLAGS, LOG, MANIFEST, READER, READER_LOG, RECORDS, SPEED, managedPath } = require('./paths');
 
 const SPEED_NAMES = ['slow', 'normal', 'fast'];
 const READER_EXITS = new Map([
@@ -36,6 +36,8 @@ async function status(nbt, log = console.log) {
     flags[name] = installed && await nbt.exists(managedPath(name));
     log(name + ' = ' + (flags[name] ? 'present' : 'absent'));
   }
+  // without its manifest iDrive does not load the page: an install or uninstall that was cut short (Incomplete)
+  if (installed && !await nbt.exists(managedPath(MANIFEST), '-f')) flags.armed = false;
   const setting = installed ? (await nbt.readSpeed())?.toString('latin1') : null;
   const speed = ['1\n', '2\n', '3\n'].includes(setting) ? Number(setting) : 2;
   log(describeSpeed(speed));

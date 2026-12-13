@@ -223,11 +223,11 @@
       "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     ],
     [
-      "rm -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.manifest'",
+      "rm -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/armed'",
       "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     ],
     [
-      "rm -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/armed'",
+      "rm -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.manifest'",
       "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     ],
     [
@@ -299,22 +299,6 @@
       "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     ],
     [
-      "rm -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.manifest.tmp'",
-      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-    ],
-    [
-      "cat > '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.manifest.tmp'",
-      "613331082fd18a2dcded80933c56991b1f62c674a03226b480dd19f4a31ece01"
-    ],
-    [
-      "cat '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.manifest.tmp'",
-      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-    ],
-    [
-      "chmod 0644 '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.manifest.tmp' && mv '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.manifest.tmp' '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.manifest'",
-      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-    ],
-    [
       "rm -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/nbt_boost.tmp'",
       "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     ],
@@ -328,6 +312,22 @@
     ],
     [
       "chmod 0755 '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/nbt_boost.tmp' && mv '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/nbt_boost.tmp' '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/nbt_boost'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "rm -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.manifest.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "cat > '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.manifest.tmp'",
+      "613331082fd18a2dcded80933c56991b1f62c674a03226b480dd19f4a31ece01"
+    ],
+    [
+      "cat '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.manifest.tmp'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "chmod 0644 '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.manifest.tmp' && mv '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.manifest.tmp' '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.manifest'",
       "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     ],
     [
@@ -605,6 +605,10 @@
       "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     ],
     [
+      "rm -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/armed'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
       "rm -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.manifest'",
       "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     ],
@@ -622,10 +626,6 @@
     ],
     [
       "rm -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque_ALL_Images.zip'",
-      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-    ],
-    [
-      "rm -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/armed'",
       "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     ],
     [
@@ -1456,6 +1456,10 @@
     ],
     [
       "test -e '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/disabled'",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    [
+      "test -f '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.manifest'",
       "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     ],
     [

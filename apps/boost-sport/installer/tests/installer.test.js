@@ -149,6 +149,10 @@ test('failed update and uninstall retain active until a successful reinstall', a
     await assert.rejects(install(), /Read-back mismatch/);
     await assert.rejects(fs.stat(join(directory, 'armed')), { code: 'ENOENT' });
     assert.equal(await fs.readFile(marker, 'utf8'), '1\n');
+    // the cut-short update shows as Incomplete, so Reinstall and Uninstall stay available
+    const cut = await app.status(remote, quiet);
+    assert.equal(cut.installed, true);
+    assert.equal(cut.flags.armed, false);
   }
   unit.corrupt = null;
   await app.uninstall(remote, quiet);

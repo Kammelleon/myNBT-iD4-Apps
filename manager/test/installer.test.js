@@ -43,11 +43,12 @@ test('install, uninstall and command scope', async t => {
   }
   if (process.platform !== 'win32') assert.equal((await fs.stat(fake.path(DIRECTORY))).mode & 0o777, 0o755);
   assert.deepEqual(fake.sent.filter(command => command.startsWith('cat >')),
-    [...FILES, READER, 'dids', 'armed'].map(name => "cat > '" + DIRECTORY + '/' + name + ".tmp'"));
+    [...FILES.filter(name => name !== MANIFEST), READER, MANIFEST, 'dids', 'armed']
+      .map(name => "cat > '" + DIRECTORY + '/' + name + ".tmp'"));
   assert.ok(fake.sent.at(-1).endsWith("'" + DIRECTORY + "/armed'"));
   const start = fake.sent.length;
   await app.uninstall(nbt, log);
-  assert.equal(fake.sent.slice(start).find(command => command.startsWith('rm ')), "rm -f '" + DIRECTORY + '/' + MANIFEST + "'");
+  assert.equal(fake.sent.slice(start).find(command => command.startsWith('rm ')), "rm -f '" + DIRECTORY + "/armed'");
   assert.equal(fake.sent.at(-1), "rmdir '" + DIRECTORY + "'");
   await absent(fake.path(DIRECTORY));
 
@@ -143,12 +144,19 @@ test('missing symbol is read-only', async t => {
 });
 
 test('read-back failure leaves manifest and armed marker absent', async t => {
-  const { fake, install } = await setup(t);
+  const { fake, nbt, install, log } = await setup(t);
   await install();
   fake.corrupt = 'BoostAndTorque.xml';
   await assert.rejects(install(), /Read-back mismatch/);
   await absent(fake.path(DIRECTORY + '/' + MANIFEST));
   await absent(fake.path(DIRECTORY + '/armed'));
+  // the window shows it as Incomplete, with Reinstall and Uninstall
+  const state = await app.status(nbt, log);
+  assert.equal(state.installed, true);
+  assert.equal(state.flags.armed, false);
+  delete fake.corrupt;
+  await app.uninstall(nbt, log);
+  await absent(fake.path(DIRECTORY));
 });
 
 test('status shows last 20 lines and logs copy both available files', async t => {
