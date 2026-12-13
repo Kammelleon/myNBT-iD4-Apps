@@ -103,11 +103,18 @@ The myNBT Apps Manager will be published under [Releases](../../releases).
 
 ## Android Auto and CarPlay
 
-One app ([apps/android-auto-and-carplay](apps/android-auto-and-carplay/README.md)): Android Auto starts with an
-Android phone, CarPlay with an iPhone. After the restart, hold **BACK** on any iDrive screen to open it.
+Wired **Android Auto** and **Apple CarPlay** in one app
+([apps/android-auto-and-carplay](apps/android-auto-and-carplay/README.md)). It is based on Valentin Radu's
+[valinet/nbt-aacp](https://github.com/valinet/nbt-aacp), where the full, current documentation of the phone app is.
+Plug in an Android phone and Android Auto starts; plug in an iPhone and CarPlay starts.
 
-It needs a good quality USB cable that carries data, plugged into the NBT's own USB port. Wireless is optional: a
-wired-to-wireless adapter for Android Auto ([WIRELESS.md](apps/android-auto-and-carplay/docs/WIRELESS.md)), or the
+**Opening it:** the first time a phone connects after the car starts, the picture opens by itself. After that:
+
+- **hold BACK** on any iDrive screen, or
+- in **Multimedia**, pick the phone as the audio source (its row is there on cars with Online Entertainment coded).
+
+**What you need:** a good quality USB cable that carries data, plugged into the NBT's own USB port. For wireless, a
+wired-to-wireless adapter for Android Auto ([WIRELESS.md](apps/android-auto-and-carplay/docs/WIRELESS.md)) or the
 bridge board for CarPlay ([WIRELESS-BRIDGE.md](apps/android-auto-and-carplay/docs/WIRELESS-BRIDGE.md)).
 
 ## Testers welcome
@@ -127,7 +134,7 @@ The logs can contain the car's VIN and the phone's name: remove them if you do n
 
 The Android Auto and CarPlay app stands on the work of others:
 
-- [valinet/nbt-android-auto](https://github.com/valinet/nbt-android-auto) by **Valentin Radu (valinet)**: the project
+- [valinet/nbt-aacp](https://github.com/valinet/nbt-aacp) by **Valentin Radu (valinet)**: the project
   it is based on, including the decoder and CarPlay.
 - [JayJay3071/nbt-android-auto](https://github.com/JayJay3071/nbt-android-auto) by **JayJay3071**: the original
   project, the installer, the instrument cluster navigation and the restart guard.
