@@ -18,7 +18,7 @@ def check_layout(images):
     assert not tree.findall(".//raImageModel")
     models = {int(m.get("id")): int(m.get("imageId")) for m in tree.findall(".//imageIdModel")}
     assert models.pop(30) == 56892
-    assert set(models) == set(range(31, 61))
+    assert set(models) == set(range(31, 57))
     for node in tree.findall(".//image"):
         props = {int(p.get("id")): p.get("value") for p in node.findall(".//property")}
         index = models.pop(int(node.get("model")))
@@ -28,33 +28,40 @@ def check_layout(images):
     assert not models
 
 
+def check_levels(images, base, colors, tilt, gap, rpm=False):
+    for level in range(len(colors)+1):
+        image = images[base+level]
+        pitch = (image.width-tilt+gap) / len(colors)
+        for i, color in enumerate(colors):
+            x = int((i+.5)*pitch + (tilt-gap)/2)
+            off = "3a1216" if rpm and i >= 34 else "1a1f27"
+            expected = bytes.fromhex(color if i < level else off)
+            assert image.getpixel((x, image.height//2)) == (*expected, 255), (base, level, i)
+
+
 def check_tracks(images):
-    for base, levels in ((55100, 25), (55130, 20)):
-        widths = []
-        for i in range(levels+1):
-            image = images[base+i]
-            y = image.height//2
-            widths.append(sum(max(image.getpixel((x, y))[:3]) > 150 for x in range(image.width)))
-        assert all(a < b for a, b in zip(widths, widths[1:]))
-    for base in (55200, 55400):
-        for i in range(162):
-            image = images[base+i]
-            white = [x for x in range(image.width) if min(image.getpixel((x, 10))[:3]) > 245]
-            tip = ((image.width-3) * (i-1) + 80)//160
-            assert white == ([] if not i else list(range(tip, tip+3)))
+    check_levels(images, 55100, ["f2f4f7"]*28 + ["81c4ff"]*6 + ["e7222e"]*6, 8, 3, True)
+    check_levels(images, 55300, ["16588e"]*15 + ["2f8ae0"]*15, 6, 3)
+    for base, color in zip((55200, 55233, 55266), ("16588e", "81c4ff", "e7222e")):
+        check_levels(images, base, [color]*32, 0, 2)
 
 
 def main():
     archive = PAYLOAD / "BoostSport_ALL_Images.zip"
     assert archive.stat().st_size < 900000
     with ZipFile(archive) as db:
-        assert len(db.namelist()) == 435 and db.testzip() is None
+        assert len(db.namelist()) == 240 and db.testzip() is None
         images = {int(Path(n).stem): Image.open(io.BytesIO(db.read(n))).convert("RGBA") for n in db.namelist()}
     check_layout(images)
     check_tracks(images)
-    for base in (55001, 55013, 55025, 55040):
+    for base in (55001, 55017, 55029, 55045):
         assert all(images[base+i].getbbox() for i in range(11))
+        x, y, right, bottom = images[base+10].getbbox()
+        assert right-x > 2*(bottom-y)
         assert not images[base+11].getbbox()
+    for base, width in ((55013, 56), (55041, 36)):
+        starts = [images[base+i].getbbox()[0] for i in range(4)]
+        assert starts == [starts[0]+width*i for i in range(4)]
     assert len({images[i].tobytes() for i in range(55160, 55172)}) == 12
     print(len(images), "installed images verified")
 

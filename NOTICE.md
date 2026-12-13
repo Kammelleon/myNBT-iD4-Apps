@@ -330,6 +330,12 @@ The CarPlay protocol knowledge in `apps/carplay/` (USB, iAP2, AirPlay messages, 
 bits) follows xcertplay (<https://github.com/shilapi/xcertplay>, GPL-3.0), which was read as the reference; no Kotlin
 code is included.
 
+## Saira Condensed
+
+Boost Sport renders its instruments with Saira Condensed Bold and Medium by The Saira Project Authors.
+The font files use the [SIL Open Font License 1.1](apps/boost-sport/panel/fonts/OFL.txt).
+Saira is a reserved font name. The installed images contain rasterized glyphs.
+
 ## DejaVu fonts
 
 `runtime/decoder/nbt_panel_font.h` holds glyph bitmaps rendered from DejaVu Sans

@@ -14,5 +14,8 @@ The resulting reader is for noncommercial use.
 
 Required Notice: Copyright (c) 2026 nanaisu - NBT-AAD (https://github.com/Sq00ky/Supra-iDrive6-Android-Auto)
 
-The preview shows the instrument artwork with a representative background. The equipment vendor's graphics, fonts, libraries and tools
-remain subject to their own terms. The installer does not distribute BMW libraries or a QNX image.
+Saira Condensed Bold and Medium by The Saira Project Authors are distributed under the
+[SIL Open Font License 1.1](panel/fonts/OFL.txt). Saira is a reserved font name.
+
+The preview shows the page artwork cropped from QEMU. The equipment vendor's graphics, fonts, libraries and
+tools remain subject to their own terms. The installer does not distribute BMW libraries or a QNX image.

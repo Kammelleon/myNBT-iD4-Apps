@@ -24,34 +24,26 @@ struct Scales {
 };
 
 struct Models {
-    enum { first = 32, last = 60 };
+    enum { first = 32, last = 56 };
     unsigned ids[last - first + 1];
 
     unsigned& at(unsigned model) { return ids[model - first]; }
 
-    void number(unsigned model, unsigned base, unsigned cells, int value, bool valid, int step = 1) {
-        bool sign = valid && value < 0;
-        unsigned digits = sign ? -value : value;
+    void number(unsigned model, unsigned base, unsigned cells, int value, bool valid, unsigned caption = 0) {
+        const bool sign = valid && value < 0;
+        unsigned digits = !valid ? 0 : sign ? -value : value;
+        unsigned count = 1 + sign;
+        for (unsigned n = digits; n >= 10; n /= 10) ++count;
+        if (count > cells) count = cells;
+        if (caption) at(caption) = base + 11 + count;
         for (unsigned i = 0; i < cells; ++i) {
             unsigned glyph = 11;
-            if (valid && (digits || !i)) {
-                glyph = digits % 10;
+            if (i < count) {
+                glyph = !valid || (sign && i+1 == count) ? 10 : digits % 10;
                 digits /= 10;
-            } else if (sign || (!valid && !i)) {
-                glyph = 10;
-                sign = false;
             }
-            at(model) = base + glyph;
-            model += step;
+            at(model + (caption && i < count ? count-1-i : i)) = base + glyph;
         }
-    }
-
-    unsigned temperature(unsigned model, int value, bool valid) {
-        unsigned count = !valid ? 1 : (value < -9 || value >= 100) ? 3 : (value < 0 || value >= 10) ? 2 : 1;
-        for (unsigned i = 0; i < 5; ++i) at(model+i) = 55051;
-        number(model+1+count, 55040, count, value, valid, -2);
-        at(model+5) = 55051 + count;
-        return !valid ? 0 : value < 0 ? 1 : value > 160 ? 161 : value + 1;
     }
 
     static unsigned level(int value, unsigned limit, unsigned count) {
@@ -60,16 +52,24 @@ struct Models {
         return (value * count + limit/2) / limit;
     }
 
+    static unsigned temperature(int value, bool valid, int red) {
+        if (!valid || value <= 40) return 55200;
+        const unsigned band = value >= red ? 2 : value >= 80 ? 1 : 0;
+        return 55200 + 33 * band + level(value - 40, 120, 32);
+    }
+
     void select(const SportData& d, const Scales& scales) {
-        number(32, 55001, 4, d.rpm, d.valid & SPORT_RPM);
-        number(36, 55013, 3, d.kmh, d.valid & SPORT_KMH);
-        number(39, 55025, 4, d.nm, d.valid & SPORT_NM);
-        at(55) = 55100 + level(d.valid & SPORT_RPM ? d.rpm : 0, scales.rpm, 25);
-        at(56) = 55130 + level(d.valid & SPORT_NM ? d.nm : 0, scales.nm, 20);
-        at(57) = 55200 + temperature(43, d.coolant, d.valid & SPORT_COOLANT);
-        at(58) = 55400 + temperature(49, d.oil, d.valid & SPORT_OIL);
-        at(59) = scales.rpmLabel;
-        at(60) = scales.nmLabel;
+        number(32, 55001, 4, d.rpm, d.valid & SPORT_RPM, 49);
+        number(36, 55017, 3, d.kmh, d.valid & SPORT_KMH);
+        number(39, 55029, 4, d.nm, d.valid & SPORT_NM, 50);
+        number(43, 55045, 3, d.coolant, d.valid & SPORT_COOLANT);
+        number(46, 55045, 3, d.oil, d.valid & SPORT_OIL);
+        at(51) = 55100 + level(d.valid & SPORT_RPM ? d.rpm : 0, scales.rpm, 40);
+        at(52) = 55300 + level(d.valid & SPORT_NM ? d.nm : 0, scales.nm, 30);
+        at(53) = temperature(d.coolant, d.valid & SPORT_COOLANT, 117);
+        at(54) = temperature(d.oil, d.valid & SPORT_OIL, 150);
+        at(55) = scales.rpmLabel;
+        at(56) = scales.nmLabel;
     }
 };
 }

@@ -34,7 +34,7 @@ static void faultsAreBounded() {
         bmw::dispatch();
         bmw::sample(1234);
         bmw::dispatch();
-        assert(bmw::models[32] == 55005);
+        assert(bmw::models[35] == 55005);
         bmw::rejected = 1;
         bmw::sample(1235);
         bmw::dispatch();

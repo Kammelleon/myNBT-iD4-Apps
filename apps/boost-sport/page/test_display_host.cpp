@@ -11,21 +11,31 @@ int main() {
         for (unsigned t = 0; t < 8; ++t) {
             assert(scales.select(6000+r*1000, limits[t]));
             m.select(SportData(), scales);
-            assert(m.at(59) == 55160+r && m.at(60) == 55164+t);
-            assert(m.at(32) == 55011 && m.at(33) == 55012 && m.at(45) == 55050);
-            assert(m.at(57) == 55200 && m.at(58) == 55400);
+            assert(m.at(55) == 55160+r && m.at(56) == 55164+t);
+            assert(m.at(32) == 55011 && m.at(33) == 55012 && m.at(43) == 55055);
+            assert(m.at(53) == 55200 && m.at(54) == 55200);
         }
     }
     assert(scales.select(8000, 600) && !scales.select(9000, 650) && scales.rpm == 8000);
-    SportData d = {6800, 0, 610, 118, 150, SPORT_ALL};
+    SportData d = {4500, 120, 520, 95, 105, SPORT_ALL};
     m.select(d, scales);
-    assert(m.at(36) == 55013 && m.at(55) == 55121 && m.at(56) == 55150);
-    assert(m.at(57) == 55319 && m.at(58) == 55551);
+    assert(m.at(51) == 55123 && m.at(52) == 55326);
+    assert(m.at(53) == 55248 && m.at(54) == 55250);
+    assert(m.at(49) == 55016 && m.at(50) == 55043);
+    d.rpm = 7600;
+    d.nm = 610;
+    d.coolant = 117;
+    d.oil = 150;
+    m.select(d, scales);
+    assert(m.at(51) == 55138 && m.at(52) == 55330 && m.at(41) == 55029);
+    assert(m.at(53) == 55287 && m.at(54) == 55295);
     d.nm = -999;
     d.coolant = -5;
     d.oil = 200;
     m.select(d, scales);
-    assert(m.at(42) == 55035 && m.at(39) == 55034 && m.at(56) == 55130);
-    assert(m.at(44) == 55050 && m.at(46) == 55045 && m.at(48) == 55053);
-    assert(m.at(57) == 55201 && m.at(58) == 55561);
+    assert(m.at(39) == 55039 && m.at(42) == 55038 && m.at(52) == 55300);
+    assert(m.at(44) == 55055 && m.at(43) == 55050 && m.at(45) == 55056);
+    assert(m.at(53) == 55200 && m.at(54) == 55298);
+    assert(m.temperature(79, true, 117) == 55210 && m.temperature(80, true, 117) == 55244);
+    assert(m.temperature(149, true, 150) == 55262);
 }

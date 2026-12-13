@@ -71,7 +71,7 @@ static void cdsHandover() {
     assert(bmw::subscriptions == 4 && bmw::requests == 1 && access("active", F_OK) == 0);
     bmw::sample(900);
     bmw::dispatch();
-    assert(bmw::models[34] == 55010 && bmw::requests == 1);
+    assert(bmw::models[32] == 55010 && bmw::requests == 1);
     // a value that stays quiet is asked for again, and a visit that drew for a while proves the display
     for (unsigned i = 0; i < 9; ++i) bmw::dispatch();
     assert(bmw::requests == 2 && access("displayed", F_OK) == 0 && access("active", F_OK) != 0);
@@ -93,7 +93,7 @@ static void cdsHandover() {
     bmw::sample(1200);
     assert(bmw::refresh.function(bmw::refresh.object, bmw::Parcel()));
     bmw::dispatch();
-    assert(bmw::requests == 3 && bmw::models[35] == 55002);
+    assert(bmw::requests == 3 && bmw::models[32] == 55002);
     bmw::setFocus(false);
     bmw::dispatch();
 }

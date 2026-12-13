@@ -6,9 +6,11 @@
 Open **Multimedia → Boost Sport**. The header reads **Boost**. The separate menu entry lets the original
 Boost and Torque app stay installed. The flag requests fresh readings and Back belongs to iDrive.
 
-![Instrument preview with stationary vehicle readings](../../docs/images/boost-sport.png)
+![M Track instruments with simulated readings](../../docs/images/boost-sport.png)
 
-The preview uses a representative background. BMW draws the header, toolbar and page background on the head unit.
+The preview is the 1024 × 374 page cropped from a QEMU frame with simulated CDS readings. iDrive draws the
+header and flag toolbar outside this area. The PC build renders Saira Condensed Bold for values and Medium
+for captions and scales under the [SIL Open Font License 1.1](panel/fonts/OFL.txt).
 The deployable app contains no recorded values, generated telemetry, video source or emulator adapter.
 
 ## What appears on the page
@@ -35,12 +37,13 @@ A rebuild replaces the staged copy. These settings affect only the bars and labe
 ## Lifecycle and isolation
 
 * `libBoostSport.so` loads as one toolbar state, Etch 216. Classic loads `BoostSport_ALL_Images.zip` at startup.
-  The PC build generates the transparent 1024 ? 374 background, glyphs, scale labels and tracks. Image ID 56892
+  The PC build generates the graphite background, glyphs, scale labels and tracks. Image ID 56892
   is the factory flag. The app creates no WAL window and changes no camera or system routing.
 * The dispatcher selects installed image IDs at intervals of at least 150 ms. It sends only changed models.
-  RPM and torque round to the nearest whole segment out of 25 and 20. Each temperature track has a missing
-  state and one position per degree from 0 to 160. The number can extend beyond the bar. The overlapping
-  half-digit positions center the temperature and its unit. The page reads both scales on entry and falls back
+  RPM and torque round to the nearest whole segment out of 40 and 30 respectively. RPM segments 29 through 34
+  light up blue and the final six light up red. Each temperature bar has 32 segments from 40 to 160 °C.
+  Lit segments turn light blue at 80 °C and red at the marked threshold. Missing fields leave their bars empty.
+  The page reads both scales on entry and falls back
   to 8000 RPM and 600 Nm together if the file is absent or invalid.
 * The page subscribes to [BMW CDS](https://bimmergestalt.github.io/BMWConnectedAnalysis/cds/) change events at its
   first visit, three seconds after the start at the earliest: 200 ms for the fast fields, one second for the
