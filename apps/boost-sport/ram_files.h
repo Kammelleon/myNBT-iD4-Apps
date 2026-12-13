@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// volatile records for the Sport page, its painter and its diagnostic reader
+// volatile records for the Sport page and its diagnostic reader
 #ifndef APPS_BOOST_SPORT_RAM_FILES_H
 #define APPS_BOOST_SPORT_RAM_FILES_H
 #define RAM3_SPORT_WANT "/fs/ram3/boost-sport-want"
@@ -7,8 +7,5 @@
 #define RAM3_SPORT_LOCK "/fs/ram3/boost-and-torque-reader.lock"
 #define RAM3_SPORT_PAGE_LOG "/fs/ram3/boost-sport-page.log"
 #define RAM3_SPORT_READER_LOG "/fs/ram3/boost-sport-reader.log"
-#define RAM3_SPORT_PANEL_LOG "/fs/ram3/boost-sport-panel.log"
 #define RAM3_SPORT_LOADED "/fs/ram3/boost-sport-loaded"
-#define RAM3_SPORT_INPUT "/fs/ram3/boost-sport-input"
-#define RAM3_SPORT_FRAME "/fs/ram3/boost-sport-frame"
 #endif

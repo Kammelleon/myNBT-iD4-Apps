@@ -85,7 +85,7 @@ static void peak_caption(PowerPoint peak, const char *unit, int y)
     }
 }
 
-#include "apps/boost-sport/screens/power/encoder.h"
+#include "platform/picture/encode/encode.h"
 
 int power_png(const PowerState *s, unsigned char *png, unsigned capacity)
 {

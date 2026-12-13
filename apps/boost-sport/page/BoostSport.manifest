@@ -16,6 +16,7 @@
     <parameters>
       <DescFile>{pluginDir}/BoostSport.xml</DescFile>
       <TextDBFile>{pluginDir}/BoostSport_ALL_Texts.zip</TextDBFile>
+      <ImageDBFile>{pluginDir}/BoostSport_ALL_Images.zip</ImageDBFile>
     </parameters>
   </config>
 </plugin>

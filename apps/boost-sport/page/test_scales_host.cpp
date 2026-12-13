@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // verify that a damaged configuration never partially changes a scale
-#include "apps/boost-sport/painter/scales.hpp"
+#include "apps/boost-sport/page/scales.hpp"
 #include <assert.h>
 
 int main() {

@@ -2,7 +2,6 @@
 # generate chart tiles and link a relocatable QNX x86 object
 import os
 from pathlib import Path
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -26,7 +25,6 @@ def stage_art(folder):
     headers = folder / MODULE.relative_to(ROOT)
     headers.mkdir(parents=True, exist_ok=True)
     (folder / "power_art.h").replace(headers / "power_art.h")
-    shutil.copyfile(MODULE.parents[1] / "panel/encode.h", headers / "encoder.h")
     (folder / "art.S").write_text(
         '// SPDX-License-Identifier: GPL-3.0-only\n// compressed power chart tiles\n'
         '.section .rodata\n.balign 4\n.globl sport_power_art\nsport_power_art:\n.incbin "art.bin"\n'

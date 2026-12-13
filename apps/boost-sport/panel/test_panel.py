@@ -1,136 +1,63 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# host checks for the Sport PNG encoder, validity masks and gauge geometry
-import ctypes as ct
-from io import BytesIO
-import os
+# verify the built Classic layout, its default state and every installed image
+import io
 from pathlib import Path
-import subprocess
-import sys
-import tempfile
-
-sys.dont_write_bytecode = True
+import xml.etree.ElementTree as ET
+from zipfile import ZipFile
 
 from PIL import Image
-from layout import generate
-from temperature import LEFT, WIDTH, MAX_C
 
-MODULE = Path(__file__).resolve().parent
-SAMPLE = (2811, 96, 432, 87, 99, 31)
+PAYLOAD = Path(__file__).resolve().parents[3] / "build/boost-sport/page/payload"
 
 
-class SportData(ct.Structure):
-    _fields_ = [(name, ct.c_int) for name in ("rpm", "kmh", "nm", "coolant", "oil")] + [("valid", ct.c_uint)]
+def check_layout(images):
+    tree = ET.parse(PAYLOAD / "BoostSport.xml")
+    nodes = tree.findall(".//*[@id]")
+    ids = [node.get("id") for node in nodes if node.tag != "property"]
+    assert len(set(ids)) == len(ids)
+    assert not tree.findall(".//raImageModel")
+    models = {int(m.get("id")): int(m.get("imageId")) for m in tree.findall(".//imageIdModel")}
+    assert models.pop(30) == 56892
+    assert set(models) == set(range(31, 61))
+    for node in tree.findall(".//image"):
+        props = {int(p.get("id")): p.get("value") for p in node.findall(".//property")}
+        index = models.pop(int(node.get("model")))
+        w, h = images[index].size
+        assert (w, h) == (int(props[9]), int(props[10]))
+        assert 4 <= int(props[20]) <= 1028 - w and 8 <= int(props[21]) <= 382 - h
+    assert not models
 
 
-def compile_host(folder):
-    generate(folder, 1024, 374)
-    section = ".rdata" if os.name == "nt" else ".rodata"
-    asm = f'.section {section}\n.globl sport_panel_art\nsport_panel_art:\n.incbin "art.bin"\n'
-    if os.name != "nt":
-        asm += '.section .note.GNU-stack,"",@progbits\n'
-    (folder / "art.S").write_text(asm, encoding="ascii")
-    cmd = [os.getenv("CC", "cc"), "-std=c99", "-O2", "-fPIC", "-Wall", "-Wextra", "-Werror",
-           "-I", MODULE.parents[2], "-I", folder, MODULE / "panel.c", "art.S", "-shared", "-o", "panel.so",
-           os.getenv("PANEL_HOST_ZLIB", "-lz")]
-    subprocess.run(cmd, cwd=folder, check=True)
-    subprocess.run([sys.executable, "-B", __file__, folder / "panel.so"], check=True)
+def check_tracks(images):
+    for base, levels in ((55100, 25), (55130, 20)):
+        widths = []
+        for i in range(levels+1):
+            image = images[base+i]
+            y = image.height//2
+            widths.append(sum(max(image.getpixel((x, y))[:3]) > 150 for x in range(image.width)))
+        assert all(a < b for a, b in zip(widths, widths[1:]))
+    for base in (55200, 55400):
+        for i in range(162):
+            image = images[base+i]
+            white = [x for x in range(image.width) if min(image.getpixel((x, 10))[:3]) > 245]
+            tip = ((image.width-3) * (i-1) + 80)//160
+            assert white == ([] if not i else list(range(tip, tip+3)))
 
 
-def check_images(encode):
-    def image(data):
-        frame = Image.open(BytesIO(encode(data)))
-        frame.load()
-        assert frame.size == (1024, 374) and frame.mode == "RGBA"
-        assert not frame.getpixel((0, 0))[3]
-        return frame
-
-    missing = image((0,) * 6)
-    normal = image(SAMPLE)
-    boxes = [(6, 115, 725, 155), (480, 31, 718, 102), (6, 307, 725, 347), (759, 0, 1100, 190),
-             (759, 198, 1100, 390)]
-    boxes = [tuple(round(v * (1024 / 1100 if i % 2 == 0 else 374 / 390)) for i, v in enumerate(box))
-             for box in boxes]
-    for bit, box in enumerate(boxes):
-        assert normal.crop(box).tobytes() != missing.crop(box).tobytes(), bit
-    for mask in range(32):
-        current = image((*SAMPLE[:5], mask))
-        for bit, box in enumerate(boxes):
-            expected = normal if mask & (1 << bit) else missing
-            assert current.crop(box).tobytes() == expected.crop(box).tobytes(), (mask, bit)
-    for temp_c in (-40, 0, 79, 80, 90, 109, 117, 125, 140, 150, 158, 160, 200):
-        current = image((5000, 120, 640, temp_c, temp_c, 31))
-        width = round(WIDTH * 1024 / 1100)
-        x = round(LEFT * 1024 / 1100) + 1 + round((width - 3) * min(MAX_C, max(temp_c, 0)) / MAX_C)
-        for y in (129, 316):
-            assert current.getpixel((x, y)) == (255,) * 4
-            assert missing.getpixel((x, y)) != (255,) * 4
-    assert image(SAMPLE).tobytes() == normal.tobytes()
-
-
-def check_scales(set_scales, encode):
-    initial = encode(SAMPLE)
-    assert set_scales(8000, 600) == 1 and initial == encode(SAMPLE)
-    labels = set()
-    sizes = []
-
-    def frame(rpm, nm):
-        png = encode((rpm, 188, nm, 117, 158, 31))
-        assert 0 < len(png) <= 128 * 1024
-        sizes.append(len(png))
-        return Image.open(BytesIO(png))
-
-    for rpm in (6000, 7000, 8000, 9000):
-        for nm in (500, 600, 640, 700, 750, 800, 900, 1000):
-            assert set_scales(rpm, nm) == 1
-            top = frame(rpm, nm)
-            above = frame(rpm + 1, nm + 1)
-            half = frame(rpm // 2, nm // 2)
-            labels.add((top.crop((0, 151, 678, 175)).tobytes(), top.crop((0, 341, 678, 365)).tobytes()))
-            for y in (110, 294):
-                box = (7, y, 668, y + 38)
-                assert above.crop(box).tobytes() == top.crop(box).tobytes()
-                assert half.crop(box).tobytes() != top.crop(box).tobytes()
-            for box in ((20, 15, 299, 100), (10, 205, 190, 272)):
-                assert above.crop(box).tobytes() != top.crop(box).tobytes()
-    assert len(labels) == 32
-    last = encode(SAMPLE)
-    for args in ((0, 600), (8000, 0), (8500, 600), (8000, 830), (0xffffffff, 0xffffffff)):
-        assert set_scales(*args) == 0 and last == encode(SAMPLE)
-    assert set_scales(8000, 600) == 1 and initial == encode(SAMPLE)
-    print("Sport scales: 32 combinations, PNG bytes", min(sizes), max(sizes))
-
-
-def run(path):
-    if os.name == "nt" and os.getenv("PANEL_HOST_ZLIB"):
-        dll_dir = os.add_dll_directory(str(Path(os.environ["PANEL_HOST_ZLIB"]).resolve().parent))
-    panel = ct.CDLL(path)
-    panel.sport_scales.argtypes = [ct.c_uint, ct.c_uint]
-    panel.sport_scales.restype = ct.c_int
-    draw = panel.sport_png
-    draw.argtypes = [ct.POINTER(SportData), ct.c_void_p, ct.c_uint]
-    draw.restype = ct.c_int
-    dst = ct.create_string_buffer(128 * 1024)
-
-    def encode(values, capacity=len(dst)):
-        n = draw(ct.byref(SportData(*values)), dst, capacity)
-        assert 0 <= n <= capacity
-        return dst[:n]
-
-    assert not draw(None, dst, len(dst)) and not draw(ct.byref(SportData(*SAMPLE)), None, len(dst))
-    png = encode(SAMPLE)
-    assert not encode(SAMPLE, 57) and not encode(SAMPLE, len(png) - 1)
-    assert encode(SAMPLE, len(png)) == png
-    assert encode((*([-2**31] * 5), 31)) == encode((0,) * 6)
-    check_images(encode)
-    check_scales(panel.sport_scales, encode)
-    if os.name == "nt" and os.getenv("PANEL_HOST_ZLIB"):
-        dll_dir.close()
-    print("Sport panel: PNG checks passed")
+def main():
+    archive = PAYLOAD / "BoostSport_ALL_Images.zip"
+    assert archive.stat().st_size < 900000
+    with ZipFile(archive) as db:
+        assert len(db.namelist()) == 435 and db.testzip() is None
+        images = {int(Path(n).stem): Image.open(io.BytesIO(db.read(n))).convert("RGBA") for n in db.namelist()}
+    check_layout(images)
+    check_tracks(images)
+    for base in (55001, 55013, 55025, 55040):
+        assert all(images[base+i].getbbox() for i in range(11))
+        assert not images[base+11].getbbox()
+    assert len({images[i].tobytes() for i in range(55160, 55172)}) == 12
+    print(len(images), "installed images verified")
 
 
 if __name__ == "__main__":
-    if len(sys.argv) > 1:
-        run(sys.argv[1])
-    else:
-        with tempfile.TemporaryDirectory() as output:
-            compile_host(Path(output))
+    main()

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// Only the painter reads these two display ranges, once per process.
-#ifndef APPS_BOOST_SPORT_PAINTER_SCALES_HPP
-#define APPS_BOOST_SPORT_PAINTER_SCALES_HPP
+// parse the two installed display ranges
+#ifndef APPS_BOOST_SPORT_PAGE_SCALES_HPP
+#define APPS_BOOST_SPORT_PAGE_SCALES_HPP
 
 #include <stddef.h>
 #include <string.h>

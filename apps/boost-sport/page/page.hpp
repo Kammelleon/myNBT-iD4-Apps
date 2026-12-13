@@ -4,6 +4,7 @@
 #define APPS_BOOST_SPORT_PAGE_PAGE_HPP
 #include "apps/boost-sport/page/poll.hpp"
 #include "apps/boost-sport/page/session.hpp"
+#include "apps/boost-sport/page/models.hpp"
 #include "platform/idrive/idrive_framework.hpp"
 #include "platform/idrive/wakeup.hpp"
 
@@ -38,10 +39,8 @@ private:
     void leave();
     void finishDrawing();
     void startVisit(uint64_t);
-    bool presentImage(const unsigned char*, unsigned);
+    bool apply(const Models&);
     bool blank();
-    bool frame(const Response&, uint64_t&);
-    bool stopForBudget();
     void expireGet(unsigned, uint64_t);
     void prove();
     void tick() { dispatch(1); }
@@ -60,13 +59,13 @@ private:
     Permission permission_;
     Sample samples_[5];
     bool focused_, shown_, pending_, closing_, started_, failed_, hasImage_, subscribed_, proofDone_, drawn_, trial_;
-    bool imagePending_, visitPending_, budgetNoted_;
-    unsigned generation_, sequence_, seen_, timer_, queued_, live_, blankTries_;
-    unsigned frameBytes_, frameChecksum_;
-    unsigned faults_, panelStarts_, readerStarts_, refused_, proofTries_, proofAsks_;
-    uint64_t created_, entered_, lastFrame_, firstQuery_, firstShown_, readerAsked_;
-    pid_t panel_, reader_;
-    unsigned char png_[max_bytes];
+    bool imagePending_, visitPending_;
+    Models images_;
+    Scales scales_;
+    unsigned seen_, timer_, queued_, live_, blankTries_;
+    unsigned faults_, readerStarts_, refused_, proofTries_, proofAsks_;
+    uint64_t created_, entered_, firstQuery_, firstShown_, readerAsked_;
+    pid_t reader_;
 };
 }
 #endif

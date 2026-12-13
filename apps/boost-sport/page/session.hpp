@@ -2,7 +2,7 @@
 // guards the app's start and the first time its panel is drawn
 #ifndef APPS_BOOST_SPORT_PAGE_SESSION_HPP
 #define APPS_BOOST_SPORT_PAGE_SESSION_HPP
-#include "apps/boost-sport/exchange/exchange.h"
+#include "apps/boost-sport/records/records.h"
 #include "platform/idrive/page_runtime.hpp"
 #include <sys/stat.h>
 
@@ -93,7 +93,6 @@ inline bool endDrawing(const Install& origin, bool proven) {
 }
 inline void clearRequests() {
     unlink(RAM3_SPORT_WANT);
-    unlink(RAM3_SPORT_INPUT);
 }
 }
 #endif

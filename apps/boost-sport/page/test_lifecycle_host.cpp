@@ -9,116 +9,46 @@
 
 using namespace sport_page;
 
-static void start() {
-    library("first");
-    unlink("active");
-    assert(page_guard::mark(".", "displayed", "displayed.tmp"));
-    broken = false;
-    blur = false;
-    rejected = clears = panels = readers = gone = 0;
-    visible = false;
-}
-
-static void leftClean() {
-    assert(access("disabled", F_OK) != 0 && access("active", F_OK) != 0);
-}
-
-static void quickReturn() {
-    start();
-    bmw::IDispatcher dispatcher;
-    bmw::Bundle bundle;
-    Page page(dispatcher, "test", bundle, bundle);
-    bmw::setFocus(true);
-    bmw::dispatch();
-    assert(visible);
-    bmw::setFocus(false);
-    assert(visible && !clears);
-    bmw::setFocus(true);
-    broken = true;
-    bmw::dispatch();
-    assert(!visible && clears == 1);
-    page.close();
-    leftClean();
-}
-
-static void blurWhilePresenting() {
-    start();
-    bmw::IDispatcher dispatcher;
-    bmw::Bundle bundle;
-    Page page(dispatcher, "test", bundle, bundle);
-    bmw::setFocus(true);
-    blur = true;
-    bmw::dispatch();
-    assert(visible && !clears && !bmw::queue.load());
-    page.close();
-    assert(visible && !clears);
-}
-
-static void transientRefusal(unsigned failures) {
-    start();
-    bmw::IDispatcher dispatcher;
-    bmw::Bundle bundle;
-    Page page(dispatcher, "test", bundle, bundle);
-    bmw::setFocus(true);
-    bmw::dispatch();
-    rejected = failures;
-    broken = true;
-    for (unsigned i = 0; i < failures; ++i) {
-        bmw::dispatch();
-        assert(visible);
-    }
-    if (failures == 3) {
-        usleep(190000);
-        assert(!bmw::queue.load());
-        bmw::setFocus(false);
-        bmw::setFocus(true);
-    }
-    bmw::dispatch();
-    assert(!visible && clears == failures + 1);
-    page.close();
-}
-
-static void backwardStep() {
-    start();
-    bmw::IDispatcher dispatcher;
-    bmw::Bundle bundle;
-    Page page(dispatcher, "test", bundle, bundle);
-    bmw::setFocus(true);
-    bmw::dispatch();
-    assert(visible);
-    for (unsigned i = 0; i < 100 && !bmw::queue.load(); ++i) usleep(10000);
-    bmw::Runnable* stranded = bmw::queue.exchange(0);
-    assert(stranded);
-    broken = true;
-    bmw::dispatch();
-    assert(!visible && clears == 1);
-    stranded->run();
-    assert(!visible && clears == 1);
-    page.close();
-}
-
-static void closeDuringWait() {
-    start();
-    bmw::IDispatcher dispatcher;
-    bmw::Bundle bundle;
-    Page page(dispatcher, "test", bundle, bundle);
-    bmw::setFocus(true);
-    bmw::dispatch();
-    bmw::dispatch();
-    assert(visible);
-    page.close();
-    usleep(190000);
-    assert(!bmw::queue.load() && !clears);
-}
-
 int main() {
     char dir[] = "sport-page-XXXXXX";
     assert(mkdtemp(dir) && !chdir(dir));
-    quickReturn();
-    blurWhilePresenting();
-    closeDuringWait();
-    transientRefusal(1);
-    transientRefusal(3);
-    backwardStep();
-    puts("Sport page re-entry, blur during update and timer shutdown passed");
+    library("first");
+    bmw::IDispatcher dispatcher;
+    bmw::Bundle bundle;
+    Page page(dispatcher, "test", bundle, bundle);
+    usleep(3100000);
+    bmw::setFocus(true);
+    bmw::dispatch();
+    assert(!bmw::calls && present(drawing));
+    bmw::sample(4500);
+    bmw::dispatch();
+    assert(bmw::calls == 5 && bmw::models[55] == 55114);
+    bmw::dispatch();
+    assert(bmw::calls == 5);
+    bmw::blur = true;
+    bmw::sample(4501);
+    bmw::dispatch();
+    assert(bmw::calls == 6 && !present(drawing) && !bmw::queue.load());
+    const char settings[] = "rpm=6000\nnm=640\n";
+    assert(publish("scales.cfg", "scales.tmp", settings, sizeof settings - 1));
+    bmw::blur = false;
+    bmw::setFocus(true);
+    bmw::dispatch();
+    assert(bmw::models[32] == 55011 && bmw::models[55] == 55100);
+    assert(bmw::models[59] == 55160 && bmw::models[60] == 55166);
+    bmw::sample(800);
+    for (unsigned i = 0; i < 100 && !bmw::queue.load(); ++i) usleep(10000);
+    bmw::Runnable* stranded = bmw::queue.exchange(0);
+    assert(stranded);
+    bmw::dispatch();
+    assert(bmw::models[34] == 55009 && bmw::models[55] == 55103);
+    stranded->run();
+    bmw::sample(801);
+    bmw::rejected = 3;
+    for (int i = 0; i < 3; ++i) bmw::dispatch();
+    assert(bmw::models[32] == 55011 && !bmw::rejected);
+    page.close();
+    usleep(190000);
+    assert(!bmw::queue.load());
+    puts("Sport changes, re-entry, blur during update and timer shutdown passed");
 }

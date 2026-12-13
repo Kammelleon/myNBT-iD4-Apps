@@ -60,8 +60,7 @@ in 0.005 bar, lambda in 1/4096 and charge air in quarter degrees Celsius.
 
 `health_png` encodes one 1024 × 374 RGBA image into the caller's buffer and returns its byte count, or zero on
 failure. Render on the painter thread, which owns the shared drawing scratch buffers. The caller should allow
-clock changes to refresh the display even when the last numerical readings repeat. The module uses a verbatim
-copy of the Sport PNG encoder because the repository keeps `panel/encode.h` private to the panel module.
+clock changes to refresh the display even when the last numerical readings repeat. The encoder is shared with the other standalone screens.
 
 ## Build and verification
 

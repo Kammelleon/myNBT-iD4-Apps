@@ -44,9 +44,7 @@ ends and thins older samples for long runs.
 Zero-initialize an `AccelerationState` and pass each request's stamp, `SportData.kmh` and
 `(SportData.valid & SPORT_KMH) != 0` to `acceleration_sample`. Use `acceleration_expire` with that same clock
 when polling without a fresh request. The state contains only values and can be copied within the same ABI.
-The PNG entry point uses serial scratch storage, as does the existing Sport panel renderer, and returns the
-byte count or zero. The build copies the original `panel/encode.h` verbatim into generated module headers so
-the repository's private-header rule is respected while both screens use identical encoder settings.
+The PNG entry point uses serial scratch storage and the shared encoder. It returns the byte count or zero.
 
 From the worktree root in PowerShell, use the bundled Pillow and Windows fonts to build the QNX object and
 prepare the generated C drawing inputs. The Docker suite uses the image's zlib runtime and the SDK's public

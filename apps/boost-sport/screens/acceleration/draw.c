@@ -109,7 +109,7 @@ static void draw(const AccelerationState *state)
     draw_chart(run, &view);
 }
 
-#include "apps/boost-sport/screens/acceleration/encode.h"
+#include "platform/picture/encode/encode.h"
 
 int acceleration_png(const AccelerationState *state, unsigned char *png, unsigned capacity)
 {

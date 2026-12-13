@@ -7,24 +7,6 @@
 #include "apps/boost-sport/page/subscriptions.cpp"
 #include "apps/boost-sport/page/tick.cpp"
 
-static Request input() {
-    Request msg;
-    int fd = open(RAM3_SPORT_INPUT, O_RDONLY);
-    assert(fd >= 0);
-    assert(read(fd, &msg, sizeof msg) == sizeof msg);
-    close(fd);
-    return msg;
-}
-
-static void rpmValue(int rpm) {
-    char text[64];
-    unsigned short payload[64] = {};
-    snprintf(text, sizeof text, "{\"RPMSpeed\":%d}", rpm);
-    for (unsigned i = 0; text[i]; ++i) payload[i] = text[i];
-    bmw::BasicString<unsigned short> str(payload);
-    bmw::rpm.function(bmw::rpm.object, str);
-}
-
 static void newBoot() {
     assert(!unlink(RAM3_SPORT_LOADED));
 }
@@ -87,10 +69,9 @@ static void cdsHandover() {
     bmw::setFocus(true);
     bmw::dispatch();
     assert(bmw::subscriptions == 4 && bmw::requests == 1 && access("active", F_OK) == 0);
-    rpmValue(900);
+    bmw::sample(900);
     bmw::dispatch();
-    const SportData fresh = input().data;
-    assert(fresh.rpm == 900 && (fresh.valid & SPORT_RPM) && bmw::requests == 1);
+    assert(bmw::models[34] == 55010 && bmw::requests == 1);
     // a value that stays quiet is asked for again, and a visit that drew for a while proves the display
     for (unsigned i = 0; i < 9; ++i) bmw::dispatch();
     assert(bmw::requests == 2 && access("displayed", F_OK) == 0 && access("active", F_OK) != 0);
@@ -98,7 +79,7 @@ static void cdsHandover() {
     bmw::dispatch();
     bmw::setFocus(true);
     bmw::dispatch();
-    assert(!(input().data.valid & SPORT_RPM) && bmw::requests == 2 && access("active", F_OK) != 0);
+    assert(bmw::models[32] == 55011 && bmw::requests == 2 && access("active", F_OK) != 0);
     assert(bmw::refresh.function(bmw::refresh.object, bmw::Parcel()));
     bmw::dispatch();
     assert(bmw::requests == 2);
@@ -109,10 +90,10 @@ static void cdsHandover() {
     bmw::dispatch();
     assert(bmw::requests == 3);
     for (unsigned i = 0; i < 34; ++i) bmw::dispatch();
-    rpmValue(1200);
+    bmw::sample(1200);
     assert(bmw::refresh.function(bmw::refresh.object, bmw::Parcel()));
     bmw::dispatch();
-    assert(bmw::requests == 3 && input().data.rpm == 1200);
+    assert(bmw::requests == 3 && bmw::models[35] == 55002);
     bmw::setFocus(false);
     bmw::dispatch();
 }
@@ -133,7 +114,7 @@ int main() {
     cdsHandover();
     page.close();
     // a value that still arrives after the close is dropped
-    rpmValue(1200);
+    bmw::sample(1200);
     // the handlers stay with the framework and the next start needs no attempt
     assert(bmw::subscriptions == 4 && access("disabled", F_OK) != 0);
     newBoot();

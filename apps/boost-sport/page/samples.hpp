@@ -3,7 +3,7 @@
 #ifndef APPS_BOOST_SPORT_PAGE_SAMPLES_HPP
 #define APPS_BOOST_SPORT_PAGE_SAMPLES_HPP
 
-#include "apps/boost-sport/exchange/exchange.h"
+#include "apps/boost-sport/records/records.h"
 #include <string.h>
 
 namespace sport_page {

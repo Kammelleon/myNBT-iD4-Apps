@@ -41,7 +41,7 @@ most half a PS of rounding. The timing window describes request stamps. The inpu
 values and do not expose sensor timestamps. ECU torque estimation, timing skew and sparse sampling can all
 shift the reported peaks. The peak captions report the highest sampled values at their observed RPM.
 
-Pass the painter's parsed `scales.cfg` values to `power_init`. The chart starts at 1000 rpm and uses the same
+Pass the parsed `scales.cfg` values to `power_init`. The chart starts at 1000 rpm and uses the same
 supported upper RPM and Nm scales as the main panel, with 8000 rpm and 600 Nm as fallbacks. The PS ceiling is
 75% of the power implied by maximum configured torque at maximum configured RPM, rounded up to 100 PS.
 This budgets room for torque to taper as RPM rises. The chart clips at its limits while numeric readings and
@@ -56,8 +56,7 @@ from the painter. The module has no painter or page wiring.
 ## Build and verification
 
 On Windows, run from the worktree root. Pillow is loaded from `build/deps`. The QNX compiler scratch directory
-is under `build/power`. The build copies the panel's private `encode.h` byte for byte into generated module
-headers so both screens use the same encoder within the repository's include rules.
+is under `build/power`. The screen uses the shared PNG encoder.
 
 ```powershell
 $env:PYTHONPATH = "$PWD\build\deps"

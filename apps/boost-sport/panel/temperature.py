@@ -51,11 +51,3 @@ def scale(image, name, top, bands):
     draw.line((x, baseline - HEIGHT - 5, x, baseline - HEIGHT - 1), TEXT_RED, 2)
     draw.line((x, baseline, x, baseline + 9), TEXT_RED, 2)
     label(image, str(red), x - (8 if red > MAX_C - 20 else 0), baseline + 21, 16, TEXT_RED, .5)
-
-
-def readings(canvas):
-    for name, top, bands in (("coolant", 0, COOLANT), ("oil", 195, OIL)):
-        canvas.number(name, 1000, top + 65, 50, 56, 3)
-        size = canvas.xy(WIDTH, HEIGHT)
-        states = (track(bands, on).resize(size, Image.Resampling.LANCZOS) for on in (False, True))
-        canvas.add(name + "_bar", canvas.xy(LEFT, top + 125), size, 0, name, states)

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// a single expiring request and the newest complete frame
-#ifndef APPS_BOOST_SPORT_EXCHANGE_EXCHANGE_H
-#define APPS_BOOST_SPORT_EXCHANGE_EXCHANGE_H
+// shared reader records and installation path
+#ifndef APPS_BOOST_SPORT_RECORDS_RECORDS_H
+#define APPS_BOOST_SPORT_RECORDS_RECORDS_H
 
 #include "apps/boost-sport/metrics/metrics.h"
 #include "apps/boost-sport/ram_files.h"
@@ -19,9 +19,4 @@
 
 #include "platform/picture/picture.hpp"
 
-struct Request {
-    uint64_t stamp;
-    unsigned owner, generation;
-    SportData data;
-};
 #endif

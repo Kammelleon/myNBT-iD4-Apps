@@ -95,7 +95,7 @@ static void temperature(const HealthState *state, enum HealthChannel channel, in
     }
 }
 
-#include "apps/boost-sport/screens/health/encode.h"
+#include "platform/picture/encode/encode.h"
 
 int health_png(const HealthState *state, unsigned char *png, unsigned capacity)
 {

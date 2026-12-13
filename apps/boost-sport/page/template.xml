@@ -12,7 +12,6 @@
       <textIdModel id="4" textId="2" preinst="false"/>
       <raIntModel id="5" value="10"/>
       <imageIdModel id="30" imageId="56892" preinst="true"/>
-      <raImageModel id="31"/>
     </models>
     <events>
       <focusEvent id="20" target="10"/>
@@ -23,18 +22,6 @@
           <property id="24" value="13"/>
         </properties>
         <components>
-          <image id="100" model="31">
-            <properties>
-              <property id="1" value="true"/>
-              <property id="2" value="false"/>
-              <property id="3" value="true"/>
-              <property id="39" value="0"/>
-              <property id="9" value="1024"/>
-              <property id="10" value="374"/>
-              <property id="20" value="4"/>
-              <property id="21" value="8"/>
-            </properties>
-          </image>
         </components>
         <toolbarComponents>
           <button action="21" id="101" imageModel="30"/>

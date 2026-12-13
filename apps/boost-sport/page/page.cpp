@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // one toolbar state with a racing flag and the factory Back behavior
 #include "apps/boost-sport/page/page.hpp"
-#include "apps/boost-sport/page/image.hpp"
 
 namespace sport_page {
 namespace {
@@ -16,12 +15,13 @@ Page::Page(bmw::IDispatcher& d, const char* name, const bmw::Bundle& params, con
       focused_(false), shown_(false), pending_(false), closing_(false), started_(false), failed_(false),
       hasImage_(false),
       subscribed_(false), proofDone_(present(started)), drawn_(present(drawn)), trial_(false),
-      imagePending_(false), visitPending_(false), budgetNoted_(false),
-      generation_(0), sequence_(0), seen_(0), timer_(0), queued_(0), live_(0), blankTries_(0),
-      frameBytes_(0), frameChecksum_(0),
-      faults_(0), panelStarts_(0), readerStarts_(0), refused_(0), proofTries_(0), proofAsks_(0),
+      imagePending_(false), visitPending_(false), images_(), scales_(),
+      seen_(0), timer_(0), queued_(0), live_(0), blankTries_(0),
+      faults_(0), readerStarts_(0), refused_(0), proofTries_(0), proofAsks_(0),
       created_(page_runtime::now_ms()), entered_(0),
-      lastFrame_(0), firstQuery_(0), firstShown_(0), readerAsked_(0), panel_(0), reader_(0) {
+      firstQuery_(0), firstShown_(0), readerAsked_(0), reader_(0) {
+    scales_.select(8000, 600);
+    images_.select(SportData(), scales_);
     pthread_mutex_init(&lock_, 0);
     pthread_mutex_init(&cds_lock_, 0);
     for (int i = 0; i < 4; ++i) {
@@ -30,7 +30,7 @@ Page::Page(bmw::IDispatcher& d, const char* name, const bmw::Bundle& params, con
     }
     bmw::FocusHandler state = {this, focus}, flag = {this, refresh};
     addHandler(10, 1, state);
-    registerAction(this, 21, flag);
+    addHandler(21, flag);
 }
 
 // Classic timestamps even post(0) with wall time. One spare slot can pass a
@@ -107,7 +107,6 @@ bool Page::focus(void* object, const bmw::Parcel& parcel) {
         if (p.faults_ < max_faults) p.failed_ = false;
         p.shown_ = !p.failed_;
         p.visitPending_ = true;
-        p.budgetNoted_ = false;
     }
     if (!focused) {
         p.shown_ = false;

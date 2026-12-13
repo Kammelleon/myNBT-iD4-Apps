@@ -1,14 +1,22 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// submit guarded images and reserve the last image number for a clear
+// keep accepted model selections across focus changes
 #include "apps/boost-sport/page/page.hpp"
-#include "platform/idrive/clear_png.hpp"
-#include "apps/boost-sport/page/image.hpp"
-#include "platform/idrive/image_budget.hpp"
+#include "apps/boost-sport/page/scales.hpp"
 
 namespace sport_page {
-namespace {
-using idrive_picture::final_clear;
-unsigned image_calls;
+static void configure(Scales& scales) {
+    const int fd = open(SPORT_HOME "/scales.cfg", O_RDONLY | O_NONBLOCK);
+    unsigned rpm = 0, nm = 0;
+    if (fd >= 0) {
+        char text[33];
+        struct stat st;
+        const ssize_t n = fstat(fd, &st) == 0 && S_ISREG(st.st_mode) ? read(fd, text, sizeof text) : -1;
+        close(fd);
+        if (n > 0 && n == st.st_size && sport_config::parse(text, size_t(n), rpm, nm) && scales.select(rpm, nm))
+            return;
+    }
+    note("invalid or absent scales.cfg, using 8000 rpm 600 Nm");
+    scales.select(8000, 600);
 }
 
 void Page::finishDrawing() {
@@ -33,63 +41,41 @@ void Page::startVisit(uint64_t now) {
         trial_ = true;
     }
     started_ = true;
-    ++generation_;
-    entered_ = lastFrame_ = now;
+    configure(scales_);
+    entered_ = now;
     memset(samples_, 0, sizeof samples_);
     for (int i = 0; i < 4; ++i) polls_[i].refresh();
     clearRequests();
     firstQuery_ = firstShown_ = readerAsked_ = 0;
-    seen_ = permission_.mask = sequence_ = panelStarts_ = readerStarts_ = refused_ = frameBytes_ = 0;
-    unlink(RAM3_SPORT_FRAME);
-    if (hasImage_ && !blank() && shown_ && started_ && image_calls < final_clear)
-        fail("image clear failed");
+    seen_ = permission_.mask = readerStarts_ = refused_ = 0;
 }
 
-// focus can change while the dispatcher waits for the image call to return
-bool Page::presentImage(const unsigned char* png, unsigned bytes) {
-    imagePending_ = true;
-    pthread_mutex_unlock(&lock_);
-    const bool ok = show(this, png, bytes, image_calls);
-    pthread_mutex_lock(&lock_);
-    imagePending_ = false;
-    if (!started_) finishDrawing();
-    return ok;
+// focus can change while the dispatcher waits for a model call to return
+bool Page::apply(const Models& target) {
+    for (unsigned i = 0; i < sizeof target.ids / sizeof target.ids[0]; ++i) {
+        if (images_.ids[i] == target.ids[i]) continue;
+        imagePending_ = true;
+        hasImage_ = true;
+        pthread_mutex_unlock(&lock_);
+        const bool ok = updateModel(Models::first+i, bmw::ImageID(target.ids[i]));
+        pthread_mutex_lock(&lock_);
+        imagePending_ = false;
+        images_.ids[i] = ok ? target.ids[i] : 0;
+        if (!started_) {
+            finishDrawing();
+            return true;
+        }
+        if (!ok) return false;
+    }
+    return true;
 }
 
 bool Page::blank() {
     ++blankTries_;
-    const bool ok = presentImage(clear_png, sizeof clear_png);
-    hasImage_ = !ok;
+    Models empty;
+    empty.select(SportData(), scales_);
+    const bool ok = apply(empty);
+    if (started_ && ok) hasImage_ = false;
     return ok;
-}
-
-bool Page::frame(const Response& header, uint64_t& now) {
-    const bool first = !frameBytes_;
-    if (first || frameBytes_ != header.bytes || frameChecksum_ != header.checksum) {
-        hasImage_ = true;
-        blankTries_ = 0;
-        const bool sent = presentImage(png_, header.bytes);
-        if (!started_ || !shown_) return true;
-        now = page_runtime::now_ms();
-        if (!sent || !now) return false;
-        frameBytes_ = header.bytes;
-        frameChecksum_ = header.checksum;
-    }
-    sequence_ = header.sequence;
-    if (!firstShown_) firstShown_ = now;
-    if (first) note("image update accepted");
-    return true;
-}
-
-bool Page::stopForBudget() {
-    if (!focused_ || visitPending_ || image_calls < final_clear) return false;
-    if (budgetNoted_) return true;
-    budgetNoted_ = true;
-    shown_ = false;
-    clearRequests();
-    note("image budget of this iDrive session used up");
-    if (image_calls == final_clear) blank();
-    finishDrawing();
-    return true;
 }
 }

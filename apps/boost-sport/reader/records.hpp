@@ -4,7 +4,7 @@
 #define APPS_BOOST_SPORT_READER_RECORDS_HPP
 
 #include "apps/boost-sport/reader/demand.hpp"
-#include "apps/boost-sport/exchange/exchange.h"
+#include "apps/boost-sport/records/records.h"
 
 namespace sport {
 

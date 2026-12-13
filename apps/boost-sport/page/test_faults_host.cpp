@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// A fault or a painter that left ends at most the visit, and nothing is written to flash.
+// model faults and diagnostic refusals are bounded
 #include <stdlib.h>
 #include "apps/boost-sport/page/test_hmi_host.hpp"
 namespace page_runtime {
@@ -19,79 +19,33 @@ static void start() {
     library("first");
     unlink("active");
     assert(page_guard::mark(".", "displayed", "displayed.tmp"));
-    broken = false;
-    blur = false;
-    rejected = clears = panels = readers = gone = 0;
-    visible = false;
+    readers = bmw::subscriptions = bmw::requests = 0;
 }
 
-static void leftClean() {
-    assert(access("disabled", F_OK) != 0 && access("active", F_OK) != 0);
-}
-
-// After three faults the page stays off until the next start.
 static void faultsAreBounded() {
     start();
+    page_runtime::simulated_ms = 1000;
     bmw::IDispatcher dispatcher;
     bmw::Bundle bundle;
     Page page(dispatcher, "test", bundle, bundle);
+    page_runtime::simulated_ms += 3100;
     for (unsigned visit = 0; visit < 3; ++visit) {
-        broken = visit != 1;
         bmw::setFocus(true);
         bmw::dispatch();
-        assert(visible == (visit == 1));
+        bmw::sample(1234);
+        bmw::dispatch();
+        assert(bmw::models[32] == 55005);
+        bmw::rejected = 1;
+        bmw::sample(1235);
+        bmw::dispatch();
+        assert(bmw::models[32] == 55011 && !present(RAM3_SPORT_WANT));
         bmw::setFocus(false);
-        assert(visible == (visit == 1));
     }
-    broken = true;
     bmw::setFocus(true);
     bmw::dispatch();
-    bmw::setFocus(false);
-    broken = false;
-    bmw::setFocus(true);
-    bmw::dispatch();
-    assert(!visible && !bmw::queue.load());
+    assert(!bmw::queue.load());
     page.close();
-    leftClean();
-}
-
-// The painter may leave between the page's check and its next frame.
-static void painterLeft() {
-    start();
-    bmw::IDispatcher dispatcher;
-    bmw::Bundle bundle;
-    Page page(dispatcher, "test", bundle, bundle);
-    bmw::setFocus(true);
-    bmw::dispatch();
-    bmw::dispatch();
-    assert(visible && panels == 1 && counted == 1);
-    // a new painter counts from one again, so its first frame must not look like the last one shown
-    gone = 1;
-    bmw::dispatch();
-    assert(visible && panels == 2 && counted == 0);
-    gone = 2;
-    bmw::dispatch();
-    assert(!visible && panels == 2);
-    page.close();
-    leftClean();
-}
-
-// No new painter is started over a frame of the old one that cannot be removed.
-static void frameStuck() {
-    start();
-    bmw::IDispatcher dispatcher;
-    bmw::Bundle bundle;
-    Page page(dispatcher, "test", bundle, bundle);
-    bmw::setFocus(true);
-    bmw::dispatch();
-    bmw::dispatch();
-    assert(visible && panels == 1);
-    assert(!mkdir(RAM3_SPORT_FRAME, 0755));
-    gone = 1;
-    bmw::dispatch();
-    assert(!visible && panels == 1 && !rmdir(RAM3_SPORT_FRAME));
-    page.close();
-    leftClean();
+    assert(!present("disabled") && !present("active"));
 }
 
 static void advance(unsigned ms) {
@@ -143,8 +97,6 @@ int main() {
     char dir[] = "sport-faults-XXXXXX";
     assert(mkdtemp(dir) && !chdir(dir));
     faultsAreBounded();
-    painterLeft();
-    frameStuck();
     allRefused();
-    puts("Sport faults end only the visit, and the painter is started again at most once");
+    puts("Sport visit faults and diagnostic refusals passed");
 }

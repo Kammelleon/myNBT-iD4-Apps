@@ -3,7 +3,6 @@
 import argparse
 import os
 from pathlib import Path
-import shutil
 import subprocess
 import sys
 
@@ -25,7 +24,6 @@ def prepare(folder):
     headers = folder / MODULE.relative_to(ROOT)
     headers.mkdir(parents=True, exist_ok=True)
     generate(folder, headers)
-    shutil.copyfile(MODULE.parents[1] / "panel/encode.h", headers / "encode.h")
     (folder / "art.S").write_text(
         "// SPDX-License-Identifier: GPL-3.0-only\n// embed compressed acceleration artwork\n"
         '.section .rodata\n.balign 4\n.globl acceleration_art\n.hidden acceleration_art\n'
