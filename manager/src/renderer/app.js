@@ -233,8 +233,15 @@ async function operate(operation) {
     const args = { id: selected, operation, settings };
     if (descriptor.payloadFolder === 'phone' && operation === 'install') {
       args.mirror = mirrorToggle.checked && (mirrorCode.value || (appState()?.mirror ? true : ''));
+      // Apply changes on an installed package touches only the board code, never the package or the guard
+      if (byId('install').textContent === 'Apply changes') args.operation = 'mirror';
     }
     const result = await api.operate(args);
+    if (args.operation === 'mirror') {
+      updateState(descriptor, result);
+      message('Changes applied', 'good', 'Restart iDrive to use them.');
+      return;
+    }
     if (operation === 'check-update') {
       if (result.current) updates.delete(selected);
       else updates.add(selected);

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-const { withMirror } = require('#nbt/phone/mirror');
+const { withMirror, applyMirror } = require('#nbt/phone/mirror');
 const { BrowserWindow, dialog, ipcMain } = require('electron');
 const { join } = require('node:path');
 const { DEFAULT_HOST, connect } = require('#nbt/ssh');
@@ -159,6 +159,12 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
       }
       case 'status':
         return app.payloadFolder === 'phone' ? withMirror(nbt, await app.status(nbt, log)) : app.status(nbt, log);
+      case 'mirror': {
+        if (app.payloadFolder !== 'phone') throw new InstallError('Unknown installer operation.');
+        if (!await consent.read()) throw new InstallError('Accept the disclaimer first.');
+        await (app.applyMirror ?? applyMirror)(nbt, mirror, log);
+        return withMirror(nbt, await app.status(nbt, log));
+      }
       case 'check-update': {
         const bundle = await app.loadPayload(join(payload, app.payloadFolder ?? id), true);
         const result = app.checkUpdate ? await app.checkUpdate(nbt, bundle, log) : await checkPageUpdate(nbt, bundle.files);
