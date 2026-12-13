@@ -13,7 +13,7 @@ const BAR = { install: [8, 20, 35, 90, 100], uninstall: [20, 60] };
 let running = 'install';
 
 const states = new Map();
-// apps whose package on the head unit is older than the one in this build, found by Check for updates
+// apps whose package on the head unit differs from the one in this build, found by Check for updates
 const updates = new Set();
 let apps = [];
 let selected;
@@ -204,7 +204,7 @@ async function operate(operation) {
       else updates.add(selected);
       message(result.current ? 'Up to date' : 'Update available', result.current ? 'good' : 'info', result.current ?
         'The head unit already has the version in this Apps Manager.' :
-        'The head unit has an older version. Press Update to install the new one.');
+        'The head unit has a different version. Press Update to install the one in this Apps Manager.');
     } else if (operation === 'install') {
       updates.delete(selected);
       updateState(descriptor, result ?? { installed: true, flags: { armed: true } });
@@ -265,7 +265,7 @@ form.addEventListener('submit', async event => {
   byId('progress').hidden = true;
   message();
   notice();
-  connectionState('working', 'Connectingâ€¦');
+  connectionState('working', 'Connecting…');
   byId('found').hidden = true;
   byId('restarted').hidden = true;
   render();
@@ -308,7 +308,7 @@ byId('restart').addEventListener('click', async () => {
   if (busy || !connected || !await confirmRestart()) return;
   busy = true;
   notice();
-  connectionState('working', 'Restartingâ€¦');
+  connectionState('working', 'Restarting…');
   render();
   try {
     await api.restart();
@@ -342,7 +342,7 @@ async function loadAdapters() {
   const linked = adapters.filter(adapter => adapter.linkLocal);
   const automatic = new Option(linked.length === 1 ? 'Automatic (' + linked[0].name + ')' : 'Automatic', '');
   choice.replaceChildren(automatic, ...adapters.map(adapter => new Option(
-    adapter.name + ' Â· ' + adapter.address + (adapter.linkLocal ? '' : ' (no ENET address)'), adapter.address)));
+    adapter.name + ' · ' + adapter.address + (adapter.linkLocal ? '' : ' (no ENET address)'), adapter.address)));
   choice.value = adapters.some(adapter => adapter.address === current) ? current : '';
 }
 
@@ -358,7 +358,7 @@ byId('search').addEventListener('click', async () => {
   busy = true;
   searching = true;
   notice();
-  connectionState('working', 'Searching for the head unitâ€¦');
+  connectionState('working', 'Searching for the head unit…');
   render();
   let found;
   try {
@@ -438,7 +438,7 @@ byId('show-log').addEventListener('click', () => {
 });
 
 api.onSearchProgress(({ checked, total }) => {
-  if (searching) connectionState('working', 'Searchingâ€¦ ' + Math.floor(checked * 100 / total) + '%');
+  if (searching) connectionState('working', 'Searching… ' + Math.floor(checked * 100 / total) + '%');
 });
 
 for (const action of actions) action.addEventListener('click', () => operate(action.dataset.operation));
