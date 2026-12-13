@@ -7,10 +7,9 @@ function segment(data, index, type, start, size, flags) {
   values.forEach((value, i) => data.writeUInt32LE(value, 52 + index * 32 + i * 4));
 }
 
-function helper(name) {
+function helper() {
   const data = Buffer.alloc(632);
-  const panel = name === 'sport_panel';
-  const libraries = panel ? ['libc.so.3', 'libz.so.2'] : ['libc.so.3', 'libcpp.so.4', 'libm.so.2'];
+  const libraries = ['libc.so.3', 'libcpp.so.4', 'libm.so.2'];
   Buffer.from([0x7f, 69, 76, 70, 1, 1, 1]).copy(data);
   data.writeUInt16LE(2, 16);
   data.writeUInt16LE(3, 18);
@@ -28,7 +27,7 @@ function helper(name) {
     data.writeUInt32LE(length, 204 + i * 8);
     length += data.write(library + '\0', 260 + length);
   }
-  const symbols = panel ? ['compress2', 'uncompress', 'crc32'] : ['dlsym', 'clock_gettime', 'fcntl'];
+  const symbols = ['dlsym', 'clock_gettime', 'fcntl'];
   for (const [i, symbol] of symbols.entries()) {
     const position = 416 + (i + 1) * 16;
     data.writeUInt32LE(length, position);
@@ -45,7 +44,7 @@ function helper(name) {
   data.writeUInt32LE(length, 592 + 20);
   const end = 200 + libraries.length * 8;
   [5, base + 260, 10, length].forEach((value, i) => data.writeUInt32LE(value, end + i * 4));
-  data.write(panel ? 'boost-sport-input\0boost-sport-frame\0' : 'boost-sport-want\0boost-sport-did\0', 350);
+  data.write('boost-sport-want\0boost-sport-did\0', 350);
   return data;
 }
 

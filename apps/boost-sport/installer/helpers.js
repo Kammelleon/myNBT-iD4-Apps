@@ -1,15 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// QNX executable layout and dependencies of the two Sport helpers
+// QNX executable layout and dependencies of the Sport reader
 const { InstallError } = require('#nbt/errors');
 
 const contracts = {
   nbt_sport: {
     libraries: ['libc.so.3', 'libcpp.so.4', 'libm.so.2'],
     imports: ['dlsym', 'clock_gettime', 'fcntl'], records: ['want', 'did'],
-  },
-  sport_panel: {
-    libraries: ['libc.so.3', 'libz.so.2'],
-    imports: ['compress2', 'uncompress', 'crc32'], records: ['input', 'frame'],
   },
 };
 const elf32le = Buffer.from([0x7f, 69, 76, 70, 1, 1, 1]);

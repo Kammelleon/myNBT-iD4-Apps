@@ -6,13 +6,15 @@ const { LIBRARY, MANIFEST, NAME } = require('./paths');
 
 const XML = NAME + '.xml';
 const TEXTS = NAME + '_ALL_Texts.zip';
-const library = [NAME + '\0', 'boost-sport-frame\0'];
+const library = [NAME + '\0', 'boost-sport-want\0', '_ZN3bmw9PluginApp11updateModelEjRKNS_7ImageIDE\0'];
+const IMAGES = NAME + '_ALL_Images.zip';
 const manifest = {
+  ImageDBFile: '{pluginDir}/' + IMAGES,
   name: NAME, file: '{pluginDir}/' + LIBRARY, id: '216',
   DescFile: '{pluginDir}/' + XML, TextDBFile: '{pluginDir}/' + TEXTS,
 };
-const page = ['<pluginApps>', 'text="Boost Sport"', '<raImageModel id="31"/>', '<image id="100" model="31">',
-  '</pluginApps>'];
+const page = ['<pluginApps>', 'text="Boost Sport"', '<imageIdModel id="31" imageId="55000"',
+  '<image id="131" model="31">', '</pluginApps>'];
 
 const refuse = name => {
   throw new InstallError(name + ' is not a Boost Sport file');
@@ -33,6 +35,25 @@ function validateTexts(data) {
   if (!files.size || ![...files.values()].every(sport)) refuse(TEXTS);
 }
 
+function validateImages(data) {
+  const ranges = [[55000, 55036], [55040, 55054], [55100, 55125], [55130, 55150],
+    [55160, 55171], [55200, 55361], [55400, 55561]];
+  const png = Buffer.from('89504e470d0a1a0a', 'hex');
+  try {
+    const images = entries(data, 899999);
+    for (const [first, last] of ranges) {
+      for (let id = first; id <= last; ++id) {
+        const name = id + '.png';
+        if (!images.get(name)?.subarray(0, 8).equals(png)) throw new Error(name);
+        images.delete(name);
+      }
+    }
+    if (images.size) throw new Error('unexpected images');
+  } catch (error) {
+    throw new InstallError(IMAGES + ' is damaged: ' + error.message);
+  }
+}
+
 function validateIdentity(files) {
   const binary = files[LIBRARY].toString('latin1');
   if (library.some(mark => !binary.includes(mark))) refuse(LIBRARY);
@@ -44,6 +65,7 @@ function validateIdentity(files) {
   const description = visible(files[XML]);
   if (page.some(mark => !description.includes(mark))) refuse(XML);
   validateTexts(files[TEXTS]);
+  validateImages(files[IMAGES]);
 }
 
 module.exports = { validateIdentity };

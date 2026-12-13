@@ -13,9 +13,10 @@ const { helper, zip } = require('./helper');
 const { validateScales } = require('../payload');
 const { stage } = require('../stage');
 const quiet = () => {};
+const IMAGES = 'BoostSport_ALL_Images.zip';
 const page = join(__dirname, '../../page');
 const library = (imports = ['app_export', 'core_export']) => Buffer.concat([elf(['pluginAppInfo'], imports),
-  Buffer.from('BoostSport\0/fs/ram3/boost-sport-frame\0')]);
+  Buffer.from('BoostSport\0/fs/ram3/boost-sport-want\0_ZN3bmw9PluginApp11updateModelEjRKNS_7ImageIDE\0')]);
 
 async function setup(t) {
   const root = await fs.mkdtemp(join(tmpdir(), 'boost-sport-'));
@@ -25,12 +26,22 @@ async function setup(t) {
   const remote = app.remote(unit);
   for (const name of PAYLOAD) await fs.writeFile(join(root, name), name);
   await fs.writeFile(join(root, 'BoostSport_ALL_Texts.zip'), zip({ 'de.txt': '100000=de\n1=Boost Sport\n2=Boost\n' }));
-  for (const name of [MANIFEST, 'BoostSport.xml']) await fs.copyFile(join(page, name), join(root, name));
-  for (const name of ['nbt_sport', 'sport_panel']) await fs.writeFile(join(root, name), helper(name));
+  await fs.copyFile(join(page, MANIFEST), join(root, MANIFEST));
+  await fs.writeFile(join(root, 'BoostSport.xml'), '<pluginApps><pluginApp text="Boost Sport">' +
+    '<imageIdModel id="31" imageId="55000"/><image id="131" model="31"></image></pluginApp></pluginApps>');
+  const images = {};
+  for (const [base, count] of [[55000, 37], [55040, 15], [55100, 26], [55130, 21],
+    [55160, 12], [55200, 162], [55400, 162]]) {
+    for (let i = 0; i < count; ++i) images[(base+i) + '.png'] = Buffer.from('89504e470d0a1a0a', 'hex');
+  }
+  await fs.writeFile(join(root, IMAGES), zip(images));
+  await fs.writeFile(join(root, 'nbt_sport'), helper());
   await fs.writeFile(join(root, SCALES), 'rpm=8000\nnm=600\n');
   await fs.writeFile(join(root, LIBRARY), library());
   await fs.writeFile(join(root, 'symbols.txt'), 'libAppFramework.A.so app_export\nlibCoreFramework.A.so core_export\n');
   const target = join(root, 'staged');
+  await fs.mkdir(target);
+  await fs.writeFile(join(target, 'sport_panel'), 'old');
   await stage(root, target);
   assert.deepEqual((await fs.readdir(target)).sort(), [...PAYLOAD, 'symbols.txt'].sort());
   const { providers, files } = await app.loadPayload(target, true);
@@ -39,7 +50,7 @@ async function setup(t) {
   return { root, directory, unit, remote, install, files };
 }
 
-test('seven files, no image archive, three executables and no reader launch', async t => {
+test('seven files, installed artwork, two executables and no reader launch', async t => {
   const { directory, unit, install, files, remote } = await setup(t);
   assert.equal(app.fileCount, 7);
   assert.equal((await app.status(remote, quiet)).installed, false);
@@ -47,10 +58,10 @@ test('seven files, no image archive, three executables and no reader launch', as
   assert.deepEqual((await fs.readdir(directory)).sort(), [...PAYLOAD, 'armed'].sort());
   for (const name of PAYLOAD) assert.deepEqual(await fs.readFile(join(directory, name)), files[name]);
   assert.ok(unit.sent.some(c => c.startsWith("chmod 0644 '" + managedPath(SCALES) + ".tmp'")));
-  for (const name of [LIBRARY, 'nbt_sport', 'sport_panel']) {
+  for (const name of [LIBRARY, 'nbt_sport']) {
     assert.ok(unit.sent.some(c => c.startsWith("chmod 0755 '" + managedPath(name) + ".tmp'")));
   }
-  assert.ok(unit.sent.every(c => !/Images|--once|LD_LIBRARY_PATH|boost-and-torque/.test(c)));
+  assert.ok(unit.sent.every(c => !/--once|LD_LIBRARY_PATH|boost-and-torque/.test(c)));
   await assert.rejects(remote.run("rm -f '" + managedPath('active') + "'"), /outside/);
   await assert.rejects(remote.run("cat '" + managedPath('active') + "'"), /outside/);
   await app.uninstall(remote, quiet);
@@ -60,11 +71,11 @@ test('seven files, no image archive, three executables and no reader launch', as
 
 test('a replaced helper fails both staging and installation without sending commands', async t => {
   const { root, unit, install, files } = await setup(t);
-  files.sport_panel = files.nbt_sport;
-  await fs.writeFile(join(root, 'sport_panel'), files.sport_panel);
-  await assert.rejects(stage(root, join(root, 'invalid')), /Invalid sport_panel/);
-  await assert.rejects(install(), /Invalid sport_panel/);
-  files.sport_panel = helper('sport_panel');
+  files.nbt_sport = files[LIBRARY];
+  await fs.writeFile(join(root, 'nbt_sport'), files.nbt_sport);
+  await assert.rejects(stage(root, join(root, 'invalid')), /Invalid nbt_sport/);
+  await assert.rejects(install(), /Invalid nbt_sport/);
+  files.nbt_sport = helper();
   files[LIBRARY] = library(['wrong_import']);
   await assert.rejects(install(), /symbol map mismatch/);
   assert.deepEqual(unit.sent, []);
@@ -80,7 +91,10 @@ test('another app\'s library and damaged descriptors are refused before any comm
     edited(MANIFEST, '<id>216</id>', '<id>214</id><!-- <id>216</id> -->'),
     edited(MANIFEST, 'libBoostSport.so', 'libBoostAndTorque.so'),
     ['BoostSport.xml', Buffer.from('<')],
-    edited('BoostSport.xml', '<image id="100" model="31">', '<image id="100" model="32">'),
+    edited('BoostSport.xml', '<image id="131" model="31">', '<image id="131" model="32">'),
+    [IMAGES, zip({})],
+    [IMAGES, Buffer.alloc(900000)],
+    [IMAGES, good[IMAGES].subarray(1)],
     [texts, good[texts].subarray(0, 4)],
     [texts, Buffer.concat([good[texts].subarray(0, 40), Buffer.from('x'), good[texts].subarray(41)])],
     [texts, zip({ 'de.txt': '100000=de\n1=Boost\n2=Boost (bar)\n' })],
@@ -98,6 +112,9 @@ test('another app\'s library and damaged descriptors are refused before any comm
 
 test('a reinstall makes the new library prove its start and its first display again', async t => {
   const { directory, unit, install } = await setup(t);
+  await install();
+  await fs.writeFile(join(directory, 'sport_panel'), 'old');
+  await fs.writeFile(join(directory, 'sport_panel.tmp'), 'old');
   await install();
   const proofs = ['proven', 'displayed', 'active'];
   for (const name of proofs) await fs.writeFile(join(directory, name), '1\n');
@@ -127,7 +144,7 @@ test('failed update and uninstall retain active until a successful reinstall', a
   const marker = join(directory, 'active');
   await fs.writeFile(marker, '1\n');
   assert.equal((await app.status(remote, quiet)).proven, false);
-  for (const name of ['sport_panel', SCALES, MANIFEST]) {
+  for (const name of [IMAGES, SCALES, MANIFEST]) {
     unit.corrupt = name;
     await assert.rejects(install(), /Read-back mismatch/);
     await assert.rejects(fs.stat(join(directory, 'armed')), { code: 'ENOENT' });

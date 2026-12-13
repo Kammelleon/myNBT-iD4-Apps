@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// startup state and independent page, reader and renderer logs
+// startup state and independent page and reader logs
 const fs = require('node:fs/promises');
 const { join, posix } = require('node:path');
 const { InstallError } = require('#nbt/errors');

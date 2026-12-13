@@ -4,13 +4,14 @@ const { crc32, inflateRawSync } = require('node:zlib');
 
 const LIMIT = 65536;
 
-function entries(data) {
+function entries(data, limit = LIMIT) {
   const end = data.length - 22;
-  if (data.length > LIMIT) throw new Error('too large');
+  if (data.length > limit) throw new Error('too large');
   if (end < 0 || data.readUInt32LE(end) !== 0x06054b50) throw new Error('no end record');
   const count = data.readUInt16LE(end + 10);
   let entry = data.readUInt32LE(end + 16);
   const files = new Map();
+  let remaining = limit * 3;
   for (let i = 0; i < count; ++i) {
     if (data.readUInt32LE(entry) !== 0x02014b50) throw new Error('damaged directory');
     const method = data.readUInt16LE(entry + 10);
@@ -25,6 +26,8 @@ function entries(data) {
     if (contents.length !== data.readUInt32LE(entry + 24) || crc32(contents) !== data.readUInt32LE(entry + 16)) {
       throw new Error('checksum of ' + name);
     }
+    remaining -= contents.length;
+    if (remaining < 0) throw new Error('expanded archive too large');
     if (files.has(name)) throw new Error('two entries named ' + name);
     files.set(name, contents);
     entry += 46 + data.readUInt16LE(entry + 28) + data.readUInt16LE(entry + 30) + data.readUInt16LE(entry + 32);

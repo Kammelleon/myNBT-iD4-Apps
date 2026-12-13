@@ -8,6 +8,7 @@ async function stage(source, target) {
   const { files } = await loadPayload(source, true);
   const symbols = await fs.readFile(join(source, 'symbols.txt'));
   await fs.mkdir(target, { recursive: true });
+  await fs.rm(join(target, 'sport_panel'), { force: true });
   for (const [name, data] of Object.entries(files)) await fs.writeFile(join(target, name), data);
   await fs.writeFile(join(target, 'symbols.txt'), symbols);
 }
