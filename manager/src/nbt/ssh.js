@@ -29,7 +29,9 @@ function connect({ host = DEFAULT_HOST, port = 22, user = 'root', password, loca
     client.once('ready', () => {
       ready = true;
       log('SSH ' + user + '@' + host + ':' + port + (localAddress ? ' from ' + localAddress : '') + '  host key ' + fingerprint);
-      resolve({ execute: (command, options) => execute(client, command, options), close: () => client.end() });
+      // the PC's address on the link this session uses, so a reset through the gateway stays on it
+      const linkAddress = client._sock?.localAddress?.replace(/^::ffff:/, '');
+      resolve({ execute: (command, options) => execute(client, command, options), close: () => client.end(), linkAddress });
     });
     client.connect({
       host, port, username: user, password, ...(localAddress ? { localAddress } : {}),

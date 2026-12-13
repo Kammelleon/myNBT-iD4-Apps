@@ -15,7 +15,8 @@ function execute(client, command, { stdin, timeout, check, maxOutput = Infinity 
         channel?.close();
       } else resolve(result);
     };
-    const disconnected = () => finish(new InstallError('SSH error: Connection lost.'));
+    // started says whether the head unit had opened the command's channel before the link dropped
+    const disconnected = () => finish(Object.assign(new InstallError('SSH error: Connection lost.'), { started: Boolean(channel) }));
     let timer = setTimeout(() => finish(new InstallError('Timeout: ' + command)), 20000);
     client.once('close', disconnected);
     client.exec(command, (error, stream) => {

@@ -24,8 +24,12 @@ async function resetOverSsh(session, log) {
   try {
     result = await session.execute(RESET_COMMAND, { timeout: 30, check: false });
   } catch (error) {
-    // the head unit drops the connection as it goes down
-    if (/Connection lost/.test(error.message)) return true;
+    // the head unit drops the connection as it goes down; a drop before it took the command proves nothing
+    if (/Connection lost/.test(error.message) && error.started) return true;
+    if (/Connection lost/.test(error.message)) {
+      throw new InstallError('The connection dropped before the head unit took the restart command. Connect again ' +
+        'and check whether it restarted before you try again.');
+    }
     throw error;
   }
   if (result.code === NOT_INSTALLED) return false;
@@ -35,13 +39,15 @@ async function resetOverSsh(session, log) {
   return true;
 }
 
-function discoverGateway(localAddress, timeout = 4000) {
+// every gateway that answers within the timeout; more than one means more than one car on the link
+function discoverGateways(localAddress, timeout = 4000) {
   return new Promise(resolve => {
     const socket = dgram.createSocket('udp4');
-    const done = address => { clearTimeout(timer); socket.close(); resolve(address); };
-    const timer = setTimeout(() => done(null), timeout);
-    socket.on('error', () => done(null));
-    socket.on('message', (_data, remote) => done(remote.address));
+    const found = new Set();
+    const done = () => { clearTimeout(timer); socket.close(); resolve([...found]); };
+    const timer = setTimeout(done, timeout);
+    socket.on('error', done);
+    socket.on('message', (_data, remote) => found.add(remote.address));
     socket.bind({ address: localAddress, port: 0 }, () => {
       socket.setBroadcast(true);
       const request = Buffer.alloc(6);
@@ -109,8 +115,14 @@ async function restartHeadUnit(session, localAddress, log) {
     return;
   }
   log('nbt_reset is not on the head unit, sending the reset through the car\'s gateway ...');
-  const gateway = await discoverGateway(localAddress);
-  if (!gateway) throw new InstallError('Could not find the car\'s gateway on the ENET link.');
+  // the gateway is looked for only on the link the SSH session uses
+  const link = session?.linkAddress ?? localAddress;
+  if (!link) throw new InstallError('Cannot tell which network adapter leads to the head unit. Choose it under Network adapter.');
+  const gateways = await discoverGateways(link);
+  if (!gateways.length) throw new InstallError('Could not find the car\'s gateway on the ENET link.');
+  if (gateways.length > 1) throw new InstallError('More than one car answered on the ENET link, so the restart was not sent.');
+  const [gateway] = gateways;
+  localAddress = link;
   log('Gateway ' + gateway);
   await resetThroughGateway(gateway, localAddress, log);
   log('The head unit is restarting.');

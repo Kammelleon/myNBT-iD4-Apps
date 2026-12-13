@@ -17,8 +17,19 @@ test('restart runs nbt_reset on the head unit and nothing else', async () => {
 });
 
 test('a dropped connection while nbt_reset runs counts as restarted', async () => {
-  const head = session(() => { throw new Error('SSH error: Connection lost.'); });
+  const head = session(() => { throw Object.assign(new Error('SSH error: Connection lost.'), { started: true }); });
   await restartHeadUnit(head, undefined, () => {});
+});
+
+test('a connection that drops before the command started is not reported as a restart', async () => {
+  const head = session(() => { throw Object.assign(new Error('SSH error: Connection lost.'), { started: false }); });
+  await assert.rejects(restartHeadUnit(head, undefined, () => {}), /dropped before the head unit took/);
+  assert.equal(head.sent.length, 1);
+});
+
+test('without nbt_reset and without a known link nothing is sent through a gateway', async () => {
+  const head = session(() => ({ code: 127, stdout: Buffer.alloc(0), stderr: Buffer.alloc(0) }));
+  await assert.rejects(restartHeadUnit(head, undefined, () => {}), /which network adapter/);
 });
 
 test('a refused reset is reported', async () => {
