@@ -9,6 +9,70 @@ const values = (text, tag) =>
   [...text.matchAll(new RegExp('<' + tag + '>([^<]*)</' + tag + '>', 'g'))].map(match => match[1].trim());
 const png = Buffer.from('89504e470d0a1a0a', 'hex');
 
+function readAttributes(xml, token) {
+  const attribute = /\s+([a-zA-Z]\w*)\s*=\s*"([^"<&]*)"/y;
+  const end = /\s*(\/?)>/y;
+  const attrs = Object.create(null);
+  attribute.lastIndex = token.lastIndex;
+  for (let pair; (pair = attribute.exec(xml));) {
+    if (pair[1] in attrs) return null;
+    attrs[pair[1]] = pair[2];
+    token.lastIndex = attribute.lastIndex;
+  }
+  end.lastIndex = token.lastIndex;
+  const finish = end.exec(xml);
+  if (!finish) return null;
+  token.lastIndex = end.lastIndex;
+  return { attrs, empty: !!finish[1] };
+}
+
+// generated Sport descriptions use element-only XML with ASCII attributes and no entities
+function validDescription(data, menu) {
+  if (data.length >= 100000) return false;
+  const xml = data.toString('latin1').replace(/^<\?xml version="1\.0" encoding="UTF-8"\?>/, '');
+  if (/[^\t\n\r -~]/.test(xml)) return false;
+  const token = /\s+|<!--(?:[^-]|-(?!-))*-->|<\/([a-zA-Z]\w*)\s*>|<([a-zA-Z]\w*)/y;
+  const ids = new Set(), models = new Map(), references = [], stack = [];
+  let root = false, app = false, components = 0;
+  while (token.lastIndex < xml.length) {
+    const match = token.exec(xml);
+    if (!match) return false;
+    const [, close, tag] = match;
+    if (close && stack.pop()?.tag !== close) return false;
+    if (!tag) continue;
+    const parent = stack.at(-1);
+    if (!parent && (root || tag !== 'pluginApps')) return false;
+    root = true;
+    const element = readAttributes(xml, token);
+    if (!element) return false;
+    const { attrs, empty } = element;
+    if (!empty) stack.push({ tag, properties: new Set() });
+    if (tag === 'pluginApp') {
+      if (app || parent?.tag !== 'pluginApps' || attrs.text !== menu) return false;
+      app = true;
+    }
+    const model = tag.endsWith('Model');
+    const component = parent?.tag === 'components' || tag === 'image';
+    if (component && ++components > 240) return false;
+    if (model || component || 'id' in attrs) {
+      const group = tag === 'property' ? parent.properties : ids;
+      if (!/^[1-9]\d*$/.test(attrs.id) || +attrs.id > 0xffffffff || group.has(attrs.id)) return false;
+      group.add(attrs.id);
+    }
+    if (model) models.set(attrs.id, tag);
+    if (tag === 'image' && !attrs.model) return false;
+    for (const [key, id] of Object.entries(attrs)) {
+      if (key === 'model' || key.endsWith('Model')) {
+        const kind = tag === 'image' || key === 'imageModel' ? 'imageIdModel' :
+          tag === 'entryButton' || key === 'textModel' ? 'textIdModel' : key === 'targetModel' ? 'raIntModel' : null;
+        references.push([id, kind]);
+      }
+    }
+  }
+  return app && !stack.length && models.size <= 240 &&
+    references.every(([id, kind]) => models.has(id) && (!kind || models.get(id) === kind));
+}
+
 // label: the app's name with its article, for errors; etch: its connector id; page: marks of its description;
 // menu: its first text; ranges: description -> the image ID ranges it installs
 function sportIdentity({ LIBRARY, MANIFEST, NAME, PREFIX }, { label, etch, page, menu, ranges }) {
@@ -60,6 +124,7 @@ function sportIdentity({ LIBRARY, MANIFEST, NAME, PREFIX }, { label, etch, page,
       const found = values(plugin, tag);
       if (found.length !== 1 || found[0] !== expected) refuse(MANIFEST);
     }
+    if (!validDescription(files[XML], menu)) refuse(XML);
     const description = visible(files[XML]);
     if (page.some(mark => !description.includes(mark))) refuse(XML);
     validateTexts(files[TEXTS]);
