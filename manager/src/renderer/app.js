@@ -352,7 +352,7 @@ api.onDisconnect(() => {
 
 api.initialize().then(settings => {
   consent = settings.consent;
-  document.title = 'NBT iD4 Apps Manager ' + settings.version;
+  document.title = 'myNBT Apps Manager ' + settings.version;
   byId('host').value = settings.host;
   loadAdapters();
   apps = settings.apps;

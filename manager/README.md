@@ -29,7 +29,7 @@ the iDrive controller like any stock page and filled with live data from the car
 | **Live car data** | Engine values over the MOST diagnostic tunnel (DIDs, like ISTA reads them) and CDS values from iDrive |
 | **Light on the head unit** | Pages use CDS directly and refresh their gauges only while visible. Boost uses a separate reader |
 | **Startup guard** | A page that does not survive two minutes after loading is not loaded again: no boot loops |
-| **One app to manage them** | NBT iD4 Apps Manager finds the head unit, installs, updates and removes packages in their own folders |
+| **One app to manage them** | myNBT Apps Manager finds the head unit, installs, updates and removes packages in their own folders |
 
 ## Available apps
 
@@ -59,9 +59,9 @@ One app installs both: Android Auto starts with an Android phone, CarPlay with a
 Apps Manager or the
 [older Python installer](../installer/README.md).
 
-## NBT iD4 Apps Manager
+## myNBT Apps Manager
 
-<img src="../docs/images/apps-manager.png" width="760" alt="NBT iD4 Apps Manager start screen with the connection form, the app list and Featured apps">
+<img src="../docs/images/apps-manager.png" width="760" alt="myNBT Apps Manager start screen with the connection form, the app list and Featured apps">
 
 A small Windows app that installs, updates and removes the apps on the head unit over the ENET cable. It runs without
 installing.
@@ -88,11 +88,11 @@ installing.
 - [ ] **BMW with the original NBT** (shows up as **HU_NBT** in coding tools).
 - [ ] **SSH root access to the NBT**, unlocked once (for example with a feature code, or through the debug serial port).
 - [ ] **An ENET cable** from the laptop to the OBD port, with the ignition on. The NBT is normally at `169.254.199.99`.
-- [ ] **A Windows PC** for **NBT iD4 Apps Manager**, the installer app.
+- [ ] **A Windows PC** for **myNBT Apps Manager**, the installer app.
 
 ### Steps
 
-1. **Download** `NBT-iD4-Apps-Manager-<version>.exe` from the [releases](../../../releases) page, or build it as in
+1. **Download** `myNBT-Apps-Manager-<version>.exe` from the [releases](../../../releases) page, or build it as in
    [Building](#building). It runs without installing.
 2. **Connect:** enter the root password and select **Connect**. If the address is not the usual `169.254.199.99`, the
    magnifier in the address field searches the ENET network for the head unit on ports 22 and 31. If the PC has
@@ -153,7 +153,7 @@ is the template for new pages.
 apps/<name>/        page/, installer/, README and optional reader/ with ram_files.h
 platform/idrive/    shared PluginApp declarations, startup guard and logging
 platform/most-dsi/  MOST and DSI client used by readers
-manager/            NBT iD4 Apps Manager, the Windows installer app
+manager/            myNBT Apps Manager, the Windows installer app
 tools/build/        QNX toolchain lookup and ELF helper
 tools/ci/           packing of the private build inputs for GitHub Actions
 ```

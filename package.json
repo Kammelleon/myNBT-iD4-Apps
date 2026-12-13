@@ -1,6 +1,6 @@
 {
-  "name": "nbt-id4-apps-manager",
-  "productName": "NBT iD4 Apps Manager",
+  "name": "mynbt-apps-manager",
+  "productName": "myNBT Apps Manager",
   "version": "1.0.0",
   "private": true,
   "license": "GPL-3.0-only",
@@ -27,8 +27,8 @@
     "electron-builder": "^26.18.0"
   },
   "build": {
-    "appId": "com.kammelleon.nbtid4appsmanager",
-    "productName": "NBT iD4 Apps Manager",
+    "appId": "com.kammelleon.mynbtappsmanager",
+    "productName": "myNBT Apps Manager",
     "directories": { "output": "build/installer" },
     "win": { "target": "portable" },
     "files": [

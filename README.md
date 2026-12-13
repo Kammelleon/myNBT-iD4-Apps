@@ -93,7 +93,7 @@ road speed, signed torque, coolant and oil temperatures. Its stopwatch opens an 
 
 **Android Auto and CarPlay** is one app ([apps/android-auto-and-carplay](apps/android-auto-and-carplay/README.md)):
 Android Auto starts with an Android phone, CarPlay with an iPhone, both over USB. You can install, update or remove it
-with the [NBT iD4 Apps Manager](manager/README.md#nbt-id4-apps-manager)
+with the [myNBT Apps Manager](manager/README.md#mynbt-apps-manager)
 or the [older Python installer](installer/README.md).
 
 ## Install
