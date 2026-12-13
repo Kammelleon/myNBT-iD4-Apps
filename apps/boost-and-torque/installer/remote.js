@@ -18,9 +18,14 @@ class BoostAndTorqueNbt extends PageRemote {
     for (const name of [SPEED, SPEED + '.tmp']) await this.remove(name);
   }
 
-  // the control unit values for nbt_boost; written before the page is armed
-  writeSettings(settings) {
-    return this.write(DIDS, Buffer.from(profileLine(settings?.dids)));
+  // the control unit values for nbt_boost, checked before the install changes anything
+  prepareSettings(settings) {
+    return { dids: Buffer.from(profileLine(settings?.dids)) };
+  }
+
+  // written before the page is armed
+  writeSettings(prepared) {
+    return this.write(DIDS, prepared.dids);
   }
 
   async readProfile() {

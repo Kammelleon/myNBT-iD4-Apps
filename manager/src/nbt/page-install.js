@@ -21,6 +21,8 @@ async function check(nbt, providers, log = console.log) {
 
 async function install(nbt, providers, files, log = console.log, progress = () => {}, settings = {}) {
   const { DIRECTORY, MANIFEST, NAME, OBSOLETE, PAYLOAD } = nbt.paths;
+  // settings are checked before anything changes, so a typing error leaves the installed app as it was
+  const prepared = nbt.prepareSettings ? nbt.prepareSettings(settings) : settings;
   progress('framework');
   await check(nbt, providers, log);
   progress('copy', 0);
@@ -40,7 +42,7 @@ async function install(nbt, providers, files, log = console.log, progress = () =
   await nbt.resetProofs?.();
   for (const name of ['disabled', 'attempt', 'disabled.tmp', 'attempt.tmp']) await nbt.remove(name);
   await nbt.resetSettings?.();
-  await nbt.writeSettings?.(settings);
+  await nbt.writeSettings?.(prepared);
   await nbt.write('armed', Buffer.from('1\n'));
   log(NAME + ' installed and armed.');
   progress('restart');

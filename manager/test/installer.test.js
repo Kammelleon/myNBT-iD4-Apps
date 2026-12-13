@@ -73,6 +73,15 @@ test('reinstall clears disabled and attempt markers', async t => {
   assert.deepEqual((await fs.readdir(fake.path(DIRECTORY))).sort(), [...FILES, READER, 'dids', 'armed'].sort());
 });
 
+test('invalid control unit values leave the installed app untouched', async t => {
+  const { fake, nbt, providers, files, log, install } = await setup(t);
+  await install();
+  const sent = fake.sent.length;
+  await assert.rejects(app.install(nbt, providers, files, log, () => {}, { dids: { liveScale: '0,08' } }), /not valid/);
+  assert.equal(fake.sent.length, sent);
+  assert.deepEqual((await fs.readdir(fake.path(DIRECTORY))).sort(), [...FILES, READER, 'dids', 'armed'].sort());
+});
+
 test('boost reader exits, output and RAM records', async t => {
   const { fake, nbt, install, output, log, lines } = await setup(t);
   await assert.rejects(app.runReader(nbt, output, null, log), InstallError);
