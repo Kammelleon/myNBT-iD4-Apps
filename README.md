@@ -119,27 +119,6 @@ It needs a good quality USB cable that carries data, plugged into the NBT's own 
 wired-to-wireless adapter for Android Auto ([WIRELESS.md](apps/android-auto-and-carplay/docs/WIRELESS.md)), or the
 bridge board for CarPlay ([WIRELESS-BRIDGE.md](apps/android-auto-and-carplay/docs/WIRELESS-BRIDGE.md)).
 
-### Features
-
-| | |
-|---|---|
-| **Android Auto** | Any Android phone over USB, no phone-specific setup |
-| **CarPlay** | Any iPhone over USB, authenticated with the car's own Apple chip ([CARPLAY.md](apps/android-auto-and-carplay/docs/CARPLAY.md)) |
-| **Picture** | Full screen and sharp: the phone draws for the 1280×480 display, shown 1:1, up to 60 fps. Decoded on the CPU or by the car's hardware decoder (iDrive setting). Optional split screen mode: 800×480 next to iDrive's split screen ([DECODER.md](apps/android-auto-and-carplay/docs/DECODER.md)) |
-| **iDrive controller** | Turn, tilt, push and BACK control the phone. MENU, MEDIA, COM and OPTION go to iDrive while the phone keeps running; NAV brings it back |
-| **Sound over USB** | Music, navigation and system sounds play through the car as their own audio source. Playback on the phone switches to it; choosing another source pauses the phone |
-| **Over the radio** | Navigation prompts and voice assistant answers play over the radio (or any other source), which carries on afterwards |
-| **Steering wheel** | Roller = next / previous track, push = play / pause on the phone's source. Long press on the voice button = Google Assistant / Siri, short press = BMW voice control |
-| **Car microphone** | The voice assistant hears the car's microphones |
-| **Calls** | A call in iDrive pauses the phone's music and resumes it afterwards |
-| **Night mode** | Maps go dark with the headlights on, or always day / night ("Color scheme" in the settings; CarPlay's not car-tested yet) |
-| **Trip computer widget** | A small box over the picture with trip and car data; long NAV switches pages or hides it |
-| **Parking assistant** | The phone's screen steps aside for park distance control and comes back when it closes |
-| **iDrive page** | No menu entry: **hold BACK** on any iDrive screen opens the picture, or the connection status without a phone; it can also open by itself when a phone connects. OPTION there: the settings, **Reboot** |
-| **Wireless CarPlay** | Through a small Linux board on the USB port (Radxa ZERO 3W) that brings the Bluetooth and Wi-Fi; picture, sound, controller and microphone as over USB ([WIRELESS-BRIDGE.md](apps/android-auto-and-carplay/docs/WIRELESS-BRIDGE.md)) |
-| **Wireless Android Auto** | With a wired-to-wireless adapter on the USB port (tested: E-Boda AA30) ([WIRELESS.md](apps/android-auto-and-carplay/docs/WIRELESS.md)) |
-| **Recovers by itself** | Unplug and replug, ignition off and on, service restarts: the session comes back without a reboot |
-
 ### With the older Python installer
 
 <details>
