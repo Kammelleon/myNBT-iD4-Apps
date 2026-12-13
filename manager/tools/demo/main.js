@@ -1,0 +1,76 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// the Apps Manager with a pretend head unit, for trying every screen without a car: npm run demo
+const { app, Menu } = require('electron');
+const fs = require('node:fs/promises');
+const { join } = require('node:path');
+const { registerHandlers } = require('#main/ipc');
+const { openWindow } = require('#main/window');
+const { discoverApps } = require('#main/apps');
+const { CHOICES, settings, resetHeadUnit } = require('./state');
+const { adapters, connect, demoApp, search } = require('./head-unit');
+
+const root = process.cwd();
+const userData = join(app.getPath('temp'), 'mynbt-apps-manager-demo');
+app.setPath('userData', userData);
+const TITLE = 'myNBT Apps Manager - DEMO, no head unit';
+const BADGE = 'document.body.insertAdjacentHTML("beforeend", "<div style=\\"position:fixed;right:14px;bottom:12px;' +
+  'z-index:9999;pointer-events:none;background:#c62828;color:#fff;font:600 12px Segoe UI,sans-serif;' +
+  'padding:5px 12px;border-radius:12px\\">DEMO \\u00b7 no head unit</div>")';
+
+function choiceMenu(key, ids) {
+  const [label, list] = CHOICES[key];
+  return {
+    label,
+    submenu: list.map(([value, text]) => ({
+      label: text, type: 'radio', checked: settings[key] === value,
+      click: () => {
+        settings[key] = value;
+        if (key === 'start') resetHeadUnit(ids);
+      },
+    })),
+  };
+}
+
+function demoMenu(window, ids) {
+  return Menu.buildFromTemplate([
+    {
+      label: 'Demo',
+      submenu: [
+        ...Object.keys(CHOICES).map(key => choiceMenu(key, ids)),
+        { type: 'separator' },
+        {
+          label: 'Show the disclaimer again',
+          click: async () => {
+            await fs.rm(join(userData, 'installer-consent.json'), { force: true });
+            window.reload();
+          },
+        },
+        { label: 'Start over', click: () => { resetHeadUnit(ids); window.reload(); } },
+        { type: 'separator' },
+        { role: 'toggleDevTools' },
+        { role: 'quit' },
+      ],
+    },
+  ]);
+}
+
+app.whenReady().then(() => {
+  const apps = new Map([...discoverApps(root)].map(([id, entry]) => [id, demoApp(entry)]));
+  const ids = [...apps.keys()];
+  resetHeadUnit(ids);
+  registerHandlers({ root, payload: join(root, 'build/payload'), userData, apps,
+    adapters, findHeadUnit: search, connectHeadUnit: connect });
+  const { window, loaded } = openWindow(root);
+  window.on('page-title-updated', event => event.preventDefault());
+  window.setTitle(TITLE);
+  Menu.setApplicationMenu(demoMenu(window, ids));
+  window.setAutoHideMenuBar(false);
+  window.setMenuBarVisibility(true);
+  window.webContents.on('did-finish-load', () => window.webContents.executeJavaScript(BADGE));
+  return loaded;
+}).catch(error => {
+  console.error(error.message);
+  app.exit(1);
+});
+
+app.on('window-all-closed', () => app.quit());

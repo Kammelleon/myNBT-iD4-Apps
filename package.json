@@ -17,6 +17,7 @@
     "test": "node --test \"manager/test/*.test.js\" \"apps/boost-sport/installer/tests/*.test.js\"",
     "dist": "electron-builder --win portable",
     "screens": "electron manager/tools/screens.js",
+    "demo": "electron manager/tools/demo/main.js",
     "cards": "electron manager/tools/app_cards.js"
   },
   "dependencies": {
