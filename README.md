@@ -75,9 +75,9 @@ Every app is installed, updated and removed on its own.
 ## Requirements
 
 - **BMW with the original NBT.** CIC, NBT Evo and EntryNav are not supported.
-- **For Android Auto and CarPlay: REMOTE_HMI and TERMINALUI turned on in the HU_NBT coding.** The CarPlay / Android Auto page runs as a TerminalUI
-  page inside iDrive's remote HMI, so without these two iDrive does not load it and nothing shows up. You can code
-  them with E-Sys or any other coding tool.
+- **REMOTE_HMI and TERMINALUI turned on in the HU_NBT coding.** The apps run as pages inside iDrive's remote HMI, so
+  without these two iDrive does not load them and nothing shows up. You can code them with E-Sys or any other coding
+  tool.
 - **A Windows laptop** for the myNBT Apps Manager. Android Auto and CarPlay can also be installed from macOS or Linux
   with the older Python installer.
 - **An ENET cable** from the laptop to the OBD port, with the ignition on.
