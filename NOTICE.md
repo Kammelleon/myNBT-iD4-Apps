@@ -187,7 +187,7 @@ These files are from myNBT-iD4-Apps by Kamil Bugla (Kammelleon) and its further 
 
 - the Apps Manager, the Windows app that installs the apps: `manager/`, `package.json`, `package-lock.json`
 - the app Boost and torque (`apps/boost-and-torque/`)
-- the new Performance app (`apps/boost-sport/`) and its preview (`docs/images/boost-sport.png`)
+- the new Performance app (`apps/boost-sport/`) and its preview (`docs/images/performance-boost.png`)
 - the code every page app shares: `platform/idrive/` (iDrive framework declarations, startup guard, page log)
   and `tools/build/idrive_page.py`
 - `tools/build/build_manager_payload.py`, `tools/build/elf_symbols.py`, `tools/build/qnx_toolchain.py`,

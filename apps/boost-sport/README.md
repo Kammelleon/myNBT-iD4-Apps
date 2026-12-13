@@ -9,7 +9,7 @@ Select the stopwatch below the flag to open [Acceleration](screens/acceleration/
 Boost, and Back from Boost returns to Multimedia. Both screens time the same speed samples. Last and best
 times stay in memory while the plugin is loaded.
 
-![M Track instruments with simulated readings](../../docs/images/boost-sport.png)
+![Performance Boost page in iDrive with simulated readings](../../docs/images/performance-boost.png)
 
 The preview is the 1024 × 374 page cropped from a QEMU frame with simulated CDS readings. iDrive draws the
 header and toolbar outside this area. The PC build renders Saira Condensed Bold for values and Medium

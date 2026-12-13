@@ -47,7 +47,7 @@ times a second while the page is on screen. Details: [apps/boost-and-torque](../
 
 ### Performance
 
-<img src="../docs/images/boost-sport.png" width="760" alt="Performance instruments with coolant and oil on the right">
+<img src="../docs/images/performance-boost.png" width="760" alt="Performance Boost page in iDrive with coolant and oil on the right">
 
 The preview illustrates the instruments. iDrive supplies the page background, header and flag toolbar.
 The default scales cover 8000 RPM and 600 Nm. See the [app guide](../apps/boost-sport/README.md)
