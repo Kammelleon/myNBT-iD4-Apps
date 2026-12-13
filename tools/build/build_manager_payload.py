@@ -26,9 +26,7 @@ def stage_phone():
     if target.exists():
         shutil.rmtree(target)
     if not (source / "manifest.json").is_file():
-        print("Phone payload missing: run apps/android-auto-and-carplay/python-installer/make_payload.py to stage CarPlay "
-              "and Android Auto.", flush=True)
-        return
+        sys.exit("Phone payload missing. Run make_payload.py --built <QNX output> --pem-dir <PEM folder>.")
     shutil.copytree(source, target)
     print(f"Phone payload staged: {target}", flush=True)
 
@@ -38,13 +36,16 @@ def main():
     parser.add_argument("--hmi-libs", type=Path, default=REPOSITORY / "local" / "hmi-libs",
                         help="folder with libAppFramework.A.so and libCoreFramework.A.so from the head unit")
     args = parser.parse_args()
-    stage_phone()
+    revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=REPOSITORY, text=True).strip()
+    (REPOSITORY / "build" / "manager-bundles.json").unlink(missing_ok=True)
     run(sys.executable, BOOST_AND_TORQUE / "page" / "build.py", "--fw", args.hmi_libs, "--out", BUILD / "page")
     run(sys.executable, "-B", BOOST_AND_TORQUE / "reader" / "build.py", "--out", BUILD / "reader")
     run("node", "manager/tools/stage_payload.js", "boost-and-torque", BUILD / "page", BUILD / "reader" / "nbt_boost")
     for app in ("boost-sport", "acceleration-timer"):
         run(sys.executable, "-B", REPOSITORY / "apps" / app / "build.py", "--fw", args.hmi_libs)
         run("node", f"apps/{app}/installer/stage.js")
+    stage_phone()
+    run("node", "manager/tools/verify_payload.js", revision)
 
 
 if __name__ == "__main__":
