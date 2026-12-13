@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// replay the real Python installer's commands and compare its diagnostic archive
+// replay Manager commands and compare the Python diagnostic archive
 const assert = require('node:assert/strict');
 const { createHash } = require('node:crypto');
 const fs = require('node:fs/promises');
@@ -71,7 +71,7 @@ async function writePayload(directory) {
   await fs.writeFile(join(directory, 'manifest.json'), JSON.stringify(manifest));
 }
 
-test('phone commands and diagnostic archive match the Python installer', async t => {
+test('phone commands and diagnostic archive match their fixtures', async t => {
   const build = join(ROOT, 'build');
   await fs.mkdir(build, { recursive: true });
   const directory = await fs.mkdtemp(join(build, 'phone-test-'));

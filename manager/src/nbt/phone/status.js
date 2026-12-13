@@ -10,17 +10,19 @@ const split = text => strip(text).split(new RegExp(`[${SPACE}]+`)).filter(Boolea
 
 async function slotState(nbt) {
   const info = await nbt.read('cat ' + quote(SLOT_INFO));
+  let boot;
   let running = null;
   let disabled = false;
   let idle = false;
-  for (const line of ascii(info.stdout).split(/\r\n|[\n\r\v\f\x1c-\x1e]/)) {
+  for (const line of (info.code === 0 ? ascii(info.stdout) : '').split(/\r\n|[\n\r\v\f\x1c-\x1e]/)) {
+    if (/^selected=[ab]$/.test(line)) boot = line[9];
     if (line === 'running=a' || line === 'running=b') running = line[8];
     if (line === 'running=disabled') disabled = true;
     if (line === 'running=none') idle = true;
   }
   const slot = await nbt.read('cat ' + quote(SLOT_FILE));
   const selected = strip(ascii(slot.stdout)).toLowerCase().startsWith('b') ? 'b' : 'a';
-  return { running, selected, disabled, idle };
+  return { running, selected, disabled, idle, boot };
 }
 
 // a slot still locked by an install, or one without every file both apps need, cannot serve them
@@ -54,18 +56,22 @@ async function status(nbt, log = console.log) {
   const pair = (await nbt.read(command)).code === 0;
   // an install or uninstall that stopped half way leaves one of the folders
   const installed = pair || (await nbt.read(`test -e ${quote(PLUGIN)} -o -e ${quote(RT)}`)).code === 0;
-  const { running, selected, disabled: loaderOff, idle: loaderIdle } = await slotState(nbt);
+  const { running, selected, boot, disabled: loaderOff, idle: loaderIdle } = await slotState(nbt);
   const { code, stdout } = await nbt.read(`cat '${RT}/slot-${selected}/version'`);
   const version = code === 0 ? strip(ascii(stdout)) || null : null;
   const complete = pair && await slotComplete(nbt, `${RT}/slot-${selected}`);
   const disabled = complete && (loaderOff || await turnedOff(nbt));
   // the loader found no slot it may start, or boot.sh's guard keeps the service off in this start
   const idle = complete && !disabled && (loaderIdle || await guardBlocked(nbt));
-  const state = !installed ? 'not installed' : disabled ? 'turned off' : !complete ? 'incomplete' :
-    idle ? 'not started in this start of the head unit' : 'installed';
+  const rejected = complete && !disabled && (loaderIdle && (!boot || boot === selected) ||
+    boot === selected && running && running !== selected);
+  const state = rejected ? 'repair required' : !installed ? 'not installed' : disabled ? 'turned off' :
+    !complete ? 'incomplete' : idle ? 'not started in this start of the head unit' : 'installed';
   log(`Phone package: ${state}, selected slot ${selected.toUpperCase()}` +
     `, running slot ${running?.toUpperCase() ?? 'none'}${version ? ', version ' + version : ''}.`);
-  return packageStatus(installed, running, selected, version, { complete, disabled, idle });
+  const result = packageStatus(installed, running, selected, version, { complete, disabled, idle });
+  if (rejected) result.flags.rejected = true;
+  return result;
 }
 
 module.exports = { ascii, strip, split, slotState, packageStatus, status };

@@ -22,10 +22,13 @@ async function refuseOldPackage(nbt) {
 }
 
 async function preflight(nbt, log) {
-  const { stdout } = await nbt.read('uname -s; uname -m; uname -r');
+  const { stdout, code } = await nbt.read('uname -s; uname -m; uname -r');
   const info = split(ascii(stdout));
   log('System: ' + info.join(' '));
-  if (info[0] !== 'QNX') throw new InstallError(`This is not a QNX head unit (uname: ${info.join(' ')}).`);
+  if (code !== 0 || info.length !== 3 || info[0] !== 'QNX' ||
+      !/^x86(pc)?$/.test(info[1]) || !/^6\.5(\.\d+)?$/.test(info[2])) {
+    throw new InstallError('Only QNX 6.5 x86 is supported. Found ' + info.join(' ') + '.');
+  }
   for (const [kind, path, what, required] of checks) {
     const ok = (await nbt.read(`test ${kind} ${quote(path)}`)).code === 0;
     log((ok ? '  ok      ' : required ? '  MISSING ' : '  warning ') + what);
@@ -34,7 +37,11 @@ async function preflight(nbt, log) {
     }
   }
   const aad = await nbt.read('test -d /opt/hmi/ID5/data/ro/Plugins/NbtAad -o -d ' + HMI + '/Plugins/NbtAad');
-  if (aad.code === 0) log('  warning another Android Auto solution (NbtAad) is installed - do not run both at once');
+  if (aad.code === 0) throw new InstallError('Remove NbtAad before installing the phone package.');
+  if (aad.code !== 1) throw new InstallError('Cannot check for NbtAad.');
+}
+
+async function prepare(nbt) {
   const probe = quote(RT + '/.write-test');
   await nbt.run(`mkdir -p ${quote(RT)} ${quote(PLUGIN)}`);
   if ((await nbt.run(`touch ${probe} && rm -f ${probe}`, { check: false })).code !== 0) {
@@ -42,4 +49,4 @@ async function preflight(nbt, log) {
   }
 }
 
-module.exports = { refuseOldPackage, preflight };
+module.exports = { refuseOldPackage, preflight, prepare };

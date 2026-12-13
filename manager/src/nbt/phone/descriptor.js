@@ -7,10 +7,15 @@ const { uninstall } = require('./uninstall');
 const { status } = require('./status');
 const { saveLogs } = require('./logs');
 
-// the phone package carries a version; the head unit keeps the version of its selected slot
-async function checkUpdate(nbt, { providers: available }, log) {
-  const { version: installed } = await status(nbt, log);
-  return { current: installed === available, installed, available };
+const { filesMatch } = require('./files');
+const { RT, PLUGIN } = require('./paths');
+
+async function checkUpdate(nbt, { providers: available, files }, log) {
+  const { version: installed, flags, selected } = await status(nbt, log);
+  const entries = files.filter(({ target }) => target.startsWith('{slot}/') || target.startsWith(PLUGIN + '/'))
+    .map(entry => ({ ...entry, path: entry.target.replace('{slot}', RT + '/slot-' + selected) }));
+  const current = installed === available && flags.armed && !flags.rejected && await filesMatch(nbt, entries);
+  return { current, installed, available };
 }
 
 module.exports = {

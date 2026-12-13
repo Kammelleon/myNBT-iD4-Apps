@@ -2,10 +2,10 @@
 // stage and select a complete phone package slot
 const { posix } = require('node:path');
 const { InstallError } = require('#nbt/errors');
-const { RT, PLUGIN, SLOT_FILE, SLOT_LINK, LOCK, MARK, RECORDS, quote } = require('./paths');
+const { RT, PLUGIN, SLOT_FILE, SLOT_LOADED, SLOT_LINK, LOCK, MARK, RECORDS, quote } = require('./paths');
 const { ascii, split, slotState, packageStatus } = require('./status');
-const { preflight, refuseOldPackage } = require('./preflight');
-const { listing, writeFiles, installPluginFolder } = require('./files');
+const { preflight, prepare, refuseOldPackage } = require('./preflight');
+const { filesMatch, listing, writeFiles, installPluginFolder } = require('./files');
 
 const { checkOption, stageMirror } = require('./mirror');
 
@@ -19,7 +19,7 @@ function forSlot(files, slotDir) {
   return { plugin, rest };
 }
 
-async function finishSlot(nbt, log, slotDir, keep, version, target) {
+async function finishSlot(nbt, log, slotDir, keep, version) {
   const reserved = new Set([...keep, LOCK, 'version', ...RECORDS]);
   for (const name of await listing(nbt, slotDir)) {
     if (reserved.has(name)) continue;
@@ -28,9 +28,6 @@ async function finishSlot(nbt, log, slotDir, keep, version, target) {
   }
   await nbt.put(Buffer.from(version + '\n'), slotDir + '/version', '644');
   await nbt.run('rm -f ' + RECORDS.map(name => quote(slotDir + '/' + name)).join(' '));
-  await nbt.run(`rm -f '${slotDir}/${LOCK}'`);
-  await nbt.put(Buffer.from(target + '\n'), SLOT_FILE, '644');
-  log(`Slot ${target.toUpperCase()} is complete and is used from the next start on.`);
 }
 
 async function finishInstall(nbt, log, slotDir, keep) {
@@ -56,6 +53,32 @@ async function finishInstall(nbt, log, slotDir, keep) {
   log('Done. Restart iDrive, then hold BACK to open CarPlay / Android Auto.');
 }
 
+async function runningSlot(nbt, state, existing) {
+  const record = await nbt.read(`cat '${SLOT_LOADED}'`);
+  if (record.code === 0) {
+    const loaded = /^([ab])(?:\s+\d+-\d+)?$/.exec(ascii(record.stdout).trim())?.[1];
+    if (loaded && (!state.running || loaded === state.running)) return loaded;
+  } else if ((await nbt.read(`test ! -e '${SLOT_LOADED}'`)).code === 0 &&
+      (state.running || state.idle || state.disabled || !existing)) {
+    return state.running;
+  }
+  throw new InstallError('Cannot identify the running phone slot. Restart the NBT and reconnect.');
+}
+
+async function reserve(nbt, slotDir, existing, target) {
+  const lock = quote(slotDir + '/' + LOCK);
+  const fresh = (await nbt.read('test ! -e ' + lock)).code === 0;
+  await nbt.run(`mkdir -p '${slotDir}' && touch ${lock}`);
+  try {
+    const running = await runningSlot(nbt, await slotState(nbt), existing);
+    if (target === running) throw new InstallError('The target phone slot is running. Try again.');
+  } catch (error) {
+    if (fresh) await nbt.run('rm -f ' + lock);
+    throw error;
+  }
+  await nbt.run(`touch '${slotDir}/${MARK}'`);
+}
+
 async function install(nbt, version, files, log = console.log, progress = () => {}, { force = false, slot, mirror } = {}) {
   checkOption(mirror);
   if (slot !== undefined && slot !== 'a' && slot !== 'b') throw new InstallError('Invalid slot: ' + slot);
@@ -63,9 +86,15 @@ async function install(nbt, version, files, log = console.log, progress = () => 
   progress('framework');
   await refuseOldPackage(nbt);
   await preflight(nbt, log);
-  await nbt.run(`chmod 700 '${RT}'`);
-  const { running, selected } = await slotState(nbt);
+  const absent = `test ! -e '${PLUGIN}' && test ! -e '${RT}'`;
+  const existing = (await nbt.read(absent)).code !== 0;
+  const state = await slotState(nbt);
+  const { selected } = state;
+  const running = await runningSlot(nbt, state, existing);
   const target = slot ?? (running === 'a' ? 'b' : running === 'b' ? 'a' : selected);
+  if (target === running) throw new InstallError('Cannot install into the running phone slot.');
+  await prepare(nbt);
+  await nbt.run(`chmod 700 '${RT}'`);
   log(`Installing into slot ${target.toUpperCase()} (running now: ${running?.toUpperCase() ?? 'none'})`);
   const slotDir = `${RT}/slot-${target}`;
   const { plugin, rest } = forSlot(files, slotDir);
@@ -74,15 +103,19 @@ async function install(nbt, version, files, log = console.log, progress = () => 
   let processed = 0;
   const onFile = () => progress('copy', ++processed);
   progress('copy', 0);
-  await nbt.run(`mkdir -p '${slotDir}' && touch '${slotDir}/${LOCK}' '${slotDir}/${MARK}'`);
+  await reserve(nbt, slotDir, existing, target);
   for (const directory of [...new Set(rest.map(entry => posix.dirname(entry.path)))].sort()) {
     await nbt.run('mkdir -p ' + quote(directory));
   }
   const skipped = await writeFiles(nbt, log, rest, force, onFile);
   log(`  ${skipped} of ${rest.length} files unchanged, not written again`);
   const enabled = await stageMirror(nbt, mirror, selected, target, keep);
-  await finishSlot(nbt, log, slotDir, keep, version, target);
+  await finishSlot(nbt, log, slotDir, keep, version);
   await installPluginFolder(nbt, log, plugin, force, onFile);
+  if (!await filesMatch(nbt, plugin)) throw new InstallError('Phone loader verification failed.');
+  await nbt.put(Buffer.from(target + '\n'), SLOT_FILE, '644');
+  await nbt.run(`rm -f '${slotDir}/${LOCK}'`);
+  log(`Slot ${target.toUpperCase()} is complete and is used from the next start on.`);
   progress('guard');
   await finishInstall(nbt, log, slotDir, keep);
   progress('restart');

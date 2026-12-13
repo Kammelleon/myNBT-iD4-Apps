@@ -76,4 +76,9 @@ async function installPluginFolder(nbt, log, entries, force, onFile) {
   log('  ' + PLUGIN + ': the loader and the manifest swapped in');
 }
 
-module.exports = { listing, writeFiles, installPluginFolder };
+async function filesMatch(nbt, entries) {
+  const sums = await installedSums(nbt, entries.map(entry => entry.path));
+  return entries.every(entry => matches(sums, entry));
+}
+
+module.exports = { filesMatch, listing, writeFiles, installPluginFolder };
