@@ -21,7 +21,8 @@ function readApp(root, id) {
   // an app that reads values only one engine control unit is known to have names that engine
   const engine = typeof entry.engine === 'string' && entry.engine ? entry.engine : undefined;
   const controlUnit = engine && typeof entry.controlUnit === 'string' && entry.controlUnit ? entry.controlUnit : undefined;
-  return { ...installer, id, name, description, license, engine, controlUnit,
+  const order = Number.isInteger(entry.order) ? entry.order : Infinity;
+  return { ...installer, id, name, description, license, engine, controlUnit, order,
     image: pathToFileURL(join(root, image)).href };
 }
 
@@ -29,7 +30,9 @@ function discoverApps(root) {
   return new Map(readdirSync(join(root, 'apps'), { withFileTypes: true })
     .filter(entry => entry.isDirectory() && /^[a-z0-9-]+$/.test(entry.name))
     .map(({ name: id }) => [id, readApp(root, id)])
-    .filter(([, app]) => app));
+    .filter(([, app]) => app)
+    // app.json's order sets the window's order; apps without one follow by folder name
+    .sort(([a, x], [b, y]) => x.order - y.order || (a < b ? -1 : 1)));
 }
 
 module.exports = { discoverApps };

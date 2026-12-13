@@ -4,6 +4,7 @@
   "image": "docs/images/boost-and-torque.png",
   "engine": "N55B30",
   "controlUnit": "MEVD17.2",
+  "order": 4,
   "license": "GPL-3.0-only",
   "installer": "installer/descriptor.js"
 }

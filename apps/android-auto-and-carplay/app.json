@@ -2,6 +2,7 @@
   "name": "Android Auto and CarPlay",
   "description": "Android Auto from an Android phone or CarPlay from an iPhone, on the USB cable.",
   "image": "docs/images/android-auto-and-carplay.png",
+  "order": 1,
   "license": "GPL-3.0-only AND PolyForm-Noncommercial-1.0.0",
   "installer": "installer/descriptor.js"
 }
