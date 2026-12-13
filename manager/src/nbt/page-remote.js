@@ -65,6 +65,15 @@ class PageRemote {
     throw new InstallError('Could not read framework library completely: ' + path);
   }
 
+  // read-only, and only for the app's own payload files, so it needs no entry in the command scope
+  async payloadChecksum(name) {
+    if (!this.paths.PAYLOAD.includes(name)) throw new InstallError('Not a payload file: ' + name);
+    const path = this.paths.managedPath(name);
+    const { code, stdout } = await this.transport.execute("cksum '" + path + "'", { stdin: EMPTY, timeout: 60, check: false });
+    const match = code === 0 && /^\s*(\d+)\s+(\d+)\s+(\S+)\s*$/.exec(stdout.toString('latin1'));
+    return match && match[3] === path ? { crc: Number(match[1]), size: Number(match[2]) } : null;
+  }
+
   async readLog(path = this.paths.LOG) {
     const { code, stdout } = await this.run("cat '" + path + "'", { check: false });
     return code === 0 ? stdout : null;

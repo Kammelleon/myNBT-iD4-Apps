@@ -61,6 +61,11 @@ function demoApp(app) {
       progress('restart');
       return setState(app.id, installed(app.id));
     },
+    async checkUpdate(_nbt, _payload, log) {
+      await wait(900);
+      log('[demo] compared the files on the head unit with this build');
+      return { current: settings.update === 'current' };
+    },
     async uninstall(_nbt, log) {
       await wait(800);
       if (settings.operation === 'lost') lose();

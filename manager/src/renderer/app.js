@@ -13,6 +13,8 @@ const BAR = { install: [8, 20, 35, 90, 100], uninstall: [15, 55, 100] };
 let running = 'install';
 
 const states = new Map();
+// apps whose package on the head unit is older than the one in this build, found by Check for updates
+const updates = new Set();
 let apps = [];
 let selected;
 let connected = false;
@@ -77,6 +79,9 @@ function render() {
   const shown = summary(state);
   badge.dataset.tone = shown === 'Installed' ? 'good' :
     ['Turned off', 'Incomplete', 'Not started', 'Status unavailable'].includes(shown) ? 'bad' : '';
+  const update = byId('update');
+  update.dataset.operation = updates.has(selected) ? 'install' : 'check-update';
+  update.textContent = updates.has(selected) ? 'Update' : 'Check for updates';
   for (const action of actions) {
     const operation = action.dataset.operation;
     action.disabled = busy || !connected || (['install', 'uninstall'].includes(operation) && !consent);
@@ -172,13 +177,21 @@ async function operate(operation) {
   const descriptor = apps.find(({ id }) => id === selected);
   try {
     const result = await api.operate({ id: selected, operation });
-    if (operation === 'install') {
+    if (operation === 'check-update') {
+      if (result.current) updates.delete(selected);
+      else updates.add(selected);
+      message(result.current ? 'Up to date' : 'Update available', 'good', result.current ?
+        'The head unit already has the version in this Apps Manager.' :
+        'The head unit has an older version. Press Update to install the new one.');
+    } else if (operation === 'install') {
+      updates.delete(selected);
       updateState(descriptor, result ?? { installed: true, flags: { armed: true } });
       const note = descriptor.packageNote ? 'Restart iDrive, then hold BACK to open CarPlay or Android Auto.' :
         'Restart the head unit to load the page.';
       finishProgress();
       message('Installed', 'good', descriptor.restartNote ?? note);
     } else if (operation === 'uninstall') {
+      updates.delete(selected);
       updateState(descriptor, result ?? { installed: false, flags: {} });
       finishProgress();
       message('Uninstalled', 'good', descriptor.restartNote ?? '');
@@ -214,6 +227,7 @@ form.addEventListener('submit', async event => {
       busy = false;
       connected = false;
       states.clear();
+      updates.clear();
       byId('progress').hidden = true;
       message();
       connectionState('offline', 'Not connected');
@@ -235,12 +249,14 @@ form.addEventListener('submit', async event => {
   try {
     const result = await api.connect(data);
     states.clear();
+    updates.clear();
     for (const [id, state] of Object.entries(result)) states.set(id, state);
     connected = true;
     connectionState('connected', 'Connected');
     if (appState()?.error) message(appState().error, 'error');
   } catch (error) {
     states.clear();
+    updates.clear();
     connectionState('offline', 'Not connected');
     notice(error.message);
   } finally {
@@ -357,6 +373,7 @@ api.onLog(appendLog);
 api.onDisconnect(() => {
   connected = false;
   states.clear();
+  updates.clear();
   connectionState('error', 'Connection lost');
   notice('SSH error: Connection lost.');
   render();

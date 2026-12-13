@@ -114,6 +114,10 @@ async function screenshots() {
     await save('tools');
     await evaluate("document.querySelector('#tools').open = false; window.scrollTo(0, 0)");
 
+    await fs.writeFile(fake.path(DIRECTORY + '/' + FILES[0]), Buffer.from('older build'));
+    await evaluate("document.querySelector('#update').click()");
+    await until("document.querySelector('#update').textContent === 'Update'");
+    await save('update-available');
     await fs.writeFile(fake.path(FRAMEWORK['libCoreFramework.A.so']), elf([], ['core_export']));
     await evaluate("document.querySelector('#update').click()");
     await until("document.querySelector('#message strong').textContent === \"This head unit isn't supported\"");

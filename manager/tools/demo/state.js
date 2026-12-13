@@ -15,6 +15,8 @@ const CHOICES = {
   operation: ['Install and uninstall', [
     ['ok', 'Succeed'], ['lost', 'Connection lost while copying'], ['unsupported', 'Head unit not supported'],
     ['mismatch', 'A file does not copy correctly']]],
+  update: ['Check for updates', [
+    ['current', 'The head unit has the latest version'], ['older', 'The head unit has an older version']]],
   adapters: ['Network adapters', [
     ['one', 'One ENET adapter'], ['two', 'ENET and Wi-Fi'], ['none', 'Wi-Fi only, no ENET']]],
   speed: ['Speed', [['normal', 'Normal'], ['slow', 'Slow, to watch every step']]],

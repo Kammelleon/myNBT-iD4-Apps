@@ -6,6 +6,7 @@ const { discover, isLinkLocal, listAdapters } = require('#nbt/discover');
 const { InstallError } = require('#nbt/errors');
 const { DISCLAIMER_CHECKS, consentStore } = require('./consent');
 const { discoverApps } = require('./apps');
+const { checkPageUpdate } = require('#nbt/page-update');
 
 function registerHandlers({ root, payload, userData, apps = discoverApps(root), connectHeadUnit = connect,
   findHeadUnit = discover, adapters = listAdapters }) {
@@ -144,6 +145,12 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
       }
       case 'status':
         return app.status(nbt, log);
+      case 'check-update': {
+        const bundle = await app.loadPayload(join(payload, app.payloadFolder ?? id), true);
+        const result = app.checkUpdate ? await app.checkUpdate(nbt, bundle, log) : await checkPageUpdate(nbt, bundle.files);
+        log(app.name + (result.current ? ' is up to date.' : ': a newer version is available.'));
+        return result;
+      }
       case 'logs': {
         const selection = await dialog.showOpenDialog(BrowserWindow.fromWebContents(event.sender), {
           title: 'Save logs',

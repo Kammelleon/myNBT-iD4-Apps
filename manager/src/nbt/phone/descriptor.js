@@ -7,6 +7,12 @@ const { uninstall } = require('./uninstall');
 const { status } = require('./status');
 const { saveLogs } = require('./logs');
 
+// the phone package carries a version; the head unit keeps the version of its selected slot
+async function checkUpdate(nbt, { providers: available }, log) {
+  const { version: installed } = await status(nbt, log);
+  return { current: installed === available, installed, available };
+}
+
 module.exports = {
   payloadFolder: 'phone',
   packageNote: 'CarPlay and Android Auto share one package. Installing or removing either app does the same for both.',
@@ -17,4 +23,5 @@ module.exports = {
   uninstall,
   status,
   saveLogs,
+  checkUpdate,
 };
