@@ -7,40 +7,44 @@
 #include <string.h>
 
 namespace page_values {
-// a failed update is retried for a few ticks per model, then recorded as shown: a framework result that never
-// reports success must not turn every tick into four updates
 class Retries {
+    struct Model {
+        unsigned failures, skip;
+        bool due(bool same) {
+            if (!same) failures = skip = 0;
+            if (!skip) return true;
+            --skip;
+            return false;
+        }
+        void record(bool attempted, bool delivered, unsigned& unconfirmed) {
+            if (delivered) failures = 0;
+            else if (attempted && ++failures > 8) {
+                failures = skip = 8;
+                ++unconfirmed;
+            }
+        }
+    };
 public:
     Retries() : images_(), texts_(), wanted_() {}
 
-    // what to record as shown; unconfirmed counts the values given up on. A new wanted value starts a new count.
-    Changes settle(const Display& wanted, const Changes& changed, const Changes& delivered, unsigned limit,
-                   unsigned& unconfirmed) {
-        Changes shown;
+    Changes due(const Display& wanted, Changes changed) {
         for (unsigned i = 0; i < dial_count; ++i) {
-            if (wanted.dials[i].image != wanted_.dials[i].image) images_[i] = 0;
-            if (strcmp(wanted.dials[i].text, wanted_.dials[i].text) != 0) texts_[i] = 0;
-            shown.images[i] = one(images_[i], changed.images[i], delivered.images[i], limit, unconfirmed);
-            shown.texts[i] = one(texts_[i], changed.texts[i], delivered.texts[i], limit, unconfirmed);
+            const Dial& d = wanted.dials[i];
+            if (!images_[i].due(d.image == wanted_.dials[i].image)) changed.images[i] = false;
+            if (!texts_[i].due(strcmp(d.text, wanted_.dials[i].text) == 0)) changed.texts[i] = false;
         }
         wanted_ = wanted;
-        return shown;
+        return changed;
     }
 
-private:
-    static bool one(unsigned& failures, bool changed, bool delivered, unsigned limit, unsigned& unconfirmed) {
-        if (!changed) return false;
-        if (delivered) {
-            failures = 0;
-            return true;
+    void record(const Changes& changed, const Changes& delivered, unsigned& unconfirmed) {
+        for (unsigned i = 0; i < dial_count; ++i) {
+            images_[i].record(changed.images[i], delivered.images[i], unconfirmed);
+            texts_[i].record(changed.texts[i], delivered.texts[i], unconfirmed);
         }
-        if (++failures <= limit) return false;
-        failures = 0;
-        ++unconfirmed;
-        return true;
     }
-
-    unsigned images_[dial_count], texts_[dial_count];
+private:
+    Model images_[dial_count], texts_[dial_count];
     Display wanted_;
 };
 
@@ -55,6 +59,13 @@ public:
             changed.texts[i] = !valid_.texts[i] || strcmp(current.dials[i].text, display_.dials[i].text) != 0;
         }
         return changed;
+    }
+
+    bool complete(const Display& current) const {
+        const Changes missing = compare(current);
+        for (unsigned i = 0; i < dial_count; ++i)
+            if (missing.images[i] || missing.texts[i]) return false;
+        return true;
     }
 
     void accept(const Display& current, const Changes& delivered) {

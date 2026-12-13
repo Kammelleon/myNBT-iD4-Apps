@@ -31,11 +31,20 @@ to `RAM3_BOOST_LOG`. While no boost value arrives the page starts it again after
 every 80 seconds. A second reader ends at once on the reader's lock. The page's own log is `RAM3_BOOST_PAGE_LOG`,
 one line per second with update counts, timing and the values shown.
 
+Before disarming the page for replacement or removal, the installer creates the RAM directory
+`RAM3_BOOST_STOP`. The page stops renewing demand and launching helpers, and the reader exits.
+A successful page start clears the stop marker.
+
 ### Startup guard
 
 The page must stay loaded for two minutes after iDrive loads it. A boot that ends sooner leaves an `attempt`
 marker, and the next start disables the page. An iDrive restart within the same head unit boot disables it too.
 `disable_aacp.txt` on either USB port vetoes the start. Reinstalling clears the markers.
+
+The first display has a separate trial. Before updating either dial the page records `drawing`.
+After all four models have been accepted and 20 seconds of focus have elapsed from that point,
+the page renames it to `displayed`. Leaving early cancels the trial until the next visit.
+An interrupted trial disables the next start. Reinstalling resets the trial.
 
 ## Reader
 

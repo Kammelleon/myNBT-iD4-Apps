@@ -6,7 +6,10 @@
 namespace boost_and_torque {
 namespace {
 const char torque_name[] = "engine.torque";
-const unsigned torque_delay_ms = 3000;
+#ifndef BOOST_SUBSCRIBE_MS
+#define BOOST_SUBSCRIBE_MS 3000
+#endif
+const unsigned torque_delay_ms = BOOST_SUBSCRIBE_MS;
 const unsigned torque_interval_ms = 100;
 // CDS sends no change event while the torque stays the same, so after this long the page asks for it
 const unsigned torque_quiet_ms = 1000;
@@ -25,7 +28,11 @@ void logRaw(const char* label, const unsigned short* text) {
 }
 }
 
-void Page::postTorqueSubscription() { post(&torque_subscription_, torque_delay_ms); }
+void Page::startTimers() {
+    if (proof_timer_.arm(torque_delay_ms, 0)) return;
+    post(&torque_subscription_, torque_delay_ms);
+    postProof();
+}
 
 void Page::subscribeTorque() {
     // Serialize registration and removal without holding the callback lock.

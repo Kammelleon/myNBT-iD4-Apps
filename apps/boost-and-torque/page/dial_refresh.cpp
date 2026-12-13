@@ -8,7 +8,6 @@
 namespace boost_and_torque {
 namespace {
 const unsigned report_interval_ms = 1000;
-const unsigned retry_ticks = 8;
 const unsigned image_models[page_values::dial_count] = {31, 33};
 const unsigned text_models[page_values::dial_count] = {32, 34};
 }
@@ -32,24 +31,20 @@ void Page::Rate::log(unsigned elapsed_ms, unsigned period_ms, const page_values:
     page_runtime::log(message);
 }
 
-bool Page::focus(void* object, const bmw::Parcel& parcel) {
-    bool visible = false;
-    if (!parcel.readBool(visible)) return false;
-    static_cast<Page*>(object)->setVisible(visible);
-    return true;
-}
-
 void Page::setVisible(bool visible) {
     // take the want lock first so a tick cannot republish after blur or close
     pthread_mutex_lock(&want_lock_);
     page_values::Line speed;
+    if (page_runtime::stopped()) visible = false;
     if (visible) page_files::read_line(page_runtime::speed_path, speed);
     const uint64_t now_ms = page_runtime::now_ms();
     pthread_mutex_lock(&lock_);
     const bool changed = !closing_ && visible_ != visible;
     const bool start_tick = changed && visible && !pending_;
     if (changed) {
+        ++generation_;
         visible_ = visible;
+        if (!visible && !page_runtime::stopped()) drawing_.leave();
         if (visible) period_ms_ = page_values::speed_period(speed);
         refresh_ = true;
         if (visible) reader_.focus();
@@ -84,13 +79,15 @@ page_values::Changes Page::updateDials(const page_values::Display& display, cons
 void Page::sample() {
     pthread_mutex_lock(&want_lock_);
     pthread_mutex_lock(&lock_);
-    pending_ = visible_ && !closing_;
-    if (!pending_) {
+    pending_ = false;
+    if (!visible_ || closing_ || page_runtime::stopped() || !drawing_.begin()) {
+        page_files::clear_want();
         pthread_mutex_unlock(&lock_);
         pthread_mutex_unlock(&want_lock_);
         return;
     }
     const unsigned period_ms = period_ms_;
+    const unsigned token = generation_;
     pthread_mutex_unlock(&lock_);
 
     page_values::Line boost_line, torque_line;
@@ -106,7 +103,7 @@ void Page::sample() {
         shown_ = page_values::Shown();
         retries_ = page_values::Retries();
     }
-    const page_values::Changes changed = shown_.compare(display);
+    const page_values::Changes changed = retries_.due(display, shown_.compare(display));
     refresh_ = false;
     const bool start_reader = reader_.due(strcmp(display.dials[page_values::boost].text, "--") != 0, now_ms);
     pthread_mutex_unlock(&lock_);
@@ -117,7 +114,11 @@ void Page::sample() {
     recordDials(display, changed, delivered, tick_ms, period_ms);
     // outside want_lock_: close() takes subscription_lock_ before it
     askTorque(page_runtime::now_ms());
-    post(&tick_, period_ms);
+    pthread_mutex_lock(&lock_);
+    const bool fallback = !closing_ && visible_ && token == generation_ && !timer_.arm(period_ms, token);
+    if (fallback) pending_ = true;
+    pthread_mutex_unlock(&lock_);
+    if (fallback) post(&tick_, period_ms);
 }
 
 void Page::recordDials(const page_values::Display& display, const page_values::Changes& changed,
@@ -127,7 +128,8 @@ void Page::recordDials(const page_values::Display& display, const page_values::C
     unsigned elapsed_ms = 0;
     pthread_mutex_lock(&lock_);
     if (!refresh_ && !closing_) {
-        shown_.accept(display, retries_.settle(display, changed, delivered, retry_ticks, rate_.unconfirmed));
+        retries_.record(changed, delivered, rate_.unconfirmed);
+        shown_.accept(display, delivered);
         rate_.record(changed, delivered, last_tick_ms_ ? unsigned(tick_ms - last_tick_ms_) : 0);
         last_tick_ms_ = tick_ms;
         const unsigned window_ms = unsigned(tick_ms - rate_start_ms_);
@@ -139,6 +141,8 @@ void Page::recordDials(const page_values::Display& display, const page_values::C
             rate_ = Rate();
         }
     }
+    if (!page_runtime::stopped())
+        drawing_.finish(!refresh_ && !closing_, shown_.complete(display), page_runtime::now_ms());
     pthread_mutex_unlock(&lock_);
     if (elapsed_ms) report.log(elapsed_ms, period_ms, shown);
 }

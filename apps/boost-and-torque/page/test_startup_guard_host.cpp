@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // exercise page startup markers on a host filesystem
-#include "platform/idrive/startup_guard.hpp"
+#include "apps/boost-and-torque/page/test_refresh.hpp"
 #include <assert.h>
 #include <stdlib.h>
 #include <string>
@@ -126,6 +126,7 @@ void leftover_temporary() {
 }
 
 int main() {
+    bmw::testRefresh();
     first_start_and_proof();
     leftover_attempt();
     vetoes();

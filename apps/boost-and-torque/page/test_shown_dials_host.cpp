@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // exercise shown values, update retries and reader starts
 #include "apps/boost-and-torque/page/reader_start_policy.hpp"
+#include "apps/boost-and-torque/page/display_guard.hpp"
+#include <stdlib.h>
 #include "apps/boost-and-torque/page/shown_dials.hpp"
 #include "apps/boost-and-torque/page/test_record_helpers.hpp"
 
@@ -45,34 +47,61 @@ void changes() {
 
 void retries() {
     const Display live = display(boost_sample, torque_sample);
-    const Display other = display("2 50000 19712 50000 25600\n", "3 50000 400\n");
-    const Display stale = display(boost_sample, "2 47999 387\n");
+    const Display stale = display("1 47999 19584 50000 25600\n", torque_sample);
     Retries retries;
-    Changes changed = Changes(), delivered = Changes();
+    Shown shown;
+    shown.accept(live, shown.compare(live));
+    Changes delivered = Changes();
     unsigned unconfirmed = 0;
-    changed.texts[boost] = true;
-    for (unsigned tick = 0; tick < 8; ++tick) {
-        const Changes shown = retries.settle(live, changed, delivered, 8, unconfirmed);
-        assert(!shown.texts[boost] && !shown.texts[torque] && !unconfirmed);
+    for (unsigned tick = 0; tick < 9; ++tick) {
+        const Changes due = retries.due(stale, shown.compare(stale));
+        assert(due.images[boost] && due.texts[boost]);
+        retries.record(due, delivered, unconfirmed);
+        shown.accept(stale, delivered);
     }
-    // the ninth failure of one value gives up on it; another model keeps its own count
-    changed.texts[torque] = true;
-    Changes shown = retries.settle(live, changed, delivered, 8, unconfirmed);
-    assert(shown.texts[boost] && !shown.texts[torque] && unconfirmed == 1);
-    // eight failures of one torque text, then a new wanted text: the new one gets its own eight retries
-    changed.texts[boost] = false;
-    for (unsigned tick = 0; tick < 7; ++tick)
-        assert(!retries.settle(other, changed, delivered, 8, unconfirmed).texts[torque]);
-    for (unsigned tick = 0; tick < 8; ++tick)
-        assert(!retries.settle(stale, changed, delivered, 8, unconfirmed).texts[torque]);
-    assert(unconfirmed == 1);
-    delivered.texts[torque] = true;
-    assert(retries.settle(stale, changed, delivered, 8, unconfirmed).texts[torque] && unconfirmed == 1);
-    // a delivery clears the count
-    delivered.texts[torque] = false;
-    for (unsigned tick = 0; tick < 8; ++tick)
-        assert(!retries.settle(stale, changed, delivered, 8, unconfirmed).texts[torque]);
-    assert(retries.settle(stale, changed, delivered, 8, unconfirmed).texts[torque] && unconfirmed == 2);
+    assert(unconfirmed == 2 && strcmp(shown.text(boost), "--") != 0);
+    for (unsigned tick = 0; tick < 8; ++tick) {
+        const Changes due = retries.due(stale, shown.compare(stale));
+        assert(!due.images[boost] && !due.texts[boost]);
+        retries.record(due, delivered, unconfirmed);
+    }
+    Changes due = retries.due(stale, shown.compare(stale));
+    assert(due.images[boost] && due.texts[boost]);
+    delivered.texts[boost] = true;
+    retries.record(due, delivered, unconfirmed);
+    shown.accept(stale, delivered);
+    assert(strcmp(shown.text(boost), "--") == 0 && unconfirmed == 3);
+    assert(!retries.due(stale, shown.compare(stale)).images[boost]);
+    const Display other = display("2 50000 23040 50000 25600\n", torque_sample);
+    due = retries.due(other, shown.compare(other));
+    assert(due.images[boost] && due.texts[boost]);
+}
+
+void first_display() {
+    char scratch[] = "/tmp/boost-draw-XXXXXX";
+    const int cwd = open(".", O_RDONLY);
+    assert(cwd >= 0 && mkdtemp(scratch) && chdir(scratch) == 0);
+    const page_runtime::DisplayPaths paths = {".", "active", "active.tmp", "displayed"};
+    page_runtime::DisplayGuard trial(paths);
+    assert(trial.begin());
+    trial.leave();
+    assert(!page_guard::absent(paths.drawing));
+    trial.finish(false, true, 1);
+    assert(page_guard::absent(paths.drawing));
+    assert(trial.begin());
+    trial.finish(true, false, 100);
+    assert(trial.begin());
+    trial.finish(true, true, 30000);
+    assert(trial.begin());
+    trial.finish(true, true, 49999);
+    assert(page_guard::absent(paths.displayed));
+    assert(trial.begin());
+    trial.finish(true, true, 50000);
+    assert(!page_guard::absent(paths.displayed));
+    page_runtime::DisplayGuard proven(paths);
+    assert(proven.begin() && page_guard::absent(paths.drawing));
+    assert(unlink(paths.displayed) == 0);
+    assert(fchdir(cwd) == 0 && close(cwd) == 0 && rmdir(scratch) == 0);
 }
 
 void reader_start() {
@@ -93,6 +122,7 @@ void reader_start() {
 }
 
 int main() {
+    first_display();
     reader_start();
     retries();
     changes();

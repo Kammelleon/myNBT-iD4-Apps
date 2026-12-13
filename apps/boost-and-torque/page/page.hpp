@@ -7,6 +7,8 @@
 #include "apps/boost-and-torque/page/shown_dials.hpp"
 #include "platform/idrive/idrive_framework.hpp"
 #include "apps/boost-and-torque/page/torque_sample.hpp"
+#include "apps/boost-and-torque/page/display_guard.hpp"
+#include "platform/idrive/wakeup.hpp"
 #include <pthread.h>
 
 namespace boost_and_torque {
@@ -40,11 +42,13 @@ class Page : public bmw::PluginApp {
 public:
     Page(bmw::IDispatcher& dispatcher, const char* name, const bmw::Bundle& params, const bmw::Bundle& cfg);
     ~Page();
-    void postProof();
-    void postTorqueSubscription();
+    void startTimers();
     void close();
 
 private:
+    static void wakeTick(void* context, unsigned token);
+    static void wakeProof(void* context, unsigned token);
+    void postProof();
     void proveWhenDue();
     void subscribeTorque();
     void unsubscribeTorque();
@@ -60,6 +64,9 @@ private:
     Tick tick_;
     Proof proof_;
     TorqueSubscription torque_subscription_;
+    page_runtime::Wakeup timer_, proof_timer_;
+    page_runtime::DisplayGuard drawing_;
+    unsigned generation_;
     uint64_t created_ms_;
     pthread_mutex_t lock_, want_lock_;
     pthread_mutex_t subscription_lock_;
