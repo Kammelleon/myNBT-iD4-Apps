@@ -72,17 +72,15 @@ the head unit and installs them over the ENET cable in a few clicks.
 ## Requirements
 
 - **BMW with the original NBT.** CIC, NBT Evo and EntryNav are not supported.
-- **REMOTE_HMI and TERMINALUI turned on in the HU_NBT coding.** The apps run as pages inside iDrive's remote HMI, so
+- **REMOTE_HMI and TERMINAL_UI turned on in the HU_NBT coding.** The apps run as pages inside iDrive's remote HMI, so
   without these two iDrive does not load them and nothing shows up. You can code them with E-Sys or any other coding
   tool.
 - **A Windows laptop** for the myNBT Apps Manager.
-- **An ENET cable** from the laptop to the OBD port, with the ignition on.
-  - The NBT is normally at `169.254.199.99`.
-  - Sometimes it is not there, for example after the head unit restarted and the gateway did not answer. Then the NBT
-    picks another `169.254.x.x` address for itself.
+- **An ENET cable** from the laptop to the OBD port, with the ignition on. The NBT is usually at `169.254.199.99`,
+  but sometimes it picks another `169.254.x.x` address. The Manager's search finds it on any of the laptop's network
+  adapters.
 - **SSH root access to the NBT.** The stock unit does not allow it, so it has to be unlocked once, for example with
-  FeatureInstaller and a feature code (FC), not an FSC, or through the debug serial port
-  ([SSH-ACCESS-SERIAL.md](apps/android-auto-and-carplay/docs/SSH-ACCESS-SERIAL.md)).
+  FeatureInstaller and a feature code (FC).
 - **Whatever an app needs on its own**, such as a phone cable or a supported engine: see the app's section or README.
 
 ## Install
@@ -93,8 +91,7 @@ the head unit and installs them over the ENET cable in a few clicks.
 > [disclaimer](#disclaimer-and-limitation-of-liability) before
 > proceeding. The installer asks you to confirm this before it starts.
 
-The myNBT Apps Manager will be published under [Releases](../../releases). Until then, build it from source
-([manager/README.md](manager/README.md#building), `npm run dist`).
+The myNBT Apps Manager will be published under [Releases](../../releases).
 
 1. **Connect the laptop** with the ENET cable and turn the ignition on.
 2. **Open the myNBT Apps Manager.** The magnifier in the address field searches the ENET network for the head unit.
