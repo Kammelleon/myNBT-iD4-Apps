@@ -202,6 +202,7 @@ These files are from myNBT-iD4-Apps by Kamil Bugla (Kammelleon) and its further 
   `apps/android-auto-and-carplay/installer/`, `apps/android-auto-and-carplay/app.json`, its `README.md` and
   `LICENSE.md`, `manager/tools/record_phone_*.py` and `manager/tools/app_cards.js`. `manager/src/nbt/phone/` is a port to JavaScript of
   the head-unit part of `apps/android-auto-and-carplay/python-installer/nbt_aa_installer.py` (JayJay3071's installer of this project, GPL-3.0-only)
+- `manager/src/nbt/restart.js`, a port to JavaScript of that installer's reboot (`ssh_reset` and `reset_from_laptop`)
 
 Copyright (C) 2026 Kamil Bugla (Kammelleon, <https://github.com/Kammelleon>)
 
