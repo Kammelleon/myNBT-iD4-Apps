@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// one toolbar state with a racing flag and the factory Back behavior
+// two toolbar states with a racing flag and the factory Back behavior
 #include "apps/boost-sport/page/page.hpp"
 
 namespace sport_page {
@@ -15,12 +15,14 @@ Page::Page(bmw::IDispatcher& d, const char* name, const bmw::Bundle& params, con
       focused_(false), shown_(false), pending_(false), closing_(false), started_(false), failed_(false),
       hasImage_(false),
       subscribed_(false), proofDone_(present(started)), drawn_(present(drawn)), trial_(false),
-      imagePending_(false), visitPending_(false), images_(), scales_(),
+      imagePending_(false), visitPending_(false),
+      timing_(false), runs_(), timerImages_(), images_(), scales_(),
       seen_(0), timer_(0), queued_(0), live_(0), blankTries_(0),
       faults_(0), readerStarts_(0), refused_(0), proofTries_(0), proofAsks_(0),
       created_(page_runtime::now_ms()), entered_(0),
       firstQuery_(0), firstShown_(0), readerAsked_(0), reader_(0) {
     scales_.select(8000, 600);
+    timerImages_.select(runs_, SportData());
     images_.select(SportData(), scales_);
     pthread_mutex_init(&lock_, 0);
     pthread_mutex_init(&cds_lock_, 0);
@@ -29,6 +31,8 @@ Page::Page(bmw::IDispatcher& d, const char* name, const bmw::Bundle& params, con
         routes_[i].index = Field(i);
     }
     bmw::FocusHandler state = {this, focus}, flag = {this, refresh};
+    bmw::FocusHandler timer = {this, acceleration};
+    addHandler(11, 1, timer);
     addHandler(10, 1, state);
     addHandler(21, flag);
 }
@@ -81,26 +85,25 @@ void Page::prove() {
     if (open && age < proof_ms) post(&proof_, proof_ms - unsigned(age));
 }
 
-void Page::fail(const char* reason) {
-    failed_ = true;
-    shown_ = false;
-    ++faults_;
-    note(reason);
-    clearRequests();
-}
-
-void Page::leave() {
-    clearRequests();
-    visitPending_ = started_ = false;
-    finishDrawing();
-}
-
 bool Page::focus(void* object, const bmw::Parcel& parcel) {
-    Page& p = *static_cast<Page*>(object);
+    return static_cast<Page*>(object)->focusState(false, parcel);
+}
+
+bool Page::acceleration(void* object, const bmw::Parcel& parcel) {
+    return static_cast<Page*>(object)->focusState(true, parcel);
+}
+
+bool Page::focusState(bool timer, const bmw::Parcel& parcel) {
+    Page& p = *this;
     bool active = false;
     const bool ok = parcel.readBool(active);
     pthread_mutex_lock(&p.lock_);
     const bool focused = ok && active && !p.closing_;
+    if (!focused && timer != timing_) {
+        pthread_mutex_unlock(&lock_);
+        return ok;
+    }
+    timing_ = timer;
     const bool enter = focused && !p.focused_;
     p.focused_ = focused;
     if (enter) {

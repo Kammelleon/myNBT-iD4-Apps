@@ -93,10 +93,45 @@ static void allRefused() {
     page.close();
 }
 
+static void sharedTimer() {
+    start();
+    page_runtime::simulated_ms = 1000;
+    bmw::IDispatcher dispatcher;
+    bmw::Bundle bundle;
+    Page page(dispatcher, "test", bundle, bundle);
+    page_runtime::simulated_ms += 3100;
+    bmw::setFocus(true);
+    bmw::dispatch();
+    for (unsigned i = 0; i <= 5; ++i) {
+        bmw::sample(0, true);
+        advance(200);
+    }
+    bmw::sample(10, true);
+    bmw::dispatch();
+    assert(bmw::models[36] == 55017);
+    bmw::setFocus(false);
+    assert(bmw::timerFocus.function(bmw::timerFocus.object, bmw::Parcel(true)));
+    bmw::dispatch();
+    assert(bmw::models[202] == 55607 && bmw::models[206] == 55613);
+    advance(200);
+    bmw::sample(20, true);
+    bmw::dispatch();
+    assert(bmw::models[206] == 55615 && bmw::models[212] == 55630);
+    const unsigned calls = bmw::calls;
+    advance(200);
+    bmw::dispatch();
+    assert(bmw::calls == calls);
+    advance(451);
+    bmw::dispatch();
+    assert(bmw::models[202] == 55610 && bmw::models[206] == 55621);
+    page.close();
+}
+
 int main() {
     char dir[] = "sport-faults-XXXXXX";
     assert(mkdtemp(dir) && !chdir(dir));
     faultsAreBounded();
     allRefused();
+    sharedTimer();
     puts("Sport visit faults and diagnostic refusals passed");
 }

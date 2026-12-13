@@ -19,6 +19,20 @@ static void configure(Scales& scales) {
     scales.select(8000, 600);
 }
 
+void Page::fail(const char* reason) {
+    failed_ = true;
+    shown_ = false;
+    ++faults_;
+    note(reason);
+    clearRequests();
+}
+
+void Page::leave() {
+    clearRequests();
+    visitPending_ = started_ = false;
+    finishDrawing();
+}
+
 void Page::finishDrawing() {
     if (!trial_ || imagePending_) return;
     endDrawing(install_, false);
@@ -51,16 +65,16 @@ void Page::startVisit(uint64_t now) {
 }
 
 // focus can change while the dispatcher waits for a model call to return
-bool Page::apply(const Models& target) {
+template<class Set> bool Page::apply(Set& images, const Set& target) {
     for (unsigned i = 0; i < sizeof target.ids / sizeof target.ids[0]; ++i) {
-        if (images_.ids[i] == target.ids[i]) continue;
+        if (images.ids[i] == target.ids[i]) continue;
         imagePending_ = true;
         hasImage_ = true;
         pthread_mutex_unlock(&lock_);
-        const bool ok = updateModel(Models::first+i, bmw::ImageID(target.ids[i]));
+        const bool ok = updateModel(Set::start+i, bmw::ImageID(target.ids[i]));
         pthread_mutex_lock(&lock_);
         imagePending_ = false;
-        images_.ids[i] = ok ? target.ids[i] : 0;
+        images.ids[i] = ok ? target.ids[i] : 0;
         if (!started_) {
             finishDrawing();
             return true;
@@ -70,11 +84,16 @@ bool Page::apply(const Models& target) {
     return true;
 }
 
+template bool Page::apply(Models&, const Models&);
+template bool Page::apply(Timer&, const Timer&);
+
 bool Page::blank() {
     ++blankTries_;
     Models empty;
     empty.select(SportData(), scales_);
-    const bool ok = apply(empty);
+    Timer reset;
+    reset.select(AccelerationState(), SportData());
+    const bool ok = apply(images_, empty) && (!started_ || apply(timerImages_, reset));
     if (started_ && ok) hasImage_ = false;
     return ok;
 }

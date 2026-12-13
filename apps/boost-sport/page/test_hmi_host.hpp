@@ -18,9 +18,9 @@
 namespace bmw {
 class IDispatcher {};
 class Bundle {};
-static FocusHandler focus, refresh;
+static FocusHandler focus, timerFocus, refresh;
 static std::atomic<Runnable*> queue(0);
-static CdsDelegate rpm;
+static CdsDelegate rpm, road;
 static unsigned requests, subscriptions;
 
 template<class T> BasicString<T>::BasicString(const T* text) : characters_(const_cast<T*>(text)) {}
@@ -32,7 +32,9 @@ PluginApp::PluginApp(IDispatcher&, BasicString<char>, const Bundle&, const Bundl
 PluginApp::~PluginApp() {}
 bool PluginApp::start() { return true; }
 void PluginApp::stop() {}
-void PluginApp::addHandler(unsigned, unsigned, const FocusHandler& handler) { focus = handler; }
+void PluginApp::addHandler(unsigned state, unsigned, const FocusHandler& handler) {
+    (state == 10 ? focus : timerFocus) = handler;
+}
 void PluginApp::post(Runnable* task, unsigned delay_ms) {
     // A wall clock jump would strand any delayed refresh in the BMW queue.
     if (!delay_ms) assert(!queue.exchange(task));
@@ -44,6 +46,7 @@ void PluginApp::cdsGetPropertyAsync(BasicString<char>& name, const CdsDelegate&)
 }
 void PluginApp::cdsAddPropertyChangedEventHandler(BasicString<char>& name, unsigned, const CdsDelegate& delegate) {
     if (!strcmp(name.data(), "engine.RPMSpeed")) rpm = delegate;
+    if (!strcmp(name.data(), "driving.speedActual")) road = delegate;
     ++subscriptions;
 }
 static void setFocus(bool active) {
@@ -70,11 +73,11 @@ static bool alive(pid_t) { return false; }
 }
 
 namespace bmw {
-static unsigned calls, rejected, id, models[61];
+static unsigned calls, rejected, id, models[258];
 static bool blur;
 ImageID::ImageID(unsigned value) { id = value; }
 bool PluginApp::updateModel(unsigned model, const ImageID&) {
-    assert(model >= 32 && model <= 60);
+    assert(model >= 32 && model <= 257);
     ++calls;
     if (blur) setFocus(false);
     if (rejected) return --rejected, false;
@@ -82,13 +85,14 @@ bool PluginApp::updateModel(unsigned model, const ImageID&) {
     return true;
 }
 void PluginApp::addHandler(unsigned, const FocusHandler& flag) { refresh = flag; }
-static void sample(int value) {
+static void sample(int value, bool speed = false) {
     char text[64];
     unsigned short payload[64] = {};
-    snprintf(text, sizeof text, "{\"RPMSpeed\":%d}", value);
+    snprintf(text, sizeof text, speed ? "{\"speedActual\":%d}" : "{\"RPMSpeed\":%d}", value);
     for (unsigned i = 0; text[i]; ++i) payload[i] = text[i];
     BasicString<unsigned short> str(payload);
-    rpm.function(rpm.object, str);
+    CdsDelegate handler = speed ? road : rpm;
+    handler.function(handler.object, str);
 }
 }
 #endif

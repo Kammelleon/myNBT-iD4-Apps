@@ -4,7 +4,7 @@
 #define APPS_BOOST_SPORT_PAGE_PAGE_HPP
 #include "apps/boost-sport/page/poll.hpp"
 #include "apps/boost-sport/page/session.hpp"
-#include "apps/boost-sport/page/models.hpp"
+#include "apps/boost-sport/page/timer.hpp"
 #include "platform/idrive/idrive_framework.hpp"
 #include "platform/idrive/wakeup.hpp"
 
@@ -30,6 +30,8 @@ private:
         Field index;
     };
     static bool focus(void*, const bmw::Parcel&);
+    static bool acceleration(void*, const bmw::Parcel&);
+    bool focusState(bool, const bmw::Parcel&);
     static bool refresh(void*, const bmw::Parcel&);
     static bool receive(void*, const bmw::BasicString<unsigned short>&);
     void subscribe();
@@ -39,7 +41,7 @@ private:
     void leave();
     void finishDrawing();
     void startVisit(uint64_t);
-    bool apply(const Models&);
+    template<class Set> bool apply(Set&, const Set&);
     bool blank();
     void expireGet(unsigned, uint64_t);
     void prove();
@@ -60,6 +62,9 @@ private:
     Sample samples_[5];
     bool focused_, shown_, pending_, closing_, started_, failed_, hasImage_, subscribed_, proofDone_, drawn_, trial_;
     bool imagePending_, visitPending_;
+    bool timing_;
+    AccelerationState runs_;
+    Timer timerImages_;
     Models images_;
     Scales scales_;
     unsigned seen_, timer_, queued_, live_, blankTries_;

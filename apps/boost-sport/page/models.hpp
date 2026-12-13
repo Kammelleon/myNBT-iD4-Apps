@@ -23,8 +23,8 @@ struct Scales {
     }
 };
 
-struct Models {
-    enum { first = 32, last = 56 };
+template<unsigned first, unsigned last> struct ImageSet {
+    enum { start = first };
     unsigned ids[last - first + 1];
 
     unsigned& at(unsigned model) { return ids[model - first]; }
@@ -52,6 +52,9 @@ struct Models {
         return (value * count + limit/2) / limit;
     }
 
+};
+
+struct Models : ImageSet<32, 56> {
     static unsigned temperature(int value, bool valid, int red) {
         if (!valid || value <= 40) return 55200;
         const unsigned band = value >= red ? 2 : value >= 80 ? 1 : 0;

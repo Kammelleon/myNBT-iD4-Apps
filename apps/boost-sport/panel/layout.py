@@ -5,6 +5,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import bars
+import timer
 from art import background, captions, glyphs, NM_STEPS, RPM_LIMITS, scale_labels
 
 
@@ -12,6 +13,7 @@ class Panel:
     def __init__(self):
         self.tree = ET.parse(Path(__file__).resolve().parents[1] / "page/template.xml")
         self.images = {}
+        self.items = self.tree.find(".//components")
 
     def add(self, base, images):
         for index, image in enumerate(images, base):
@@ -21,8 +23,7 @@ class Panel:
     def place(self, model, image, x, y):
         models = self.tree.find(".//models")
         ET.SubElement(models, "imageIdModel", id=str(model), imageId=str(image))
-        items = self.tree.find(".//components")
-        widget = ET.SubElement(items, "image", id=str(100 + model), model=str(model))
+        widget = ET.SubElement(self.items, "image", id=str(100 + model), model=str(model))
         props = ET.SubElement(widget, "properties")
         w, h = self.images[image].size
         assert 0 <= x <= 1024 - w and 0 <= y <= 374 - h
@@ -59,6 +60,8 @@ class Panel:
         self.add(55164, (scale_labels(limit, False) for limit in NM_STEPS))
         self.place(55, 55162, 18, 177)
         self.place(56, 55165, 18, 331)
+        self.items = self.tree.findall(".//components")[1]
+        timer.generate(self)
         xml = ET.tostring(self.tree.getroot(), encoding="unicode").replace(" />", "/>")
         target.write_bytes(('<?xml version="1.0" encoding="UTF-8"?>\n' + xml + '\n').encode())
         for index, image in self.images.items():

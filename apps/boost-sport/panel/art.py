@@ -76,7 +76,7 @@ def graphite():
     return image
 
 
-def background():
+def frame():
     image = graphite()
     draw = ImageDraw.Draw(image)
     for y in range(16, 356):
@@ -85,6 +85,11 @@ def background():
         draw.point((730, y), tuple(round(c+(255-c)*alpha) for c in pixel))
     for x, color in zip((18, 56, 94), (LIGHT, BLUE, RED)):
         draw.polygon([(x+2, 6), (x+35, 6), (x+33, 11), (x, 11)], color)
+    return image
+
+
+def background():
+    image = frame()
     label(image, "KM/H", 646, 117, 20, 2)
     for name, y, red in (("COOLANT", 73, "117"), ("OIL", 259, "150")):
         label(image, name, 763, y, 18, 3)
