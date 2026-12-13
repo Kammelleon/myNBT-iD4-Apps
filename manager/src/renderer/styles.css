@@ -431,3 +431,14 @@ button.back {
   font-size: 13px;
 }
 button.back:not(:disabled):hover { background: var(--side); color: var(--text); }
+
+/* the phone app's optional AirPlay part */
+#mirror-option { margin-top: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); }
+.mirror-check { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; cursor: pointer; }
+.mirror-check span {
+  padding: 1px 8px; border-radius: 10px; background: var(--info-bg); color: var(--info); font-size: 11px; font-weight: 500;
+}
+.mirror-note { margin-top: 6px; padding-left: 24px; color: var(--muted); font-size: 13px; }
+.mirror-pair { display: grid; gap: 4px; margin: 10px 0 0 24px; max-width: 420px; font-size: 13px; color: var(--muted); }
+.mirror-pair input { font-family: ui-monospace, Consolas, monospace; }
+.mirror-pair small { font-size: 12px; }
