@@ -40,13 +40,14 @@ void testMatching() {
     check(flight.poll(116).status == kWaiting, "undeclared trailing bytes");
     receive(flight, "F06371010F0B120006624205320000", 117);
     check(flight.poll(117).status == kWaiting, "oversize positive UDS");
-    receive(flight, "A5B671010F0B1200056242053200", 135, 0x121, 0x0);
+    receive(flight, "A5B671010F0B1200056242053200", 120);
+    receive(flight, "F06371010F0B1200056242053200", 121, 0x121);
+    receive(flight, "F06371010F0B1200056242053200", 122, 0x120, 0);
+    check(flight.poll(122).status == kWaiting, "unrelated replies ignored");
+    receive(flight, "F06371010F0B1200056242053200", 135);
     const Reply reply = flight.poll(136);
     check(reply.status == kValue && reply.ecu == kEngine && reply.raw == 0x3200 &&
-          reply.at_ms == 135 && reply.took_ms == 35, "valid live reply with atypical metadata");
-    check(reply.sender == 0x121 && reply.target == 0x120, "sender and requested target recorded");
-    check(reply.header[0] == 0xA5 && reply.header[1] == 0xB6, "arbitrary header bytes recorded");
-    check(reply.op == 0, "arbitrary op recorded");
+          reply.at_ms == 135 && reply.took_ms == 35, "valid live reply");
     check(flight.begin(0x120, kEngine, kAmbient, 200), "read again after a valid answer");
     receive(flight, "F06371010F0B1200056242016400", 240);
     check(flight.poll(240).status == kValue && flight.poll(240).raw == 0x6400, "valid ambient reply");
@@ -63,7 +64,7 @@ void testDeadlines() {
 
     Flight outer;
     outer.begin(0x120, kEngine, kLive, 100);
-    receive(outer, "ABCD7F317800", 2099, 0x121, 0x1);
+    receive(outer, "F0637F3178", 2099);
     check(outer.poll(2100).status == kWaiting, "outer pending extends deadline without an ECU echo");
     receive(outer, "F06371010F0B1200056242053200", 5099);
     check(outer.poll(5100).status == kValue, "answer within outer pending deadline");
@@ -91,8 +92,11 @@ void testRefusals() {
     Flight refused;
     refused.begin(0x120, kEngine, kLive, 0);
     receive(refused, "ABCD7F3122", 10, 0x121, 0x1);
+    receive(refused, "F0637F3122", 10, 0x121);
+    check(refused.poll(10).status == kWaiting, "unrelated refusal ignored");
+    receive(refused, "F0637F3122", 10);
     const Reply reply = refused.poll(10);
-    check(reply.status == kHeadUnit && reply.reason == 0x22 && reply.header[1] == 0xCD && reply.op == 0x1,
+    check(reply.status == kHeadUnit && reply.reason == 0x22 && reply.header[1] == 0x63 && reply.op == 0xC,
           "head unit refusal and its metadata");
     Flight implausible;
     implausible.begin(0x120, kEngine, kAmbient, 0);
@@ -104,11 +108,14 @@ void testRefusals() {
 
 void testReplyIdentity() {
     Flight flight;
-    flight.begin(0x120, kEngine, kLive, 100);
-    const std::vector<uint8_t> frame = bytes("F06371010F0B1200056242053200");
-    flight.receive(0xC, 0x120, frame.data(), frame.size(), 112, 0x0101, 0x1234ABCD);
+    flight.begin(0x1004, kEngine, kAmbient, 0);
+    receive(flight, "F06371010F0B120005624201619B", 89, 0x1004);
+    check(flight.poll(89).raw == 0x619B, "ambient sample");
+    flight.begin(0x1004, kEngine, kLive, 100);
+    const std::vector<uint8_t> frame = bytes("F06371010F0B12000562420530D5");
+    flight.receive(0xC, 0x1004, frame.data(), frame.size(), 112, 0x2063, 4);
     const Reply reply = flight.poll(112);
-    check(reply.status == kValue && reply.dst == 0x0101 && reply.tag == 0x1234ABCD, "reply keeps destination and tag");
+    check(reply.status == kValue && reply.dst == 0x2063 && reply.tag == 4 && reply.raw == 0x30D5, "live sample");
 }
 }
 

@@ -44,7 +44,7 @@ inline int millibar(unsigned live, unsigned ambient) {
 
 inline Reply decode(unsigned op, unsigned sender, unsigned target, const uint8_t* p, size_t len,
                     unsigned ecu, unsigned did) {
-    if (!p || len < 5) return Reply();
+    if (!target || sender != target || op != 0xC || !p || len < 5 || be16(p) != 0xF063) return Reply();
     Reply reply;
     reply.sender = sender;
     reply.target = target;
