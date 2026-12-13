@@ -45,18 +45,9 @@ bool Page::update(uint64_t now) {
     char line[128];
     if (permission_.mask && alive(reader_) && readRecord(line)) mergeRecord(line, did, now, entered_);
     const SportData data = liveValues(samples_, did, now);
-    if (did[speed].stamp && !recent(now, samples_[speed].stamp, 2200))
-        acceleration_sample(&runs_, did[speed].stamp, did[speed].value, true);
-    acceleration_expire(&runs_, now);
-    if (timing_) {
-        Timer target;
-        target.select(runs_, data);
-        if (!apply(timerImages_, target)) return false;
-    } else {
-        Models target;
-        target.select(data, scales_);
-        if (!apply(images_, target)) return false;
-    }
+    Models target;
+    target.select(data, scales_);
+    if (!apply(images_, target)) return false;
     if (!started_ || !shown_) return true;
     now = page_runtime::now_ms();
     if (!now) return false;

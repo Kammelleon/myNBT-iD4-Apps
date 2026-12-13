@@ -23,8 +23,6 @@ PROGRAMS = ("nbt_sport",)
 
 def page(args, stage):
     sources = [HERE / "page" / f for f in ("entry.cpp", "page.cpp", "display.cpp", "subscriptions.cpp", "tick.cpp")]
-    sources.append(HERE / "screens/acceleration/acceleration.c")
-    sources.append(HERE / "screens/acceleration/view.c")
     library = stage / "libBoostSport.so"
     nm, providers = build_library(args, library, sources)
     write_symbols(library, nm, providers, stage / "symbols.txt")
@@ -33,7 +31,7 @@ def page(args, stage):
     shutil.copyfile(HERE / "scales.cfg", stage / "scales.cfg")
     with ZipFile(stage / "BoostSport_ALL_Texts.zip", "w", ZIP_DEFLATED) as texts:
         for language in LANGUAGES:
-            texts.writestr(language + ".txt", f"100000={language}\n1=Performance\n2=Boost\n3=Acceleration\n")
+            texts.writestr(language + ".txt", f"100000={language}\n1=Performance\n2=Boost\n")
 
 
 def package(stage, folder):

@@ -18,7 +18,7 @@
 namespace bmw {
 class IDispatcher {};
 class Bundle {};
-static FocusHandler focus, timerFocus, refresh;
+static FocusHandler focus, refresh;
 static std::atomic<Runnable*> queue(0);
 static CdsDelegate rpm, road;
 static unsigned requests, subscriptions;
@@ -33,7 +33,8 @@ PluginApp::~PluginApp() {}
 bool PluginApp::start() { return true; }
 void PluginApp::stop() {}
 void PluginApp::addHandler(unsigned state, unsigned, const FocusHandler& handler) {
-    (state == 10 ? focus : timerFocus) = handler;
+    assert(state == 10);
+    focus = handler;
 }
 void PluginApp::post(Runnable* task, unsigned delay_ms) {
     // A wall clock jump would strand any delayed refresh in the BMW queue.
@@ -73,11 +74,11 @@ static bool alive(pid_t) { return false; }
 }
 
 namespace bmw {
-static unsigned calls, rejected, id, models[258];
+static unsigned calls, rejected, id, models[57];
 static bool blur;
 ImageID::ImageID(unsigned value) { id = value; }
 bool PluginApp::updateModel(unsigned model, const ImageID&) {
-    assert(model >= 32 && model <= 257);
+    assert(model >= 32 && model <= 56);
     ++calls;
     if (blur) setFocus(false);
     if (rejected) return --rejected, false;

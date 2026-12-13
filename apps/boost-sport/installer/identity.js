@@ -35,12 +35,11 @@ function validateTexts(data) {
   if (!files.size || ![...files.values()].every(sport)) refuse(TEXTS);
 }
 
-function validateImages(data, track, timer) {
+function validateImages(data, track) {
   const ranges = track
     ? [[55000, 55056], [55100, 55140], [55160, 55171], [55200, 55298], [55300, 55330]]
     : [[55000, 55036], [55040, 55054], [55100, 55125], [55130, 55150],
        [55160, 55171], [55200, 55361], [55400, 55561]];
-  if (timer) ranges.push([55600, 55976]);
   const png = Buffer.from('89504e470d0a1a0a', 'hex');
   try {
     const images = entries(data, 899999);
@@ -68,8 +67,7 @@ function validateIdentity(files) {
   const description = visible(files[XML]);
   if (page.some(mark => !description.includes(mark))) refuse(XML);
   validateTexts(files[TEXTS]);
-  validateImages(files[IMAGES], description.includes('<imageIdModel id="52" imageId="55300"'),
-    description.includes('<imageIdModel id="200" imageId="55600"'));
+  validateImages(files[IMAGES], description.includes('<imageIdModel id="52" imageId="55300"'));
 }
 
 module.exports = { validateIdentity };

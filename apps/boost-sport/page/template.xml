@@ -6,19 +6,15 @@
     <actions>
       <hmiAction id="2" target="10" targetModel="5"/>
       <raAction id="21"/>
-      <hmiAction id="22" target="11"/>
     </actions>
     <models>
       <textIdModel id="3" textId="1" preinst="false"/>
       <textIdModel id="4" textId="2" preinst="false"/>
-      <textIdModel id="6" textId="3" preinst="false"/>
-      <imageIdModel id="7" imageId="55601"/>
       <raIntModel id="5" value="10"/>
       <imageIdModel id="30" imageId="56892" preinst="true"/>
     </models>
     <events>
       <focusEvent id="20" target="10"/>
-      <focusEvent id="23" target="11"/>
     </events>
     <hmiStates>
       <toolbarHmiState id="10" textModel="4" text="Boost">
@@ -29,16 +25,6 @@
         </components>
         <toolbarComponents>
           <button action="21" id="101" imageModel="30"/>
-          <button action="22" id="102" imageModel="7"/>
-        </toolbarComponents>
-      </toolbarHmiState>
-      <toolbarHmiState id="11" textModel="6" text="Acceleration">
-        <properties>
-          <property id="24" value="13"/>
-        </properties>
-        <components/>
-        <toolbarComponents>
-          <button action="21" id="103" imageModel="30"/>
         </toolbarComponents>
       </toolbarHmiState>
     </hmiStates>

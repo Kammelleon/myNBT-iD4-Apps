@@ -5,7 +5,6 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import bars
-import timer
 from art import background, captions, glyphs, NM_STEPS, RPM_LIMITS, scale_labels
 
 
@@ -60,8 +59,6 @@ class Panel:
         self.add(55164, (scale_labels(limit, False) for limit in NM_STEPS))
         self.place(55, 55162, 18, 177)
         self.place(56, 55165, 18, 331)
-        self.items = self.tree.findall(".//components")[1]
-        timer.generate(self)
         xml = ET.tostring(self.tree.getroot(), encoding="unicode").replace(" />", "/>")
         target.write_bytes(('<?xml version="1.0" encoding="UTF-8"?>\n' + xml + '\n').encode())
         for index, image in self.images.items():

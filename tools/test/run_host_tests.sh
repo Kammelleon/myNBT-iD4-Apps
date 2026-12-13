@@ -25,18 +25,14 @@ g++ -std=c++11 $F -I"$ROOT/platform/most-dsi" -pthread -Wl,--wrap=clock_gettime 
     "$P/reader/most_transport.cpp" "$P/reader/most_transport_events.cpp" -o test_most_transport_host
 run test_most_transport_host
 SPORT="$ROOT/apps/boost-sport"
-ACC="$SPORT/screens/acceleration"
-gcc -std=c99 $F -c "$ACC/acceleration.c" "$ACC/view.c"
-gcc -std=c99 $F "$ACC/test_logic.c" acceleration.o -o test_acceleration
-run test_acceleration </dev/null
 for t in test_reader_host test_masks_host; do
     g++ -std=c++11 $F -I"$ROOT/platform/most-dsi" "$ROOT/platform/sport-reader/$t.cpp" -o "$t"
     run "$t"
 done
-for t in page/test_timer_host page/test_scales_host \
+for t in page/test_scales_host \
          page/test_values_host page/test_poll_host page/test_lifecycle_host page/test_faults_host \
          page/test_session_host page/test_display_host; do
-    g++ -std=c++11 $F -pthread -I"$ROOT/platform/most-dsi" "$SPORT/$t.cpp" acceleration.o view.o -o sport_test
+    g++ -std=c++11 $F -pthread -I"$ROOT/platform/most-dsi" "$SPORT/$t.cpp" -o sport_test
     echo "$t"
     run sport_test
 done
