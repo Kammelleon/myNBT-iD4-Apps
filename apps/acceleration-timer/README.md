@@ -34,7 +34,8 @@ times, interpolating between retained points. Up to 28 columns fill the smallest
 
 ## Timing and accuracy
 
-The timer uses monotonic CDS delivery timestamps or the fallback reader's speed timestamps.
+The timer uses monotonic CDS delivery timestamps, or the fallback reader's speed timestamps when the N55-only DME
+fallback is built in (it is off by default).
 It interpolates each crossing between adjacent valid samples in integer milliseconds.
 The launch uses the last zero-speed sample as the lower crossing, so actual motion can
 begin anywhere between that sample and the first positive one. Last and best are stored in milliseconds, with
@@ -65,7 +66,8 @@ ends and thins older samples for long runs.
   [Sport page](../../platform/sport-page) as Performance: CDS subscriptions three seconds after the start at the
   earliest, a refresh every 150 ms while focused, the startup guard and the first-display proof. Its markers and
   files live in `/var/opt/hmi/data/rw/Plugins/AccelerationTimer`. The app creates no WAL window.
-* When CDS leaves a reading missing for 2.2 s, the page starts its own copy of
+* With the N55-only DME fallback built in (off by default), when CDS leaves a reading missing for 2.2 s, the page
+  starts its own copy of
   [nbt_sport](../../platform/sport-reader/README.md) from its own folder. The copy reads its own want and reply
   files (`/fs/ram3/acceleration-timer-*`) and takes the one reader lock that Performance's copy and Boost and
   Torque's `nbt_boost` take too, so only one reader polls the MOST tunnel at a time. Only one page is on

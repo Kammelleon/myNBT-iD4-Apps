@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// diagnostic request, reply decoding and pressure arithmetic
+// diagnostic request, reply decoding and pressure arithmetic; the DIDs are known for the N55 (MEVD17.2) only
 #ifndef APPS_BOOST_AND_TORQUE_READER_BOOST_DIAGNOSTICS_HPP
 #define APPS_BOOST_AND_TORQUE_READER_BOOST_DIAGNOSTICS_HPP
 

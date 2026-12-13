@@ -14,15 +14,16 @@ static void recordedStart() {
     assert(cds::accept(torque, "{\"torque\":-53}", v, 16294));
     const SportData data = liveValues(v, empty, 16295);
     assert(data.valid == 31 && !data.rpm && !data.kmh && data.nm == -53 && data.coolant == 41 && data.oil == 42);
-    assert(!demandMask(v, 16295, 14000));
+    assert(!demandMask(v, 16295, 14000, true));
     assert(cds::accept(torque, "{\"torque\":null}", v, 16300));
-    assert(!demandMask(v, 16300, 14000) && !(liveValues(v, empty, 16300).valid & SPORT_NM));
+    assert(!demandMask(v, 16300, 14000, true) && !(liveValues(v, empty, 16300).valid & SPORT_NM));
     assert(cds::accept(speed, "{\"speedActual\":3}", v, 17000));
     assert(cds::accept(coolant, "{\"temperature\":{\"engine\":101,\"oil\":102}}", v, 17000));
     assert(display(v, 17000).kmh == 3 && display(v, 17000).oil == 102);
-    assert(demandMask(v, 18200, 14000) == 1);
-    assert(demandMask(v, 19200, 14000) == 3);
-    assert(demandMask(v, 22000, 14000) == 15);
+    assert(demandMask(v, 18200, 14000, true) == 1);
+    assert(demandMask(v, 19200, 14000, true) == 3);
+    assert(demandMask(v, 22000, 14000, true) == 15);
+    assert(!demandMask(v, 22000, 14000));
 }
 
 static void rejectedSamples() {
@@ -45,7 +46,7 @@ static void rejectedSamples() {
 
 static void fallback() {
     Sample v[5] = {}, d[5] = {};
-    assert(!demandMask(v, 100000, 0) && !demandMask(v, 3199, 1000));
+    assert(!demandMask(v, 100000, 0, true) && !demandMask(v, 3199, 1000, true));
     const char line[] = "S2 3300 950 3300 50 3300 96 3300 115\n";
     mergeRecord(line, d, 3301, 3301);
     assert(!display(d, 3301).valid);
@@ -58,7 +59,7 @@ static void fallback() {
     assert(cds::accept(coolant, "{\"temperature\":{\"oil\":113}}", v, 3270));
     const SportData result = liveValues(v, d, 3301);
     assert(result.valid == 31 && result.nm == 630 && result.rpm == 1950 && result.kmh == 50);
-    assert(result.coolant == 96 && result.oil == 113 && demandMask(v, 3301, 1000) == 6);
+    assert(result.coolant == 96 && result.oil == 113 && demandMask(v, 3301, 1000, true) == 6);
     assert(liveValues(v, d, 5500).valid == SPORT_OIL);
     assert(!liveValues(v, d, 8270).valid);
 }

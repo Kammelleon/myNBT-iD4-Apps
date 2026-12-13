@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// fixed read list and MEVD172 reply formats
+// fixed read list and MEVD172 reply formats; these DIDs are known for the N55 (MEVD17.2) only
 #ifndef PLATFORM_SPORT_READER_METRICS_HPP
 #define PLATFORM_SPORT_READER_METRICS_HPP
 

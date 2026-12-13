@@ -6,6 +6,13 @@
 #include "platform/sport-page/samples.hpp"
 
 namespace sport_page {
+// DME fallback: MEVD17.2 DIDs, known for the N55 only, so off by default and the pages show CDS values only.
+// Build with SPORT_DME_FALLBACK=1 only for an N55 with MEVD17.2.
+#ifndef SPORT_DME_FALLBACK
+#define SPORT_DME_FALLBACK 0
+#endif
+const bool dme_fallback = SPORT_DME_FALLBACK;
+
 inline unsigned missing(const Sample* cds, uint64_t now) {
     const unsigned valid = display(cds, now).valid;
     unsigned mask = 0;
@@ -16,8 +23,8 @@ inline unsigned missing(const Sample* cds, uint64_t now) {
     return mask;
 }
 
-inline unsigned demandMask(const Sample* cds, uint64_t now, uint64_t firstQuery) {
-    if (!firstQuery || firstQuery > now || now - firstQuery < 2200) return 0;
+inline unsigned demandMask(const Sample* cds, uint64_t now, uint64_t firstQuery, bool fallback = dme_fallback) {
+    if (!fallback || !firstQuery || firstQuery > now || now - firstQuery < 2200) return 0;
     return missing(cds, now);
 }
 

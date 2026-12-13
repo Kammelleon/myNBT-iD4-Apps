@@ -17,7 +17,7 @@ The deployable app contains no recorded values, generated telemetry, video sourc
 
 ## What appears on the main page
 
-| Reading | Primary BMW CDS property | DME fallback | Display |
+| Reading | BMW CDS property | DME fallback (N55 only, off) | Display |
 |---|---|---|---|
 | Engine speed | `engine.RPMSpeed` | `4807` | RPM, scale to 8000 |
 | Road speed | `driving.speedActual` | `4AB1` | km/h |
@@ -26,6 +26,9 @@ The deployable app contains no recorded values, generated telemetry, video sourc
 | Oil | `engine.temperature.oil` | `4402` | °C, scale to 160 |
 
 The signed numerical reading remains visible beyond the bar end. A dash means unavailable. Zero is a valid sample.
+
+The page shows CDS values only. The DME fallback reads MEVD17.2 DIDs, known for the N55 only, so it is built in
+but turned off (`SPORT_DME_FALLBACK` in [measurements.hpp](../../platform/sport-page/measurements.hpp)).
 The colored ranges are display references. The red marks use the lower edges of the stock component protection
 ranges in the [BMW N55 training manual, p. 93](https://bmwtechinfo.bmwgroup.com/tech_training_manual/ST916%20N55%20Engine.pdf#page=93).
 They are 117 °C for coolant and 150 °C for oil. The thresholds of a particular Stage 2+ calibration are unknown.
@@ -59,7 +62,8 @@ A rebuild replaces the staged copy. These settings affect only the bars and labe
 * Delayed work in the Classic framework is stamped with the wall clock and would wait if the clock were set back.
   The refresh and the startup proof are therefore timed by two small threads on elapsed time, which only post to
   the page's dispatcher.
-* The page can request missing fields after it logs `panel ready` and CDS has had 2.2 s to deliver.
+* With the fallback built in (N55 only), the page can request missing fields after it logs `panel ready` and CDS has
+  had 2.2 s to deliver.
   The fallback comes from
   its own copy of [nbt_sport](../../platform/sport-reader/README.md). It shares one reader lock with Boost and Torque
   and the Acceleration Timer, reads one DID at a time and
