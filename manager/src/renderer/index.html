@@ -126,6 +126,16 @@
       <button type="button" class="primary" id="disclaimer-agree" disabled>I agree</button>
     </div>
   </dialog>
+  <dialog class="disclaimer ssh-note" id="ssh-note" aria-labelledby="ssh-note-title">
+    <h2 id="ssh-note-title">Your head unit must be unlocked</h2>
+    <p>The Manager connects to the head unit over SSH as root. Check that your NBT is unlocked and that you can
+      log in to it over SSH. If you can't, the Manager won't connect and can't install anything.</p>
+    <p class="ssh-note-warning"><strong>The Manager doesn't unlock the head unit.</strong>
+      Unlock it with another tool before you use the Manager.</p>
+    <div class="disclaimer-buttons">
+      <button type="button" class="primary" id="ssh-note-ok">OK</button>
+    </div>
+  </dialog>
 
 </body>
 </html>

@@ -62,7 +62,10 @@ async function screenshots() {
     await save('disclaimer');
     await evaluate("document.querySelectorAll('.disclaimer-checks input').forEach(box => box.click()); " +
       "document.querySelector('#disclaimer-agree').click()");
-    await until("!document.querySelector('#disclaimer').open");
+    await until("document.querySelector('#ssh-note').open");
+    await save('ssh-note');
+    await evaluate("document.querySelector('#ssh-note-ok').click()");
+    await until("!document.querySelector('#disclaimer').open && !document.querySelector('#ssh-note').open");
 
     await until("!document.querySelector('#intro').hidden && document.querySelector('.app-card')");
     // the start screen is captured whole, so every app card shows

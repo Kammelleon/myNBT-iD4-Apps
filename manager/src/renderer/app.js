@@ -92,6 +92,16 @@ function render() {
   byId('install').textContent = installed ? 'Installed' : 'Install';
 }
 
+// shown once, right after the disclaimer is accepted
+function showSshNote() {
+  const dialog = byId('ssh-note');
+  return new Promise(resolve => {
+    byId('ssh-note-ok').addEventListener('click', () => { dialog.close(); resolve(); }, { once: true });
+    dialog.addEventListener('cancel', event => event.preventDefault());
+    dialog.showModal();
+  });
+}
+
 function connectionState(state, label) {
   const element = byId('connection-state');
   element.dataset.state = state;
@@ -410,6 +420,7 @@ api.initialize().then(async settings => {
   if (!consent) {
     await window.disclaimer.askOnce(byId('disclaimer'), checks => api.consent({ checks }));
     consent = true;
+    await showSshNote();
     render();
   }
 }).catch(error => {
