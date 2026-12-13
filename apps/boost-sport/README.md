@@ -68,7 +68,7 @@ A rebuild replaces the staged copy. These settings affect only the bars and labe
   the page's dispatcher.
 * The page can request missing fields after it logs `panel ready` and CDS has had 2.2 s to deliver.
   The fallback comes from
-  [nbt_sport](reader/README.md). It shares the Boost and Torque reader lock, reads one DID at a time and
+  [nbt_sport](../../platform/sport-reader/README.md). It shares the Boost and Torque reader lock, reads one DID at a time and
   never writes ECU settings. Later starts skip DME-refused fields for the rest of the visit.
   The RPM signal
   at nonzero engine speed and all four fallback replies still require verification on the installed DME.

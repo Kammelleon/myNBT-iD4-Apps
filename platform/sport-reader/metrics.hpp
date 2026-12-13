@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // fixed read list and MEVD172 reply formats
-#ifndef APPS_BOOST_SPORT_READER_METRICS_HPP
-#define APPS_BOOST_SPORT_READER_METRICS_HPP
+#ifndef PLATFORM_SPORT_READER_METRICS_HPP
+#define PLATFORM_SPORT_READER_METRICS_HPP
 
 #include <stddef.h>
 #include <stdint.h>

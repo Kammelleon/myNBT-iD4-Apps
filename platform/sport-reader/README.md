@@ -1,16 +1,19 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 <!-- build and data contract of the Sport reader -->
 
-# Performance reader
+# Sport reader
 
-The page launches `nbt_sport` without arguments only when it needs a fallback for missing CDS readings.
-It takes the same nonblocking process lock as `nbt_boost`. Only one reader can hold the lock.
+Each app with a Sport page installs its own copy of `nbt_sport` in its own folder. The copy is built with the app's
+`reader/files.cpp`, which names the app's own want and reply files in `/fs/ram3` and the one lock that every reader
+uses. The page launches its copy without arguments only when it needs a fallback for missing CDS readings.
+It takes the same nonblocking process lock as `nbt_boost`. Only one reader can hold the lock, so two apps never
+poll the MOST tunnel at the same time, and removing one app leaves the other's copy in place.
 The lock may still be held by the other page's reader for a while after that page closed, so the page starts the
 reader up to six times per visit, 6.5 s apart. After that it keeps using CDS until the next visit.
 
 ## Permission and replies
 
-The focused page atomically replaces `RAM3_SPORT_WANT` every 150 ms while it needs any DME field.
+The focused page atomically replaces its want file every 150 ms while it needs any DME field.
 Its exact format is `<monotonic_ms> 250 <mask>\n`, with unsigned decimal fields and one LF.
 Use a positive timestamp and the sum of the bits below (1 to 15). These four bits are independent of
 the five display bits. Torque comes from CDS. A mask of 5 requests RPM and coolant.
@@ -36,7 +39,7 @@ extends the deadline from two to five seconds from the send without another requ
 conflicting route, duplicate, malformed frame, implausible value or timeout ends the session.
 The tunnel carries no transaction ID. An unambiguously different destination is ignored.
 
-The reader atomically replaces `RAM3_SPORT_DID` after each accepted reply. Each pair gives callback time
+The reader atomically replaces its reply file after each accepted reply. Each pair gives callback time
 in monotonic milliseconds and the rounded integer value. Half units round away from zero. A zero timestamp
 means missing data. Clear stale fields individually, including after a crash. A missing record clears all four.
 
@@ -66,16 +69,16 @@ Run from the repository root with the QNX SDP and a C++11 host compiler.
 
 ```sh
 out=build/boost-sport/reader-test
-python -B apps/boost-sport/reader/build.py --out "$out"
-python -B tools/check/check_rules.py apps/boost-sport/reader
+python -B platform/sport-reader/build.py --files apps/boost-sport/reader/files.cpp --out "$out"
+python -B tools/check/check_rules.py platform/sport-reader
 for test in test_reader_host test_masks_host; do
     g++ -std=c++11 -Wall -Wextra -Werror -I. -Iplatform/most-dsi \
-        "apps/boost-sport/reader/$test.cpp" -o "$out/$test"
+        "platform/sport-reader/$test.cpp" -o "$out/$test"
     (cd "$out" && "./$test")
 done
 ```
 
-The default build output is `build/boost-sport/reader/nbt_sport`. The build accepts `--cluster PATH --car-libs ROOT`
+Performance builds its copy into `build/boost-sport/reader/nbt_sport`. The build accepts `--cluster PATH --car-libs ROOT`
 to compare imports with a known client and check required symbols against extracted HU libraries.
 The tests exercise the wire format, conversion, timing and error handling with synthetic inputs.
 Actual ECU support for these four DIDs and the response layout on a particular firmware remain unverified.
@@ -84,7 +87,7 @@ Actual ECU support for these four DIDs and the response layout on a particular f
 
 Based on myNBT-iD4-Apps by Kamil Bugla (Kammelleon), https://github.com/Kammelleon
 
-The reader sources use GPL-3.0-only as described in [NOTICE.md](../../../NOTICE.md).
+The reader sources use GPL-3.0-only as described in [NOTICE.md](../../NOTICE.md).
 The executable links the PolyForm Noncommercial 1.0.0 MOST/DSI client and is for noncommercial use.
 
 Required Notice: Copyright (c) 2026 nanaisu - NBT-AAD (https://github.com/Sq00ky/Supra-iDrive6-Android-Auto)

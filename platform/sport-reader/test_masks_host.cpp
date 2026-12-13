@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // DME fallback permissions and diagnostic limits
-#include "apps/boost-sport/reader/session.hpp"
+#include "platform/sport-reader/session.hpp"
 #include <assert.h>
 
 namespace {

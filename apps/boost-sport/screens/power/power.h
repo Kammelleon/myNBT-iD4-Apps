@@ -3,7 +3,7 @@
 #ifndef APPS_BOOST_SPORT_SCREENS_POWER_POWER_H
 #define APPS_BOOST_SPORT_SCREENS_POWER_POWER_H
 
-#include "apps/boost-sport/metrics/metrics.h"
+#include "platform/sport-reader/sport-reader.h"
 #include <stdint.h>
 
 enum { POWER_MIN_RPM = 1000, POWER_BIN_RPM = 250, POWER_BINS = 33 };

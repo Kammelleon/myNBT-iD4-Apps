@@ -2,7 +2,7 @@
 // collect and render one visit's N55 tuning readings
 #ifndef APPS_BOOST_SPORT_SCREENS_HEALTH_HEALTH_H
 #define APPS_BOOST_SPORT_SCREENS_HEALTH_HEALTH_H
-#include "apps/boost-sport/metrics/metrics.h"
+#include "platform/sport-reader/sport-reader.h"
 #include <stdint.h>
 
 #ifdef __cplusplus

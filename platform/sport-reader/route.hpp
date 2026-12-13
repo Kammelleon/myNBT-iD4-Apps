@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // identify the MOST diagnostic tunnel and check the response route
-#ifndef APPS_BOOST_SPORT_READER_ROUTE_HPP
-#define APPS_BOOST_SPORT_READER_ROUTE_HPP
+#ifndef PLATFORM_SPORT_READER_ROUTE_HPP
+#define PLATFORM_SPORT_READER_ROUTE_HPP
 
 #include "platform/most-dsi/most/msg.hpp"
 

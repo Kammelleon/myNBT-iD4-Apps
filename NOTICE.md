@@ -191,6 +191,7 @@ These files are from myNBT-iD4-Apps by Kamil Bugla (Kammelleon) and its further 
 - the new Performance app (`apps/boost-sport/`) and its preview (`docs/images/performance-boost.png`)
 - the code every page app shares: `platform/idrive/` (iDrive framework declarations, startup guard, page log)
   and `tools/build/idrive_page.py`
+- the DME reader the Sport pages share: `platform/sport-reader/` (`nbt_sport` and its record format)
 - `tools/build/build_manager_payload.py`, `tools/build/elf_symbols.py`, `tools/build/qnx_toolchain.py`,
   `tools/ci/pack_toolchain.py`, `tools/test/run_host_tests.sh`, `.github/workflows/apps-manager.yml`
 - `docs/images/apps-manager.png` and `docs/images/boost-and-torque.png`

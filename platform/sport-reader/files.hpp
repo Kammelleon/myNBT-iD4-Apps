@@ -1,10 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // monotonic timestamps, the reader lock and RAM records
-#ifndef APPS_BOOST_SPORT_READER_FILES_HPP
-#define APPS_BOOST_SPORT_READER_FILES_HPP
+#ifndef PLATFORM_SPORT_READER_FILES_HPP
+#define PLATFORM_SPORT_READER_FILES_HPP
 
-#include "apps/boost-sport/ram_files.h"
-#include "apps/boost-sport/reader/session.hpp"
+#include "platform/sport-reader/session.hpp"
 #include <errno.h>
 #include <fcntl.h>
 #include <sys/stat.h>
@@ -20,7 +19,7 @@ inline long long nowMs() {
 }
 
 inline bool lockReader() {
-    const int fd = open(RAM3_SPORT_LOCK, O_WRONLY | O_CREAT, 0644);
+    const int fd = open(files.lock, O_WRONLY | O_CREAT, 0644);
     if (fd < 0) return false;
     struct flock lock;
     memset(&lock, 0, sizeof lock);
@@ -32,7 +31,7 @@ inline bool lockReader() {
 }
 
 inline Demand demand() {
-    const int fd = open(RAM3_SPORT_WANT, O_RDONLY | O_NONBLOCK);
+    const int fd = open(files.want, O_RDONLY | O_NONBLOCK);
     if (fd < 0) return Demand(errno == ENOENT ? kIdle : kInvalid);
     char data[32];
     struct stat s;
@@ -47,18 +46,18 @@ inline bool erase(const char* path) {
 }
 
 inline bool clearSamples() {
-    const bool removed = erase(RAM3_SPORT_DID);
-    return erase(RAM3_SPORT_DID ".new") && removed;
+    const bool removed = erase(files.did);
+    return erase(files.did_new) && removed;
 }
 
 template<class Record> inline bool publish(const Record& record) {
     char line[128];
     const int n = record.format(line, sizeof line);
     if (n <= 0 || n >= (int)sizeof line) return false;
-    const int fd = open(RAM3_SPORT_DID ".new", O_WRONLY | O_CREAT | O_TRUNC, 0644);
+    const int fd = open(files.did_new, O_WRONLY | O_CREAT | O_TRUNC, 0644);
     if (fd < 0) return false;
     const bool written = write(fd, line, n) == n;
-    return close(fd) == 0 && written && rename(RAM3_SPORT_DID ".new", RAM3_SPORT_DID) == 0;
+    return close(fd) == 0 && written && rename(files.did_new, files.did) == 0;
 }
 
 }

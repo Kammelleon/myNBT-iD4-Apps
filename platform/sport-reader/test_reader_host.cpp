@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // deterministic tests of the metric reader without DSI
-#include "apps/boost-sport/reader/session.hpp"
-#include "apps/boost-sport/reader/route.hpp"
+#include "platform/sport-reader/session.hpp"
+#include "platform/sport-reader/route.hpp"
 #include <assert.h>
 
 namespace {

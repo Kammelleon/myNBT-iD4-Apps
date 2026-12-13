@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // page demand and the lifetime of a single outstanding read
-#ifndef APPS_BOOST_SPORT_READER_SESSION_HPP
-#define APPS_BOOST_SPORT_READER_SESSION_HPP
+#ifndef PLATFORM_SPORT_READER_SESSION_HPP
+#define PLATFORM_SPORT_READER_SESSION_HPP
 
-#include "apps/boost-sport/reader/records.hpp"
+#include "platform/sport-reader/records.hpp"
 
 namespace sport {
 

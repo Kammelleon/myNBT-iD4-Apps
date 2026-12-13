@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // one reader thread sends on the registered tunnel while the main thread watches the deadline
-#include "apps/boost-sport/reader/transport.hpp"
-#include "apps/boost-sport/reader/files.hpp"
-#include "apps/boost-sport/reader/route.hpp"
+#include "platform/sport-reader/transport.hpp"
+#include "platform/sport-reader/files.hpp"
+#include "platform/sport-reader/route.hpp"
 
 namespace sport {
 namespace most = nbt::most;

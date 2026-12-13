@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Sport metric reader process
-#include "apps/boost-sport/reader/files.hpp"
-#include "apps/boost-sport/reader/transport.hpp"
+#include "platform/sport-reader/files.hpp"
+#include "platform/sport-reader/transport.hpp"
 
 namespace sport {
 namespace {

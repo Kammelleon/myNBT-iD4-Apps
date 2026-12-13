@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // per-metric permission from the focused page
-#ifndef APPS_BOOST_SPORT_READER_DEMAND_HPP
-#define APPS_BOOST_SPORT_READER_DEMAND_HPP
+#ifndef PLATFORM_SPORT_READER_DEMAND_HPP
+#define PLATFORM_SPORT_READER_DEMAND_HPP
 
-#include "apps/boost-sport/reader/metrics.hpp"
+#include "platform/sport-reader/metrics.hpp"
 #include <string.h>
 
 namespace sport {

@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // per-metric output and bounded diagnostics
-#ifndef APPS_BOOST_SPORT_READER_RECORDS_HPP
-#define APPS_BOOST_SPORT_READER_RECORDS_HPP
+#ifndef PLATFORM_SPORT_READER_RECORDS_HPP
+#define PLATFORM_SPORT_READER_RECORDS_HPP
 
-#include "apps/boost-sport/reader/demand.hpp"
-#include "apps/boost-sport/records/records.h"
+#include "platform/sport-reader/demand.hpp"
+#include "platform/sport-reader/sport-reader.h"
 
 namespace sport {
 

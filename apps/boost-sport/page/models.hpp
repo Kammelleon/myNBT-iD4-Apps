@@ -2,7 +2,7 @@
 // select installed glyphs, tracks and labels for the Classic image models
 #ifndef APPS_BOOST_SPORT_PAGE_MODELS_HPP
 #define APPS_BOOST_SPORT_PAGE_MODELS_HPP
-#include "apps/boost-sport/metrics/metrics.h"
+#include "platform/sport-reader/sport-reader.h"
 
 namespace sport_page {
 struct Scales {

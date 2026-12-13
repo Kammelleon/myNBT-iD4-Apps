@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // asynchronous MOST registration and read requests
-#ifndef APPS_BOOST_SPORT_READER_TRANSPORT_HPP
-#define APPS_BOOST_SPORT_READER_TRANSPORT_HPP
+#ifndef PLATFORM_SPORT_READER_TRANSPORT_HPP
+#define PLATFORM_SPORT_READER_TRANSPORT_HPP
 
-#include "apps/boost-sport/reader/session.hpp"
+#include "platform/sport-reader/session.hpp"
 #include "platform/most-dsi/most/client.hpp"
 #include <signal.h>
 

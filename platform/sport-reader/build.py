@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# build the QNX Sport reader and check its imports against the car's libraries
+# build one app's copy of the QNX Sport reader and check its imports against the car's libraries
 import argparse
 import os
 from pathlib import Path
@@ -7,7 +7,7 @@ import subprocess
 import sys
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parents[2]
+ROOT = HERE.parents[1]
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(ROOT / "tools/build"))
 import qnx_toolchain as qnx
@@ -81,7 +81,8 @@ def audit(imports, binary, cluster, car, out):
 
 def main():
     parser = argparse.ArgumentParser(description="Build the standalone QNX nbt_sport reader")
-    parser.add_argument("--out", type=Path, default=ROOT / "build/boost-sport/reader")
+    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--files", type=Path, required=True, help="the app's source that names its RAM files")
     parser.add_argument("--cluster", type=Path, help="repository-built nbt_cluster for the import audit")
     parser.add_argument("--car-libs", type=Path, help="root of the extracted QNX filesystem for the import audit")
     args = parser.parse_args()
@@ -97,7 +98,7 @@ def main():
     most = ROOT / "platform/most-dsi"
     binary = out / "nbt_sport"
     command = [qnx.tool("qcc"), *qnx.CXX_FLAGS, "-I" + most.as_posix(), "-I" + ROOT.as_posix(),
-               (HERE / "main.cpp").as_posix(), (HERE / "transport.cpp").as_posix(),
+               (HERE / "main.cpp").as_posix(), (HERE / "transport.cpp").as_posix(), args.files.resolve().as_posix(),
                (most / "dsi_client.cpp").as_posix(),
                (most / "most/client.cpp").as_posix(), "-o", binary.as_posix(), "-lm"]
     subprocess.run(command, cwd=out, check=True)
