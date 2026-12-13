@@ -2,9 +2,17 @@
 // reject invalid executables, swapped files and damaged dependency tables
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { validateHelpers } = require('../helpers');
+const { validateHelpers: validate } = require('#nbt/qnx-program');
 const { InstallError } = require('#nbt/errors');
-const { helper } = require('./helper');
+const { helper } = require('#tools/fake-sport');
+
+const contracts = {
+  nbt_sport: {
+    libraries: ['libc.so.3', 'libcpp.so.4', 'libm.so.2'],
+    imports: ['dlsym', 'clock_gettime', 'fcntl'], marks: ['boost-sport-want\0', 'boost-sport-did\0'],
+  },
+};
+const validateHelpers = files => validate(files, contracts);
 
 function reader() {
   return { nbt_sport: helper() };
@@ -42,4 +50,8 @@ test('runtime symbols, library versions and Sport record names must match the he
     files.nbt_sport[pos] = 88;
     assert.throws(() => validateHelpers(files), /Invalid nbt_sport/);
   }
+});
+
+test('another app\'s copy of the reader is refused', () => {
+  assert.throws(() => validateHelpers({ nbt_sport: helper('acceleration-timer') }), /wrong helper for this app/);
 });

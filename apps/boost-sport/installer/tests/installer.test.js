@@ -9,7 +9,7 @@ const { FakeHeadUnit } = require('#tools/fake-head-unit');
 const { elf } = require('#tools/fake-payload');
 const app = require('../descriptor');
 const { DIRECTORY, LIBRARY, LOGS, MANIFEST, PAYLOAD, SCALES, managedPath } = require('../paths');
-const { helper, zip } = require('./helper');
+const { helper, zip } = require('#tools/fake-sport');
 const { validateScales } = require('../payload');
 const { stage } = require('../stage');
 const quiet = () => {};

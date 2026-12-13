@@ -1,13 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// QNX executable layout and dependencies of the Sport reader
+// QNX executable layout and dependencies of a page's helper programs
 const { InstallError } = require('#nbt/errors');
 
-const contracts = {
-  nbt_sport: {
-    libraries: ['libc.so.3', 'libcpp.so.4', 'libm.so.2'],
-    imports: ['dlsym', 'clock_gettime', 'fcntl'], records: ['want', 'did'],
-  },
-};
 const elf32le = Buffer.from([0x7f, 69, 76, 70, 1, 1, 1]);
 const LOAD = 1, DYNAMIC = 2, INTERP = 3;
 
@@ -92,7 +86,8 @@ function dependencies(data, { loads, dynamic, symbols }) {
   return { libraries, imports: imports(data, symbols, start, table) };
 }
 
-function validateHelpers(files) {
+// contracts: program name -> { libraries, imports, marks }; marks are strings the program must contain
+function validateHelpers(files, contracts) {
   for (const [file, contract] of Object.entries(contracts)) {
     const data = files[file];
     try {
@@ -101,8 +96,7 @@ function validateHelpers(files) {
       requireLayout(libraries.length === contract.libraries.length &&
         contract.libraries.every(name => libraries.includes(name)), 'unexpected runtime libraries');
       requireLayout(contract.imports.every(name => imports.has(name)), 'missing runtime symbols');
-      const matches = contract.records.every(name => data.includes('boost-sport-' + name + '\0'));
-      requireLayout(matches, 'wrong Sport helper');
+      requireLayout(contract.marks.every(mark => data.includes(mark)), 'wrong helper for this app');
     } catch (error) {
       throw new InstallError('Invalid ' + file + ': ' + error.message);
     }

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // refuses another app's files, or damaged ones, under the Sport names
 const { InstallError } = require('#nbt/errors');
-const { entries } = require('./archive');
+const { entries } = require('#nbt/zip-entries');
 const { LIBRARY, MANIFEST, NAME } = require('./paths');
 
 const XML = NAME + '.xml';

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// minimal in-memory ELF fixtures for the Sport package checks
+// minimal in-memory reader ELF and zip fixtures for the Sport page package checks
 const base = 0x8048000;
 
 function segment(data, index, type, start, size, flags) {
@@ -7,7 +7,8 @@ function segment(data, index, type, start, size, flags) {
   values.forEach((value, i) => data.writeUInt32LE(value, 52 + index * 32 + i * 4));
 }
 
-function helper() {
+// prefix names the app's RAM files, which the reader carries as strings
+function helper(prefix = 'boost-sport') {
   const data = Buffer.alloc(632);
   const libraries = ['libc.so.3', 'libcpp.so.4', 'libm.so.2'];
   Buffer.from([0x7f, 69, 76, 70, 1, 1, 1]).copy(data);
@@ -44,7 +45,7 @@ function helper() {
   data.writeUInt32LE(length, 592 + 20);
   const end = 200 + libraries.length * 8;
   [5, base + 260, 10, length].forEach((value, i) => data.writeUInt32LE(value, end + i * 4));
-  data.write('boost-sport-want\0boost-sport-did\0', 350);
+  data.write(prefix + '-want\0' + prefix + '-did\0', 350);
   return data;
 }
 

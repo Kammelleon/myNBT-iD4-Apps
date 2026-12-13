@@ -1,17 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// prepare the Sport files and the local symbol map for Apps Manager
-const fs = require('node:fs/promises');
+// prepare the Performance files and the local symbol map for Apps Manager
 const { join, resolve } = require('node:path');
-const { loadPayload } = require('./descriptor');
+const { stageSport } = require('#nbt/sport-status');
+const { loadPayload } = require('./payload');
+const paths = require('./paths');
 
-async function stage(source, target) {
-  const { files } = await loadPayload(source, true);
-  const symbols = await fs.readFile(join(source, 'symbols.txt'));
-  await fs.mkdir(target, { recursive: true });
-  await fs.rm(join(target, 'sport_panel'), { force: true });
-  for (const [name, data] of Object.entries(files)) await fs.writeFile(join(target, name), data);
-  await fs.writeFile(join(target, 'symbols.txt'), symbols);
-}
+const stage = (source, target) => stageSport(paths, loadPayload, source, target);
 
 if (require.main === module) {
   const build = resolve(__dirname, '../../../build');
