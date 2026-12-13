@@ -78,8 +78,7 @@ Every app is installed, updated and removed on its own.
 - **REMOTE_HMI and TERMINALUI turned on in the HU_NBT coding.** The apps run as pages inside iDrive's remote HMI, so
   without these two iDrive does not load them and nothing shows up. You can code them with E-Sys or any other coding
   tool.
-- **A Windows laptop** for the myNBT Apps Manager. Android Auto and CarPlay can also be installed from macOS or Linux
-  with the older Python installer.
+- **A Windows laptop** for the myNBT Apps Manager.
 - **An ENET cable** from the laptop to the OBD port, with the ignition on.
   - The NBT is normally at `169.254.199.99`.
   - Sometimes it is not there, for example after the head unit restarted and the gateway did not answer. Then the NBT
@@ -87,9 +86,7 @@ Every app is installed, updated and removed on its own.
 - **SSH root access to the NBT.** The stock unit does not allow it, so it has to be unlocked once, for example with
   FeatureInstaller and a feature code (FC), not an FSC, or through the debug serial port
   ([SSH-ACCESS-SERIAL.md](apps/android-auto-and-carplay/docs/SSH-ACCESS-SERIAL.md)).
-- **For Android Auto and CarPlay: a good quality USB cable that carries data**, plugged into the NBT's own USB port.
-- **For wireless (optional):** a wired-to-wireless adapter for Android Auto ([WIRELESS.md](apps/android-auto-and-carplay/docs/WIRELESS.md)), or
-  the bridge board for CarPlay ([WIRELESS-BRIDGE.md](apps/android-auto-and-carplay/docs/WIRELESS-BRIDGE.md)).
+- **Whatever an app needs on its own**, such as a phone cable or a supported engine: see the app's section or README.
 
 ## Install
 
@@ -107,16 +104,20 @@ The myNBT Apps Manager will be published under [Releases](../../releases). Until
    Enter the root password and click **Connect**.
 3. **Pick an app** and click **Install**. **Check for updates** compares the copy on the head unit with the one in
    the Manager and offers **Update** when they differ; **Uninstall** removes the app.
-4. **Restart the head unit** with **Restart NBT** under Disconnect, or the way the app's page describes.
+4. **Restart the head unit** with **Restart NBT** under Disconnect. After the restart the app shows up in iDrive,
+   where its README says.
 
-For Android Auto and CarPlay the app panel also shows the selected and running slots; after the restart, hold
-**BACK** on any iDrive screen to open it. Use **Tools → Save logs** for diagnostics.
+**Tools → Save logs** collects the app's diagnostic logs.
 
 ## Android Auto and CarPlay
 
 One app ([apps/android-auto-and-carplay](apps/android-auto-and-carplay/README.md)): Android Auto starts with an
-Android phone, CarPlay with an iPhone. Install it with the myNBT Apps Manager or the
-[older Python installer](apps/android-auto-and-carplay/python-installer/README.md).
+Android phone, CarPlay with an iPhone. After the restart, hold **BACK** on any iDrive screen to open it. It can also be
+installed from macOS or Linux with the [older Python installer](apps/android-auto-and-carplay/python-installer/README.md).
+
+It needs a good quality USB cable that carries data, plugged into the NBT's own USB port. Wireless is optional: a
+wired-to-wireless adapter for Android Auto ([WIRELESS.md](apps/android-auto-and-carplay/docs/WIRELESS.md)), or the
+bridge board for CarPlay ([WIRELESS-BRIDGE.md](apps/android-auto-and-carplay/docs/WIRELESS-BRIDGE.md)).
 
 ### Features
 
@@ -173,23 +174,23 @@ Android phone, CarPlay with an iPhone. Install it with the myNBT Apps Manager or
 
 ## Testers welcome
 
-Reports from other cars, NBT software levels and phones are very welcome, whether it works or not: post a
+Reports from other cars, engines, NBT software levels and phones are very welcome, whether it works or not: post a
 [compatibility report](../../discussions/new?category=compatibility-reports) or write to **kamilbugla22@icloud.com**.
 
 ## Reporting problems
 
-Click **Save diagnostic logs** in the installer and attach the zip to a
+Save the app's logs with **Tools → Save logs** in the Apps Manager and attach them to a
 [bug report](../../discussions/new?category=bug-reports) in Discussions; the form asks for the car, the NBT version and
-the phone. How a release works on your car as a whole goes to
+the app. How a release works on your car as a whole goes to
 [Compatibility Reports](../../discussions/new?category=compatibility-reports).
-The logs contain the car's VIN and the phone's name: remove them if you do not want them public.
+The logs can contain the car's VIN and the phone's name: remove them if you do not want them public.
 
 ## Credits
 
-This fork stands on the work of others:
+The Android Auto and CarPlay app stands on the work of others:
 
 - [valinet/nbt-android-auto](https://github.com/valinet/nbt-android-auto) by **Valentin Radu (valinet)**: the project
-  this fork is based on, including the decoder, CarPlay and most of the current code.
+  it is based on, including the decoder and CarPlay.
 - [JayJay3071/nbt-android-auto](https://github.com/JayJay3071/nbt-android-auto) by **JayJay3071**: the original
   project, the installer, the instrument cluster navigation and the restart guard.
 - **NBT-AAD** by nanaisu ([Sq00ky/Supra-iDrive6-Android-Auto](https://github.com/Sq00ky/Supra-iDrive6-Android-Auto)):
