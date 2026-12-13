@@ -55,7 +55,6 @@ the head unit and installs them over the ENET cable in a few clicks.
 - [Apps](#apps)
 - [Requirements](#requirements)
 - [Install](#install)
-- [Android Auto and CarPlay](#android-auto-and-carplay)
 - [Testers welcome](#testers-welcome)
 - [Reporting problems](#reporting-problems)
 - [Credits](#credits) · [License](#license) · [Disclaimer](#disclaimer-and-limitation-of-liability)
@@ -64,7 +63,7 @@ the head unit and installs them over the ENET cable in a few clicks.
 
 | | |
 |---|---|
-| <img src="docs/images/android-auto-and-carplay.png" alt="Android Auto and CarPlay" width="420"> | **[Android Auto and CarPlay](#android-auto-and-carplay)**<br>Android Auto from an Android phone or CarPlay from an iPhone, on the USB cable or wirelessly through a bridge board. Full screen, with the iDrive controller, steering wheel, car microphone and sound. |
+| <img src="docs/images/android-auto-and-carplay.png" alt="Android Auto and CarPlay" width="420"> | **[Android Auto and CarPlay](apps/android-auto-and-carplay/README.md)**<br>Android Auto from an Android phone or CarPlay from an iPhone, on the USB cable or wirelessly through a bridge board. Full screen, with the iDrive controller, steering wheel, car microphone and sound. |
 | <img src="docs/images/performance-boost.png" alt="Performance Dashboard" width="420"> | **[Performance Dashboard](apps/boost-sport/README.md)**<br>An instruments page in **Multimedia**: engine speed, road speed, signed torque, coolant and oil temperatures. Reads them from iDrive's car data (CDS): `engine.RPMSpeed`, `driving.speedActual`, `engine.torque` and `engine.temperature`. |
 | <img src="docs/images/acceleration-timer.png" alt="Acceleration Timer" width="420"> | **[Acceleration Timer](apps/acceleration-timer/README.md)**<br>Its own **Multimedia** entry that times 0–100, 100–200 and 80–120 km/h, with the last and best results. Times them from the road speed in iDrive's car data (CDS `driving.speedActual`). |
 | <img src="docs/images/boost-and-torque.png" alt="Boost and torque" width="420"> | **[Boost and torque](apps/boost-and-torque/README.md)** · *N55B30 only (MEVD17.2)*<br>Boost and torque dials. Boost comes straight from the engine control unit by DID; another control unit's DIDs and scales can be entered in the Manager before installing. |
@@ -81,7 +80,7 @@ the head unit and installs them over the ENET cable in a few clicks.
   adapters.
 - **SSH root access to the NBT.** The stock unit does not allow it, so it has to be unlocked once, for example with
   FeatureInstaller and a feature code (FC).
-- **Whatever an app needs on its own**, such as a phone cable or a supported engine: see the app's section or README.
+- **Whatever an app needs on its own**, such as a phone cable or a supported engine: see the app's README.
 
 ## Install
 
@@ -100,48 +99,6 @@ The myNBT Apps Manager will be published under [Releases](../../releases).
    the Manager and offers **Update** when they differ; **Uninstall** removes the app.
 4. **Restart the head unit** with **Restart NBT** under Disconnect. After the restart the app shows up in iDrive,
    where its README says.
-
-## Android Auto and CarPlay
-
-One app ([apps/android-auto-and-carplay](apps/android-auto-and-carplay/README.md)): Android Auto starts with an
-Android phone, CarPlay with an iPhone. After the restart, hold **BACK** on any iDrive screen to open it. It can also be
-installed from macOS or Linux with the [older Python installer](apps/android-auto-and-carplay/python-installer/README.md).
-
-It needs a good quality USB cable that carries data, plugged into the NBT's own USB port. Wireless is optional: a
-wired-to-wireless adapter for Android Auto ([WIRELESS.md](apps/android-auto-and-carplay/docs/WIRELESS.md)), or the
-bridge board for CarPlay ([WIRELESS-BRIDGE.md](apps/android-auto-and-carplay/docs/WIRELESS-BRIDGE.md)).
-
-### With the older Python installer
-
-<details>
-<summary>Steps for Windows, macOS and Linux</summary>
-
-1. **Get the installer**: on Windows the `.exe`, on other systems the Python version
-   ([how to run it](apps/android-auto-and-carplay/python-installer/README.md#without-the-app-windows-macos-linux)).
-2. **Connect the laptop** with the ENET cable and turn the ignition on.
-3. **Run the installer**, enter the NBT's IP address and the root password, and click **Install / Update**. Every file
-   shows up as `write` (copied and checked) or `same` (already on the head unit). If it ends with **Slot A is
-   complete** (or B) and **Done**, everything went fine.
-
-   A line starting with **Error:** means the install stopped there. Your current version keeps running, and the
-   half-copied one is never started.
-   - **Failed while copying** (`Read-back mismatch`, `Command failed`, `Timeout`): click **Install / Update** again. It
-     continues where it stopped and skips the files that are already fine.
-   - **Failed before copying** (`No connection`, `Login failed`, `Unsupported head unit`): check the cable, the
-     ignition, the IP address and the password, then try again.
-   - **Payload damaged**: the download is broken, so get the installer again.
-   - **Still not working:** click **Save diagnostic logs** and attach the zip to a
-     [bug report](../../discussions/new?category=bug-reports).
-4. **Restart the head unit** with **Reboot head unit** in the installer. You can also hold the power button for 30-60
-   seconds, but that does not work on every unit.
-5. **Plug in your phone.** CarPlay / Android Auto opens by itself the first time a phone connects after the car starts.
-   After that, **hold BACK** on any iDrive screen to open it again; MENU takes you back to iDrive.
-
-**Updating:** run the installer of the new version the same way. Your settings stay.
-
-**Removing:** click **Uninstall** in the installer, then restart the head unit.
-
-</details>
 
 ## Testers welcome
 
