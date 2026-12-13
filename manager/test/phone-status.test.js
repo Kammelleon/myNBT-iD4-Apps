@@ -12,27 +12,21 @@ const { refused, readsOnly } = require('#nbt/phone/command-safety');
 
 const ROOT = resolve(__dirname, '../..');
 const apps = discoverApps(ROOT);
-const phone = apps.get('carplay');
+const phone = apps.get('android-auto-and-carplay');
 const quiet = () => {};
 
-test('CarPlay and Android Auto share the same package and have preview cards', async () => {
-  const android = apps.get('android-auto');
-  assert.equal(phone.name, 'CarPlay');
-  assert.equal(android.name, 'Android Auto');
+test('Android Auto and CarPlay are one app with one package and a preview card', async () => {
+  assert.equal(phone.name, 'Android Auto and CarPlay');
   assert.equal(phone.payloadFolder, 'phone');
-  assert.equal(android.payloadFolder, phone.payloadFolder);
-  assert.equal(android.packageNote, phone.packageNote);
+  assert.ok(!apps.has('carplay') && !apps.has('android-auto'));
   for (const method of ['remote', 'loadPayload', 'install', 'uninstall', 'status', 'saveLogs', 'fileCount']) {
     assert.equal(typeof phone[method], 'function');
-    assert.equal(android[method], phone[method]);
   }
   assert.equal(phone.fileCount(join(ROOT, 'build', 'missing-phone-payload')), 0);
-  for (const app of [phone, android]) {
-    const png = await fs.readFile(fileURLToPath(app.image));
-    assert.equal(png.toString('ascii', 12, 16), 'IHDR');
-    assert.equal(png.readUInt32BE(16), 1280);
-    assert.equal(png.readUInt32BE(20), 480);
-  }
+  const png = await fs.readFile(fileURLToPath(phone.image));
+  assert.equal(png.toString('ascii', 12, 16), 'IHDR');
+  assert.equal(png.readUInt32BE(16), 1280);
+  assert.equal(png.readUInt32BE(20), 480);
 });
 
 function scripted(answers, commands) {

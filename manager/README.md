@@ -69,10 +69,10 @@ The temperature painter shows elapsed engine time and freezes the warm-up time w
 Manager installs the painter and removes the old image archive during an update.
 See the [app guide](../apps/engine-temperatures/README.md) for the display references and color thresholds.
 
-### CarPlay and Android Auto
+### Android Auto and CarPlay
 
-CarPlay connects an iPhone over USB. Android Auto connects an Android phone. Both use the same phone package, so
-installing, updating or removing either one does the same for both. Use the Apps Manager or the
+One app installs both: Android Auto starts with an Android phone, CarPlay with an iPhone, both over USB. Use the
+Apps Manager or the
 [older Python installer](../installer/README.md).
 
 ## NBT iD4 Apps Manager

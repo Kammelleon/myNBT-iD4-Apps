@@ -710,7 +710,7 @@ PRIVACY_RULES = [
      rb'\1:xx:xx:xx'),
     # a name may have a quotation mark in it: up to the mark that is followed by what follows a name in that line
     ('phone name', re.compile(rb'(?<![A-Za-z])name: "[^\r\n]*?"(?=, [A-Za-z]+: |[ \t]*[}\r\n]|$)'), rb'name: "<removed>"'),
-    # nbt_carplay's own lines (apps/carplay): airplay: iPhone "<name>" (...);  Wi-Fi "<network name>", channel ...;
+    # nbt_carplay's own lines (apps/android-auto-and-carplay/carplay): airplay: iPhone "<name>" (...);  Wi-Fi "<network name>", channel ...;
     # InitiateCall <number as dialled, with or without +> (nbt_knob, ...);  pair: ... (HostID <id>);
     # airplay: identity <id>, key ...;  airplay: pair-setup M5 / pair-verify ...: iPhone <id> ...
     ('phone name', re.compile(rb'(?<![A-Za-z])iPhone "[^\r\n]*"(?= \()'), rb'iPhone "<removed>"'),

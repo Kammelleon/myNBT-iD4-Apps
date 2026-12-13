@@ -1,7 +1,0 @@
-{
-  "name": "Android Auto",
-  "description": "Android Auto from an Android phone on the USB cable.",
-  "image": "docs/images/android-auto.png",
-  "license": "PolyForm-Noncommercial-1.0.0",
-  "installer": "installer/descriptor.js"
-}

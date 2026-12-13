@@ -68,8 +68,8 @@ static int kd_main(int argc, const char* const* argv)
     _exit(run());
 }
 
-/* g_box.posted on CLOCK_MONOTONIC, as nbt_carplay's cond_init_mono() (apps/carplay/util/util.h), which runs on
- * the same head unit; -1 when there is no condition variable at all */
+/* g_box.posted on CLOCK_MONOTONIC like cond_init_mono() in apps/android-auto-and-carplay/carplay/util/util.h;
+ * -1 when there is no condition variable at all */
 static int posted_cond_init(void)
 {
     pthread_condattr_t a;

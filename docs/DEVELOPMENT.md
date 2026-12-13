@@ -256,7 +256,7 @@ What `build_all.py` puts together and `tools/build/build_qnx.py` compiles:
 | Step | What |
 |---|---|
 | Mbed TLS 3.6.7 | release archive + `tools/build/mbedtls_legacy_time.py` (old phone certificate dates) + QNX config (no AES-NI/ASM/PadLock), static libraries |
-| NBT-AAD core `libnbt_aa_core.a` | upstream `milestone-7/src` + `tools/build/aa_session_overlay.py` + `apps/android-auto/patches/*.patch` + our `aa_cryptor_mbedtls.cpp` (Mbed TLS instead of OpenSSL) |
+| NBT-AAD core `libnbt_aa_core.a` | upstream `milestone-7/src` + `tools/build/aa_session_overlay.py` + `apps/android-auto-and-carplay/android-auto/patches/*.patch` + our `aa_cryptor_mbedtls.cpp` (Mbed TLS instead of OpenSSL) |
 | `oneplus_native` | `oneplus_aoa.c` (`-DNBT_AA_TLS_HANDSHAKE -DNBT_AA_CAPTURE`), `aa_video_capture.cpp`, `tls_usb_probe.cpp` + core + Mbed TLS, `-lsocket -lm -lusbdi` |
 | `native_service`, `decode_runner` | C, `-O2` |
 | `fifo_http`, `accessory_window` | C, no optimisation (as shipped) |

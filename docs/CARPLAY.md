@@ -4,7 +4,7 @@
 
 Wired CarPlay on the original NBT, through its own USB port and its own Apple authentication chip: no adapter. Works
 in the developer's car since 2026-11-23 (BMW F30, iPhone 15 Pro Max, iOS 17.7.2): picture, sound, the iDrive
-controller, Siri, the car microphone, calls and the parking assistant. The program is `nbt_carplay` (`apps/carplay/`,
+controller, Siri, the car microphone, calls and the parking assistant. The program is `nbt_carplay` (`apps/android-auto-and-carplay/carplay/`,
 GPLv3); the picture is shown by `nbt_decoder` as for Android Auto ([DECODER.md](DECODER.md)).
 
 Wireless CarPlay: not with wired-to-wireless adapters (they need a USB role switch); see [WIRELESS.md](WIRELESS.md).
@@ -82,7 +82,7 @@ When the iPhone is also the car's Bluetooth telephone, a call on CarPlay still m
 `090`, which mutes our outputs; its sound comes from the hands-free engine natp (`/opt/speech/bin/natp`), which writes
 the io-amp input `input_stereo_4` and reads the microphone `output_multich_0` during the call (car 2026-12-01). With the
 call on CarPlay that sound is silence. nbt_carplay puts the telephony stream, 48 kHz mono, in shared memory
-`/dev/shmem/nbt-cp-call` (`apps/carplay/calls/callshm/callshm.h`); `libnbt_a2i_shim.so`, loaded into natp in place of `liba2i_client.so`, writes it
+`/dev/shmem/nbt-cp-call` (`apps/android-auto-and-carplay/carplay/calls/callshm/callshm.h`); `libnbt_a2i_shim.so`, loaded into natp in place of `liba2i_client.so`, writes it
 into channel 2 of natp's `input_stereo_4` buffers (the downlink to the amplifier) while it is fresh, so the call plays over
 `090` with the car's call volume. Channel 1, the Bluetooth uplink to the phone's Bluetooth link, is left as natp wrote it
 (2026-12-03, not car-tested, no audible change expected; until then the call's sound went into both channels). When natp
@@ -92,14 +92,14 @@ unchanged.
 
 The microphone bus `/output_multich_0` gives its buffers to one reader: when natp opened it first for the call, our
 capture got nothing (car 2026-12-01; the cause of the calls without microphone). The shim copies natp's capture to
-`/dev/shmem/nbt-cp-mic`; apps/carplay/audio/mic.c takes it from there whenever it comes, its own capture otherwise (Siri, calls the car
+`/dev/shmem/nbt-cp-mic`; apps/android-auto-and-carplay/carplay/audio/mic.c takes it from there whenever it comes, its own capture otherwise (Siri, calls the car
 does not have, a boot without the shim).
 
 natp's channels (`natp.cfg`): `output_multich_0` carries microphone 2, microphone 1, a reference (unused on the NBT) and
 the Bluetooth downlink; natp writes the Bluetooth uplink (both microphones, echo cancelled against that downlink, noise
 reduced) to `input_stereo_4` channel 1 and the downlink for the amplifier to channel 2. During a CarPlay call the shim
 puts the call's sound into the downlink channel of natp's capture (only if its buffers can be written, checked once per
-open), so natp's echo canceller has the far end, and copies natp's uplink to `/dev/shmem/nbt-cp-mic`; apps/carplay/audio/mic.c sends that
+open), so natp's echo canceller has the far end, and copies natp's uplink to `/dev/shmem/nbt-cp-mic`; apps/android-auto-and-carplay/carplay/audio/mic.c sends that
 to the iPhone while it comes (`NBT_MIC_HF_GAIN`, default 1), the raw microphones otherwise. `/fs/ram3/nbt-cp-mic-raw`
 present: neither (the raw microphones, as before). For a call (main audio stream `telephony`) our own capture opens
 only after up to 1.5 s without natp's: the iPhone starts the microphone with the dialling, before natp opens the bus
@@ -108,15 +108,15 @@ only after up to 1.5 s without natp's: the iPhone starts the microphone with the
 Siri (not car-tested, 2026-12-02; from a reader's notes on the decompiled NBT): natp can put out the microphones noise
 reduced (no echo cancelling) on `/output_mono_MIC_Prepro` (44.1 kHz mono) when handsfreed runs its scenario
 `AmxServerRecognition`, through the official DSI interface (`DSCPSpeechHandsfreeAudio`, `Nuance_ATP_Audio_Service` 1.0,
-request 3 add / 4 remove). When Siri's microphone opens, apps/carplay/audio/mic.c writes `/fs/ram3/nbt-cp-siri-mic-want`; nbt_knob adds
-the scenario and writes `/fs/ram3/nbt-cp-siri-mic-ok` once handsfreed accepts it; apps/carplay/audio/mic.c, waiting up to 0.8 s before
+request 3 add / 4 remove). When Siri's microphone opens, apps/android-auto-and-carplay/carplay/audio/mic.c writes `/fs/ram3/nbt-cp-siri-mic-want`; nbt_knob adds
+the scenario and writes `/fs/ram3/nbt-cp-siri-mic-ok` once handsfreed accepts it; apps/android-auto-and-carplay/carplay/audio/mic.c, waiting up to 0.8 s before
 opening anything (one reader per bus), then captures `MIC_Prepro` (`NBT_MIC_PREPRO_GAIN`, default 1), the raw
 microphones otherwise. Never while a telephone connection is in 100E's table: Bluetooth ring 093 / second phone 163,
 Bluetooth call 090 / 160, eCall 015, telematics 048 / 065, A4A / voice interaction 1e0 / 1e6 / 1ec (2026-12-03, the list
 from the knowledge base shared with us; before only 090, 093, 160, 048, 065), nor while the iPhone reports a call
 (`/fs/ram3/nbt-aa-phonecall`, from ringing / dialling on): the scenario also writes `input_stereo_4` channel 2, which the
 car's own ring player needs. One appearing removes the scenario at once (also the iPhone's call, before 093 / 090 come)
-and apps/carplay/audio/mic.c goes back to the raw microphones. Refused or unanswered: the
+and apps/android-auto-and-carplay/carplay/audio/mic.c goes back to the raw microphones. Refused or unanswered: the
 raw microphones, asked again after 60 s. `NBT_SIRI_PREPRO=0` (nbt_knob) / `NBT_MIC_PREPRO=0` (nbt_carplay) off. Log
 lines `[Siri]` in knob.log, `mic: Siri:` in the CarPlay log.
 
@@ -161,7 +161,7 @@ collect in the car: [CAR_INPUTS.md](CAR_INPUTS.md). In detail:
   ([CAR_INPUTS.md](CAR_INPUTS.md#nad-16k)). The CarPlay log's first line of the mode: `tel: Maintain Bluetooth off`.
   Wireless CarPlay keeps its Opus formats: the voice comes decoded at 48 kHz and is brought down to the NAD rate with
   averaging (a simple low-pass), the uplink goes up to the microphone's Opus rate.
-- The call plan (`apps/carplay/calls/callplan/callplan.c`, pure logic, host test `apps/carplay/calls/callplan/test_callplan_host.c`): from the iPhone's call state and its
+- The call plan (`apps/android-auto-and-carplay/carplay/calls/callplan/callplan.c`, pure logic, host test `apps/android-auto-and-carplay/carplay/calls/callplan/test_callplan_host.c`): from the iPhone's call state and its
   telephony stream, when the ring and the call paths go up and down. Phases idle, ring prep, ringing, answered, up
   prep, active. Ringing (incoming): our microphone and its scenario released first (at most 1.5 s), CarPlay on screen,
   then the ring path; connecting / active: the ring stops at once; the telephony stream: the call path (after the
@@ -170,7 +170,7 @@ collect in the car: [CAR_INPUTS.md](CAR_INPUTS.md). In detail:
   ringing and end leave the first alone; when it becomes the call, the paths stay. A path that fails goes down and is
   not tried again until the call is over; its sound then plays in the media mix as before (never silent). A telephone
   connection of someone else: everything down, nothing up while it lasts. Not car-tested.
-- The runtime (`apps/carplay/calls/calls.c`, wired and wireless; wireless was left out until the car showed 2026-12-03 that the user's
+- The runtime (`apps/android-auto-and-carplay/carplay/calls/calls.c`, wired and wireless; wireless was left out until the car showed 2026-12-03 that the user's
   CarPlay is wireless, its calls then stayed in the media mix at the entertainment volume): the plan gets the iPhone's call state (with its CallUUID) and the telephony
   stream's opening and end; the ringtone (`alert`) and the voice (`telephony`) go to their paths while those are up,
   nowhere while they come up, and to the media mix as before otherwise. One worker thread carries the plan's actions
@@ -203,7 +203,7 @@ collect in the car: [CAR_INPUTS.md](CAR_INPUTS.md). In detail:
   the focus, unregisters, and removes the scenario (if it was answered 0 or not at all). Whether handsfreed accepts
   our scenario requests at all: [CAR_INPUTS.md](CAR_INPUTS.md#handsfreed-scenarios).
 - Microphone: from the ringing (or the telephony stream of a call dialled out) to the end of the call the plan holds
-  the microphone: apps/carplay/audio/mic.c closes its own capture and does not ask for Siri's scenario (nbt_knob removes it), since a
+  the microphone: apps/android-auto-and-carplay/carplay/audio/mic.c closes its own capture and does not ask for Siri's scenario (nbt_knob removes it), since a
   capture bus is served to its first reader only and natp's call scenario needs the microphones; the ring and call
   paths wait for that (at most 1.5 s). During the call the iPhone gets natp's uplink from `/output_mono_3`, and 20 ms of
   silence whenever nothing came for 40 ms (a steady stream, or the far end hears nothing). Afterwards, or when the call
@@ -260,14 +260,14 @@ the keys come from nbt_knob's `input.fifo`, as for Android Auto. One run = one i
 
 | Part | What it does |
 | --- | --- |
-| `apps/carplay/usb/usb.c` | The CarPlay configuration (vendor request 0x52 if needed), the multiplexor's pipes, the NCM function's data interface (alternate 1) and its MAC address. If the USB stack does not report the new interfaces within 3 s, it connects again. An iPhone plugged in at boot is taken by the car's iPod handlers (`io-fs-media` / `io-audio -dipod`, started by `vdev-medialaunch`); when an interface is held ("Resource busy"), the handlers of the device that said so are ended. An iPhone that keeps re-connecting is waited for (2 s without a change) and its removed instances are skipped, so a gone device number no longer counts as held (reported in PR #5, bench NBT_L15184A; not car-tested) |
-| `apps/carplay/link/lockdown/lockdown.c` | Multiplexor, lockdown, pairing (the record is kept; an iPhone that forgot it is paired again), TLS session (its contexts freed after a failed handshake, before a session is started again and at the end), `com.apple.carkit.service` |
-| `apps/carplay/link/iap2/iap2.c`, `apps/carplay/link/acp/acp.c` | iAP2 link, identification, authentication with the chip, power, subscriptions, HID media remote, CarPlayStartSession for each CarPlayAvailability; NowPlaying -> `/fs/ram3/nbt-aa-media`; CallStateUpdate -> the call state (an update with an empty or unknown status is ignored, the state stays: 2026-12-03, not car-tested) |
-| `apps/carplay/net/ncm.c`, `apps/carplay/net/lwip.c`, `lwip_port/` | NTB16 blocks <-> Ethernet frames <-> lwIP 2.2.1 inside the process (the car's network is not touched), IPv6 link-local address from the MAC. Frames out go through a queue of 128 and a sender thread of their own, so a slow USB write never holds lwIP's thread (a full queue drops the frame, TCP sends it again; 2026-12-03, host-tested with `apps/carplay/net/test_ncm_host.c`, not car-tested) |
-| `apps/carplay/airplay/airplay.c`, `apps/carplay/airplay/bplist/bplist.c`, `apps/carplay/airplay/crypto/crypto.c` | AirPlay: /info (1280x480, knob, no touch), pair-setup (SRP, PIN 3939, Ed25519 with Monocypher; the iPhone's proof compared in constant time, the SRP secrets and the session's keys wiped after use), pair-verify (X25519), encrypted control connection, auth-setup (the chip), SETUP, event connection, timing, feedback. The screen, sound and microphone belong to the last connection that finished pair-verify: an older one's SETUP of streams is refused (403), its TEARDOWN and its end leave them alone (2026-12-03, not car-tested) |
-| `apps/carplay/screen/screen.c` | Screen stream (type 110) decrypted, AVCC -> Annex B with an access unit delimiter after each frame. On a still screen the iPhone sends no frames, so after 3 s without one it is asked for a key frame (nbt_decoder hides its window after 5 s without a picture) |
-| `apps/carplay/audio/audio.c`, `apps/carplay/audio/mic.c` | LPCM streams -> 48 kHz stereo -> media `input_multich_0` as source `f3` (8 channels, 44.1 kHz, since 2026-12-06; `input_stereo_1` / `f6` before); prompts on it too or, while another source plays, `input_stereo_3` over b8 (as for Android Auto); microphone `/output_multich_0` -> the iPhone |
-| `apps/carplay/input/input.c` | Knob turns -> knob wheel, tilts -> knob x / y, push -> select, BACK -> back, media keys -> media HID, voice -> Siri, the steering wheel phone button (79) -> the telephony HID: hook switch while a call rings or is held, drop while one is dialled or active (`call ringing` / `call active` lines from the iPhone's CallStateUpdate in the log). `NBT_KNOB_INVERT=1` turns the wheel around |
+| `apps/android-auto-and-carplay/carplay/usb/usb.c` | The CarPlay configuration (vendor request 0x52 if needed), the multiplexor's pipes, the NCM function's data interface (alternate 1) and its MAC address. If the USB stack does not report the new interfaces within 3 s, it connects again. An iPhone plugged in at boot is taken by the car's iPod handlers (`io-fs-media` / `io-audio -dipod`, started by `vdev-medialaunch`); when an interface is held ("Resource busy"), the handlers of the device that said so are ended. An iPhone that keeps re-connecting is waited for (2 s without a change) and its removed instances are skipped, so a gone device number no longer counts as held (reported in PR #5, bench NBT_L15184A; not car-tested) |
+| `apps/android-auto-and-carplay/carplay/link/lockdown/lockdown.c` | Multiplexor, lockdown, pairing (the record is kept; an iPhone that forgot it is paired again), TLS session (its contexts freed after a failed handshake, before a session is started again and at the end), `com.apple.carkit.service` |
+| `apps/android-auto-and-carplay/carplay/link/iap2/iap2.c`, `apps/android-auto-and-carplay/carplay/link/acp/acp.c` | iAP2 link, identification, authentication with the chip, power, subscriptions, HID media remote, CarPlayStartSession for each CarPlayAvailability; NowPlaying -> `/fs/ram3/nbt-aa-media`; CallStateUpdate -> the call state (an update with an empty or unknown status is ignored, the state stays: 2026-12-03, not car-tested) |
+| `apps/android-auto-and-carplay/carplay/net/ncm.c`, `apps/android-auto-and-carplay/carplay/net/lwip.c`, `lwip_port/` | NTB16 blocks <-> Ethernet frames <-> lwIP 2.2.1 inside the process (the car's network is not touched), IPv6 link-local address from the MAC. Frames out go through a queue of 128 and a sender thread of their own, so a slow USB write never holds lwIP's thread (a full queue drops the frame, TCP sends it again; 2026-12-03, host-tested with `apps/android-auto-and-carplay/carplay/net/test_ncm_host.c`, not car-tested) |
+| `apps/android-auto-and-carplay/carplay/airplay/airplay.c`, `apps/android-auto-and-carplay/carplay/airplay/bplist/bplist.c`, `apps/android-auto-and-carplay/carplay/airplay/crypto/crypto.c` | AirPlay: /info (1280x480, knob, no touch), pair-setup (SRP, PIN 3939, Ed25519 with Monocypher; the iPhone's proof compared in constant time, the SRP secrets and the session's keys wiped after use), pair-verify (X25519), encrypted control connection, auth-setup (the chip), SETUP, event connection, timing, feedback. The screen, sound and microphone belong to the last connection that finished pair-verify: an older one's SETUP of streams is refused (403), its TEARDOWN and its end leave them alone (2026-12-03, not car-tested) |
+| `apps/android-auto-and-carplay/carplay/screen/screen.c` | Screen stream (type 110) decrypted, AVCC -> Annex B with an access unit delimiter after each frame. On a still screen the iPhone sends no frames, so after 3 s without one it is asked for a key frame (nbt_decoder hides its window after 5 s without a picture) |
+| `apps/android-auto-and-carplay/carplay/audio/audio.c`, `apps/android-auto-and-carplay/carplay/audio/mic.c` | LPCM streams -> 48 kHz stereo -> media `input_multich_0` as source `f3` (8 channels, 44.1 kHz, since 2026-12-06; `input_stereo_1` / `f6` before); prompts on it too or, while another source plays, `input_stereo_3` over b8 (as for Android Auto); microphone `/output_multich_0` -> the iPhone |
+| `apps/android-auto-and-carplay/carplay/input/input.c` | Knob turns -> knob wheel, tilts -> knob x / y, push -> select, BACK -> back, media keys -> media HID, voice -> Siri, the steering wheel phone button (79) -> the telephony HID: hook switch while a call rings or is held, drop while one is dialled or active (`call ringing` / `call active` lines from the iPhone's CallStateUpdate in the log). `NBT_KNOB_INVERT=1` turns the wheel around |
 
 ## Debugging
 
@@ -286,13 +286,13 @@ one WAV per audio stream. `--fifo none` writes no picture; also `--no-audio`, `-
 version, certificate and a test signature), `usb` (the iPhone's USB configurations), `usb carplay` (the same after
 the vendor request), `lockdown`, `carkit`.
 
-On a PC: `apps/carplay/net/test_ncm_host.c` (two lwIP stacks over NTB16 in random pieces: neighbour discovery, 2 MB TCP
-echo, UDP) and `apps/carplay/airplay/test_airplay_host.c` with `tools/test/carplay_test.py` (the iPhone's side of /info, pairing,
+On a PC: `apps/android-auto-and-carplay/carplay/net/test_ncm_host.c` (two lwIP stacks over NTB16 in random pieces: neighbour discovery, 2 MB TCP
+echo, UDP) and `apps/android-auto-and-carplay/carplay/airplay/test_airplay_host.c` with `tools/test/carplay_test.py` (the iPhone's side of /info, pairing,
 encrypted control, auth-setup, SETUP, screen frames, audio packets, event connection, timing, feedback, TEARDOWN).
-`apps/carplay/calls/callplan/test_callplan_host.c` runs the call plan through the iPhone's call sequences (72 checks).
-`apps/carplay/airplay/bplist/test_bplist_host.c` checks the binary property lists alone (strings with emoji both ways, a count larger
+`apps/android-auto-and-carplay/carplay/calls/callplan/test_callplan_host.c` runs the call plan through the iPhone's call sequences (72 checks).
+`apps/android-auto-and-carplay/carplay/airplay/bplist/test_bplist_host.c` checks the binary property lists alone (strings with emoji both ways, a count larger
 than the data, references that expand without end); the build line is in its header.
-`apps/carplay/input/test_input_host.c` checks the knob reports made from the key lines (a tilt: the end of the axis, rest
+`apps/android-auto-and-carplay/carplay/input/test_input_host.c` checks the knob reports made from the key lines (a tilt: the end of the axis, rest
 80 ms later, nothing on the release; turns, push and BACK as before); the build line is in its header.
 
 ## Notes

@@ -4,9 +4,9 @@
 #include <unistd.h>
 
 #include "runtime/supervisor/phone_loop.h"
-#include "apps/android-auto/launch/android_session.h"
-#include "apps/android-auto/launch/android_usb.h"
-#include "apps/carplay/launch/carplay_session.h"
+#include "apps/android-auto-and-carplay/android-auto/launch/android_session.h"
+#include "apps/android-auto-and-carplay/android-auto/launch/android_usb.h"
+#include "apps/android-auto-and-carplay/carplay/launch/carplay_session.h"
 #include "core/supervisor/child.h"
 #include "core/base/clock.h"
 #include "core/supervisor/phone_ignored.h"

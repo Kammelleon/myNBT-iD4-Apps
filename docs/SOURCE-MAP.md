@@ -9,7 +9,7 @@ Old experiments and unused sources are on the `attic` branch.
 | Folder | What is in it |
 |---|---|
 | `runtime/` | one folder per program of the package that is not a phone plugin; `runtime/boot/` holds the package's shell scripts |
-| `apps/carplay/`, `apps/android-auto/` | the two phone sessions |
+| `apps/android-auto-and-carplay/carplay/`, `apps/android-auto-and-carplay/android-auto/` | the two phone sessions |
 | `core/contract/` | the names of the files the programs share in `/fs/ram3`, one header per topic |
 | `platform/most-dsi/` | the MOST/DSI client and iDrive controller decoder from NBT-AAD |
 | `third_party/ffmpeg-config/` | FFmpeg's configuration for `nbt_decoder` |
@@ -51,7 +51,7 @@ settings, and the slots `slot-a/` and `slot-b/`, each a complete version) and `/
 | Program | Sources | Notes |
 |---|---|---|
 | `native_service` | `runtime/supervisor/nbt_native_service.c` | Start here: the file header explains the whole session flow and the mode files. |
-| `oneplus_native` | `apps/android-auto/oneplus_aoa.c` (main, USB/AOA), `apps/android-auto/tls_usb_probe.cpp` (TLS over USB), `apps/android-auto/aa_video_capture.cpp` (session glue: video queue, controller input, navigation), `apps/android-auto/aa_cryptor_mbedtls.cpp` + the NBT-AAD core | Built with `-DNBT_AA_TLS_HANDSHAKE -DNBT_AA_CAPTURE`. |
+| `oneplus_native` | `apps/android-auto-and-carplay/android-auto/oneplus_aoa.c` (main, USB/AOA), `apps/android-auto-and-carplay/android-auto/tls_usb_probe.cpp` (TLS over USB), `apps/android-auto-and-carplay/android-auto/aa_video_capture.cpp` (session glue: video queue, controller input, navigation), `apps/android-auto-and-carplay/android-auto/aa_cryptor_mbedtls.cpp` + the NBT-AAD core | Built with `-DNBT_AA_TLS_HANDSHAKE -DNBT_AA_CAPTURE`. |
 | `fifo_http` | `runtime/legacy-video/nbt_fifo_http.c` | |
 | `decode_runner` | `runtime/legacy-video/nbt_decode_runner.c` | Explains the NmeCmdLine options and why decoding stays in software. |
 | `accessory_window` | `runtime/legacy-video/accessory_window.c` | Adapted from NBT-AAD. |
@@ -59,8 +59,8 @@ settings, and the slots `slot-a/` and `slot-b/`, each a complete version) and `/
 | `nbt_hwvideo` | `runtime/legacy-video/nbt_hwvideo.cpp` + `platform/most-dsi/` | Background: [HW-VIDEO-PATH.md](HW-VIDEO-PATH.md). |
 | `nbt_decoder` | `runtime/decoder/` + FFmpeg 2.8.22 (`third_party/ffmpeg-config/`, `tools/build/ffmpeg_qnx.py`, `tools/build/build_qnx.py`) | Decoder mode (default, `decoder.off` = the old path). Background: [DECODER.md](DECODER.md). |
 | `nbt_cluster` | `runtime/cluster/nbt_cluster.cpp` + `platform/most-dsi/` | This project's version (roundabout exits and lanes for CarPlay). Background: [CLUSTER-HUDTERMINAL.md](CLUSTER-HUDTERMINAL.md). |
-| `nbt_carplay` | `apps/carplay/` + lwIP, Monocypher, Mbed TLS, libopus, FAAD2 | An iPhone instead of an Android phone: the whole CarPlay session, same FIFOs and state files. GPLv3. Its route guidance for the cluster (`apps/carplay/link/iap2/iap2.c`, `nav.state`) is this project's. Background: [CARPLAY.md](CARPLAY.md). |
-| `libnbt_a2i_shim.so` | `apps/carplay/calls/a2i/shim.c`, `runtime/boot/nbt-a2i-shim.sh` | CarPlay calls in the car's hands-free audio while "Maintain Bluetooth" is ticked. GPLv3. |
+| `nbt_carplay` | `apps/android-auto-and-carplay/carplay/` + lwIP, Monocypher, Mbed TLS, libopus, FAAD2 | An iPhone instead of an Android phone: the whole CarPlay session, same FIFOs and state files. GPLv3. Its route guidance for the cluster (`apps/android-auto-and-carplay/carplay/link/iap2/iap2.c`, `nav.state`) is this project's. Background: [CARPLAY.md](CARPLAY.md). |
+| `libnbt_a2i_shim.so` | `apps/android-auto-and-carplay/carplay/calls/a2i/shim.c`, `runtime/boot/nbt-a2i-shim.sh` | CarPlay calls in the car's hands-free audio while "Maintain Bluetooth" is ticked. GPLv3. |
 | `nbt_reset` | `runtime/reset/nbt_reset.c` | "Restart system": diagnostic reset through the car's gateway. GPLv3. [runtime/reset/README.md](../runtime/reset/README.md). |
 | `libNbtAndroidAutoMain.so` | `runtime/hmi-plugin/` (`aa_entry_plugin.cpp`, `nbt_image_abi.hpp`, `NbtAndroidAuto.xml`, `make_aa_entry_resources.py`) | The plugin, in a slot. Links against two libraries from the head unit (see DEVELOPMENT.md). |
 | `libNbtAndroidAuto.so` | `runtime/hmi-loader/aa_loader.c`, `runtime/hmi-plugin/NbtAndroidAuto.manifest` | The loader iDrive loads: picks the slot, the USB stick, the broken mark; no library named. |
@@ -87,24 +87,24 @@ The protocol itself (version exchange, TLS, service discovery, channels) is **NB
 ([Sq00ky/Supra-iDrive6-Android-Auto](https://github.com/Sq00ky/Supra-iDrive6-Android-Auto), `milestone-7/src`, commit
 `41975f2`). It is compiled from that upstream checkout with these changes:
 
-- `apps/android-auto/aa_cryptor_mbedtls.cpp` replaces upstream `aa_cryptor.cpp` (Mbed TLS 3.6.7 instead of OpenSSL).
+- `apps/android-auto-and-carplay/android-auto/aa_cryptor_mbedtls.cpp` replaces upstream `aa_cryptor.cpp` (Mbed TLS 3.6.7 instead of OpenSSL).
 - `tools/build/aa_session_overlay.py` applies checked edits to upstream `aa_session.cpp` (stricter phase checks, TLS errors).
-- [apps/android-auto/patches/nbt-aad-aa_session-byebye.patch](../apps/android-auto/patches/) adds the clean session end (`postByeBye`, ByeByeRequest /
+- [apps/android-auto-and-carplay/android-auto/patches/nbt-aad-aa_session-byebye.patch](../apps/android-auto-and-carplay/android-auto/patches/) adds the clean session end (`postByeBye`, ByeByeRequest /
   ByeByeResponse) that `aa_video_capture.cpp` uses.
-- [apps/android-auto/patches/nbt-aad-sdr_builder-pixel-aspect.patch](../apps/android-auto/patches/) adds the pixel aspect ratio for the wide picture mode.
-- [apps/android-auto/patches/nbt-aad-sdr_builder-video-fps.patch](../apps/android-auto/patches/) lets the service ask the phone for 60 fps (`NBT_VID_FPS`).
-- [apps/android-auto/patches/nbt-aad-sdr_builder-driver-position.patch](../apps/android-auto/patches/) sends the driver's position (left / right) from
+- [apps/android-auto-and-carplay/android-auto/patches/nbt-aad-sdr_builder-pixel-aspect.patch](../apps/android-auto-and-carplay/android-auto/patches/) adds the pixel aspect ratio for the wide picture mode.
+- [apps/android-auto-and-carplay/android-auto/patches/nbt-aad-sdr_builder-video-fps.patch](../apps/android-auto-and-carplay/android-auto/patches/) lets the service ask the phone for 60 fps (`NBT_VID_FPS`).
+- [apps/android-auto-and-carplay/android-auto/patches/nbt-aad-sdr_builder-driver-position.patch](../apps/android-auto-and-carplay/android-auto/patches/) sends the driver's position (left / right) from
   `NBT_DRIVER_POSITION` (native_service: the car's driving side).
-- [apps/android-auto/patches/nbt-aad-aa_session-video-acks.patch](../apps/android-auto/patches/) acknowledges video frames once the decoder took them (flow control).
+- [apps/android-auto-and-carplay/android-auto/patches/nbt-aad-aa_session-video-acks.patch](../apps/android-auto-and-carplay/android-auto/patches/) acknowledges video frames once the decoder took them (flow control).
 
 `tools/build/build_all.py` applies all of this automatically and builds every program (see DEVELOPMENT.md).
 - `tools/build/mbedtls_legacy_time.py` patches Mbed TLS to accept the old UTCTime format of some phone certificates.
 
 ## Tests and diagnostics (VM)
 
-- `apps/android-auto/test_*.c(pp)`: offline tests run in the QNX VM by `tools/test/Test-QnxTls.py`,
+- `apps/android-auto-and-carplay/android-auto/test_*.c(pp)`: offline tests run in the QNX VM by `tools/test/Test-QnxTls.py`,
   `tools/test/Test-AndroidAutoCore.py` and `tools/test/Test-AndroidAutoSession.py` (TLS in memory, a simulated phone,
   certificate formats, H.264 splitting, decoder supervision).
-- `apps/android-auto/usb_inventory.c`, `connection_inventory.c`, `tls_capabilities.c`: read-only diagnostics used while
+- `apps/android-auto-and-carplay/android-auto/usb_inventory.c`, `connection_inventory.c`, `tls_capabilities.c`: read-only diagnostics used while
   exploring the head unit.
 - `tools/build/hello_nbt.c`: toolchain smoke test (`Makefile`).

@@ -10,7 +10,7 @@ of the SDP build, so the files, their order and their flags are the official bui
 command line: qcc's "-V4.4.2,gcc_ntox86" becomes the cross gcc, "-Wc,-std=gnu99" becomes "-std=gnu99", nbt_carplay's own
 files get -I for the declarations the open sysroot lacks, and the link gets the stubs with the names it lacks and
 -lqnxopen (popen and pclose: in the SDP they come from the static part of libc, the open sysroot has its own).
---source takes apps/carplay from another tree (the release's commit, to compare what the toolchain makes of the same
+--source takes apps/android-auto-and-carplay/carplay from another tree (the release's commit, to compare what the toolchain makes of the same
 source with the release's binary).
 
 Then, in the container (qnx-open-host, the toolchain at /opt/qnx-open, the work folder at /w):
@@ -182,7 +182,7 @@ def shell(args, cwd, work):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("work", type=Path)
-    parser.add_argument("--source", type=Path, default=ROOT, help="the tree whose apps/carplay is built")
+    parser.add_argument("--source", type=Path, default=ROOT, help="the tree whose apps/android-auto-and-carplay/carplay is built")
     parser.add_argument("--again", action="store_true", help="write into a work folder that is already there")
     args = parser.parse_args()
     work = args.work.resolve()
@@ -191,13 +191,13 @@ def main():
     stage = Stage(work)
     add_mbedtls(stage)
     add_carplay_deps(stage)
-    source = args.source.resolve() / "apps" / "carplay"
+    source = args.source.resolve() / "apps" / "android-auto-and-carplay" / "carplay"
     if not source.is_dir():   # a tree from before the new layout
         source = args.source.resolve() / "src" / "carplay"
     count = 0
     for item in sorted(source.rglob("*")):
         if item.is_file() and item.suffix in (".c", ".h"):
-            stage.add("apps/carplay/" + item.relative_to(source).as_posix(), text(item))
+            stage.add("apps/android-auto-and-carplay/carplay/" + item.relative_to(source).as_posix(), text(item))
             count += 1
     contract = args.source.resolve() / "core" / "contract"
     for item in sorted(contract.glob("*.h")) if contract.is_dir() else []:

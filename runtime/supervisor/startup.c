@@ -62,7 +62,8 @@ void start_knob(Service* s)
     /* nbt_knob (optional): observe-only MOST client that writes key lines into input.fifo for the session; it needs
      * /opt/sys/lib (libsys_dsi_colibry.so.3), so it gets its own library path for the fork */
     unlink(RAM3_BT_OFF);   /* no CarPlay session yet (see nbt_knob's Bluetooth audio) */
-    unlink(RAM3_PHONECALL);   /* no call on the iPhone yet (apps/carplay/link/iap2/call.c, nbt_knob) */
+    /* no call on the iPhone yet (apps/android-auto-and-carplay/carplay/link/iap2/call.c, nbt_knob) */
+    unlink(RAM3_PHONECALL);
     if (!access("nbt_knob", X_OK) && (!mkfifo("input.fifo", 0600) || errno == EEXIST)) {
         char* args[] = {"./nbt_knob", 0};
         /* steering-wheel voice button: a long press starts the Google Assistant while Android Auto is on screen, a

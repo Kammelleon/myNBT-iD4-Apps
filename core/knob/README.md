@@ -1,8 +1,8 @@
 <!-- SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 -->
 # core/knob
 
-Shared knob declarations for the program in `runtime/knob/` and its CarPlay part in `apps/carplay/knob/`.
-The definitions live in `runtime/knob/` and `apps/carplay/knob/`, with `log_stamp.cpp` alongside its header here.
+Shared knob declarations for the program in `runtime/knob/` and its CarPlay part in `apps/android-auto-and-carplay/carplay/knob/`.
+The definitions live in `runtime/knob/` and `apps/android-auto-and-carplay/carplay/knob/`, with `log_stamp.cpp` alongside its header here.
 
 Build and run the host tests from the repository root using the commands in their header comments.
 

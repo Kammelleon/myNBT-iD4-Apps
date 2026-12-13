@@ -7,15 +7,15 @@ import re
 from pathlib import Path
 
 LAYERS = ["runtime", "apps", "core", "platform"]
-FOREIGN = ["platform/most-dsi/", "apps/android-auto/session/", "third_party/"]
+FOREIGN = ["platform/most-dsi/", "apps/android-auto-and-carplay/android-auto/session/", "third_party/"]
 # GPL-3.0-only programs may not include core's PolyForm-Noncommercial-1.0.0 folders (see their README.md);
-# apps/carplay/launch/ and apps/carplay/knob/ are PolyForm parts inside the GPL app folder
+# apps/android-auto-and-carplay/carplay/launch/ and apps/android-auto-and-carplay/carplay/knob/ are PolyForm parts inside the GPL app folder
 SHARED_CORE = ["core/base", "core/contract", "core/knob", "core/supervisor"]
 # shared by every iDrive page app: the framework declarations, the startup guard and the page log
 SHARED_PLATFORM = ["platform/idrive"]
 POLYFORM_CORE = ["core/base/", "core/knob/", "core/supervisor/"]
-POLYFORM_IN_GPL = ["apps/carplay/knob/", "apps/carplay/launch/"]
-GPL_PROGRAMS = ["runtime/decoder/", "apps/carplay/", "runtime/reset/", "runtime/hmi-loader/", "runtime/cluster/",
+POLYFORM_IN_GPL = ["apps/android-auto-and-carplay/carplay/knob/", "apps/android-auto-and-carplay/carplay/launch/"]
+GPL_PROGRAMS = ["runtime/decoder/", "apps/android-auto-and-carplay/carplay/", "runtime/reset/", "runtime/hmi-loader/", "runtime/cluster/",
                 "apps/boost-and-torque/reader/"]
 INCLUDE = re.compile(r'^\s*#\s*include\s+(?:"([^"]+)"|<([^>]+)>)')
 DIRECTIVE = re.compile(r"^\s*#\s*include\b")
@@ -106,7 +106,8 @@ def check_include(rel, target, report):
     shared = (any(folder == s or folder.startswith(s + "/") for s in SHARED_CORE + SHARED_PLATFORM)
               or any(target.startswith(f) for f in FOREIGN))
     app_parts = module_of(rel).split("/")
-    plugin_part = folder.split("/")[2:]
+    # a phone app sits one folder deeper, under apps/android-auto-and-carplay
+    plugin_part = folder.split("/")[3 if folder.startswith("apps/android-auto-and-carplay/") else 2:]
     app_interface = (
         own == "runtime" and other == "apps" and len(app_parts) > 1
         and (plugin_part == [app_parts[1]] or (app_parts[1] == "supervisor" and plugin_part == ["launch"]))

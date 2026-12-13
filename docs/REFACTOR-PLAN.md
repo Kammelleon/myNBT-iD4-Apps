@@ -26,7 +26,7 @@ end up in another module once their bodies are read.
 | 3 | One list of `/fs/ram3` names in `core/contract/` | programs identical (done) | no |
 | 4 | Comments and documentation by the rules | programs identical (done) | no |
 | 5 | Splitting the programs into modules, one program at a time | host tests, emulator, stand-ins, then a drive | yes |
-| 6 | CarPlay and Android Auto code out of the shared programs: the supervisor's sessions to `apps/*/launch/` and their modules to `core/supervisor/`, nbt_knob's CarPlay-only call mode to `apps/carplay/knob/` and its headers to `core/knob/`; the iDrive plugin stays as it is | programs identical (done) | no |
+| 6 | CarPlay and Android Auto code out of the shared programs: the supervisor's sessions to `apps/*/launch/` and their modules to `core/supervisor/`, nbt_knob's CarPlay-only call mode to `apps/android-auto-and-carplay/carplay/knob/` and its headers to `core/knob/`; the iDrive plugin stays as it is | programs identical (done) | no |
 
 "Programs identical" means `python tools/build/prove_same_build.py BASE NEW [MORE ...]` reports no difference: every
 built file is the same byte for byte, has the same machine code where only a path compiled into it changed, or is a
@@ -61,8 +61,8 @@ The tables give the target of stage 5. Stage 2 moved whole files, names unchange
 
 | Before | After stage 2 |
 |---|---|
-| `src/carplay/` | `apps/carplay/` |
-| `src/android_auto/` Android Auto files, its tests and diagnostics, `patches/` | `apps/android-auto/` |
+| `src/carplay/` | `apps/android-auto-and-carplay/carplay/` |
+| `src/android_auto/` Android Auto files, its tests and diagnostics, `patches/` | `apps/android-auto-and-carplay/android-auto/` |
 | `src/android_auto/knob/ref/` | `platform/most-dsi/`, one folder: its files include each other as `car/...` and `most/...`, and splitting it would change PolyForm code |
 | `knob/nbt_knob.cpp`, `kombi_list.hpp`, `log_stamp.hpp` and their tests | `runtime/knob/` |
 | `knob/nbt_cluster.cpp` | `runtime/cluster/` |
@@ -101,7 +101,7 @@ The tables give the target of stage 5. Stage 2 moved whole files, names unchange
 
 ### 3.2. CarPlay
 
-Done: the files are in module folders under `apps/carplay/` and the big files are split into thin ones. Function
+Done: the files are in module folders under `apps/android-auto-and-carplay/carplay/` and the big files are split into thin ones. Function
 bodies moved unchanged; long functions are still whole.
 
 | Folder | What is there |
@@ -122,7 +122,7 @@ bodies moved unchanged; long functions are still whole.
 
 ### 3.3. Android Auto
 
-| Today (`src/android_auto/`) | After (`apps/android-auto/`) |
+| Today (`src/android_auto/`) | After (`apps/android-auto-and-carplay/android-auto/`) |
 |---|---|
 | `oneplus_aoa.c` | `runtime/android-auto/` + `usb/aoa.c` |
 | `aa_video_capture.*`, `h264_annexb.hpp`, `h264_sps_timing.hpp` | `video/` |
@@ -150,7 +150,7 @@ package or live script uses them:
 
 Kept, because something still uses them: `audio/nbt_a2i_beep.c` (built as a test program), `src/hello_nbt.c` (the
 `Makefile` and `docs/DEVELOPMENT.md`), `usb_inventory.c`, `connection_inventory.c` and `tls_capabilities.c`
-(`scripts/Test-AndroidAutoCore.py`). Stage 2 put them in `tools/car/`, `tools/build/` and `apps/android-auto/`.
+(`scripts/Test-AndroidAutoCore.py`). Stage 2 put them in `tools/car/`, `tools/build/` and `apps/android-auto-and-carplay/android-auto/`.
 
 `nbt_key.cpp` and `nbt_hmi_peek.c` are built but are diagnostic tools: `tools/car/`.
 

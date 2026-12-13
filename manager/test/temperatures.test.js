@@ -91,7 +91,7 @@ test('bad temperature payload and failed read-back leave the guard unarmed', asy
 
 test('every apps/<id>/app.json names a preview and a license, and an app without an installer is not offered', async () => {
   const root = resolve(__dirname, '../..');
-  for (const id of ['boost-and-torque', 'engine-temperatures', 'carplay', 'android-auto']) {
+  for (const id of ['boost-and-torque', 'engine-temperatures', 'android-auto-and-carplay']) {
     const entry = JSON.parse(await fs.readFile(join(root, 'apps', id, 'app.json'), 'utf8'));
     for (const field of ['name', 'description', 'image', 'license']) assert.equal(typeof entry[field], 'string', id + ' ' + field);
     await fs.access(join(root, 'apps', id, 'LICENSE.md'));

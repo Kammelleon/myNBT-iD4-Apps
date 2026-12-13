@@ -90,9 +90,9 @@ def main():
     for name in OBJECTS:
         collect("src/" + name + ".cpp")
     files["LICENSE.md"] = (reference / "LICENSE.md").read_bytes()
-    for path in ["apps/android-auto/usb_inventory.c", "apps/android-auto/tls_capabilities.c",
-                 "apps/android-auto/connection_inventory.c", "runtime/legacy-video/accessory_window.c",
-                 "apps/android-auto/oneplus_aoa.c"]:
+    for path in ["apps/android-auto-and-carplay/android-auto/usb_inventory.c", "apps/android-auto-and-carplay/android-auto/tls_capabilities.c",
+                 "apps/android-auto-and-carplay/android-auto/connection_inventory.c", "runtime/legacy-video/accessory_window.c",
+                 "apps/android-auto-and-carplay/android-auto/oneplus_aoa.c"]:
         files["diagnostics/" + Path(path).name] = (ROOT / path).read_bytes()
 
     commands = ["set -u", "export QNX_HOST=/usr/qnx650/host/qnx6/x86",

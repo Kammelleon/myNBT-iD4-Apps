@@ -157,7 +157,7 @@ AUX and that pause was ours, it sends PLAY_PAUSE again. MEDIA_PAUSE (127) and ME
 the phone dropped the session and reconnected, while 85 is the key the steering wheel push sends without trouble.
 85 toggles, so music that was already paused would start (unheard) and be paused again on return. The key therefore
 goes out only while the phone reports "playing": the session writes the phone's media state to `/fs/ram3/nbt-aa-media`
-(2 playing, 3 paused; see `apps/android-auto/patches/nbt-aad-aa_session-media-state.patch`). No file means unknown,
+(2 playing, 3 paused; see `apps/android-auto-and-carplay/android-auto/patches/nbt-aad-aa_session-media-state.patch`). No file means unknown,
 and the key goes out as before.
 
 Current source at start: a Get of 03/00 C03 is refused (Error 05). A notification registration with 100E (03/00 fkt 001
@@ -203,7 +203,7 @@ the hold, as after iDrive's call screens). The file holds a code for the plugin:
 | 6 | during the iPhone's call | the plugin's call screen state takes iDrive's jump off |
 | empty | call only over CarPlay, Bluetooth page opened | go back to CarPlay |
 
-During the iPhone's call the button answers or ends the call over CarPlay (`apps/carplay/input/input.c`) and the roller is not kept for
+During the iPhone's call the button answers or ends the call over CarPlay (`apps/android-auto-and-carplay/carplay/input/input.c`) and the roller is not kept for
 iDrive's phone list. With no call, the PHONE key opens the cluster's phone list (recent calls, favourites) on the
 release, and the hook key does not go to the iPhone. The list opens on the release because on the press it appeared
 about 100 ms before the HMI's "Connect telephone", which is sent on the release, and the cluster then showed the HMI's.
@@ -343,7 +343,7 @@ or dialling on), and removed as soon as it does, before 093 or 090 appear.
 play and the call resume all ask first); the driver's own keys are not touched. In the CarPlay-only call mode a call
 whose path failed plays in CarPlay's media mix, so the source goes to CarPlay's for it; without the check the resume
 sends PLAY_PAUSE there and the iPhone starts its music in the middle of the call. Music that played before an iPhone
-call comes back after it through `nbt_carplay` (`apps/carplay/audio/audio.c`).
+call comes back after it through `nbt_carplay` (`apps/android-auto-and-carplay/carplay/audio/audio.c`).
 
 ### Redirect buttons to the phone
 
@@ -352,8 +352,8 @@ call comes back after it through `nbt_carplay` (`apps/carplay/audio/audio.c`).
 
 - Android Auto: its keys MEDIA 65537, TEL 65540, NAV 65538 (declared in the DHU template's `keycodes_supported`;
   `aa_video_capture` lets them through) open its media app, dialer and navigation.
-- CarPlay: TEL opens the Phone app (`/fs/ram3/nbt-cp-ui`, `apps/carplay/calls/calls.c`). NAV and MEDIA use the same keys, which
-  `nbt_carplay` turns into requestUI `maps:` and `music:` (`apps/carplay/input/input.c`; `carplay.nav-url` and `carplay.media-url`
+- CarPlay: TEL opens the Phone app (`/fs/ram3/nbt-cp-ui`, `apps/android-auto-and-carplay/carplay/calls/calls.c`). NAV and MEDIA use the same keys, which
+  `nbt_carplay` turns into requestUI `maps:` and `music:` (`apps/android-auto-and-carplay/carplay/input/input.c`; `carplay.nav-url` and `carplay.media-url`
   replace them).
 
 iDrive gets its own copy of the key and jumps to its own screen (0.06 to 0.21 s for all three on the emulator, about
@@ -367,7 +367,7 @@ iDrive gets its own copy of the key and jumps to its own screen (0.06 to 0.21 s 
 
 The TEL key ("TEL to CarPlay when BT off" ticked) or the PHONE key without a call, in the CarPlay-only call mode with
 CarPlay running, opens CarPlay's Phone app instead of iDrive's Telephone menu, which has no phone here. `nbt_carplay`
-asks the iPhone (`/fs/ram3/nbt-cp-ui`, `apps/carplay/calls/calls.c`); iDrive still jumps to its Telephone menu and the plugin takes it off
+asks the iPhone (`/fs/ram3/nbt-cp-ui`, `apps/android-auto-and-carplay/carplay/calls/calls.c`); iDrive still jumps to its Telephone menu and the plugin takes it off
 again (`nbt-aa-phone-back`): with CarPlay in front code 5 and BACK as soon as our page loses the focus (iDrive's history
 goes straight back to CarPlay); hidden, code 3, MENU, then the show request.
 
@@ -603,7 +603,7 @@ sight. A device without the FBlock answers with an error, nothing else.
 runs on the main thread (`kl::step`, every loop round); the MOST callbacks only queue the steering wheel's events
 (`kl::event`) and note the HMI's lists (`onKombi`).
 
-- Phone (CarPlay-only call mode, "Maintain Bluetooth" unticked, with CarPlay; `nbt_carplay`'s RAM files, `apps/carplay/link/iap2/iap2.c`):
+- Phone (CarPlay-only call mode, "Maintain Bluetooth" unticked, with CarPlay; `nbt_carplay`'s RAM files, `apps/android-auto-and-carplay/carplay/link/iap2/iap2.c`):
   - PHONE without a call: the iPhone's recent calls (names where known), or its favourites first with "Favourites before
     Recent calls" (Advanced, `favourites-first` in the package). The roller moves, its push or PHONE again dials the one in
     focus (`nbt_carplay`: InitiateCall); a long push switches between the two lists. It is shown on the key's release,

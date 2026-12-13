@@ -91,8 +91,9 @@ From upstream, unchanged in this fork:
 road speed, signed torque, coolant and oil temperatures. Its stopwatch opens an acceleration timer for
 0–100, 100–200 and 80–120 km/h. The [Apps Manager](manager/README.md) installs Performance separately.
 
-**CarPlay** connects an iPhone over USB. **Android Auto** connects an Android phone. Both apps share one phone
-package. You can install, update or remove it with the [NBT iD4 Apps Manager](manager/README.md#nbt-id4-apps-manager)
+**Android Auto and CarPlay** is one app ([apps/android-auto-and-carplay](apps/android-auto-and-carplay/README.md)):
+Android Auto starts with an Android phone, CarPlay with an iPhone, both over USB. You can install, update or remove it
+with the [NBT iD4 Apps Manager](manager/README.md#nbt-id4-apps-manager)
 or the [older Python installer](installer/README.md).
 
 ## Install
@@ -106,7 +107,7 @@ or the [older Python installer](installer/README.md).
 Installers of this fork will be published under [Releases](../../releases). Until then, build it from source
 ([docs/DEVELOPMENT.md](docs/DEVELOPMENT.md#building-everything)) or ask at the address above.
 
-In the Apps Manager, connect to the head unit, select **CarPlay** or **Android Auto**, then choose **Install** or
+In the Apps Manager, connect to the head unit, select **Android Auto and CarPlay**, then choose **Install** or
 **Update**. The app panel shows the selected and running slots. Use **Tools → Save logs** for diagnostics.
 After installing, [restart iDrive](runtime/reset/README.md) and hold **BACK** to open the phone app.
 
