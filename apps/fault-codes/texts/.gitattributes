@@ -1,3 +1,0 @@
-# SPDX-License-Identifier: GPL-3.0-only
-# preserve the upstream dictionary bytes in git
-dtc-texts.txt -text

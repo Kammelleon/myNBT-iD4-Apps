@@ -5,7 +5,6 @@ const { loadPayload } = require('#nbt/page-payload');
 const apps = {
   'boost-and-torque': require('#boost/paths'),
   'engine-temperatures': require('../../apps/engine-temperatures/installer/paths'),
-  'fault-codes': require('../../apps/fault-codes/installer/paths'),
 };
 
 async function required(path, label) {
@@ -20,14 +19,12 @@ async function required(path, label) {
 async function stage(...args) {
   const id = Object.hasOwn(apps, args[0]) ? args.shift() : 'boost-and-torque';
   const paths = apps[id];
-  const [page, reader = id === 'fault-codes' ? join('build', id, 'reader', paths.READER) : undefined,
-    texts = id === 'fault-codes' ? join('apps', id, 'texts', paths.TEXTS) : undefined] = args;
+  const [page, reader] = args;
   if (!page || (paths.READER && !reader)) {
-    throw new Error('Usage: node manager/tools/stage_payload.js [app-id] <page-output> [reader] [texts]');
+    throw new Error('Usage: node manager/tools/stage_payload.js [app-id] <page-output> [reader]');
   }
   const sideFiles = {};
   if (reader) sideFiles[paths.READER] = await required(reader, paths.READER + ' reader');
-  if (texts) sideFiles[paths.TEXTS] = await required(texts, paths.TEXTS + ' fault descriptions');
   const archive = await fs.stat(join(page, 'payload')).catch(error => {
     if (error.code !== 'ENOENT') throw error;
   });

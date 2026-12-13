@@ -1,7 +1,0 @@
-{
-  "name": "Fault memory",
-  "description": "Read and clear the fault memory of the engine and the head unit.",
-  "image": "docs/images/fault-codes.png",
-  "license": "GPL-3.0-only AND PolyForm-Noncommercial-1.0.0",
-  "installer": "installer/descriptor.js"
-}

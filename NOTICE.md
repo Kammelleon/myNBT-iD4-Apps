@@ -44,11 +44,11 @@ from: Valentin Radu's GPL programs (`nbt_decoder`, `nbt_carplay`, `nbt_reset`) u
 version 3 (see [LICENSE-GPL-3.0.txt](LICENSE-GPL-3.0.txt)) with the additional permission under
 [GPLv3 parts by Valentin Radu](#gplv3-parts-by-valentin-radu), the installer under the GNU General Public License
 version 3 (see [GPLv3 files of this project](#gplv3-files-of-this-project)), the Apps Manager and the apps' page
-libraries (`libBoostAndTorque.so`, `libBoostSport.so`, `libEngineTemperatures.so`, `libFaultCodes.so`) under
+libraries (`libBoostAndTorque.so`, `libBoostSport.so`, `libEngineTemperatures.so`) under
 the GNU General Public License version 3 (see [NBT-iD4-Apps parts](#nbt-id4-apps-parts)), and the other programs
 under the PolyForm Noncommercial License 1.0.0 (see
-[LICENSE-PolyForm-Noncommercial-1.0.0.md](LICENSE-PolyForm-Noncommercial-1.0.0.md)). The readers `nbt_boost`,
-`nbt_sport` and `nbt_faults` are built with PolyForm parts, so a release as a whole may only be used for noncommercial
+[LICENSE-PolyForm-Noncommercial-1.0.0.md](LICENSE-PolyForm-Noncommercial-1.0.0.md)). The readers `nbt_boost` and
+`nbt_sport` are built with PolyForm parts, so a release as a whole may only be used for noncommercial
 purposes.
 
 Valentin Radu's Additional Permission for Binary Releases was granted to JayJay3071 for the releases of
@@ -188,7 +188,6 @@ These files are from NBT-iD4-Apps by Kamil Bugla (Kammelleon) and its further wo
 - the Apps Manager, the Windows app that installs the apps: `manager/`, `package.json`, `package-lock.json`
 - the apps Boost and torque (`apps/boost-and-torque/`) and Engine temperatures (`apps/engine-temperatures/`)
 - the new Performance app (`apps/boost-sport/`) and its preview (`docs/images/boost-sport.png`)
-- the Fault memory app (`apps/fault-codes/`) and its preview (`docs/images/fault-codes.png`)
 - the Shift light app (`apps/shift-light/`), preview (`docs/images/shift-light.png`), and cluster sources and
   host tests (`runtime/cluster/shift/`, `runtime/cluster/shift_hud/`, `runtime/cluster/part_shift*.inc`,
   `runtime/cluster/test_shift_runtime_host.cpp`)
@@ -229,29 +228,13 @@ of such a combination shall not include the source code for the parts of the hea
 the PolyForm Noncommercial License keep that license, so a work that contains them may only be used and conveyed for
 noncommercial purposes.
 
-The readers `nbt_boost`, `nbt_sport`, `nbt_faults` and `nbt_gearbox` are built with the MOST and DSI client of NBT-AAD
+The readers `nbt_boost`, `nbt_sport` and `nbt_gearbox` are built with the MOST and DSI client of NBT-AAD
 (`platform/most-dsi/`, see [NBT-AAD](#nbt-aad)), which is under the PolyForm Noncommercial License 1.0.0, so these
 readers may only be used and conveyed for noncommercial purposes. The page libraries
 use GPL version 3 sources. The Engine temperatures page reads CDS. Its standalone `nbt_gearbox` reader reads gearbox
 oil temperature over MOST. The Apps Manager carries the app files it installs as separate
 programs that keep their own terms, and it bundles Electron and ssh2, both under the MIT License; a release of it therefore may only be
 conveyed for noncommercial purposes as long as it carries the reader.
-
-## Fault memory page
-
-The Fault memory page adapts the focus callbacks and non-null delegate objects from
-`src/idrive/car_panel_plugin.cpp:520–541,565–582`, and the native string-model navigation pattern from
-`src/idrive/NbtCarPanel.xml:115–146` by Fotios (biofotis, <https://github.com/biofotis/nbt-android-auto>),
-under the GNU General Public License version 3 (`GPL-3.0-only`).
-
-The [fault description dictionary][fault-dictionary] in `apps/fault-codes/texts/dtc-texts.txt` comes from
-biofotis's fork under GPL-3.0-only. Copyright JayJay3071 and the NBT Android Auto contributors, with the
-additional permission in the [upstream notice][fault-notice]. The reader's HSFZ framing follows biofotis's
-GPL-3.0-only [`src/idrive/dtc/nbt_dtc.c`][fault-hsfz], lines 36 and 60–134.
-
-[fault-dictionary]: https://github.com/biofotis/nbt-android-auto/blob/5c6fd0f/src/idrive/dtc/dtc-own-texts.txt
-[fault-notice]: https://github.com/biofotis/nbt-android-auto/blob/5c6fd0f/NOTICE.md
-[fault-hsfz]: https://github.com/biofotis/nbt-android-auto/blob/5c6fd0f/src/idrive/dtc/nbt_dtc.c
 
 ## Mbed TLS
 

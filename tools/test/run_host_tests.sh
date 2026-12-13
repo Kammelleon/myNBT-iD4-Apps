@@ -42,18 +42,6 @@ sh "$TEMP/../painter/test_host.sh" "$ROOT/apps/engine-temperatures/painter"
 g++ -std=c++03 $F -pthread "$TEMP/test_display_host.cpp" "$TEMP/warmup.cpp" "$EXCHANGE/exchange.cpp" \
     -o test_temperature_display
 run test_temperature_display
-FAULTS="$ROOT/apps/fault-codes/page"
-g++ -std=c++03 $F "$FAULTS/test_records_host.cpp" "$FAULTS/records.cpp" -o test_fault_records_host
-run test_fault_records_host
-g++ -std=c++03 $F "$FAULTS/test_permission_host.cpp" -o test_fault_permission_host
-run test_fault_permission_host
-for test in test_page_host test_page_review_host; do
-    g++ -std=c++03 $F -pthread -Wl,--wrap=clock_gettime,--wrap=unlink \
-        -Wl,--wrap=pthread_cond_timedwait,--wrap=pthread_mutex_lock \
-        "$FAULTS/$test.cpp" "$FAULTS/records.cpp" "$FAULTS/page.cpp" "$FAULTS/subscriptions.cpp" \
-        "$FAULTS/draw.cpp" "$FAULTS/operations.cpp" "$FAULTS/timers.cpp" -o "$test"
-    run "$test"
-done
 for t in test_pending_request_host test_read_schedule_host; do
     g++ -std=c++11 $F "$P/reader/$t.cpp" -o "$t"
     run "$t"
@@ -73,6 +61,5 @@ for t in page/test_timer_host reader/test_reader_host reader/test_masks_host pag
     echo "$t"
     run sport_test
 done
-sh "$ROOT/apps/fault-codes/reader/test_host.sh"
 sh "$ROOT/apps/engine-temperatures/gearbox/test_host.sh"
 echo "all host tests passed"
