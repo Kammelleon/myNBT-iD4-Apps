@@ -149,13 +149,17 @@ main { overflow-y: auto; padding: 24px 32px 32px; }
 .message span:empty { display: none; }
 .message[data-tone="good"] strong { color: var(--good); }
 .message[data-tone="good"] strong::before { content: "\2713  "; }
-.message[data-tone="error"], .notice {
+.message[data-tone="good"] span { color: var(--text); }
+.message[data-tone="good"], .message[data-tone="error"], .notice {
   position: relative;
   padding: 10px 34px 10px 14px;
   background: var(--bad-bg);
   border-radius: 6px;
   box-shadow: inset 3px 0 0 var(--bad);
 }
+.message[data-tone="good"] .close { color: var(--good); }
+.message[data-tone="good"] .close:not(:disabled):hover { background: rgb(30 123 60 / 10%); }
+.message[data-tone="good"] { background: var(--good-bg); box-shadow: inset 3px 0 0 var(--good); }
 .message[data-tone="error"] strong, .notice strong { color: var(--bad); }
 .notice { margin-top: 12px; }
 button.link {
@@ -372,7 +376,7 @@ button.close {
   line-height: 1;
 }
 button.close:not(:disabled):hover { background: rgb(179 38 30 / 10%); }
-.message:not([data-tone="error"]) .close { display: none; }
+.message:not([data-tone="error"]):not([data-tone="good"]) .close { display: none; }
 
 button.back {
   justify-self: start;

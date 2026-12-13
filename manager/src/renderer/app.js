@@ -4,10 +4,13 @@ const byId = id => document.getElementById(id);
 const form = byId('connection');
 const picker = byId('apps');
 const actions = [...document.querySelectorAll('[data-operation]')];
-const steps = [
-  ['connect', 'Connect'], ['framework', 'Check head unit'], ['copy', 'Copy files'],
-  ['guard', 'Arm startup guard'], ['restart', 'Restart head unit'],
-];
+const STEPS = {
+  install: [['connect', 'Connect'], ['framework', 'Check head unit'], ['copy', 'Copy files'],
+    ['guard', 'Arm startup guard'], ['restart', 'Restart head unit']],
+  uninstall: [['connect', 'Connect'], ['remove', 'Remove app files'], ['finish', 'Finish']],
+};
+const BAR = { install: [8, 20, 35, 90, 100], uninstall: [15, 55, 100] };
+let running = 'install';
 
 const states = new Map();
 let apps = [];
@@ -89,16 +92,16 @@ function connectionState(state, label) {
   element.textContent = label;
 }
 
-function fill(element, text, tone) {
-  const { title, advice } = tone === 'error' ? explainError(text) : { title: text, advice: '' };
+function fill(element, text, tone, detail = '') {
+  const { title, advice } = tone === 'error' ? explainError(text) : { title: text, advice: detail };
   element.querySelector('strong').textContent = title;
   element.querySelector('span').textContent = advice;
   element.dataset.tone = tone;
   element.hidden = !text;
 }
 
-function message(text = '', tone = '') {
-  fill(byId('message'), text, tone);
+function message(text = '', tone = '', detail = '') {
+  fill(byId('message'), text, tone, detail);
   byId('show-log').hidden = tone !== 'error';
 }
 
@@ -129,6 +132,7 @@ function select(app) {
 function showProgress({ step, copied }) {
   progress = step;
   const total = Math.max(apps.find(({ id }) => id === selected).fileCount, copied ?? 0);
+  const steps = STEPS[running];
   const active = steps.findIndex(([id]) => id === step);
   byId('steps').replaceChildren(...steps.map(([id, label], index) => {
     const item = document.createElement('li');
@@ -137,8 +141,17 @@ function showProgress({ step, copied }) {
     if (index === active) item.setAttribute('aria-current', 'step');
     return item;
   }));
-  byId('progress-bar').value = [8, 20, 35 + (copied ?? 0) * 43 / (total || 1), 90, 100][active];
+  const bar = BAR[running][active];
+  byId('progress-bar').value = step === 'copy' ? bar + (copied ?? 0) * 43 / (total || 1) : bar;
   byId('progress').hidden = false;
+}
+
+function finishProgress() {
+  for (const item of byId('steps').children) {
+    item.className = 'complete';
+    item.removeAttribute('aria-current');
+  }
+  byId('progress-bar').value = 100;
 }
 
 function appendLog(text) {
@@ -151,6 +164,7 @@ async function operate(operation) {
   if (busy) return;
   busy = true;
   progress = null;
+  running = operation === 'uninstall' ? 'uninstall' : 'install';
   message();
   byId('progress').hidden = true;
   render();
@@ -161,15 +175,17 @@ async function operate(operation) {
       updateState(descriptor, result ?? { installed: true, flags: { armed: true } });
       const note = descriptor.packageNote ? 'Restart iDrive, then hold BACK to open CarPlay or Android Auto.' :
         'Restart the head unit to load the page.';
-      message('Installed. ' + (descriptor.restartNote ?? note), 'good');
+      finishProgress();
+      message('Installed', 'good', descriptor.restartNote ?? note);
     } else if (operation === 'uninstall') {
       updateState(descriptor, result ?? { installed: false, flags: {} });
-      message('Uninstalled.' + (descriptor.restartNote ? ' ' + descriptor.restartNote : ''), 'good');
+      finishProgress();
+      message('Uninstalled', 'good', descriptor.restartNote ?? '');
     } else if (operation === 'status') {
       updateState(descriptor, result);
-      message('Status refreshed.', 'good');
+      message('Status refreshed', 'good');
     } else if (operation === 'logs' && !result?.canceled) {
-      message('Logs saved.', 'good');
+      message('Logs saved', 'good');
     }
   } catch (error) {
     if ((operation === 'install' && ['copy', 'guard'].includes(progress)) || ['uninstall', 'status'].includes(operation)) {

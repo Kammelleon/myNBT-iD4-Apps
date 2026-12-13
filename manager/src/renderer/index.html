@@ -85,14 +85,14 @@
           <button type="button" class="primary" data-operation="install" id="update">Update</button>
           <button type="button" class="danger" data-operation="uninstall" id="uninstall">Uninstall</button>
         </div>
+        <div id="progress" aria-label="Progress" hidden>
+          <ol id="steps"></ol>
+          <progress id="progress-bar" max="100" value="0" aria-label="Progress"></progress>
+        </div>
         <div class="message" id="message" role="status" hidden>
           <strong></strong><span></span>
           <button type="button" class="link" id="show-log">Show log</button>
           <button type="button" class="close" aria-label="Dismiss">×</button>
-        </div>
-        <div id="progress" aria-label="Installation progress" hidden>
-          <ol id="steps"></ol>
-          <progress id="progress-bar" max="100" value="0" aria-label="Installation progress"></progress>
         </div>
       </section>
 
