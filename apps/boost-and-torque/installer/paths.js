@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-only
 const { pagePaths } = require('#nbt/page-paths');
 const SPEED = 'speed';
+const { DIDS } = require('./dids');
 const READER = 'nbt_boost';
 const page = pagePaths('BoostAndTorque', '/fs/ram3/boost-and-torque-page.log', {
-  settings: [SPEED], programs: [READER],
+  settings: [SPEED, DIDS], programs: [READER],
 });
 const { managedPath } = page;
 const READER_LOG = '/fs/ram3/boost-and-torque-reader.log';

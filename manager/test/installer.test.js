@@ -43,7 +43,7 @@ test('install, uninstall and command scope', async t => {
   }
   if (process.platform !== 'win32') assert.equal((await fs.stat(fake.path(DIRECTORY))).mode & 0o777, 0o755);
   assert.deepEqual(fake.sent.filter(command => command.startsWith('cat >')),
-    [...FILES, READER, 'armed'].map(name => "cat > '" + DIRECTORY + '/' + name + ".tmp'"));
+    [...FILES, READER, 'dids', 'armed'].map(name => "cat > '" + DIRECTORY + '/' + name + ".tmp'"));
   assert.ok(fake.sent.at(-1).endsWith("'" + DIRECTORY + "/armed'"));
   const start = fake.sent.length;
   await app.uninstall(nbt, log);
@@ -70,7 +70,7 @@ test('reinstall clears disabled and attempt markers', async t => {
     await fs.writeFile(fake.path(DIRECTORY + '/' + name), '');
   }
   await install();
-  assert.deepEqual((await fs.readdir(fake.path(DIRECTORY))).sort(), [...FILES, READER, 'armed'].sort());
+  assert.deepEqual((await fs.readdir(fake.path(DIRECTORY))).sort(), [...FILES, READER, 'dids', 'armed'].sort());
 });
 
 test('boost reader exits, output and RAM records', async t => {
@@ -107,10 +107,10 @@ test('speed names and levels, invalid stored value, reinstall back to normal and
   await install();
   await absent(speed);
   await app.status(nbt, log);
-  assert.equal(lines.at(-2), 'speed = 2 (normal)');
+  assert.equal(lines.at(-3), 'speed = 2 (normal)');
   await fs.writeFile(speed, '3');
   await app.status(nbt, log);
-  assert.equal(lines.at(-2), 'speed = 2 (normal)');
+  assert.equal(lines.at(-3), 'speed = 2 (normal)');
   await fs.writeFile(speed + '.tmp', '');
   await app.uninstall(nbt, log);
   await absent(fake.path(DIRECTORY));
@@ -149,7 +149,8 @@ test('status shows last 20 lines and logs copy both available files', async t =>
   const bytes = Buffer.from(pageLog.join('\n') + '\n');
   await fs.writeFile(fake.path(LOG), bytes);
   await app.status(nbt, log);
-  assert.deepEqual(lines.slice(-5, -1), ['armed = present', 'attempt = absent', 'disabled = absent', 'speed = 2 (normal)']);
+  assert.deepEqual(lines.slice(-6, -1), ['armed = present', 'attempt = absent', 'disabled = absent', 'speed = 2 (normal)',
+    'dids = 12 4205 0.078125 4201 0.0390625']);
   assert.deepEqual(lines.at(-1).split('\n'), pageLog.slice(5));
   await app.saveLogs(nbt, output, log);
   assert.deepEqual(await fs.readFile(join(output, 'boost-and-torque-page.log')), bytes);

@@ -42,9 +42,9 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
     consent: await consent.read(),
     version: require(join(root, 'package.json')).version,
     host: DEFAULT_HOST,
-    apps: [...apps.values()].map(({ id, name, description, image, engine, controlUnit, fileCount, payloadFolder,
-      packageNote, restartNote }) => ({
-      id, name, description, image, engine, controlUnit, payloadFolder, packageNote, restartNote,
+    apps: [...apps.values()].map(({ id, name, description, image, engine, controlUnit, settingsFields, fileCount,
+      payloadFolder, packageNote, restartNote }) => ({
+      id, name, description, image, engine, controlUnit, settingsFields, payloadFolder, packageNote, restartNote,
       fileCount: typeof fileCount === 'function' ? fileCount(join(payload, payloadFolder ?? id)) : fileCount,
     })),
   }));
@@ -135,7 +135,7 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
     return Object.fromEntries(states);
   }, true);
 
-  handle('installer:operate', async ({ id, operation }, { log, send, event }) => {
+  handle('installer:operate', async ({ id, operation, settings }, { log, send, event }) => {
     const app = apps.get(id);
     if (!app || !transport) throw new InstallError('Connect to the head unit first.');
     const nbt = app.remote(transport);
@@ -147,7 +147,7 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
         send('installer:progress', { step: 'connect' });
         const { providers, files } = await app.loadPayload(join(payload, app.payloadFolder ?? id), true);
         return app.install(nbt, providers, files, log, (step, copied) =>
-          send('installer:progress', { step, copied }));
+          send('installer:progress', { step, copied }), settings);
       }
       case 'uninstall': {
         send('installer:progress', { step: 'connect' });

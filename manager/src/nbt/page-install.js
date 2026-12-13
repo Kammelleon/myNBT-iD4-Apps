@@ -19,7 +19,7 @@ async function check(nbt, providers, log = console.log) {
   log('Framework check passed (' + required.length + ' imports).');
 }
 
-async function install(nbt, providers, files, log = console.log, progress = () => {}) {
+async function install(nbt, providers, files, log = console.log, progress = () => {}, settings = {}) {
   const { DIRECTORY, MANIFEST, NAME, OBSOLETE, PAYLOAD } = nbt.paths;
   progress('framework');
   await check(nbt, providers, log);
@@ -40,6 +40,7 @@ async function install(nbt, providers, files, log = console.log, progress = () =
   await nbt.resetProofs?.();
   for (const name of ['disabled', 'attempt', 'disabled.tmp', 'attempt.tmp']) await nbt.remove(name);
   await nbt.resetSettings?.();
+  await nbt.writeSettings?.(settings);
   await nbt.write('armed', Buffer.from('1\n'));
   log(NAME + ' installed and armed.');
   progress('restart');

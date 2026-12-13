@@ -3,6 +3,7 @@ const { PageRemote } = require('#nbt/page-remote');
 const paths = require('./paths');
 const { READER_RUN, SPEED, managedPath, readerCommand } = paths;
 const allowed = require('./whitelist');
+const { DIDS, parseProfile, profileLine } = require('./dids');
 
 class BoostAndTorqueNbt extends PageRemote {
   constructor(transport) {
@@ -15,6 +16,17 @@ class BoostAndTorqueNbt extends PageRemote {
 
   async resetSettings() {
     for (const name of [SPEED, SPEED + '.tmp']) await this.remove(name);
+  }
+
+  // the control unit values for nbt_boost; written before the page is armed
+  writeSettings(settings) {
+    return this.write(DIDS, Buffer.from(profileLine(settings?.dids)));
+  }
+
+  async readProfile() {
+    const path = managedPath(DIDS);
+    if (await this.exists(path, '-L') || !await this.exists(path, '-f')) return null;
+    return parseProfile((await this.readLog(path))?.toString('latin1'));
   }
 
   async readRecord(path) {

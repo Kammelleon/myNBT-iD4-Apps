@@ -2,9 +2,10 @@
 const { pageCommands } = require('#nbt/page-commands');
 const paths = require('./paths');
 const { READER_LOG, READER_RUN, READER_SECONDS, RECORDS, SPEED, managedPath, readerCommand } = paths;
+const { DIDS } = require('./dids');
 
 const commands = pageCommands(paths);
-for (const path of [READER_LOG, managedPath(SPEED), ...RECORDS]) {
+for (const path of [READER_LOG, managedPath(SPEED), managedPath(DIDS), ...RECORDS]) {
   commands.add("cat '" + path + "'");
 }
 commands.add("rm -f '" + READER_RUN + "'");

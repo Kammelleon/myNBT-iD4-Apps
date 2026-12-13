@@ -39,6 +39,8 @@ async function status(nbt, log = console.log) {
   const setting = installed ? (await nbt.readSpeed())?.toString('latin1') : null;
   const speed = ['1\n', '2\n', '3\n'].includes(setting) ? Number(setting) : 2;
   log(describeSpeed(speed));
+  const dids = installed ? await nbt.readProfile() : null;
+  if (installed) log('dids = ' + (dids ? Object.values(dids).join(' ') : 'absent or not valid'));
   const data = await nbt.readLog();
   let proven = false;
   if (data === null) log('Boost and torque log unavailable.');
@@ -49,7 +51,7 @@ async function status(nbt, log = console.log) {
     proven = Boolean(flags.armed && transition?.includes('proof: attempt removed'));
     log(lines.slice(-20).join('\n'));
   }
-  return { installed, flags, speed, proven };
+  return { installed, flags, speed, proven, dids };
 }
 
 async function saveLogs(nbt, output, log = console.log) {
