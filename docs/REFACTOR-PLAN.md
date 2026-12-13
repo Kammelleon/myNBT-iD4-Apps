@@ -27,6 +27,7 @@ end up in another module once their bodies are read.
 | 4 | Comments and documentation by the rules | programs identical (done) | no |
 | 5 | Splitting the programs into modules, one program at a time | host tests, emulator, stand-ins, then a drive | yes |
 | 6 | CarPlay and Android Auto code out of the shared programs: the supervisor's sessions to `apps/*/launch/` and their modules to `apps/android-auto-and-carplay/core/supervisor/`, nbt_knob's CarPlay-only call mode to `apps/android-auto-and-carplay/carplay/knob/` and its headers to `apps/android-auto-and-carplay/core/knob/`; the iDrive plugin stays as it is | programs identical (done) | no |
+| 7 | Files used only by the Android Auto and CarPlay app (programs, shared code, build scripts, tools, documents) into `apps/android-auto-and-carplay/` | programs identical (done) | no |
 
 "Programs identical" means `python tools/build/prove_same_build.py BASE NEW [MORE ...]` reports no difference: every
 built file is the same byte for byte, has the same machine code where only a path compiled into it changed, or is a
