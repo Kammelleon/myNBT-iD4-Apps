@@ -48,6 +48,7 @@ private:
     void proveWhenDue();
     void subscribeTorque();
     void unsubscribeTorque();
+    void askTorque(uint64_t now_ms);
     static bool onTorque(void* object, const bmw::BasicString<unsigned short>& value);
     static bool focus(void* object, const bmw::Parcel& parcel);
     void setVisible(bool visible);
@@ -65,6 +66,7 @@ private:
     bool visible_, pending_, closing_, refresh_;
     bool torque_subscribed_;
     unsigned torque_rejected_;
+    uint64_t torque_asked_ms_;
     page_torque::Sample torque_sample_;
     unsigned period_ms_;
     uint64_t rate_start_ms_, last_tick_ms_;

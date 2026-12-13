@@ -14,7 +14,7 @@ Page::Page(bmw::IDispatcher& dispatcher, const char* name, const bmw::Bundle& pa
     : PluginApp(dispatcher, bmw::BasicString<char>(name), params, cfg), tick_(*this), proof_(*this),
       torque_subscription_(*this), created_ms_(page_runtime::now_ms()),
       visible_(false), pending_(false), closing_(false), refresh_(true),
-      torque_subscribed_(false), torque_rejected_(0),
+      torque_subscribed_(false), torque_rejected_(0), torque_asked_ms_(0),
       period_ms_(page_values::normal_period_ms), rate_start_ms_(0), last_tick_ms_(0), rate_(), shown_(),
       retries_(), reader_() {
     pthread_mutex_init(&lock_, 0);

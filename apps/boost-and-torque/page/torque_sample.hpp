@@ -36,6 +36,13 @@ public:
         pthread_mutex_unlock(&lock_);
     }
 
+    uint64_t stamp() {
+        pthread_mutex_lock(&lock_);
+        const uint64_t sample_ms = sample_ms_;
+        pthread_mutex_unlock(&lock_);
+        return sample_ms;
+    }
+
     void clear() {
         pthread_mutex_lock(&lock_);
         seq_ = 0;

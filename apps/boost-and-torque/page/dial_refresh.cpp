@@ -115,6 +115,8 @@ void Page::sample() {
     if (start_reader) page_runtime::log(page_reader::start() ? "reader: started" : "reader: not started");
     const page_values::Changes delivered = updateDials(display, changed);
     recordDials(display, changed, delivered, tick_ms, period_ms);
+    // outside want_lock_: close() takes subscription_lock_ before it
+    askTorque(page_runtime::now_ms());
     post(&tick_, period_ms);
 }
 

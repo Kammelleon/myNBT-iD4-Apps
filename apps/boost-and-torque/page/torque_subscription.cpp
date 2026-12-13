@@ -8,6 +8,8 @@ namespace {
 const char torque_name[] = "engine.torque";
 const unsigned torque_delay_ms = 3000;
 const unsigned torque_interval_ms = 100;
+// CDS sends no change event while the torque stays the same, so after this long the page asks for it
+const unsigned torque_quiet_ms = 1000;
 
 void logRaw(const char* label, const unsigned short* text) {
     char raw[128];
@@ -36,6 +38,21 @@ void Page::subscribeTorque() {
         bmw::CdsDelegate handler = {this, onTorque};
         cdsAddPropertyChangedEventHandler(name, torque_interval_ms, handler);
         torque_subscribed_ = true;
+    }
+    pthread_mutex_unlock(&subscription_lock_);
+}
+
+// a GET with the subscription's own delegate: the framework keeps one delegate per property and only overwrites it,
+// so the subscription keeps working
+void Page::askTorque(uint64_t now_ms) {
+    pthread_mutex_lock(&subscription_lock_);
+    const uint64_t sample_ms = torque_sample_.stamp();
+    const uint64_t latest = sample_ms > torque_asked_ms_ ? sample_ms : torque_asked_ms_;
+    if (torque_subscribed_ && now_ms && now_ms >= latest && now_ms - latest >= torque_quiet_ms) {
+        torque_asked_ms_ = now_ms;
+        bmw::BasicString<char> name(torque_name);
+        bmw::CdsDelegate handler = {this, onTorque};
+        cdsGetPropertyAsync(name, handler);
     }
     pthread_mutex_unlock(&subscription_lock_);
 }
