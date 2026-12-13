@@ -13,9 +13,10 @@ const root = process.cwd();
 const userData = join(app.getPath('temp'), 'mynbt-apps-manager-demo');
 app.setPath('userData', userData);
 const TITLE = 'myNBT Apps Manager - DEMO, no head unit';
-const BADGE = 'document.body.insertAdjacentHTML("beforeend", "<div style=\\"position:fixed;right:14px;bottom:12px;' +
-  'z-index:9999;pointer-events:none;background:#c62828;color:#fff;font:600 12px Segoe UI,sans-serif;' +
-  'padding:5px 12px;border-radius:12px\\">DEMO \\u00b7 no head unit</div>")';
+// insertCSS is not bound by the page's style policy and adds nothing to the page's layout
+const BADGE = 'body::after { content: "DEMO \\00b7  no head unit"; position: fixed; right: 14px; bottom: 12px; ' +
+  'z-index: 9999; pointer-events: none; background: #c62828; color: #fff; font: 600 12px "Segoe UI", sans-serif; ' +
+  'padding: 5px 12px; border-radius: 12px; }';
 
 function choiceMenu(key, ids) {
   const [label, list] = CHOICES[key];
@@ -66,7 +67,7 @@ app.whenReady().then(() => {
   Menu.setApplicationMenu(demoMenu(window, ids));
   window.setAutoHideMenuBar(false);
   window.setMenuBarVisibility(true);
-  window.webContents.on('did-finish-load', () => window.webContents.executeJavaScript(BADGE));
+  window.webContents.on('did-finish-load', () => window.webContents.insertCSS(BADGE));
   return loaded;
 }).catch(error => {
   console.error(error.message);
