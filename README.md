@@ -9,10 +9,7 @@
 [![Release](https://img.shields.io/github/v/release/Kammelleon/myNBT-iD4-Apps?include_prereleases&label=release)](../../releases)
 [![Licence](https://img.shields.io/badge/licence-GPL--3.0%20%7C%20PolyForm%20NC-blue)](LICENSE.md)
 [![Head unit](https://img.shields.io/badge/head%20unit-BMW%20NBT%20(iDrive%204)-1c69d4)](#requirements)
-[![System](https://img.shields.io/badge/system-QNX%206.5%20x86-555)](#requirements)
 [![Apps Manager](https://img.shields.io/badge/Apps%20Manager-Windows-0078d4)](manager/README.md)
-[![Last commit](https://img.shields.io/github/last-commit/Kammelleon/myNBT-iD4-Apps)](../../commits/main)
-[![Discussions](https://img.shields.io/github/discussions/Kammelleon/myNBT-iD4-Apps)](../../discussions)
 
 </div>
 
