@@ -8,7 +8,7 @@
 #include "apps/android-auto-and-carplay/runtime/reset/hsfz.h"
 #include "apps/android-auto-and-carplay/core/contract/ram3_package.h"
 #include "apps/android-auto-and-carplay/core/contract/slot_record.h"
-#include "platform/small-file/small-file.h"
+#include "apps/android-auto-and-carplay/platform/small-file/small-file.h"
 
 static char g_refunded[SLOT_TEXT_SIZE + 1];
 

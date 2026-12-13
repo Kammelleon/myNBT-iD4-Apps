@@ -13,7 +13,7 @@
 #endif
 #include "apps/android-auto-and-carplay/core/contract/ram3_package.h"
 #include "apps/android-auto-and-carplay/core/contract/slot_record.h"
-#include "platform/small-file/small-file.h"
+#include "apps/android-auto-and-carplay/platform/small-file/small-file.h"
 
 #ifndef RT
 #define RT "/var/opt/hmi/data/rw/NbtAndroidAutoRT/"

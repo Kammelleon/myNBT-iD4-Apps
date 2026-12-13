@@ -37,6 +37,8 @@ CLEAN = {
     "apps/android-auto-and-carplay/runtime/knob/x.cpp": '#include "apps/android-auto-and-carplay/carplay/knob/tel.hpp"\n',
     "apps/android-auto-and-carplay/carplay/knob/x.cpp": '#include "apps/android-auto-and-carplay/core/knob/knob.hpp"\n',
     "apps/android-auto-and-carplay/runtime/knob/y.cpp": '#include "apps/android-auto-and-carplay/core/knob/bluetooth.hpp"\n',
+    "apps/android-auto-and-carplay/runtime/reset/file.c":
+        '#include "apps/android-auto-and-carplay/platform/small-file/small-file.h"\n',
 }
 
 BROKEN = {
@@ -47,6 +49,8 @@ BROKEN = {
     "apps/boost-and-torque/x.c": ('#include "apps/boost-and-torque/reader/transport.h"\n',
                                   "private header of another module"),
     "apps/boost-and-torque/y.c": ('#include "apps/android-auto-and-carplay/core/base/clock.h"\n', "an app includes another app"),
+    "apps/boost-sport/y.c": ('#include "apps/android-auto-and-carplay/platform/small-file/small-file.h"\n',
+                             "an app includes another app"),
     "apps/android-auto-and-carplay/core/audio/source/x.c": ('#include "apps/android-auto-and-carplay/core/video/window/window.h"\n', "core module includes another"),
     "apps/android-auto-and-carplay/core/a/long.c": ("int x;\n" * 151, "file of 151 lines"),
     "apps/android-auto-and-carplay/core/a/wide.c": ("int " + "x" * 120 + ";\n", "line of 125 columns"),

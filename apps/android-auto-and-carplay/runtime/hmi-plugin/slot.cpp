@@ -1,6 +1,6 @@
 // the slot the plugin runs from (slot-a / slot-b) and the slot chosen for the next start
 #include "apps/android-auto-and-carplay/runtime/hmi-plugin/slot.hpp"
-#include "platform/small-file/small-file.h"
+#include "apps/android-auto-and-carplay/platform/small-file/small-file.h"
 #include <fcntl.h>
 #include <stdio.h>
 #include <string.h>

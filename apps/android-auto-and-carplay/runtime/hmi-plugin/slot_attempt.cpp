@@ -2,7 +2,7 @@
 // the running slot's proof and ignition-off record
 #include "apps/android-auto-and-carplay/runtime/hmi-plugin/slot.hpp"
 #include "apps/android-auto-and-carplay/runtime/hmi-plugin/log.hpp"
-#include "platform/small-file/small-file.h"
+#include "apps/android-auto-and-carplay/platform/small-file/small-file.h"
 #include <pthread.h>
 #include <stdio.h>
 #include <string.h>
