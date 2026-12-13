@@ -158,6 +158,14 @@ main { overflow-y: auto; padding: 24px 32px 32px; }
 .ssh-note[open] { grid-template-rows: none; }
 .ssh-note-warning { padding: 10px 14px; border-radius: 6px; background: var(--info-bg); box-shadow: inset 3px 0 0 var(--info); }
 .ssh-note-warning strong { color: var(--info); }
+.settings { margin-top: 16px; }
+.settings h2 { font-size: 15px; }
+.settings > p { margin-top: 4px; color: var(--muted); font-size: 13px; }
+.settings-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+.settings-fields label:first-child { grid-column: 1 / -1; width: calc(50% - 6px); }
+.settings-fields label { position: relative; display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
+.settings-fields input { font-family: ui-monospace, Consolas, monospace; }
+#settings-reset { margin-top: 8px; padding: 0; height: auto; }
 .engine-warning {
   margin-top: 10px; padding: 10px 14px; border-radius: 6px;
   background: #fdf3d7; box-shadow: inset 3px 0 0 #d99a00; color: #6b4a00; font-size: 13px;

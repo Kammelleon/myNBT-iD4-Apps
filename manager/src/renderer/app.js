@@ -64,6 +64,8 @@ function render() {
   byId('search').dataset.tip = searching ? 'Stop the search' : 'Search the ENET network (169.254.x.x) for the head unit';
   byId('connect').textContent = connected ? 'Disconnect' : 'Connect';
   byId('restart').hidden = !connected;
+  for (const input of byId('settings-fields').querySelectorAll('input')) input.disabled = busy;
+  byId('settings-reset').disabled = busy;
   byId('restart').disabled = busy;
   byId('connect').classList.toggle('primary', !connected);
   for (const input of form.querySelectorAll('input, select')) input.disabled = busy || connected;
@@ -142,6 +144,7 @@ function select(app) {
   byId('engine-warning').textContent = app.engine ? 'Only for the ' + app.engine + ' engine' +
     (app.controlUnit ? ' (' + app.controlUnit + ')' : '') + '. It reads values from the engine control unit by DID, ' +
     'and those differ between control units.' : '';
+  showSettings(app);
   byId('package-note').textContent = app.packageNote ?? '';
   byId('package-note').hidden = !app.packageNote;
   byId('app-image').src = app.image;
@@ -194,7 +197,8 @@ async function operate(operation) {
   render();
   const descriptor = apps.find(({ id }) => id === selected);
   try {
-    const result = await api.operate({ id: selected, operation });
+    const settings = operation === 'install' && descriptor?.settingsFields ? { dids: settingValues(descriptor) } : undefined;
+    const result = await api.operate({ id: selected, operation, settings });
     if (operation === 'check-update') {
       if (result.current) updates.delete(selected);
       else updates.add(selected);
@@ -452,6 +456,52 @@ api.onDisconnect(() => {
 
 const ENGINE_TIP = 'These apps read data straight from the engine control unit, which differs between engines. ' +
   'They work only with the one named here.';
+
+// values typed for an app stay until the window closes; otherwise the head unit's values, then the defaults
+const editedSettings = new Map();
+
+function settingValues(app) {
+  const values = {};
+  for (const input of byId('settings-fields').querySelectorAll('input')) values[input.name] = input.value.trim();
+  return app.settingsFields.every(({ key }) => key in values) ? values :
+    Object.fromEntries(app.settingsFields.map(({ key, value }) => [key, value]));
+}
+
+function showSettings(app) {
+  const fields = byId('settings-fields');
+  byId('settings').hidden = !app.settingsFields;
+  fields.replaceChildren();
+  if (!app.settingsFields) return;
+  const current = editedSettings.get(app.id) ?? states.get(app.id)?.dids ?? {};
+  for (const field of app.settingsFields) {
+    const label = document.createElement('label');
+    const title = document.createElement('span');
+    title.className = 'label';
+    const hint = document.createElement('span');
+    hint.className = 'hint';
+    hint.tabIndex = 0;
+    hint.setAttribute('aria-label', 'About ' + field.label);
+    hint.dataset.tip = field.tip;
+    title.append(field.label, hint);
+    const input = document.createElement('input');
+    input.name = field.key;
+    input.value = current[field.key] ?? field.value;
+    input.spellcheck = false;
+    input.autocomplete = 'off';
+    input.addEventListener('input', () => editedSettings.set(app.id, settingValues(app)));
+    label.append(title, input);
+    fields.append(label);
+  }
+}
+
+byId('settings-reset').addEventListener('click', () => {
+  const app = apps.find(({ id }) => id === selected);
+  if (!app?.settingsFields || busy) return;
+  editedSettings.delete(app.id);
+  for (const input of byId('settings-fields').querySelectorAll('input')) {
+    input.value = app.settingsFields.find(({ key }) => key === input.name).value;
+  }
+});
 
 function engineLabel({ engine, controlUnit }) {
   return engine + ' only' + (controlUnit ? ' (' + controlUnit + ')' : '');

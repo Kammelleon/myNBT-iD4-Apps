@@ -88,6 +88,13 @@
       </header>
       <img class="preview" id="app-image" alt="">
 
+      <section class="card settings" id="settings" aria-labelledby="settings-title" hidden>
+        <h2 id="settings-title">Engine control unit values</h2>
+        <p>Used for the next install or update. Change them only if you know your control unit's DIDs.</p>
+        <div class="settings-fields" id="settings-fields"></div>
+        <button type="button" class="quiet" id="settings-reset">Reset to defaults</button>
+      </section>
+
       <section class="card" id="actions" aria-label="Install">
         <div class="buttons">
           <button type="button" class="primary" data-operation="install" id="install">Install</button>
