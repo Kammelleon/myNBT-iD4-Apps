@@ -10,7 +10,7 @@ test('known errors get a plain title', () => {
     'No connection to 169.254.199.99:22 (connect ETIMEDOUT)': "Can't reach the head unit",
     'No ENET link: this PC has no 169.254 address, so the subnet was not searched.': 'No ENET connection',
     'No head unit found': 'No head unit found',
-    'SSH error: Connection lost.': 'Connection lost',
+    'SSH error: Connection lost.': 'Lost connection to the head unit',
     'Timeout: cat /x': 'No answer from the head unit',
     'Missing framework symbols: a, b': "This head unit isn't supported",
     'Invalid head unit framework library: bad': "Can't check the head unit",

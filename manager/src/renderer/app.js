@@ -346,7 +346,8 @@ api.onLog(appendLog);
 api.onDisconnect(() => {
   connected = false;
   states.clear();
-  connectionState('offline', 'Not connected');
+  connectionState('error', 'Connection lost');
+  notice('SSH error: Connection lost.');
   render();
 });
 

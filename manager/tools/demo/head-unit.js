@@ -7,6 +7,12 @@ const { settings, installed, stateOf, setState, wait } = require('./state');
 
 const ENET = { name: 'Ethernet (ENET cable)', address: '169.254.10.20', linkLocal: true };
 const WIFI = { name: 'Wi-Fi', address: '192.168.1.23', linkLocal: false };
+let dropSession = () => {};
+
+function lose() {
+  dropSession();
+  throw new InstallError('SSH error: Connection lost.');
+}
 
 function adapters() {
   return { one: [ENET], two: [ENET, WIFI], none: [WIFI] }[settings.adapters];
@@ -18,7 +24,7 @@ async function copyFiles(id, count, log, progress) {
     await wait(300);
     if (settings.operation === 'lost' && file === 3) {
       setState(id, installed(id, { armed: false }));
-      throw new InstallError('SSH error: Connection lost.');
+      lose();
     }
     if (settings.operation === 'mismatch' && file === 3) {
       throw new InstallError('Read-back mismatch: file 3 of ' + count + ' (demo)');
@@ -57,7 +63,7 @@ function demoApp(app) {
     },
     async uninstall(_nbt, log) {
       await wait(800);
-      if (settings.operation === 'lost') throw new InstallError('SSH error: Connection lost.');
+      if (settings.operation === 'lost') lose();
       log('[demo] removed ' + app.name);
       return setState(app.id, { installed: false, flags: {} });
     },
@@ -94,7 +100,8 @@ async function connect({ host, port, user }, log, onClose) {
   if (settings.connect === 'unreachable') throw new InstallError('No connection to ' + host + ':' + port + ' (demo)');
   log('SSH ' + user + '@' + host + ':' + port + '  demo head unit, nothing is sent');
   const timer = settings.connect === 'drops' ? setTimeout(onClose, 15000) : null;
-  return { close: () => clearTimeout(timer) };
+  dropSession = onClose;
+  return { close: () => { clearTimeout(timer); dropSession = () => {}; } };
 }
 
 module.exports = { adapters, connect, demoApp, search };

@@ -8,7 +8,7 @@
     [/^No ENET link/, () => ['No ENET connection',
       'Plug in the ENET cable and turn on the ignition. Windows needs about a minute to set up the connection.']],
     [/^No head unit found/, () => ['No head unit found', 'Check the ENET cable and the ignition, then search again.']],
-    [/^SSH error: Connection lost/, () => ['Connection lost',
+    [/^SSH error: Connection lost/, () => ['Lost connection to the head unit',
       'The head unit stopped responding. It may have restarted or gone to sleep.']],
     [/^Timeout:/, () => ['No answer from the head unit', 'Connect and try again.']],
     [/^Missing framework symbols: (.+)/, (_, names) => ['This head unit isn\'t supported',
