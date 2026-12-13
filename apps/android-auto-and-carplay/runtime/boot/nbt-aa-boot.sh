@@ -83,13 +83,13 @@ fi
 # before that link for the same reason. The installer's first step ("menu entry only") relies on this.
 # first (2026-12-06): disabled starts nothing, not even the shim's link for natp below
 if test -e $P/disabled; then echo 'disabled'; exit 0; fi
-# CarPlay calls in the car's call audio (docs/CARPLAY.md): at every boot the shim is linked as natp's liba2i_client.so
+# CarPlay calls in the car's call audio (apps/android-auto-and-carplay/docs/CARPLAY.md): at every boot the shim is linked as natp's liba2i_client.so
 # (process manager link, memory only) before the starter launches natp, which waits for the HMI. Guard: a2i-shim.trying
 # is written before the link and removed once natp has run 60 s with the shim; still there at a boot (that boot did not
 # get so far: a natp failing with the shim may reset the head unit), this boot goes without the shim and removes it, so
 # the next one tries again. a2i-shim.off: never (a2i-shim.sh off / on).
 # "Maintain Bluetooth" (iDrive's Advanced page, 2026-12-03; ticked: maintain-bt-on in the package; off by default since
-# 2026-12-03, user): ticked = as before; unticked = the CarPlay-only call mode (docs/CARPLAY.md): the iPhone's calls through the car's
+# 2026-12-03, user): ticked = as before; unticked = the CarPlay-only call mode (apps/android-auto-and-carplay/docs/CARPLAY.md): the iPhone's calls through the car's
 # own ring and call connections without Bluetooth, and the shim is not linked at all. Decided once per boot, like the
 # link (natp loads its libraries at its start): /fs/ram3/nbt-cp-bt-mode says "on" or "off" for the whole boot (a
 # change on the page applies after a reboot); nbt_knob and nbt_carplay read it.
@@ -168,7 +168,7 @@ if test -f $S/nbt_decoder -a ! -e $P/decoder.off; then
   test -f $P/decoder.delay && cp $P/decoder.delay $R/decoder.delay   # seconds after "MARKER HMIReady" at boot (default 2)
   echo "video: nbt_decoder (`test -e $R/decoder.60fps && echo 60 || echo 30` fps)"
 fi
-# CarPlay mode (2026-11-23, docs/CARPLAY.md): with nbt_carplay installed, an iPhone gets CarPlay through the same
+# CarPlay mode (2026-11-23, apps/android-auto-and-carplay/docs/CARPLAY.md): with nbt_carplay installed, an iPhone gets CarPlay through the same
 # decoder and window (decoder mode only). touch $P/carplay.off = Apple devices left alone, as before.
 rm -f $R/nbt_carplay
 if test -f $S/nbt_carplay -a ! -e $P/carplay.off -a -e $R/decoder.mode; then

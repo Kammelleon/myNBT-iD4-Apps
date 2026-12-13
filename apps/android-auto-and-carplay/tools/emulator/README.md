@@ -3,7 +3,7 @@
 The emulator displays HmiMain3D's frames and has no separate decoder video window. The QNX guest program
 `nbt_notice` uses the decoder's drawing code and font. It defaults to the iDrive appearance. Set
 `NBT_EMULATOR_NOTICE_LOOK=picture` for the phone-picture appearance. The notice program and guest GL library log
-`NBT_NOTICE` and `NBT_OVERLAY` to `serial_com1.log`. See the emulator setup in `docs/DEVELOPMENT.md` for running
+`NBT_NOTICE` and `NBT_OVERLAY` to `serial_com1.log`. See the emulator setup in `apps/android-auto-and-carplay/docs/DEVELOPMENT.md` for running
 with a proven slot or disabling the overlay.
 
 The notice program replaces the bitmap file atomically with `rename()`. The file starts with eight 32-bit words

@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only
- * nbt_carplay: wired CarPlay on the NBT, one iPhone session (docs/CARPLAY.md). */
+ * nbt_carplay: wired CarPlay on the NBT, one iPhone session (apps/android-auto-and-carplay/docs/CARPLAY.md). */
 
 /* Copyright (C) 2026 Valentin Radu
  * (license and the section 7 permission for the head unit's libraries: NOTICE.md, "GPLv3 parts") */

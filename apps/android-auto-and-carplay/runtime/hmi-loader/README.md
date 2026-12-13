@@ -38,7 +38,7 @@ the real plugin `libNbtAndroidAutoMain.so`, its XML and texts, `boot.sh` and the
 A file `disable_aacp.txt` at the root of a USB stick (`/fs/usb0`, where a stick appeared in the car; `/fs/usb1` for a
 second one), whatever its content, overrides everything else: nothing is loaded at this start. The file is only looked
 for, never opened, and nothing is written about it. CAR-INPUT(usb-stick): whether the car has mounted the stick by the
-time iDrive creates the plugin (`docs/CAR_INPUTS.md`).
+time iDrive creates the plugin (`apps/android-auto-and-carplay/docs/CAR_INPUTS.md`).
 
 ## Build
 

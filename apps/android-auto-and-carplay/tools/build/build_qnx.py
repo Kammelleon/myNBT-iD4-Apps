@@ -588,7 +588,7 @@ def compile_all(b, work, out, hmi_libs):
                 (b.cxx(mdinc, top, "nbt_cluster.cpp", *ref, "-o", o("nbt_cluster"), "-lm"), app / "runtime" / "cluster"),
                 (b.cxx(mdinc, top, "nbt_key.cpp", *ref, "-o", o("nbt_key")), app / "tools" / "car")])
 
-    b.section("nbt_hmi_peek (test: reads values of the running HMI, docs/PARKING-RETURN.md)")
+    b.section("nbt_hmi_peek (test: reads values of the running HMI, apps/android-auto-and-carplay/docs/PARKING-RETURN.md)")
     b.must(b.cc("-O2", "-Wall", "-Wextra", top, (app / "tools/car/nbt_hmi_peek.c").as_posix(), "-o", o("nbt_hmi_peek")), w)
 
     b.section("nbt_a2i_beep (test: beeps into an io-amp input)")
@@ -627,13 +627,13 @@ def compile_all(b, work, out, hmi_libs):
     b.section("nbt_reset (Reboot: UDS 11 01 to the head unit's own diagnostic server)")
     b.must(b.cc("-O2", "-Wall", "-Wextra", top, "nbt_reset.c", "-lsocket", "-o", o("nbt_reset")), app / "runtime/reset")
 
-    b.section("nbt_carplay_probe (test: CarPlay first steps, docs/CARPLAY.md)")
+    b.section("nbt_carplay_probe (test: CarPlay first steps, apps/android-auto-and-carplay/docs/CARPLAY.md)")
     if not b.run(b.cc("-O2", "-Wall", "-Wextra", "-Wc,-std=gnu99", *tlsinc, top,
                       (app / "tools/car/carplay_probe/carplay_probe.c").as_posix(), *tlslibs,
                       "-lusbdi", "-o", o("nbt_carplay_probe")), w):
         b.say("SKIPPED: nbt_carplay_probe did not compile (see above)")
 
-    b.section("nbt_carplay (CarPlay: lwIP, Monocypher, Mbed TLS, libopus, FAAD2; docs/CARPLAY.md)")
+    b.section("nbt_carplay (CarPlay: lwIP, Monocypher, Mbed TLS, libopus, FAAD2; apps/android-auto-and-carplay/docs/CARPLAY.md)")
     if not all((w / d).is_dir() for d in ("lwip/src", "monocypher/src", "opus/celt", "faad2/libfaad")):
         b.say("SKIPPED: no lwIP / Monocypher / libopus / FAAD2 sources (build_all.py could not get them)")
     else:

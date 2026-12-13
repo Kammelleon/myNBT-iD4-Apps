@@ -41,7 +41,7 @@ Test without a reset: `nbt_reset -n` (only connects). It needs `libsocket.so.3`,
 `ssh host "..."` does not find (no login profile); there, prefix the HMI's library path:
 `LD_LIBRARY_PATH=/lib:/opt/sys/lib:/boot/lib:/opt/hmi/lib nbt_reset -n`. The plugin passes the HMI's environment.
 
-In the emulator a fake server plays `NbtDiagHuHighApp` (`apps/android-auto-and-carplay/tools/emulator/fake_diag.c`, docs/DEVELOPMENT.md).
+In the emulator a fake server plays `NbtDiagHuHighApp` (`apps/android-auto-and-carplay/tools/emulator/fake_diag.c`, apps/android-auto-and-carplay/docs/DEVELOPMENT.md).
 
 ## From a PC: `apps/android-auto-and-carplay/tools/car/nbt_reset.py`
 

@@ -2,7 +2,7 @@
 
 `nbt_cluster` shows the Android Auto (and CarPlay) turn-by-turn state in the instrument cluster. The cluster draws
 the navigation graphics itself: the NBT remote-controls a graphics terminal in it over MOST (device 0x0101, FBlock
-0x82 `HUDTerminal`, instance 00; see `docs/CLUSTER-HUDTERMINAL.md`).
+0x82 `HUDTerminal`, instance 00; see `apps/android-auto-and-carplay/docs/CLUSTER-HUDTERMINAL.md`).
 
 `nbt_cluster.cpp` is one translation unit: it includes the `part_*.inc` files (one topic each) in a fixed order
 and holds the result tap and `main`. The parts are not compiled on their own. qcc decides what to inline from the

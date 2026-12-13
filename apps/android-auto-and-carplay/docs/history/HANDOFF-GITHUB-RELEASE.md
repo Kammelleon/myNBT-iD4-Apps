@@ -27,7 +27,7 @@ Tested on a BMW F07 (2014) with the original NBT and a OnePlus 7 Pro.
 
 ## Known limitations (belong in the README)
 
-- No sound over AA. Music runs over Bluetooth, calls work. Plan: docs/AA-AUDIO-PLAN.md.
+- No sound over AA. Music runs over Bluetooth, calls work. Plan: apps/android-auto-and-carplay/docs/AA-AUDIO-PLAN.md.
 - Resolution 800x480: The hardware capture (dev-nvideocapture) is limited to WVGA. 720p was tested: not
   sharper, more input delay.
 - Better switch off split screen in iDrive (OPTION → split screen off).
@@ -133,7 +133,7 @@ QNX environment: `QNX_HOST=/usr/qnx650/host/qnx6/x86`, `QNX_TARGET=/usr/qnx650/t
   - Download of the installer, operation, known limitations, uninstall, logs for bug reports.
 - `installer/`: source of the installer. The payload is not checked in.
 - `src/`, `scripts/`, `docs/`: technical documentation. Move outdated experiments (WAL sprite path, PNG fallback, hello plugins)
-  to `docs/history/` or delete them.
+  to `apps/android-auto-and-carplay/docs/history/` or delete them.
 - GitHub release: `NBT-AndroidAuto-Installer.exe`, macOS .app as ZIP, `payload.zip` (for the Python route),
   SHA-256 sums.
 - Optional later: GitHub Actions that builds the exe/app from a release asset `payload.zip`. CI cannot build QNX binaries,

@@ -71,7 +71,7 @@ lines, model 762 "Press OPTION for" (XML) and model 763 "Settings." (XML, text 7
 While native_service's state is a session being set up (connecting, starting, running) and `/fs/ram3/nbt-aa-step`
 names a stage (not "ready"), label 1084 shows it in place of label 41, on two lines (1084, 1085; words wrapped at
 `kStepWidth` characters, English only), with the same leading spaces. Otherwise label 41 shows the status and 1085
-stays empty. native_service, nbt_carplay and oneplus_native write the file (`docs/FORK-CHANGES.md`); "ready" is written
+stays empty. native_service, nbt_carplay and oneplus_native write the file (`apps/android-auto-and-carplay/docs/FORK-CHANGES.md`); "ready" is written
 when the first picture arrives. iDrive shows the end of a label that is too long for it: in the emulator a line of 34
 characters lost its start, 31 did not; 30 leaves room for wide letters.
 
@@ -294,7 +294,7 @@ the session: headlights on means night.
 - "Was Android Auto on screen": iDrive takes the focus from our page about 0.9 s before PDCStatus becomes 1, so the
   hidden flag alone says no. Our page losing the focus with the picture shown less than 3 s before counts too.
 - Off with its button: iDrive returns to the application it saved when the parking screen opened (HmiMain3D,
-  `docs/PARKING-RETURN.md`). As applicationType "Multimedia" that was application 1, whose return is the screen of the
+  `apps/android-auto-and-carplay/docs/PARKING-RETURN.md`). As applicationType "Multimedia" that was application 1, whose return is the screen of the
   current audio source; the plugin's has none, so iDrive stayed on its inactive parking screen, took no focus event and
   only a controller key got it off. As "OnlineServices" (application 7, the ConnectedDrive menu) the parking screen
   saves 7 and iDrive comes back into the app by itself. Because the entry's page is the hold state 13, iDrive's return
@@ -436,7 +436,7 @@ again from then on, as for a call that began over CarPlay / Android Auto.
 
 ## Decoder mode at boot
 
-When the picture is shown before about 34 to 40 s of uptime, nbt_decoder's window stalls for good (`docs/DECODER.md`,
+When the picture is shown before about 34 to 40 s of uptime, nbt_decoder's window stalls for good (`apps/android-auto-and-carplay/docs/DECODER.md`,
 Boot). Only nbt_knob's "start at boot" waited; NAV at 33.5 s brought the picture up at 34.6 s and iDrive's own screen
 stayed. So every show request waits until `decoder.showdelay` (default 40) s of uptime: the request file stays and is
 taken by the first poll after that.

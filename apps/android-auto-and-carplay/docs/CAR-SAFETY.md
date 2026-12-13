@@ -47,7 +47,7 @@ alone and only an unproven attempt's key-off can be cleared.
 | restart.sh, installer uninstall | `native_service`; boot.sh and uninstall `nbt_cluster` (ours) |
 | **nbt_carplay** (`apps/android-auto-and-carplay/carplay/usb/usb.c`, `end_ipod_handlers`) | **the car's own iPod handler of the connected iPhone**: processes whose command line has `-dipod` and the iPhone's `busno=` / `devno=`, SIGTERM, SIGKILL after 3 s; only when the iPhone was plugged in before and those handlers hold its USB interfaces, so CarPlay can use them. The one stock process our code stops |
 
-Never: natp, io-nme, HmiMain3D, WalServer or any other stock process (docs/DEVELOPMENT.md, safety rules).
+Never: natp, io-nme, HmiMain3D, WalServer or any other stock process (apps/android-auto-and-carplay/docs/DEVELOPMENT.md, safety rules).
 
 ## Outside our places
 

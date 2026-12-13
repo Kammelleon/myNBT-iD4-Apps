@@ -25,7 +25,7 @@ Settings > About shows it for each slot.
   takes addresses, the phone's and the Wi-Fi network's name, dialled numbers, pairing identifiers and serial numbers
   out (`privacy.txt` says what was changed). No log grows
   without a limit any more: logs in RAM are cut at 128 KB, old session logs are deleted, a repeating log line is
-  limited, and the copies to flash are limited to 30 in 5 minutes. See [docs/DIAGNOSTICS.md](docs/DIAGNOSTICS.md).
+  limited, and the copies to flash are limited to 30 in 5 minutes. See [DIAGNOSTICS.md](apps/android-auto-and-carplay/docs/DIAGNOSTICS.md).
 - **CarPlay, iDrive controller:** a tilt of the controller is sent to the iPhone as a full deflection held for 80 ms
   (it was sent as 1 of 127, inside the range the iPhone ignores). Not car-tested.
 - **Fixes found by reading the code (tested on a PC only):** two bounds in the screen stream's frame conversion and
@@ -33,7 +33,7 @@ Settings > About shows it for each slot.
   timer waits on the time since start instead of the calendar clock, which the car sets while running.
 - **Reverse:** the CarPlay picture goes as soon as reverse is engaged or the parking assistant comes on, not about
   half a second later, which could reset the head unit from the second reverse of a boot on (see
-  [docs/DECODER.md](docs/DECODER.md)).
+  [DECODER.md](apps/android-auto-and-carplay/docs/DECODER.md)).
 - **Diagnostics:** the ends of the newest `carplay-N.log` and `nbt_decoder-N.log` and the decoder's arguments are kept
   on flash with the other logs, and a change of the parking assistant's state triggers a copy too (before, none of
   them survived a reset).
@@ -43,7 +43,7 @@ Settings > About shows it for each slot.
   parking assistant status met, and iDrive's current screen (`hmi.graphicalContext`, one more subscription;
   `ctx-log.off` leaves it out). The logs are also copied when reverse gear or the hidden picture changes, and with
   `logs.fast` every 5 s for a minute after a change and once a minute during a session. See
-  [docs/DIAGNOSTICS.md](docs/DIAGNOSTICS.md).
+  [DIAGNOSTICS.md](apps/android-auto-and-carplay/docs/DIAGNOSTICS.md).
 - **valinet/nbt-android-auto merged up to `8b619f4` (2026-12-09):** slots A / B with the loader, the settings pages,
   the Online Entertainment row, audio gain, persistent session logs, the installer's safety net and everything else
   of its changelog below. Where both had the same thing, valinet's stayed: his USB stick (`disable_aacp.txt`, read by
@@ -68,7 +68,7 @@ Settings > About shows it for each slot.
 
 - **Installer:** every command is checked before it is sent: nothing outside the two installed folders, no `.` / `..`,
   no wildcards; `--dry-run` prints what would change without changing it. The slot cleanup no longer takes `.` and `..`
-  for files (it removed the slot it had just written). What the code can change on the car: docs/CAR-SAFETY.md.
+  for files (it removed the slot it had just written). What the code can change on the car: apps/android-auto-and-carplay/docs/CAR-SAFETY.md.
 - **Logging (Advanced):** "Enable persistent logging" (off by default, after a reboot) keeps the session logs on the
   head unit's storage, up to 20 MB, so they survive a crash or a restart; the page shows the sessions logged, the
   space they take and the storage's size. Every log now starts with the version that wrote it, and CarPlay's logs are
@@ -77,7 +77,7 @@ Settings > About shows it for each slot.
   (the installer's Gateway field and Search button are gone). Not car-tested yet.
 - **Decoder mode (default):** the picture decoded with FFmpeg and shown through the car's own video path; no more lag
   when the USB sound runs, up to 60 pictures/s. Used whenever `nbt_decoder` is installed (`decoder.off` = the old path); see
-  [docs/DECODER.md](docs/DECODER.md).
+  [DECODER.md](apps/android-auto-and-carplay/docs/DECODER.md).
 - **Parking assistant:** while it is on, Android Auto stays out of the way; when it closes, Android Auto comes back
   (NAV), also right after boot before the controller has been touched.
 - **Decoder:** each picture is shown as soon as it has arrived, not when the next one comes (the knob reacted late in
@@ -96,7 +96,7 @@ Settings > About shows it for each slot.
 
 ## 2026.11.17 (fork valinet/nbt-android-auto)
 
-Tested on a BMW F30 with NBT. Technical details: [docs/FORK-CHANGES.md](docs/FORK-CHANGES.md).
+Tested on a BMW F30 with NBT. Technical details: [FORK-CHANGES.md](apps/android-auto-and-carplay/docs/FORK-CHANGES.md).
 
 - **Bluetooth / AUX audio fixed:** after Android Auto had run, other sources no longer stay silent until an HMI reboot
   (the decoder switched off io-nme's audio for everyone).
@@ -116,7 +116,7 @@ Tested on a BMW F30 with NBT. Technical details: [docs/FORK-CHANGES.md](docs/FOR
 - **Restart system** button and `scripts/nbt_reset.py` (reboot from a laptop).
 - One hold screen instead of 8; USB reads wait 8 s instead of 2 s; Bluetooth audio keeps working while Android Auto
   runs.
-- Docs: [docs/WORKFLOW.md](docs/WORKFLOW.md) (commands), [docs/SSH-ACCESS-SERIAL.md](docs/SSH-ACCESS-SERIAL.md) (free
+- Docs: [WORKFLOW.md](apps/android-auto-and-carplay/docs/WORKFLOW.md) (commands), [SSH-ACCESS-SERIAL.md](apps/android-auto-and-carplay/docs/SSH-ACCESS-SERIAL.md) (free
   SSH unlock over the debug serial port).
 
 ## 2026.11.10.2
@@ -135,7 +135,7 @@ Tested on the car (BMW F07 2014, OnePlus 7 Pro), including install with the inst
 - **Diagnostics:** the restart snapshot now includes the session, decoder and video logs of the current boot.
 - Fix: updating `nbt_cluster` while it was running failed ("Resource busy").
 - Investigated and documented, not shipped: hardware decoding (`-wd 1`, more delay) and a map picture in the cluster
-  (the 6WB cluster shows bitmaps only in the top line), see `docs/CLUSTER-HUDTERMINAL.md`.
+  (the 6WB cluster shows bitmaps only in the top line), see `apps/android-auto-and-carplay/docs/CLUSTER-HUDTERMINAL.md`.
 
 ## 2026.11.09
 

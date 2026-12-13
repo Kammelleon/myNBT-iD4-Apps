@@ -3,7 +3,7 @@
 # Copyright (C) 2026 Valentin Radu
 #
 # Radxa ZERO 3W as a USB network device (CDC NCM) on its OTG port, for the NBT (wireless CarPlay bridge,
-# docs/WIRELESS-BRIDGE.md). nbt_carplay --wireless on the NBT opens it (1d6b:0104).
+# apps/android-auto-and-carplay/docs/WIRELESS-BRIDGE.md). nbt_carplay --wireless on the NBT opens it (1d6b:0104).
 # Started at boot by nbt-gadget.service.
 set -e
 G=/sys/kernel/config/usb_gadget/nbt

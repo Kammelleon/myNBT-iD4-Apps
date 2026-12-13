@@ -159,8 +159,8 @@ Any Android phone is accepted, there is no list. Every USB device is a candidate
 - devices that already answered the AOA probe with "not supported" (ignored until they are unplugged).
 
 Accessory mode is 18d1:2d00, or 18d1:2d01 with USB debugging on. Exactly one candidate is required. With nbt_carplay
-in the runtime directory, decoder mode and no `carplay.off` (`docs/CARPLAY.md`), an Apple device is a candidate too.
-The wireless CarPlay bridge board (vendor 0x1d6b, gadget 1d6b:0104, `docs/WIRELESS-BRIDGE.md`) is accepted whatever its
+in the runtime directory, decoder mode and no `carplay.off` (`apps/android-auto-and-carplay/docs/CARPLAY.md`), an Apple device is a candidate too.
+The wireless CarPlay bridge board (vendor 0x1d6b, gadget 1d6b:0104, `apps/android-auto-and-carplay/docs/WIRELESS-BRIDGE.md`) is accepted whatever its
 class.
 
 ## Driving side
@@ -174,7 +174,7 @@ found wins:
 4. otherwise left, with a log line.
 
 Where the car keeps its driving side is not known yet (vehicle order, coding, a MOST or DSI property;
-`docs/CAR_INPUTS.md`, `CAR-INPUT(drive-side-source)`), so nothing writes `DRIVE_SIDE_CAR` yet. The result goes to the
+`apps/android-auto-and-carplay/docs/CAR_INPUTS.md`, `CAR-INPUT(drive-side-source)`), so nothing writes `DRIVE_SIDE_CAR` yet. The result goes to the
 children: `NBT_DRIVE_SIDE` for nbt_carplay (`/info rightHandDrive`), `NBT_DRIVER_POSITION` 0 or 1 for the Android Auto
 core (service discovery field 6, `apps/android-auto-and-carplay/android-auto/patches/nbt-aad-sdr_builder-driver-position.patch`), and
 `DRIVE_SIDE_FILE` (`left` or `right`, then `from=...`), where nbt_decoder places its overlays clear of the bar.

@@ -34,7 +34,7 @@ store
 exit
 ```
 
-After that, SSH answers on the ENET cable (usually `169.254.199.99`). For the root password see "First: SSH access" in the [installer README](../apps/android-auto-and-carplay/python-installer/README.md#first-ssh-access).
+After that, SSH answers on the ENET cable (usually `169.254.199.99`). For the root password see "First: SSH access" in the [installer README](../python-installer/README.md#first-ssh-access).
 
 ## ISTA fault after the change
 

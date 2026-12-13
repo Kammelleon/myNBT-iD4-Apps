@@ -34,7 +34,7 @@ shell script whose only changes are comment lines.
 
 Since stage 2 every build runs `tools/check/ratchet.py`: no file may get more rule problems than
 `tools/check/baseline.txt` allows. Stage 4 rewrote the comments of our sources by the rules and moved the longer
-explanations into a `README.md` in each folder; the German documents in `docs/` and `docs/history/` are now English.
+explanations into a `README.md` in each folder; the German documents in `docs/` and `apps/android-auto-and-carplay/docs/history/` are now English.
 CarPlay and the programs in `runtime/` include headers by their full path; Android Auto and `apps/android-auto-and-carplay/runtime/legacy-video/` keep
 short includes, since `tools/test/Test-AndroidAuto*.py` stage their files into one flat folder. What the checker still
 reports is for stage 5: file and function length, long code lines.
@@ -75,7 +75,7 @@ The tables give the target of stage 5. Stage 2 moved whole files, names unchange
 | `idrive/aa_loader.c` | `apps/android-auto-and-carplay/runtime/hmi-loader/` |
 | `idrive/reboot/` | `apps/android-auto-and-carplay/runtime/reset/` |
 | `hello_nbt.c` | `apps/android-auto-and-carplay/tools/build/` |
-| `src/README.md` | `docs/SOURCE-MAP.md` |
+| `src/README.md` | `apps/android-auto-and-carplay/docs/SOURCE-MAP.md` |
 
 ### 3.1. Shared programs
 
@@ -149,7 +149,7 @@ package or live script uses them:
 - all of `experiments/` (60 files).
 
 Kept, because something still uses them: `audio/nbt_a2i_beep.c` (built as a test program), `src/hello_nbt.c` (the
-`Makefile` and `docs/DEVELOPMENT.md`), `usb_inventory.c`, `connection_inventory.c` and `tls_capabilities.c`
+`Makefile` and `apps/android-auto-and-carplay/docs/DEVELOPMENT.md`), `usb_inventory.c`, `connection_inventory.c` and `tls_capabilities.c`
 (`scripts/Test-AndroidAutoCore.py`). Stage 2 put them in `apps/android-auto-and-carplay/tools/car/`, `apps/android-auto-and-carplay/tools/build/` and `apps/android-auto-and-carplay/android-auto/`.
 
 `nbt_key.cpp` and `nbt_hmi_peek.c` are built but are diagnostic tools: `apps/android-auto-and-carplay/tools/car/`.

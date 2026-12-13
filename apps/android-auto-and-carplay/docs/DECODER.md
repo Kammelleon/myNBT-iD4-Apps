@@ -347,7 +347,7 @@ the stock popup names the audio.
 ## Stability notice
 
 User 2026-12-11. While a newly installed version proves itself (its first 2 minutes, the slots' `unproven` mark,
-docs/FORK-CHANGES.md "Slots and the loader"), the driver is asked not to cut the check short:
+apps/android-auto-and-carplay/docs/FORK-CHANGES.md "Slots and the loader"), the driver is asked not to cut the check short:
 
 ```
 Checking new version for stability (1:59)...
@@ -405,7 +405,7 @@ The message will auto dismiss in 0:10.
   (`apps/android-auto-and-carplay/tools/emulator/emulator.py`).
 - Car 2026-12-11 (the first version of it): shown over CarPlay / Android Auto, but in blue and with the phone's picture
   stuttering (both fixed above); not seen over iDrive, why is not known yet (its `notice:` and `boot picture:` log
-  lines tell: docs/CAR_INPUTS.md `stability-notice`). Not car-tested: the box over iDrive, the 30 presents a second
+  lines tell: apps/android-auto-and-carplay/docs/CAR_INPUTS.md `stability-notice`). Not car-tested: the box over iDrive, the 30 presents a second
   there (the badge made iDrive lag at 20).
 
 ## Graphics driver crash (2026-12-07)
@@ -431,5 +431,5 @@ restarted. From the head unit's own crash files in `/var/dump` (`sloginfo_devg-N
   dump was taken after the driver had gone (all zero).
 - The head unit's file archive (`/var/dump/fileArchive.log`) dates its first `devg-NVRmlite.core` to 2023-11-27, before
   this project.
-- Persistent logging (Advanced > Logging, docs/FORK-CHANGES.md "Logs") keeps nbt_carplay's and nbt_decoder's logs next
+- Persistent logging (Advanced > Logging, apps/android-auto-and-carplay/docs/FORK-CHANGES.md "Logs") keeps nbt_carplay's and nbt_decoder's logs next
   time.

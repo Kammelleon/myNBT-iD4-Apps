@@ -16,7 +16,7 @@ sharing the private headers beside them.
 During a new version's stability check, the decoder loads the slot's `nbt_notice.font` and shows a red countdown over the
 phone picture or iDrive, followed by a green confirmation. On a full-size display, a black boot picture provides the
 stream for the iDrive notice before a phone connects. Reverse and the parking assistant suspend the notice over iDrive.
-See the stability notice section in `docs/DECODER.md` for the file format, rendering, and timing.
+See the stability notice section in `apps/android-auto-and-carplay/docs/DECODER.md` for the file format, rendering, and timing.
 
 ## Usage
 
@@ -76,7 +76,7 @@ The HMI plugin writes the gear (2 = reverse) and the parking assistant state (1 
 plugin empties a file before writing, so an empty read keeps the last value. The picture must stop at once when the
 reverse gear is engaged (for 1 s) or the parking assistant is on: the window server needs about 0.25 s of silence from
 our stream before the camera's stream starts, otherwise it asserts when the camera closes and the head unit resets
-(`docs/DECODER.md`).
+(`apps/android-auto-and-carplay/docs/DECODER.md`).
 
 ## Car video library (libnmsdk)
 

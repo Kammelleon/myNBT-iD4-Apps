@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-only
 # Copyright (C) 2026 Valentin Radu
-"""nbt-bridge: the bridge board's part of wireless CarPlay for the NBT (docs/WIRELESS-BRIDGE.md).
+"""nbt-bridge: the bridge board's part of wireless CarPlay for the NBT (apps/android-auto-and-carplay/docs/WIRELESS-BRIDGE.md).
 
 The NBT does CarPlay itself (nbt_carplay --wireless: iAP2 with the car's authentication chip, the AirPlay receiver);
 this board only connects it to the iPhone:

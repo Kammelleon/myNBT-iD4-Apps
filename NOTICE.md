@@ -107,11 +107,11 @@ They contain no code from NBT-AAD:
 - the CarPlay work: everything in `apps/android-auto-and-carplay/carplay/` except `apps/android-auto-and-carplay/carplay/launch/` (the supervisor's CarPlay start,
   PolyForm-Noncommercial-1.0.0) and `apps/android-auto-and-carplay/carplay/knob/` (nbt_knob's CarPlay part,
   PolyForm-Noncommercial-1.0.0), including `nbt_carplay`, its parts and host tests, `lwip_port/` and the probe,
-  `docs/CARPLAY.md`, `apps/android-auto-and-carplay/tools/build/mbedtls_empty_name.py`, `apps/android-auto-and-carplay/tools/build/carplay_deps.py`, `tools/test/carplay_test.py`,
+  `apps/android-auto-and-carplay/docs/CARPLAY.md`, `apps/android-auto-and-carplay/tools/build/mbedtls_empty_name.py`, `apps/android-auto-and-carplay/tools/build/carplay_deps.py`, `tools/test/carplay_test.py`,
   `tools/test/carplay_wireless_test.py`
 - the wireless CarPlay bridge board: `apps/android-auto-and-carplay/tools/wireless-bridge/common/` and `apps/android-auto-and-carplay/tools/wireless-bridge/radxa-zero-3w/`,
-  `docs/WIRELESS-BRIDGE.md`
-- `docs/DECODER.md`, `docs/FORK-CHANGES.md`, `docs/WORKFLOW.md`, `docs/SSH-ACCESS-SERIAL.md`, `docs/WIRELESS.md`
+  `apps/android-auto-and-carplay/docs/WIRELESS-BRIDGE.md`
+- `apps/android-auto-and-carplay/docs/DECODER.md`, `apps/android-auto-and-carplay/docs/FORK-CHANGES.md`, `apps/android-auto-and-carplay/docs/WORKFLOW.md`, `apps/android-auto-and-carplay/docs/SSH-ACCESS-SERIAL.md`, `apps/android-auto-and-carplay/docs/WIRELESS.md`
 - `apps/android-auto-and-carplay/core/knob/kombi_list.hpp` with its host test `apps/android-auto-and-carplay/core/knob/test_kombi_list_host.cpp` (the instrument cluster's list
   messages), `apps/android-auto-and-carplay/tools/car/nbt_hmi_peek.c`, `apps/android-auto-and-carplay/runtime/boot/nbt-a2i-shim.sh`, and every other file that carries
   `SPDX-License-Identifier: GPL-3.0-only` with his copyright line
@@ -162,8 +162,9 @@ below:
   `scripts/nbt-aa-iap.sh`, `scripts/nbt-aa-bt-inject.sh`, `config/mfl.map`, `Restore-NbtAaInstall.ps1`,
   `Start-NbtBtInjectTest.ps1`, `Start-NbtBtIpodTest.ps1`, `Update-NbtAaPackage.ps1` and
   `experiments/ipod-usb-trials/`
-- `docs/history/HANDOFF-2026-11-12-AUDIO-STABILITY.md`, `docs/history/HANDOFF-2026-11-24-IPOD-OVER-BLUETOOTH.md` and
-  the pictures in `docs/images/`
+- `apps/android-auto-and-carplay/docs/history/HANDOFF-2026-11-12-AUDIO-STABILITY.md`,
+  `apps/android-auto-and-carplay/docs/history/HANDOFF-2026-11-24-IPOD-OVER-BLUETOOTH.md` and the pictures in
+  `docs/images/` and `apps/android-auto-and-carplay/docs/images/`
 
     This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public
     License as published by the Free Software Foundation, version 3.

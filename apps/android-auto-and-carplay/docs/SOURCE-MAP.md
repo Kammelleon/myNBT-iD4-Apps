@@ -1,7 +1,7 @@
 # Source map
 
 What runs on the head unit, which source files it is built from, and how the parts talk to each other. Build commands
-and the QNX setup are in [DEVELOPMENT.md](DEVELOPMENT.md), the target layout in [CODE-RULES.md](CODE-RULES.md).
+and the QNX setup are in [DEVELOPMENT.md](DEVELOPMENT.md), the target layout in [CODE-RULES.md](../../../docs/CODE-RULES.md).
 Old experiments and unused sources are on the `attic` branch.
 
 ## Folders
@@ -61,7 +61,7 @@ settings, and the slots `slot-a/` and `slot-b/`, each a complete version) and `/
 | `nbt_cluster` | `apps/android-auto-and-carplay/runtime/cluster/nbt_cluster.cpp` + `platform/most-dsi/` | This project's version (roundabout exits and lanes for CarPlay). Background: [CLUSTER-HUDTERMINAL.md](CLUSTER-HUDTERMINAL.md). |
 | `nbt_carplay` | `apps/android-auto-and-carplay/carplay/` + lwIP, Monocypher, Mbed TLS, libopus, FAAD2 | An iPhone instead of an Android phone: the whole CarPlay session, same FIFOs and state files. GPLv3. Its route guidance for the cluster (`apps/android-auto-and-carplay/carplay/link/iap2/iap2.c`, `nav.state`) is this project's. Background: [CARPLAY.md](CARPLAY.md). |
 | `libnbt_a2i_shim.so` | `apps/android-auto-and-carplay/carplay/calls/a2i/shim.c`, `apps/android-auto-and-carplay/runtime/boot/nbt-a2i-shim.sh` | CarPlay calls in the car's hands-free audio while "Maintain Bluetooth" is ticked. GPLv3. |
-| `nbt_reset` | `apps/android-auto-and-carplay/runtime/reset/nbt_reset.c` | "Restart system": diagnostic reset through the car's gateway. GPLv3. [apps/android-auto-and-carplay/runtime/reset/README.md](../apps/android-auto-and-carplay/runtime/reset/README.md). |
+| `nbt_reset` | `apps/android-auto-and-carplay/runtime/reset/nbt_reset.c` | "Restart system": diagnostic reset through the car's gateway. GPLv3. [apps/android-auto-and-carplay/runtime/reset/README.md](../runtime/reset/README.md). |
 | `libNbtAndroidAutoMain.so` | `apps/android-auto-and-carplay/runtime/hmi-plugin/` (`aa_entry_plugin.cpp`, `nbt_image_abi.hpp`, `NbtAndroidAuto.xml`, `make_aa_entry_resources.py`) | The plugin, in a slot. Links against two libraries from the head unit (see DEVELOPMENT.md). |
 | `libNbtAndroidAuto.so` | `apps/android-auto-and-carplay/runtime/hmi-loader/aa_loader.c`, `apps/android-auto-and-carplay/runtime/hmi-plugin/NbtAndroidAuto.manifest` | The loader iDrive loads: picks the slot, the USB stick, the broken mark; no library named. |
 
@@ -78,8 +78,8 @@ The sound path of the versions 2026.11.24.2 to 2026.11.28 made the phone a Bluet
 title and cover under Multimedia. Since 2026.12.08 the sound is Valentin Radu's own audio source over USB. The old
 path's sources (`nbt_a2i_play.c`, `nbt_aa_wms.c`, `nbt_ipod_tap.c`, `nbt_aa_ipod.c`, `nbt_bt_inject.c`, their
 scripts and `config/mfl.map`) and `experiments/` are kept on the `attic` branch.
-How that path was found out: [docs/history/HANDOFF-2026-11-12-AUDIO-STABILITY.md](history/HANDOFF-2026-11-12-AUDIO-STABILITY.md)
-and [docs/history/HANDOFF-2026-11-24-IPOD-OVER-BLUETOOTH.md](history/HANDOFF-2026-11-24-IPOD-OVER-BLUETOOTH.md).
+How that path was found out: [apps/android-auto-and-carplay/docs/history/HANDOFF-2026-11-12-AUDIO-STABILITY.md](history/HANDOFF-2026-11-12-AUDIO-STABILITY.md)
+and [apps/android-auto-and-carplay/docs/history/HANDOFF-2026-11-24-IPOD-OVER-BLUETOOTH.md](history/HANDOFF-2026-11-24-IPOD-OVER-BLUETOOTH.md).
 
 ## The Android Auto core (not in this repository)
 
@@ -89,13 +89,13 @@ The protocol itself (version exchange, TLS, service discovery, channels) is **NB
 
 - `apps/android-auto-and-carplay/android-auto/aa_cryptor_mbedtls.cpp` replaces upstream `aa_cryptor.cpp` (Mbed TLS 3.6.7 instead of OpenSSL).
 - `apps/android-auto-and-carplay/tools/build/aa_session_overlay.py` applies checked edits to upstream `aa_session.cpp` (stricter phase checks, TLS errors).
-- [apps/android-auto-and-carplay/android-auto/patches/nbt-aad-aa_session-byebye.patch](../apps/android-auto-and-carplay/android-auto/patches/) adds the clean session end (`postByeBye`, ByeByeRequest /
+- [apps/android-auto-and-carplay/android-auto/patches/nbt-aad-aa_session-byebye.patch](../android-auto/patches/) adds the clean session end (`postByeBye`, ByeByeRequest /
   ByeByeResponse) that `aa_video_capture.cpp` uses.
-- [apps/android-auto-and-carplay/android-auto/patches/nbt-aad-sdr_builder-pixel-aspect.patch](../apps/android-auto-and-carplay/android-auto/patches/) adds the pixel aspect ratio for the wide picture mode.
-- [apps/android-auto-and-carplay/android-auto/patches/nbt-aad-sdr_builder-video-fps.patch](../apps/android-auto-and-carplay/android-auto/patches/) lets the service ask the phone for 60 fps (`NBT_VID_FPS`).
-- [apps/android-auto-and-carplay/android-auto/patches/nbt-aad-sdr_builder-driver-position.patch](../apps/android-auto-and-carplay/android-auto/patches/) sends the driver's position (left / right) from
+- [apps/android-auto-and-carplay/android-auto/patches/nbt-aad-sdr_builder-pixel-aspect.patch](../android-auto/patches/) adds the pixel aspect ratio for the wide picture mode.
+- [apps/android-auto-and-carplay/android-auto/patches/nbt-aad-sdr_builder-video-fps.patch](../android-auto/patches/) lets the service ask the phone for 60 fps (`NBT_VID_FPS`).
+- [apps/android-auto-and-carplay/android-auto/patches/nbt-aad-sdr_builder-driver-position.patch](../android-auto/patches/) sends the driver's position (left / right) from
   `NBT_DRIVER_POSITION` (native_service: the car's driving side).
-- [apps/android-auto-and-carplay/android-auto/patches/nbt-aad-aa_session-video-acks.patch](../apps/android-auto-and-carplay/android-auto/patches/) acknowledges video frames once the decoder took them (flow control).
+- [apps/android-auto-and-carplay/android-auto/patches/nbt-aad-aa_session-video-acks.patch](../android-auto/patches/) acknowledges video frames once the decoder took them (flow control).
 
 `apps/android-auto-and-carplay/tools/build/build_all.py` applies all of this automatically and builds every program (see DEVELOPMENT.md).
 - `apps/android-auto-and-carplay/tools/build/mbedtls_legacy_time.py` patches Mbed TLS to accept the old UTCTime format of some phone certificates.

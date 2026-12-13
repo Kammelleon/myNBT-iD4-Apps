@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Copyright (C) 2026 Valentin Radu
 #
-# Sets up the Radxa ZERO 3W as the bridge board for wireless CarPlay (docs/WIRELESS-BRIDGE.md), from this folder and
+# Sets up the Radxa ZERO 3W as the bridge board for wireless CarPlay (apps/android-auto-and-carplay/docs/WIRELESS-BRIDGE.md), from this folder and
 # ../common (for example /home/rock/nbt/radxa-zero-3w and /home/rock/nbt/common): checks the tools, installs the
 # scripts and services, makes Bluetooth a car (car audio class, always discoverable and pairable; its name stays the
 # host name), the USB gadget, the bridge and access point (nbt-net.sh), and starts everything. Safe to run again.

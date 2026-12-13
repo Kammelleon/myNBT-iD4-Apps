@@ -18,9 +18,9 @@ On top of valinet's release `2026.12.04.13-fbab094a`:
 
 - **Reset when shifting into reverse:** the CarPlay picture now goes as soon as reverse is engaged or the parking
   assistant comes on, not about half a second later. Before, BMW's window server could stop when the camera closed and
-  the head unit restarted, usually from the second reverse of a boot on ([docs/DECODER.md](docs/DECODER.md)).
+  the head unit restarted, usually from the second reverse of a boot on ([DECODER.md](apps/android-auto-and-carplay/docs/DECODER.md)).
 - **Logging:** more diagnostic entries for USB, the iPhone's authentication, the screen stream and the parking
-  assistant, and the logs are kept on flash so they survive a reset ([docs/DIAGNOSTICS.md](docs/DIAGNOSTICS.md)).
+  assistant, and the logs are kept on flash so they survive a reset ([DIAGNOSTICS.md](apps/android-auto-and-carplay/docs/DIAGNOSTICS.md)).
 - **JayJay3071's changes up to his version 2026.12.08** (merged): his installer, with this fork's confirmation page;
   the start script's restart guard (a head unit that restarts three times in a row shortly after the service starts
   gets its next start without it); CarPlay navigation in the instrument cluster with roundabout exits and lanes; the
@@ -42,8 +42,8 @@ From upstream, unchanged in this fork:
 | | |
 |---|---|
 | **Android Auto** | Any Android phone over USB, no phone-specific setup |
-| **CarPlay** | Any iPhone over USB, authenticated with the car's own Apple chip ([docs/CARPLAY.md](docs/CARPLAY.md)) |
-| **Picture** | Full screen and sharp: the phone draws for the 1280×480 display, shown 1:1, up to 60 fps. Decoded on the CPU or by the car's hardware decoder (iDrive setting). Optional split screen mode: 800×480 next to iDrive's split screen ([docs/DECODER.md](docs/DECODER.md)) |
+| **CarPlay** | Any iPhone over USB, authenticated with the car's own Apple chip ([CARPLAY.md](apps/android-auto-and-carplay/docs/CARPLAY.md)) |
+| **Picture** | Full screen and sharp: the phone draws for the 1280×480 display, shown 1:1, up to 60 fps. Decoded on the CPU or by the car's hardware decoder (iDrive setting). Optional split screen mode: 800×480 next to iDrive's split screen ([DECODER.md](apps/android-auto-and-carplay/docs/DECODER.md)) |
 | **iDrive controller** | Turn, tilt, push and BACK control the phone. MENU, MEDIA, COM and OPTION go to iDrive while the phone keeps running; NAV brings it back |
 | **Sound over USB** | Music, navigation and system sounds play through the car as their own audio source. Playback on the phone switches to it; choosing another source pauses the phone |
 | **Over the radio** | Navigation prompts and voice assistant answers play over the radio (or any other source), which carries on afterwards |
@@ -54,18 +54,18 @@ From upstream, unchanged in this fork:
 | **Trip computer widget** | A small box over the picture with trip and car data; long NAV switches pages or hides it |
 | **Parking assistant** | The phone's screen steps aside for park distance control and comes back when it closes |
 | **iDrive page** | No menu entry: **hold BACK** on any iDrive screen opens the picture, or the connection status without a phone; it can also open by itself when a phone connects. OPTION there: the settings, **Reboot** |
-| **Wireless CarPlay** | Through a small Linux board on the USB port (Radxa ZERO 3W) that brings the Bluetooth and Wi-Fi; picture, sound, controller and microphone as over USB ([docs/WIRELESS-BRIDGE.md](docs/WIRELESS-BRIDGE.md)) |
-| **Wireless Android Auto** | With a wired-to-wireless adapter on the USB port (tested: E-Boda AA30) ([docs/WIRELESS.md](docs/WIRELESS.md)) |
+| **Wireless CarPlay** | Through a small Linux board on the USB port (Radxa ZERO 3W) that brings the Bluetooth and Wi-Fi; picture, sound, controller and microphone as over USB ([WIRELESS-BRIDGE.md](apps/android-auto-and-carplay/docs/WIRELESS-BRIDGE.md)) |
+| **Wireless Android Auto** | With a wired-to-wireless adapter on the USB port (tested: E-Boda AA30) ([WIRELESS.md](apps/android-auto-and-carplay/docs/WIRELESS.md)) |
 | **Recovers by itself** | Unplug and replug, ignition off and on, service restarts: the session comes back without a reboot |
 
 ## Known limitations
 
 - Off-the-shelf wired-to-wireless CarPlay adapters do not work: they need a USB role switch the NBT cannot do
-  ([docs/WIRELESS.md](docs/WIRELESS.md)). Wireless CarPlay needs the bridge board instead.
+  ([WIRELESS.md](apps/android-auto-and-carplay/docs/WIRELESS.md)). Wireless CarPlay needs the bridge board instead.
 - Phone calls: "Maintain Bluetooth" (Advanced, unticked by default) ticked keeps them over Bluetooth; unticked tries
-  CarPlay's calls without Bluetooth, through the car's own call audio ([docs/CARPLAY.md](docs/CARPLAY.md); not
+  CarPlay's calls without Bluetooth, through the car's own call audio ([CARPLAY.md](apps/android-auto-and-carplay/docs/CARPLAY.md); not
   car-tested yet). Then the steering wheel's PHONE key shows the iPhone's recent calls in the instrument cluster, with
-  the call screens there too ([docs/CLUSTER-LISTS.md](docs/CLUSTER-LISTS.md); not car-tested).
+  the call screens there too ([CLUSTER-LISTS.md](apps/android-auto-and-carplay/docs/CLUSTER-LISTS.md); not car-tested).
 - After changing the picture mode or the decoder, the picture comes back only after a system restart (the iDrive page
   asks for it).
 
@@ -82,10 +82,10 @@ From upstream, unchanged in this fork:
     picks another `169.254.x.x` address for itself.
 - **SSH root access to the NBT.** The stock unit does not allow it, so it has to be unlocked once, for example with
   FeatureInstaller and a feature code (FC), not an FSC, or through the debug serial port
-  ([docs/SSH-ACCESS-SERIAL.md](docs/SSH-ACCESS-SERIAL.md)).
+  ([SSH-ACCESS-SERIAL.md](apps/android-auto-and-carplay/docs/SSH-ACCESS-SERIAL.md)).
 - **A good quality USB cable that carries data**, plugged into the NBT's own USB port.
-- **For wireless (optional):** a wired-to-wireless adapter for Android Auto ([docs/WIRELESS.md](docs/WIRELESS.md)), or
-  the bridge board for CarPlay ([docs/WIRELESS-BRIDGE.md](docs/WIRELESS-BRIDGE.md)).
+- **For wireless (optional):** a wired-to-wireless adapter for Android Auto ([WIRELESS.md](apps/android-auto-and-carplay/docs/WIRELESS.md)), or
+  the bridge board for CarPlay ([WIRELESS-BRIDGE.md](apps/android-auto-and-carplay/docs/WIRELESS-BRIDGE.md)).
 
 ## Available apps
 
@@ -107,7 +107,7 @@ or the [older Python installer](apps/android-auto-and-carplay/python-installer/R
 > proceeding. The installer asks you to confirm this before it starts.
 
 Installers of this fork will be published under [Releases](../../releases). Until then, build it from source
-([docs/DEVELOPMENT.md](docs/DEVELOPMENT.md#building-everything)) or ask at the address above.
+([DEVELOPMENT.md](apps/android-auto-and-carplay/docs/DEVELOPMENT.md#building-everything)) or ask at the address above.
 
 In the Apps Manager, connect to the head unit, select **Android Auto and CarPlay**, then choose **Install** or
 **Update**. The app panel shows the selected and running slots. Use **Tools → Save logs** for diagnostics.
@@ -141,7 +141,7 @@ For the Python installer:
 **Removing:** click **Uninstall** in the installer, then restart the head unit.
 
 The installer only writes to its own two folders, checks every file it copies and never saves your password
-([apps/android-auto-and-carplay/python-installer/README.md](apps/android-auto-and-carplay/python-installer/README.md)). It keeps two versions side by side, slot A and slot B: by default a new version goes
+([python-installer/README.md](apps/android-auto-and-carplay/python-installer/README.md)). It keeps two versions side by side, slot A and slot B: by default a new version goes
 into the slot that is not running, so the one you are running stays. You can switch between them on the About page (OPTION on the CarPlay /
 Android Auto page, then Settings > About); the other version starts after a reboot. If a new version crashes before
 it has run for 2 minutes once, it is skipped from then on and the other one starts instead; after those first 2
@@ -160,23 +160,23 @@ The logs contain the car's VIN and the phone's name: remove them if you do not w
 
 | Document | Content |
 |---|---|
-| [docs/CARPLAY.md](docs/CARPLAY.md) | Wired CarPlay on the NBT: USB, authentication chip, iAP2, AirPlay |
-| [docs/WIRELESS.md](docs/WIRELESS.md) | Wireless adapters: what works, what does not and why |
-| [docs/WIRELESS-BRIDGE.md](docs/WIRELESS-BRIDGE.md) | Wireless CarPlay through a Radxa ZERO 3W bridge board |
-| [docs/DECODER.md](docs/DECODER.md) | Picture path, settings files, hardware decoding, trip computer widget, the reverse reset |
-| [docs/DIAGNOSTICS.md](docs/DIAGNOSTICS.md) | The logs this fork adds and when they are kept |
-| [docs/CLUSTER-LISTS.md](docs/CLUSTER-LISTS.md) | The instrument cluster's lists: CarPlay's calls, the track, the overlay menu |
-| [docs/FORK-CHANGES.md](docs/FORK-CHANGES.md) | Controller, steering wheel, audio sources, microphone and iDrive page in detail |
-| [docs/ANDROID-AUTO.md](docs/ANDROID-AUTO.md) | Development log of the Android Auto USB and TLS bring-up |
-| [docs/SOURCE-MAP.md](docs/SOURCE-MAP.md) | Which program on the head unit comes from which source files |
-| [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) | Setting up the QNX 6.5 toolchain, building, working on the car |
-| [docs/CAR_INPUTS.md](docs/CAR_INPUTS.md) | Values the code still needs from the car (`CAR-INPUT(...)`), and how to collect them |
-| [docs/WORKFLOW.md](docs/WORKFLOW.md) | Everyday build, install and debug commands |
+| [CARPLAY.md](apps/android-auto-and-carplay/docs/CARPLAY.md) | Wired CarPlay on the NBT: USB, authentication chip, iAP2, AirPlay |
+| [WIRELESS.md](apps/android-auto-and-carplay/docs/WIRELESS.md) | Wireless adapters: what works, what does not and why |
+| [WIRELESS-BRIDGE.md](apps/android-auto-and-carplay/docs/WIRELESS-BRIDGE.md) | Wireless CarPlay through a Radxa ZERO 3W bridge board |
+| [DECODER.md](apps/android-auto-and-carplay/docs/DECODER.md) | Picture path, settings files, hardware decoding, trip computer widget, the reverse reset |
+| [DIAGNOSTICS.md](apps/android-auto-and-carplay/docs/DIAGNOSTICS.md) | The logs this fork adds and when they are kept |
+| [CLUSTER-LISTS.md](apps/android-auto-and-carplay/docs/CLUSTER-LISTS.md) | The instrument cluster's lists: CarPlay's calls, the track, the overlay menu |
+| [FORK-CHANGES.md](apps/android-auto-and-carplay/docs/FORK-CHANGES.md) | Controller, steering wheel, audio sources, microphone and iDrive page in detail |
+| [ANDROID-AUTO.md](apps/android-auto-and-carplay/docs/ANDROID-AUTO.md) | Development log of the Android Auto USB and TLS bring-up |
+| [SOURCE-MAP.md](apps/android-auto-and-carplay/docs/SOURCE-MAP.md) | Which program on the head unit comes from which source files |
+| [DEVELOPMENT.md](apps/android-auto-and-carplay/docs/DEVELOPMENT.md) | Setting up the QNX 6.5 toolchain, building, working on the car |
+| [CAR_INPUTS.md](apps/android-auto-and-carplay/docs/CAR_INPUTS.md) | Values the code still needs from the car (`CAR-INPUT(...)`), and how to collect them |
+| [WORKFLOW.md](apps/android-auto-and-carplay/docs/WORKFLOW.md) | Everyday build, install and debug commands |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | How to contribute |
 
 Everything builds from this repository with one command and the QNX SDP 6.5.0 toolchain: `python apps/android-auto-and-carplay/tools/build/build_all.py`;
 `python apps/android-auto-and-carplay/tools/build/build_all.py --install` also installs it on the car and reboots the head unit
-([docs/DEVELOPMENT.md](docs/DEVELOPMENT.md#building-everything)).
+([DEVELOPMENT.md](apps/android-auto-and-carplay/docs/DEVELOPMENT.md#building-everything)).
 
 ## Credits
 

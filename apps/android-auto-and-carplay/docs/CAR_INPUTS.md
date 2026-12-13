@@ -469,7 +469,7 @@ Reboot) now only uses `127.0.0.1:6801` (`apps/android-auto-and-carplay/runtime/r
 
 **Unknown:** whether each session program writes its stages where expected in the car, and how long each stage
 takes (wireless CarPlay used to say "Device connected" while the board and the iPhone were still setting up). The
-main page shows the stage on two lines until the first picture, then "Device connected" (docs/FORK-CHANGES.md,
+main page shows the stage on two lines until the first picture, then "Device connected" (apps/android-auto-and-carplay/docs/FORK-CHANGES.md,
 "Session stages").
 
 **In the car,** with the CarPlay / Android Auto page on screen (hold BACK) before plugging in, once each for wired
@@ -515,7 +515,7 @@ FORK-CHANGES.md "Logs"), and the storage's size and free space there.
 
 ## stability-notice
 
-**Unknown:** whether the stability notice (docs/DECODER.md "Stability notice") shows over iDrive from boot, in the
+**Unknown:** whether the stability notice (apps/android-auto-and-carplay/docs/DECODER.md "Stability notice") shows over iDrive from boot, in the
 right colours, without making iDrive lag, and whether reverse still hides it in time. Car 2026-12-11 (its first
 version): over CarPlay / Android Auto only, blue instead of red, the phone's picture stuttering; the colour and the
 stutter are fixed since, why it did not show over iDrive is not known (step 5's lines say what nbt_decoder did).

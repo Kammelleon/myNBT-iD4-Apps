@@ -379,7 +379,7 @@ HMIControl's address is known (the MOST server's registry: the entry for FBlock 
 
 ### CarPlay-only call mode: the car's own ring and call connections
 
-With "Maintain Bluetooth" unticked, `nbt_carplay` plays the iPhone's calls the car's own way (`docs/CARPLAY.md`), after a
+With "Maintain Bluetooth" unticked, `nbt_carplay` plays the iPhone's calls the car's own way (`apps/android-auto-and-carplay/docs/CARPLAY.md`), after a
 third-party knowledge base (its sections 3, 4 and 7). `nbt_carplay` opens the streams; the audio manager's focus (and,
 for the call, natp's scenario) is ours to ask for over DSI: DMMAudioManagement / AudioManagement 1.0. Every request's
 payload is the pair `{u32 source, u32 sink}` (little endian): ring `(0x80, 0x01)` gives connection 093, call

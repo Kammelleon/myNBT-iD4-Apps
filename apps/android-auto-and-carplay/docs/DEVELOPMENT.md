@@ -92,7 +92,7 @@ tar -xf local\jayjay.zip -C local\pem --strip-components=3 NBT-AndroidAuto-Pytho
 ### `password.txt`: the car's SSH password
 
 For `--install`, which installs on the car without asking. The first line of the file is the root password
-(see "First: SSH access" in the [installer README](../apps/android-auto-and-carplay/python-installer/README.md#first-ssh-access)):
+(see "First: SSH access" in the [installer README](../python-installer/README.md#first-ssh-access)):
 ```
 echo YOUR-PASSWORD>local\password.txt
 ```
@@ -149,7 +149,7 @@ python apps\android-auto-and-carplay\tools\build\build_all.py
 
 `--compare apps\android-auto-and-carplay\python-installer\payload` compares the result with an installer payload (for example unpacked from a release
 ZIP); `--version` sets the start of the package version, `+CLEAN` or `+DIRTY` follows (default:
-`<UTC date>-<commit>`, see [apps/android-auto-and-carplay/python-installer/README.md](../apps/android-auto-and-carplay/python-installer/README.md#for-developers)); `-j N` runs N compilers at once (default: one per
+`<UTC date>-<commit>`, see [apps/android-auto-and-carplay/python-installer/README.md](../python-installer/README.md#for-developers)); `-j N` runs N compilers at once (default: one per
 CPU). It prints how long each part took and leaves:
 
 - `build/qnx-build-<time>/programs/` - all programs for the head unit, plus `boot.sh` / `restart.sh`
@@ -215,7 +215,7 @@ Or set the folder once (`set NBT_EMULATOR=D:\BMW-NBT-Emulator`) and pass `--emul
   window. RADIO does nothing there (it is not on the controller). To drive it from a script, append
   `{"action": "press:back"}`, `"release:back"`, `"tilt_left"`, `"menu"`, ... lines to the run's
   `controller-actions.jsonl`. `"stop"` ends the run (the viewer's window stays: close it).
-- The stability notice (`docs/DECODER.md`) appears over iDrive through an overlay in a copy of the emulator's GL
+- The stability notice (`apps/android-auto-and-carplay/docs/DECODER.md`) appears over iDrive through an overlay in a copy of the emulator's GL
   bridge (`apps/android-auto-and-carplay/tools/emulator/overlay_*.c`). The emulator's Zig toolchain builds it into `local\emulator\bridge\`.
   Pass `--no-overlay` to `apps\android-auto-and-carplay\tools\emulator\emulator.py` to disable it. The guest program `nbt_notice`
   (`apps/android-auto-and-carplay/tools/emulator/notice_emu.c`) uses the decoder's drawing code and keeps nbt_decoder and FFmpeg out of the image.
@@ -313,15 +313,15 @@ Pin the NBT host key in `local/nbt_known_hosts` first. The NBT shell lacks many 
 - **Do not revive the WAL sprite overlay** (`experiments/wal-overlay/` on the `attic` branch): unpaced sprite uploads deadlocked the
   `WalServer` and crashed the NVIDIA driver, which restarted the head unit. Paced ones too: the trip computer box as a
   sprite (one upload a second) ended in a Fifo Parse Error on WalServer's channel (2026-11-26). The box is now
-  libnmsdk's subpicture (`docs/DECODER.md`).
+  libnmsdk's subpicture (`apps/android-auto-and-carplay/docs/DECODER.md`).
 - **No standalone EGL experiments** on the car; one crashed it. Never copy VM-only libraries to the car.
 - Write files as `.tmp`, compare, then rename. Do not blindly repeat a command whose result is unknown.
 - Test new things in RAM (`/fs/ram3/...`) first; it is gone after a restart.
 - **NEVER run `/sbin/shutdown` on the head unit**, including through scripts or automation. It causes a boot lock that
   can only be cleared by disconnecting the vehicle battery. A diagnostic reset must go through the vehicle's ZGW
-  (central gateway); see the [NBT reset guide](../apps/android-auto-and-carplay/runtime/reset/README.md).
+  (central gateway); see the [NBT reset guide](../runtime/reset/README.md).
 - For an ordinary hang (not the `/sbin/shutdown` boot lock), hold the power button for about 30 s to restart iDrive.
 
 ## Open topics
 
-See [CONTRIBUTING.md](../CONTRIBUTING.md#where-help-is-needed).
+See [CONTRIBUTING.md](../../../CONTRIBUTING.md#where-help-is-needed).

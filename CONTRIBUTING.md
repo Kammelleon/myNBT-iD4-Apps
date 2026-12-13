@@ -38,12 +38,12 @@ starts in [Discussions](../../discussions):
 
 ## Before you start
 
-- Get an overview first: [docs/SOURCE-MAP.md](docs/SOURCE-MAP.md) shows which source file becomes which program on the head unit.
+- Get an overview first: [SOURCE-MAP.md](apps/android-auto-and-carplay/docs/SOURCE-MAP.md) shows which source file becomes which program on the head unit.
 
 - To build anything for the head unit you need the **QNX SDP 6.5.0** toolchain for Windows. You can download it from
-  QNX; the setup is in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md#the-local-folder).
+  QNX; the setup is in [DEVELOPMENT.md](apps/android-auto-and-carplay/docs/DEVELOPMENT.md#the-local-folder).
 
-- Read the safety rules in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md#safety-rules-learned-the-hard-way). Some
+- Read the safety rules in [DEVELOPMENT.md](apps/android-auto-and-carplay/docs/DEVELOPMENT.md#safety-rules-learned-the-hard-way). Some
   experiments restart the head unit; a few rules keep the car usable.
 - For larger changes, start a discussion in [Ideas](../../discussions/new?category=ideas) first so we can agree on
   the approach.

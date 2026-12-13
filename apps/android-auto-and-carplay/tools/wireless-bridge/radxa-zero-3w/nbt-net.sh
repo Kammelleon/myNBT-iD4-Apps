@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Copyright (C) 2026 Valentin Radu
 #
-# One-time network setup of the bridge board (docs/WIRELESS-BRIDGE.md), with NetworkManager: bridge br0 = the NCM
+# One-time network setup of the bridge board (apps/android-auto-and-carplay/docs/WIRELESS-BRIDGE.md), with NetworkManager: bridge br0 = the NCM
 # link to the NBT (usb0, from nbt-gadget.sh) + a 5 GHz access point (wlan0). The iPhone on the access point and the
 # NBT on usb0 are then on one link (IPv6 link-local, mDNS); the iPhone gets an IPv4 address from NetworkManager's
 # shared mode on br0. Writes /etc/nbt-bridge.conf for nbt-bridge.py. Run again to change the name or the passphrase.

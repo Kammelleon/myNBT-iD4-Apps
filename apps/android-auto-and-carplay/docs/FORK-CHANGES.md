@@ -56,7 +56,7 @@ running; otherwise label 41 shows the status as before and the second line stays
 
 nbt_carplay's stages only go forward (`cp_step` in `apps/android-auto-and-carplay/carplay/util/util.c`: iAP2 runs again inside the AirPlay tunnel
 after the screen is up). Each stage is also in the program's log (`step:` / `AA_STEP` / `[native] step:`). Emulator
-2026-12-07: all stages shown (the emulator plays them, docs/DEVELOPMENT.md); not car-tested.
+2026-12-07: all stages shown (the emulator plays them, apps/android-auto-and-carplay/docs/DEVELOPMENT.md); not car-tested.
 
 ## Controller and steering wheel (nbt_knob)
 

@@ -90,7 +90,7 @@ def built_files(built, pem_dir):
         result.append((source, name, target, mode))
     # Advanced > Reboot (apps/android-auto-and-carplay/runtime/reset): UDS to the head unit's own diagnostic server
     result.append((programs / 'nbt_reset', 'slot/nbt_reset', SLOT + '/nbt_reset', '700'))
-    # read-only test tool for the parking screen analysis (docs/PARKING-RETURN.md)
+    # read-only test tool for the parking screen analysis (apps/android-auto-and-carplay/docs/PARKING-RETURN.md)
     result.append((programs / 'nbt_hmi_peek', 'slot/nbt_hmi_peek', SLOT + '/nbt_hmi_peek', '700'))
     return result
 

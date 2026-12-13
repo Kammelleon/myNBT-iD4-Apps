@@ -95,7 +95,7 @@ After CarPlayStartSession (iAP2 4301: our address, port 7000 and Ed25519 key) th
   RECORD, TEARDOWN, POST /command (modes, UI requests), POST /feedback (audio clocks)
 The event connection (we listen, the iPhone connects) carries our commands: HID reports (knob, media keys), Siri,
 key frame requests.
-Wireless (docs/WIRELESS-BRIDGE.md): deviceID and bluetoothIDs are the bridge board's Wi-Fi and Bluetooth addresses,
+Wireless (apps/android-auto-and-carplay/docs/WIRELESS-BRIDGE.md): deviceID and bluetoothIDs are the bridge board's Wi-Fi and Bluetooth addresses,
 and the iPhone moves iAP2 into stream 130 (clientTypeUUID E9459FD0-..., as xcertplay's IapTunnel): it connects to
 the data port we give and sends ChaCha20-Poly1305 frames (key from "DataStream-Salt<seed>" /
 "DataStream-Output-Encryption-Key") of packages {u32 BE size, ..., u32 BE type at 16, body at 32}; the bodies of type
@@ -421,7 +421,7 @@ messages: 40 40, length, id, parameters (length, id, data; groups nest).
 
 Three kinds of link (one iap2_run each, several may run at once):
   wired      the carkit service; we send marker and SYN, no acknowledgements (retransmission timeout 0)
-  Bluetooth  RFCOMM through the bridge board (docs/WIRELESS-BRIDGE.md), as xcertplay's wireless client: our marker
+  Bluetooth  RFCOMM through the bridge board (apps/android-auto-and-carplay/docs/WIRELESS-BRIDGE.md), as xcertplay's wireless client: our marker
              until the iPhone answers with its own, then our SYN; acknowledgements on (4 s retransmission, 500 ms
              acknowledgement timeout, 4 outstanding): we acknowledge every packet and send no more than the
              iPhone's window. Identification with the Bluetooth (17) and wireless CarPlay (24) transports instead of
@@ -699,7 +699,7 @@ one device are ended (pidin arg, SIGTERM, then SIGKILL) and the attachment is tr
 the iPhone re-connects and the launcher starts new handlers, which leave the multiplexor and NCM interfaces to us
 (as on every run so far).
 
-Wireless (--wireless, docs/WIRELESS-BRIDGE.md): instead of an iPhone the bridge board's USB gadget 1d6b:0104, one
+Wireless (--wireless, apps/android-auto-and-carplay/docs/WIRELESS-BRIDGE.md): instead of an iPhone the bridge board's USB gadget 1d6b:0104, one
 configuration with one NCM function and nothing else; its NCM function is opened the same way.
 ```
 
@@ -794,7 +794,7 @@ One step of the feeder for o (called with g_m held, returns with it held): while
 
 ### Overview
 
-nbt_carplay: wired CarPlay on the NBT, one iPhone session (started by native_service when an iPhone is plugged in; docs/CARPLAY.md).
+nbt_carplay: wired CarPlay on the NBT, one iPhone session (started by native_service when an iPhone is plugged in; apps/android-auto-and-carplay/docs/CARPLAY.md).
 
 ```
   USB (usb/usb.c)        the iPhone's CarPlay configuration: multiplexor + NCM
@@ -806,7 +806,7 @@ network (net/ncm.c)    NCM <-> lwIP, IPv6 link-local (step a)
   audio, microphone     the car's audio manager (audio/audio.c, audio/mic.c)
 keys                  nbt_knob's key lines -> knob / media HID, Siri (input/input.c)
 
-Wireless (--wireless, docs/WIRELESS-BRIDGE.md): the bridge board (USB gadget 1d6b:0104) instead of the iPhone.
+Wireless (--wireless, apps/android-auto-and-carplay/docs/WIRELESS-BRIDGE.md): the bridge board (USB gadget 1d6b:0104) instead of the iPhone.
 Its NCM function carries our lwIP link, bridged on the board to its Wi-Fi access point; the board's relay connects
 to our port 7100, tells us its Bluetooth and Wi-Fi (text lines), gets what it publishes over mDNS for us, then
 relays the iPhone's iAP2 RFCOMM bytes ("iap2 <address>" line, then raw). iAP2 runs over that (link/iap2/iap2.c, Bluetooth
