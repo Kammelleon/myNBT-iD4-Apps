@@ -58,6 +58,11 @@ async function screenshots() {
       await fs.writeFile(join(output, name + '.png'), capture.toPNG());
       console.log('Saved build/screens/' + name + '.png');
     }
+    await until("document.querySelector('#disclaimer').open");
+    await save('disclaimer');
+    await evaluate("document.querySelectorAll('.disclaimer-checks input').forEach(box => box.click()); " +
+      "document.querySelector('#disclaimer-agree').click()");
+    await until("!document.querySelector('#disclaimer').open");
 
     await until("!document.querySelector('#intro').hidden && document.querySelector('.app-card')");
     // the start screen is captured whole, so every app card shows
@@ -88,11 +93,7 @@ async function screenshots() {
     await save('not-found');
 
     await evaluate("document.querySelector('#connection').requestSubmit()");
-    await until("document.querySelector('#connection-state').textContent === 'Connected' && " +
-      "!document.querySelector('#consent').hidden");
-    await save('consent');
-    await evaluate("document.querySelector('#understands').click(); document.querySelector('#accepts-risk').click()");
-    await until("document.querySelector('#consent').hidden");
+    await until("document.querySelector('#connection-state').textContent === 'Connected'");
     await save('connected-not-installed');
 
     const pause = Promise.withResolvers();

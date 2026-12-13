@@ -4,7 +4,6 @@ const byId = id => document.getElementById(id);
 const form = byId('connection');
 const picker = byId('apps');
 const actions = [...document.querySelectorAll('[data-operation]')];
-const checks = [byId('understands'), byId('accepts-risk')];
 const steps = [
   ['connect', 'Connect'], ['framework', 'Check head unit'], ['copy', 'Copy files'],
   ['guard', 'Arm startup guard'], ['restart', 'Restart head unit'],
@@ -17,7 +16,6 @@ let connected = false;
 let consent = false;
 let busy = false;
 let progress;
-let accepting = false;
 let searching = false;
 
 function appState() {
@@ -76,7 +74,6 @@ function render() {
   const shown = summary(state);
   badge.dataset.tone = shown === 'Installed' ? 'good' :
     ['Turned off', 'Incomplete', 'Not started', 'Status unavailable'].includes(shown) ? 'bad' : '';
-  byId('consent').hidden = consent || !connected;
   for (const action of actions) {
     const operation = action.dataset.operation;
     action.disabled = busy || !connected || (['install', 'uninstall'].includes(operation) && !consent);
@@ -322,23 +319,6 @@ api.onSearchProgress(({ checked, total }) => {
   if (searching) connectionState('working', 'Searching… ' + Math.floor(checked * 100 / total) + '%');
 });
 
-for (const check of checks) check.addEventListener('change', async () => {
-  if (accepting || !checks.every(input => input.checked)) return;
-  accepting = true;
-  try {
-    await api.consent({ understands: true, acceptsRisk: true });
-    const moveFocus = checks.includes(document.activeElement);
-    consent = true;
-    render();
-    if (moveFocus) (actions[0].disabled ? byId('connect') : actions[0]).focus();
-  } catch (error) {
-    checks[1].checked = false;
-    message(error.message, 'error');
-  } finally {
-    accepting = false;
-  }
-});
-
 for (const action of actions) action.addEventListener('click', () => operate(action.dataset.operation));
 
 api.onProgress(showProgress);
@@ -350,7 +330,7 @@ api.onDisconnect(() => {
   render();
 });
 
-api.initialize().then(settings => {
+api.initialize().then(async settings => {
   consent = settings.consent;
   document.title = 'myNBT Apps Manager ' + settings.version;
   byId('host').value = settings.host;
@@ -375,6 +355,11 @@ api.initialize().then(settings => {
     picker.append(card);
   }
   render();
+  if (!consent) {
+    await window.disclaimer.askOnce(byId('disclaimer'), checks => api.consent({ checks }));
+    consent = true;
+    render();
+  }
 }).catch(error => {
   appendLog('Error: ' + error.message);
   byId('log-panel').open = true;

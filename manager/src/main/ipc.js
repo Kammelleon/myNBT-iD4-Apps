@@ -4,7 +4,7 @@ const { join } = require('node:path');
 const { DEFAULT_HOST, connect } = require('#nbt/ssh');
 const { discover, isLinkLocal, listAdapters } = require('#nbt/discover');
 const { InstallError } = require('#nbt/errors');
-const { consentStore } = require('./consent');
+const { DISCLAIMER_CHECKS, consentStore } = require('./consent');
 const { discoverApps } = require('./apps');
 
 function registerHandlers({ root, payload, userData, apps = discoverApps(root), connectHeadUnit = connect,
@@ -76,8 +76,8 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
     if (session) log('Disconnected from the head unit.');
   }, true);
 
-  handle('installer:consent', async ({ understands, acceptsRisk }) => {
-    if (understands !== true || acceptsRisk !== true) throw new InstallError('Both confirmations are required.');
+  handle('installer:consent', async ({ checks }) => {
+    if (checks !== DISCLAIMER_CHECKS) throw new InstallError('Tick every box of the disclaimer first.');
     await consent.accept();
   });
 

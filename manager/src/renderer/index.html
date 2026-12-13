@@ -8,6 +8,7 @@
   <title>myNBT Apps Manager</title>
   <link rel="stylesheet" href="styles.css">
   <script defer src="explain.js"></script>
+  <script defer src="disclaimer.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
@@ -78,14 +79,6 @@
       </header>
       <img class="preview" id="app-image" alt="">
 
-      <section class="card consent" id="consent" aria-labelledby="consent-title" hidden>
-        <h2 id="consent-title">Before you install</h2>
-        <p>This is an unofficial hobby project, not made or endorsed by BMW. It runs inside iDrive and may cause restarts
-          or, in the worst case, a head unit that needs repair. There is no warranty; you use it at your own risk.</p>
-        <label><input type="checkbox" id="understands"> I understand that this changes my head unit</label>
-        <label><input type="checkbox" id="accepts-risk"> I use it at my own risk</label>
-      </section>
-
       <section class="card" id="actions" aria-label="Install">
         <div class="buttons">
           <button type="button" class="primary" data-operation="install" id="install">Install</button>
@@ -120,6 +113,18 @@
   </main>
 
   <div class="cursor-tip" id="cursor-tip" role="tooltip" hidden>Connect to the NBT to manage apps.</div>
+
+  <dialog class="disclaimer" id="disclaimer" aria-labelledby="disclaimer-title">
+    <h2 id="disclaimer-title">Disclaimer and limitation of liability</h2>
+    <p class="disclaimer-lead">Read this before using the myNBT Apps Manager. You accept it once on this PC.</p>
+    <div class="disclaimer-text" tabindex="0" aria-label="Disclaimer text"></div>
+    <div class="disclaimer-checks"></div>
+    <p class="disclaimer-error" role="alert"></p>
+    <div class="disclaimer-buttons">
+      <button type="button" id="disclaimer-quit">Quit</button>
+      <button type="button" class="primary" id="disclaimer-agree" disabled>I agree</button>
+    </div>
+  </dialog>
 
 </body>
 </html>
