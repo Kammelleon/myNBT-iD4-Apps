@@ -40,7 +40,8 @@ license they were published under.
 
 This section is about the releases of this fork, myNBT-iD4-Apps. The installer and the payload of a release contain
 separate programs built from this repository. Each program is conveyed under the license of the files it is built
-from: Valentin Radu's GPL programs (`nbt_decoder`, `nbt_carplay`, `nbt_reset`) under the GNU General Public License
+from: Valentin Radu's GPL programs (`nbt_decoder`, `nbt_carplay`, `nbt_reset` and the iDrive loader
+`libNbtAndroidAuto.so`; the plugin `libNbtAndroidAutoMain.so` it loads is PolyForm) under the GNU General Public License
 version 3 (see [LICENSE-GPL-3.0.txt](LICENSE-GPL-3.0.txt)) with the additional permission under
 [GPLv3 parts by Valentin Radu](#gplv3-parts-by-valentin-radu), the installer under the GNU General Public License
 version 3 (see [GPLv3 files of this project](#gplv3-files-of-this-project)), the Apps Manager and the apps' page
