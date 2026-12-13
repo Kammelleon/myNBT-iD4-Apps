@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# optional receiver for the Raspberry Pi wireless bridge
+[Unit]
+Description=Screen mirroring for parked NBT
+After=avahi-daemon.service nbt-pi-mode.service
+Requires=nbt-pi-mode.service
+Wants=avahi-daemon.service
+ConditionPathExists=/var/lib/nbt-pi/mirror.key
+
+[Service]
+DynamicUser=yes
+SupplementaryGroups=video
+LoadCredential=mirror.key:/var/lib/nbt-pi/mirror.key
+RuntimeDirectory=nbt-mirror
+Environment=HOME=/run/nbt-mirror
+Environment=LD_LIBRARY_PATH=/opt/nbt-mirror/usr/lib/arm-linux-gnueabihf
+ExecStart=/usr/bin/python3 -Bu /opt/nbt-mirror/mirror.py
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=5
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

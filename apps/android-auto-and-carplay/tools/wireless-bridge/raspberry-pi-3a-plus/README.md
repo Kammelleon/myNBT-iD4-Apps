@@ -1,5 +1,7 @@
 # Raspberry Pi 3 A+ as the wireless CarPlay bridge
 
+For optional parked iPhone screen mirroring, see [AirPlay Screen Cloning](mirror/README.md).
+
 The same relay as on the Radxa board ([../common/nbt-bridge.py](../common/nbt-bridge.py)); the NBT sees the same USB
 device (1d6b:0104, one CDC NCM function) and the same addresses. What differs on the Pi:
 
