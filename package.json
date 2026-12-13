@@ -31,10 +31,11 @@
     "appId": "com.kammelleon.mynbtappsmanager",
     "productName": "myNBT Apps Manager",
     "directories": { "output": "build/installer" },
-    "win": { "target": "portable" },
+    "win": { "target": "portable", "icon": "manager/assets/icon.png" },
     "files": [
       "package.json",
       "manager/src/**/*",
+      "manager/assets/icon.png",
       "apps/*/app.json",
       "apps/*/installer/*.js",
       "docs/images/android-auto-and-carplay.png",

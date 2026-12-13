@@ -10,6 +10,7 @@ function openWindow(root, { offscreen = false } = {}) {
     minWidth: 760,
     minHeight: 550,
     backgroundColor: '#0f1115',
+    icon: join(root, 'manager/assets/icon.png'),
     show: !offscreen,
     useContentSize: true,
     autoHideMenuBar: true,

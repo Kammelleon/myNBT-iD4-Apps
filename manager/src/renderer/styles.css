@@ -91,6 +91,9 @@ form .primary { margin-top: 4px; }
 .connection-state[data-state="error"]::before { background: var(--bad); }
 
 #intro { display: grid; gap: 16px; padding-top: 8px; }
+#intro-title { display: flex; align-items: center; }
+#intro-title .version { align-self: center; margin-top: 4px; }
+#intro-title .logo { width: 44px; height: 44px; margin-right: 12px; }
 #intro .lead { max-width: 720px; }
 .lead { color: var(--muted); }
 .how { display: grid; gap: 12px; margin: 8px 0 0; padding: 0; list-style: none; counter-reset: how; }
@@ -307,7 +310,7 @@ form label { position: relative; }
   animation: spin 900ms linear infinite;
 }
 .found { margin-top: -6px; font-size: 13px; font-weight: 600; color: var(--good); }
-.version { margin-left: 6px; font-size: 14px; font-weight: 400; color: var(--muted); }
+.version { align-self: baseline; margin-left: 8px; font-size: 14px; font-weight: 400; color: var(--muted); }
 .found::before { content: "\2713  "; }
 
 .app-list { margin-top: 16px; padding-top: 24px; border-top: 1px solid var(--line); }
