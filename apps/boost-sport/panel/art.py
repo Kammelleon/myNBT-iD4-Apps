@@ -2,7 +2,7 @@
 # rasterize the Boost captions and scale labels
 from PIL import Image
 
-from draw import frame, font, label, spread, RED, SCALE
+from draw import frame, font, label, RED, SCALE
 
 RPM_LIMITS = (6000, 7000, 8000, 9000)
 NM_STEPS = {500: 100, 600: 150, 640: 160, 700: 175, 750: 150, 800: 200, 900: 150, 1000: 200}
@@ -25,11 +25,26 @@ def scale_labels(limit, rpm):
     return image
 
 
+# the temperature bars (layout.py) are 257 wide from x 763 and run from 40 to 160 °C (page/models.hpp)
+TEMP_LEFT, TEMP_WIDTH, TEMP_LOW, TEMP_SPAN = 763, 257, 40, 120
+
+
+# each number sits under its own temperature on the bar, the ends kept inside it
+def temperature_labels(image, values, baseline):
+    face = font(14)
+    for value in values:
+        text = str(value)
+        width = face.getlength(text)
+        x = TEMP_LEFT + (value - TEMP_LOW) * TEMP_WIDTH / TEMP_SPAN - width / 2
+        x = min(max(x, TEMP_LEFT), TEMP_LEFT + TEMP_WIDTH - width)
+        label(image, text, x, baseline, 14, 0, RED if value == values[-1] else SCALE)
+
+
 def background():
     image = frame()
     label(image, "KM/H", 646, 117, 20, 2)
-    for name, y, red in (("COOLANT", 73, "117"), ("OIL", 259, "150")):
+    for name, y, red in (("COOLANT", 73, 117), ("OIL", 259, 150)):
         label(image, name, 763, y, 18, 3)
         label(image, "°C", 1005, y, 20)
-        spread(image, ["40", "90", red], 763, 1020, y+52, 14, 0)
+        temperature_labels(image, [40, 90, red], y+52)
     return image
