@@ -60,7 +60,13 @@ async function screenshots() {
     }
 
     await until("!document.querySelector('#intro').hidden && document.querySelector('.app-card')");
+    // the start screen is captured whole, so every app card shows
+    const extra = await evaluate("Math.max(...[...document.querySelectorAll('*')].map(e => e.scrollHeight - e.clientHeight))");
+    window.setContentSize(1040, 680 + extra);
+    await delay(200);
     await save('start');
+    window.setContentSize(1040, 680);
+    await delay(200);
     await evaluate("document.querySelector('.app-card[data-id=boost-sport]').click()");
     await until("!document.querySelector('#app').hidden && document.querySelector('#app-image').naturalWidth > 0");
     await save('boost-sport');
