@@ -6,6 +6,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import tempfile
+import xml.etree.ElementTree as ET
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 from elf_symbols import HMI_LIBS, RUNTIME_LIBS, dynamic_symbols
@@ -14,6 +15,8 @@ import qnx_toolchain as qnx
 REPOSITORY = Path(__file__).resolve().parents[2]
 LANGUAGES = "de en-UK en-US es-ES es-US fr-CA fr-FR it pt pl ru".split()
 IMAGE_LIMIT_BYTES = 900_000
+DESCRIPTION_LIMIT_BYTES = 100_000
+DESCRIPTION_LIMIT_PER_KIND = 240
 
 
 def build_library(args, target, sources):
@@ -48,6 +51,20 @@ def write_symbols(library, nm, providers, output):
     output.write_text("".join(rows), encoding="ascii")
 
 
+def check_description(xml):
+    size_bytes = xml.stat().st_size
+    if size_bytes >= DESCRIPTION_LIMIT_BYTES:
+        raise ValueError(f"{xml.name} is {size_bytes:,} bytes. iDrive descriptions must be under "
+                         f"{DESCRIPTION_LIMIT_BYTES:,} bytes or the menu entry may disappear.")
+    root = ET.parse(xml).getroot()
+    components = sum(len(group) for group in root.iter("components"))
+    models = sum(node.tag.endswith("Model") for node in root.iter())
+    print(f"{xml.name}: {size_bytes:,} bytes, {components} components, {models} data models")
+    if max(components, models) > DESCRIPTION_LIMIT_PER_KIND:
+        raise ValueError(f"{xml.name} has {components} components and {models} data models. "
+                         f"iDrive descriptions may contain at most {DESCRIPTION_LIMIT_PER_KIND} of each.")
+
+
 def build_images(target, frames):
     largest = (0, "")
     with ZipFile(target, "w", ZIP_DEFLATED) as images:
@@ -55,6 +72,8 @@ def build_images(target, frames):
             name = f"{image_id}.png"
             images.writestr(name, frame)
             largest = max(largest, (len(frame), name))
+    # Performance writes its description while generating frames
+    check_description(target.with_name(target.name.removesuffix("_ALL_Images.zip") + ".xml"))
     size_bytes = target.stat().st_size
     print(f"{target.name}: {size_bytes:,} bytes; largest image: {largest[1]} ({largest[0]:,} bytes)")
     if size_bytes >= IMAGE_LIMIT_BYTES:
@@ -86,6 +105,8 @@ def build(page, name, sources, labels, frames, layout=None, programs=None):
         images = name + "_ALL_Images.zip"
         if frames is not None:
             build_images(staging / images, frames)
+        else:
+            check_description(xml)
         executables = programs(args, staging) if programs is not None else ()
         package = staging / (name + ".zip")
         files = sorted(staging.iterdir())
