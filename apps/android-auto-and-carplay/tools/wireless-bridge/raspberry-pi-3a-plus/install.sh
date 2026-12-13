@@ -11,6 +11,10 @@ set -euo pipefail
 export LC_ALL=C
 cd "$(dirname "$0")"
 grep -aq 'Raspberry Pi 3 Model A Plus' /proc/device-tree/model
+if [ "$(findmnt -no FSTYPE /)" = overlay ]; then
+    echo 'The root is read-only: run read-only-root.sh off and reboot first.' >&2
+    exit 1
+fi
 for t in nmcli rfkill bluetoothctl sdptool avahi-daemon avahi-publish avahi-browse dnsmasq; do command -v "$t" >/dev/null; done
 python3 -c 'import dbus, socket; assert socket.BTPROTO_RFCOMM'
 if systemctl is-active --quiet nbt-bridge.service; then

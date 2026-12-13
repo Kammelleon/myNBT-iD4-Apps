@@ -19,6 +19,8 @@ device (1d6b:0104, one CDC NCM function) and the same addresses. What differs on
 | `nbt-ap-profile.py` | writes the access point's NetworkManager profile from `/etc/nbt-bridge.conf` |
 | `check-car-mode.sh` | bench check of the car mode |
 | `fast-boot.sh` | turns off the services the bridge does not use |
+| `read-only-root.sh` | puts the card under a RAM overlay, or takes it away |
+| `nbt-bt-persist.sh`, `.service`, `.timer` | keep new Bluetooth pairings while the card is read-only |
 
 ## What the Pi needs
 
@@ -47,12 +49,27 @@ What the installer does:
   passphrase;
 - starts `nbt-pi-mode`.
 
-## Faster start
+## Faster start and a read-only card
 
-Optional, after `install.sh`, on the power supply: `sudo bash fast-boot.sh`, then `sudo reboot`. It turns off
-cloud-init, waiting for the network, the desktop login, printing, NFS, VNC, the Pi 5 tests and the daily apt and
-man-db jobs, keeps swap in RAM only and drops the boot splash. On a Raspberry Pi OS desktop image the start goes
-from about 28 to about 16 seconds.
+The car cuts the Pi's power without warning, and a card written to at that moment can be damaged. Both steps are
+optional and come after `install.sh`, on the power supply.
+
+1. `sudo bash fast-boot.sh`, then `sudo reboot`. It turns off cloud-init, waiting for the network, the desktop login,
+   printing, NFS, VNC, the Pi 5 tests and the daily apt and man-db jobs, keeps swap in RAM only and drops the boot
+   splash. On a Raspberry Pi OS desktop image the start goes from about 28 to about 16 seconds.
+2. `sudo bash read-only-root.sh on`, then `sudo reboot`. The root and boot partitions are mounted read-only and
+   every write goes to RAM, so it is gone at the next start; the journal is kept in RAM too. The first run installs
+   `overlayroot`, which rebuilds the initramfs images (about 20 minutes on this Pi).
+
+Bluetooth pairing keys are the one thing the bridge writes while it runs. `nbt-bt-persist.timer` compares
+`/var/lib/bluetooth` with the card every 30 seconds and, when a pairing has changed, makes the card writable for the
+copy and read-only again; `journalctl -t nbt-bt-persist` lists each copy. A phone paired less than 30 seconds before
+the power goes is not kept.
+
+To change anything on the Pi, including running `install.sh` again: `sudo bash read-only-root.sh off`, reboot, make
+the change, then `sudo bash read-only-root.sh on` and reboot. `install.sh` and `fast-boot.sh` refuse to run while the
+root is read-only. `systemd-remount-fs.service` is reported as failed while the overlay is on; the overlay does not
+allow it to remount `/`, and nothing depends on it.
 
 ## Home and car mode
 

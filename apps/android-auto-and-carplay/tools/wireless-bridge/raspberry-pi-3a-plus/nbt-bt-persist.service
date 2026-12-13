@@ -1,0 +1,6 @@
+[Unit]
+Description=Copy changed Bluetooth pairings to the read-only card
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/nbt-bt-persist.sh
