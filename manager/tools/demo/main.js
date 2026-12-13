@@ -40,7 +40,7 @@ function demoMenu(window, ids) {
         ...Object.keys(CHOICES).map(key => choiceMenu(key, ids)),
         { type: 'separator' },
         {
-          label: 'Show the disclaimer again',
+          label: 'First run on this PC (shows the disclaimer)',
           click: async () => {
             await fs.rm(join(userData, 'installer-consent.json'), { force: true });
             window.reload();
