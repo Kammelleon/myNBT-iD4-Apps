@@ -45,7 +45,6 @@ the head unit and installs them over the ENET cable in a few clicks.
 - Shows which apps are installed, and installs, updates or removes each one.
 - **Check for updates** compares the files on the head unit with the ones in the Manager.
 - **Restart NBT** sends the same diagnostic reset as iDrive's own Reboot, never a shutdown.
-- **Tools → Save logs** collects the diagnostic logs of an app.
 
 <p align="center">
   <img src="docs/images/apps-manager.png" alt="The myNBT Apps Manager" width="820">
@@ -106,8 +105,6 @@ The myNBT Apps Manager will be published under [Releases](../../releases). Until
    the Manager and offers **Update** when they differ; **Uninstall** removes the app.
 4. **Restart the head unit** with **Restart NBT** under Disconnect. After the restart the app shows up in iDrive,
    where its README says.
-
-**Tools → Save logs** collects the app's diagnostic logs.
 
 ## Android Auto and CarPlay
 
