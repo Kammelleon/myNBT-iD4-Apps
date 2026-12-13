@@ -29,8 +29,9 @@ public:
         return field == coolant ? 2500 : field == speed && timer ? 300 : 1000;
     }
 
-    void answered() { pending_ = 0; }
-    void refresh() { asked_ = 0; }
+    // any value from CDS, a reply or a change event, shows it answers again; a new visit may ask once more
+    void answered() { pending_ = 0; disabled_ = false; }
+    void refresh() { asked_ = 0; disabled_ = false; }
 private:
     uint64_t asked_, pending_;
     bool disabled_;

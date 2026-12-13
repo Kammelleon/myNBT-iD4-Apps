@@ -18,9 +18,14 @@ static void quietValues() {
     assert(!rpm.expire(7899));
     assert(rpm.expire(7900));
     assert(!rpm.expire(7901));
+    // unanswered: no more requests until CDS sends a value again or the page is opened again
+    assert(!rpm.due(9000, 1900, 1000));
     rpm.answered();
+    assert(rpm.due(10100, 9050, 1000));
+    assert(rpm.expire(20000));
+    assert(!rpm.due(21000, 9050, 1000));
     rpm.refresh();
-    assert(!rpm.due(8000, 1900, 1000));
+    assert(rpm.due(21000, 9050, 1000));
     assert(!rpm.due(0, 0, 1000));
     assert(Poll::quiet(torque, true) == 1000 && Poll::quiet(coolant, true) == 2500);
     assert(Poll::quiet(speed, false) == 1000 && Poll::quiet(speed, true) == 300);
