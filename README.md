@@ -96,7 +96,7 @@ Every app is installed, updated and removed on its own.
 > [!WARNING]
 > Experimental software that modifies the vehicle's head unit. Installation or use may cause an inoperable head unit,
 > unexpected restarts, or loss of camera, parking-assistance and other functionality. Read the
-> [disclaimer](#disclaimer-and-limitation-of-liability) and the [known limitations](#known-limitations) before
+> [disclaimer](#disclaimer-and-limitation-of-liability) before
 > proceeding. The installer asks you to confirm this before it starts.
 
 The myNBT Apps Manager will be published under [Releases](../../releases). Until then, build it from source
@@ -138,17 +138,6 @@ Android phone, CarPlay with an iPhone. Install it with the myNBT Apps Manager or
 | **Wireless CarPlay** | Through a small Linux board on the USB port (Radxa ZERO 3W) that brings the Bluetooth and Wi-Fi; picture, sound, controller and microphone as over USB ([WIRELESS-BRIDGE.md](apps/android-auto-and-carplay/docs/WIRELESS-BRIDGE.md)) |
 | **Wireless Android Auto** | With a wired-to-wireless adapter on the USB port (tested: E-Boda AA30) ([WIRELESS.md](apps/android-auto-and-carplay/docs/WIRELESS.md)) |
 | **Recovers by itself** | Unplug and replug, ignition off and on, service restarts: the session comes back without a reboot |
-
-### Known limitations
-
-- Off-the-shelf wired-to-wireless CarPlay adapters do not work: they need a USB role switch the NBT cannot do
-  ([WIRELESS.md](apps/android-auto-and-carplay/docs/WIRELESS.md)). Wireless CarPlay needs the bridge board instead.
-- Phone calls: "Maintain Bluetooth" (Advanced, unticked by default) ticked keeps them over Bluetooth; unticked tries
-  CarPlay's calls without Bluetooth, through the car's own call audio ([CARPLAY.md](apps/android-auto-and-carplay/docs/CARPLAY.md); not
-  car-tested yet). Then the steering wheel's PHONE key shows the iPhone's recent calls in the instrument cluster, with
-  the call screens there too ([CLUSTER-LISTS.md](apps/android-auto-and-carplay/docs/CLUSTER-LISTS.md); not car-tested).
-- After changing the picture mode or the decoder, the picture comes back only after a system restart (the iDrive page
-  asks for it).
 
 ### With the older Python installer
 
