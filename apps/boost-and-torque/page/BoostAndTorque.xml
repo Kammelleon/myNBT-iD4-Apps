@@ -23,12 +23,13 @@
       <textIdModel id="60" textId="10"/>
       <textIdModel id="61" textId="11"/>
       <textIdModel id="62" textId="12"/>
+      <textIdModel id="63" textId="13"/>
     </models>
     <events>
       <focusEvent id="20" target="10"/>
     </events>
     <hmiStates>
-      <hmiState id="10" textModel="3" text="Boost">
+      <hmiState id="10" textModel="63" text="Boost and Torque">
         <properties>
           <property id="24" value="3"/>
         </properties>

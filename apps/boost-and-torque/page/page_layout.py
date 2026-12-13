@@ -5,11 +5,12 @@ import xml.etree.ElementTree as ET
 
 HERE = Path(__file__).resolve().parent
 PAGE_TITLE = "Boost"
+HEADER = "Boost and Torque"
 BOOST_CAPTION = "Boost (bar)"
 TORQUE_CAPTION = "Torque (Nm)"
 BOOST_SCALE = ["0", "0.5", "1", "1.5", "2"]
 TORQUE_SCALE = ["0", "160", "320", "480", "640"]
-TEXTS = [PAGE_TITLE, BOOST_CAPTION, TORQUE_CAPTION, *BOOST_SCALE, *TORQUE_SCALE[1:]]
+TEXTS = [PAGE_TITLE, BOOST_CAPTION, TORQUE_CAPTION, *BOOST_SCALE, *TORQUE_SCALE[1:], HEADER]
 LEFT, RIGHT = 314, 734
 CY = 185
 POINTS = [(-63,43),(-63,-43),(0,-81),(63,-43),(63,43)]
@@ -36,7 +37,7 @@ def write(output):
     ev=ET.SubElement(app,"events")
     ET.SubElement(ev,"focusEvent",id="20",target="10")
     states=ET.SubElement(app,"hmiStates")
-    state=ET.SubElement(states,"hmiState",id="10",textModel="3",text=PAGE_TITLE)
+    state=ET.SubElement(states,"hmiState",id="10",textModel=str(text_models[HEADER]),text=HEADER)
     ET.SubElement(ET.SubElement(state,"properties"),"property",id="24",value="3")
     components=ET.SubElement(state,"components")
     def widget(kind, model, x, y, w, h, text=None, enabled=True):
