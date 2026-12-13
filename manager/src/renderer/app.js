@@ -7,9 +7,9 @@ const actions = [...document.querySelectorAll('[data-operation]')];
 const STEPS = {
   install: [['connect', 'Connect'], ['framework', 'Check head unit'], ['copy', 'Copy files'],
     ['guard', 'Arm startup guard'], ['restart', 'Restart head unit']],
-  uninstall: [['connect', 'Connect'], ['remove', 'Remove app files'], ['finish', 'Finish']],
+  uninstall: [['connect', 'Connect'], ['remove', 'Remove app files']],
 };
-const BAR = { install: [8, 20, 35, 90, 100], uninstall: [15, 55, 100] };
+const BAR = { install: [8, 20, 35, 90, 100], uninstall: [20, 60] };
 let running = 'install';
 
 const states = new Map();
@@ -136,6 +136,8 @@ function select(app) {
 }
 
 function showProgress({ step, copied }) {
+  // a late step event must not redraw the list after the operation has finished
+  if (!busy) return;
   progress = step;
   const total = Math.max(apps.find(({ id }) => id === selected).fileCount, copied ?? 0);
   const steps = STEPS[running];

@@ -139,9 +139,7 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
       case 'uninstall': {
         send('installer:progress', { step: 'connect' });
         send('installer:progress', { step: 'remove' });
-        const result = await app.uninstall(nbt, log);
-        send('installer:progress', { step: 'finish' });
-        return result;
+        return app.uninstall(nbt, log);
       }
       case 'status':
         return app.status(nbt, log);
