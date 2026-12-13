@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// sample-clock acceleration timing and PNG interface
+// sample-clock acceleration timing and foreground interval
 #ifndef APPS_BOOST_SPORT_SCREENS_ACCELERATION_ACCELERATION_H
 #define APPS_BOOST_SPORT_SCREENS_ACCELERATION_ACCELERATION_H
 
@@ -38,7 +38,7 @@ typedef struct {
 
 void acceleration_sample(AccelerationState *state, uint64_t stamp_ms, int kmh, int valid);
 void acceleration_expire(AccelerationState *state, uint64_t now_ms);
-int acceleration_png(const AccelerationState *state, unsigned char *png, unsigned capacity);
+unsigned acceleration_view(const AccelerationState *state, unsigned *lower, unsigned *upper);
 
 #ifdef __cplusplus
 }
