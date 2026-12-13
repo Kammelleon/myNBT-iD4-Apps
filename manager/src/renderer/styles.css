@@ -87,8 +87,8 @@ form .primary { margin-top: 4px; }
 .connection-state[data-state="error"] { color: var(--bad); }
 .connection-state[data-state="error"]::before { background: var(--bad); }
 
-#intro { display: grid; gap: 16px; max-width: 720px; padding-top: 8px; }
-#intro .lead { max-width: 560px; }
+#intro { display: grid; gap: 16px; padding-top: 8px; }
+#intro .lead { max-width: 720px; }
 .lead { color: var(--muted); }
 .how { display: grid; gap: 12px; margin: 8px 0 0; padding: 0; list-style: none; counter-reset: how; }
 .how li { display: grid; grid-template-columns: 28px 1fr; column-gap: 12px; counter-increment: how; }
@@ -180,7 +180,8 @@ fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
 fieldset:disabled { opacity: .4; }
 
 .drawer { border-top: 1px solid var(--line); padding-top: 12px; }
-#log-panel { max-width: 720px; margin-top: 16px; }
+#log-panel { margin-top: 16px; }
+#intro[hidden] ~ #log-panel { max-width: 720px; }
 summary { width: fit-content; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer; }
 summary:hover { color: var(--text); }
 .drawer[open] > summary { margin-bottom: 12px; }
@@ -282,9 +283,10 @@ form label { position: relative; }
 
 .app-list { margin-top: 16px; padding-top: 24px; border-top: 1px solid var(--line); }
 .app-list h2 { margin-bottom: 12px; font-size: 15px; }
-.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
 .app-card {
   display: grid;
+  align-content: start;
   gap: 2px;
   height: auto;
   padding: 0 0 12px;
