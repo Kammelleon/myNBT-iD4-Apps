@@ -230,6 +230,7 @@ form.addEventListener('submit', async event => {
   message();
   notice();
   connectionState('working', 'Connecting…');
+  byId('found').hidden = true;
   render();
   try {
     const result = await api.connect(data);
