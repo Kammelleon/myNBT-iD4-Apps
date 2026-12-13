@@ -91,14 +91,14 @@ the head unit and installs them over the ENET cable in a few clicks.
 > [disclaimer](#disclaimer-and-limitation-of-liability) before
 > proceeding. The installer asks you to confirm this before it starts.
 
-The myNBT Apps Manager will be published under [Releases](../../releases).
-
-1. **Connect the laptop** with the ENET cable and turn the ignition on.
-2. **Open the myNBT Apps Manager.** The magnifier in the address field searches the ENET network for the head unit.
-   Enter the root password and click **Connect**.
-3. **Pick an app** and click **Install**. **Check for updates** compares the copy on the head unit with the one in
+1. **Download the myNBT Apps Manager** (`myNBT Apps Manager <version>.exe`) from [Releases](../../releases) and run
+   it. It is a portable app, so there is nothing to install on the laptop.
+2. **Connect the laptop** with the ENET cable and turn the ignition on.
+3. **Connect to the head unit.** The magnifier in the address field searches the ENET network for it. Enter the root
+   password and click **Connect**.
+4. **Pick an app** and click **Install**. **Check for updates** compares the copy on the head unit with the one in
    the Manager and offers **Update** when they differ; **Uninstall** removes the app.
-4. **Restart the head unit** with **Restart NBT** under Disconnect. After the restart the app shows up in iDrive,
+5. **Restart the head unit** with **Restart NBT** under Disconnect. After the restart the app shows up in iDrive,
    where its README says.
 
 ## Android Auto and CarPlay
