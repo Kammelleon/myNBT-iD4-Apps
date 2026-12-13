@@ -13,6 +13,8 @@
 #include "apps/android-auto-and-carplay/runtime/decoder/hw.h"
 #include "apps/android-auto-and-carplay/runtime/decoder/nbt_hwdec.h"
 
+#include "apps/android-auto-and-carplay/runtime/decoder/window.h"
+
 struct hw_decoder g_hw;
 
 /* hardware decoding failed for good: tell native_service (no --hw for the next sessions) and end; switching to the
@@ -41,6 +43,10 @@ static VdpStatus hw_failed(VdpStatus status)
 {
     ++g_hw.errors;
     ++g_hw.in_a_row;
+    if (mirror_session) {
+        truncate_or_create_marker(MIRROR_STOP);
+        return status;
+    }
     if (g_hw.in_a_row >= HW_GIVE_UP && !g_hw.pictures)
         hw_give_up("VideoDecode never worked");
     if (g_hw.in_a_row >= 10 * HW_GIVE_UP)
@@ -76,6 +82,10 @@ VdpStatus hw_render(VdpDecoder decoder, VdpVideoSurface target, VdpPictureInfo c
     static int said_scaling;
     if (target < 1 || target > HW_HANDLES || count > 512)
         return VDP_STATUS_INVALID_HANDLE;
+    if (mirror_session && (!mirror_visible() || !hw_flat_scaling(pic))) {
+        truncate_or_create_marker(MIRROR_STOP);
+        return VDP_STATUS_ERROR;
+    }
     if (!hw_flat_scaling(pic)) {
         if (!said_scaling)
             decoder_say("hw: the stream uses its own scaling matrices, which this hand-over does not carry");

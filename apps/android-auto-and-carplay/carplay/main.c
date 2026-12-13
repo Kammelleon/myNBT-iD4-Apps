@@ -17,6 +17,8 @@
 #include "apps/android-auto-and-carplay/carplay/program.h"
 #include "apps/android-auto-and-carplay/carplay/options.h"
 
+#include "apps/android-auto-and-carplay/carplay/mirror/mirror.h"
+
 struct cp_options g_opt;
 volatile int g_stop;
 
@@ -123,7 +125,7 @@ static int start_chip(void)
 }
 
 /* USB, the NCM network and the AirPlay port: 0 = go on, else the exit status */
-static int start_link(void)
+static int start_link(unsigned mirror)
 {
     pthread_t t;
     cp_step(STEP_USB, g_opt.wireless ? "Wireless: connecting to the bridge board"
@@ -140,7 +142,7 @@ static int start_link(void)
     if (g_usb.have_int)
         pthread_create(&t, 0, ncm_notify, 0);
     cp_reached(STOP_USB);
-    if (airplay_start(AIRPLAY_PORT))
+    if (!mirror && airplay_start(AIRPLAY_PORT))
         return over(CP_R_AIRPLAY_NO_LISTEN, 1);
     return 0;
 }
@@ -206,8 +208,18 @@ int main(int argc, char** argv)
     signal(SIGINT, stopped);
     signal(SIGPIPE, SIG_IGN);
     options_say();
+    const char* source = getenv("NBT_MIRROR_ID");
+    if (source && g_opt.wireless) {
+        const unsigned id = (unsigned)strtoul(source, NULL, 10);
+        if (!id || cp_random_init() || start_link(id))
+            return 1;
+        r = mirror_run(id);
+        g_stop = 1;
+        usb_close(&g_usb);
+        return r;
+    }
     tel_init();   /* "Maintain Bluetooth" unticked: the CarPlay-only call mode (calls/calls.c); after the options (--wireless) */
-    if ((r = start_chip()) || (r = start_link()))
+    if ((r = start_chip()) || (r = start_link(0)))
         return r;
     start_media();
     describe_session(&cp, mac, sizeof(mac));

@@ -85,6 +85,9 @@ the checkbox sets.
 
 Settings, page 40:
 
+- [AirPlay Screen Cloning](../../tools/wireless-bridge/raspberry-pi-3a-plus/mirror/README.md) appears when
+  the running slot is paired with a wireless Pi.
+
 - [x] Connect automatically when a device is plugged in (827 / model 790): no gate-on in the package. Unticked, the
   phone waits until the page is opened (`kRequest`).
 - [x] Listen to CarPlay / Listen to Android Auto (828 / 791, its text by the phone, the only one): ticked while the
@@ -274,7 +277,9 @@ returns true; `init()` and `onInit` still come from the HMI.
 
 The CDS properties `driving.gear` and `sensors.PDCStatus` (names from NBT-AAD's EVO app) are subscribed 3 s after
 `create()`. Every change goes to the plugin log and to `/fs/ram3/nbt-aa-gear` and `/fs/ram3/nbt-aa-pdc`. Both exist on
-the NBT: `{"PDCStatus":1}` means the parking assistant is on screen, 2 means off; gear reads `{"gear":15}` in P.
+the NBT: `{"PDCStatus":1}` means the parking assistant is on screen, 2 means off; Mirror uses gear 3 for P.
+See [CDS property 37](https://bimmergestalt.github.io/BMWConnectedAnalysis/cds/) for the gear mapping.
+Mirror rejects unknown codes including 15.
 
 When PDCStatus becomes 1 while the picture is on screen (no `nbt-aa-hidden` yet: the PDC value comes about 150 ms before
 the page loses the focus), its end (2) creates the show request, so Android Auto comes back; otherwise iDrive returns to

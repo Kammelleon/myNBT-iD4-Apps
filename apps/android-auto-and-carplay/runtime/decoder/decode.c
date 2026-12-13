@@ -115,6 +115,8 @@ void decode_access_unit(uint8_t* data, size_t size)
     if (dt > g_stat.decode_max)
         g_stat.decode_max = dt;
     if (r < 0) {
+        if (mirror_session)
+            truncate_or_create_marker(MIRROR_STOP);
         ++g_stat.errors;
         return;
     }

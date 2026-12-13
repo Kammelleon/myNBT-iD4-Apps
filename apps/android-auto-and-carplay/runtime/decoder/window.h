@@ -9,6 +9,14 @@
 
 #define STATE_FILE RAM3_STATE
 
+#include "apps/android-auto-and-carplay/core/contract/mirror.h"
+extern volatile unsigned mirror_session;
+static inline int mirror_visible(void)
+{
+    const unsigned id = mirror_session;
+    return !id || mirror_allowed() == id;
+}
+
 struct window_state {
     volatile int shown;   /* -1 not set yet */
     long long refresh_at, hide_from, last_picture, state_read, stopped_since;

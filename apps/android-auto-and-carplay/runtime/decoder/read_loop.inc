@@ -3,15 +3,34 @@
 
 /* part of nbt_decoder.c's single translation unit: reading the FIFO and the run loop */
 
+static int read_source(size_t* fill)
+{
+    if (memcmp(g_input, "MIR1", 4))
+        return 1;
+    unsigned id;
+    memcpy(&id, g_input + 4, sizeof(id));
+    if (!id || !g_opt.hw || g_opt.width != 1280 || g_opt.height != 480 || shown_rows(480) != 480 ||
+        mirror_allowed() != id)
+        return 0;
+    mirror_session = id;
+    *fill -= 8;
+    memmove(g_input, g_input + 8, *fill);
+    decoder_say("mirror: starting hardware session %u", id);
+    return 1;
+}
+
 /* one writer, until it closes the FIFO (0) or the program is told to stop (-1) */
 static int read_session(int fd)
 {
     size_t fill = 0, scan = 0;
     long start = -1;   /* the NAL unit being read */
+    int initial = !g_opt.bench;
     feed_reset();
     while (!g_quit) {
         if (!g_opt.bench) {
             window_policy();
+            if (!mirror_visible())
+                return 0;
             fd_set in;
             FD_ZERO(&in);
             FD_SET(fd, &in);
@@ -28,16 +47,20 @@ static int read_session(int fd)
         }
         const ssize_t n = read(fd, g_input + fill, INPUT_SIZE - fill);
         if (n == 0) {
-            feed_end(fill, start);
+            if (!mirror_session)
+                feed_end(fill, start);
             return 0;
         }
-        if (n < 0) {
-            if (errno == EINTR)
-                continue;
-            decoder_say("input: %s", strerror(errno));
+        if (n < 0 && errno == EINTR)
+            continue;
+        if (n < 0)
             return 0;
-        }
         fill += (size_t)n;
+        if (initial && fill < 8)
+            continue;
+        if (initial && !read_source(&fill))
+            return 0;
+        initial = 0;
         start = feed_scan(fill, scan, start);
         if (start > 0) {
             memmove(g_input, g_input + start, fill - (size_t)start);
@@ -63,6 +86,11 @@ static void session_close(void)
         window_set(0);
     ui_unlock(ui);
     decoder_reset();
+    if (mirror_session) {
+        display_pause();
+        mirror_session = 0;
+        display_resume();
+    }
 }
 
 static int run(void)
@@ -73,6 +101,8 @@ static int run(void)
     notice_start();
 
     for (;;) {
+        if (!g_opt.bench)
+            truncate_or_create_marker(MIRROR_IDLE);
         if (g_opt.ready)
             truncate_or_create_marker(g_opt.ready);
         decoder_say("input: waiting for a writer on %s", g_opt.input);
@@ -85,6 +115,8 @@ static int run(void)
                 decoder_say("input: %s: %s", g_opt.input, strerror(errno));
             break;
         }
+        if (!g_opt.bench)
+            unlink(MIRROR_IDLE);
         /* the info box at the start of a session: shown only with "Show info overlay" in iDrive's Settings
          * (panel-at-start in the package); ticking it also shows or hides it at once */
         if (!g_opt.bench)

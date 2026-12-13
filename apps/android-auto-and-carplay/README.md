@@ -3,6 +3,9 @@
 Wired Android Auto and Apple CarPlay on the original NBT. The Apps Manager installs both as one phone package: plug
 in an Android phone or an iPhone and the matching projection starts.
 
+Optional [AirPlay Screen Cloning](tools/wireless-bridge/raspberry-pi-3a-plus/mirror/README.md) requires the
+Wireless Raspberry Pi 3 A+ board. It provides video while parked.
+
 - [android-auto/](android-auto/README.md): the Android Auto session, its launcher and the code taken from NBT-AAD.
 - [carplay/](carplay/README.md): `nbt_carplay`, the CarPlay link, AirPlay screen and audio, calls and the knob.
 - `runtime/`: the programs on the head unit that both use: the supervisor, decoder, iDrive page, knob, cluster, reset

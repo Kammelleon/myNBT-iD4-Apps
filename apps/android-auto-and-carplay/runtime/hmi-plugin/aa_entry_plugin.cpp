@@ -1,4 +1,5 @@
 // libNbtAndroidAutoMain.so: the CarPlay / Android Auto app, an iDrive plugin; see README.md
+#include "apps/android-auto-and-carplay/runtime/hmi-plugin/mirror.hpp"
 #include "apps/android-auto-and-carplay/runtime/hmi-plugin/nbt_image_abi.hpp"
 #include <unistd.h>
 #include <pthread.h>
@@ -170,6 +171,7 @@ bmw::IPluginApp* create(bmw::IDispatcher& d,const char* name,const bmw::Bundle& 
     bmw::ActionDelegate onLogging={&entry,&Entry::loggingFocus};
     app->addHandler(kLogState,kFocus,onLogging);
     addHoldHandlers(app);
+    mirrorSetup(&entry);
     g_sysApp=app;
     bmw::ActionDelegate onSysAsk={&g_sysHandlerObject,&sysAskFocus};
     app->addHandler(kSysAskState,kFocus,onSysAsk);
@@ -184,6 +186,7 @@ void destroy(bmw::IPluginApp* p) {
     plog("destroy()",0);
     g_stopping=1;
     entry.stopping=true;
+    mirrorStop();
     oeRestoreVtables();
     touch(kHidden);
     touch(kHmiDown);

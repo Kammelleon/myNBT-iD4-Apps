@@ -9,13 +9,15 @@
 #include "apps/android-auto-and-carplay/runtime/knob/knob_keys.hpp"
 #include "apps/android-auto-and-carplay/core/knob/session.hpp"
 #include "apps/android-auto-and-carplay/core/base/clock.h"
+#include "apps/android-auto-and-carplay/core/contract/mirror.h"
 #define printf stamped
 
 namespace knob {
 // a short BACK on the release: to the phone; no session: the main page is in full screen too, which keeps BACK
 // from iDrive, so a short BACK is sent again as a long one
 static void backShort() {
-    if (!sessionRunning()) {
+    if (!sessionRunning() || !access(MIRROR_INTENT, F_OK)) {
+        unlink(MIRROR_LEASE);
         pthread_mutex_lock(&g_backMx);
         leaveForIdrive(0x02, "BACK");
         pthread_mutex_unlock(&g_backMx);

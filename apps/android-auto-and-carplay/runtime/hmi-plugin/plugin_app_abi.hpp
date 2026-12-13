@@ -39,6 +39,7 @@ public:
     bool start();
     // deactivates if active, finalizes, stops PluginAppHandler, unregisters; ~PluginApp skips stop()
     void stop();
+    void cdsGetPropertyAsync(BasicString<char>&,const CdsDelegate&);
     void cdsAddPropertyChangedEventHandler(BasicString<char>&,unsigned,const CdsDelegate&);
     void cdsRemovePropertyChangedEventHandler(BasicString<char>&);
     // component, RHMI property id (1 enabled, 2 selectable, 3 visible), value

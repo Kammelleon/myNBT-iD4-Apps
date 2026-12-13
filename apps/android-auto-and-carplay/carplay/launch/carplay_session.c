@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* a CarPlay session: nbt_decoder ready, nbt_carplay until it ends, the count of early runs */
 #include <stdio.h>
+#include "apps/android-auto-and-carplay/core/contract/mirror.h"
 #include <stdlib.h>
 #include <unistd.h>
 
@@ -38,7 +39,7 @@ static void carplay_args(Service* s, char** args)
 }
 
 /* a new session: nbt_decoder ready, then nbt_carplay started; 0 = nbt_decoder was not ready */
-static int carplay_start(Service* s, const char* kind, char* cpname, size_t size)
+static int carplay_start(Service* s, const char* kind, char* cpname, size_t size, unsigned mirror)
 {
     char* args[8];
     ++s->session;
@@ -61,19 +62,28 @@ static int carplay_start(Service* s, const char* kind, char* cpname, size_t size
     setenv("LD_LIBRARY_PATH", SYSTEM_LIBRARY_PATH, 1);
     /* nbt_carplay goes on */
     status_step(s->type == PHONE_BRIDGE ? "Wireless: starting CarPlay" : "CarPlay: starting");
+    char value[24];
+    snprintf(value, sizeof(value), "%u", mirror);
+    if (mirror && setenv("NBT_MIRROR_ID", value, 1)) {
+        setenv("LD_LIBRARY_PATH", CINEMO_LIBRARY_PATH, 1);
+        return 0;
+    }
     s->carplay = child_spawn(args, 0, cpname);
+    unsetenv("NBT_MIRROR_ID");
     setenv("LD_LIBRARY_PATH", CINEMO_LIBRARY_PATH, 1);
     status_report("running", s->session);
     return 1;
 }
 
 /* until nbt_carplay or nbt_decoder ends; the run's length in ms */
-static long long carplay_run(Service* s)
+static long long carplay_run(Service* s, unsigned mirror)
 {
     long long began, ran;
     began = clock_ms();
     while (!stopping && child_alive(&s->carplay) && child_alive(&s->ndec)) {
-        usleep(200000);
+        if (s->type == PHONE_BRIDGE && mirror_allowed() != mirror)
+            break;
+        usleep(mirror ? 50000 : 200000);
         keep_reported(s->session);
     }
     status_report("draining", s->session);
@@ -109,16 +119,24 @@ static void carplay_early_runs(Service* s, long long ran)
     }
 }
 
-/* an iPhone: nbt_carplay does everything itself (USB, pairing, iAP2, AirPlay) and writes the picture into
- * annexb.fifo; after three short runs in a row the iPhone is left alone until it is unplugged */
+/* keep one decoder across wireless mode changes */
 void carplay_session(Service* s)
 {
     char cpname[40];
     long long ran;
     const char* kind = s->type == PHONE_BRIDGE ? "carplay-wireless" : "carplay";   /* for the journal */
-    if (!carplay_start(s, kind, cpname, sizeof(cpname)))
+    const unsigned mirror = s->type == PHONE_BRIDGE ? mirror_allowed() : 0;
+    if (!carplay_start(s, kind, cpname, sizeof(cpname), mirror))
         return;
-    ran = carplay_run(s);
+    if (s->type == PHONE_BRIDGE && s->dmode_sharp && !access(MIRROR_KEY, R_OK))
+        mirror_mark(MIRROR_BOARD);
+    ran = carplay_run(s, mirror);
+    unlink(MIRROR_BOARD);
+    if (mirror) {
+        unlink(MIRROR_PIN);
+        if (mirror_allowed() == mirror)
+            mirror_mark(MIRROR_STOP);
+    }
     session_end_noted(s->session, kind, ran, &s->carplay, cpname);
     ended_noted(&s->ndec, "nbt_decoder");   /* if it ended under the session */
     if (s->type == PHONE_BRIDGE) {

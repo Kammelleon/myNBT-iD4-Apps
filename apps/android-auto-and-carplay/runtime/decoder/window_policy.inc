@@ -18,6 +18,8 @@ static void window_policy_locked(void)
 
     int show = g_win.last_picture && access(HIDDEN_FILE, F_OK) != 0 && session_running(now) &&
                !debug_interaction(now) && camera != 2;
+    if (mirror_session && (camera || !mirror_visible()))
+        show = 0;
     if (show && g_opt.stale_ms && now - g_win.last_picture >= g_opt.stale_ms) {
         if (!g_win.stale_said)
             decoder_say("window: no picture for %ld ms, hidden", g_opt.stale_ms);
@@ -29,7 +31,7 @@ static void window_policy_locked(void)
     else {
         if (!g_win.hide_from)
             g_win.hide_from = now + 400;
-        if (g_win.shown == 1 && now < g_win.hide_from && !camera)
+        if (g_win.shown == 1 && now < g_win.hide_from && !camera && !mirror_session)
             show = 1;
     }
     if (!g_car.ready || (show == g_win.shown && now < g_win.refresh_at)) {

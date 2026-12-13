@@ -1,4 +1,5 @@
 // the trip computer's car data (RAM file for nbt_decoder's box), and the handlers' removal
+#include "apps/android-auto-and-carplay/runtime/hmi-plugin/mirror.hpp"
 #include "apps/android-auto-and-carplay/runtime/hmi-plugin/cds.hpp"
 #include "apps/android-auto-and-carplay/runtime/hmi-plugin/log.hpp"
 #include "apps/android-auto-and-carplay/core/contract/ram3_car.h"
@@ -10,6 +11,7 @@ namespace {
 char g_trip[kTrips][160];
 bool g_tripLogged[kTrips];
 template<int I> bool onTrip(void*,const bmw::BasicString<unsigned short>& v){
+    if(I==6)mirrorValue(1,v);
     cdsText(v,g_trip[I],sizeof(g_trip[I]));
     if(!g_tripLogged[I]){
         g_tripLogged[I]=true;

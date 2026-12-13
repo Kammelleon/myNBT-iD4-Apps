@@ -94,6 +94,8 @@ static void display_notice_count(int show, int kick, struct notice_present_stats
 static void display_present(int show, int repeat, int have, int kick, int notice, int prime,
                             struct notice_present_stats* stats)
 {
+    if (!mirror_visible())
+        return;
     if (g_win.shown == 1) {
         car_present(&g_box.pic[show], repeat);
         if (g_notice_started)
