@@ -271,7 +271,7 @@ byId('search').addEventListener('click', async () => {
       byId('port').value = found.port;
       await loadAdapters();
       if (found.localAddress) byId('adapter').value = found.localAddress;
-      connectionState('found', 'Found at ' + found.host + ':' + found.port);
+      connectionState('found', 'Head unit found');
     } else {
       connectionState('offline', 'Not connected');
       notice('No head unit found');
@@ -283,7 +283,11 @@ byId('search').addEventListener('click', async () => {
     busy = false;
     searching = false;
     render();
-    if (byId('connection-state').dataset.state === 'found') form.elements.password.focus();
+    // the address is already in the form; with a password typed the search goes straight on to Connect
+    if (byId('connection-state').dataset.state === 'found') {
+      if (form.elements.password.value) form.requestSubmit();
+      else form.elements.password.focus();
+    }
   }
 });
 
