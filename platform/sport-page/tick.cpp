@@ -54,16 +54,13 @@ bool Page::update(uint64_t now) {
     if (!started_ || !shown_) return true;
     now = page_runtime::now_ms();
     if (!now) return false;
-    if (!firstShown_) {
-        firstShown_ = now;
-        note("panel ready");
-    }
     if (trial_ && firstShown_ && now - firstShown_ >= SPORT_DRAW_PROOF_MS) {
         trial_ = false;
         drawn_ = endDrawing(install_, true);
         note(drawn_ ? "image updates stable" : "image stability proof not written");
     }
-    requestReader(now, demandMask(samples_, now, firstQuery_));
+    const unsigned mask = demandMask(samples_, now, firstQuery_);
+    requestReader(now, timing_ ? mask & 2u : mask);
     return true;
 }
 
@@ -84,10 +81,14 @@ void Page::dispatch(unsigned slot) {
         now = page_runtime::now_ms();
     }
     if (shown_ && started_ && (!now || !update(now))) fail("model update or clock failed");
-    if (started_ && failed_ && hasImage_ && blankTries_ < 3)
-        blank();
-    const bool retry = started_ && failed_ && hasImage_ && blankTries_ < 3;
-    pending_ = !closing_ && (visitPending_ || shown_ || retry) && wakeup_.arm(150, ++timer_);
+    if (started_ && failed_ && hasImage_) blank();
+    const bool retry = started_ && failed_ && hasImage_ && (timing_ || blankTries_ < 3);
+    const unsigned delay_ms = retry && timing_ ? 150u << blankTries_ : 150;
+    pending_ = !closing_ && (visitPending_ || shown_ || retry) && wakeup_.arm(delay_ms, ++timer_);
+    if (visitPending_ && !pending_) {
+        visitPending_ = false;
+        fail("visit timer failed");
+    }
     if (shown_ && started_ && !pending_) {
         fail("refresh timer failed");
         if (hasImage_) blank();

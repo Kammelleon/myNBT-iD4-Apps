@@ -97,10 +97,54 @@ static void allRefused() {
     page.close();
 }
 
+static void retainedImages() {
+    start();
+    unlink("displayed");
+    bmw::IDispatcher dispatcher;
+    bmw::Bundle bundle;
+    Boost screen;
+    Page page(dispatcher, "test", bundle, bundle, screen);
+    page_runtime::simulated_ms += 3100;
+    bmw::setFocus(true);
+    bmw::dispatch();
+    bmw::sample(1234);
+    bmw::sample(100, true);
+    bmw::dispatch();
+    assert(bmw::models[38] == 55018);
+    bmw::setFocus(false);
+    assert(!rename(files.library, "held"));
+    bmw::setFocus(true);
+    for (int i = 0; i < 3; ++i) bmw::dispatch();
+    assert(bmw::models[38] == 55018);  // without the guard no model is written
+    bmw::setFocus(false);
+    assert(!rename("held", files.library));
+    assert(!mkdir("active.tmp", 0755));
+    bmw::setFocus(true);
+    bmw::dispatch();
+    assert(!present("active") && bmw::models[38] == 55018);
+    assert(!rmdir("active.tmp"));
+    bmw::dispatch();
+    assert(bmw::models[36] == 55027 && present("active"));
+    bmw::sample(1234);
+    bmw::sample(100, true);
+    bmw::dispatch();
+    bmw::rejectModel = 32;
+    bmw::sample(2222);
+    bmw::dispatch();
+    assert(bmw::models[36] == 55027 && bmw::models[38] == 55028);
+    unsigned calls = bmw::calls;
+    bmw::dispatch();
+    bmw::dispatch();
+    assert(bmw::calls == calls + 2 && !present("active"));
+    bmw::rejectModel = 0;
+    page.close();
+}
+
 int main() {
     char dir[] = "sport-faults-XXXXXX";
     assert(mkdtemp(dir) && !chdir(dir));
     faultsAreBounded();
     allRefused();
+    retainedImages();
     puts("Sport visit faults and diagnostic refusals passed");
 }

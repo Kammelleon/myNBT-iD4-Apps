@@ -7,7 +7,7 @@
 namespace sport_page {
 class Poll {
 public:
-    Poll() : asked_(0), pending_(0), disabled_(false) {}
+    Poll() : asked_(0), pending_(0), disabled_(false), stale_(false) {}
 
     bool due(uint64_t now, uint64_t received, unsigned quiet_ms) {
         const uint64_t latest = received > asked_ ? received : asked_;
@@ -19,7 +19,7 @@ public:
     bool expire(uint64_t now) {
         const unsigned timeout_ms = 5000;
         if (!pending_ || now < pending_ || now - pending_ < timeout_ms) return false;
-        disabled_ = true;
+        stale_ = disabled_ = true;
         pending_ = 0;
         return true;
     }
@@ -29,12 +29,19 @@ public:
         return field == coolant ? 2500 : field == speed && timer ? 300 : 1000;
     }
 
-    // any value from CDS, a reply or a change event, shows it answers again; a new visit may ask once more
-    void answered() { pending_ = 0; disabled_ = false; }
+    // GET replies and changes share a delegate, so the first ambiguous callback only settles the request
+    void blur() { if (pending_) stale_ = true; }
+    bool answered() {
+        const bool accept = !stale_;
+        if (stale_) asked_ = 0;
+        pending_ = 0;
+        stale_ = disabled_ = false;
+        return accept;
+    }
     void refresh() { asked_ = 0; disabled_ = false; }
 private:
     uint64_t asked_, pending_;
-    bool disabled_;
+    bool disabled_, stale_;
 };
 
 struct Permission {

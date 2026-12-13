@@ -23,7 +23,7 @@ class Bundle {};
 static FocusHandler focus, refresh;
 static std::atomic<Runnable*> queue(0);
 static CdsDelegate rpm, road;
-static unsigned requests, speedRequests, subscriptions;
+static unsigned requests, speedRequests, subscriptions, expected = 4;
 
 template<class T> BasicString<T>::BasicString(const T* text) : characters_(const_cast<T*>(text)) {}
 template<class T> BasicString<T>::~BasicString() {}
@@ -44,7 +44,8 @@ void PluginApp::post(Runnable* task, unsigned delay_ms) {
 }
 // the real framework drops a reply whose property was never subscribed
 void PluginApp::cdsGetPropertyAsync(BasicString<char>& name, const CdsDelegate&) {
-    assert(subscriptions == 4);
+    assert(subscriptions == expected);
+    assert(expected == 4 || !strcmp(name.data(), "driving.speedActual"));
     if (!strcmp(name.data(), "engine.RPMSpeed")) ++requests;
     if (!strcmp(name.data(), "driving.speedActual")) ++speedRequests;
 }
@@ -79,11 +80,13 @@ static bool alive(pid_t) { return false; }
 namespace bmw {
 static unsigned calls, rejected, id, models[258];
 static bool blur;
+static unsigned rejectModel;
 ImageID::ImageID(unsigned value) { id = value; }
 bool PluginApp::updateModel(unsigned model, const ImageID&) {
     assert(model >= 32 && model <= 257);
     ++calls;
     if (blur) setFocus(false);
+    if (model == rejectModel) return false;
     if (rejected) return --rejected, false;
     models[model] = id;
     return true;

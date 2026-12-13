@@ -13,6 +13,7 @@ void Page::fail(const char* reason) {
 
 void Page::leave() {
     clearRequests();
+    for (int i = 0; i < 4; ++i) polls_[i].blur();
     visitPending_ = started_ = false;
     finishDrawing();
 }
@@ -27,17 +28,16 @@ void Page::startVisit(uint64_t now) {
     blankTries_ = 0;
     if (!shown_ && !hasImage_) return;
     const Owner who = drawn_ ? ours : owner(install_);
-    if (who == unknown) {
-        fail("display guard unavailable");
+    if (who == unknown || (!drawn_ && who == ours && !beginDrawing())) {
+        if (++guardTries_ < 3) {
+            visitPending_ = true;
+        } else {
+            // without the guard no model may change, so the last images stay until the next visit
+            fail("display guard unavailable");
+        }
         return;
     }
-    if (!drawn_ && who == ours) {
-        if (!beginDrawing()) {
-            fail("display guard write failed");
-            return;
-        }
-        trial_ = true;
-    }
+    trial_ = !drawn_ && who == ours;
     started_ = true;
     screen_.enter();
     entered_ = now;
@@ -49,7 +49,8 @@ void Page::startVisit(uint64_t now) {
 }
 
 // focus can change while the dispatcher waits for a model call to return
-bool Page::apply(const unsigned* target) {
+bool Page::apply(const unsigned* target, bool clearing) {
+    bool accepted = true;
     for (unsigned i = 0; i < screen_.count(); ++i) {
         if (images_[i] == target[i]) continue;
         imagePending_ = true;
@@ -63,16 +64,22 @@ bool Page::apply(const unsigned* target) {
             finishDrawing();
             return true;
         }
-        if (!ok) return false;
+        if (!ok) {
+            if (!clearing) return false;
+            accepted = false;
+        } else if (!clearing && !firstShown_) {
+            firstShown_ = page_runtime::now_ms();
+            note("panel ready");
+        }
     }
-    return true;
+    return accepted;
 }
 
 bool Page::blank() {
-    ++blankTries_;
+    if (blankTries_ < 5) ++blankTries_;
     unsigned empty[max_images];
     screen_.blank(empty);
-    const bool ok = apply(empty);
+    const bool ok = apply(empty, true);
     if (started_ && ok) hasImage_ = false;
     return ok;
 }

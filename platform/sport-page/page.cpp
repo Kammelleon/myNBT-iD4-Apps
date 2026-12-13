@@ -17,8 +17,8 @@ Page::Page(bmw::IDispatcher& d, const char* name, const bmw::Bundle& params, con
       hasImage_(false),
       subscribed_(false), proofDone_(present(files.proven)), drawn_(present(files.displayed)), trial_(false),
       imagePending_(false), visitPending_(false),
-      screen_(screen), images_(),
-      seen_(0), timer_(0), queued_(0), live_(0), blankTries_(0),
+      screen_(screen), timing_(screen.timing()), images_(),
+      seen_(0), timer_(0), queued_(0), live_(0), blankTries_(0), guardTries_(0),
       faults_(0), readerStarts_(0), refused_(0), proofTries_(0), proofAsks_(0),
       created_(page_runtime::now_ms()), entered_(0),
       firstQuery_(0), firstShown_(0), readerAsked_(0), reader_(0) {
@@ -93,13 +93,14 @@ bool Page::focus(void* object, const bmw::Parcel& parcel) {
     if (enter) {
         if (p.faults_ < max_faults) p.failed_ = false;
         p.shown_ = !p.failed_;
+        p.guardTries_ = 0;
         p.visitPending_ = true;
     }
     if (!focused) {
         p.shown_ = false;
         p.leave();
     }
-    const bool queue = enter && !p.pending_;
+    const bool queue = enter && (!p.pending_ || (p.blankTries_ && !p.live_));
     if (queue) p.pending_ = true;
     const unsigned ticket = queue ? ++p.timer_ : 0;
     const bool shown = p.shown_;

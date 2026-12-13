@@ -39,7 +39,7 @@ private:
     void leave();
     void finishDrawing();
     void startVisit(uint64_t);
-    bool apply(const unsigned*);
+    bool apply(const unsigned*, bool clearing = false);
     bool blank();
     void expireGet(unsigned, uint64_t);
     void prove();
@@ -61,8 +61,9 @@ private:
     bool focused_, shown_, pending_, closing_, started_, failed_, hasImage_, subscribed_, proofDone_, drawn_, trial_;
     bool imagePending_, visitPending_;
     Screen& screen_;
+    const bool timing_;
     unsigned images_[max_images];
-    unsigned seen_, timer_, queued_, live_, blankTries_;
+    unsigned seen_, timer_, queued_, live_, blankTries_, guardTries_;
     unsigned faults_, readerStarts_, refused_, proofTries_, proofAsks_;
     uint64_t created_, entered_, firstQuery_, firstShown_, readerAsked_;
     pid_t reader_;

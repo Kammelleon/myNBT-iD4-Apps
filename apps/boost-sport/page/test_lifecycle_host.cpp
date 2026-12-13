@@ -46,7 +46,7 @@ int main() {
     stranded->run();
     bmw::sample(801);
     bmw::rejected = 3;
-    for (int i = 0; i < 3; ++i) bmw::dispatch();
+    for (int i = 0; i < 2; ++i) bmw::dispatch();
     assert(bmw::models[32] == 55011 && !bmw::rejected);
     page.close();
     usleep(190000);

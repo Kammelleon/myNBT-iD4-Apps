@@ -18,6 +18,7 @@ void Page::subscribe() {
     const bool add = !subscribed_ && !closing_;
     pthread_mutex_unlock(&lock_);
     for (int i = 0; add && i < 4; ++i) {
+        if (timing_ && i != speed) continue;
         bmw::BasicString<char> name(property[i]);
         bmw::CdsDelegate handler = {&routes_[i], receive};
         cdsAddPropertyChangedEventHandler(name, interval_ms[i], handler);
@@ -38,11 +39,12 @@ void Page::expireGet(unsigned index, uint64_t now) {
 void Page::requestCurrent() {
     pthread_mutex_lock(&cds_lock_);
     for (int i = 0; subscribed_ && i < 4; ++i) {
+        if (timing_ && i != speed) continue;
         pthread_mutex_lock(&lock_);
         const uint64_t now = page_runtime::now_ms();
         expireGet(i, now);
         const bool ask = shown_ && started_ && !failed_ && !closing_ &&
-                         polls_[i].due(now, samples_[i].stamp, Poll::quiet(i, screen_.timing()));
+                         polls_[i].due(now, samples_[i].stamp, Poll::quiet(i, timing_));
         pthread_mutex_unlock(&lock_);
         if (ask) {
             bmw::BasicString<char> name(property[i]);
@@ -69,8 +71,8 @@ bool Page::receive(void* object, const bmw::BasicString<unsigned short>& value) 
     unsigned notify = 0;
     const uint64_t now = page_runtime::now_ms();
     p.expireGet(route.index, now);
-    p.polls_[route.index].answered();
-    if (now && p.shown_ && p.started_ && !p.closing_ && !p.failed_) {
+    const bool fresh = p.polls_[route.index].answered();
+    if (fresh && now && p.shown_ && p.started_ && !p.closing_ && !p.failed_) {
         cds::accept(route.index, complete ? text : 0, p.samples_, now);
         if (route.index == speed)
             p.screen_.speed(now, p.samples_[speed].value, p.samples_[speed].stamp != 0);

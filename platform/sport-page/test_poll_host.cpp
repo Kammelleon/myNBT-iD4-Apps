@@ -20,7 +20,7 @@ static void quietValues() {
     assert(!rpm.expire(7901));
     // unanswered: no more requests until CDS sends a value again or the page is opened again
     assert(!rpm.due(9000, 1900, 1000));
-    rpm.answered();
+    assert(!rpm.answered());
     assert(rpm.due(10100, 9050, 1000));
     assert(rpm.expire(20000));
     assert(!rpm.due(21000, 9050, 1000));
@@ -31,7 +31,12 @@ static void quietValues() {
     assert(Poll::quiet(speed, false) == 1000 && Poll::quiet(speed, true) == 300);
     Poll kmh;
     assert(kmh.due(1000, 0, Poll::quiet(speed, true)));
-    kmh.answered();
+    kmh.blur();
+    kmh.refresh();
+    assert(!kmh.due(4000, 0, 300));
+    assert(!kmh.answered() && kmh.due(4000, 0, 300));
+    assert(kmh.answered() && kmh.answered());
+    kmh.refresh();
     assert(!kmh.due(1250, 1000, Poll::quiet(speed, true)) && kmh.due(1300, 1000, Poll::quiet(speed, true)));
 }
 

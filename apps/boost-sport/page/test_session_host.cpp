@@ -93,7 +93,10 @@ static void cdsHandover() {
     bmw::sample(1200);
     assert(bmw::refresh.function(bmw::refresh.object, bmw::Parcel()));
     bmw::dispatch();
-    assert(bmw::requests == 3 && bmw::models[32] == 55002);
+    assert(bmw::requests == 4 && bmw::models[32] == 55011);
+    bmw::sample(1200);
+    bmw::dispatch();
+    assert(bmw::requests == 4 && bmw::models[32] == 55002);
     bmw::setFocus(false);
     bmw::dispatch();
 }
