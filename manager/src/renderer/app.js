@@ -45,13 +45,14 @@ function render() {
   const descriptor = apps.find(({ id }) => id === selected);
   const state = appState();
   const installed = connected && state?.installed === true;
-  for (const choice of picker.children) {
-    choice.setAttribute('aria-pressed', String(choice.dataset.id === selected));
-    const status = summary(states.get(choice.dataset.id));
-    choice.querySelector('span').textContent = status;
-    choice.querySelector('span').dataset.tone = status === 'Installed' ? 'good' :
+  for (const card of picker.children) {
+    const status = summary(states.get(card.dataset.id));
+    const label = card.querySelector('.app-status');
+    // every tile would say Not connected, so the status appears only with a head unit
+    label.textContent = connected ? status : '';
+    label.dataset.tone = status === 'Installed' ? 'good' :
       ['Turned off', 'Incomplete', 'Not started'].includes(status) ? 'bad' : '';
-    choice.disabled = busy;
+    card.disabled = busy;
   }
   byId('connect').disabled = busy;
   // the session's head unit stays fixed until Disconnect, so the form cannot point at another one
@@ -356,17 +357,10 @@ api.initialize().then(settings => {
   loadAdapters();
   apps = settings.apps;
   for (const app of apps) {
-    const item = document.createElement('button');
-    item.type = 'button';
-    item.className = 'app-choice';
-    item.dataset.id = app.id;
-    item.append(document.createTextNode(app.name), document.createElement('span'));
-    item.addEventListener('click', () => select(app));
-    picker.append(item);
-
     const card = document.createElement('button');
     card.type = 'button';
     card.className = 'app-card';
+    card.dataset.id = app.id;
     const image = document.createElement('img');
     image.src = app.image;
     image.alt = '';
@@ -374,9 +368,11 @@ api.initialize().then(settings => {
     name.textContent = app.name;
     const about = document.createElement('span');
     about.textContent = app.description;
-    card.append(image, name, about);
+    const status = document.createElement('span');
+    status.className = 'app-status';
+    card.append(image, name, about, status);
     card.addEventListener('click', () => select(app));
-    byId('featured').append(card);
+    picker.append(card);
   }
   render();
 }).catch(error => {

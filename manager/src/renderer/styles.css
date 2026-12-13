@@ -87,38 +87,6 @@ form .primary { margin-top: 4px; }
 .connection-state[data-state="error"] { color: var(--bad); }
 .connection-state[data-state="error"]::before { background: var(--bad); }
 
-#apps { display: grid; gap: 4px; }
-/* a app in the list is a toggle: a box on the left shows whether it is selected */
-.app-choice {
-  position: relative;
-  height: auto;
-  padding: 8px 12px 8px 38px;
-  text-align: left;
-  background: transparent;
-  border-color: transparent;
-}
-.app-choice::before {
-  content: "";
-  position: absolute;
-  top: calc(50% - 8px);
-  left: 12px;
-  width: 16px;
-  height: 16px;
-  border: 1.5px solid #b9b9b3;
-  border-radius: 4px;
-  background: var(--page) center / 10px no-repeat;
-}
-.app-choice:not(:disabled):hover { background: #efefec; }
-.app-choice[aria-pressed="true"], .app-choice[aria-pressed="true"]:hover { background: var(--page); border-color: var(--text); }
-.app-choice[aria-pressed="true"]::before {
-  border-color: var(--text);
-  background-color: var(--text);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M1.5 5.2 4 7.6 8.6 2.6' fill='none' stroke='white' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-}
-.app-choice span { display: block; font-size: 13px; color: var(--muted); }
-.app-choice span[data-tone="good"] { color: var(--good); }
-.app-choice span[data-tone="bad"] { color: var(--bad); }
-
 #intro { display: grid; gap: 16px; max-width: 720px; padding-top: 8px; }
 #intro .lead { max-width: 560px; }
 .lead { color: var(--muted); }
@@ -138,7 +106,7 @@ form .primary { margin-top: 4px; }
 }
 .how strong { font-weight: 600; }
 .how span { font-size: 13px; color: var(--muted); }
-.app-choice:disabled { opacity: 1; }
+.app-card:disabled { opacity: 1; }
 
 /* main */
 main { overflow-y: auto; padding: 24px 32px 32px; }
@@ -312,8 +280,8 @@ form label { position: relative; }
 .connection-state[data-state="found"] { color: var(--good); }
 .connection-state[data-state="found"]::before { background: var(--good); }
 
-.featured { margin-top: 16px; padding-top: 24px; border-top: 1px solid var(--line); }
-.featured h2 { margin-bottom: 12px; font-size: 15px; }
+.app-list { margin-top: 16px; padding-top: 24px; border-top: 1px solid var(--line); }
+.app-list h2 { margin-bottom: 12px; font-size: 15px; }
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
 .app-card {
   display: grid;
@@ -331,6 +299,10 @@ form label { position: relative; }
 .app-card strong, .app-card span { padding: 0 12px; }
 .app-card strong { font-weight: 600; }
 .app-card span { font-size: 13px; color: var(--muted); }
+.app-card .app-status { margin-top: 6px; }
+.app-card .app-status:empty { display: none; }
+.app-card .app-status[data-tone="good"] { color: var(--good); }
+.app-card .app-status[data-tone="bad"] { color: var(--bad); }
 
 form select {
   width: 100%;
