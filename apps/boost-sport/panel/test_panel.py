@@ -34,13 +34,13 @@ def check_levels(images, base, colors, tilt, gap, rpm=False):
         pitch = (image.width-tilt+gap) / len(colors)
         for i, color in enumerate(colors):
             x = int((i+.5)*pitch + (tilt-gap)/2)
-            off = "3a1216" if rpm and i >= 34 else "1a1f27"
+            off = "3a1216" if rpm and i >= 30 else "1a1f27"
             expected = bytes.fromhex(color if i < level else off)
             assert image.getpixel((x, image.height//2)) == (*expected, 255), (base, level, i)
 
 
 def check_tracks(images):
-    check_levels(images, 55100, ["f2f4f7"]*28 + ["81c4ff"]*6 + ["e7222e"]*6, 8, 3, True)
+    check_levels(images, 55100, ["f2f4f7"]*22 + ["81c4ff"]*8 + ["e7222e"]*10, 8, 3, True)
     check_levels(images, 55300, ["16588e"]*15 + ["2f8ae0"]*15, 6, 3)
     for base, color in zip((55200, 55233, 55266), ("16588e", "81c4ff", "e7222e")):
         check_levels(images, base, [color]*32, 0, 2)

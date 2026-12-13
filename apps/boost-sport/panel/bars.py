@@ -27,7 +27,7 @@ def track(colors, width, height, tilt, gap, red_zone=None):
 
 
 def rpm():
-    return track([WHITE]*28 + [LIGHT]*6 + [RED]*6, 683, 34, 8, 3, 34)
+    return track([WHITE]*22 + [LIGHT]*8 + [RED]*10, 683, 34, 8, 3, 30)
 
 
 def torque():
