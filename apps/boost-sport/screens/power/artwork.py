@@ -6,9 +6,8 @@ import zlib
 
 from PIL import Image, ImageDraw
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "panel"))
-from art import GRAY, WHITE, digit, label, strip
-from layout import header
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from screen_art import GRAY, WHITE, digit, header, label, strip
 
 
 WIDTH, HEIGHT = 1024, 374
@@ -35,7 +34,7 @@ def background():
         draw.line((815, y, 1006, y), fill=GRID)
     label(image, "Nm", 47, 13, 16, BLUE, 1)
     label(image, "PS", 738, 13, 16, ORANGE)
-    label(image, "rpm", (LEFT + RIGHT) / 2, 326, 14, GRAY, .5, "segoeuii.ttf")
+    label(image, "rpm", (LEFT + RIGHT) / 2, 326, 14, GRAY, .5)
     for title, unit, y in (("ENGINE SPEED", "rpm", 13), ("TORQUE", "Nm", 151), ("POWER", "PS", 254)):
         label(image, title, 815, y, 16, GRAY)
         label(image, unit, 969, y + 40, 20, WHITE)
@@ -46,9 +45,9 @@ def background():
     return image
 
 
-def caption(text, width, height, size, color, font="arialbi.ttf"):
+def caption(text, width, height, size, color):
     image = Image.new("RGBA", (width, height))
-    label(image, text, width / 2, height / 2, size, color, .5, font)
+    label(image, text, width / 2, height / 2, size, color, .5)
     return image
 
 
@@ -65,7 +64,7 @@ def generate(folder):
             pixels.extend(image.tobytes())
 
     add("DIGITS", (digit(i, (DIGIT_W, DIGIT_H)) for i in range(12)))
-    add("TEXT", (caption(c, TEXT_W, TEXT_H, 15, GRAY, "segoeuii.ttf") for c in CHARACTERS))
+    add("TEXT", (caption(c, TEXT_W, TEXT_H, 15, GRAY) for c in CHARACTERS))
     add("BARS", (strip(BAR_W, BAR_H, 25, BAR_TILT, on) for on in (False, True)))
     add("STATUS", (caption(s, 191, 24, 16, c) for s, c in
                    (("Ready", GRAY), ("Recording pull", (95, 255, 138)), ("Pull complete", WHITE))))

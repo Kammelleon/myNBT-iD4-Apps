@@ -44,6 +44,8 @@ def main():
     rail_target = (603, 128, 670, 153)
     charge_air = (822, 207, 910, 244)
     max_mark = (167, 128, 208, 153)
+    dash = box(empty, 24, 45, 66, 105)
+    assert any(dash) and dash == box(empty, 66, 45, 108, 105)
     assert box(unavailable, *boost) == box(empty, *boost)
     assert box(load, *boost) != box(idle, *boost)
     assert box(unavailable, *rail_target) != box(empty, *rail_target)

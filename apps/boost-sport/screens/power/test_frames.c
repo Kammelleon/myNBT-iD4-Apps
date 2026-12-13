@@ -102,6 +102,10 @@ int main(void)
     power_sample(&s, 0, 9999, -999, BOTH);
     assert(s.live_ps && s.ps == -1422);
     frame(&s, NULL);
+    power_init(&s, 8000, 600);
+    power_sample(&s, 0, 4000, -250, BOTH);
+    assert(s.live_ps && s.ps == -142);
+    frame(&s, "braking");
     previews();
     stress();
     return 0;

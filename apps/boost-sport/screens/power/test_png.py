@@ -41,4 +41,13 @@ def decode(name):
 if __name__ == "__main__":
     frames = [decode(name) for name in STATES + ("stress",)]
     assert len(set(frames)) == len(frames)
-    print("Decoded five 1024 x 374 RGBA PNGs with transparency")
+    ROW = 1024 * 4 + 1
+    TILE = 32 * 41 * 4
+    frame = decode("braking")
+    with open("build/power/art.bin", "rb") as source:
+        digits = zlib.decompress(source.read())[ROW * 374:]
+    for i, index in enumerate((10, 1, 4, 2)):
+        start = 270 * ROW + 1 + (957 - 32 * (4 - i)) * 4
+        tile = b"".join(frame[pos:pos + 128] for pos in range(start, start + 41 * ROW, ROW))
+        assert tile == digits[index * TILE:(index + 1) * TILE] and any(tile)
+    print("Decoded six RGBA frames and verified the signed power tiles")

@@ -4,11 +4,10 @@ from pathlib import Path
 import sys
 import zlib
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "panel"))
-from art import FONTS, GRAY, WHITE, digit, label
-from layout import header
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from screen_art import GRAY, WHITE, digit, header, label, font
 
 
 WIDTH, HEIGHT = 1024, 374
@@ -35,7 +34,7 @@ def background():
         for i, text in enumerate(scales):
             tick_x = x + TRACK_X + i * TRACK_WIDTH // 2
             draw.line((tick_x, y + 87, tick_x, y + 91), fill=(145, 157, 174, 140))
-            label(image, text, tick_x, y + 104, 15, GRAY, .5, "segoeuii.ttf")
+            label(image, text, tick_x, y + 104, 15, GRAY, .5)
     for y, name in zip(TEMP_Y, ("CHARGE AIR", "OIL", "COOLANT")):
         label(image, name, 536, y, 21, GRAY)
         label(image, "°C", 929, y, 21)
@@ -62,14 +61,13 @@ def glyphs():
 
 def small_glyphs():
     w, h = SIZES["small"]
-    font = "segoeuii.ttf"
-    face = ImageFont.truetype(str(FONTS / font), 21)
+    face = font(21)
     _, top, _, bottom = face.getbbox("0")
     baseline = h / 2 - (top + bottom) / 2
     for ch in SMALL:
         image = Image.new("RGBA", (w, h))
         _, top, _, bottom = face.getbbox(ch)
-        label(image, ch, w // 2, baseline + (top + bottom) / 2, 21, WHITE, .5, font)
+        label(image, ch, w // 2, baseline + (top + bottom) / 2, 21, WHITE, .5)
         left, _, right, _ = image.getchannel("A").getbbox()
         tile = Image.new("RGBA", (w, h))
         tile.paste(image.crop((left, 0, right, h)), (0, 0))

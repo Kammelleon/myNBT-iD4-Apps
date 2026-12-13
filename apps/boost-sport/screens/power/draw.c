@@ -103,7 +103,7 @@ int power_png(const PowerState *s, unsigned char *png, unsigned capacity)
         tile(pixels, 297, 336, 43, 22, BEST_LABEL);
     reading(s->rpm, s->valid & SPORT_RPM, 33);
     reading(s->nm, s->valid & SPORT_NM, 171);
-    reading(s->ps < 0 ? 0 : s->ps, s->live_ps, 270);
+    reading(s->ps, s->live_ps, 270);
     rpm_bar(s);
     peak_caption(power_peak(curve->nm), "Nm", 224);
     peak_caption(power_peak(curve->ps), "PS", 321);
