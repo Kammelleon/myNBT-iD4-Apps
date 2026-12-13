@@ -1,8 +1,9 @@
+# SPDX-License-Identifier: GPL-3.0-only
 [Unit]
 Description=Look for changed Bluetooth pairings every 30 seconds
 
 [Timer]
-OnBootSec=60
+OnBootSec=25
 OnUnitActiveSec=30
 AccuracySec=5
 

@@ -64,9 +64,9 @@ optional and come after `install.sh`, on the power supply.
    `overlayroot`, which rebuilds the initramfs images (about 20 minutes on this Pi).
 
 Bluetooth pairing keys are the one thing the bridge writes while it runs. `nbt-bt-persist.timer` compares
-`/var/lib/bluetooth` with the card every 30 seconds and, when a pairing has changed, makes the card writable for the
-copy and read-only again; `journalctl -t nbt-bt-persist` lists each copy. A phone paired less than 30 seconds before
-the power goes is not kept.
+`/var/lib/bluetooth` with the card 25 seconds after the start and then every 30 seconds and, when a pairing has changed, makes the card writable for the
+copy and read-only again; `journalctl -t nbt-bt-persist` lists each copy. A pairing is kept only once a copy has run:
+one made less than about 35 seconds before the power goes can be lost.
 
 To change anything on the Pi, including running `install.sh` again: `sudo bash read-only-root.sh off`, reboot, make
 the change, then `sudo bash read-only-root.sh on` and reboot. `install.sh` and `fast-boot.sh` refuse to run while the
