@@ -22,6 +22,12 @@ static void quietValues() {
     rpm.refresh();
     assert(!rpm.due(8000, 1900, 1000));
     assert(!rpm.due(0, 0, 1000));
+    assert(Poll::quiet(torque, true) == 1000 && Poll::quiet(coolant, true) == 2500);
+    assert(Poll::quiet(speed, false) == 1000 && Poll::quiet(speed, true) == 300);
+    Poll kmh;
+    assert(kmh.due(1000, 0, Poll::quiet(speed, true)));
+    kmh.answered();
+    assert(!kmh.due(1250, 1000, Poll::quiet(speed, true)) && kmh.due(1300, 1000, Poll::quiet(speed, true)));
 }
 
 static void partialRecovery() {

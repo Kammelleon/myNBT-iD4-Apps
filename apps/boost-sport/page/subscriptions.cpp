@@ -42,7 +42,7 @@ void Page::requestCurrent() {
         const uint64_t now = page_runtime::now_ms();
         expireGet(i, now);
         const bool ask = shown_ && started_ && !failed_ && !closing_ &&
-                         polls_[i].due(now, samples_[i].stamp, i == 3 ? 2500 : 1000);
+                         polls_[i].due(now, samples_[i].stamp, Poll::quiet(i, timing_));
         pthread_mutex_unlock(&lock_);
         if (ask) {
             bmw::BasicString<char> name(property[i]);

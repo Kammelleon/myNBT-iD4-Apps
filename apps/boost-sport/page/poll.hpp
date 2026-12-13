@@ -24,6 +24,11 @@ public:
         return true;
     }
 
+    // the timer screen asks for a steady speed often enough to stay inside the timing gap
+    static unsigned quiet(unsigned field, bool timer) {
+        return field == coolant ? 2500 : field == speed && timer ? 300 : 1000;
+    }
+
     void answered() { pending_ = 0; }
     void refresh() { asked_ = 0; }
 private:
