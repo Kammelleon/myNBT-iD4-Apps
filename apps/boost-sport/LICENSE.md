@@ -3,10 +3,10 @@
 
 # Performance licensing
 
-Based on NBT-iD4-Apps by Kamil Bugla (Kammelleon), https://github.com/Kammelleon
+Based on myNBT-iD4-Apps by Kamil Bugla (Kammelleon), https://github.com/Kammelleon
 
 The new source files in this app use [GPL-3.0-only](../../LICENSE-GPL-3.0.txt). See the attribution term
-and additional permission for the shared code in [NOTICE.md](../../NOTICE.md#nbt-id4-apps-parts).
+and additional permission for the shared code in [NOTICE.md](../../NOTICE.md#mynbt-id4-apps-parts).
 
 The diagnostic reader links the repository's MOST client under
 [PolyForm Noncommercial 1.0.0](../../LICENSE-PolyForm-Noncommercial-1.0.0.md).

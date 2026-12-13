@@ -279,7 +279,7 @@ T = {
 # Shown before anything else in the window, and before install / uninstall without it. The same text as the section
 # "Disclaimer and limitation of liability" of the repository's README.md: change both together.
 DISCLAIMER = '''\
-Unofficial, experimental project. NBT-CarPlay is an independent, non-commercial hobby project. It is not affiliated \
+Unofficial, experimental project. myNBT – iDrive 4 Apps is an independent, non-commercial hobby project. It is not affiliated \
 with, authorised by, sponsored by or endorsed by BMW AG, Harman, Apple Inc. or Google LLC. BMW, iDrive, CarPlay and \
 Android Auto are trademarks of their respective owners. References to these names identify the systems with which the \
 project is intended to interact and do not imply official approval.
@@ -345,7 +345,7 @@ def tr(key):
 
 
 # Who wrote what, shown at the start and under "Credits / licenses".
-SOURCE_URL = 'https://github.com/Kammelleon/NBT-CarPlay'
+SOURCE_URL = 'https://github.com/Kammelleon/myNBT-iD4-Apps'
 CREDITS = ('Built on Valentin Radu\'s fork, https://github.com/valinet/nbt-android-auto: the picture (nbt_decoder), '
            'CarPlay (nbt_carplay), the sound through the car, calls, the instrument cluster\'s lists, the iDrive pages '
            'and the head unit reset (nbt_reset) are his work. '

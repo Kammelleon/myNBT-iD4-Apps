@@ -4,7 +4,7 @@ Versions are named after the build date of the installer payload. Since 2026-12-
 GitHub build's name (`2026.12.07.17-b345a1ff`: UTC date, run number, commit) with `+CLEAN` or `+DIRTY`; iDrive's
 Settings > About shows it for each slot.
 
-## Unreleased (NBT-CarPlay, on valinet/nbt-android-auto `fbab094`)
+## Unreleased (myNBT-iD4-Apps, on valinet/nbt-android-auto `fbab094`)
 
 - **CarPlay sound, the high notes:** since the sound moved to source f3 (2026-12-06) the iPhone's 44.1 kHz music was
   converted to 48 kHz and back to 44.1 kHz, both times by linear interpolation: a 15 kHz tone came out 5.5 dB lower

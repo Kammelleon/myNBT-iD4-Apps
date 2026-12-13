@@ -82,7 +82,7 @@ Actual ECU support for these four DIDs and the response layout on a particular f
 
 ## Notices
 
-Based on NBT-iD4-Apps by Kamil Bugla (Kammelleon), https://github.com/Kammelleon
+Based on myNBT-iD4-Apps by Kamil Bugla (Kammelleon), https://github.com/Kammelleon
 
 The reader sources use GPL-3.0-only as described in [NOTICE.md](../../../NOTICE.md).
 The executable links the PolyForm Noncommercial 1.0.0 MOST/DSI client and is for noncommercial use.

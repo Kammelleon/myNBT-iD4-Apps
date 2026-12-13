@@ -2,9 +2,9 @@
 
 ## This project
 
-This repository, NBT-CarPlay (<https://github.com/Kammelleon/NBT-CarPlay>), is a fork of Valentin Radu's fork and
+This repository, myNBT-iD4-Apps (<https://github.com/Kammelleon/myNBT-iD4-Apps>), is a fork of Valentin Radu's fork and
 contains JayJay3071's nbt-android-auto (<https://github.com/JayJay3071/nbt-android-auto>) up to its version
-2026.12.08. Below, "this project" means JayJay3071's nbt-android-auto. The changes of NBT-CarPlay are under the
+2026.12.08. Below, "this project" means JayJay3071's nbt-android-auto. The changes of myNBT-iD4-Apps are under the
 license of the file they are in.
 
 Copyright (c) 2026 Valentin Radu, JayJay3071 and the NBT Android Auto contributors
@@ -38,14 +38,14 @@ license they were published under.
 
 ## Binary releases
 
-This section is about the releases of this fork, NBT-CarPlay. The installer and the payload of a release contain
+This section is about the releases of this fork, myNBT-iD4-Apps. The installer and the payload of a release contain
 separate programs built from this repository. Each program is conveyed under the license of the files it is built
 from: Valentin Radu's GPL programs (`nbt_decoder`, `nbt_carplay`, `nbt_reset`) under the GNU General Public License
 version 3 (see [LICENSE-GPL-3.0.txt](LICENSE-GPL-3.0.txt)) with the additional permission under
 [GPLv3 parts by Valentin Radu](#gplv3-parts-by-valentin-radu), the installer under the GNU General Public License
 version 3 (see [GPLv3 files of this project](#gplv3-files-of-this-project)), the Apps Manager and the apps' page
 libraries (`libBoostAndTorque.so`, `libBoostSport.so`) under
-the GNU General Public License version 3 (see [NBT-iD4-Apps parts](#nbt-id4-apps-parts)), and the other programs
+the GNU General Public License version 3 (see [myNBT-iD4-Apps parts](#mynbt-id4-apps-parts)), and the other programs
 under the PolyForm Noncommercial License 1.0.0 (see
 [LICENSE-PolyForm-Noncommercial-1.0.0.md](LICENSE-PolyForm-Noncommercial-1.0.0.md)). The readers `nbt_boost` and
 `nbt_sport` are built with PolyForm parts, so a release as a whole may only be used for noncommercial
@@ -60,7 +60,7 @@ binary is conveyed under the GNU General Public License version 3, with the addi
 unit's libraries given under [GPLv3 parts by Valentin Radu](#gplv3-parts-by-valentin-radu). It contains no NBT-AAD
 code.
 
-The source of every release of this fork is this repository, <https://github.com/Kammelleon/NBT-CarPlay>, at the tag
+The source of every release of this fork is this repository, <https://github.com/Kammelleon/myNBT-iD4-Apps>, at the tag
 of the release.
 
 Required Notice: Copyright (c) 2026 Valentin Radu <valentin.radu@valinet.ro>
@@ -181,9 +181,9 @@ convey the resulting work. Corresponding Source for a non-source form of such a 
 source code for the parts of the head unit's libraries. The parts under the PolyForm Noncommercial License keep that
 license, so a work that contains them may only be used and conveyed for noncommercial purposes.
 
-## NBT-iD4-Apps parts
+## myNBT-iD4-Apps parts
 
-These files are from NBT-iD4-Apps by Kamil Bugla (Kammelleon) and its further work in this repository:
+These files are from myNBT-iD4-Apps by Kamil Bugla (Kammelleon) and its further work in this repository:
 
 - the Apps Manager, the Windows app that installs the apps: `manager/`, `package.json`, `package-lock.json`
 - the app Boost and torque (`apps/boost-and-torque/`)
@@ -214,7 +214,7 @@ Author attribution (GNU GPL version 3 section 7(b)): any conveyed copy of these 
 source or object form, must preserve this attribution in the documentation that comes with the work (such as its
 README or NOTICE file) and in the Appropriate Legal Notices that the work displays, if it displays any:
 
-    Based on NBT-iD4-Apps by Kamil Bugla (Kammelleon), https://github.com/Kammelleon
+    Based on myNBT-iD4-Apps by Kamil Bugla (Kammelleon), https://github.com/Kammelleon
 
 Additional permission under GNU GPL version 3 section 7: If you modify this program, or any covered work, by linking
 or combining it with (a) the files of this repository that are under the PolyForm Noncommercial License 1.0.0, or

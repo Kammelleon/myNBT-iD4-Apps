@@ -1,4 +1,4 @@
-# Diagnostics added in NBT-CarPlay
+# Diagnostics added in myNBT – iDrive 4 Apps
 
 Log entries and log keeping only. Nothing here decides when the picture is shown, how the iPhone is opened or when a
 session ends. The one thing that is more than a log line is one more subscription to the car's data

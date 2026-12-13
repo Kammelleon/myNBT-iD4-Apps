@@ -1,8 +1,11 @@
-# NBT-CarPlay
+# myNBT – iDrive 4 Apps
 
-Wired **Apple CarPlay** and **Android Auto** for the **original BMW NBT** head unit (F-series iDrive, 2013–2016,
-QNX 6.5 on x86), based on [valinet/nbt-android-auto](https://github.com/valinet/nbt-android-auto). This fork fixes a
-head unit reset when shifting into reverse and keeps more diagnostic logs.
+**myNBT – iDrive 4 Apps** adds your own apps to the **original BMW NBT** head unit (F-series iDrive 4, 2013–2016,
+QNX 6.5 on x86): wired **Apple CarPlay** and **Android Auto** with hardware video, live **Boost and torque** gauges and
+a **Performance** screen with 0–100 timing. Everything runs on the head unit itself and installs with the
+[myNBT Apps Manager](manager/README.md#mynbt-apps-manager). CarPlay and Android Auto are based on
+[valinet/nbt-android-auto](https://github.com/valinet/nbt-android-auto); this fork fixes a head unit reset when
+shifting into reverse and keeps more diagnostic logs.
 
 **Not** for NBT Evo, CIC or later iDrive generations.
 
@@ -201,7 +204,7 @@ Required Notice: Copyright (c) 2026 nanaisu - NBT-AAD (https://github.com/Sq00ky
 
 ## Disclaimer and limitation of liability
 
-**Unofficial, experimental project.** NBT-CarPlay is an independent, non-commercial hobby project. It is not affiliated
+**Unofficial, experimental project.** myNBT – iDrive 4 Apps is an independent, non-commercial hobby project. It is not affiliated
 with, authorised by, sponsored by or endorsed by BMW AG, Harman, Apple Inc. or Google LLC. BMW, iDrive, CarPlay and
 Android Auto are trademarks of their respective owners. References to these names identify the systems with which the
 project is intended to interact and do not imply official approval.

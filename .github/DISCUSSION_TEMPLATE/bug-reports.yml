@@ -5,8 +5,8 @@ body:
   - type: markdown
     attributes:
       value: |
-        Before you report a bug, search the existing [bug reports](https://github.com/Kammelleon/NBT-CarPlay/discussions/categories/bug-reports) and [issues](https://github.com/Kammelleon/NBT-CarPlay/issues?q=is%3Aissue). If it is already reported, add your details there instead.
-        One bug per report. Confirmed bugs become issues. To report how a release works on your car as a whole, use [Compatibility Reports](https://github.com/Kammelleon/NBT-CarPlay/discussions/new?category=compatibility-reports) instead.
+        Before you report a bug, search the existing [bug reports](https://github.com/Kammelleon/myNBT-iD4-Apps/discussions/categories/bug-reports) and [issues](https://github.com/Kammelleon/myNBT-iD4-Apps/issues?q=is%3Aissue). If it is already reported, add your details there instead.
+        One bug per report. Confirmed bugs become issues. To report how a release works on your car as a whole, use [Compatibility Reports](https://github.com/Kammelleon/myNBT-iD4-Apps/discussions/new?category=compatibility-reports) instead.
         Do not post your VIN, phone numbers or other personal data.
 
   - type: dropdown
