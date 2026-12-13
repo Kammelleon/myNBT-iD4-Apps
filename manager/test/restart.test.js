@@ -16,9 +16,9 @@ test('restart runs nbt_reset on the head unit and nothing else', async () => {
   assert.doesNotMatch(RESET_COMMAND, /shutdown/);
 });
 
-test('a dropped connection while nbt_reset runs counts as restarted', async () => {
+test('a dropped connection while nbt_reset runs is reported as not confirmed', async () => {
   const head = session(() => { throw Object.assign(new Error('SSH error: Connection lost.'), { started: true }); });
-  await restartHeadUnit(head, undefined, () => {});
+  await assert.rejects(restartHeadUnit(head, undefined, () => {}), /Restart not confirmed/);
 });
 
 test('a connection that drops before the command started is not reported as a restart', async () => {

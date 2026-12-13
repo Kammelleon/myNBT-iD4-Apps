@@ -24,8 +24,11 @@ async function resetOverSsh(session, log) {
   try {
     result = await session.execute(RESET_COMMAND, { timeout: 30, check: false });
   } catch (error) {
-    // the head unit drops the connection as it goes down; a drop before it took the command proves nothing
-    if (/Connection lost/.test(error.message) && error.started) return true;
+    // a drop while nbt_reset runs is what a restart looks like, but it does not prove one
+    if (/Connection lost/.test(error.message) && error.started) {
+      throw new InstallError('Restart not confirmed: the connection dropped while nbt_reset ran. Connect again to ' +
+        'see whether the head unit restarted.');
+    }
     if (/Connection lost/.test(error.message)) {
       throw new InstallError('The connection dropped before the head unit took the restart command. Connect again ' +
         'and check whether it restarted before you try again.');
