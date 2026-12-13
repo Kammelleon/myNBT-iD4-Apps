@@ -84,6 +84,14 @@
         <p id="app-description"></p>
         <p class="engine-warning" id="engine-warning" hidden></p>
         <p id="package-note" hidden></p>
+        <div id="mirror-option" hidden>
+          <label><input id="mirror-toggle" type="checkbox"> AirPlay Screen Cloning (iPhone)</label>
+          <p>Requires a Wireless Raspberry Pi 3 A+ board with the Mirror receiver. Parked use only. Video only.</p>
+          <label id="mirror-pair" hidden>Board code
+            <input id="mirror-code" type="password" maxlength="32" autocomplete="off" placeholder="32 hexadecimal digits">
+            <small id="mirror-hint"></small>
+          </label>
+        </div>
         <p id="slot-status" hidden></p>
       </header>
       <img class="preview" id="app-image" alt="">

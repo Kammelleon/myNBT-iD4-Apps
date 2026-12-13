@@ -48,6 +48,27 @@ function summary(state) {
   return state.flags?.idle ? 'Not started' : 'Installed';
 }
 
+let mirrorState;
+const mirrorToggle = byId('mirror-toggle');
+const mirrorCode = byId('mirror-code');
+mirrorToggle.addEventListener('change', render);
+mirrorCode.addEventListener('input', render);
+
+function mirrorControls(descriptor, state) {
+  const phone = descriptor?.payloadFolder === 'phone';
+  byId('mirror-option').hidden = !phone;
+  if (!phone || mirrorState !== state || !connected) {
+    mirrorCode.value = '';
+    mirrorToggle.checked = phone && !!state?.mirror;
+    mirrorState = phone ? state : undefined;
+  }
+  mirrorToggle.disabled = mirrorCode.disabled = busy || !connected || !!state?.error;
+  byId('mirror-pair').hidden = !mirrorToggle.checked;
+  byId('mirror-hint').textContent = state?.mirror ? 'Leave blank to keep this board.' :
+    'Use the code printed by install-mirror.sh on the Raspberry Pi.';
+  return phone && (mirrorToggle.checked !== !!state?.mirror || (mirrorToggle.checked && !!mirrorCode.value));
+}
+
 function render() {
   const descriptor = apps.find(({ id }) => id === selected);
   const state = appState();
@@ -76,6 +97,7 @@ function render() {
   for (const input of form.querySelectorAll('input, select')) input.disabled = busy || connected;
   byId('app').hidden = !descriptor;
   byId('intro').hidden = Boolean(descriptor);
+  const changed = mirrorControls(descriptor, state);
   if (!descriptor) return;
 
   const badge = byId('install-state');
@@ -96,11 +118,14 @@ function render() {
     action.disabled = busy || !connected || (['install', 'uninstall'].includes(operation) && !consent);
   }
   // Install while the app is not there, Update and Uninstall once it is; Reinstall repairs an app the guard
-  // turned off or an unfinished install, and applies changed values, even when the version is the same
+  // turned off or an unfinished install, and applies changed values, even when the version is the same; Apply
+  // changes turns the phone app's AirPlay option on or off
   const reinstall = installed && (['Turned off', 'Incomplete'].includes(shown) || editedSettings.has(selected));
-  if (installed && !reinstall) byId('install').disabled = true;
+  const apply = installed && !reinstall && changed;
+  if (installed && !reinstall) byId('install').disabled = !apply || busy || !consent;
   if (!installed) byId('update').disabled = byId('uninstall').disabled = true;
-  byId('install').textContent = reinstall ? 'Reinstall' : installed ? 'Installed' : 'Install';
+  byId('install').textContent = reinstall ? 'Reinstall' : apply ? 'Apply changes' : installed ? 'Installed' : 'Install';
+  if (descriptor.payloadFolder === 'phone' && state?.error) byId('install').disabled = true;
 }
 
 // shown once, right after the disclaimer is accepted
@@ -205,7 +230,11 @@ async function operate(operation) {
   const descriptor = apps.find(({ id }) => id === selected);
   try {
     const settings = operation === 'install' && descriptor?.settingsFields ? { dids: settingValues(descriptor) } : undefined;
-    const result = await api.operate({ id: selected, operation, settings });
+    const args = { id: selected, operation, settings };
+    if (descriptor.payloadFolder === 'phone' && operation === 'install') {
+      args.mirror = mirrorToggle.checked && (mirrorCode.value || (appState()?.mirror ? true : ''));
+    }
+    const result = await api.operate(args);
     if (operation === 'check-update') {
       if (result.current) updates.delete(selected);
       else updates.add(selected);

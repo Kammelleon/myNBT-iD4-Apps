@@ -7,6 +7,8 @@ const { ascii, split, slotState, packageStatus } = require('./status');
 const { preflight, refuseOldPackage } = require('./preflight');
 const { listing, writeFiles, installPluginFolder } = require('./files');
 
+const { checkOption, stageMirror } = require('./mirror');
+
 function forSlot(files, slotDir) {
   const plugin = [];
   const rest = [];
@@ -54,7 +56,8 @@ async function finishInstall(nbt, log, slotDir, keep) {
   log('Done. Restart iDrive, then hold BACK to open CarPlay / Android Auto.');
 }
 
-async function install(nbt, version, files, log = console.log, progress = () => {}, { force = false, slot } = {}) {
+async function install(nbt, version, files, log = console.log, progress = () => {}, { force = false, slot, mirror } = {}) {
+  checkOption(mirror);
   if (slot !== undefined && slot !== 'a' && slot !== 'b') throw new InstallError('Invalid slot: ' + slot);
   log(`Package ${version}, ${files.length} files`);
   progress('framework');
@@ -77,12 +80,14 @@ async function install(nbt, version, files, log = console.log, progress = () => 
   }
   const skipped = await writeFiles(nbt, log, rest, force, onFile);
   log(`  ${skipped} of ${rest.length} files unchanged, not written again`);
+  const enabled = await stageMirror(nbt, mirror, selected, target, keep);
   await finishSlot(nbt, log, slotDir, keep, version, target);
   await installPluginFolder(nbt, log, plugin, force, onFile);
   progress('guard');
   await finishInstall(nbt, log, slotDir, keep);
   progress('restart');
-  return packageStatus(true, running, target, String(version));
+  const result = packageStatus(true, running, target, String(version));
+  return enabled === undefined ? result : { ...result, mirror: enabled };
 }
 
 module.exports = { install };

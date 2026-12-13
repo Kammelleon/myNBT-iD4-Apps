@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
+const { withMirror } = require('#nbt/phone/mirror');
 const { BrowserWindow, dialog, ipcMain } = require('electron');
 const { join } = require('node:path');
 const { DEFAULT_HOST, connect } = require('#nbt/ssh');
@@ -122,7 +123,9 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
       }
       let state;
       try {
-        state = await app.status(app.remote(session), log);
+        const remote = app.remote(session);
+        state = await app.status(remote, log);
+        if (app.payloadFolder === 'phone') state = await withMirror(remote, state);
       } catch (error) {
         if (transport !== session) throw new InstallError('SSH error: Connection lost.');
         log('Error: ' + error.message);
@@ -135,7 +138,7 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
     return Object.fromEntries(states);
   }, true);
 
-  handle('installer:operate', async ({ id, operation, settings }, { log, send, event }) => {
+  handle('installer:operate', async ({ id, operation, settings, mirror }, { log, send, event }) => {
     const app = apps.get(id);
     if (!app || !transport) throw new InstallError('Connect to the head unit first.');
     const nbt = app.remote(transport);
@@ -147,7 +150,7 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
         send('installer:progress', { step: 'connect' });
         const { providers, files } = await app.loadPayload(join(payload, app.payloadFolder ?? id), true);
         return app.install(nbt, providers, files, log, (step, copied) =>
-          send('installer:progress', { step, copied }), settings);
+          send('installer:progress', { step, copied }), app.payloadFolder === 'phone' ? { mirror } : settings);
       }
       case 'uninstall': {
         send('installer:progress', { step: 'connect' });
@@ -155,7 +158,7 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
         return app.uninstall(nbt, log);
       }
       case 'status':
-        return app.status(nbt, log);
+        return app.payloadFolder === 'phone' ? withMirror(nbt, await app.status(nbt, log)) : app.status(nbt, log);
       case 'check-update': {
         const bundle = await app.loadPayload(join(payload, app.payloadFolder ?? id), true);
         const result = app.checkUpdate ? await app.checkUpdate(nbt, bundle, log) : await checkPageUpdate(nbt, bundle.files);
