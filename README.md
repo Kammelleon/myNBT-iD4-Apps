@@ -65,7 +65,7 @@ the head unit and installs them over the ENET cable in a few clicks.
 | | |
 |---|---|
 | <img src="docs/images/android-auto-and-carplay.png" alt="Android Auto and CarPlay" width="420"> | **[Android Auto and CarPlay](#android-auto-and-carplay)**<br>Android Auto from an Android phone or CarPlay from an iPhone, on the USB cable or wirelessly through a bridge board. Full screen, with the iDrive controller, steering wheel, car microphone and sound. |
-| <img src="docs/images/performance-boost.png" alt="Performance" width="420"> | **[Performance](apps/boost-sport/README.md)**<br>An instruments page in **Multimedia**: engine speed, road speed, signed torque, coolant and oil temperatures. Reads them from iDrive's car data (CDS): `engine.RPMSpeed`, `driving.speedActual`, `engine.torque` and `engine.temperature`. |
+| <img src="docs/images/performance-boost.png" alt="Performance Dashboard" width="420"> | **[Performance Dashboard](apps/boost-sport/README.md)**<br>An instruments page in **Multimedia**: engine speed, road speed, signed torque, coolant and oil temperatures. Reads them from iDrive's car data (CDS): `engine.RPMSpeed`, `driving.speedActual`, `engine.torque` and `engine.temperature`. |
 | <img src="docs/images/acceleration-timer.png" alt="Acceleration Timer" width="420"> | **[Acceleration Timer](apps/acceleration-timer/README.md)**<br>Its own **Multimedia** entry that times 0–100, 100–200 and 80–120 km/h, with the last and best results. Times them from the road speed in iDrive's car data (CDS `driving.speedActual`). |
 | <img src="docs/images/boost-and-torque.png" alt="Boost and torque" width="420"> | **[Boost and torque](apps/boost-and-torque/README.md)** · *N55B30 only (MEVD17.2)*<br>Boost and torque dials. Boost comes straight from the engine control unit by DID; another control unit's DIDs and scales can be entered in the Manager before installing. |
 
@@ -176,7 +176,7 @@ The Android Auto and CarPlay app stands on the work of others:
 The repository has parts under different licences: overview in [LICENSE.md](LICENSE.md), file by file in
 [NOTICE.md](NOTICE.md).
 
-- **Kamil Bugla's (Kammelleon) parts**: the myNBT Apps Manager, the apps Performance, Acceleration Timer and Boost
+- **Kamil Bugla's (Kammelleon) parts**: the myNBT Apps Manager, the apps Performance Dashboard, Acceleration Timer and Boost
   and torque, and the code they share. [GNU GPL version 3](LICENSE-GPL-3.0.txt) with an author attribution term
   (section 7(b)): every copy of these files, or of a work based on them, must keep the Required Notice below in its
   documentation and in the legal notices it shows.
