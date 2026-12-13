@@ -22,6 +22,7 @@ let consent = false;
 let busy = false;
 let progress;
 let searching = false;
+let searchStopped = false;
 
 function appState() {
   return states.get(selected);
@@ -351,19 +352,25 @@ byId('adapter').addEventListener('focus', loadAdapters);
 
 byId('search').addEventListener('click', async () => {
   if (searching) {
+    searchStopped = true;
     api.cancelSearch();
     return;
   }
   if (busy) return;
   busy = true;
   searching = true;
+  searchStopped = false;
   notice();
   connectionState('working', 'Searching for the head unit…');
   render();
   let found;
   try {
     found = await api.search({ localAddress: byId('adapter').value });
-    if (found) {
+    // a stopped search may still return a unit that answered before Stop; it is dropped, so nothing connects
+    if (searchStopped) {
+      found = undefined;
+      connectionState('offline', 'Not connected');
+    } else if (found) {
       byId('host').value = found.host;
       byId('port').value = found.port;
       await loadAdapters();
