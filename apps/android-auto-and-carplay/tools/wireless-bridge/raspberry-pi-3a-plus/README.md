@@ -18,6 +18,7 @@ device (1d6b:0104, one CDC NCM function) and the same addresses. What differs on
 | `nbt-pi-mode.sh`, `nbt-pi-mode.service` | home Wi-Fi or car mode |
 | `nbt-ap-profile.py` | writes the access point's NetworkManager profile from `/etc/nbt-bridge.conf` |
 | `check-car-mode.sh` | bench check of the car mode |
+| `fast-boot.sh` | turns off the services the bridge does not use |
 
 ## What the Pi needs
 
@@ -45,6 +46,13 @@ What the installer does:
 - writes `/etc/nbt-bridge.conf` the first time: access point `NBT-CarPlay` on 5 GHz channel 36 with a random
   passphrase;
 - starts `nbt-pi-mode`.
+
+## Faster start
+
+Optional, after `install.sh`, on the power supply: `sudo bash fast-boot.sh`, then `sudo reboot`. It turns off
+cloud-init, waiting for the network, the desktop login, printing, NFS, VNC, the Pi 5 tests and the daily apt and
+man-db jobs, keeps swap in RAM only and drops the boot splash. On a Raspberry Pi OS desktop image the start goes
+from about 28 to about 16 seconds.
 
 ## Home and car mode
 
@@ -75,3 +83,4 @@ Radxa board ([apps/android-auto-and-carplay/docs/WIRELESS-BRIDGE.md](../../../do
 - The relay and the mode: `journalctl -b -u nbt-bridge -u nbt-pi-mode`.
 - USB: `cat /sys/class/udc/3f980000.usb/state` gives `configured` once the NBT has set up the device.
 - Power: `vcgencmd get_throttled` (0x0 is fine) and `journalctl -b -1 -k | grep -i -E 'voltage|dwc2'` after a run.
+  With the read-only card the journal of an earlier start is gone; read it before the power goes.
