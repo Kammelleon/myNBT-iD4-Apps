@@ -25,9 +25,9 @@ async function setup(t) {
   await unit.seed();
   const remote = app.remote(unit);
   for (const name of PAYLOAD) await fs.writeFile(join(root, name), name);
-  await fs.writeFile(join(root, 'BoostSport_ALL_Texts.zip'), zip({ 'de.txt': '100000=de\n1=Boost Sport\n2=Boost\n' }));
+  await fs.writeFile(join(root, 'BoostSport_ALL_Texts.zip'), zip({ 'de.txt': '100000=de\n1=Performance\n2=Boost\n' }));
   await fs.copyFile(join(page, MANIFEST), join(root, MANIFEST));
-  await fs.writeFile(join(root, 'BoostSport.xml'), '<pluginApps><pluginApp text="Boost Sport">' +
+  await fs.writeFile(join(root, 'BoostSport.xml'), '<pluginApps><pluginApp text="Performance">' +
     '<imageIdModel id="31" imageId="55000"/><image id="131" model="31"></image></pluginApp></pluginApps>');
   const images = {};
   for (const [base, count] of [[55000, 37], [55040, 15], [55100, 26], [55130, 21],
@@ -104,7 +104,7 @@ test('another app\'s library and damaged descriptors are refused before any comm
   for (const [name, data] of wrong) {
     assert.notDeepEqual(data, good[name]);
     files[name] = data;
-    await assert.rejects(install(), /is not a Boost Sport file|is damaged/);
+    await assert.rejects(install(), /is not a Performance file|is damaged/);
     files[name] = good[name];
   }
   assert.deepEqual(unit.sent, []);

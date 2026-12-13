@@ -83,7 +83,7 @@ both read paths before attempting an explicitly approved clear on a selected uni
 ## Attribution and licenses
 
 Based on NBT-iD4-Apps by Kamil Bugla (Kammelleon), https://github.com/Kammelleon. The MOST registry and route checks
-follow [Boost Sport](../../boost-sport/reader/route.hpp). The reader uses the repository's PolyForm Noncommercial
+follow [Performance](../../boost-sport/reader/route.hpp). The reader uses the repository's PolyForm Noncommercial
 MOST/DSI client. See the [repository notice](../../../NOTICE.md#nbt-id4-apps-parts) for the combined binary terms.
 
 The HSFZ framing follows biofotis's GPL-3.0-only

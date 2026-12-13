@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 <!-- Operation, limits and verification of the N55 page -->
 
-# Boost Sport for NBT Classic
+# Performance for NBT Classic
 
-Open **Multimedia → Boost Sport**. The header reads **Boost**. The separate menu entry lets the original
+Open **Multimedia → Performance**. The header reads **Boost**. The separate menu entry lets the original
 Boost and Torque app stay installed. The flag requests fresh readings on either screen.
 Select the stopwatch below the flag to open [Acceleration](screens/acceleration/README.md). Back returns to
 Boost, and Back from Boost returns to Multimedia. Both screens time the same speed samples. Last and best

@@ -2,7 +2,7 @@
 # Engine temperatures
 
 Open **Multimedia > Engine temperatures** to see coolant and engine oil in °C. Each bar spans 0–160 °C.
-The segmented bars use the Boost Sport style. The number keeps the actual reading when the bar reaches either end.
+The segmented bars use the Performance style. The number keeps the actual reading when the bar reaches either end.
 
 ## Warm-up display
 
@@ -33,7 +33,7 @@ RPM, **Warm after** freezes that elapsed time for the rest of the session.
 <img src="../../docs/images/engine-temperatures-unavailable.png" width="376" alt="Oil temperature unavailable">
 </p>
 
-The PC previews use the app's painter on the Boost Sport backdrop with sample readings.
+The PC previews use the app's painter on the Performance backdrop with sample readings.
 The optional third row stays hidden in the installed app until a transmission reading is supplied.
 [Transmission preview](../../docs/images/engine-temperatures-transmission.png)
 
@@ -93,8 +93,8 @@ The app has its own folder under `/var/opt/hmi/data/rw/Plugins/EngineTemperature
 
 ## Generate the previews
 
-Use Pillow with the same Arial and Segoe UI fonts as Boost Sport. With `build/backdrop.png` from the
-Boost Sport preview setup, run the following from the repository root. The host test also supports an
+Use Pillow with the same Arial and Segoe UI fonts as Performance. With `build/backdrop.png` from the
+Performance preview setup, run the following from the repository root. The host test also supports an
 offline artwork fixture for systems without those fonts.
 
 ```sh

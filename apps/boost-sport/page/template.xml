@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 <pluginApps>
-  <pluginApp applicationType="Multimedia" applicationWeight="202" text="Boost Sport">
+  <pluginApp applicationType="Multimedia" applicationWeight="202" text="Performance">
     <entryButton id="1" action="2" model="3"/>
     <actions>
       <hmiAction id="2" target="10" targetModel="5"/>

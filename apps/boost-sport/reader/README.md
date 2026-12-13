@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 <!-- build and data contract of the Sport reader -->
 
-# Boost Sport reader
+# Performance reader
 
 The page launches `nbt_sport` without arguments only when it needs a fallback for missing CDS readings.
 It takes the same nonblocking process lock as `nbt_boost`. Only one reader can hold the lock.

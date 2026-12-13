@@ -36,7 +36,7 @@ the iDrive controller like any stock page and filled with live data from the car
 | App | Where | What it shows | Data |
 |---|---|---|---|
 | [**Boost and Torque**](#boost-and-torque) | **Multimedia > Boost** | Two dials: boost in bar (0 to 2.0) and engine torque in Nm (0 to 640) | Boost from the DME over MOST (DIDs 4205 and 4201); torque from CDS `engine.torque` |
-| [**Boost Sport**](../apps/boost-sport/README.md) | **Multimedia > Boost Sport** | N55 RPM, speed, torque, coolant and oil | CDS with a read-only DME fallback for missing readings except torque |
+| [**Performance**](../apps/boost-sport/README.md) | **Multimedia > Performance** | N55 RPM, speed, torque, coolant and oil | CDS with a read-only DME fallback for missing readings except torque |
 | [**Engine temperatures**](#engine-temperatures) | **Multimedia > Engine temperatures** | Coolant and engine oil temperatures as bars in °C (0 to 160) | CDS `engine.temperature` |
 
 ### Boost and Torque
@@ -46,9 +46,9 @@ the iDrive controller like any stock page and filled with live data from the car
 Boost pressure in bar on the left dial, engine torque in Nm on the right. The dials move with the car's values a few
 times a second while the page is on screen. Details: [apps/boost-and-torque](../apps/boost-and-torque/README.md).
 
-### Boost Sport
+### Performance
 
-<img src="../docs/images/boost-sport.png" width="760" alt="Boost Sport instruments with coolant and oil on the right">
+<img src="../docs/images/boost-sport.png" width="760" alt="Performance instruments with coolant and oil on the right">
 
 The preview illustrates the instruments. iDrive supplies the page background, header and flag toolbar.
 The default scales cover 8000 RPM and 600 Nm. See the [app guide](../apps/boost-sport/README.md)

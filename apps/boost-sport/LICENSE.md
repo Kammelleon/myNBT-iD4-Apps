@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 <!-- licensing of the Sport page and its diagnostic reader -->
 
-# Boost Sport licensing
+# Performance licensing
 
 Based on NBT-iD4-Apps by Kamil Bugla (Kammelleon), https://github.com/Kammelleon
 

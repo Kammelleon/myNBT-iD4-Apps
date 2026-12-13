@@ -33,7 +33,7 @@ def page(args, stage):
     shutil.copyfile(HERE / "scales.cfg", stage / "scales.cfg")
     with ZipFile(stage / "BoostSport_ALL_Texts.zip", "w", ZIP_DEFLATED) as texts:
         for language in LANGUAGES:
-            texts.writestr(language + ".txt", f"100000={language}\n1=Boost Sport\n2=Boost\n3=Acceleration\n")
+            texts.writestr(language + ".txt", f"100000={language}\n1=Performance\n2=Boost\n3=Acceleration\n")
 
 
 def package(stage, folder):

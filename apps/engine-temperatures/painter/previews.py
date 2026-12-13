@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# composite the host-rendered temperature PNGs on the Boost Sport backdrop
+# composite the host-rendered temperature PNGs on the Performance backdrop
 from pathlib import Path
 import argparse
 import sys
@@ -32,7 +32,7 @@ def main():
     with Image.open(args.backdrop) as source:
         backdrop = source.convert("RGBA")
     if backdrop.size != (1280, 480):
-        raise ValueError("the Boost Sport backdrop must be 1280 by 480")
+        raise ValueError("the Performance backdrop must be 1280 by 480")
     label_backdrop(backdrop)
     for state in STATES:
         name = f"engine-temperatures{state}.png"

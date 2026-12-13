@@ -29,7 +29,7 @@ async function check(directory) {
   await app.uninstall(remote, log);
   assert(!(await app.status(remote, log)).installed);
   await assert.rejects(fs.stat(unit.path(DIRECTORY)), { code: 'ENOENT' });
-  console.log('Boost Sport package OK, seven files verified, then removed locally');
+  console.log('Performance package OK, seven files verified, then removed locally');
 }
 
 async function run() {

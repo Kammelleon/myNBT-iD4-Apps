@@ -13,11 +13,11 @@ const manifest = {
   name: NAME, file: '{pluginDir}/' + LIBRARY, id: '216',
   DescFile: '{pluginDir}/' + XML, TextDBFile: '{pluginDir}/' + TEXTS,
 };
-const page = ['<pluginApps>', 'text="Boost Sport"', '<imageIdModel id="31" imageId="55000"',
+const page = ['<pluginApps>', 'text="Performance"', '<imageIdModel id="31" imageId="55000"',
   '<image id="131" model="31">', '</pluginApps>'];
 
 const refuse = name => {
-  throw new InstallError(name + ' is not a Boost Sport file');
+  throw new InstallError(name + ' is not a Performance file');
 };
 // what the head unit reads: a value inside a comment does not count
 const visible = data => data.toString('latin1').replace(/<!--[\s\S]*?-->/g, '');
@@ -31,7 +31,7 @@ function validateTexts(data) {
   } catch (error) {
     throw new InstallError(TEXTS + ' is damaged: ' + error.message);
   }
-  const sport = text => text.toString('utf8').includes('\n1=Boost Sport\n');
+  const sport = text => text.toString('utf8').includes('\n1=Performance\n');
   if (!files.size || ![...files.values()].every(sport)) refuse(TEXTS);
 }
 

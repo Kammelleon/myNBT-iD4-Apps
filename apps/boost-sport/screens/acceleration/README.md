@@ -1,16 +1,16 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 <!-- operation, timing accuracy and verification of the acceleration screen -->
 
-# Boost Sport acceleration
+# Performance acceleration
 
-Open **Multimedia → Boost Sport** and select the stopwatch below the flag. Back returns to Boost.
+Open **Multimedia → Performance** and select the stopwatch below the flag. Back returns to Boost.
 The flag requests fresh readings on either screen. Timing continues on Boost. Results stay in memory until
 the plugin unloads. The previews below are 1024 × 374 crops of Classic QEMU frames with simulated speed.
 
 ![Armed at rest](../../../../docs/images/boost-sport-acceleration-ready.png)
 
 The large digits show elapsed seconds for the foreground run and hold the finished time. Road speed is the latest
-valid whole-km/h reading from Boost Sport. The right column keeps the last and quickest completed times for each
+valid whole-km/h reading from Performance. The right column keeps the last and quickest completed times for each
 interval. The segmented strip shows progress through the displayed speed interval. The chart plots the sampled
 speed against time since the lower crossing, relative to the interval limits. An aborted run keeps
 its partial trace and leaves the large timer blank. A missing speed appears as a dash.

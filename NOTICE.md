@@ -187,7 +187,7 @@ These files are from NBT-iD4-Apps by Kamil Bugla (Kammelleon) and its further wo
 
 - the Apps Manager, the Windows app that installs the apps: `manager/`, `package.json`, `package-lock.json`
 - the apps Boost and torque (`apps/boost-and-torque/`) and Engine temperatures (`apps/engine-temperatures/`)
-- the new Boost Sport app (`apps/boost-sport/`) and its preview (`docs/images/boost-sport.png`)
+- the new Performance app (`apps/boost-sport/`) and its preview (`docs/images/boost-sport.png`)
 - the Fault memory app (`apps/fault-codes/`) and its preview (`docs/images/fault-codes.png`)
 - the Shift light app (`apps/shift-light/`), preview (`docs/images/shift-light.png`), and cluster sources and
   host tests (`runtime/cluster/shift/`, `runtime/cluster/shift_hud/`, `runtime/cluster/part_shift*.inc`,
@@ -332,7 +332,7 @@ code is included.
 
 ## Saira Condensed
 
-Boost Sport renders its instruments with Saira Condensed Bold and Medium by The Saira Project Authors.
+Performance renders its instruments with Saira Condensed Bold and Medium by The Saira Project Authors.
 The font files use the [SIL Open Font License 1.1](apps/boost-sport/panel/fonts/OFL.txt).
 Saira is a reserved font name. The installed images contain rasterized glyphs.
 
