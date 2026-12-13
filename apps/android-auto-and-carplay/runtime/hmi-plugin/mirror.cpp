@@ -9,14 +9,17 @@
 
 namespace hmi_plugin {
 namespace {
+// the latest value of each, from the plugin's own CDS subscriptions (cds_values.cpp, cds_trip.cpp); no GET of
+// its own, because a GET replaces the property's subscription delegate in the framework
 struct Signal {
     const char* name;
     const char* value;
-    long long at;
+    bool seen,ok;
 };
-Signal signals[]={{"driving.gear","3",0},{"driving.speedActual","0",0},{"sensors.PDCStatus","2",0}};
+Signal signals[]={{"driving.gear","3",false,false},{"driving.speedActual","0",false,false},
+                  {"sensors.PDCStatus","2",false,false}};
 unsigned request;
-long long began,asked;
+long long began;
 bool granted;
 const char* reason;
 
@@ -24,7 +27,7 @@ bool matches(const char* text,const Signal& s)
 {
     char compact[160],expected[64];
     unsigned n=0;
-    for(;*text;++text)
+    for(;*text&&n<sizeof(compact)-1;++text)
         if(*text!=' '&&*text!='\r'&&*text!='\n'&&*text!='\t')compact[n++]=*text;
     compact[n]=0;
     snprintf(expected,sizeof(expected),"{\"%s\":%s",strchr(s.name,'.')+1,s.value);
@@ -36,13 +39,6 @@ bool matches(const char* text,const Signal& s)
         while(*rest=='0')++rest;
     }
     return !strcmp(rest,"}");
-}
-
-bool received(void* ref,const bmw::BasicString<unsigned short>& v)
-{
-    Signal* signal=static_cast<Signal*>(ref);
-    mirrorValue((unsigned)(signal-signals),v);
-    return true;
 }
 
 bool start(void*,const bmw::Parcel&)
@@ -57,9 +53,7 @@ bool start(void*,const bmw::Parcel&)
     unlink(MIRROR_PIN);
     began=now_ms();
     request=(unsigned)began|1u;
-    asked=0;
     granted=false;
-    for(int i=0;i<3;++i)signals[i].at=0;
     touch(MIRROR_INTENT);
     return true;
 }
@@ -86,11 +80,12 @@ void mirrorPage(Entry* e)
 }
 void mirrorValue(unsigned i,const bmw::BasicString<unsigned short>& v)
 {
-    if(!request||i>=3)return;
+    if(i>=3)return;
     char text[160];
     cdsText(v,text,sizeof(text));
-    if(matches(text,signals[i]))signals[i].at=now_ms();
-    else cancel("AirPlay requires Park, 0 km/h and PDC off");
+    signals[i].seen=true;
+    signals[i].ok=matches(text,signals[i]);
+    if(request&&!signals[i].ok)cancel("AirPlay requires Park, 0 km/h and PDC off");
 }
 
 void mirrorStop()
@@ -112,20 +107,12 @@ void mirrorTick(Entry* e)
     if(!access(MIRROR_STOP,F_OK))return cancel("AirPlay stopped. Check the wireless Pi");
     if(access(MIRROR_HW,F_OK)||!access(MIRROR_FAILED,F_OK)||!access(MIRROR_REBOOT,F_OK))
         return cancel("AirPlay needs the hardware decoder");
-    if(now-asked>=300){
-        asked=now;
-        for(int i=0;i<3&&request;++i){
-            bmw::BasicString<char> name(signals[i].name);
-            bmw::CdsDelegate cb={&signals[i],&received};
-            e->app->cdsGetPropertyAsync(name,cb);
-        }
-    }
-    if(!request)return;
     for(int i=0;i<3;++i){
-        if(signals[i].at>=began&&now-signals[i].at<=850)continue;
-        if(granted||now-began>2500)cancel("AirPlay stopped. Vehicle data unavailable");
-        return;
+        if(!signals[i].seen)return cancel("AirPlay stopped. Vehicle data unavailable");
+        if(!signals[i].ok)return cancel("AirPlay requires Park, 0 km/h and PDC off");
     }
+    // a lease that ran out (the page's loop stalled) is not renewed: the request ends and has to be chosen again
+    if(granted&&mirror_allowed()!=request)return cancel("AirPlay stopped");
     if(access(MIRROR_PIN,F_OK)&&now-began>45000)return cancel("AirPlay: connect the Raspberry Pi");
     if(!granted&&now-began>3500)return cancel("AirPlay timed out");
     FILE* f=fopen(MIRROR_LEASE ".new","w");
