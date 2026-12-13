@@ -37,7 +37,6 @@ the iDrive controller like any stock page and filled with live data from the car
 |---|---|---|---|
 | [**Boost and Torque**](#boost-and-torque) | **Multimedia > Boost** | Two dials: boost in bar (0 to 2.0) and engine torque in Nm (0 to 640) | Boost from the DME over MOST (DIDs 4205 and 4201); torque from CDS `engine.torque` |
 | [**Performance**](../apps/boost-sport/README.md) | **Multimedia > Performance** | N55 RPM, speed, torque, coolant and oil | CDS with a read-only DME fallback for missing readings except torque |
-| [**Engine temperatures**](#engine-temperatures) | **Multimedia > Engine temperatures** | Coolant and engine oil temperatures as bars in °C (0 to 160) | CDS `engine.temperature` |
 
 ### Boost and Torque
 
@@ -53,21 +52,6 @@ times a second while the page is on screen. Details: [apps/boost-and-torque](../
 The preview illustrates the instruments. iDrive supplies the page background, header and flag toolbar.
 The default scales cover 8000 RPM and 600 Nm. See the [app guide](../apps/boost-sport/README.md)
 for scale settings, startup protection and unverified hardware behavior.
-
-### Engine temperatures
-
-<img src="../docs/images/engine-temperatures.png" width="760" alt="Both gauges Warming with a rising trend and time estimates">
-
-<p>
-<img src="../docs/images/engine-temperatures-cold.png" width="376" alt="Both gauges Cold with the engine running timer">
-<img src="../docs/images/engine-temperatures-hot.png" width="376" alt="Both gauges Ready with the frozen warm-up time">
-<img src="../docs/images/engine-temperatures-unavailable.png" width="376" alt="Oil temperature unavailable">
-</p>
-
-The coolant and oil bars show readings from 0 to 160 °C with warm-up state, trend and time to the display reference.
-The temperature painter shows elapsed engine time and freezes the warm-up time when both gauges are Ready.
-Manager installs the painter and removes the old image archive during an update.
-See the [app guide](../apps/engine-temperatures/README.md) for the display references and color thresholds.
 
 ### Android Auto and CarPlay
 

@@ -44,7 +44,7 @@ from: Valentin Radu's GPL programs (`nbt_decoder`, `nbt_carplay`, `nbt_reset`) u
 version 3 (see [LICENSE-GPL-3.0.txt](LICENSE-GPL-3.0.txt)) with the additional permission under
 [GPLv3 parts by Valentin Radu](#gplv3-parts-by-valentin-radu), the installer under the GNU General Public License
 version 3 (see [GPLv3 files of this project](#gplv3-files-of-this-project)), the Apps Manager and the apps' page
-libraries (`libBoostAndTorque.so`, `libBoostSport.so`, `libEngineTemperatures.so`) under
+libraries (`libBoostAndTorque.so`, `libBoostSport.so`) under
 the GNU General Public License version 3 (see [NBT-iD4-Apps parts](#nbt-id4-apps-parts)), and the other programs
 under the PolyForm Noncommercial License 1.0.0 (see
 [LICENSE-PolyForm-Noncommercial-1.0.0.md](LICENSE-PolyForm-Noncommercial-1.0.0.md)). The readers `nbt_boost` and
@@ -186,7 +186,7 @@ license, so a work that contains them may only be used and conveyed for noncomme
 These files are from NBT-iD4-Apps by Kamil Bugla (Kammelleon) and its further work in this repository:
 
 - the Apps Manager, the Windows app that installs the apps: `manager/`, `package.json`, `package-lock.json`
-- the apps Boost and torque (`apps/boost-and-torque/`) and Engine temperatures (`apps/engine-temperatures/`)
+- the app Boost and torque (`apps/boost-and-torque/`)
 - the new Performance app (`apps/boost-sport/`) and its preview (`docs/images/boost-sport.png`)
 - the Shift light app (`apps/shift-light/`), preview (`docs/images/shift-light.png`), and cluster sources and
   host tests (`runtime/cluster/shift/`, `runtime/cluster/shift_hud/`, `runtime/cluster/part_shift*.inc`,
@@ -195,7 +195,7 @@ These files are from NBT-iD4-Apps by Kamil Bugla (Kammelleon) and its further wo
   and `tools/build/idrive_page.py`
 - `tools/build/build_manager_payload.py`, `tools/build/elf_symbols.py`, `tools/build/qnx_toolchain.py`,
   `tools/ci/pack_toolchain.py`, `tools/test/run_host_tests.sh`, `.github/workflows/apps-manager.yml`
-- `docs/images/apps-manager.png`, `docs/images/boost-and-torque.png` and `docs/images/engine-temperatures*.png`
+- `docs/images/apps-manager.png` and `docs/images/boost-and-torque.png`
 - the Apps Manager's installer for Android Auto and CarPlay: `manager/src/nbt/phone/`,
   `apps/android-auto-and-carplay/installer/`, `apps/android-auto-and-carplay/app.json`, its `README.md` and
   `LICENSE.md`, `manager/tools/record_phone_*.py` and `manager/tools/app_cards.js`. `manager/src/nbt/phone/` is a port to JavaScript of
@@ -228,11 +228,10 @@ of such a combination shall not include the source code for the parts of the hea
 the PolyForm Noncommercial License keep that license, so a work that contains them may only be used and conveyed for
 noncommercial purposes.
 
-The readers `nbt_boost`, `nbt_sport` and `nbt_gearbox` are built with the MOST and DSI client of NBT-AAD
+The readers `nbt_boost` and `nbt_sport` are built with the MOST and DSI client of NBT-AAD
 (`platform/most-dsi/`, see [NBT-AAD](#nbt-aad)), which is under the PolyForm Noncommercial License 1.0.0, so these
 readers may only be used and conveyed for noncommercial purposes. The page libraries
-use GPL version 3 sources. The Engine temperatures page reads CDS. Its standalone `nbt_gearbox` reader reads gearbox
-oil temperature over MOST. The Apps Manager carries the app files it installs as separate
+use GPL version 3 sources. The Apps Manager carries the app files it installs as separate
 programs that keep their own terms, and it bundles Electron and ssh2, both under the MIT License; a release of it therefore may only be
 conveyed for noncommercial purposes as long as it carries the reader.
 

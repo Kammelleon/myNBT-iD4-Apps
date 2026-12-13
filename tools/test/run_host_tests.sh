@@ -30,18 +30,6 @@ for t in test_dial_values_host test_shown_dials_host test_startup_guard_host tes
     g++ -std=c++03 $F -pthread "$P/page/$t.cpp" -o "$t"
     run "$t"
 done
-g++ -std=c++03 $F "$ROOT/apps/engine-temperatures/page/test_temperatures_host.cpp" -o test_temperatures_host
-run test_temperatures_host
-TEMP="$ROOT/apps/engine-temperatures/page"
-g++ -std=c++03 $F "$TEMP/test_warmup_host.cpp" "$TEMP/warmup.cpp" -o test_warmup_host
-run test_warmup_host
-EXCHANGE="$TEMP/../exchange"
-g++ -std=c++03 $F "$EXCHANGE/test_exchange_host.cpp" "$EXCHANGE/exchange.cpp" -o test_temperature_exchange
-run test_temperature_exchange
-sh "$TEMP/../painter/test_host.sh" "$ROOT/apps/engine-temperatures/painter"
-g++ -std=c++03 $F -pthread "$TEMP/test_display_host.cpp" "$TEMP/warmup.cpp" "$EXCHANGE/exchange.cpp" \
-    -o test_temperature_display
-run test_temperature_display
 for t in test_pending_request_host test_read_schedule_host; do
     g++ -std=c++11 $F "$P/reader/$t.cpp" -o "$t"
     run "$t"
@@ -61,5 +49,4 @@ for t in page/test_timer_host reader/test_reader_host reader/test_masks_host pag
     echo "$t"
     run sport_test
 done
-sh "$ROOT/apps/engine-temperatures/gearbox/test_host.sh"
 echo "all host tests passed"
