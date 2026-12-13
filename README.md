@@ -25,12 +25,29 @@ unit itself.
 > unusable. You do so **at your own risk**; to the extent permitted by law, the authors accept no liability. Read the
 > [disclaimer](#disclaimer-and-limitation-of-liability) before you install anything.
 
-![myNBT Apps Manager](docs/images/apps-manager.png)
+<table>
+  <tr>
+    <td align="center"><img src="docs/images/performance-boost.png" alt="Performance Dashboard" width="420"><br><b>Performance Dashboard</b></td>
+    <td align="center"><img src="docs/images/acceleration-timer.png" alt="Acceleration" width="420"><br><b>Acceleration</b></td>
+  </tr>
+</table>
+
+## myNBT Apps Manager
+
+The [myNBT Apps Manager](manager/README.md) is an app store for your NBT: a Windows app that shows the best apps for
+the head unit and installs them over the ENET cable in a few clicks.
+
+- Finds the head unit on the ENET network and connects over SSH as root.
+- Shows which apps are installed, and installs, updates or removes each one.
+- **Check for updates** compares the files on the head unit with the ones in the Manager.
+- **Restart NBT** sends the same diagnostic reset as iDrive's own Reboot, never a shutdown.
+- **Tools → Save logs** collects the diagnostic logs of an app.
+
+<img src="docs/images/apps-manager.png" alt="The myNBT Apps Manager" width="820">
 
 ## Contents
 
 - [Apps](#apps)
-- [myNBT Apps Manager](#mynbt-apps-manager)
 - [Requirements](#requirements)
 - [Install](#install)
 - [Android Auto and CarPlay](#android-auto-and-carplay)
@@ -49,18 +66,6 @@ Every app is installed, updated and removed on its own.
 | <img src="docs/images/performance-boost.png" alt="Performance" width="420"> | **[Performance](apps/boost-sport/README.md)**<br>An instruments page in **Multimedia**: engine speed, road speed, signed torque, coolant and oil temperatures. Reads iDrive's own car data, so it is not tied to one engine. |
 | <img src="docs/images/acceleration-timer.png" alt="Acceleration Timer" width="420"> | **[Acceleration Timer](apps/acceleration-timer/README.md)**<br>Its own **Multimedia** entry that times 0–100, 100–200 and 80–120 km/h, with the last and best results. Reads iDrive's own car data. |
 | <img src="docs/images/boost-and-torque.png" alt="Boost and torque" width="420"> | **[Boost and torque](apps/boost-and-torque/README.md)** · *N55B30 only (MEVD17.2)*<br>Boost and torque dials. Boost comes straight from the engine control unit by DID; another control unit's DIDs and scales can be entered in the Manager before installing. |
-
-## myNBT Apps Manager
-
-The [myNBT Apps Manager](manager/README.md) is the Windows app that installs everything over the ENET cable.
-
-- Finds the head unit on the ENET network and connects over SSH as root.
-- Shows which apps are installed, and installs, updates or removes each one.
-- **Check for updates** compares the files on the head unit with the ones in the Manager.
-- **Restart NBT** sends the same diagnostic reset as iDrive's own Reboot, never a shutdown.
-- **Tools → Save logs** collects the diagnostic logs of an app.
-
-<img src="docs/images/apps-manager-installed.png" alt="An installed app in the myNBT Apps Manager" width="720">
 
 ## Requirements
 
