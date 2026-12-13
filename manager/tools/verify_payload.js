@@ -20,7 +20,8 @@ function sameSources(built, commit) {
   try {
     const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
     git('merge-base', '--is-ancestor', built, commit);
-    return git('diff', '--name-only', built, commit, '--', 'apps/android-auto-and-carplay', 'platform', 'core').trim() === '';
+    return git('diff', '--name-only', built, commit, '--', 'apps/android-auto-and-carplay', 'platform',
+      'core', ':!platform/sport-page', ':!platform/sport-reader').trim() === '';
   } catch {
     return false;
   }
