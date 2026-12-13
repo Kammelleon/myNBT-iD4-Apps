@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // arm diagnostics only after the HMI has accepted the first panel
-#include "apps/boost-sport/page/page.hpp"
-#include "apps/boost-sport/page/launch.hpp"
-#include "apps/boost-sport/page/measurements.hpp"
+#include "platform/sport-page/page.hpp"
+#include "platform/sport-page/launch.hpp"
+#include "platform/sport-page/measurements.hpp"
 
 namespace sport_page {
 namespace {
@@ -12,9 +12,9 @@ const unsigned reader_starts = 6, reader_retry_ms = 6500;
 void Page::writePermission() {
     char line[40];
     const int size = permission_.format(line, sizeof line);
-    if (size <= 0 || size >= int(sizeof line) || !publish(RAM3_SPORT_WANT, RAM3_SPORT_WANT ".tmp", line, size)) {
+    if (size <= 0 || size >= int(sizeof line) || !publish(files.want, files.want_tmp, line, size)) {
         permission_.mask = 0;
-        unlink(RAM3_SPORT_WANT);
+        unlink(files.want);
     }
 }
 
@@ -45,9 +45,12 @@ bool Page::update(uint64_t now) {
     char line[128];
     if (permission_.mask && alive(reader_) && readRecord(line)) mergeRecord(line, did, now, entered_);
     const SportData data = liveValues(samples_, did, now);
-    Models target;
-    target.select(data, scales_);
-    if (!apply(images_, target)) return false;
+    if (did[speed].stamp && !recent(now, samples_[speed].stamp, 2200))
+        screen_.speed(did[speed].stamp, did[speed].value, true);
+    screen_.expire(now);
+    unsigned target[max_images];
+    screen_.select(data, target);
+    if (!apply(target)) return false;
     if (!started_ || !shown_) return true;
     now = page_runtime::now_ms();
     if (!now) return false;

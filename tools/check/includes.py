@@ -14,8 +14,9 @@ FOREIGN = ["platform/most-dsi/", PHONE + "android-auto/session/", PHONE + "third
 # GPL-3.0-only programs may not include core's PolyForm-Noncommercial-1.0.0 folders (see their README.md);
 # carplay/launch/ and carplay/knob/ are PolyForm parts inside the GPL phone app
 SHARED_CORE = [PHONE + "core/" + name for name in ("base", "contract", "knob", "supervisor")]
-# shared by every iDrive page app: the framework declarations, the startup guard and the page log
-SHARED_PLATFORM = ["platform/idrive"]
+# shared by every iDrive page app: the framework declarations, the startup guard and the page log;
+# and by every app with a Sport page: its lifecycle, CDS plumbing and image sets
+SHARED_PLATFORM = ["platform/idrive", "platform/sport-page"]
 POLYFORM_CORE = [PHONE + "core/base/", PHONE + "core/knob/", PHONE + "core/supervisor/"]
 POLYFORM_IN_GPL = [PHONE + "carplay/knob/", PHONE + "carplay/launch/"]
 GPL_PROGRAMS = [PHONE + "runtime/decoder/", PHONE + "carplay/", PHONE + "runtime/reset/", PHONE + "runtime/hmi-loader/",

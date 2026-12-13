@@ -2,6 +2,7 @@
 // select installed glyphs, tracks and labels for the Classic image models
 #ifndef APPS_BOOST_SPORT_PAGE_MODELS_HPP
 #define APPS_BOOST_SPORT_PAGE_MODELS_HPP
+#include "platform/sport-page/images.hpp"
 #include "platform/sport-reader/sport-reader.h"
 
 namespace sport_page {
@@ -21,37 +22,6 @@ struct Scales {
         }
         return false;
     }
-};
-
-template<unsigned first, unsigned last> struct ImageSet {
-    enum { start = first };
-    unsigned ids[last - first + 1];
-
-    unsigned& at(unsigned model) { return ids[model - first]; }
-
-    void number(unsigned model, unsigned base, unsigned cells, int value, bool valid, unsigned caption = 0) {
-        const bool sign = valid && value < 0;
-        unsigned digits = !valid ? 0 : sign ? -value : value;
-        unsigned count = 1 + sign;
-        for (unsigned n = digits; n >= 10; n /= 10) ++count;
-        if (count > cells) count = cells;
-        if (caption) at(caption) = base + 11 + count;
-        for (unsigned i = 0; i < cells; ++i) {
-            unsigned glyph = 11;
-            if (i < count) {
-                glyph = !valid || (sign && i+1 == count) ? 10 : digits % 10;
-                digits /= 10;
-            }
-            at(model + (caption && i < count ? count-1-i : i)) = base + glyph;
-        }
-    }
-
-    static unsigned level(int value, unsigned limit, unsigned count) {
-        if (value <= 0) return 0;
-        if (unsigned(value) >= limit) return count;
-        return (value * count + limit/2) / limit;
-    }
-
 };
 
 struct Models : ImageSet<32, 56> {

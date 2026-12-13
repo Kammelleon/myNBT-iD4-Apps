@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // when to ask CDS for a value that sent no change event
-#ifndef APPS_BOOST_SPORT_PAGE_POLL_HPP
-#define APPS_BOOST_SPORT_PAGE_POLL_HPP
-#include "apps/boost-sport/page/measurements.hpp"
+#ifndef PLATFORM_SPORT_PAGE_POLL_HPP
+#define PLATFORM_SPORT_PAGE_POLL_HPP
+#include "platform/sport-page/measurements.hpp"
 
 namespace sport_page {
 class Poll {

@@ -1,28 +1,28 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// one toolbar state with a racing flag and the factory Back behavior
-#include "apps/boost-sport/page/page.hpp"
+// one toolbar state with a racing flag and the factory Back behavior, filled by the app's screen
+#include "platform/sport-page/page.hpp"
 
 namespace sport_page {
 namespace {
 const unsigned proof_ms = SPORT_PROOF_MS, max_faults = 3, proof_tries = 3, proof_asks = 24;
 }
 
-Page::Page(bmw::IDispatcher& d, const char* name, const bmw::Bundle& params, const bmw::Bundle& config)
+Page::Page(bmw::IDispatcher& d, const char* name, const bmw::Bundle& params, const bmw::Bundle& config,
+           Screen& screen)
     : PluginApp(d, bmw::BasicString<char>(name), params, config),
       proof_(*this, &Page::prove), tick_(*this, &Page::tick), rescue_(*this, &Page::rescue),
       wakeup_(wake, this), proofClock_(proofDue, this), install_(installed()),
       routes_(), polls_(), permission_(), samples_(),
       focused_(false), shown_(false), pending_(false), closing_(false), started_(false), failed_(false),
       hasImage_(false),
-      subscribed_(false), proofDone_(present(started)), drawn_(present(drawn)), trial_(false),
+      subscribed_(false), proofDone_(present(files.proven)), drawn_(present(files.displayed)), trial_(false),
       imagePending_(false), visitPending_(false),
-      images_(), scales_(),
+      screen_(screen), images_(),
       seen_(0), timer_(0), queued_(0), live_(0), blankTries_(0),
       faults_(0), readerStarts_(0), refused_(0), proofTries_(0), proofAsks_(0),
       created_(page_runtime::now_ms()), entered_(0),
       firstQuery_(0), firstShown_(0), readerAsked_(0), reader_(0) {
-    scales_.select(8000, 600);
-    images_.select(SportData(), scales_);
+    screen_.blank(images_);
     pthread_mutex_init(&lock_, 0);
     pthread_mutex_init(&cds_lock_, 0);
     for (int i = 0; i < 4; ++i) {

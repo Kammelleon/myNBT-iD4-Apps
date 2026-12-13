@@ -1,17 +1,17 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // HMI owns the page and the sidebar throughout the display session
-#ifndef APPS_BOOST_SPORT_PAGE_PAGE_HPP
-#define APPS_BOOST_SPORT_PAGE_PAGE_HPP
-#include "apps/boost-sport/page/poll.hpp"
-#include "apps/boost-sport/page/session.hpp"
-#include "apps/boost-sport/page/models.hpp"
+#ifndef PLATFORM_SPORT_PAGE_PAGE_HPP
+#define PLATFORM_SPORT_PAGE_PAGE_HPP
+#include "platform/sport-page/poll.hpp"
+#include "platform/sport-page/session.hpp"
+#include "platform/sport-page/screen.hpp"
 #include "platform/idrive/idrive_framework.hpp"
 #include "platform/idrive/wakeup.hpp"
 
 namespace sport_page {
 class Page : public bmw::PluginApp {
 public:
-    Page(bmw::IDispatcher&, const char*, const bmw::Bundle&, const bmw::Bundle&);
+    Page(bmw::IDispatcher&, const char*, const bmw::Bundle&, const bmw::Bundle&, Screen&);
     void schedule();
     void close();
 
@@ -39,7 +39,7 @@ private:
     void leave();
     void finishDrawing();
     void startVisit(uint64_t);
-    bool apply(Models&, const Models&);
+    bool apply(const unsigned*);
     bool blank();
     void expireGet(unsigned, uint64_t);
     void prove();
@@ -60,8 +60,8 @@ private:
     Sample samples_[5];
     bool focused_, shown_, pending_, closing_, started_, failed_, hasImage_, subscribed_, proofDone_, drawn_, trial_;
     bool imagePending_, visitPending_;
-    Models images_;
-    Scales scales_;
+    Screen& screen_;
+    unsigned images_[max_images];
     unsigned seen_, timer_, queued_, live_, blankTries_;
     unsigned faults_, readerStarts_, refused_, proofTries_, proofAsks_;
     uint64_t created_, entered_, firstQuery_, firstShown_, readerAsked_;

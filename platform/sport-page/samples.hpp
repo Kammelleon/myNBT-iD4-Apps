@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // per-field timestamps for the DME and the local CDS callbacks
-#ifndef APPS_BOOST_SPORT_PAGE_SAMPLES_HPP
-#define APPS_BOOST_SPORT_PAGE_SAMPLES_HPP
+#ifndef PLATFORM_SPORT_PAGE_SAMPLES_HPP
+#define PLATFORM_SPORT_PAGE_SAMPLES_HPP
 
-#include "apps/boost-sport/records/records.h"
+#include "platform/sport-page/files.hpp"
+#include "platform/sport-reader/sport-reader.h"
 #include <string.h>
 
 namespace sport_page {
@@ -52,7 +53,7 @@ inline SportData display(const Sample* fields, uint64_t now) {
 }
 
 inline bool readRecord(char (&line)[128]) {
-    const int fd = open_record(RAM3_SPORT_DID);
+    const int fd = open_record(files.did);
     if (fd < 0) return false;
     const ssize_t count = read(fd, line, sizeof line);
     close(fd);

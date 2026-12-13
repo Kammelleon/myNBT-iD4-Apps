@@ -1,40 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// what HmiMain3D calls to create the page
-#include "apps/boost-sport/page/page.hpp"
-#include <new>
-#include <stdlib.h>
+// the Performance plugin: the Sport page with the Boost screen and its files
+#include "apps/boost-sport/page/boost.hpp"
+#include "apps/boost-sport/ram_files.h"
 
-namespace sport_page {
-bmw::PluginApp* create(bmw::IDispatcher& dispatcher, const char* name,
-                       const bmw::Bundle& params, const bmw::Bundle& cfg) {
-    if (!allow()) return 0;
-    // operator new ends the whole process when memory runs out
-    void* memory = malloc(sizeof(Page));
-    Page* page = memory ? new (memory) Page(dispatcher, name, params, cfg) : 0;
-    if (!page || !page->start()) {
-        note("startup failed");
-        return 0;
-    }
-    page->schedule();
-    note("ready");
-    return page;
-}
-
-void destroy(bmw::PluginApp* app) {
-    // the dispatcher may retain posted tasks past stop
-    static_cast<Page*>(app)->close();
-}
-
-struct Descriptor {
-    unsigned short major, minor;
-    const char* name;
-    const char* vendor;
-    bmw::PluginApp* (*create)(bmw::IDispatcher&, const char*, const bmw::Bundle&, const bmw::Bundle&);
-    void (*destroy)(bmw::PluginApp*);
-};
-}
+const sport_page::Files sport_page::files = SPORT_PAGE_FILES(SPORT_HOME, "libBoostSport.so", RAM3_SPORT_WANT,
+    RAM3_SPORT_DID, RAM3_SPORT_LOADED, RAM3_SPORT_PAGE_LOG, RAM3_SPORT_READER_LOG, "BOOST_SPORT");
 
 extern "C" {
 __attribute__((visibility("default"))) sport_page::Descriptor pluginAppInfo =
-    {1, 1, "BoostSport", "NBT-Project", sport_page::create, sport_page::destroy};
+    {1, 1, "BoostSport", "NBT-Project", sport_page::create<sport_page::Boost>, sport_page::destroy};
 }

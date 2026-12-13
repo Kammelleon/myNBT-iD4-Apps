@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // when a quiet CDS value is asked for again, and the worker's permission record
-#include "apps/boost-sport/page/poll.hpp"
+#include "platform/sport-page/poll.hpp"
 #include <assert.h>
 
 using namespace sport_page;

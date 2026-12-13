@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // the DME fills gaps in the live HMI stream and never overrides a fresh CDS value
-#ifndef APPS_BOOST_SPORT_PAGE_MEASUREMENTS_HPP
-#define APPS_BOOST_SPORT_PAGE_MEASUREMENTS_HPP
+#ifndef PLATFORM_SPORT_PAGE_MEASUREMENTS_HPP
+#define PLATFORM_SPORT_PAGE_MEASUREMENTS_HPP
 
-#include "apps/boost-sport/page/samples.hpp"
+#include "platform/sport-page/samples.hpp"
 
 namespace sport_page {
 inline unsigned missing(const Sample* cds, uint64_t now) {

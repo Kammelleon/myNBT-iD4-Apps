@@ -7,10 +7,10 @@ static uint64_t simulated_ms;
 static uint64_t testTime() { return simulated_ms ? simulated_ms : now_ms(); }
 }
 #define now_ms testTime
-#include "apps/boost-sport/page/page.cpp"
-#include "apps/boost-sport/page/display.cpp"
-#include "apps/boost-sport/page/subscriptions.cpp"
-#include "apps/boost-sport/page/tick.cpp"
+#include "platform/sport-page/page.cpp"
+#include "platform/sport-page/visit.cpp"
+#include "platform/sport-page/subscriptions.cpp"
+#include "platform/sport-page/tick.cpp"
 
 #undef now_ms
 using namespace sport_page;
@@ -27,7 +27,8 @@ static void faultsAreBounded() {
     page_runtime::simulated_ms = 1000;
     bmw::IDispatcher dispatcher;
     bmw::Bundle bundle;
-    Page page(dispatcher, "test", bundle, bundle);
+    Boost screen;
+    Page page(dispatcher, "test", bundle, bundle, screen);
     page_runtime::simulated_ms += 3100;
     for (unsigned visit = 0; visit < 3; ++visit) {
         bmw::setFocus(true);
@@ -61,7 +62,8 @@ static void allRefused() {
     page_runtime::simulated_ms = 1000;
     bmw::IDispatcher dispatcher;
     bmw::Bundle bundle;
-    Page page(dispatcher, "test", bundle, bundle);
+    Boost screen;
+    Page page(dispatcher, "test", bundle, bundle, screen);
     bmw::setFocus(true);
     bmw::dispatch();
     advance(3000);

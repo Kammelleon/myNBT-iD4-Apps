@@ -2,8 +2,7 @@
 // A single local dispatcher and a replaceable image model for the page lifecycle tests.
 #ifndef APPS_BOOST_SPORT_PAGE_TEST_HMI_HOST_HPP
 #define APPS_BOOST_SPORT_PAGE_TEST_HMI_HOST_HPP
-#define APPS_BOOST_SPORT_PAGE_LAUNCH_HPP
-#define APPS_BOOST_SPORT_RAM_FILES_H
+#define PLATFORM_SPORT_PAGE_LAUNCH_HPP
 #define SPORT_HOME "."
 #define SPORT_PROOF_MS 300
 #define SPORT_DRAW_PROOF_MS 400
@@ -11,9 +10,12 @@
 #define RAM3_SPORT_DID "test-sport-did"
 #define RAM3_SPORT_LOADED "test-sport-loaded"
 #define RAM3_SPORT_PAGE_LOG "test-sport-page-log"
-#include "apps/boost-sport/page/page.hpp"
+#include "apps/boost-sport/page/boost.hpp"
 #include <assert.h>
 #include <atomic>
+
+const sport_page::Files sport_page::files = SPORT_PAGE_FILES(SPORT_HOME, "libBoostSport.so", RAM3_SPORT_WANT,
+    RAM3_SPORT_DID, RAM3_SPORT_LOADED, RAM3_SPORT_PAGE_LOG, "test-sport-reader-log", "BOOST_SPORT");
 
 namespace bmw {
 class IDispatcher {};

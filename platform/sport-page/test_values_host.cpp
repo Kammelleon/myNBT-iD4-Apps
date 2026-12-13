@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // verify the Classic CDS wire shape, DME handoff and expiry independently per field
-#include "apps/boost-sport/page/cds.hpp"
-#include "apps/boost-sport/page/measurements.hpp"
+#include "platform/sport-page/cds.hpp"
+#include "platform/sport-page/measurements.hpp"
 #include <assert.h>
 
 using namespace sport_page;

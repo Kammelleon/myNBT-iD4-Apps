@@ -1,24 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // keep accepted model selections across focus changes
-#include "apps/boost-sport/page/page.hpp"
-#include "apps/boost-sport/page/scales.hpp"
+#include "platform/sport-page/page.hpp"
 
 namespace sport_page {
-static void configure(Scales& scales) {
-    const int fd = open(SPORT_HOME "/scales.cfg", O_RDONLY | O_NONBLOCK);
-    unsigned rpm = 0, nm = 0;
-    if (fd >= 0) {
-        char text[33];
-        struct stat st;
-        const ssize_t n = fstat(fd, &st) == 0 && S_ISREG(st.st_mode) ? read(fd, text, sizeof text) : -1;
-        close(fd);
-        if (n > 0 && n == st.st_size && sport_config::parse(text, size_t(n), rpm, nm) && scales.select(rpm, nm))
-            return;
-    }
-    note("invalid or absent scales.cfg, using 8000 rpm 600 Nm");
-    scales.select(8000, 600);
-}
-
 void Page::fail(const char* reason) {
     failed_ = true;
     shown_ = false;
@@ -55,7 +39,7 @@ void Page::startVisit(uint64_t now) {
         trial_ = true;
     }
     started_ = true;
-    configure(scales_);
+    screen_.enter();
     entered_ = now;
     memset(samples_, 0, sizeof samples_);
     for (int i = 0; i < 4; ++i) polls_[i].refresh();
@@ -65,16 +49,16 @@ void Page::startVisit(uint64_t now) {
 }
 
 // focus can change while the dispatcher waits for a model call to return
-bool Page::apply(Models& images, const Models& target) {
-    for (unsigned i = 0; i < sizeof target.ids / sizeof target.ids[0]; ++i) {
-        if (images.ids[i] == target.ids[i]) continue;
+bool Page::apply(const unsigned* target) {
+    for (unsigned i = 0; i < screen_.count(); ++i) {
+        if (images_[i] == target[i]) continue;
         imagePending_ = true;
         hasImage_ = true;
         pthread_mutex_unlock(&lock_);
-        const bool ok = updateModel(Models::start+i, bmw::ImageID(target.ids[i]));
+        const bool ok = updateModel(screen_.first()+i, bmw::ImageID(target[i]));
         pthread_mutex_lock(&lock_);
         imagePending_ = false;
-        images.ids[i] = ok ? target.ids[i] : 0;
+        images_[i] = ok ? target[i] : 0;
         if (!started_) {
             finishDrawing();
             return true;
@@ -86,9 +70,9 @@ bool Page::apply(Models& images, const Models& target) {
 
 bool Page::blank() {
     ++blankTries_;
-    Models empty;
-    empty.select(SportData(), scales_);
-    const bool ok = apply(images_, empty);
+    unsigned empty[max_images];
+    screen_.blank(empty);
+    const bool ok = apply(empty);
     if (started_ && ok) hasImage_ = false;
     return ok;
 }

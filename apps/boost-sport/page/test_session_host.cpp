@@ -2,10 +2,10 @@
 // Both guards and the CDS handover, with the actual page code in a temporary directory.
 #include <stdlib.h>
 #include "apps/boost-sport/page/test_hmi_host.hpp"
-#include "apps/boost-sport/page/page.cpp"
-#include "apps/boost-sport/page/display.cpp"
-#include "apps/boost-sport/page/subscriptions.cpp"
-#include "apps/boost-sport/page/tick.cpp"
+#include "platform/sport-page/page.cpp"
+#include "platform/sport-page/visit.cpp"
+#include "platform/sport-page/subscriptions.cpp"
+#include "platform/sport-page/tick.cpp"
 
 static void newBoot() {
     assert(!unlink(RAM3_SPORT_LOADED));
@@ -53,14 +53,14 @@ static void guards() {
     assert(page_guard::mark(".", "armed", "armed.tmp"));
     library("first");
     provenStart();
-    assert(allow() && page_guard::prove(guard));
+    assert(allow() && page_guard::prove(files.guard));
     // a first display that never ended disables the app at the next start
     assert(beginDrawing() && !unlink(RAM3_SPORT_LOADED));
     assert(!allow() && access("disabled", F_OK) == 0);
     assert(!unlink("disabled") && !unlink("attempt") && !unlink(RAM3_SPORT_LOADED));
     // a proof written right before the power went wins over the attempt next to it
     assert(page_guard::mark(".", "displayed", "displayed.tmp"));
-    assert(allow() && page_guard::prove(guard));
+    assert(allow() && page_guard::prove(files.guard));
     assert(!unlink("displayed") && !unlink("active") && !unlink(RAM3_SPORT_LOADED));
     assert(allow());
 }
@@ -105,7 +105,8 @@ int main() {
     guards();
     bmw::IDispatcher dispatcher;
     bmw::Bundle bundle;
-    Page page(dispatcher, "test", bundle, bundle);
+    Boost screen;
+    Page page(dispatcher, "test", bundle, bundle, screen);
     // the proof is asked for on elapsed time and runs on the dispatcher
     page.schedule();
     bmw::dispatch();

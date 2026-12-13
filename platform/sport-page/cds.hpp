@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // the four CDS messages used by the Sport page on Classic iDrive
-#ifndef APPS_BOOST_SPORT_PAGE_CDS_HPP
-#define APPS_BOOST_SPORT_PAGE_CDS_HPP
+#ifndef PLATFORM_SPORT_PAGE_CDS_HPP
+#define PLATFORM_SPORT_PAGE_CDS_HPP
 
-#include "apps/boost-sport/page/samples.hpp"
+#include "platform/sport-page/samples.hpp"
 
 namespace sport_page {
 namespace cds {

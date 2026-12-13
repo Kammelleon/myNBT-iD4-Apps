@@ -2,10 +2,10 @@
 // Exercise the real page logic without a vehicle, a QNX process or a graphics driver.
 #include <stdlib.h>
 #include "apps/boost-sport/page/test_hmi_host.hpp"
-#include "apps/boost-sport/page/page.cpp"
-#include "apps/boost-sport/page/display.cpp"
-#include "apps/boost-sport/page/subscriptions.cpp"
-#include "apps/boost-sport/page/tick.cpp"
+#include "platform/sport-page/page.cpp"
+#include "platform/sport-page/visit.cpp"
+#include "platform/sport-page/subscriptions.cpp"
+#include "platform/sport-page/tick.cpp"
 
 using namespace sport_page;
 
@@ -15,11 +15,12 @@ int main() {
     library("first");
     bmw::IDispatcher dispatcher;
     bmw::Bundle bundle;
-    Page page(dispatcher, "test", bundle, bundle);
+    Boost screen;
+    Page page(dispatcher, "test", bundle, bundle, screen);
     usleep(3100000);
     bmw::setFocus(true);
     bmw::dispatch();
-    assert(!bmw::calls && present(drawing));
+    assert(!bmw::calls && present(files.active));
     bmw::sample(4500);
     bmw::dispatch();
     assert(bmw::calls == 6 && bmw::models[51] == 55123);
@@ -28,7 +29,7 @@ int main() {
     bmw::blur = true;
     bmw::sample(4501);
     bmw::dispatch();
-    assert(bmw::calls == 7 && !present(drawing) && !bmw::queue.load());
+    assert(bmw::calls == 7 && !present(files.active) && !bmw::queue.load());
     const char settings[] = "rpm=6000\nnm=640\n";
     assert(publish("scales.cfg", "scales.tmp", settings, sizeof settings - 1));
     bmw::blur = false;

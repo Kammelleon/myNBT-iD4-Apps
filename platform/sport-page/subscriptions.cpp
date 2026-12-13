@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // BMW's vehicle properties: change events, and a question for a value that stays quiet
-#include "apps/boost-sport/page/page.hpp"
-#include "apps/boost-sport/page/cds.hpp"
-#include "apps/boost-sport/page/measurements.hpp"
+#include "platform/sport-page/page.hpp"
+#include "platform/sport-page/cds.hpp"
+#include "platform/sport-page/measurements.hpp"
 
 namespace sport_page {
 namespace {
@@ -42,7 +42,7 @@ void Page::requestCurrent() {
         const uint64_t now = page_runtime::now_ms();
         expireGet(i, now);
         const bool ask = shown_ && started_ && !failed_ && !closing_ &&
-                         polls_[i].due(now, samples_[i].stamp, Poll::quiet(i, false));
+                         polls_[i].due(now, samples_[i].stamp, Poll::quiet(i, screen_.timing()));
         pthread_mutex_unlock(&lock_);
         if (ask) {
             bmw::BasicString<char> name(property[i]);
@@ -72,6 +72,8 @@ bool Page::receive(void* object, const bmw::BasicString<unsigned short>& value) 
     p.polls_[route.index].answered();
     if (now && p.shown_ && p.started_ && !p.closing_ && !p.failed_) {
         cds::accept(route.index, complete ? text : 0, p.samples_, now);
+        if (route.index == speed)
+            p.screen_.speed(now, p.samples_[speed].value, p.samples_[speed].stamp != 0);
         notify = display(p.samples_, now).valid & ~p.seen_;
         if (route.index == rpm && p.samples_[rpm].stamp && p.samples_[rpm].value > 0) notify |= 32 & ~p.seen_;
         p.seen_ |= notify;

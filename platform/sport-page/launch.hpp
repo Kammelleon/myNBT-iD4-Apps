@@ -1,15 +1,16 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // the reader runs in independent process groups without inherited HMI graphics hooks
-#ifndef APPS_BOOST_SPORT_PAGE_LAUNCH_HPP
-#define APPS_BOOST_SPORT_PAGE_LAUNCH_HPP
-#include "apps/boost-sport/page/session.hpp"
+#ifndef PLATFORM_SPORT_PAGE_LAUNCH_HPP
+#define PLATFORM_SPORT_PAGE_LAUNCH_HPP
+#include "platform/sport-page/session.hpp"
 #include <signal.h>
 #include <spawn.h>
 #include <string.h>
 
 namespace sport_page {
 inline pid_t launch() {
-    char path[] = SPORT_HOME "/nbt_sport";
+    char path[128];
+    if (snprintf(path, sizeof path, "%s", files.reader) >= int(sizeof path)) return -1;
     char* args[] = {path, 0};
     char libs[] = "LD_LIBRARY_PATH=/opt/sys/lib:/lib:/usr/lib:/boot/lib";
     char paths[] = "PATH=/bin:/usr/bin:/boot/bin";
@@ -20,7 +21,7 @@ inline pid_t launch() {
     inh.pgroup = SPAWN_NEWPGROUP;
     sigfillset(&inh.sigdefault);
     sigemptyset(&inh.sigmask);
-    const int fd = open(RAM3_SPORT_READER_LOG, O_WRONLY | O_CREAT | O_APPEND, 0600);
+    const int fd = open(files.reader_log, O_WRONLY | O_CREAT | O_APPEND, 0600);
     if (fd < 0) return -1;
     if (lseek(fd, 0, SEEK_END) > 262144) ftruncate(fd, 0);
     const int fds[] = {SPAWN_FDCLOSED, fd, fd};

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // guards the app's start and the first time its panel is drawn
-#ifndef APPS_BOOST_SPORT_PAGE_SESSION_HPP
-#define APPS_BOOST_SPORT_PAGE_SESSION_HPP
-#include "apps/boost-sport/records/records.h"
+#ifndef PLATFORM_SPORT_PAGE_SESSION_HPP
+#define PLATFORM_SPORT_PAGE_SESSION_HPP
+#include "platform/sport-page/files.hpp"
 #include "platform/idrive/page_runtime.hpp"
 #include <sys/stat.h>
 
@@ -12,13 +12,6 @@
 #endif
 
 namespace sport_page {
-const page_guard::Paths guard = {
-    SPORT_HOME, SPORT_HOME "/armed", SPORT_HOME "/attempt", SPORT_HOME "/attempt.tmp",
-    SPORT_HOME "/disabled", SPORT_HOME "/disabled.tmp", RAM3_SPORT_LOADED,
-    "/fs/usb0/disable_aacp.txt", "/fs/usb1/disable_aacp.txt"
-};
-const char started[] = SPORT_HOME "/proven", drawing[] = SPORT_HOME "/active", drawn[] = SPORT_HOME "/displayed";
-
 // the library file this page was loaded from
 struct Install {
     dev_t device;
@@ -30,7 +23,7 @@ struct Install {
 inline Install installed() {
     struct stat s;
     Install now = Install();
-    if (stat(SPORT_HOME "/libBoostSport.so", &s) == 0) {
+    if (stat(files.library, &s) == 0) {
         now.device = s.st_dev;
         now.file = s.st_ino;
         now.written = s.st_mtime;
@@ -51,8 +44,8 @@ inline Owner owner(const Install& origin) {
 }
 
 inline void note(const char* message) {
-    page_runtime::log(RAM3_SPORT_PAGE_LOG, message);
-    printf("BOOST_SPORT %s\n", message);
+    page_runtime::log(files.page_log, message);
+    printf("%s %s\n", files.tag, message);
     fflush(stdout);
 }
 // only a marker that can be read counts
@@ -61,10 +54,11 @@ inline bool present(const char* path) {
 }
 // An installation proves its start once. Later starts leave no attempt that a short drive could strand.
 inline bool allow() {
+    const page_guard::Paths& guard = files.guard;
     const char* reason = 0;
-    const bool ok = present(started) ? page_guard::allow_proven(guard, reason) : page_guard::allow(guard, reason);
+    const bool ok = present(files.proven) ? page_guard::allow_proven(guard, reason) : page_guard::allow(guard, reason);
     note(reason);
-    if (!ok || present(drawn) || !present(drawing)) return ok;
+    if (!ok || present(files.displayed) || !present(files.active)) return ok;
     // the head unit went down while the panel was drawn for the first time
     if (!page_guard::mark(guard.directory, guard.disabled, guard.disabled_tmp)) note("disable write failed");
     note("skip: first display interrupted; disabled");
@@ -75,24 +69,25 @@ inline bool allow() {
 inline bool proveStart(const Install& origin) {
     const Owner who = owner(origin);
     const bool kept = who == replaced ||
-                      (who == ours && page_guard::mark(guard.directory, started, SPORT_HOME "/proven.tmp"));
-    const bool cleared = page_guard::prove(guard) || page_guard::absent(guard.attempt);
+                      (who == ours && page_guard::mark(files.guard.directory, files.proven, files.proven_tmp));
+    const bool cleared = page_guard::prove(files.guard) || page_guard::absent(files.guard.attempt);
     return kept && cleared;
 }
 inline bool beginDrawing() {
-    return page_guard::mark(guard.directory, drawing, SPORT_HOME "/active.tmp");
+    return page_guard::mark(files.guard.directory, files.active, files.active_tmp);
 }
 // The attempt is this page's own and goes unless the library was certainly replaced. The proof needs certainty.
 inline bool endDrawing(const Install& origin, bool proven) {
     const Owner who = owner(origin);
     if (who == replaced) return false;
-    const bool kept = proven && who == ours && page_guard::mark(guard.directory, drawn, SPORT_HOME "/displayed.tmp");
-    unlink(drawing);
-    page_guard::sync_directory(guard.directory);
+    const char* folder = files.guard.directory;
+    const bool kept = proven && who == ours && page_guard::mark(folder, files.displayed, files.displayed_tmp);
+    unlink(files.active);
+    page_guard::sync_directory(folder);
     return kept;
 }
 inline void clearRequests() {
-    unlink(RAM3_SPORT_WANT);
+    unlink(files.want);
 }
 }
 #endif
