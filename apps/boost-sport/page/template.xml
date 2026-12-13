@@ -17,7 +17,7 @@
       <focusEvent id="20" target="10"/>
     </events>
     <hmiStates>
-      <toolbarHmiState id="10" textModel="4" text="Boost">
+      <toolbarHmiState id="10" textModel="4" text="Performance Dashboard">
         <properties>
           <property id="24" value="13"/>
         </properties>

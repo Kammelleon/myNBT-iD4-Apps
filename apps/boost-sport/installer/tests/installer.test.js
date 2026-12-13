@@ -25,7 +25,7 @@ async function setup(t) {
   await unit.seed();
   const remote = app.remote(unit);
   for (const name of PAYLOAD) await fs.writeFile(join(root, name), name);
-  await fs.writeFile(join(root, 'BoostSport_ALL_Texts.zip'), zip({ 'de.txt': '100000=de\n1=Performance\n2=Boost\n' }));
+  await fs.writeFile(join(root, 'BoostSport_ALL_Texts.zip'), zip({ 'de.txt': '100000=de\n1=Performance\n2=Performance Dashboard\n' }));
   await fs.copyFile(join(page, MANIFEST), join(root, MANIFEST));
   await fs.writeFile(join(root, 'BoostSport.xml'), '<pluginApps><pluginApp text="Performance">' +
     '<imageIdModel id="31" imageId="55000"/><image id="131" model="31"></image></pluginApp></pluginApps>');

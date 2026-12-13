@@ -3,7 +3,7 @@
 
 # Performance for NBT Classic
 
-Open **Multimedia → Performance**. The header reads **Boost**. The separate menu entry lets the original
+Open **Multimedia → Performance**. The header reads **Performance Dashboard**. The separate menu entry lets the original
 Boost and Torque app stay installed. The flag requests fresh readings. Back returns to Multimedia.
 The acceleration timer is a separate app, [Acceleration Timer](../acceleration-timer/README.md), with its own
 menu entry. Either app can be installed alone or next to the other.
