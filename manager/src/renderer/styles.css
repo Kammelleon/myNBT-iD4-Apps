@@ -177,7 +177,7 @@ button.link {
 button.link:not(:disabled):hover { background: none; color: var(--accent); }
 
 #progress { margin-top: 16px; }
-#steps { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0 0 8px; padding: 0; list-style: none; font-size: 13px; color: var(--muted); }
+#steps { display: grid; gap: 4px; margin: 0 0 10px; padding: 0; list-style: none; font-size: 13px; color: var(--muted); }
 #steps li { display: flex; align-items: center; gap: 6px; }
 #steps .complete { color: var(--text); }
 #steps .complete::before { content: "\2713"; color: var(--good); }
