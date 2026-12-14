@@ -39,6 +39,8 @@ Protected content may appear black. Use the receiver only while parked.
    The Pi pauses its CarPlay relay. If iOS leaves the board's Wi-Fi, reconnect to the board's access point.
 3. Open iPhone Control Center, choose **Screen Mirroring** (two overlapping rectangles) and select
    **BMW Mirror**. Enter the six-digit password on the head unit. Photo sharing is a different operation.
+   Any iPhone can do this: one that is not paired with the board first joins the `NBT-CarPlay` Wi-Fi with
+   the passphrase set by `../set-wifi-password.sh`.
 4. Rotate the phone as needed. The Pi fits the entire image into a fixed 1280 × 480 square-pixel frame.
    Black side bars are part of the encoded video. The margins can differ by up to three pixels after
    chroma alignment. Apps that lock orientation keep their own layout.

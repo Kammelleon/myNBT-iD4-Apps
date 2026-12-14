@@ -19,6 +19,7 @@ device (1d6b:0104, one CDC NCM function) and the same addresses. What differs on
 | `nbt-bt-up.sh` | waits for the Bluetooth controller and powers it on |
 | `nbt-pi-mode.sh`, `nbt-pi-mode.service` | home Wi-Fi or car mode |
 | `nbt-ap-profile.py` | writes the access point's NetworkManager profile from `/etc/nbt-bridge.conf` |
+| `set-wifi-password.sh` | sets your own passphrase for the `NBT-CarPlay` access point |
 | `check-car-mode.sh` | bench check of the car mode |
 | `fast-boot.sh` | turns off the services the bridge does not use |
 | `read-only-root.sh` | puts the card under a RAM overlay, or takes it away |
@@ -88,6 +89,14 @@ Start the service again for the automatic choice.
 
 SSH: at home `ssh <user>@raspberrypi.local`; in the car join the `NBT-CarPlay` Wi-Fi (passphrase in
 `/etc/nbt-bridge.conf`) and `ssh <user>@10.42.0.1`.
+
+## Your own Wi-Fi passphrase
+
+`install.sh` gives the `NBT-CarPlay` access point a random passphrase that only the paired iPhone learns, over
+Bluetooth. To let other phones join, for example to use AirPlay Screen Cloning, set a passphrase you can give out:
+`sudo bash set-wifi-password.sh` (on bench power, with a writable root), then reboot the Pi. It asks for the
+passphrase twice; it is 8 to 63 letters, digits or symbols. The paired iPhone gets the new one at its next wireless
+CarPlay start. Anyone with the passphrase can also try SSH on `10.42.0.1`, so keep SSH on keys only.
 
 ## In the car
 
