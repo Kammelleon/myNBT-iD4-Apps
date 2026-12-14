@@ -204,10 +204,14 @@ These files are from myNBT-iD4-Apps by Kamil Bugla (Kammelleon) and its further 
   `LICENSE.md`, `manager/tools/record_phone_*.py` and `manager/tools/app_cards.js`. `manager/src/nbt/phone/` is a port to JavaScript of
   the head-unit part of `apps/android-auto-and-carplay/python-installer/nbt_aa_installer.py` (JayJay3071's installer of this project, GPL-3.0-only)
 - `manager/src/nbt/restart.js`, a port to JavaScript of that installer's reboot (`ssh_reset` and `reset_from_laptop`)
-- AirPlay screen mirroring through the Raspberry Pi bridge: `apps/android-auto-and-carplay/carplay/mirror/` and
+- AirPlay screen mirroring through the Raspberry Pi bridge: `apps/android-auto-and-carplay/carplay/mirror/`
+  (including `test_session_host.c`) and
   `apps/android-auto-and-carplay/core/contract/mirror.h` (GPL-3.0-only, like the folders they are in; the iDrive
   plugin's `runtime/hmi-plugin/mirror.cpp` and `mirror.hpp` are PolyForm-Noncommercial-1.0.0 like the rest of that
-  plugin), the receiver in `apps/android-auto-and-carplay/tools/wireless-bridge/raspberry-pi-3a-plus/mirror/` with
+  plugin), the CarPlay audio adapter in `apps/android-auto-and-carplay/carplay/audio/` including
+  `audio.h`, `mirror.c` and `test_mirror_host.c`,
+  the receiver including `sound.py` and `test_sound.py` in
+  `apps/android-auto-and-carplay/tools/wireless-bridge/raspberry-pi-3a-plus/mirror/` with
   `install-mirror.sh` and `nbt-mirror.service`
 
 Copyright (C) 2026 Kamil Bugla (Kammelleon, <https://github.com/Kammelleon>)
