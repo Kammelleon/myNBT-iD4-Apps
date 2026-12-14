@@ -4,6 +4,7 @@
 
 namespace sport_page {
 void Page::fail(const char* reason) {
+    reportSilence();
     failed_ = true;
     shown_ = false;
     ++faults_;
@@ -13,7 +14,8 @@ void Page::fail(const char* reason) {
 
 void Page::leave() {
     clearRequests();
-    for (int i = 0; i < 4; ++i) polls_[i].blur();
+    if (!failed_) reportSilence();
+    for (unsigned i = 0; i < routeCount_; ++i) routes_[i].poll.blur();
     visitPending_ = started_ = false;
     finishDrawing();
 }
@@ -42,7 +44,10 @@ void Page::startVisit(uint64_t now) {
     screen_.enter();
     entered_ = now;
     memset(samples_, 0, sizeof samples_);
-    for (int i = 0; i < 4; ++i) polls_[i].refresh();
+    for (unsigned i = 0; i < routeCount_; ++i) {
+        routes_[i].poll.refresh();
+        routes_[i].received_ms = 0;
+    }
     clearRequests();
     firstQuery_ = firstShown_ = readerAsked_ = 0;
     seen_ = permission_.mask = readerStarts_ = refused_ = 0;

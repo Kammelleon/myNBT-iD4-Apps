@@ -23,6 +23,12 @@ class Bundle {};
 static FocusHandler focus, refresh;
 static std::atomic<Runnable*> queue(0);
 static CdsDelegate rpm, road;
+struct Property {
+    char name[64];
+    unsigned interval_ms, gets;
+    CdsDelegate handler;
+};
+static Property properties[12];
 static unsigned requests, speedRequests, subscriptions, expected = 4;
 
 template<class T> BasicString<T>::BasicString(const T* text) : characters_(const_cast<T*>(text)) {}
@@ -43,13 +49,23 @@ void PluginApp::post(Runnable* task, unsigned delay_ms) {
     if (!delay_ms) assert(!queue.exchange(task));
 }
 // the real framework drops a reply whose property was never subscribed
-void PluginApp::cdsGetPropertyAsync(BasicString<char>& name, const CdsDelegate&) {
+void PluginApp::cdsGetPropertyAsync(BasicString<char>& name, const CdsDelegate& delegate) {
     assert(subscriptions == expected);
-    assert(expected == 4 || !strcmp(name.data(), "driving.speedActual"));
+    if (expected == 1) assert(!strcmp(name.data(), "driving.speedActual"));
+    unsigned i = 0;
+    while (i < subscriptions && strcmp(properties[i].name, name.data())) ++i;
+    assert(i < subscriptions && properties[i].handler.object == delegate.object);
+    ++properties[i].gets;
     if (!strcmp(name.data(), "engine.RPMSpeed")) ++requests;
     if (!strcmp(name.data(), "driving.speedActual")) ++speedRequests;
 }
-void PluginApp::cdsAddPropertyChangedEventHandler(BasicString<char>& name, unsigned, const CdsDelegate& delegate) {
+void PluginApp::cdsAddPropertyChangedEventHandler(BasicString<char>& name, unsigned ms, const CdsDelegate& delegate) {
+    assert(subscriptions < 12);
+    Property& prop = properties[subscriptions];
+    snprintf(prop.name, sizeof prop.name, "%s", name.data());
+    prop.handler = delegate;
+    prop.interval_ms = ms;
+    prop.gets = 0;
     if (!strcmp(name.data(), "engine.RPMSpeed")) rpm = delegate;
     if (!strcmp(name.data(), "driving.speedActual")) road = delegate;
     ++subscriptions;
@@ -92,7 +108,7 @@ bool PluginApp::updateModel(unsigned model, const ImageID&) {
     return true;
 }
 void PluginApp::addHandler(unsigned, const FocusHandler& flag) { refresh = flag; }
-static void sample(int value, bool speed = false) {
+static inline void sample(int value, bool speed = false) {
     char text[64];
     unsigned short payload[64] = {};
     snprintf(text, sizeof text, speed ? "{\"speedActual\":%d}" : "{\"RPMSpeed\":%d}", value);

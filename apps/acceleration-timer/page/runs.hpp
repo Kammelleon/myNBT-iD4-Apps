@@ -23,6 +23,7 @@ public:
     }
     void speed(uint64_t stamp_ms, int kmh, bool valid) { acceleration_sample(&runs_, stamp_ms, kmh, valid); }
     void expire(uint64_t now_ms) { acceleration_expire(&runs_, now_ms); }
+    unsigned readings() const { return SPORT_KMH; }
     bool timing() const { return true; }
 
 private:

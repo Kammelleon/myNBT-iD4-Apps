@@ -44,7 +44,8 @@ bool Page::update(uint64_t now) {
     Sample did[5] = {};
     char line[128];
     if (permission_.mask && alive(reader_) && readRecord(line)) mergeRecord(line, did, now, entered_);
-    const SportData data = liveValues(samples_, did, now);
+    SportData data = liveValues(samples_, did, now);
+    data.valid &= readings_;
     if (did[speed].stamp && !recent(now, samples_[speed].stamp, 2200))
         screen_.speed(did[speed].stamp, did[speed].value, true);
     screen_.expire(now);
@@ -65,7 +66,8 @@ bool Page::update(uint64_t now) {
         note(drawn_ ? "image updates stable" : "image stability proof not written");
     }
     const unsigned mask = demandMask(samples_, now, firstQuery_);
-    requestReader(now, timing_ ? mask & 2u : mask);
+    const unsigned wanted = (readings_ & (SPORT_RPM | SPORT_KMH)) | ((readings_ & (SPORT_COOLANT | SPORT_OIL)) >> 1);
+    requestReader(now, mask & wanted);
     return true;
 }
 

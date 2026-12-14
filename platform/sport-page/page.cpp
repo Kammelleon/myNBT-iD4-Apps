@@ -12,12 +12,12 @@ Page::Page(bmw::IDispatcher& d, const char* name, const bmw::Bundle& params, con
     : PluginApp(d, bmw::BasicString<char>(name), params, config),
       proof_(*this, &Page::prove), tick_(*this, &Page::tick), rescue_(*this, &Page::rescue),
       wakeup_(wake, this), proofClock_(proofDue, this), install_(installed()),
-      routes_(), polls_(), permission_(), samples_(),
+      routes_(), routeCount_(builtins), permission_(), samples_(),
       focused_(false), shown_(false), pending_(false), closing_(false), started_(false), failed_(false),
       hasImage_(false),
       subscribed_(false), proofDone_(present(files.proven)), drawn_(present(files.displayed)), trial_(false),
       imagePending_(false), visitPending_(false),
-      screen_(screen), timing_(screen.timing()), images_(),
+      screen_(screen), timing_(screen.timing()), readings_(screen.readings()), images_(),
       seen_(0), timer_(0), queued_(0), live_(0), blankTries_(0), guardTries_(0),
       faults_(0), readerStarts_(0), refused_(0), proofTries_(0), proofAsks_(0),
       created_(page_runtime::now_ms()), entered_(0),
@@ -25,10 +25,7 @@ Page::Page(bmw::IDispatcher& d, const char* name, const bmw::Bundle& params, con
     screen_.blank(images_);
     pthread_mutex_init(&lock_, 0);
     pthread_mutex_init(&cds_lock_, 0);
-    for (int i = 0; i < 4; ++i) {
-        routes_[i].page = this;
-        routes_[i].index = Field(i);
-    }
+    configure();
     bmw::FocusHandler state = {this, focus}, flag = {this, refresh};
     addHandler(10, 1, state);
     addHandler(21, flag);
@@ -114,7 +111,7 @@ bool Page::refresh(void* object, const bmw::Parcel&) {
     Page& p = *static_cast<Page*>(object);
     pthread_mutex_lock(&p.lock_);
     const bool live = p.shown_ && !p.closing_ && !p.failed_;
-    if (live) for (int i = 0; i < 4; ++i) p.polls_[i].refresh();
+    if (live) for (unsigned i = 0; i < p.routeCount_; ++i) p.routes_[i].poll.refresh();
     pthread_mutex_unlock(&p.lock_);
     return live;
 }

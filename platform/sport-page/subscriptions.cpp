@@ -6,9 +6,40 @@
 
 namespace sport_page {
 namespace {
-const char* const property[] = {"engine.RPMSpeed", "driving.speedActual", "engine.torque", "engine.temperature"};
-const unsigned interval_ms[] = {200, 200, 200, 1000};
+const unsigned fields[] = {SPORT_RPM, SPORT_KMH, SPORT_NM, SPORT_COOLANT | SPORT_OIL};
 const char* const first[] = {"CDS rpm", "CDS speed", "CDS torque", "CDS coolant", "CDS oil"};
+}
+
+void Page::configure() {
+    const char* const property[] = {"engine.RPMSpeed", "driving.speedActual", "engine.torque", "engine.temperature"};
+    for (unsigned i = 0; i < builtins; ++i) {
+        if (!(readings_ & fields[i])) continue;
+        const Feed spec = {property[i], i == coolant ? 1000u : 200u, Poll::quiet(i, timing_), false};
+        routes_[i].feed = spec;
+    }
+    while (routeCount_ < capacity) {
+        const Feed* spec = screen_.feed(routeCount_ - builtins);
+        if (!spec || !spec->property) break;
+        routes_[routeCount_++].feed = *spec;
+    }
+    for (unsigned i = 0; i < routeCount_; ++i) {
+        routes_[i].page = this;
+        routes_[i].index = i;
+    }
+}
+
+void Page::reportSilence() {
+    if (!started_ || routeCount_ == builtins || !entered_) return;
+    const uint64_t now = page_runtime::now_ms();
+    if (now < entered_ || now - entered_ < 10000) return;
+    for (unsigned i = builtins; i < routeCount_; ++i) {
+        Subscription& route = routes_[i];
+        if (route.received_ms || route.silent) continue;
+        char message[159];
+        snprintf(message, sizeof message, "CDS %s silent", route.feed.property);
+        note(message);
+        route.silent = true;
+    }
 }
 
 // Subscribing stores the handler before the request leaves, so a later GET finds it in place.
@@ -17,11 +48,12 @@ void Page::subscribe() {
     pthread_mutex_lock(&lock_);
     const bool add = !subscribed_ && !closing_;
     pthread_mutex_unlock(&lock_);
-    for (int i = 0; add && i < 4; ++i) {
-        if (timing_ && i != speed) continue;
-        bmw::BasicString<char> name(property[i]);
+    for (unsigned i = 0; add && i < routeCount_; ++i) {
+        const Feed& spec = routes_[i].feed;
+        if (!spec.property) continue;
+        bmw::BasicString<char> name(spec.property);
         bmw::CdsDelegate handler = {&routes_[i], receive};
-        cdsAddPropertyChangedEventHandler(name, interval_ms[i], handler);
+        cdsAddPropertyChangedEventHandler(name, spec.interval_ms, handler);
     }
     if (add) note("CDS subscribed");
     if (add) subscribed_ = true;
@@ -29,25 +61,27 @@ void Page::subscribe() {
 }
 
 void Page::expireGet(unsigned index, uint64_t now) {
-    if (!polls_[index].expire(now)) return;
+    if (!routes_[index].poll.expire(now)) return;
     char message[96];
-    snprintf(message, sizeof message, "CDS GET timed out, polling stopped for %s", property[index]);
+    snprintf(message, sizeof message, "CDS GET timed out, polling stopped for %s", routes_[index].feed.property);
     note(message);
 }
 
 // mark the get under the lock because the handler may run before the request returns
 void Page::requestCurrent() {
     pthread_mutex_lock(&cds_lock_);
-    for (int i = 0; subscribed_ && i < 4; ++i) {
-        if (timing_ && i != speed) continue;
+    for (unsigned i = 0; subscribed_ && i < routeCount_; ++i) {
+        const Feed& spec = routes_[i].feed;
+        if (!spec.property) continue;
         pthread_mutex_lock(&lock_);
         const uint64_t now = page_runtime::now_ms();
         expireGet(i, now);
+        const uint64_t stamp = i < builtins ? samples_[i].stamp : routes_[i].received_ms;
         const bool ask = shown_ && started_ && !failed_ && !closing_ &&
-                         polls_[i].due(now, samples_[i].stamp, Poll::quiet(i, timing_));
+                         routes_[i].poll.due(now, stamp, spec.quiet_ms);
         pthread_mutex_unlock(&lock_);
         if (ask) {
-            bmw::BasicString<char> name(property[i]);
+            bmw::BasicString<char> name(spec.property);
             bmw::CdsDelegate handler = {&routes_[i], receive};
             cdsGetPropertyAsync(name, handler);
         }
@@ -70,13 +104,23 @@ bool Page::receive(void* object, const bmw::BasicString<unsigned short>& value) 
     pthread_mutex_lock(&p.lock_);
     unsigned notify = 0;
     const uint64_t now = page_runtime::now_ms();
-    p.expireGet(route.index, now);
-    const bool fresh = p.polls_[route.index].answered();
-    if (fresh && now && p.shown_ && p.started_ && !p.closing_ && !p.failed_) {
-        cds::accept(route.index, complete ? text : 0, p.samples_, now);
+    if (!p.closing_ || route.index < builtins) p.expireGet(route.index, now);
+    const bool fresh = route.poll.answered();
+    const bool accept = fresh && now && p.shown_ && p.started_ && !p.closing_ && !p.failed_;
+    if (accept && route.index >= builtins) {
+        route.received_ms = now;
+        p.screen_.deliver(route.index - builtins, complete ? text : 0, now);
+        if (complete && route.feed.log_text && !route.logged) {
+            char message[159];
+            snprintf(message, sizeof message, "CDS %s %.120s", route.feed.property, text);
+            note(message);
+            route.logged = true;
+        }
+    } else if (accept) {
+        cds::accept(Field(route.index), complete ? text : 0, p.samples_, now);
         if (route.index == speed)
             p.screen_.speed(now, p.samples_[speed].value, p.samples_[speed].stamp != 0);
-        notify = display(p.samples_, now).valid & ~p.seen_;
+        notify = display(p.samples_, now).valid & p.readings_ & ~p.seen_;
         if (route.index == rpm && p.samples_[rpm].stamp && p.samples_[rpm].value > 0) notify |= 32 & ~p.seen_;
         p.seen_ |= notify;
         if (p.permission_.narrow(p.samples_, now)) p.writePermission();

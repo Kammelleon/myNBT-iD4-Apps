@@ -6,7 +6,13 @@
 #include <stdint.h>
 
 namespace sport_page {
-enum { max_images = 64 };
+enum { max_images = 64, max_feeds = 8 };
+
+struct Feed {
+    const char* property;
+    unsigned interval_ms, quiet_ms;
+    bool log_text;
+};
 
 class Screen {
 public:
@@ -16,6 +22,9 @@ public:
     virtual void select(const SportData&, unsigned* ids) = 0;
     // the images of an empty page, which the description installs
     virtual void blank(unsigned* ids) = 0;
+    virtual unsigned readings() const { return SPORT_ALL; }
+    virtual const Feed* feed(unsigned) const { return 0; }
+    virtual void deliver(unsigned, const char*, uint64_t) {}
     virtual void enter() {}
     virtual void speed(uint64_t, int, bool) {}
     virtual void expire(uint64_t) {}
