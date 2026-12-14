@@ -8,9 +8,10 @@ import subprocess
 import time
 from pathlib import Path
 
-from receiver import Receiver, uxplay
+from receiver import Receiver, audio_available, uxplay
 from link import connect, packet
 from video import Video
+from sound import Sound
 
 MARK = Path('/run/nbt-mirror/active')
 UDC = Path('/sys/class/udc/3f980000.usb/state')
@@ -24,16 +25,17 @@ def cancel(*_):
 def stream(sock, secret, pin):
     receiver = Receiver()
     video = Video()
+    sound = Sound(audio_available())
     proc = None
     try:
         # the first GStreamer scan can outlast the foreground page
         if select.select([sock], [], [], 0)[0]:
             return
-        proc = uxplay(pin)
+        proc = uxplay(pin, sound.sink)
         seq = 0
         start = last = picture = time.monotonic()
         while proc.poll() is None and not select.select([sock], [], [], 0)[0]:
-            data = receiver.read()
+            data = receiver.read(5_000_000 if sound.sock else 100_000_000)
             now = time.monotonic()
             if now - start > 100 and not video.started:
                 break
@@ -43,10 +45,16 @@ def stream(sock, secret, pin):
             if now - picture > 20 and video.started:
                 break
             if data or now - last > 0.25:
-                sock.sendall(packet(secret, seq, data or b''))
+                sock.sendall(sound.tail + packet(secret, seq, data or b''))
+                sound.tail = b''
                 last = now
                 seq += 1
+            block = sound.read(video.started and now - picture < 0.5)
+            if block and select.select([], [sock], [], 0)[1] and sound.send(sock, secret, seq, block):
+                seq += 1
+                last = now
     finally:
+        sound.close()
         if proc:
             proc.terminate()
             try:

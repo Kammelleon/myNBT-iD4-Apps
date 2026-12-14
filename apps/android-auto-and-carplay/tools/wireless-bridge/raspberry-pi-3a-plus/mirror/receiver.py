@@ -9,11 +9,24 @@ LIMIT = 900 * 1024
 P, I, S, U, L = c.c_void_p, c.c_int, c.c_char_p, c.c_size_t, c.c_uint64
 
 
-def uxplay(pin):
+def audio_available():
+    # UxPlay aborts at startup if its GStreamer sink cannot be parsed
+    g = c.CDLL('libgstreamer-1.0.so.0')
+    find = bind(g, 'gst_element_factory_find', P, S)
+    release = bind(g, 'gst_object_unref', None, P)
+    for name in (b'avdec_aac', b'avdec_alac', b'audioconvert', b'audioresample', b'volume', b'level'):
+        factory = find(name)
+        if not factory:
+            return False
+        release(factory)
+    return True
+
+
+def uxplay(pin, audio="0"):
     exe = os.environ.get('MIRROR_UXPLAY', '/opt/nbt-mirror/usr/bin/uxplay')
     sink = f'config-interval=-1 pt=96 mtu=1200 aggregate-mode=none ! udpsink host=127.0.0.1 port={PORT}'
     return subprocess.Popen([exe, '-n', 'BMW Mirror', '-nh', '-s', '1280x480@30', '-fps', '30',
-                             '-as', '0', '-pw', pin, '-vrtp', sink + ' sync=false async=false'],
+                             '-as', audio, '-pw', pin, '-vrtp', sink + ' sync=false async=false'],
                             stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
@@ -64,8 +77,8 @@ class Receiver:
             self.close()
             raise RuntimeError('Cannot start the receiver')
 
-    def read(self):
-        sample = self.pull(self.sink, 100_000_000)
+    def read(self, timeout_ns=100_000_000):
+        sample = self.pull(self.sink, timeout_ns)
         if not sample:
             msg = self.pop(self.bus, 0, 3)
             if msg:

@@ -43,7 +43,7 @@ if systemctl is-active --quiet nbt-mirror.service; then systemctl stop nbt-mirro
 install -d -m 755 "$dir" "$dir/usr/bin" "$dir/$libs"
 install -m 755 "$stage/usr/bin/uxplay" "$dir/usr/bin/"
 cp -a "$stage/$libs"/lib*.so* "$dir/$libs/"
-install -m 644 mirror/{link,mirror,receiver,video}.py "$dir/"
+install -m 644 mirror/{link,mirror,receiver,sound,video}.py "$dir/"
 install -m 755 nbt-pi-mode.sh /usr/local/sbin/
 install -m 644 nbt-mirror.service /etc/systemd/system/
 if [ ! -s "$key" ]; then python3 -c 'import secrets; print(secrets.token_hex(16))' > "$key"; fi

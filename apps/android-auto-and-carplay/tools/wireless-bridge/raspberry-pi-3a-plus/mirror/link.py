@@ -24,17 +24,23 @@ def connect(sock, key):
     if len(key) != 16:
         raise ValueError('Pair the Raspberry Pi with Apps Manager')
     salt = token_bytes(16)
-    sock.sendall(b'MIR1' + salt)
+    sock.sendall(b'MIR2' + salt)
     reply = read(sock, 48)
     seed = salt + reply[:16]
     if not compare_digest(reply[16:], tag(key, b'NBT' + seed)):
         raise ConnectionError('Unexpected receiver')
     sock.sendall(tag(key, b'PI3' + seed))
-    secret = tag(key, b'AU1' + seed)
+    secret = tag(key, b'AU2' + seed)
     code = int.from_bytes(tag(key, b'PIN' + seed)[:4], 'big')
     return secret, str(100000 + code % 900000)
 
 
-def packet(secret, seq, data):
-    record = pack('>II', seq, len(data)) + data
+AUDIO = 1 << 31
+PCM_BYTES = 960 * 4
+
+
+def packet(secret, seq, data, audio=False):
+    if audio and len(data) != PCM_BYTES:
+        raise ValueError("Expected 20 ms of PCM")
+    record = pack('>II', seq, len(data) | (AUDIO if audio else 0)) + data
     return record + tag(secret, record)

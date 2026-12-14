@@ -1,7 +1,8 @@
 # AirPlay Screen Cloning for iPhone
 
-This optional, video-only receiver requires the **Wireless Raspberry Pi 3 A+ board** and a wide 1280 × 480 NBT
-display. It shares the phone package with Android Auto and CarPlay. Only one video source can run at a time.
+This receiver mirrors video and sound. It requires the **Wireless Raspberry Pi 3 A+ board** and a wide
+1280 × 480 NBT display. It shares the phone package with Android Auto and CarPlay. Only one video
+source can run at a time.
 Protected content may appear black. Use the receiver only while parked.
 
 ## Prepare the board
@@ -54,14 +55,50 @@ permission only while its terminal page is focused and visible. A negative readi
 loss of focus, BACK or a decoder failure ends permission. There is no automatic mirror resume.
 
 The supervisor switches the wireless CarPlay process to a dedicated USB NCM listener on TCP 7162.
-Both ends authenticate random challenges and use keyed BLAKE2b on numbered records, including heartbeats.
-The USB records provide integrity and do not encrypt video. UxPlay feeds H.264 over loopback RTP.
+Update the board and phone package together. The MIR2 handshake rejects older receivers. Both ends
+authenticate random challenges. A keyed BLAKE2b tag covers the sequence number, length and payload.
+The length's high bit marks audio. A zero length is a heartbeat. USB carries both streams unencrypted.
+UxPlay feeds H.264 over loopback RTP.
 GStreamer decodes on the CPU, scales with borders and re-encodes with the Pi hardware encoder.
 The Pi checks progressive dimensions and sends Annex B access units. The head unit checks the session
 and routes them through the existing FIFO and hardware decoder. No second decoder or BMW graphics
 library replacement is required.
 
+UxPlay sends decoded stereo PCM (48 kHz, S16LE) over loopback UDP. The bridge sends 20 ms blocks on
+the same TCP connection, dropping late audio under load. Audio starts only after a picture. On audible
+input, `nbt_carplay` opens the CarPlay media output and feeds its queue, converting to 44.1 kHz when
+needed. The 60 ms reserve helps offset the 25 ms video jitter buffer and picture processing.
+The knob follows the usual automatic source and restoration settings. Silent sessions leave the source
+alone. If audio fails, video continues. Half a second without a fresh picture suspends audio.
+The receiver retains the 20-second picture timeout for ending an idle session.
+
+Run `python3 mirror/test_sound.py` on a host to check the loopback and record format.
 Run `python3 mirror/test_rotation.py` with FFmpeg on the Pi while the receiver is idle. It uses synthetic
 portrait, landscape and portrait frames and checks both margins, aspect ratio and full image height.
 For integration, verify the USB handoff, displayed password, rotation, BACK, loss of eligibility, camera
 priority and return to normal projection on the target hardware before relying on the feature.
+Start on radio. Check that a silent screen leaves it playing, then mirror a clip with visible claps.
+Compare claps with the picture at the start and several minutes later (target within 150 ms).
+Check that BACK, loss of Park, stopping on the phone and disconnecting the board all stop sound
+with the picture and restore the prior source with automatic switching and restoration enabled.
+
+### Linux host tests
+
+From the repository root with the local Monocypher sources, run in Bash with GCC and Python 3.9+.
+
+```bash
+app=apps/android-auto-and-carplay
+cpdir=$app/carplay
+mono=local/monocypher-4.0.2/src
+work=$(mktemp -d)
+flags="-std=gnu99 -I. -O1 -ffunction-sections -fdata-sections -Wl,--gc-sections -pthread"
+gcc $flags -I"$mono" "$cpdir"/mirror/{test_session_host,session}.c "$mono/monocypher.c" -o "$work/reader"
+python3 -B "$app/tools/wireless-bridge/raspberry-pi-3a-plus/mirror/test_sound.py" "$work/reader"
+gcc $flags "$cpdir"/audio/{test_mirror_host,stream_in,queue}.c -o "$work/pcm"
+for rate in 44100 48000; do
+    for fault in 0 1 2 3 4; do "$work/pcm" "$rate" "$fault" || exit 1; done
+done
+```
+
+The reader verifies interleaved records and rejects tampering, truncation and replay. The PCM cases cover
+normal playback, failed preparation, failed open, failed write and overflow, each with teardown.
