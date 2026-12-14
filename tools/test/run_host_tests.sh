@@ -29,7 +29,7 @@ for t in test_reader_host test_masks_host; do
     g++ -std=c++11 $F -I"$ROOT/platform/most-dsi" "$ROOT/platform/sport-reader/$t.cpp" -o "$t"
     run "$t"
 done
-for t in test_values_host test_poll_host; do
+for t in test_values_host test_poll_host test_value_host; do
     g++ -std=c++11 $F "$ROOT/platform/sport-page/$t.cpp" -o "$t"
     run "$t"
 done
