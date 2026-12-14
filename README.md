@@ -69,6 +69,13 @@ the head unit and installs them over the ENET cable in a few clicks.
 | <img src="docs/images/acceleration-timer.png" alt="Acceleration Timer" width="420"> | **[Acceleration Timer](apps/acceleration-timer/README.md)**<br>Its own **Multimedia** entry that times 0–100, 100–200 and 80–120 km/h, with the last and best results. Times them from the road speed in iDrive's car data (CDS `driving.speedActual`). |
 | <img src="docs/images/boost-and-torque.png" alt="Boost and torque" width="420"> | **[Boost and torque](apps/boost-and-torque/README.md)** · *N55B30 only (MEVD17.2)*<br>Boost and torque dials. Boost comes straight from the engine control unit by DID; another control unit's DIDs and scales can be entered in the Manager before installing. |
 
+### In the car
+
+<p align="center">
+  <img src="docs/images/performance-dashboard-drive.webp" alt="The Performance Dashboard on the NBT screen while the car accelerates" width="640">
+  <br><em>The Performance Dashboard on the NBT while accelerating.</em>
+</p>
+
 ## Requirements
 
 - **BMW with the original NBT.** CIC, NBT Evo and EntryNav are not supported.
