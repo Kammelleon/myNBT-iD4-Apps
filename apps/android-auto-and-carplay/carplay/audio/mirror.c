@@ -9,7 +9,7 @@ static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
 static int stopping;   /* under lock */
 static short pending[3 * 960 * 2];
 static unsigned count;
-static long long received_ms;
+static long long received_ms, audible_ms = -1000;
 
 static int audible(const short* pcm, unsigned frames)
 {
@@ -28,17 +28,17 @@ static int playing(void)
     return run;
 }
 
-static int feed(struct queue* q)
+static long long feed(struct queue* q)
 {
     static short pcm[sizeof(pending) / sizeof(short)];
     pthread_mutex_lock(&lock);
     const unsigned frames = count;
-    const long long at = received_ms;
+    const long long at = received_ms, heard = audible_ms;
     memcpy(pcm, pending, frames * 4);
     count = 0;
     pthread_mutex_unlock(&lock);
     if (!frames || ms_now() - at > 100)
-        return 0;
+        return heard;
     if (!q->in || at - q->last_in > 150) {
         q->rd = q->count = input.pos = 0;
         q->waiting = 1;
@@ -48,48 +48,46 @@ static int feed(struct queue* q)
     for (unsigned i = 0; i < frames; ++i)
         resample(&input, q, pcm[2 * i], pcm[2 * i + 1]);
     q->last_in = at;
-    if (q->count <= q->max_q)
-        return 0;
-    say("mirror: media queue overflow");
-    return -1;
+    q_trim(q);
+    return heard;
 }
 
 static void output(struct queue* q)
 {
-    if (audio_prepare(1))
+    if (audio_prepare(1) || !q->cap)
         return;
-    if (!q->cap) {
-        say("mirror: no media queue");
-        return;
-    }
-    q->reserve = RATE * 60 / 1000;
+    q->cut_to = q->reserve = RATE * 60 / 1000;
     q->max_q = RATE * 140 / 1000;
-    audio_gain_poll();
-    lim_reset(&g_main_lim, (double)g_gain_q12 / 4096.0);
-    if (!playing() || open_media(&g_main, 0) || !playing())
-        return;
-    flag_set(OUT_OPEN_FLAG, g_main.endpoint);
+    flag_clear(OUT_OPEN_FLAG);
     raise_priority();
-    long long progress_ms = ms_now();
+    long long progress_ms = ms_now(), next_want = 0, retry_open = 0;
     int announced = 0;
     while (playing()) {
         audio_gain_poll();
-        if (feed(q))
+        const long long heard = feed(q);
+        const long long now = ms_now();
+        const int active = now - heard < (announced ? 500 : 100);
+        if (active != announced) {
+            flag_set(RAM3_MEDIA, active ? "2\n" : "3\n");
+            announced = active;
+        }
+        if (now >= next_want)
+            main_follow_source(now, &next_want, &retry_open, 1);
+        if (!g_main.h) {
+            q->count = 0;
+            q->waiting = 1;
+            sleep_ms(20);
+            progress_ms = ms_now();
+            continue;
+        }
+        if (!playing())
             break;
         const int result = pump(&g_main, g_main.multich ? fill_multi : mix_main);
         if (result < 0)
             break;
-        if (result) {
+        if (result)
             progress_ms = ms_now();
-            if (announced && progress_ms - q->last_in > 500) {
-                flag_set(RAM3_MEDIA, "3\n");
-                announced = 0;
-            }
-            if (!announced && q->in && progress_ms - q->last_in < 100 && playing()) {
-                flag_set(RAM3_MEDIA, "2\n");
-                announced = 1;
-            }
-        } else if (ms_now() - progress_ms > 300) {
+        else if (ms_now() - progress_ms > 300) {
             say("mirror: media output stalled");
             break;
         }
@@ -101,10 +99,7 @@ static void* run(void* unused)
     (void)unused;
     struct queue* q = &g_q[Q_MEDIA];
     output(q);
-    pthread_mutex_lock(&lock);
-    stopping = 1;
-    count = 0;
-    pthread_mutex_unlock(&lock);
+    mirror_audio_stop();
     q->rd = q->count = 0;
     q->waiting = 1;
     flag_clear(RAM3_MEDIA);
@@ -117,15 +112,8 @@ void mirror_pcm(const short* pcm, unsigned frames)
 {
     if (!frames || frames > 960)
         return;
-    if (!attempted) {
-        if (!audible(pcm, frames))
-            return;
-        attempted = 1;
-        started = !pthread_create(&g_main_thread, NULL, run, NULL);
-        if (!started)
-            say("mirror: cannot start audio thread");
-    }
-    if (!started || pthread_mutex_trylock(&lock))
+    const int sound = audible(pcm, frames);
+    if ((attempted ? !started : !sound) || pthread_mutex_trylock(&lock))
         return;
     if (!stopping) {
         const long long now = ms_now();
@@ -134,17 +122,29 @@ void mirror_pcm(const short* pcm, unsigned frames)
         memcpy(pending + 2 * count, pcm, frames * 4);
         count += frames;
         received_ms = now;
+        if (sound)
+            audible_ms = now;
     }
     pthread_mutex_unlock(&lock);
+    if (!attempted) {
+        attempted = 1;
+        started = !pthread_create(&g_main_thread, NULL, run, NULL);
+        if (!started)
+            say("mirror: cannot start audio thread");
+    }
 }
 
 void mirror_audio_stop(void)
 {
-    if (!started)
-        return;
     pthread_mutex_lock(&lock);
     stopping = 1;
+    count = 0;
     pthread_mutex_unlock(&lock);
-    pthread_join(g_main_thread, NULL);
+}
+
+void mirror_audio_join(void)
+{
+    if (started)
+        pthread_join(g_main_thread, NULL);
     started = 0;
 }

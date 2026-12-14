@@ -77,6 +77,7 @@ static int play(struct mirror_link* link, uint8_t* data)
     mirror_audio_stop();
     if (fd >= 0)
         close(fd);
+    mirror_audio_join();
     return active(id) ? 1 : 0;
 }
 

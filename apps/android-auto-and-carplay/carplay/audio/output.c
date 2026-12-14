@@ -18,7 +18,7 @@ int g_elsewhere, g_ready;   /* prompts to the prompt output / b8 is built; under
 
 double g_duck = 1.0;
 
-static int out_open_with(struct out* o, unsigned buffers, int report)
+static int out_open_with(struct out* o, unsigned buffers, int report, unsigned timeout_ms)
 {
     struct a2i_config c;
     int r;
@@ -38,7 +38,7 @@ static int out_open_with(struct out* o, unsigned buffers, int report)
     c.endpoint = o->endpoint;
     c.interleaved = 1;
     c.cookie = 0x05555555;
-    c.timeout_ms = 2000;
+    c.timeout_ms = timeout_ms;
     o->h = 0;
     o->primed = 0;
     o->last_write = 0;
@@ -59,14 +59,15 @@ static int out_open_with(struct out* o, unsigned buffers, int report)
 
 int out_open(struct out* o)
 {
-    return open_media(o, 1);
+    return open_media(o, 0);
 }
 
-int open_media(struct out* o, int report_retry)
+int open_media(struct out* o, int mirror)
 {
+    const unsigned timeout_ms = mirror ? 100 : 2000;
     if (strstr(o->endpoint, "multich"))   /* f3, see above */
-        return out_open_with(o, 11, report_retry) && out_open_with(o, 3, 1) ? -1 : 0;
-    return out_open_with(o, 3, 1);
+        return out_open_with(o, 11, !mirror, timeout_ms) && out_open_with(o, 3, 1, timeout_ms) ? -1 : 0;
+    return out_open_with(o, 3, 1, timeout_ms);
 }
 
 void out_close(struct out* o)

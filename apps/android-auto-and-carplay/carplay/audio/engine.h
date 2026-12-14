@@ -112,12 +112,12 @@ struct out {
 extern struct a2i g_a2i;
 extern struct out g_main, g_prompt;
 extern pthread_t g_main_thread, g_prompt_thread;
-extern int g_running, g_prompt_on;
+extern int g_running, g_prompt_on, g_elsewhere, g_ready;
 extern volatile int g_audio_stop;
-extern int g_elsewhere, g_ready;
 extern double g_duck;
 int out_open(struct out* o);
-int open_media(struct out* o, int report_retry);
+int open_media(struct out* o, int mirror);
+void main_follow_source(long long now, long long* next_want, long long* retry_open, int mirror);
 void out_close(struct out* o);
 void clamp(int* v);
 extern volatile int g_gain_q12;

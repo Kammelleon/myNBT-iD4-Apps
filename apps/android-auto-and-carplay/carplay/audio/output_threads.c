@@ -4,7 +4,7 @@
 /* Copyright (C) 2026 Valentin Radu */
 #include "apps/android-auto-and-carplay/carplay/audio/engine.h"
 
-static int main_wanted(void)
+static int main_wanted(int mirror)
 {
     int src;
     if (!g_main.multich)
@@ -14,7 +14,7 @@ static int main_wanted(void)
     src = car_source();
     if (src == (int)g_opt.aux_source)
         return 1;
-    if (src == -1 && access(AUX_SOURCE_FILE, F_OK) != 0)
+    if (!mirror && src == -1 && access(AUX_SOURCE_FILE, F_OK) != 0)
         return 1;   /* standalone run without nbt_knob */
     return 0;
 }
@@ -30,13 +30,13 @@ static void main_mix_reset(void)
 }
 
 /* the main output open while the car plays our source, closed while another one plays */
-static void main_follow_source(long long now, long long* next_want, long long* retry_open)
+void main_follow_source(long long now, long long* next_want, long long* retry_open, int mirror)
 {
-    const int want = main_wanted();
+    const int want = main_wanted(mirror);
     *next_want = now + 20;
     if (want && !g_main.h && now >= *retry_open) {
         main_mix_reset();
-        if (out_open(&g_main) == 0) {
+        if (open_media(&g_main, mirror) == 0) {
             flag_set(OUT_OPEN_FLAG, g_main.endpoint);
             say("audio: main output opened on demand (f3 active/requested)");
         } else {
@@ -71,7 +71,7 @@ void* main_thread(void* arg)
     while (!g_audio_stop) {
         const long long now = ms_now();
         if (g_main.multich && now >= next_want)
-            main_follow_source(now, &next_want, &retry_open);
+            main_follow_source(now, &next_want, &retry_open, 0);
         if (g_main.h) {
             pump(&g_main, fill);
         } else {
