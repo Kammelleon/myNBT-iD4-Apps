@@ -11,8 +11,8 @@ copy for package compatibility. The page builds with DME fallback off and never 
 
 ## Readings
 
-A dash means missing, invalid or expired data. Each visit starts empty. Road speed and the latest counter
-sample expire at 2.2 seconds. The other fields expire at 5 seconds. Both averages use the second trip computer
+A dash means missing, invalid or expired data. Each visit starts empty. Road speed expires at 2.2 seconds, the latest
+counter sample at 1.5 seconds. The other fields expire at 5 seconds. Both averages use the second trip computer
 value and require unit 1. The captions refer to the trip computer reset. Opening the page does not reset it.
 
 | CDS property | Accepted values and display |
@@ -30,8 +30,8 @@ value and require unit 1. The captions refer to the trip computer reset. Opening
 The counter requests one sample per second. The calculation follows the phone trip overlay at its default
 fuel scale. Across the latest six samples, each increase wraps modulo 65536. After at least two seconds,
 the sum divided by elapsed seconds and multiplied by 0.0036 gives L/h, assuming one microlitre per count.
-From 5 km/h the page divides L/h by speed and multiplies by 100 for L/100 km. A bad sample or a gap of
-2.2 seconds clears the window. The consumption bar lights one segment per 0.5 unit. When the units match,
+From 5 km/h the page divides L/h by speed and multiplies by 100 for L/100 km. A bad sample, a gap of more
+than 1.5 seconds, a step above 150 L/h (with 300 ms allowed for delivery jitter) or above 60000 counts starts the window again. The consumption bar lights one segment per 0.5 unit. When the units match,
 the part up to the trip average lights blue and any excess lights white.
 
 The tank bar has a fixed 0 to 80 L scale, labelled in litres, because the tank capacity is unknown.

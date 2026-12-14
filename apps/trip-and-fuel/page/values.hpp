@@ -27,7 +27,8 @@ struct Value {
 };
 
 struct Counter {
-    enum { max_gap_ms = 1500, max_flow_lph = 150 };
+    // the step check allows the callback 300 ms of jitter; a step over max_step is a counter that went back
+    enum { max_gap_ms = 1500, max_flow_lph = 150, jitter_ms = 300, max_step = 60000 };
     Value samples[6];
     unsigned count;
 
@@ -48,7 +49,7 @@ struct Counter {
             const Value& last = samples[count-1];
             const unsigned delta = (sample.value - last.value) & 0xffff;
             const uint64_t gap_ms = ms - last.stamp;
-            if (delta * 36 > max_flow_lph * gap_ms * 10) count = 0;
+            if (delta > max_step || delta * 36 > max_flow_lph * (gap_ms + jitter_ms) * 10) count = 0;
         }
         if (count == 6) {
             memmove(samples, samples+1, 5 * sizeof(Value));

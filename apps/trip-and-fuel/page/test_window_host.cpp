@@ -2,22 +2,46 @@
 // interrupted fuel windows and average comparisons
 #include "apps/trip-and-fuel/page/trip.hpp"
 #include <assert.h>
+#include <stdio.h>
 
 using namespace trip;
 
 static void boundaries() {
     Counter c = Counter();
     c.push("{\"consumption\":0}", 1);
-    c.push("{\"consumption\":62500}", 1501);
+    c.push("{\"consumption\":60000}", 1501);
     assert(c.count == 2);
-    c.push("{\"consumption\":59465}", 3001);
+    c.push("{\"consumption\":54465}", 3001);
     assert(c.count == 1);
-    c.push("{\"consumption\":59466}", 4502);
+    c.push("{\"consumption\":54466}", 4502);
+    assert(c.count == 1);
+    c.push("{\"consumption\":34466}", 5302);
+    assert(c.count == 2);
+    c.push("{\"consumption\":34465}", 6002);
+    assert(c.count == 1);
+}
+
+static void fullThrottle() {
+    // 144 l/h with callbacks alternately 1050 and 950 ms apart keeps its window
+    Counter c = Counter();
+    unsigned value = 0;
+    uint64_t ms = 1;
+    for (unsigned i = 0; i < 8; ++i) {
+        char text[32];
+        snprintf(text, sizeof text, "{\"consumption\":%u}", value & 0xffff);
+        c.push(text, ms);
+        value += 40000;
+        ms += i % 2 ? 950 : 1050;
+    }
+    assert(c.count == 6);
+    c.push("{\"consumption\":0}", ms);
+    c.push("{\"consumption\":65535}", ms + 1000);
     assert(c.count == 1);
 }
 
 int main() {
     boundaries();
+    fullThrottle();
     sport_page::Trip screen;
     unsigned ids[64];
     SportData d = {0, 100, 0, 0, 0, SPORT_KMH};
