@@ -41,7 +41,8 @@
       "docs/images/android-auto-and-carplay.png",
       "docs/images/boost-and-torque.png",
       "docs/images/performance-boost.png",
-      "docs/images/acceleration-timer.png"
+      "docs/images/acceleration-timer.png",
+      "docs/images/g-force.png"
     ],
     "extraResources": [
       { "from": "build/payload", "to": "payload" },
