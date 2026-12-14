@@ -48,6 +48,8 @@ for t in page/test_timer_host page/test_page_host; do
     echo "$t"
     run timer_test
 done
+g++ -std=c++11 $F -pthread "$ROOT/apps/trip-and-fuel/page/test_trip_host.cpp" -o trip_test
+run trip_test
 g++ -std=c++11 $F -pthread "$ROOT/apps/g-force/page/test_force_host.cpp" -o test_force_host
 run test_force_host
 echo "all host tests passed"
