@@ -405,6 +405,7 @@ CARPLAY = [
     ("apps/android-auto-and-carplay/carplay/link/iap2/messages", "cp-cp_iap2-8"),
     ("apps/android-auto-and-carplay/carplay/net/ncm", "cp-cp_ncm"),
     ("apps/android-auto-and-carplay/carplay/mirror/mirror", "cp-mirror"),
+    ("apps/android-auto-and-carplay/carplay/audio/mirror", "cp-mirror-audio"),
     ("apps/android-auto-and-carplay/carplay/mirror/session", "cp-mirror-session"),
     ("apps/android-auto-and-carplay/carplay/net/lwip", "cp-cp_net_lwip"),
     ("apps/android-auto-and-carplay/carplay/airplay/bplist/bplist", "cp-cp_bplist"),

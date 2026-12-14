@@ -18,7 +18,7 @@ int g_elsewhere, g_ready;   /* prompts to the prompt output / b8 is built; under
 
 double g_duck = 1.0;
 
-static int out_open_with(struct out* o, unsigned buffers)
+static int out_open_with(struct out* o, unsigned buffers, int report)
 {
     struct a2i_config c;
     int r;
@@ -44,8 +44,9 @@ static int out_open_with(struct out* o, unsigned buffers)
     o->last_write = 0;
     r = g_a2i.open(&o->h, &c);
     if (r || !o->h) {
-        say("audio: %s output %s (%u x 4096 bytes, %u ch %u Hz): open failed (%d %s)", o->name, o->endpoint, buffers,
-            c.channels, o->rate, r, g_a2i.error ? g_a2i.error(r) : "");
+        if (report)
+            say("audio: %s output %s (%u x 4096 bytes, %u ch %u Hz): open failed (%d %s)", o->name, o->endpoint,
+                buffers, c.channels, o->rate, r, g_a2i.error ? g_a2i.error(r) : "");
         o->h = 0;
         return -1;
     }
@@ -58,9 +59,14 @@ static int out_open_with(struct out* o, unsigned buffers)
 
 int out_open(struct out* o)
 {
+    return open_media(o, 1);
+}
+
+int open_media(struct out* o, int report_retry)
+{
     if (strstr(o->endpoint, "multich"))   /* f3, see above */
-        return out_open_with(o, 11) && out_open_with(o, 3) ? -1 : 0;
-    return out_open_with(o, 3);
+        return out_open_with(o, 11, report_retry) && out_open_with(o, 3, 1) ? -1 : 0;
+    return out_open_with(o, 3, 1);
 }
 
 void out_close(struct out* o)

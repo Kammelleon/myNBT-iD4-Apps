@@ -4,7 +4,6 @@
 #include "apps/android-auto-and-carplay/core/contract/mirror.h"
 #include <stdlib.h>
 #include <unistd.h>
-
 #include "apps/android-auto-and-carplay/carplay/launch/carplay_session.h"
 #include "apps/android-auto-and-carplay/core/supervisor/car_config.h"
 #include "apps/android-auto-and-carplay/core/supervisor/child.h"
@@ -118,7 +117,6 @@ static void carplay_early_runs(Service* s, long long ran)
         s->carplay_failures = 0;
     }
 }
-
 /* keep one decoder across wireless mode changes */
 void carplay_session(Service* s)
 {
@@ -133,6 +131,8 @@ void carplay_session(Service* s)
     ran = carplay_run(s, mirror);
     unlink(MIRROR_BOARD);
     if (mirror) {
+        unlink(RAM3_MEDIA);
+        unlink(RAM3_OUT_OPEN);
         unlink(MIRROR_PIN);
         if (mirror_allowed() == mirror)
             mirror_mark(MIRROR_STOP);

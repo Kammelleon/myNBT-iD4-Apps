@@ -4,7 +4,6 @@
 /* Copyright (C) 2026 Valentin Radu */
 #ifndef PLUGINS_CARPLAY_AUDIO_ENGINE_H
 #define PLUGINS_CARPLAY_AUDIO_ENGINE_H
-
 #include <dlfcn.h>
 #include <fcntl.h>
 #include <math.h>
@@ -24,7 +23,7 @@
 #include "apps/android-auto-and-carplay/carplay/calls/calls.h"
 #include "apps/android-auto-and-carplay/core/contract/ram3_audio.h"
 #include "apps/android-auto-and-carplay/core/contract/ram3_package.h"
-
+int audio_prepare(int mirror);
 extern int g_rate;
 #define RATE g_rate
 #define STEREO_RATE 48000   /* input_stereo_1 / input_stereo_3 */
@@ -73,6 +72,7 @@ struct stream {
     FILE* wav;
     unsigned wav_bytes;
 };
+void resample(struct stream* s, struct queue* q, int l, int r);
 extern struct stream g_s[3];
 extern volatile int g_calls;
 extern volatile int audio_playing;
@@ -117,6 +117,7 @@ extern volatile int g_audio_stop;
 extern int g_elsewhere, g_ready;
 extern double g_duck;
 int out_open(struct out* o);
+int open_media(struct out* o, int report_retry);
 void out_close(struct out* o);
 void clamp(int* v);
 extern volatile int g_gain_q12;
@@ -146,5 +147,4 @@ void fill_prompt(short* o, unsigned frames);
 void* main_thread(void* arg);
 int car_source(void);   /* the car's main source from nbt_knob: -1 unknown, -2 none */
 void* prompt_thread(void* arg);
-
 #endif

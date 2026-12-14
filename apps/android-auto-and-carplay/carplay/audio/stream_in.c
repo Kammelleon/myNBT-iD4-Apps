@@ -6,7 +6,7 @@
 
 /* one frame at the stream's rate in: frames at the mix rate out (linear interpolation; at the stream's own rate the
  * frame before this one, unchanged). The call ring is always fed at CALLSHM_RATE, the shim's rate. */
-static void resample(struct stream* s, struct queue* q, int l, int r)
+void resample(struct stream* s, struct queue* q, int l, int r)
 {
     const int ring = s->call && g_cs;
     while (s->pos < (unsigned)RATE) {

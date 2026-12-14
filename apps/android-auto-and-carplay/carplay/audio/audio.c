@@ -26,10 +26,8 @@ int a2i_load(struct a2i* a)
     return a->open && a->close && a->notification && a->buffer && a->write && a->start && a->stop ? 0 : -1;
 }
 
-int audio_start(void)
+int audio_prepare(int mirror)
 {
-    if (g_running)
-        return 0;
     g_rate = STEREO_RATE;
     if (g_opt.media_out && strstr(g_opt.media_out, "multich") && access(RESAMPLE_FILE, F_OK) != 0)
         g_rate = MULTI_RATE;   /* before the queues, whose sizes are times at this rate */
@@ -39,7 +37,8 @@ int audio_start(void)
     g_q[Q_MEDIA].max_q = RATE * 6 / 5;
     g_q[Q_MEDIA].cut_to = RATE * 9 / 20;
     q_init(&g_q[Q_PROMPT], "prompts", RATE * 3, RATE / 20);
-    callshm_open();
+    if (!mirror)
+        callshm_open();
     if (a2i_load(&g_a2i)) {
         say("audio: no liba2i_client.so: the streams are taken but not played");
         return -1;
@@ -50,6 +49,15 @@ int audio_start(void)
     }
     snprintf(g_main.endpoint, sizeof(g_main.endpoint), "%s", g_opt.media_out);
     g_main.multich = strstr(g_main.endpoint, "multich") != 0;
+    return 0;
+}
+
+int audio_start(void)
+{
+    if (g_running)
+        return 0;
+    if (audio_prepare(0))
+        return -1;
     if (g_main.multich) {
         flag_clear(OUT_OPEN_FLAG);   /* main_thread opens input_multich_0 on demand for f3 */
     } else {

@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* exclusive wireless video input through the existing NCM stack */
+/* exclusive wireless media input through the existing NCM stack */
 #include <errno.h>
+#include "apps/android-auto-and-carplay/carplay/audio/audio.h"
 #include <fcntl.h>
 #include <stdlib.h>
 #include <string.h>
@@ -56,6 +57,11 @@ static int play(struct mirror_link* link, uint8_t* data)
             break;
         if (!n)
             continue;
+        if (link->audio) {
+            if (fd >= 0 && g_opt.audio)
+                mirror_pcm((const short*)(data + 8), (unsigned)n / 4);
+            continue;
+        }
         if (n < 12 || memcmp(data + 8 + n - 6, "\0\0\0\1\11\360", 6))
             break;
         if (fd < 0) {
@@ -68,6 +74,7 @@ static int play(struct mirror_link* link, uint8_t* data)
         if (send_picture(fd, data + 8, (unsigned)n, id))
             break;
     }
+    mirror_audio_stop();
     if (fd >= 0)
         close(fd);
     return active(id) ? 1 : 0;

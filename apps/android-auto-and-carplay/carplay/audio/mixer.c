@@ -71,7 +71,7 @@ void mix_prompt(short* o, unsigned frames)
     pthread_mutex_unlock(&g_m);
 }
 
-/* one buffer: wait until the input wants it, fill, hand it over; 0 = nothing done. The first buffers are filled at once
+/* one buffer: 0 waiting, -1 write error, 1 delivered. The first buffers are filled at once
  * (2; with more than 3 in flight, all but one: f3's 11), then one per package time. */
 int pump(struct out* o, void (*fill)(short*, unsigned))
 {
@@ -99,7 +99,7 @@ int pump(struct out* o, void (*fill)(short*, unsigned))
     if (r) {
         say("audio: %s output: write failed (%d)", o->name, r);
         sleep_ms(20);
-        return 0;
+        return -1;
     }
     ++o->primed;
     o->last_write = ms_now();
