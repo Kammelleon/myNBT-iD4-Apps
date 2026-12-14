@@ -1,5 +1,4 @@
 // the hold state's timers (KeyWatch, Checker, RedirectCheck, Verifier, BackTo) and the boot delay
-#include "apps/android-auto-and-carplay/runtime/hmi-plugin/mirror.hpp"
 #include "apps/android-auto-and-carplay/runtime/hmi-plugin/entry.hpp"
 #include "apps/android-auto-and-carplay/runtime/hmi-plugin/call_screen.hpp"
 #include "apps/android-auto-and-carplay/runtime/hmi-plugin/ids.hpp"
@@ -32,7 +31,6 @@ void KeyWatch::start() { if(!pending&&e&&e->app&&!e->stopping){pending=true;e->a
 void KeyWatch::run() {
     pending=false;
     if(!e||e->stopping||!e->app||!e->holdFocused())return;
-    mirrorTick(e);
     oeProcessLeaveBack(e);
     if(unlink(kTuiKey)==0){
         static bmw::Parcel* off=new bmw::Parcel(false);

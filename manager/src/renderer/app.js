@@ -50,26 +50,6 @@ function summary(state) {
   return state.flags?.idle ? 'Not started' : 'Installed';
 }
 
-let mirrorState;
-const mirrorToggle = byId('mirror-toggle');
-const mirrorCode = byId('mirror-code');
-mirrorToggle.addEventListener('change', render);
-mirrorCode.addEventListener('input', render);
-
-function mirrorControls(descriptor, state) {
-  const phone = descriptor?.payloadFolder === 'phone';
-  byId('mirror-option').hidden = !phone;
-  if (!phone || mirrorState !== state || !connected) {
-    mirrorCode.value = '';
-    mirrorToggle.checked = phone && !!state?.mirror;
-    mirrorState = phone ? state : undefined;
-  }
-  mirrorToggle.disabled = mirrorCode.disabled = busy || !connected || !!state?.error;
-  byId('mirror-pair').hidden = !mirrorToggle.checked;
-  byId('mirror-hint').textContent = state?.mirror ? 'Leave blank to keep this board.' :
-    'Use the code printed by install-mirror.sh on the Raspberry Pi.';
-  return phone && (mirrorToggle.checked !== !!state?.mirror || (mirrorToggle.checked && !!mirrorCode.value));
-}
 
 function render() {
   const descriptor = apps.find(({ id }) => id === selected);
@@ -99,7 +79,6 @@ function render() {
   for (const input of form.querySelectorAll('input, select')) input.disabled = busy || connected;
   byId('app').hidden = !descriptor;
   byId('intro').hidden = Boolean(descriptor);
-  const changed = mirrorControls(descriptor, state);
   if (!descriptor) return;
 
   const badge = byId('install-state');
@@ -122,10 +101,9 @@ function render() {
   }
   const repair = ['Repair required', 'Turned off', 'Incomplete'].includes(shown);
   const reinstall = installed && (repair || editedSettings.has(selected));
-  const apply = installed && !reinstall && changed;
-  if (installed && !reinstall) byId('install').disabled = !apply || busy || !consent;
+  if (installed && !reinstall) byId('install').disabled = true;
   if (!installed) byId('update').disabled = byId('uninstall').disabled = true;
-  byId('install').textContent = reinstall ? 'Reinstall' : apply ? 'Apply changes' : installed ? 'Installed' : 'Install';
+  byId('install').textContent = reinstall ? 'Reinstall' : installed ? 'Installed' : 'Install';
   if (state?.restartRequired) {
     byId('install').textContent = 'Restart required';
     byId('install').disabled = true;
@@ -238,17 +216,7 @@ async function operate(operation) {
   try {
     const settings = operation === 'install' && descriptor?.settingsFields ? { dids: settingValues(descriptor) } : undefined;
     const args = { id: selected, operation, settings };
-    if (descriptor.payloadFolder === 'phone' && operation === 'install') {
-      args.mirror = mirrorToggle.checked && (mirrorCode.value || (appState()?.mirror ? true : ''));
-      // Apply changes on an installed package touches only the board code, never the package or the guard
-      if (!replace && byId('install').textContent === 'Apply changes') args.operation = 'mirror';
-    }
     const result = await api.operate(args);
-    if (args.operation === 'mirror') {
-      updateState(descriptor, result);
-      message('Changes applied', 'good', 'Restart iDrive to use them.');
-      return;
-    }
     if (operation === 'check-update') {
       if (result.current) updates.delete(selected);
       else updates.add(selected);

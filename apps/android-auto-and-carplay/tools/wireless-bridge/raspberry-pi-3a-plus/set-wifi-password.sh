@@ -1,9 +1,9 @@
 #!/bin/bash
 # SPDX-License-Identifier: GPL-3.0-only
 #
-# Sets your own passphrase for the bridge's NBT-CarPlay access point, so any phone you give it to can join and use
-# AirPlay Screen Cloning with the six-digit code the NBT shows. The paired iPhone gets the new passphrase from the
-# bridge at its next wireless CarPlay start. Run it after install.sh, on bench power, from this folder:
+# Sets your own passphrase for the bridge's NBT-CarPlay access point, so any phone or laptop you give it to can
+# join. The paired iPhone gets the new passphrase from the bridge at its next wireless CarPlay start. Run it after
+# install.sh, on bench power, from this folder:
 #   sudo bash set-wifi-password.sh
 # The passphrase is asked for twice and never passed on the command line, so it stays out of the shell history.
 set -euo pipefail

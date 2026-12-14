@@ -70,9 +70,7 @@ for (const [id, app] of discoverApps(resolve(__dirname, '../..'))) {
     if (!paths) assert.ok(head.files.has(RT + '/disabled'));
     assert.ok(head.files.has(library) && head.files.has(SLOT_LOADED));
     assert.ok((await connect().status()).restartRequired);
-    for (const operation of ['install', 'mirror']) {
-      await assert.rejects(connect().write(operation, assert.fail), /Restart required/);
-    }
+    await assert.rejects(connect().write('install', assert.fail), /Restart required/);
     assert.equal(cleaned, 0);
     for (const path of head.files) if (path.startsWith('/fs/ram3/')) head.files.delete(path);
     assert.deepEqual(await connect().status(), { installed: false });

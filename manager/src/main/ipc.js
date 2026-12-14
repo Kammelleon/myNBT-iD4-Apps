@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: GPL-3.0-only
-const { withMirror, applyMirror } = require('#nbt/phone/mirror');
 const { BrowserWindow, dialog, ipcMain } = require('electron');
 const { join } = require('node:path');
 const { DEFAULT_HOST, connect } = require('#nbt/ssh');
@@ -129,7 +128,6 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
       try {
         const remote = app.remote(session);
         state = await manage(app, remote, log).status();
-        if (app.payloadFolder === 'phone') state = await withMirror(remote, state);
       } catch (error) {
         if (transport !== session) throw new InstallError('SSH error: Connection lost.');
         log('Error: ' + error.message);
@@ -142,12 +140,12 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
     return Object.fromEntries(states);
   }, true);
 
-  handle('installer:operate', async ({ id, operation, settings, mirror }, { log, send, event }) => {
+  handle('installer:operate', async ({ id, operation, settings }, { log, send, event }) => {
     const app = apps.get(id);
     if (!app || !transport) throw new InstallError('Connect to the head unit first.');
     const nbt = app.remote(transport);
     const manager = manage(app, nbt, log);
-    if (['install', 'uninstall', 'mirror'].includes(operation)) {
+    if (['install', 'uninstall'].includes(operation)) {
       if (!await consent.read()) throw new InstallError('Accept the disclaimer first.');
     }
     switch (operation) {
@@ -155,7 +153,7 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
         send('installer:progress', { step: 'connect' });
         const { providers, files } = await app.loadPayload(join(payload, app.payloadFolder ?? id), true);
         return manager.write(operation, () => app.install(nbt, providers, files, log, (step, copied) =>
-          send('installer:progress', { step, copied }), app.payloadFolder === 'phone' ? { mirror } : settings));
+          send('installer:progress', { step, copied }), app.payloadFolder === 'phone' ? undefined : settings));
       }
       case 'uninstall': {
         send('installer:progress', { step: 'connect' });
@@ -163,12 +161,7 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
         return manager.write(operation);
       }
       case 'status':
-        return app.payloadFolder === 'phone' ? withMirror(nbt, await manager.status()) : manager.status();
-      case 'mirror': {
-        if (app.payloadFolder !== 'phone') throw new InstallError('Unknown installer operation.');
-        await manager.write(operation, () => (app.applyMirror ?? applyMirror)(nbt, mirror, log));
-        return withMirror(nbt, await app.status(nbt, log));
-      }
+        return manager.status();
       case 'check-update': {
         const bundle = await app.loadPayload(join(payload, app.payloadFolder ?? id), true);
         const result = app.checkUpdate ? await app.checkUpdate(nbt, bundle, log) : await checkPageUpdate(nbt, bundle.files);

@@ -105,7 +105,7 @@ They contain no code from NBT-AAD:
   generator `apps/android-auto-and-carplay/tools/build/gen_panel_font.py`
 - `apps/android-auto-and-carplay/runtime/reset/nbt_reset.c`, `apps/android-auto-and-carplay/runtime/reset/hsfz.h`
 - `apps/android-auto-and-carplay/runtime/boot/nbt-gpu-watch.sh` (records iDrive's graphics hang)
-- the CarPlay work: everything in `apps/android-auto-and-carplay/carplay/` except `apps/android-auto-and-carplay/carplay/mirror/` (see [myNBT-iD4-Apps parts](#mynbt-id4-apps-parts)), `apps/android-auto-and-carplay/carplay/launch/` (the supervisor's CarPlay start,
+- the CarPlay work: everything in `apps/android-auto-and-carplay/carplay/` except `apps/android-auto-and-carplay/carplay/launch/` (the supervisor's CarPlay start,
   PolyForm-Noncommercial-1.0.0) and `apps/android-auto-and-carplay/carplay/knob/` (nbt_knob's CarPlay part,
   PolyForm-Noncommercial-1.0.0), including `nbt_carplay`, its parts and host tests, `lwip_port/` and the probe,
   `apps/android-auto-and-carplay/docs/CARPLAY.md`, `apps/android-auto-and-carplay/tools/build/mbedtls_empty_name.py`, `apps/android-auto-and-carplay/tools/build/carplay_deps.py`, `tools/test/carplay_test.py`,
@@ -204,11 +204,6 @@ These files are from myNBT-iD4-Apps by Kamil Bugla (Kammelleon) and its further 
   `LICENSE.md`, `manager/tools/record_phone_*.py` and `manager/tools/app_cards.js`. `manager/src/nbt/phone/` is a port to JavaScript of
   the head-unit part of `apps/android-auto-and-carplay/python-installer/nbt_aa_installer.py` (JayJay3071's installer of this project, GPL-3.0-only)
 - `manager/src/nbt/restart.js`, a port to JavaScript of that installer's reboot (`ssh_reset` and `reset_from_laptop`)
-- AirPlay screen mirroring through the Raspberry Pi bridge: `apps/android-auto-and-carplay/carplay/mirror/` and
-  `apps/android-auto-and-carplay/core/contract/mirror.h` (GPL-3.0-only, like the folders they are in; the iDrive
-  plugin's `runtime/hmi-plugin/mirror.cpp` and `mirror.hpp` are PolyForm-Noncommercial-1.0.0 like the rest of that
-  plugin), the receiver in `apps/android-auto-and-carplay/tools/wireless-bridge/raspberry-pi-3a-plus/mirror/` with
-  `install-mirror.sh` and `nbt-mirror.service`
 
 Copyright (C) 2026 Kamil Bugla (Kammelleon, <https://github.com/Kammelleon>)
 

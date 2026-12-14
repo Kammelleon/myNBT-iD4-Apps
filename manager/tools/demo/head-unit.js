@@ -49,7 +49,7 @@ function demoApp(app) {
       if (state.error) throw new InstallError(state.error);
       return state;
     },
-    async install(_nbt, _providers, _files, log, progress, options) {
+    async install(_nbt, _providers, _files, log, progress) {
       progress('framework');
       await wait(600);
       if (settings.operation === 'unsupported') {
@@ -59,16 +59,7 @@ function demoApp(app) {
       progress('guard');
       await wait(500);
       progress('restart');
-      const state = installed(app.id);
-      // the phone app's AirPlay option: on with a board code or kept, off when unticked
-      if (options && 'mirror' in options) state.mirror = Boolean(options.mirror);
-      else if (stateOf(app.id).mirror) state.mirror = true;
-      return setState(app.id, state);
-    },
-    async applyMirror(_nbt, option, log) {
-      await wait(500);
-      log('[demo] AirPlay board code ' + (option === false ? 'removed' : 'written'));
-      setState(app.id, { ...stateOf(app.id), mirror: option !== false });
+      return setState(app.id, installed(app.id));
     },
     async checkUpdate(_nbt, _payload, log) {
       await wait(900);
@@ -122,9 +113,7 @@ async function connect({ host, port, user }, log, onClose) {
   log('SSH ' + user + '@' + host + ':' + port + '  demo head unit, nothing is sent');
   const timer = settings.connect === 'drops' ? setTimeout(onClose, 15000) : null;
   dropSession = onClose;
-  // the one read the Manager makes itself: whether the phone package has an AirPlay board code
-  const read = async () => ({ code: stateOf('android-auto-and-carplay')?.mirror ? 0 : 1, stdout: Buffer.alloc(0) });
-  return { read, close: () => { clearTimeout(timer); dropSession = () => {}; } };
+  return { close: () => { clearTimeout(timer); dropSession = () => {}; } };
 }
 
 module.exports = { adapters, connect, demoApp, restart, search };

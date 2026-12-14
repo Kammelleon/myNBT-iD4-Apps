@@ -1,5 +1,4 @@
 // the car data (CDS) handlers: each value to the plugin log and a RAM file
-#include "apps/android-auto-and-carplay/runtime/hmi-plugin/mirror.hpp"
 #include "apps/android-auto-and-carplay/runtime/hmi-plugin/cds.hpp"
 #include "apps/android-auto-and-carplay/runtime/hmi-plugin/ids.hpp"
 #include "apps/android-auto-and-carplay/runtime/hmi-plugin/log.hpp"
@@ -41,9 +40,7 @@ void cdsText(const bmw::BasicString<unsigned short>& v,char* out,size_t size) {
     while(p&&p[n]&&n<size-1){out[n]=p[n]<0x80?(char)p[n]:'?';++n;}
     out[n]=0;
 }
-bool onGear(void*,const bmw::BasicString<unsigned short>& v){
-    mirrorValue(0,v);
-    cdsLog("driving.gear",RAM3_GEAR,v);return true;}
+bool onGear(void*,const bmw::BasicString<unsigned short>& v){cdsLog("driving.gear",RAM3_GEAR,v);return true;}
 // controls.headlights goes to /fs/ram3/nbt-aa-headlights, headlights on means night (README.md, Night mode)
 bool onHeadlights(void*,const bmw::BasicString<unsigned short>& v){
     cdsLog("controls.headlights",RAM3_HEADLIGHTS,v);return true;}
@@ -81,7 +78,6 @@ bool onGraphicalContext(void*,const bmw::BasicString<unsigned short>& v){
 }
 long long g_aaLeftMs=-100000; // our page last lost the focus with the picture shown
 bool onPdc(void*,const bmw::BasicString<unsigned short>& v){
-    mirrorValue(2,v);
     cdsLog("sensors.PDCStatus",RAM3_PDC,v);
     char text[160];cdsText(v,text,sizeof(text));
     const char* d=text;while(*d&&(*d<'0'||*d>'9'))++d;

@@ -89,8 +89,6 @@ void picture_out(const AVFrame* f)
 {
     if (g_opt.bench)
         return;
-    if (mirror_session && (!mirror_visible() || f->format != AV_PIX_FMT_VDPAU))
-        return;
     if (f->format == AV_PIX_FMT_VDPAU) {
         picture_out_hw(f);
         return;

@@ -1,5 +1,4 @@
 // the menu pages' focus, and the About and Logging pages' texts
-#include "apps/android-auto-and-carplay/runtime/hmi-plugin/mirror.hpp"
 #include "apps/android-auto-and-carplay/runtime/hmi-plugin/entry.hpp"
 #include "apps/android-auto-and-carplay/runtime/hmi-plugin/ids.hpp"
 #include "apps/android-auto-and-carplay/runtime/hmi-plugin/log.hpp"
@@ -37,7 +36,6 @@ bool Entry::menuFocusBit(Entry* e,const bmw::Parcel& p,unsigned bit,const char* 
     e->target.start();
     plog(what,focused);
     if(focused&&!e->stopping){
-        if(bit==2)mirrorPage(e);
         e->showModels(true);
         e->startPolling(50);
     }

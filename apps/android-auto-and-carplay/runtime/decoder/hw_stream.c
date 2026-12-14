@@ -2,7 +2,6 @@
  * Copyright (C) 2026 Valentin Radu. GNU GPL version 3 with the additional permission in NOTICE.md (GPLv3 parts). */
 
 /* the car's stream for hardware decoding: set up or reconfigured when FFmpeg knows the stream */
-#include "apps/android-auto-and-carplay/runtime/decoder/window.h"
 #include <stdint.h>
 #include <string.h>
 #include <libavcodec/avcodec.h>
@@ -74,8 +73,6 @@ static int car_reconfigure_hw(int w, int h, int pic_w, int pic_h)
     const int rd = ((nv_rect_fn)nv_method(nv, NV_DEST))(nv, g_car.stream, &destination);
     g_car.w = w;
     g_car.h = h;
-    if (mirror_session && (rs < 0 || rd < 0))
-        truncate_or_create_marker(MIRROR_STOP);
     panel_open();
     g_hw.reconf_first = 1;
     display_resume();
@@ -88,9 +85,6 @@ static int car_reconfigure_hw(int w, int h, int pic_w, int pic_h)
 /* FFmpeg asks for the output format once it knows the stream (SPS): the car decodes it if it takes the decoder */
 enum AVPixelFormat hw_get_format(AVCodecContext* avctx, const enum AVPixelFormat* formats)
 {
-    if (mirror_session && (!mirror_visible() || avctx->coded_width != 1280 || avctx->coded_height != 480 ||
-                           avctx->width != 1280 || avctx->height != 480 || avctx->level > 32))
-        return AV_PIX_FMT_NONE;
     const enum AVPixelFormat* f = formats;
     while (*f != AV_PIX_FMT_NONE && *f != AV_PIX_FMT_VDPAU)
         ++f;
@@ -126,8 +120,6 @@ enum AVPixelFormat hw_get_format(AVCodecContext* avctx, const enum AVPixelFormat
         if (g_hw.active)
             return AV_PIX_FMT_VDPAU;
     }
-    if (mirror_session)
-        return AV_PIX_FMT_NONE;
     while (*formats != AV_PIX_FMT_NONE && (av_pix_fmt_desc_get(*formats)->flags & AV_PIX_FMT_FLAG_HWACCEL))
         ++formats;
     return *formats;

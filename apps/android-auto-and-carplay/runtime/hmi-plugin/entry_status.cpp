@@ -1,5 +1,4 @@
 // the hold page's session stage, and the source behind the Listen checkbox
-#include "apps/android-auto-and-carplay/runtime/hmi-plugin/mirror.hpp"
 #include "apps/android-auto-and-carplay/runtime/hmi-plugin/entry.hpp"
 #include "apps/android-auto-and-carplay/runtime/hmi-plugin/ids.hpp"
 #include "apps/android-auto-and-carplay/runtime/hmi-plugin/log.hpp"
@@ -32,7 +31,6 @@ void Entry::showStep(unsigned text) {
             if(!strcmp(step,"ready"))step[0]=0;
         }
     }
-    bool mirror=mirrorStatus(step,sizeof(step));
     if(!strcmp(step,shownStep)&&shownStepping==(step[0]!=0))return;
     snprintf(shownStep,sizeof(shownStep),"%s",step);
     static bmw::Parcel* yes=new bmw::Parcel(true);
@@ -60,6 +58,6 @@ void Entry::showStep(unsigned text) {
     if(shownStepping!=1){app->setProperty(kStatusLabel,kPropVisible,*no);
                          app->setProperty(kStepLabel,kPropVisible,*yes);}
     shownStepping=1;
-    if(!mirror)plog(step,0);
+    plog(step,0);
 }
 }

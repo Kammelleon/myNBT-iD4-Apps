@@ -1,5 +1,4 @@
 // the hold state: holding it, its focus and view, and the status poll of the pages
-#include "apps/android-auto-and-carplay/runtime/hmi-plugin/mirror.hpp"
 #include "apps/android-auto-and-carplay/runtime/hmi-plugin/entry.hpp"
 #include "apps/android-auto-and-carplay/runtime/hmi-plugin/call_screen.hpp"
 #include "apps/android-auto-and-carplay/runtime/hmi-plugin/cds.hpp"
@@ -103,7 +102,6 @@ bool Entry::holdFocus(void* self,const bmw::Parcel& p) {
         e->keyWatch.start();
     }
     else {
-        mirrorStop();
         if(access(kHidden,F_OK)!=0)g_aaLeftMs=now_ms();   // lost the focus with the picture on screen
         if(redirectJump(e))return true;   // iDrive's jump after a redirected key: BACK at once (see kRedirect)
         e->check(150);             // decide after the HMI has finished its transition (see Checker)

@@ -7,7 +7,6 @@ const { ascii, split, slotState, packageStatus } = require('./status');
 const { preflight, prepare, refuseOldPackage } = require('./preflight');
 const { filesMatch, listing, writeFiles, installPluginFolder } = require('./files');
 
-const { checkOption, stageMirror } = require('./mirror');
 
 function forSlot(files, slotDir) {
   const plugin = [];
@@ -81,8 +80,7 @@ async function reserve(nbt, slotDir, existing, target) {
   await nbt.run(`touch '${slotDir}/${MARK}'`);
 }
 
-async function install(nbt, version, files, log = console.log, progress = () => {}, { force = false, slot, mirror } = {}) {
-  checkOption(mirror);
+async function install(nbt, version, files, log = console.log, progress = () => {}, { force = false, slot } = {}) {
   if (slot !== undefined && slot !== 'a' && slot !== 'b') throw new InstallError('Invalid slot: ' + slot);
   log(`Package ${version}, ${files.length} files`);
   progress('framework');
@@ -111,7 +109,6 @@ async function install(nbt, version, files, log = console.log, progress = () => 
   }
   const skipped = await writeFiles(nbt, log, rest, force, onFile);
   log(`  ${skipped} of ${rest.length} files unchanged, not written again`);
-  const enabled = await stageMirror(nbt, mirror, selected, target, keep);
   await finishSlot(nbt, log, slotDir, keep, version);
   await installPluginFolder(nbt, log, plugin, force, onFile);
   if (!await filesMatch(nbt, plugin)) throw new InstallError('Phone loader verification failed.');
@@ -121,8 +118,7 @@ async function install(nbt, version, files, log = console.log, progress = () => 
   progress('guard');
   await finishInstall(nbt, log, slotDir, keep);
   progress('restart');
-  const result = packageStatus(true, running, target, String(version));
-  return enabled === undefined ? result : { ...result, mirror: enabled };
+  return packageStatus(true, running, target, String(version));
 }
 
 module.exports = { install };

@@ -25,8 +25,6 @@
 #define GEAR_REVERSE 2
 #define PDC_ON 1
 
-volatile unsigned mirror_session;
-
 struct window_state g_win = {-1, 0, 0, 0, 0, 0, 1, 0};
 
 static int session_running(long long now)

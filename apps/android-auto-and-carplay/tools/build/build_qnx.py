@@ -365,7 +365,7 @@ DECODER_HEADERS = (
 
 # the iDrive plugin's sources (the phone app's runtime/hmi-plugin), compiled and linked in one qcc command
 PLUGIN = ["aa_entry_plugin.cpp", "log.cpp", "slot.cpp", "settings.cpp", "status.cpp",
-          "service.cpp", "slot_attempt.cpp", "key_position.cpp", "cds_values.cpp", "cds_trip.cpp", "mirror.cpp",
+          "service.cpp", "slot_attempt.cpp", "key_position.cpp", "cds_values.cpp", "cds_trip.cpp",
           "cds_torque.cpp", "call_screen.cpp", "sys_restart.cpp",
           "entry_hold.cpp", "entry_status.cpp", "entry_pages.cpp", "entry_actions.cpp", "entry_buttons.cpp",
           "oe_state.cpp", "oe_scan.cpp", "oe_rtti.cpp", "oe_code.cpp", "oe_read.cpp",
@@ -404,8 +404,6 @@ CARPLAY = [
     ("apps/android-auto-and-carplay/carplay/link/iap2/navigation", "cp-cp_iap2-7"),
     ("apps/android-auto-and-carplay/carplay/link/iap2/messages", "cp-cp_iap2-8"),
     ("apps/android-auto-and-carplay/carplay/net/ncm", "cp-cp_ncm"),
-    ("apps/android-auto-and-carplay/carplay/mirror/mirror", "cp-mirror"),
-    ("apps/android-auto-and-carplay/carplay/mirror/session", "cp-mirror-session"),
     ("apps/android-auto-and-carplay/carplay/net/lwip", "cp-cp_net_lwip"),
     ("apps/android-auto-and-carplay/carplay/airplay/bplist/bplist", "cp-cp_bplist"),
     ("apps/android-auto-and-carplay/carplay/airplay/bplist/encode", "cp-cp_bplist-1"),

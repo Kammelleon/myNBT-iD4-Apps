@@ -17,17 +17,10 @@ car() {
     if [ "$(nmcli -g GENERAL.CONNECTION dev show wlan0)" != nbt-ap ]; then
         nmcli -w 25 con up nbt-ap >/dev/null || return 1
     fi
-    if [ -e /run/nbt-mirror/active ]; then
-        systemctl stop nbt-bridge.service || return 1
-        touch /run/nbt-mirror-exclusive
-        return
-    fi
-    rm -f /run/nbt-mirror-exclusive
     systemctl is-active --quiet nbt-bridge.service || systemctl start nbt-bridge.service
 }
 
 home() {
-    rm -f /run/nbt-mirror-exclusive
     systemctl stop nbt-bridge.service || return 1
     timeout 6 bluetoothctl discoverable off >/dev/null 2>&1 || true
     timeout 6 bluetoothctl pairable off >/dev/null 2>&1 || true
@@ -70,11 +63,6 @@ while :; do
             absent=0
             target= ;;
     esac
-    if [ -e /run/nbt-mirror/active ]; then
-        if [ ! -e /run/nbt-mirror-exclusive ]; then check_in=0; fi
-    elif [ -e /run/nbt-mirror-exclusive ]; then
-        check_in=0
-    fi
     if [ -n "$target" ]; then
         if [ "$target" != "$applied" ] || [ "$check_in" -eq 0 ]; then
             if [ "$target" = car ]; then
