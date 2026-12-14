@@ -11,6 +11,8 @@ class Sound:
         self.pending = bytearray()
         self.tail = b''
         self.last = 0
+        self.last_read = time.monotonic()
+        self.draining = False
         self.sock = None
         self.sink = '0'
         if not enabled:
@@ -36,17 +38,21 @@ class Sound:
         if not self.sock:
             return None
         now = time.monotonic()
-        if now - self.last > 0.1:
+        if now - self.last_read > 0.1:
+            self.draining = True
+        self.last_read = now
+        if self.draining or now - self.last > 0.1:
             self.pending.clear()
         for _ in range(16):
             try:
                 data = self.sock.recv(65535)
             except BlockingIOError:
+                self.draining = False
                 break
             except OSError:
                 self.close()
                 return None
-            if playing and data and not len(data) % 4:
+            if playing and not self.draining and data and not len(data) % 4:
                 self.pending.extend(data)
                 self.last = now
         if not playing:

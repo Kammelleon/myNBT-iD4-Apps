@@ -61,6 +61,18 @@ class Tests(unittest.TestCase):
             self.assertEqual(sound.read(True), PCM)
             self.assertIsNone(sound.read(True))
 
+    @patch('sound.time.monotonic', side_effect=[0, 0, 0.35, 0.36, 0.37])
+    def test_stalled_picture(self, clock):
+        sound = Sound()
+        sound.close()
+        sound.sock = Mock()
+        sound.sock.recv.side_effect = [PCM[:400], BlockingIOError(), *([PCM[:640]] * 18),
+                                       BlockingIOError(), PCM, BlockingIOError()]
+        self.assertIsNone(sound.read(True))
+        self.assertIsNone(sound.read(True))
+        self.assertIsNone(sound.read(True))
+        self.assertEqual(sound.read(True), PCM)
+
     def test_backpressure(self):
         sound = Sound()
         self.addCleanup(sound.close)
