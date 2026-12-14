@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-const { BrowserWindow, dialog, ipcMain, net } = require('electron');
+const { BrowserWindow, dialog, ipcMain, net, shell } = require('electron');
 const { join } = require('node:path');
 const { DEFAULT_HOST, connect } = require('#nbt/ssh');
 const { discover, isLinkLocal, listAdapters } = require('#nbt/discover');
@@ -46,8 +46,9 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
     version: require(join(root, 'package.json')).version,
     host: DEFAULT_HOST,
     apps: [...apps.values()].map(({ id, name, description, image, engine, controlUnit, settingsFields, fileCount,
-      payloadFolder, packageNote, restartNote, releases }) => ({
+      payloadFolder, packageNote, restartNote, releases, authors, project, updated }) => ({
       releases, id, name, description, image, engine, controlUnit, settingsFields, payloadFolder, packageNote, restartNote,
+      authors, project, updated,
       fileCount: typeof fileCount === 'function' ? fileCount(join(payload, payloadFolder ?? id)) : fileCount,
     })),
   }));
@@ -62,6 +63,14 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
   }
 
   handle('installer:adapters', async () => adapters());
+
+  // only an app's project page or one of its authors' GitHub profiles opens, in the PC's browser
+  handle('installer:open-link', async url => {
+    const known = [...apps.values()].some(app => app.project === url ||
+      app.authors?.some(author => 'https://github.com/' + author.github === url));
+    if (!known) throw new InstallError('Unknown link.');
+    await shell.openExternal(url);
+  });
 
   handle('installer:search', async ({ localAddress } = {}, { log, send }) => {
     const from = adapterAddress(localAddress);

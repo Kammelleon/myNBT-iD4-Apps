@@ -2,6 +2,7 @@
 const { existsSync, readFileSync, readdirSync } = require('node:fs');
 const { join } = require('node:path');
 const { pathToFileURL } = require('node:url');
+const { appDates } = require('./app-dates');
 
 const FIELDS = ['name', 'description', 'image', 'license'];
 
@@ -30,18 +31,28 @@ function readApp(root, id) {
   const engine = typeof entry.engine === 'string' && entry.engine ? entry.engine : undefined;
   const controlUnit = engine && typeof entry.controlUnit === 'string' && entry.controlUnit ? entry.controlUnit : undefined;
   const order = Number.isInteger(entry.order) ? entry.order : Infinity;
+  // the people behind the app, each with a GitHub login for the link to their profile
+  const authors = Array.isArray(entry.authors) ? entry.authors.filter(author =>
+    typeof author?.name === 'string' && author.name && /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/.test(author.github ?? ''))
+    .map(({ name, github }) => ({ name, github })) : [];
+  const project = typeof entry.project === 'string' && /^https:\/\/github\.com\/[A-Za-z0-9/._-]+$/.test(entry.project) ?
+    entry.project : undefined;
   const releases = entry.releases && releaseSource(id, entry.releases);
-  return { ...installer, id, releases, name, description, license, engine, controlUnit, order,
+  return { ...installer, id, releases, name, description, license, engine, controlUnit, order, authors, project,
     image: pathToFileURL(join(root, image)).href };
 }
 
 function discoverApps(root) {
-  return new Map(readdirSync(join(root, 'apps'), { withFileTypes: true })
+  const apps = new Map(readdirSync(join(root, 'apps'), { withFileTypes: true })
     .filter(entry => entry.isDirectory() && /^[a-z0-9-]+$/.test(entry.name))
     .map(({ name: id }) => [id, readApp(root, id)])
     .filter(([, app]) => app)
     // app.json's order sets the window's order; apps without one follow by folder name
     .sort(([a, x], [b, y]) => x.order - y.order || (a < b ? -1 : 1)));
+  const dates = appDates(root, [...apps.keys()]);
+  // an app from its own project's releases shows their dates instead
+  for (const [id, app] of apps) if (!app.releases) app.updated = dates[id];
+  return apps;
 }
 
 module.exports = { discoverApps };

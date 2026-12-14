@@ -17,6 +17,7 @@ contextBridge.exposeInMainWorld('installer', {
   disconnect: () => invoke('disconnect'),
   restart: () => invoke('restart'),
   adapters: () => invoke('adapters'),
+  openLink: url => invoke('open-link', url),
   search: options => invoke('search', options),
   cancelSearch: () => invoke('search-cancel'),
   onSearchProgress: callback => listen('search-progress', callback),

@@ -153,6 +153,63 @@ function notice(text = '') {
   fill(byId('connection-notice'), text, 'error');
 }
 
+// person, calendar and link outlines for the line under the app's name
+const ICONS = {
+  author: ['M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z', 'M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1'],
+  updated: ['M4 6h16v14H4z', 'M4 10h16', 'M8 3v5', 'M16 3v5'],
+  project: ['M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1', 'M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1'],
+};
+
+function linkButton(text, url) {
+  const link = document.createElement('button');
+  link.type = 'button';
+  link.className = 'author';
+  link.textContent = text;
+  link.title = url.replace(/^https:\/\//, '');
+  link.addEventListener('click', () => api.openLink(url).catch(error => message(error.message, 'error')));
+  return link;
+}
+
+function icon(name) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  for (const d of ICONS[name]) {
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', d);
+    svg.append(path);
+  }
+  return svg;
+}
+
+function showMeta(app) {
+  const meta = byId('app-meta');
+  meta.replaceChildren();
+  if (app.authors?.length) {
+    const authors = document.createElement('span');
+    authors.title = app.authors.length > 1 ? 'Authors' : 'Author';
+    const names = document.createElement('span');
+    names.className = 'names';
+    authors.append(icon('author'), names);
+    app.authors.forEach(({ name, github }, index) => {
+      if (index) names.append(', ');
+      names.append(linkButton(name, 'https://github.com/' + github));
+    });
+    meta.append(authors);
+  }
+  if (app.updated) {
+    const updated = document.createElement('span');
+    updated.append(icon('updated'), 'Last update ' + app.updated);
+    meta.append(updated);
+  }
+  if (app.project) {
+    const project = document.createElement('span');
+    project.append(icon('project'), linkButton('Project', app.project));
+    meta.append(project);
+  }
+  meta.hidden = !meta.childElementCount;
+}
+
 function select(app) {
   byId('progress').hidden = true;
   if (selected === app.id) {
@@ -164,6 +221,7 @@ function select(app) {
   selected = app.id;
   byId('app-name').textContent = app.name;
   byId('app-description').textContent = app.description;
+  showMeta(app);
   byId('engine-warning').hidden = !app.engine;
   byId('engine-warning').textContent = app.engine ? 'Only for the ' + app.engine + ' engine' +
     (app.controlUnit ? ' (' + app.controlUnit + ')' : '') + '. It reads values from the engine control unit by DID, ' +

@@ -37,6 +37,7 @@
       "manager/src/**/*",
       "manager/assets/icon.png",
       "apps/*/app.json",
+      "build/app-dates.json",
       "apps/*/installer/*.js",
       "docs/images/android-auto-and-carplay.png",
       "docs/images/boost-and-torque.png",

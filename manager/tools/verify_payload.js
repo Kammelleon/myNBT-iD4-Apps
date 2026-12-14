@@ -5,6 +5,7 @@ const { createHash } = require('node:crypto');
 const fs = require('node:fs/promises');
 const { join, resolve } = require('node:path');
 const { discoverApps } = require('#main/apps');
+const { FILE: DATES, fromGit } = require('#main/app-dates');
 
 const root = resolve(__dirname, '../..');
 
@@ -50,6 +51,9 @@ async function verify(record) {
   const data = JSON.stringify(bundles, null, 2);
   if (record) await fs.writeFile(file, data);
   else if (await fs.readFile(file, 'utf8') !== data) throw new Error('Stale payload. Run build_manager_payload.py.');
+  // the packaged exe has no git: it reads the apps' dates from this file
+  const apps = discoverApps(root);
+  await fs.writeFile(join(root, DATES), JSON.stringify(fromGit(root, [...apps.keys()]), null, 2));
 }
 
 if (require.main === module) verify(process.argv[2]).catch(error => {

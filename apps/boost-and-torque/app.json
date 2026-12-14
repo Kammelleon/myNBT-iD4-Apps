@@ -6,5 +6,12 @@
   "controlUnit": "MEVD17.2",
   "order": 4,
   "license": "GPL-3.0-only",
-  "installer": "installer/descriptor.js"
+  "installer": "installer/descriptor.js",
+  "authors": [
+    {
+      "name": "Kammelleon",
+      "github": "Kammelleon"
+    }
+  ],
+  "project": "https://github.com/Kammelleon/myNBT-iD4-Apps/tree/main/apps/boost-and-torque"
 }

@@ -8,5 +8,20 @@
   "releases": {
     "repository": "valinet/nbt-aacp",
     "asset": "-python.zip"
-  }
+  },
+  "authors": [
+    {
+      "name": "valinet",
+      "github": "valinet"
+    },
+    {
+      "name": "JayJay3071",
+      "github": "JayJay3071"
+    },
+    {
+      "name": "Sq00ky",
+      "github": "Sq00ky"
+    }
+  ],
+  "project": "https://github.com/valinet/nbt-aacp"
 }
