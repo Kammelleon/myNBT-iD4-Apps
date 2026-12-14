@@ -65,9 +65,9 @@ static void rate() {
     assert(c.tenths(d) == -1);
     d.valid = SPORT_KMH;
     for (int i = 4; i <= 9; ++i) c.push("{\"consumption\":4699}", 1000*i);
-    c.expire(11199);
+    c.expire(10500);
     assert(c.count == 6 && !c.tenths(d));
-    c.expire(11200);
+    c.expire(10501);
     assert(c.tenths(d) == -1);
     c.push(messages[0], 12000);
     c.push(messages[0], 15000);
@@ -93,6 +93,7 @@ static void images() {
         screen.deliver(i, messages[i], 1000);
     }
     assert(!screen.feed(8));
+    screen.deliver(consumption, "{\"consumption\":2349}", 2000);
     screen.deliver(consumption, "{\"consumption\":4699}", 3000);
     screen.select(d, ids);
     assert(ids[0] == 55010 && ids[3] == 55017 && ids[4] == 55108 && ids[5] == 55106);
@@ -120,6 +121,7 @@ static void speedAge() {
     sport_page::Sample fields[5] = {};
     Counter counter = Counter();
     counter.push(messages[0], 1000);
+    counter.push("{\"consumption\":2349}", 2000);
     counter.push("{\"consumption\":4699}", 3000);
     assert(sport_page::cds::accept(sport_page::speed, "{\"speedActual\":90}", fields, 1000));
     assert(counter.tenths(sport_page::display(fields, 3199)) == 94);

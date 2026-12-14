@@ -21,9 +21,9 @@ struct Models : sport_page::ImageSet<32, 70> {
         const bool compare = moving && rate >= 0 && v.consumption10.stamp;
         decimal(32, 55001, 3, rate, rate >= 0);
         at(36) = moving ? 55108 : 55109;
-        at(37) = !compare ? 55105 : rate > v.consumption10.value ? 55107 : 55106;
+        at(37) = !compare || rate == v.consumption10.value ? 55105 : rate > v.consumption10.value ? 55107 : 55106;
         const unsigned lit = level(rate, 200, 40);
-        const unsigned blue = compare ? (v.consumption10.value + 4) / 5 : 0;
+        const unsigned blue = compare ? level(v.consumption10.value, 200, 40) : 0;
         // each fill level has one image for each possible blue prefix, including zero
         at(38) = 55154 + lit * (lit+1) / 2 + (blue < lit ? blue : lit);
         number(39, 55001, 4, v.range.value, v.range.stamp);
