@@ -71,7 +71,7 @@ Apps Manager or the
 
 ## myNBT Apps Manager
 
-<img src="../docs/images/apps-manager.png" width="760" alt="myNBT Apps Manager start screen with the connection form, the app list and Featured apps">
+<img src="../docs/images/apps-manager.png" width="760" alt="myNBT Apps Manager start screen with the connection form and the apps">
 
 A small Windows app that installs, updates and removes the apps on the head unit over the ENET cable. It runs without
 installing.
