@@ -27,11 +27,12 @@ struct Value {
 };
 
 struct Counter {
+    enum { max_gap_ms = 1500, max_flow_lph = 150 };
     Value samples[6];
     unsigned count;
 
     void expire(uint64_t ms) {
-        if (count && !recent(ms, samples[count-1].stamp, 2200)) count = 0;
+        if (count && !recent(ms, samples[count-1].stamp, max_gap_ms + 1)) count = 0;
     }
 
     void push(const char* text, uint64_t ms) {
@@ -43,6 +44,12 @@ struct Counter {
             return;
         }
         if (count && ms == samples[count-1].stamp) --count;
+        if (count) {
+            const Value& last = samples[count-1];
+            const unsigned delta = (sample.value - last.value) & 0xffff;
+            const uint64_t gap_ms = ms - last.stamp;
+            if (delta * 36 > max_flow_lph * gap_ms * 10) count = 0;
+        }
         if (count == 6) {
             memmove(samples, samples+1, 5 * sizeof(Value));
             --count;
