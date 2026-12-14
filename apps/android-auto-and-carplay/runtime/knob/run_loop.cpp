@@ -106,6 +106,7 @@ void loopReport(nbt::most::Client& most, long el, long& last_report) {
 
 // the end: what we built or asked for is undone, then the process leaves
 void loopShutdown(nbt::most::Client& most, bool trace, bool subscribed) {
+    restoreMirrorSource(most);
     unlink(kOutWant);
     if (g_promptBuilt) { connectionCmd(most, 0x054, g_promptConn); unlink(kPromptReady); usleep(200000); }
     if (subscribed) { sourceNotification(most, false); usleep(200000); }

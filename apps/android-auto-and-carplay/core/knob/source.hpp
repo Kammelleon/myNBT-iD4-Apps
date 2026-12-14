@@ -28,6 +28,7 @@ extern bool g_playAux;
 extern int g_prevMedia;
 extern long long g_mediaNextCheck;
 void playSwitchIfNeeded(nbt::most::Client& most);
+void restoreMirrorSource(nbt::most::Client& most);
 void restoreSourceIfNeeded(nbt::most::Client& most);
 extern const char* const kListen;
 extern const char* const kAuxSourceFile;

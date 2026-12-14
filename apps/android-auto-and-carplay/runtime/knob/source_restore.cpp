@@ -19,6 +19,13 @@ long long g_mediaNextCheck = 0;
 static int beforeMirror = -1;
 static void restoreSource(nbt::most::Client& most, int restore);
 
+void restoreMirrorSource(nbt::most::Client& most) {
+    if (beforeMirror == -1) return;
+    clearOutWant();
+    restoreSource(most, beforeMirror);
+    beforeMirror = -1;
+}
+
 void playSwitchIfNeeded(nbt::most::Client& most) {
     if (!g_playAux) return;
     const long long now = clock_ms();
@@ -30,11 +37,8 @@ void playSwitchIfNeeded(nbt::most::Client& most) {
     const int st = mediaState(), prev = g_prevMedia;
     g_prevMedia = st;
     // wireless projection can restart inside the five-second reconnect grace period
-    if (beforeMirror != -1 && (st != 2 || access(MIRROR_PIN, F_OK) || !sessionRunning())) {
-        clearOutWant();
-        restoreSource(most, beforeMirror);
-        beforeMirror = -1;
-    }
+    if (beforeMirror != -1 && (st != 2 || access(MIRROR_PIN, F_OK) || !sessionRunning()))
+        restoreMirrorSource(most);
     if (prev < 0 || st != 2 || prev == 2) return;                // only the change to "playing"
     if (g_lastSource == -1 || g_lastSource == (int)g_auxSource || !sessionRunning()) return;   // -2 (no source): switch
     printf("[Source] phone plays while the source is %02X\n", g_lastSource < 0 ? 0xFF : g_lastSource);
