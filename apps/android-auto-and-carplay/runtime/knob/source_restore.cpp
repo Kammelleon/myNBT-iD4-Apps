@@ -7,6 +7,7 @@
 #include "apps/android-auto-and-carplay/core/knob/session.hpp"
 #include "apps/android-auto-and-carplay/core/knob/source.hpp"
 #include "apps/android-auto-and-carplay/core/base/clock.h"
+#include "apps/android-auto-and-carplay/core/contract/mirror.h"
 #define printf stamped
 
 namespace knob {
@@ -14,6 +15,9 @@ namespace knob {
 bool g_playAux = true;
 int g_prevMedia = -1;           // -1 = not read yet (the first read is only the starting point)
 long long g_mediaNextCheck = 0;
+
+static int beforeMirror = -1;
+static void restoreSource(nbt::most::Client& most, int restore);
 
 void playSwitchIfNeeded(nbt::most::Client& most) {
     if (!g_playAux) return;
@@ -25,9 +29,17 @@ void playSwitchIfNeeded(nbt::most::Client& most) {
     if (access(kVoice, F_OK) == 0) return;
     const int st = mediaState(), prev = g_prevMedia;
     g_prevMedia = st;
+    // wireless projection can restart inside the five-second reconnect grace period
+    if (beforeMirror != -1 && (st != 2 || access(MIRROR_PIN, F_OK) || !sessionRunning())) {
+        clearOutWant();
+        restoreSource(most, beforeMirror);
+        beforeMirror = -1;
+    }
     if (prev < 0 || st != 2 || prev == 2) return;                // only the change to "playing"
     if (g_lastSource == -1 || g_lastSource == (int)g_auxSource || !sessionRunning()) return;   // -2 (no source): switch
     printf("[Source] phone plays while the source is %02X\n", g_lastSource < 0 ? 0xFF : g_lastSource);
+    if (!access(MIRROR_PIN, F_OK))
+        beforeMirror = g_lastSource;
     requestSource(most, g_auxSource);
 }
 
@@ -62,6 +74,10 @@ void restoreSourceIfNeeded(nbt::most::Client& most) {
     if (up || g_sessionDownMs == 0 || now - g_sessionDownMs < 5000 || g_sourceAtStart == -1) return;
     const int restore = g_sourceAtStart;
     g_sourceAtStart = -1;                                          // once per session
+    restoreSource(most, restore);
+}
+
+static void restoreSource(nbt::most::Client& most, int restore) {
     if (access(kRestoreSourceOff, F_OK) == 0) return;
     if (g_lastSource != (int)g_auxSource) {
         printf("[Source] session over, source %02X is not Android Auto's: nothing to restore\n",
