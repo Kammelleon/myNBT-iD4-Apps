@@ -77,7 +77,8 @@
       chip.dataset.tone = 'good';
       title.append(chip);
     }
-    label.append(input, title, line(contentText(entry), 'span'), line(useText(state, entry), 'small'));
+    const use = line(useText(state, entry), 'small');
+    label.append(input, title, line(contentText(entry), 'span'), use);
     const name = 'slot ' + entry.slot.toUpperCase();
     const links = document.createElement('div');
     if (start && entry.state === 'ready' && (entry.slot !== state.selected || failed(entry))) {
@@ -111,7 +112,7 @@
     // the chosen slot can still take that version
     takes: (app, state, version) => {
       const entry = state?.slots && target(app, state);
-      return Boolean(entry && version) && (entry.state !== 'ready' || plain(entry.version) !== version);
+      return Boolean(entry && version) && (entry.state !== 'ready' || failed(entry) || plain(entry.version) !== version);
     },
   };
 })();

@@ -93,13 +93,15 @@ function render() {
   const update = byId('update');
   releases.show(descriptor, { state: connected ? state : undefined, busy });
   const other = Boolean(descriptor.releases) && installed && releases.differs(descriptor, state.version);
+  // the chosen slot does not have the chosen version yet
+  const takes = !state?.slots || slots.takes(descriptor, state, releases.chosen(descriptor));
   slots.show(descriptor, connected ? state : undefined, { busy, choose: render,
     start: consent && (slot => operate('select-slot', slot)), remove: consent && removeSlot });
   const repair = ['Repair required', 'Turned off', 'Incomplete'].includes(shown);
   // the version in use can also go into the other slot
-  const spare = installed && !other && !repair && slots.takes(descriptor, state, releases.chosen(descriptor));
+  const spare = Boolean(state?.slots) && installed && !other && !repair && takes;
   const replace = other || spare || updates.has(selected);
-  update.hidden = Boolean(descriptor.releases) && !other && !spare;
+  update.hidden = !installed || Boolean(descriptor.releases) && !(other && takes) && !spare;
   update.classList.toggle('primary', !spare);
   update.dataset.operation = replace ? 'replace' : 'check-update';
   update.textContent = spare || other && !releases.isUpdate(descriptor, state.version) ? 'Install selected version' :
@@ -110,15 +112,11 @@ function render() {
   }
   const reinstall = installed && (repair || editedSettings.has(selected));
   // Reinstall repairs the version on the head unit; another version goes on with the button next to it
-  if (installed && (!reinstall || other)) byId('install').disabled = true;
-  if (!installed) byId('update').disabled = byId('uninstall').disabled = true;
+  byId('install').hidden = Boolean(state?.restartRequired || descriptor.payloadFolder === 'phone' && state?.error) ||
+    installed && (!reinstall || other);
+  byId('uninstall').hidden = !installed;
   byId('uninstall').textContent = state?.slots ? 'Uninstall completely' : 'Uninstall';
-  byId('install').textContent = reinstall ? 'Reinstall' : installed ? 'Installed' : 'Install';
-  if (state?.restartRequired) {
-    byId('install').textContent = 'Restart required';
-    byId('install').disabled = true;
-  }
-  if (descriptor.payloadFolder === 'phone' && state?.error) byId('install').disabled = true;
+  byId('install').textContent = reinstall ? 'Reinstall' : 'Install';
   if (descriptor.releases && !releases.chosen(descriptor)) byId('install').disabled = update.disabled = true;
 }
 
