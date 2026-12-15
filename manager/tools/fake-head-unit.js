@@ -40,6 +40,17 @@ class FakeHeadUnit {
     try {
       const paths = [...command.matchAll(/'([^']+)'/g)].map(([, path]) => path);
       const [path, destination] = paths.map(path => this.path(path));
+      // the Manager's lock: taken with two folders, released with one check
+      if (/^mkdir '[^']+' && mkdir '[^']+'$/.test(command)) {
+        await fs.mkdir(path);
+        await fs.mkdir(destination);
+        return { code, stdout, stderr };
+      }
+      if (/^test -d '[^']+' && rm -r '[^']+'$/.test(command)) {
+        await fs.stat(path);
+        await fs.rm(destination, { recursive: true });
+        return { code, stdout, stderr };
+      }
       const verb = command.split(" '", 1)[0];
       switch (verb) {
         case 'test -L':
