@@ -74,4 +74,4 @@ async function status(nbt, log = console.log) {
   return result;
 }
 
-module.exports = { ascii, strip, split, slotState, packageStatus, status };
+module.exports = { ascii, strip, split, slotState, slotComplete, packageStatus, status };
