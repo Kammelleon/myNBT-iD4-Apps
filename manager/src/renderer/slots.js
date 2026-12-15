@@ -26,20 +26,14 @@
   function useText(state, entry) {
     if (failed(entry)) return 'Failed to start';
     if (entry.inUse) return entry.slot === state.selected ? '' : 'In use until the restart';
-    return entry.slot === state.selected && startText(state) ? 'Starts after the restart' : '';
+    // nothing is promised for a package that is turned off
+    const { armed, disabled } = state.flags ?? {};
+    return entry.slot === state.selected && entry.state === 'ready' && armed && !disabled ? 'Starts after the restart' : '';
   }
 
   // a slot that is not in use can be emptied as long as the other one can take over
   const canRemove = (state, { slot, inUse, state: content }) => !inUse && content !== 'empty' &&
     state.slots.some(other => other.slot !== slot && other.state === 'ready' && !failed(other));
-
-  // nothing is promised for a package that is turned off or for a slot the head unit passes over
-  function startText(state) {
-    const next = state?.slots?.find(({ slot }) => slot === state.selected);
-    const { armed, disabled } = state?.flags ?? {};
-    return next?.state === 'ready' && !failed(next) && armed && !disabled ?
-      'After a restart the NBT starts ' + contentText(next) + ' from slot ' + next.slot.toUpperCase() + '.' : '';
-  }
 
   function action(text, label, busy, run) {
     const button = line(text, 'button');
@@ -96,7 +90,6 @@
     const box = byId('slots');
     box.hidden = !state?.slots;
     if (box.hidden) return;
-    byId('slot-start').textContent = startText(state);
     const focused = box.contains(document.activeElement);
     byId('slot-list').replaceChildren(...state.slots.map(entry => card(app, state, entry, options)));
     // the list was made again, so a choice by keyboard would lose its place
