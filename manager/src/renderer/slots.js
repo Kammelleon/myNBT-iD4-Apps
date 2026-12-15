@@ -24,7 +24,7 @@
   const failed = ({ inUse, state, starts }) => state === 'ready' && !inUse && !starts;
 
   function useText(state, entry) {
-    if (entry.inUse) return entry.slot === state.selected ? 'In use now' : 'In use until the restart';
+    if (entry.inUse) return entry.slot === state.selected ? '' : 'In use until the restart';
     if (failed(entry)) return 'Failed to start';
     return entry.slot === state.selected && startText(state) ? 'Starts after the restart' : '';
   }
@@ -70,7 +70,14 @@
       choices.set(app.id, entry.slot);
       choose();
     });
-    label.append(input, line('Slot ' + entry.slot.toUpperCase(), 'strong'), line(contentText(entry), 'span'), line(useText(state, entry), 'small'));
+    const title = line('Slot ' + entry.slot.toUpperCase(), 'strong');
+    if (entry.active) {
+      const chip = line('Active', 'em');
+      chip.className = 'badge';
+      chip.dataset.tone = 'good';
+      title.append(chip);
+    }
+    label.append(input, title, line(contentText(entry), 'span'), line(useText(state, entry), 'small'));
     const name = 'slot ' + entry.slot.toUpperCase();
     const links = document.createElement('div');
     if (start && entry.state === 'ready' && (entry.slot !== state.selected || failed(entry))) {

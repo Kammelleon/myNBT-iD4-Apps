@@ -197,7 +197,8 @@ main { overflow-y: auto; padding: 24px 32px 32px; }
   background: var(--page); border: 1px solid var(--field); border-radius: 6px; cursor: pointer;
 }
 .slot input { width: 16px; height: 16px; margin: 3px 0 0; accent-color: var(--text); }
-.slot strong { font-weight: 600; }
+.slot strong { display: flex; align-items: center; gap: 8px; min-height: 22px; font-weight: 600; }
+.slot .badge { padding: 1px 8px; font-size: 12px; font-style: normal; }
 .slot span, .slot small { grid-column: 2; overflow-wrap: anywhere; font-size: 13px; }
 .slot small { color: var(--muted); }
 .slot small:empty { display: none; }
