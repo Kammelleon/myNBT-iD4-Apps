@@ -76,7 +76,7 @@
     label.append(input, title, line(contentText(entry), 'span'), use);
     const name = 'slot ' + entry.slot.toUpperCase();
     const links = document.createElement('div');
-    if (start && entry.state === 'ready' && (entry.slot !== state.selected || failed(entry))) {
+    if (start && entry.state === 'ready' && entry.slot !== state.selected && !failed(entry) && !state.flags?.disabled) {
       links.append(action('Start from this slot', 'Start from ' + name, busy, () => start(entry.slot)));
     }
     if (remove && canRemove(state, entry)) {

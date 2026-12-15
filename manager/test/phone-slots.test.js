@@ -2,7 +2,7 @@
 // what the window learns about the two phone package slots
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
-const { RT, SLOT_FILE, SLOT_INFO, SLOT_LOADED, RECORDS, MAIN, REQUIRED } = require('#nbt/phone/paths');
+const { RT, PLUGIN, SLOT_FILE, SLOT_INFO, SLOT_LOADED, MAIN, REQUIRED } = require('#nbt/phone/paths');
 const { PhoneRemote } = require('#nbt/phone/remote');
 const { refused, readsOnly } = require('#nbt/phone/command-safety');
 const { readSlots, selectSlot, removeSlot } = require('#nbt/phone/slots');
@@ -64,7 +64,7 @@ test('removing the selected slot selects the other one, then deletes the main li
 
 test('the running slot and the only complete slot are not removed', async () => {
   const changes = [];
-  const both = { ...slot('a', 'v1'), ...slot('b', 'v2'), [SLOT_FILE]: 'a\n' };
+  const both = { ...slot('a', 'v1'), ...slot('b', 'v2'), [SLOT_FILE]: 'a\n', [PLUGIN + '/libNbtAndroidAuto.so']: 'x' };
   await assert.rejects(removeSlot(headUnit({ ...both, [SLOT_INFO]: 'running=a\n' }, changes), 'a', () => {}), /running phone slot/);
   await assert.rejects(removeSlot(headUnit(both, changes), 'b', () => {}), /Cannot identify/);
   const damaged = { ...both, [SLOT_INFO]: 'running=none\n', [`${RT}/slot-b/installing`]: '' };
@@ -73,17 +73,21 @@ test('the running slot and the only complete slot are not removed', async () => 
   assert.deepEqual(changes, []);
 });
 
-test('a slot that is not running starts afresh when it is selected, the running one keeps its record', async () => {
+test('selecting a slot writes only the slot file, and only for a slot that can start', async () => {
   const files = { ...slot('a', 'v1'), ...slot('b', 'v2'), [SLOT_FILE]: 'a\n', [SLOT_INFO]: 'running=a\n' };
-  for (const [chosen, records] of [['a', []], ['b', ['rm -f ' + RECORDS.map(name => `'${RT}/slot-b/${name}'`).join(' ')]]]) {
+  const select = async (chosen, more = {}) => {
     const changes = [];
-    const nbt = headUnit({ ...files }, changes);
+    const nbt = headUnit({ ...files, ...more }, changes);
     nbt.put = async (data, path) => { changes.push(`${path}=${data}`); };
     await selectSlot(nbt, chosen, () => {});
-    assert.deepEqual(changes, [...records, `${SLOT_FILE}=${chosen}\n`]);
-  }
-  const locked = headUnit({ ...files, [`${RT}/slot-b/installing`]: '' }, []);
-  await assert.rejects(selectSlot(locked, 'b', () => {}), /no complete version/);
+    return changes;
+  };
+  assert.deepEqual(await select('b', { [`${RT}/slot-b/proven`]: '' }), [SLOT_FILE + '=b\n']);
+  // the running slot is still proving itself
+  assert.deepEqual(await select('a', { [`${RT}/slot-a/unproven`]: '' }), [SLOT_FILE + '=a\n']);
+  await assert.rejects(select('b', { [`${RT}/slot-b/installing`]: '' }), /no complete version/);
+  // the mark of a failed start is also what an interrupted install leaves
+  await assert.rejects(select('b', { [`${RT}/slot-b/unproven`]: '' }), /failed to start.*Install/);
 });
 
 test('the only version that can start is not removed', async () => {

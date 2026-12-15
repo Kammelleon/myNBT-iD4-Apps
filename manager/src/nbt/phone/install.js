@@ -88,7 +88,8 @@ async function install(nbt, version, files, log = console.log, progress = () => 
   let processed = 0;
   const onFile = () => progress('copy', ++processed);
   progress('copy', 0);
-  await reserve(nbt, slotDir, existing, target);
+  // the folder made here is no sign of an older install, so what was known before it counts
+  await reserve(nbt, slotDir, existing && running !== null, target);
   for (const directory of [...new Set(rest.map(entry => posix.dirname(entry.path)))].sort()) {
     await nbt.run('mkdir -p ' + quote(directory));
   }

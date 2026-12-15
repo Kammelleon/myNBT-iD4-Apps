@@ -13,6 +13,7 @@ it from that project's GitHub releases.
   holds and lets you choose where the install goes. The slot in use cannot be chosen; the new one starts with the next
   restart. **Start from this slot** picks the one the head unit
   starts after a restart. **Uninstall** in a slot deletes only that version; **Uninstall completely** deletes both.
+  A version that failed to start is marked; installing into its slot repairs it.
 - **Problems in the app itself** belong to [its project](https://github.com/valinet/nbt-aacp/discussions); problems
   with downloading or installing it belong here.
 

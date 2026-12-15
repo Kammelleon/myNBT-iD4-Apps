@@ -14,6 +14,8 @@ const checks = [
 
 async function refuseOldPackage(nbt) {
   if ((await nbt.read(`test -f '${RT}/iap.sh'`)).code !== 0) return;
+  // next to slots, which a later version made, the file is a leftover
+  if ((await nbt.read(`test -d '${RT}/slot-a' -o -d '${RT}/slot-b'`)).code === 0) return;
   const { stdout } = await nbt.read(`cat '${RT}/VERSION'`);
   const version = strip(ascii(stdout)) || '?';
   throw new InstallError(`The head unit has a package of 2026.11.28 or older (${version}). ` +

@@ -43,6 +43,7 @@ function summary(state, app) {
   if (!connected) return 'Not connected';
   if (!state || state.error) return 'Status unavailable';
   if (state.restartRequired) return 'Restart required';
+  if (state.flags?.older) return 'Older package';
   if (state.flags?.rejected) return 'Repair required';
   if (state.flags?.disabled) return 'Turned off';
   if (!state.installed) return 'Not installed';
@@ -110,13 +111,15 @@ function render() {
     const operation = action.dataset.operation;
     action.disabled = busy || !connected || (['install', 'replace', 'uninstall'].includes(operation) && !consent);
   }
+  const older = shown === 'Older package';
   const reinstall = installed && (repair || editedSettings.has(selected));
   // Reinstall repairs the version on the head unit; another version goes on with the button next to it
   byId('install').hidden = Boolean(state?.restartRequired || descriptor.payloadFolder === 'phone' && state?.error) ||
-    installed && (!reinstall || other);
+    installed && !older && (!reinstall || other);
+  if (older) update.hidden = true;
   byId('uninstall').hidden = !installed;
   byId('uninstall').textContent = state?.slots ? 'Uninstall completely' : 'Uninstall';
-  byId('install').textContent = reinstall ? 'Reinstall' : 'Install';
+  byId('install').textContent = older ? 'Update' : reinstall ? 'Reinstall' : 'Install';
   if (descriptor.releases && !releases.chosen(descriptor)) byId('install').disabled = update.disabled = true;
 }
 

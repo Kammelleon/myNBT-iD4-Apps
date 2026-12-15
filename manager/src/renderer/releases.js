@@ -37,7 +37,7 @@
     box.hidden = !state || Boolean(state.error) || !newest;
     if (box.hidden) return;
     // files left by an install that stopped are no installed version
-    const complete = state.installed && state.flags.armed;
+    const complete = state.installed && (state.flags.armed || state.flags.older);
     const compared = complete ? releaseState(state.version, known(app)) : 'none';
     const version = plain(state.version);
     const listed = known(app).find(entry => entry.version === version);

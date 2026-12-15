@@ -1,18 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // what each of the two phone package slots holds, which one is in use now, and changing the others
 const { InstallError } = require('#nbt/errors');
-const { RT, SLOT_FILE, SLOT_LOADED, MARK, RECORDS, MAIN } = require('./paths');
-const { ascii, strip, slotState, slotComplete, status } = require('./status');
-
-// the loader passes over a slot whose last start was never confirmed; some versions also keep a record of their starts
-async function slotStarts(nbt, folder) {
-  if ((await nbt.read(`test ! -e '${folder}/${MARK}'`)).code !== 0) return false;
-  if ((await nbt.read(`test ! -e '${folder}/state'`)).code === 0) return true;
-  const { code, stdout } = await nbt.read(`cat '${folder}/state'`);
-  const record = code === 0 && /^(?:-|\d+-\d+) ([01]) ([0-2]) [01]\n$/.exec(ascii(stdout));
-  if (!record) return false;
-  return record[1] === '1' || record[2] === '0' || (await nbt.read(`test -e '${folder}/proven'`)).code === 0;
-}
+const { RT, PLUGIN, SLOT_FILE, SLOT_LOADED, MAIN } = require('./paths');
+const { ascii, strip, slotState, slotComplete, slotStarts, status } = require('./status');
 
 async function slotContent(nbt, slot, running, inUse) {
   const folder = `${RT}/slot-${slot}`;
@@ -45,24 +35,24 @@ async function runningSlot(nbt, state, existing) {
     // an older package without slots, or a first install that stopped before any slot: no slot can be running
     const slots = `test -d '${RT}/slot-a' -o -d '${RT}/slot-b'`;
     if ((await nbt.read(slots)).code === 1) return null;
+    // without the loader nothing starts from a slot: a first install or an uninstall that stopped half way
+    if ((await nbt.read(`test ! -e '${PLUGIN}/libNbtAndroidAuto.so'`)).code === 0) return null;
   }
   throw new InstallError('Cannot identify the running phone slot. Restart the NBT and reconnect.');
 }
 
-// as About on the head unit selects a slot: its record of failed starts goes, or the loader would pass it over. It goes
-// first, so a lost connection never leaves a slot selected that cannot start. The running slot keeps its record, the
-// plugin is still writing it
-async function select(nbt, slot, running) {
-  if (slot !== running) await nbt.run('rm -f ' + RECORDS.map(name => `'${RT}/slot-${slot}/${name}'`).join(' '));
-  await nbt.put(Buffer.from(slot + '\n'), SLOT_FILE, '644');
-}
+const select = (nbt, slot) => nbt.put(Buffer.from(slot + '\n'), SLOT_FILE, '644');
 
+// a slot that failed to start may also be one an install left half written, so it is not started again as it is
 async function selectSlot(nbt, slot, log = console.log) {
   if (slot !== 'a' && slot !== 'b') throw new InstallError('Invalid slot: ' + slot);
   const state = await slotState(nbt);
   await runningSlot(nbt, state, true);
   if (!await slotComplete(nbt, `${RT}/slot-${slot}`)) throw new InstallError('That slot has no complete version.');
-  await select(nbt, slot, state.running);
+  if (slot !== state.running && !await slotStarts(nbt, `${RT}/slot-${slot}`)) {
+    throw new InstallError(`Slot ${slot.toUpperCase()} failed to start. Install a version into it again.`);
+  }
+  await select(nbt, slot);
   log(`Slot ${slot.toUpperCase()} is used from the next start on.`);
   return status(nbt, log);
 }
@@ -82,7 +72,7 @@ async function removeSlot(nbt, slot, log = console.log) {
       `Slot ${other.toUpperCase()} is not confirmed yet. Let it run for two minutes and try again.` :
       `Slot ${other.toUpperCase()} failed to start, so the version in slot ${slot.toUpperCase()} stays.`);
   }
-  if (state.selected === slot) await select(nbt, other, state.running);
+  if (state.selected === slot) await select(nbt, other);
   // the loader starts any slot that has the main library, so it goes first
   await nbt.run(`rm -f '${folder}/${MAIN}'`);
   await nbt.run(`rm -rf '${folder}' && test ! -e '${folder}'`);

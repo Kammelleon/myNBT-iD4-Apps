@@ -66,18 +66,37 @@ test('phone status shows a half-removed package as incomplete and a turned-off o
   const state = await phone.status(scripted(partial, commands), quiet);
   assert.deepEqual([state.installed, state.flags], [true, { armed: false, disabled: false, idle: false }]);
   assert.equal(commands[1], `test -e '${PLUGIN}' -o -e '${RT}'`);
-  const off = [[0, ''], [0, 'running=disabled\n'], [0, 'a\n'], [0, 'v1\n'], [0, '']];
+  const off = [[0, ''], [0, 'running=disabled\n'], [0, 'a\n'], [0, 'v1\n'], [0, ''], [0, '']];
   const turnedOff = await phone.status(scripted(off, []), quiet);
   assert.deepEqual([turnedOff.installed, turnedOff.flags], [true, { armed: true, disabled: true, idle: false }]);
-  const guarded = [[0, ''], [0, 'running=a\n'], [0, 'a\n'], [0, 'v1\n'], [0, ''], [1, ''], [0, '0 2\n']];
+  const guarded = [[0, ''], [0, 'running=a\n'], [0, 'a\n'], [0, 'v1\n'], [0, ''], [1, ''], [0, '0 2\n'], [0, '']];
+  const leftover = [...guarded.slice(0, -1), [1, ''], [1, '']];
+  assert.deepEqual((await phone.status(scripted(leftover, []), quiet)).flags, { armed: true, disabled: false, idle: false });
   assert.equal((await phone.status(scripted(guarded, []), quiet)).flags.disabled, true);
   const locked = [[0, ''], [0, 'running=a\n'], [0, 'a\n'], [0, 'v1\n'], [1, '']];
   assert.deepEqual((await phone.status(scripted(locked, []), quiet)).flags, { armed: false, disabled: false, idle: false });
-  const blocked = [[0, ''], [0, 'running=none\nselected=a\n'], [0, 'a\n'], [0, 'v1\n'], [0, ''], [1, ''], [1, '']];
+  // installed again since, or kept off by a USB stick: the disabled file is not there
+  const again = [[0, ''], [0, 'running=disabled\n'], [0, 'a\n'], [0, 'v1\n'], [0, ''], [1, ''], [1, '']];
+  assert.deepEqual((await phone.status(scripted(again, []), quiet)).flags, { armed: true, disabled: false, idle: true });
+  const blocked = [[0, ''], [0, 'running=none\nselected=a\n'], [0, 'a\n'], [0, 'v1\n'], [0, ''], [1, ''], [1, ''], [1, '']];
+  const repaired = [...blocked.slice(0, 7), [0, ''], [0, '']];
+  assert.deepEqual((await phone.status(scripted(repaired, []), quiet)).flags, { armed: true, disabled: false, idle: true });
   assert.deepEqual((await phone.status(scripted(blocked, []), quiet)).flags,
     { armed: true, disabled: false, idle: true, rejected: true });
   const skipped = [[0, ''], [0, 'running=a\n'], [0, 'a\n'], [0, 'v1\n'], [0, ''], [1, ''], [0, '0 1\n'], [0, 'blocked\n']];
   assert.deepEqual((await phone.status(scripted(skipped, []), quiet)).flags, { armed: true, disabled: false, idle: true });
+});
+
+test('phone status names a package without slots, as JayJay installs it, an older package', async () => {
+  const commands = [];
+  const flat = [[0, ''], [1, ''], [1, ''], [1, ''], [1, ''], [0, ''], [0, '2026.12.05.2\n']];
+  const state = await phone.status(scripted(flat, commands), quiet);
+  assert.deepEqual([state.installed, state.version, state.flags],
+    [true, '2026.12.05.2', { armed: false, disabled: false, idle: false, older: true }]);
+  assert.equal(commands[5], `test ! -e '${RT}/slot-a' && test ! -e '${RT}/slot-b' && test -f '${RT}/native_service'`);
+  // a slot folder left by an install that stopped half way is not an older package
+  const half = [[0, ''], [1, ''], [1, ''], [1, ''], [1, ''], [1, '']];
+  assert.deepEqual((await phone.status(scripted(half, []), quiet)).flags, { armed: false, disabled: false, idle: false });
 });
 
 test('phone remote refuses a command before reaching the transport', async () => {
