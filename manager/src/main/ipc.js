@@ -135,7 +135,14 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
   handle('installer:restart', async (_args, { log }) => {
     const session = transport;
     if (!session) throw new InstallError('Connect to the head unit first.');
-    await lock(session, () => {
+    await lock(session, async () => {
+      for (const app of apps.values()) {
+        try {
+          await app.remote(session).forgiveStart?.();
+        } catch (error) {
+          log(app.name + ': ' + error.message);
+        }
+      }
       if (transport !== session) throw new InstallError('Restart not confirmed. Connection lost.');
       return restart(session, transportFrom, log);
     }, log);

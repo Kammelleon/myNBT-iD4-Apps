@@ -99,3 +99,16 @@ test('an app installed again before its removal finished is kept', async () => {
     assert.ok(![...head.files].some(path => path.includes('mynbt-remove')));
   }
 });
+
+test('a restart the user asks for does not count against a page that is proving itself', async () => {
+  const head = unit();
+  const remote = discoverApps(resolve(__dirname, '../..')).get('boost-sport').remote(head);
+  const { DIRECTORY, managedPath } = remote.paths;
+  await remote.forgiveStart();
+  for (const path of [DIRECTORY, managedPath('attempt'), managedPath('disabled')]) head.files.add(path);
+  await remote.forgiveStart();
+  assert.ok(head.files.has(managedPath('attempt')));
+  head.files.delete(managedPath('disabled'));
+  await remote.forgiveStart();
+  assert.ok(!head.files.has(managedPath('attempt')));
+});

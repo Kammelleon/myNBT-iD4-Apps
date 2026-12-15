@@ -30,6 +30,13 @@ class PageRemote {
     return present;
   }
 
+  // a restart the user asks for is no failed start, also in the two minutes a new page needs to prove itself
+  async forgiveStart() {
+    const { managedPath } = this.paths;
+    if (!await this.directoryExists() || await this.exists(managedPath('disabled'))) return;
+    if (await this.exists(managedPath('attempt'))) await this.remove('attempt');
+  }
+
   async validateFiles() {
     for (const name of this.paths.MANAGED) {
       const path = this.paths.managedPath(name);
