@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // the Trip and Fuel plugin: the Sport page with the Trip and Fuel screen and its files
 #include "apps/trip-and-fuel/page/trip.hpp"
+#include "apps/trip-and-fuel/home.h"
 #include "apps/trip-and-fuel/ram_files.h"
-
-#define TRIP_HOME "/var/opt/hmi/data/rw/Plugins/TripAndFuel"
 
 const sport_page::Files sport_page::files = SPORT_PAGE_FILES(TRIP_HOME, "libTripAndFuel.so", RAM3_TRIP_WANT,
     RAM3_TRIP_DID, RAM3_TRIP_LOADED, RAM3_TRIP_PAGE_LOG, RAM3_TRIP_READER_LOG, "TRIP_AND_FUEL");

@@ -4,7 +4,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
-from draw import frame, font, glyphs, label, spread, track, WHITE, GRAY, SCALE, LIGHT, RED
+from draw import frame, font, glyphs, label, spread, track, WHITE, GRAY, LIGHT, RED
 from sport_panel import Panel as SportPanel
 
 
@@ -12,15 +12,16 @@ def backdrop():
     image = frame()
     label(image, "FUEL AND TRIP", 146, 16, 20, 3)
     label(image, "CONSUMPTION NOW", 18, 78, 20, 3)
-    label(image, "RANGE", 18, 187, 20, 3)
+    label(image, "TANK", 18, 187, 20, 3)
+    label(image, "L", 150, 187, 20)
+    label(image, "RANGE", 466, 187, 20, 3)
     label(image, "KM", 676, 187, 20)
     spread(image, ["0", "5", "10", "15", "20+"], 18, 701, 133, 15, 1, False)
     spread(image, ["0", "20", "40", "60", "80 L"], 18, 701, 242, 15, 1, False)
     for x, name, unit, offset in [(18, "AVERAGE", "L/100 KM", 87), (264, "AVERAGE SPEED", "KM/H", 76),
-                                  (508, "ODOMETER", "KM", 151)]:
-        label(image, name, x, 280, 18, 3)
-        label(image, unit, x+offset, 332, 20)
-        label(image, "TOTAL" if name == "ODOMETER" else "SINCE RESET", x, 359, 15, 2, SCALE)
+                                  (508, "DISTANCE", "KM", 151)]:
+        label(image, name, x, 292, 18, 3)
+        label(image, unit, x+offset, 346, 20)
     for y, name, unit in [(78, "OUTSIDE", "\u00b0C"), (194, "BATTERY", "%"), (310, "CABIN", "\u00b0C")]:
         label(image, name, 763, y, 18, 3)
         label(image, unit, 1003, y, 20)
@@ -90,24 +91,21 @@ class Panel(SportPanel):
         self.add(55024, digits(23, 48, WHITE))
         self.add(55047, digits(27, 56, WHITE))
         self.add(55070, digits(27, 56, LIGHT))
-        self.add(55093, glyphs(10, 17))
-        self.add(55105, captions(174, [("", WHITE), ("BELOW AVERAGE", LIGHT), ("ABOVE AVERAGE", WHITE)]))
-        self.add(55108, captions(82, [("L/100 KM", GRAY), ("L/H", GRAY)], 20, 0))
-        self.add(55110, captions(118, [("", WHITE), ("L IN TANK", WHITE), ("RESERVE", RED)]))
-        self.add(55113, tank())
-        self.add(55154, consumption())
+        self.add(55093, captions(82, [("L/100 KM", GRAY), ("L/H", GRAY)], 20, 0))
+        self.add(55095, captions(118, [("", WHITE), ("RESERVE", RED)], 20))
+        self.add(55097, tank())
+        self.add(55138, consumption())
         self.cells(32, 55001, 3, 621, 78, True)
-        self.place(36, 55109, 627, 57)
-        self.place(37, 55105, 247, 57)
-        self.place(38, 55154, 18, 93)
-        self.cells(39, 55001, 4, 670, 187)
-        self.cells(43, 55093, 3, 137, 187)
-        self.place(46, 55111, 142, 166)
-        self.place(47, 55113, 18, 202)
-        self.cells(48, 55024, 2, 99, 332, True)
-        self.cells(51, 55024, 3, 334, 332)
-        self.cells(54, 55024, 6, 653, 332, group=True)
-        self.cells(60, 55047, 3, 997, 78, True)
-        self.cells(64, 55047, 3, 997, 194)
-        self.cells(67, 55047, 3, 997, 310, True)
+        self.place(36, 55094, 627, 57)
+        self.place(37, 55138, 18, 93)
+        self.cells(38, 55001, 2, 144, 187)
+        self.place(40, 55095, 178, 166)
+        self.cells(41, 55001, 4, 670, 187)
+        self.place(45, 55097, 18, 202)
+        self.cells(46, 55024, 2, 99, 346, True)
+        self.cells(49, 55024, 3, 334, 346)
+        self.cells(52, 55024, 6, 653, 346, group=True)
+        self.cells(58, 55047, 3, 997, 78, True)
+        self.cells(62, 55047, 3, 997, 194)
+        self.cells(65, 55047, 3, 997, 310, True)
         return self.save(target)

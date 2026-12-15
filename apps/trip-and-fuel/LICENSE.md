@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
-<!-- licensing of the Trip and Fuel page and its diagnostic reader -->
+<!-- licensing of the Trip and Fuel page and its two programs -->
 
 # Trip and Fuel licensing
 
@@ -8,9 +8,9 @@ Based on myNBT-iD4-Apps by Kamil Bugla (Kammelleon), https://github.com/Kammelle
 The new source files in this app use [GPL-3.0-only](../../LICENSE-GPL-3.0.txt). See the attribution term
 and additional permission for the shared code in [NOTICE.md](../../NOTICE.md#mynbt-id4-apps-parts).
 
-The diagnostic reader links the repository's MOST client under
+The diagnostic reader and `nbt_trip` link the repository's MOST client under
 [PolyForm Noncommercial 1.0.0](../../LICENSE-PolyForm-Noncommercial-1.0.0.md).
-The resulting reader is for noncommercial use.
+The resulting programs are for noncommercial use.
 
 Required Notice: Copyright (c) 2026 nanaisu - NBT-AAD (https://github.com/Sq00ky/Supra-iDrive6-Android-Auto)
 

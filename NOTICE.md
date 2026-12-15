@@ -27,7 +27,7 @@ Noncommercial License 1.0.0, so it may only be used for noncommercial purposes.
 
 A release of the Apps Manager carries the apps built from this repository as separate programs. Each is conveyed under
 the license of the files it is built from: the Apps Manager and the apps' page libraries under the GNU General Public
-License version 3 (see [myNBT-iD4-Apps parts](#mynbt-id4-apps-parts)). The readers `nbt_boost` and `nbt_sport` are built
+License version 3 (see [myNBT-iD4-Apps parts](#mynbt-id4-apps-parts)). The readers `nbt_boost`, `nbt_sport` and `nbt_trip` are built
 with a PolyForm part (see [NBT-AAD](#nbt-aad)), so a release as a whole may only be used for noncommercial purposes.
 
 The source of every release is this repository, <https://github.com/Kammelleon/myNBT-iD4-Apps>, at the tag of the release.
@@ -121,7 +121,7 @@ of such a combination shall not include the source code for the parts of the hea
 the PolyForm Noncommercial License keep that license, so a work that contains them may only be used and conveyed for
 noncommercial purposes.
 
-The readers `nbt_boost` and `nbt_sport` are built with the MOST and DSI client of NBT-AAD
+The readers `nbt_boost`, `nbt_sport` and `nbt_trip` are built with the MOST and DSI client of NBT-AAD
 (`platform/most-dsi/`, see [NBT-AAD](#nbt-aad)), which is under the PolyForm Noncommercial License 1.0.0, so these
 readers may only be used and conveyed for noncommercial purposes. The page libraries
 use GPL version 3 sources. The Apps Manager carries the app files it installs as separate

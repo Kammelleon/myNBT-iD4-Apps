@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# build the Trip and Fuel page and this app's copy of the QNX reader
+# build the Trip and Fuel page and its two QNX programs
 import argparse
 import os
 from pathlib import Path
@@ -20,7 +20,7 @@ from layout import Panel
 import qnx_toolchain as qnx
 from idrive_page import build_images, build_library, write_symbols, LANGUAGES
 
-PROGRAMS = ("nbt_sport",)
+PROGRAMS = ("nbt_sport", "nbt_trip")
 
 
 def page(args, stage):
@@ -35,6 +35,14 @@ def page(args, stage):
     with ZipFile(stage / f"{NAME}_ALL_Texts.zip", "w", ZIP_DEFLATED) as texts:
         for language in LANGUAGES:
             texts.writestr(language + ".txt", f"100000={language}\n1=Trip and Fuel\n2=Trip and Fuel\n")
+
+
+def trip_program(binary):
+    most = ROOT / "platform/most-dsi"
+    sources = [HERE / "reader/nbt_trip.cpp", most / "dsi_client.cpp", most / "most/client.cpp"]
+    command = [qnx.tool("qcc"), *qnx.CXX_FLAGS, "-I" + most.as_posix(), "-I" + ROOT.as_posix(),
+               *(path.as_posix() for path in sources), "-o", binary.as_posix(), "-lm"]
+    subprocess.run(command, cwd=binary.parent, check=True)
 
 
 def package(stage, folder):
@@ -68,6 +76,7 @@ def main():
         stage = Path(temp)
         page(args, stage)
         shutil.copyfile(OUT / "reader/nbt_sport", stage / "nbt_sport")
+        trip_program(stage / "nbt_trip")
         package(stage, folder)
     print(folder / f"{NAME}.zip")
 

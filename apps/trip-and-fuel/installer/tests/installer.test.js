@@ -15,6 +15,7 @@ const PERFORMANCE_LOG = '/fs/ram3/boost-sport-page.log';
 const { DIRECTORY, LIBRARY, LOGS, MANIFEST, PAYLOAD, managedPath } = require('../paths');
 const { stage } = require('../stage');
 const quiet = () => {};
+const DISTANCE = '/fs/ram3/trip-and-fuel-distance\0';
 const IMAGES = 'TripAndFuel_ALL_Images.zip';
 const TEXTS = 'TripAndFuel_ALL_Texts.zip';
 const XML = 'TripAndFuel.xml';
@@ -31,11 +32,12 @@ async function setup(t) {
   await fs.writeFile(join(root, XML), '<pluginApps><pluginApp text="Trip and Fuel">' +
     '<imageIdModel id="31" imageId="55000"/><image id="131" model="31"></image></pluginApp></pluginApps>');
   const images = {};
-  for (const [first, last] of [[55000, 56014]]) {
+  for (const [first, last] of [[55000, 55998]]) {
     for (let id = first; id <= last; ++id) images[id + '.png'] = Buffer.from('89504e470d0a1a0a', 'hex');
   }
   await fs.writeFile(join(root, IMAGES), zip(images));
   await fs.writeFile(join(root, 'nbt_sport'), helper('trip-and-fuel'));
+  await fs.writeFile(join(root, 'nbt_trip'), helper('', DISTANCE));
   await fs.writeFile(join(root, LIBRARY), library());
   await fs.writeFile(join(root, 'symbols.txt'), 'libAppFramework.A.so app_export\nlibCoreFramework.A.so core_export\n');
   const target = join(root, 'staged');
@@ -47,14 +49,16 @@ async function setup(t) {
   return { root, directory: unit.path(DIRECTORY), unit, remote, install, files };
 }
 
-test('six files in its own folder, its own reader copy and no reader launch', async t => {
+test('seven files in its own folder, its own two programs and no launch', async t => {
   const { directory, unit, install, files, remote } = await setup(t);
-  assert.equal(app.fileCount, 6);
+  assert.equal(app.fileCount, 7);
   assert.notEqual(DIRECTORY, PERFORMANCE);
   await install();
   assert.deepEqual((await fs.readdir(directory)).sort(), [...PAYLOAD, 'armed'].sort());
   for (const name of PAYLOAD) assert.deepEqual(await fs.readFile(join(directory, name)), files[name]);
-  assert.ok(unit.sent.some(c => c.startsWith("chmod 0755 '" + managedPath('nbt_sport') + ".tmp'")));
+  for (const name of ['nbt_sport', 'nbt_trip']) {
+    assert.ok(unit.sent.some(c => c.startsWith("chmod 0755 '" + managedPath(name) + ".tmp'")));
+  }
   assert.ok(unit.sent.every(c => !/--once|LD_LIBRARY_PATH|boost-sport|BoostSport/.test(c)));
   await assert.rejects(remote.run("rm -f '" + PERFORMANCE + "/nbt_sport'"), /outside/);
   await app.uninstall(remote, quiet);
@@ -79,6 +83,9 @@ test('Performance files and another app\'s reader are refused before any command
   }
   files.nbt_sport = helper();
   await assert.rejects(install(), /Invalid nbt_sport: wrong helper/);
+  files.nbt_sport = good.nbt_sport;
+  files.nbt_trip = good.nbt_sport;
+  await assert.rejects(install(), /Invalid nbt_trip: wrong helper/);
   assert.deepEqual(unit.sent, []);
 });
 
@@ -87,6 +94,7 @@ test('logs are the app\'s own and paths match its RAM file names', async t => {
   const header = await fs.readFile(join(__dirname, '../../ram_files.h'), 'utf8');
   for (const path of LOGS) assert.ok(header.includes('"' + path + '"'));
   assert.ok(header.includes('"/fs/ram3/boost-and-torque-reader.lock"'));
+  assert.ok(header.includes(JSON.stringify(DISTANCE.slice(0, -1))));
   for (const path of LOGS) {
     await fs.writeFile(unit.path(path), path);
     await app.saveLogs(remote, root, quiet);

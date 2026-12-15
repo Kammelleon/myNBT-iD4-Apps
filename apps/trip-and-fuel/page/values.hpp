@@ -2,6 +2,7 @@
 // metric trip readings and the rolling fuel counter window
 #ifndef APPS_TRIP_AND_FUEL_PAGE_VALUES_HPP
 #define APPS_TRIP_AND_FUEL_PAGE_VALUES_HPP
+#include "apps/trip-and-fuel/page/distance.hpp"
 #include "platform/sport-page/value.hpp"
 
 namespace trip {
@@ -72,23 +73,29 @@ struct Counter {
     }
 };
 
-enum Route { consumption, fuel, average, speed, distance, outside, battery, cabin };
+enum Route { consumption, fuel, average, speed, odometer, outside, battery, cabin };
 
 struct Values {
     Counter counter;
-    Value range, tank, reserve, consumption10, kmh10, odometer, exterior10, percent, interior10;
+    Distance distance;
+    Value range, tank, reserve, consumption10, kmh10, exterior10, percent, interior10;
 
     void deliver(unsigned route, const char* text, uint64_t ms) {
         switch (route) {
         case consumption: counter.push(text, ms); break;
         case fuel:
             range.read(text, ms, "fuel", "range", 0, 3000);
-            tank.read(text, ms, "fuel", "tanklevel", 0, 150);
+            tank.read(text, ms, "fuel", "tanklevel", 0, 99);
             reserve.read(text, ms, "fuel", "reserve", 0, 1);
             break;
         case average: consumption10.average(text, ms, "averageConsumption", "averageConsumption2", 999); break;
         case speed: kmh10.average(text, ms, "averageSpeed", "averageSpeed2", 4000); break;
-        case distance: odometer.read(text, ms, "odometer", 0, 0, 999999); break;
+        case odometer: {
+            Value total;
+            total.read(text, ms, "odometer", 0, 0, 999999);
+            if (total.stamp) distance.odometer(total.value);
+            break;
+        }
         case outside: exterior10.read(text, ms, "temperatureExterior", 0, -600, 700, 100); break;
         case battery: percent.read(text, ms, "battery", 0, 0, 100); break;
         case cabin: interior10.read(text, ms, "temperatureInterior", 0, -600, 900, 100); break;
@@ -97,7 +104,7 @@ struct Values {
 
     void expire(uint64_t ms) {
         counter.expire(ms);
-        Value* fields[] = {&range, &tank, &reserve, &consumption10, &kmh10, &odometer,
+        Value* fields[] = {&range, &tank, &reserve, &consumption10, &kmh10,
                            &exterior10, &percent, &interior10};
         for (unsigned i = 0; i < sizeof fields / sizeof *fields; ++i)
             if (!recent(ms, fields[i]->stamp, 5000)) *fields[i] = Value();

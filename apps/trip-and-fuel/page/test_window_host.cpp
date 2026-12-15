@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// interrupted fuel windows and average comparisons
+// interrupted fuel windows and the part of the bar up to the average
 #include "apps/trip-and-fuel/page/trip.hpp"
 #include <assert.h>
 #include <stdio.h>
@@ -58,8 +58,8 @@ int main() {
     screen.deliver(consumption, "{\"consumption\":9000}", 7000);
     screen.deliver(average, "{\"averageConsumption\":{\"averageConsumption2\":10.8,\"unit\":1}}", 7000);
     screen.select(d, ids);
-    assert(ids[5] == 55105 && ids[6] == 55154+253+22);
+    assert(ids[5] == 55138+253+22);
     screen.deliver(average, "{\"averageConsumption\":{\"averageConsumption2\":10.1,\"unit\":1}}", 7100);
     screen.select(d, ids);
-    assert(ids[5] == 55107 && ids[6] == 55154+253+20);
+    assert(ids[5] == 55138+253+20);
 }

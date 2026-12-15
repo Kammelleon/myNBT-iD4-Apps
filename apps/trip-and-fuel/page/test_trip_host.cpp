@@ -18,16 +18,16 @@ static void readings() {
     for (unsigned i = 0; i < 8; ++i) v.deliver(i, messages[i], 100);
     v.expire(5099);
     assert(v.range.value == 833 && v.tank.value == 46 && v.reserve.stamp && !v.reserve.value);
-    assert(v.consumption10.value == 108 && v.kmh10.value == 635 && v.odometer.value == 187420);
+    assert(v.consumption10.value == 108 && v.kmh10.value == 635 && !v.distance.known());
     assert(v.exterior10.value == 25 && v.percent.value == 82 && v.interior10.value == 215);
     v.expire(5100);
     assert(!v.range.stamp && !v.tank.stamp && !v.reserve.stamp && !v.consumption10.stamp);
-    assert(!v.kmh10.stamp && !v.odometer.stamp && !v.exterior10.stamp && !v.percent.stamp && !v.interior10.stamp);
+    assert(!v.kmh10.stamp && !v.exterior10.stamp && !v.percent.stamp && !v.interior10.stamp);
 }
 
 static void rejected() {
     const char* const bad[] = {
-        "{\"consumption\":65536}", "{\"fuel\":{\"range\":3001,\"tanklevel\":151,\"reserve\":2}}",
+        "{\"consumption\":65536}", "{\"fuel\":{\"range\":3001,\"tanklevel\":100,\"reserve\":2}}",
         "{\"averageConsumption\":{\"averageConsumption2\":100,\"unit\":1}}",
         "{\"averageSpeed\":{\"averageSpeed2\":400.1,\"unit\":1}}", "{\"odometer\":1000000}",
         "{\"temperatureExterior\":-60.1}", "{\"battery\":255}", "{\"temperatureInterior\":90.1}"
@@ -38,7 +38,7 @@ static void rejected() {
         v.deliver(i, bad[i], 200);
     }
     assert(!v.counter.count && !v.range.stamp && !v.tank.stamp && !v.reserve.stamp);
-    assert(!v.consumption10.stamp && !v.kmh10.stamp && !v.odometer.stamp);
+    assert(!v.consumption10.stamp && !v.kmh10.stamp);
     assert(!v.exterior10.stamp && !v.percent.stamp && !v.interior10.stamp);
     v.deliver(average, "{\"averageConsumption\":{\"averageConsumption2\":8.2,\"unit\":0}}", 300);
     v.deliver(speed, "{\"averageSpeed\":{\"averageSpeed2\":15,\"unit\":2}}", 300);
@@ -76,15 +76,14 @@ static void rate() {
     assert(!c.count);
 }
 
-
 static void images() {
     sport_page::Trip screen;
     unsigned empty[64], ids[64];
     screen.blank(empty);
-    assert(screen.first() == 32 && screen.count() == 39 && screen.readings() == SPORT_KMH);
-    assert(empty[0] == 55011 && empty[7] == 55011 && empty[11] == 55103 && empty[16] == 55034);
-    assert(empty[19] == 55034 && empty[22] == 55034 && empty[28] == 55057 && empty[32] == 55057);
-    assert(empty[35] == 55057 && empty[6] == 55154 && empty[15] == 55113);
+    assert(screen.first() == 32 && screen.count() == 37 && screen.readings() == SPORT_KMH);
+    assert(empty[0] == 55011 && empty[6] == 55011 && empty[9] == 55011 && empty[14] == 55034);
+    assert(empty[17] == 55034 && empty[20] == 55034 && empty[26] == 55057 && empty[30] == 55057);
+    assert(empty[33] == 55057 && empty[5] == 55138 && empty[8] == 55095 && empty[13] == 55097);
     SportData d = SportData();
     d.valid = SPORT_KMH;
     d.kmh = 90;
@@ -96,22 +95,21 @@ static void images() {
     screen.deliver(consumption, "{\"consumption\":2349}", 2000);
     screen.deliver(consumption, "{\"consumption\":4699}", 3000);
     screen.select(d, ids);
-    assert(ids[0] == 55010 && ids[3] == 55017 && ids[4] == 55108 && ids[5] == 55106);
-    assert(ids[6] == 55154+190+19 && ids[7] == 55004 && ids[9] == 55009);
-    assert(ids[11] == 55099 && ids[12] == 55097 && ids[15] == 55136);
-    assert(ids[16] == 55024 && ids[18] == 55044 && ids[19] == 55028 && ids[20] == 55030);
-    assert(ids[22] == 55024 && ids[27] == 55025 && ids[28] == 55072 && ids[31] == 55087);
-    assert(ids[32] == 55049 && ids[33] == 55055 && ids[35] == 55048 && ids[38] == 55064);
+    assert(ids[0] == 55010 && ids[3] == 55017 && ids[4] == 55093 && ids[5] == 55138+190+19);
+    assert(ids[6] == 55007 && ids[7] == 55005 && ids[8] == 55095 && ids[9] == 55004 && ids[11] == 55009);
+    assert(ids[13] == 55120 && ids[14] == 55024 && ids[16] == 55044 && ids[17] == 55028 && ids[18] == 55030);
+    assert(ids[20] == 55034 && ids[26] == 55072 && ids[29] == 55087);
+    assert(ids[30] == 55049 && ids[31] == 55055 && ids[33] == 55048 && ids[36] == 55064);
     screen.deliver(fuel, "{\"fuel\":{\"reserve\":1,\"tanklevel\":6}}", 3100);
     screen.deliver(outside, "{\"temperatureExterior\":-0.5}", 3100);
     d.kmh = 30;
     screen.select(d, ids);
-    assert(ids[5] == 55107 && ids[6] == 55154+820+22 && ids[7] == 55011);
-    assert(ids[11] == 55104 && ids[14] == 55112 && ids[15] == 55116);
-    assert(ids[28] == 55070 && ids[29] == 55080);
+    assert(ids[5] == 55138+820+22 && ids[6] == 55007 && ids[7] == 55012);
+    assert(ids[8] == 55096 && ids[9] == 55011 && ids[13] == 55100);
+    assert(ids[26] == 55070 && ids[27] == 55080);
     d.kmh = 0;
     screen.select(d, ids);
-    assert(ids[4] == 55109 && ids[5] == 55105 && ids[6] == 55154+153);
+    assert(ids[4] == 55094 && ids[5] == 55138+153);
     screen.enter();
     screen.select(SportData(), ids);
     assert(!memcmp(ids, empty, screen.count()*sizeof(unsigned)));
