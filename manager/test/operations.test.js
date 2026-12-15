@@ -102,13 +102,23 @@ test('an app installed again before its removal finished is kept', async () => {
 
 test('a restart the user asks for does not count against a page that is proving itself', async () => {
   const head = unit();
-  const remote = discoverApps(resolve(__dirname, '../..')).get('boost-sport').remote(head);
-  const { DIRECTORY, managedPath } = remote.paths;
-  await remote.forgiveStart();
-  for (const path of [DIRECTORY, managedPath('attempt'), managedPath('disabled')]) head.files.add(path);
-  await remote.forgiveStart();
-  assert.ok(head.files.has(managedPath('attempt')));
+  let record = null;
+  const execute = (text, options) => text.startsWith('cat ') ?
+    { code: record === null ? 1 : 0, stdout: Buffer.from(record ?? '') } : head.execute(text, options);
+  const remote = discoverApps(resolve(__dirname, '../..')).get('boost-sport').remote({ execute });
+  const { DIRECTORY, LOG, managedPath } = remote.paths;
+  const attempt = managedPath('attempt');
+  assert.equal(await remote.forgiveStart(), null);
+  for (const path of [DIRECTORY, LOG, attempt, managedPath('disabled')]) head.files.add(path);
+  record = '1 load: attempt recorded\n';
+  assert.equal(await remote.forgiveStart(), null);
   head.files.delete(managedPath('disabled'));
-  await remote.forgiveStart();
-  assert.ok(!head.files.has(managedPath('attempt')));
+  // the mark is from an earlier start, which did fail
+  for (record of [null, '1 skip: USB disable\n']) assert.equal(await remote.forgiveStart(), null);
+  assert.ok(head.files.has(attempt));
+  record = '1 load: attempt recorded\n';
+  const undo = await remote.forgiveStart();
+  assert.ok(!head.files.has(attempt));
+  await undo();
+  assert.ok(head.files.has(attempt));
 });

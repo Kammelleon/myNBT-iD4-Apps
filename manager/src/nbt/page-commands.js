@@ -9,6 +9,7 @@ function pageCommands({ DIRECTORY, EXECUTABLE, FRAMEWORK, LOG, MANAGED, WRITABLE
       commands.add(verb + " '" + managedPath(name) + "'");
     }
   }
+  commands.add("touch '" + managedPath('attempt') + "'");
   for (const name of WRITABLE) {
     const path = managedPath(name);
     const temp = path + '.tmp';

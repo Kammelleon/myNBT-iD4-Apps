@@ -30,11 +30,14 @@ class PageRemote {
     return present;
   }
 
-  // a restart the user asks for is no failed start, also in the two minutes a new page needs to prove itself
+  // a restart the user asks for is no failed start, also in the two minutes a new page needs to prove itself. A mark
+  // from an earlier start stays: that start did fail. Returns how to put the mark back, or nothing
   async forgiveStart() {
-    const { managedPath } = this.paths;
-    if (!await this.directoryExists() || await this.exists(managedPath('disabled'))) return;
-    if (await this.exists(managedPath('attempt'))) await this.remove('attempt');
+    const attempt = this.paths.managedPath('attempt');
+    if (!await this.directoryExists() || await this.exists(this.paths.managedPath('disabled')) ||
+        !await this.exists(attempt) || !/load: attempt recorded/.test((await this.readLog())?.toString('latin1'))) return null;
+    await this.remove('attempt');
+    return () => this.run("touch '" + attempt + "'");
   }
 
   async validateFiles() {
