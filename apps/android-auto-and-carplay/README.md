@@ -1,21 +1,24 @@
 # Android Auto and CarPlay
 
-Wired Android Auto and Apple CarPlay on the original NBT. The Apps Manager installs both as one phone package: plug
-in an Android phone or an iPhone and the matching projection starts.
+Wired Android Auto and Apple CarPlay on the original NBT, by Valentin Radu:
+[valinet/nbt-aacp](https://github.com/valinet/nbt-aacp). This repository holds no copy of it. The Apps Manager installs
+it from that project's GitHub releases.
 
-- [android-auto/](android-auto/README.md): the Android Auto session, its launcher and the code taken from NBT-AAD.
-- [carplay/](carplay/README.md): `nbt_carplay`, the CarPlay link, AirPlay screen and audio, calls and the knob.
-- `runtime/`: the programs on the head unit that both use: the supervisor, decoder, iDrive page, knob, cluster, reset
-  and the boot scripts.
-- `core/`: the headers and modules those programs share, with the list of state files in `core/contract/`.
-- [python-installer/](python-installer/README.md): the older installer for Windows, macOS and Linux and
-  `make_payload.py`, which collects the phone package.
-- `third_party/ffmpeg-config/`: FFmpeg's configuration for `nbt_decoder`.
-- `config/ssh_config.example`: the SSH settings of the old QNX build VM.
-- `tools/`: `build/` (the QNX build of every program of the phone package), `car/` (diagnostic programs and scripts
-  for the head unit), `emulator/` (the BMW NBT Emulator with the phone package), `setup/` (laptop and QNX VM setup)
-  and [wireless-bridge/](tools/wireless-bridge/README.md) (the wireless CarPlay bridge boards).
+- **Versions:** the Manager lists the last ten releases and says when a newer one than yours is out. Nothing is
+  installed until you press **Install** or **Update**.
+- **Download:** the package comes from the project's own releases and has to match the SHA-256 checksum GitHub publishes
+  for it. **Download for later** keeps it on the PC, so you can install it in the car without the internet.
+- **Going back:** pick an older version in the list and press **Install this version**.
+- **Problems in the app itself** belong to [its project](https://github.com/valinet/nbt-aacp/discussions); problems
+  with downloading or installing it belong here.
 
-Build the phone package with `python apps/android-auto-and-carplay/tools/build/build_all.py`. `setup-laptop.cmd`
-prepares a Windows laptop for the old QNX build VM, `build.cmd` and the `Makefile` build its toolchain smoke test.
+| Folder | What is in it |
+|---|---|
+| `app.json` | the app's card in the Manager, with the repository and the file its releases come from |
+| `installer/` | connects the card to the installer in `manager/src/nbt/phone/` |
+| [tools/wireless-bridge/](tools/wireless-bridge/README.md) | a Raspberry Pi 3 A+ as the bridge board for wireless CarPlay |
+
+`releases` in `app.json` names the repository and how the file's name ends. The package has to be in the `slots` format
+of that project's installer (`payload/manifest.json`); the Manager refuses any other.
+
 Licensing: [LICENSE.md](LICENSE.md).

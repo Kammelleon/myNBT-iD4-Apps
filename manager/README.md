@@ -67,9 +67,11 @@ installed together. See the
 
 ### Android Auto and CarPlay
 
-One app installs both: Android Auto starts with an Android phone, CarPlay with an iPhone, both over USB. Use the
-Apps Manager or the
-[older Python installer](../apps/android-auto-and-carplay/python-installer/README.md).
+One app installs both: Android Auto starts with an Android phone, CarPlay with an iPhone, both over USB. It comes from the
+releases of [valinet/nbt-aacp](https://github.com/valinet/nbt-aacp): the Manager lists them, says when a newer one than
+yours is out, downloads the one you pick, checks it against GitHub's checksum and installs it. **Download for later**
+keeps a version on the PC for installing in the car without the internet, and an older version can be picked when a
+new one makes trouble. Details: [apps/android-auto-and-carplay](../apps/android-auto-and-carplay/README.md).
 
 ## myNBT Apps Manager
 
@@ -179,18 +181,12 @@ You need the QNX SDP 6.5.0 (`qcc`, `ntox86-g++`), Python 3 with Pillow, Node.js 
 this repository).
 
 ```powershell
-python apps/android-auto-and-carplay/python-installer/make_payload.py --built <QNX-output> --pem-dir <PEM-folder>
 python tools/build/build_manager_payload.py
 npm ci
 npm run dist
 ```
 
-Build the phone programs and plugin resources with `apps/android-auto-and-carplay/tools/build/build_all.py`
-from the same clean, published Git revision. Use its output folder for `--built`, including `nbt_carplay`
-and `nbt_decoder`. Supply `cert.pem`, `key.pem` and `ca.pem` with `--pem-dir`. Keep the default phone version
-so the manifest identifies the commit and ends in `+CLEAN`.
-
-`build_manager_payload.py` stages the pages and phone package, runs each production loader and records the
+`build_manager_payload.py` builds and stages the apps, runs each production loader and records the
 revision and checksums in `build/manager-bundles.json`. `npm run dist` repeats the checks before packaging.
 Rebuild after changing revisions or staged files. `npm start` runs the app from source.
 

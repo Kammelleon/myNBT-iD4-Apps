@@ -44,6 +44,8 @@ the head unit and installs them over the ENET cable in a few clicks.
 - Finds the head unit on the ENET network and connects over SSH as root.
 - Shows which apps are installed, and installs, updates or removes each one.
 - **Check for updates** compares the files on the head unit with the ones in the Manager.
+- Finds new versions of **Android Auto and CarPlay** on their project's GitHub page, and downloads and installs the one
+  you pick.
 - **Restart NBT** sends the same diagnostic reset as iDrive's own Reboot, never a shutdown.
 
 <p align="center">
@@ -113,10 +115,13 @@ the head unit and installs them over the ENET cable in a few clicks.
 
 ## Android Auto and CarPlay
 
-Wired **Android Auto** and **Apple CarPlay** in one app
-([apps/android-auto-and-carplay](apps/android-auto-and-carplay/README.md)). It is based on Valentin Radu's
-[valinet/nbt-aacp](https://github.com/valinet/nbt-aacp), where the full, current documentation of the phone app is.
-Plug in an Android phone and Android Auto starts; plug in an iPhone and CarPlay starts.
+Wired **Android Auto** and **Apple CarPlay** in one app, by Valentin Radu:
+[valinet/nbt-aacp](https://github.com/valinet/nbt-aacp), where its full documentation is. Plug in an Android phone and
+Android Auto starts; plug in an iPhone and CarPlay starts.
+
+This repository holds no copy of it. The Apps Manager lists that project's releases, says when a newer one is out and
+installs the one you pick ([how it works](apps/android-auto-and-carplay/README.md)). The laptop needs the internet for
+that. **Download for later** at home, and you can install it in the car without.
 
 **Opening it:** the first time a phone connects after the car starts, the picture opens by itself. After that:
 
@@ -124,8 +129,10 @@ Plug in an Android phone and Android Auto starts; plug in an iPhone and CarPlay 
 - in **Multimedia**, pick the phone as the audio source (its row is there on cars with Online Entertainment coded).
 
 **What you need:** a good quality USB cable that carries data, plugged into the NBT's own USB port. For wireless, a
-wired-to-wireless adapter for Android Auto ([WIRELESS.md](apps/android-auto-and-carplay/docs/WIRELESS.md)) or the
-bridge board for CarPlay ([WIRELESS-BRIDGE.md](apps/android-auto-and-carplay/docs/WIRELESS-BRIDGE.md)).
+wired-to-wireless adapter for Android Auto
+([guide](https://github.com/valinet/nbt-aacp/blob/main/docs/WIRELESS.md)) or a bridge board for CarPlay
+([guide](https://github.com/valinet/nbt-aacp/blob/main/docs/WIRELESS-BRIDGE.md),
+[Raspberry Pi 3 A+](apps/android-auto-and-carplay/tools/wireless-bridge/README.md)).
 
 ## Testers welcome
 
@@ -136,38 +143,33 @@ Reports from other cars, engines, NBT software levels and phones are very welcom
 
 Save the app's logs with **Tools → Save logs** in the Apps Manager and attach them to a
 [bug report](../../discussions/new?category=bug-reports) in Discussions; the form asks for the car, the NBT version and
-the app. How a release works on your car as a whole goes to
+the app. A problem in Android Auto or CarPlay itself is best reported in
+[its own project](https://github.com/valinet/nbt-aacp/discussions), with those logs. How a release works on your car as a whole goes to
 [Compatibility Reports](../../discussions/new?category=compatibility-reports).
 The logs can contain the car's VIN and the phone's name: remove them if you do not want them public.
 
 ## Credits
 
-The Android Auto and CarPlay app stands on the work of others:
-
-- [valinet/nbt-aacp](https://github.com/valinet/nbt-aacp) by **Valentin Radu (valinet)**: the project
-  it is based on, including the decoder and CarPlay.
-- [JayJay3071/nbt-android-auto](https://github.com/JayJay3071/nbt-android-auto) by **JayJay3071**: the original
-  project, the installer, the instrument cluster navigation and the restart guard.
+- [valinet/nbt-aacp](https://github.com/valinet/nbt-aacp) by **Valentin Radu (valinet)**: Android Auto and CarPlay, as
+  the Apps Manager installs them.
+- [JayJay3071/nbt-android-auto](https://github.com/JayJay3071/nbt-android-auto) by **JayJay3071**: the project both
+  started from, and the installer whose head unit part the Apps Manager ports.
 - **NBT-AAD** by nanaisu ([Sq00ky/Supra-iDrive6-Android-Auto](https://github.com/Sq00ky/Supra-iDrive6-Android-Auto)):
-  the Android Auto protocol core and parts of the controller code.
-- [xcertplay](https://github.com/shilapi/xcertplay): the CarPlay USB route.
+  the MOST client that reads the engine control unit.
 
 ## License
 
 The repository has parts under different licences: overview in [LICENSE.md](LICENSE.md), file by file in
 [NOTICE.md](NOTICE.md).
 
-- **Kamil Bugla's (Kammelleon) parts**: the myNBT Apps Manager, the apps Performance Dashboard, Acceleration Timer and Boost
-  and torque, and the code they share. [GNU GPL version 3](LICENSE-GPL-3.0.txt) with an author attribution term
+- **Kamil Bugla's (Kammelleon) parts**: the myNBT Apps Manager, the apps Performance Dashboard, Acceleration Timer, Trip
+  and Fuel, G-Force and Boost and torque, and the code they share. [GNU GPL version 3](LICENSE-GPL-3.0.txt) with an author attribution term
   (section 7(b)): every copy of these files, or of a work based on them, must keep the Required Notice below in its
   documentation and in the legal notices it shows.
-- **Valentin Radu's GPL parts** (`nbt_carplay`, `nbt_decoder`, `nbt_reset` and the others listed in NOTICE.md) and
-  **JayJay3071's** (the Python installer, `nbt_cluster`): GNU GPL version 3.
-- **Everything else**, including Android Auto and the NBT-AAD parts: [PolyForm Noncommercial License
+- **The bridge board for wireless CarPlay** by Valentin Radu and JayJay3071: GNU GPL version 3.
+- **The MOST client from NBT-AAD**, which two of the apps' readers are built with: [PolyForm Noncommercial License
   1.0.0](LICENSE-PolyForm-Noncommercial-1.0.0.md), free for private and other noncommercial use, **no commercial use**.
-
-Changes made in this fork to someone else's files are under the licence of the file they change. Third-party notices
-(Mbed TLS, FFmpeg, lwIP, Monocypher): [NOTICE.md](NOTICE.md).
+- **Android Auto and CarPlay** are downloaded from their own project, under its licences, for noncommercial use.
 
 Required Notice: Based on myNBT-iD4-Apps by Kamil Bugla (Kammelleon), https://github.com/Kammelleon
 

@@ -101,7 +101,7 @@ CarPlay start. Anyone with the passphrase can also try SSH on `10.42.0.1`, so ke
 Plug the A-to-A cable into the NBT's USB port with the ignition on; it is the Pi's only power. After about a minute
 the CarPlay page shows the bridge board's progress (`Wireless: ...`). Pair the iPhone with **BMW NBT** in its
 Bluetooth settings and allow CarPlay; the iPhone then joins the access point by itself. The rest is as with the
-Radxa board ([apps/android-auto-and-carplay/docs/WIRELESS-BRIDGE.md](../../../docs/WIRELESS-BRIDGE.md)).
+Radxa board ([valinet's guide](https://github.com/valinet/nbt-aacp/blob/main/docs/WIRELESS-BRIDGE.md)).
 
 ## Checking and logs
 
