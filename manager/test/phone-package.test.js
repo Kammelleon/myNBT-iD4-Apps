@@ -40,7 +40,7 @@ test('a package without a file the loader needs is refused', () => {
 test('targets outside the two slots and the loader folder, records and settings are refused', () => {
   const targets = [RT + '/slot-b', RT + '/slot-a/native_service', RT + '/vid.dpi', RT + '/slot', RT + '/../x.png',
     '{slot}/sub/x', '{slot}/..', '{slot}/.hidden', '{slot}/', '{slot}/proven', '{slot}/unproven', '{slot}/installing',
-    '{slot}/version', '{slot}/slot', '{slot}/vid.dpi', "{slot}/a'b", '{slot}/a b', PLUGIN + '/other.so', '/etc/passwd', '', null];
+    '{slot}/version', '{slot}/version.tmp', '{slot}/slot', '{slot}/vid.dpi', "{slot}/a'b", '{slot}/a b', PLUGIN + '/other.so', '/etc/passwd', '', null];
   for (const target of targets) {
     assert.throws(() => load([...good, file('slot/odd', target)]), /Invalid package target/, String(target));
   }

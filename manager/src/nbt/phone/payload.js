@@ -18,7 +18,7 @@ function validTarget(target) {
   if (typeof target !== 'string') return false;
   if (LOADER.includes(target)) return true;
   const slot = target.startsWith('{slot}/') ? target.slice('{slot}/'.length) : undefined;
-  if (slot !== undefined) return NAME.test(slot) && !RESERVED.has(slot);
+  if (slot !== undefined) return NAME.test(slot) && !RESERVED.has(slot) && !slot.endsWith('.tmp');
   const shared = target.startsWith(RT + '/') ? target.slice(RT.length + 1) : '';
   return NAME.test(shared) && /\.(png|font)$/.test(shared);
 }
