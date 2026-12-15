@@ -94,11 +94,11 @@ function render() {
   const update = byId('update');
   releases.show(descriptor, { state: connected ? state : undefined, busy });
   const other = Boolean(descriptor.releases) && installed && releases.differs(descriptor, state.version);
-  // the chosen slot does not have the chosen version yet
-  const takes = !state?.slots || slots.takes(descriptor, state, releases.chosen(descriptor));
+  const repair = ['Repair required', 'Turned off', 'Incomplete'].includes(shown);
+  // the chosen slot does not have the chosen version yet, or the package needs it again
+  const takes = !state?.slots || slots.takes(descriptor, state, releases.chosen(descriptor), repair);
   slots.show(descriptor, connected ? state : undefined, { busy, choose: render,
     start: consent && (slot => operate('select-slot', slot)), remove: consent && removeSlot });
-  const repair = ['Repair required', 'Turned off', 'Incomplete'].includes(shown);
   // the version in use can also go into the other slot
   const spare = Boolean(state?.slots) && installed && !other && !repair && takes;
   const replace = other || spare || updates.has(selected);
@@ -274,7 +274,7 @@ function appendLog(text) {
   log.scrollTop = log.scrollHeight;
 }
 
-async function operate(operation, slot) {
+async function operate(operation, slot, version) {
   if (busy) return;
   busy = true;
   const replace = operation === 'replace';
@@ -287,7 +287,7 @@ async function operate(operation, slot) {
   const descriptor = apps.find(({ id }) => id === selected);
   try {
     const settings = operation === 'install' && descriptor?.settingsFields ? { dids: settingValues(descriptor) } : undefined;
-    const args = { id: selected, operation, settings, version: releases.chosen(descriptor),
+    const args = { id: selected, operation, settings, version: version ?? releases.chosen(descriptor),
       slot: slot ?? slots.target(descriptor, appState()) };
     const result = await api.operate(args);
     if (operation === 'check-update') {
@@ -462,9 +462,7 @@ async function removeSlot(slot) {
 }
 
 // asked only when the install would leave the same version in both slots
-async function confirmReplace() {
-  const app = apps.find(({ id }) => id === selected);
-  const version = releases.chosen(app);
+async function confirmReplace(app, version) {
   const lost = slots.lost(app, appState(), version);
   if (!lost) return true;
   byId('slot-title').textContent = 'Replace the version in slot ' + lost.slot.toUpperCase() + '?';
@@ -635,8 +633,14 @@ api.onSearchProgress(({ checked, total }) => {
 for (const action of actions) {
   action.addEventListener('click', async () => {
     const { operation } = action.dataset;
-    const asked = { uninstall: confirmUninstall, install: confirmReplace, replace: confirmReplace }[operation];
-    if (!asked || await asked()) operate(operation);
+    if (!['install', 'replace'].includes(operation)) {
+      if (operation !== 'uninstall' || await confirmUninstall()) operate(operation);
+      return;
+    }
+    // a version check that ends while the question is open can change the choice, so what was asked is installed
+    const app = apps.find(({ id }) => id === selected);
+    const [slot, version] = [slots.target(app, appState()), releases.chosen(app)];
+    if (await confirmReplace(app, version)) operate(operation, slot, version);
   });
 }
 

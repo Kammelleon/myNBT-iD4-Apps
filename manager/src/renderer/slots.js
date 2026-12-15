@@ -110,9 +110,9 @@
     },
     target: (app, state) => target(app, state)?.slot,
     // the chosen slot can still take that version
-    takes: (app, state, version) => {
+    takes: (app, state, version, repair) => {
       const entry = state?.slots && target(app, state);
-      return Boolean(entry && version) && (entry.state !== 'ready' || failed(entry) || plain(entry.version) !== version);
+      return Boolean(entry && version) && (repair || entry.state !== 'ready' || failed(entry) || plain(entry.version) !== version);
     },
   };
 })();
