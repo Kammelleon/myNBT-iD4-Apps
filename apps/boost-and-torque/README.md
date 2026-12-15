@@ -1,6 +1,6 @@
 # Boost and torque
 
-A page in **Multimedia > Boost** with two dials: boost in bar and engine torque in Nm. It is a separate iDrive
+A page in **Vehicle information > Boost** with two dials: boost in bar and engine torque in Nm. It is a separate iDrive
 app (`BoostAndTorque`) with its own installer. The main package does not contain it.
 
 **N55B30 only (MEVD17.2).** Boost is not in iDrive's car data (CDS), so `nbt_boost` reads it from the engine control
@@ -138,7 +138,7 @@ and stdin hashes with the Python reference fixture.
 3. Select **Boost and torque** in the list. Read the note and tick both boxes to enable **Install**.
 4. Select **Install** (**Update** when the app is already there). The app checks the framework, copies the app files to
    `/var/opt/hmi/data/rw/Plugins/BoostAndTorque/` and arms the startup guard. Every install sets the normal refresh rate.
-5. When prompted, restart the head unit and open **Multimedia > Boost**.
+5. When prompted, restart the head unit and open **Vehicle information > Boost**.
 
 To run from source, stage the built page and reader from the repository root, then start Electron.
 

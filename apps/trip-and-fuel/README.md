@@ -3,7 +3,7 @@
 
 # Trip and Fuel for NBT Classic
 
-Open **Multimedia > Trip and Fuel**. Press the flag to request fresh readings or Back to return to Multimedia.
+Open **Vehicle information > Trip and Fuel**. Press the flag to request fresh readings or Back to return to Vehicle information.
 The page uses CDS on any engine. It needs no diagnostic identifiers. Apps Manager installs the standard reader
 copy for package compatibility. The page builds with DME fallback off and never starts the reader.
 The trip distance is not in CDS, so a second program, `nbt_trip`, asks the instrument cluster for it.

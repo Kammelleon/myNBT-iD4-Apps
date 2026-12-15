@@ -19,7 +19,7 @@ DIGIT_WIDTH = {"0":20,"0.5":49,"1":19,"1.5":49,"2":20,"160":59,"320":59,"480":59
 
 def write(output):
     tree = ET.Element("pluginApps")
-    app = ET.SubElement(tree,"pluginApp",applicationType="Multimedia",applicationWeight="200",text=PAGE_TITLE)
+    app = ET.SubElement(tree,"pluginApp",applicationType="VehicleInformation",applicationWeight="200",text=PAGE_TITLE)
     ET.SubElement(app,"entryButton",id="1",action="2",model="3")
     actions=ET.SubElement(app,"actions")
     ET.SubElement(actions,"hmiAction",id="2",target="10",targetModel="5")

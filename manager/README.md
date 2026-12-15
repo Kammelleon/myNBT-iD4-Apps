@@ -35,11 +35,11 @@ the iDrive controller like any stock page and filled with live data from the car
 
 | App | Where | What it shows | Data |
 |---|---|---|---|
-| [**Boost and Torque**](#boost-and-torque) | **Multimedia > Boost** | Two dials: boost in bar (0 to 2.0) and engine torque in Nm (0 to 640) | Boost from the DME over MOST (DIDs 4205 and 4201); torque from CDS `engine.torque` |
-| [**Performance**](#performance) | **Multimedia > Performance** | N55 RPM, speed, torque, coolant and oil | CDS |
-| [**Acceleration Timer**](#acceleration-timer) | **Multimedia > Acceleration** | 0–100, 100–200 and 80–120 km/h times with last and best results | Road speed from CDS |
-| [**Trip and Fuel**](../apps/trip-and-fuel/README.md) | **Multimedia > Trip and Fuel** | Consumption, range, tank, trip averages, odometer, temperatures and battery charge | CDS |
-| [**G-Force**](../apps/g-force/README.md) | **Multimedia > G-Force** | Lateral and longitudinal g with peaks, throttle, steering and brake | CDS |
+| [**Boost and Torque**](#boost-and-torque) | **Vehicle information > Boost** | Two dials: boost in bar (0 to 2.0) and engine torque in Nm (0 to 640) | Boost from the DME over MOST (DIDs 4205 and 4201); torque from CDS `engine.torque` |
+| [**Performance**](#performance) | **Vehicle information > Performance** | N55 RPM, speed, torque, coolant and oil | CDS |
+| [**Acceleration Timer**](#acceleration-timer) | **Vehicle information > Acceleration** | 0–100, 100–200 and 80–120 km/h times with last and best results | Road speed from CDS |
+| [**Trip and Fuel**](../apps/trip-and-fuel/README.md) | **Vehicle information > Trip and Fuel** | Consumption, range, tank, trip averages, odometer, temperatures and battery charge | CDS |
+| [**G-Force**](../apps/g-force/README.md) | **Vehicle information > G-Force** | Lateral and longitudinal g with peaks, throttle, steering and brake | CDS |
 
 ### Boost and Torque
 
@@ -125,7 +125,7 @@ lock. Wait for any other Manager to finish before restarting.
 
 ## Usage
 
-Open **MENU → Multimedia → Boost**. The dials move as soon as the page is on screen; leave it with <kbd>BACK</kbd> or
+Open **MENU → Vehicle information → Boost**. The dials move as soon as the page is on screen; leave it with <kbd>BACK</kbd> or
 <kbd>MENU</kbd> as on any iDrive page.
 
 | Dial | Range | Step of the needle |
@@ -141,7 +141,7 @@ The dials refresh every 150 ms. Under **Tools** the Apps Manager refreshes the a
 
 ## Troubleshooting
 
-**Boost is not in the Multimedia menu.** The startup guard may have turned the page off after an early restart, or a
+**Boost is not in the Vehicle information menu.** The startup guard may have turned the page off after an early restart, or a
 `disable_aacp.txt` file is on a USB stick in the car. The app then shows **Turned off**; select **Update** to install it again.
 
 **The boost dial shows `--`.** The reader gets no answer from the engine. **Save logs** under **Tools** and look at

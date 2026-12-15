@@ -3,7 +3,7 @@
 
 # G-Force for NBT Classic
 
-Open **Multimedia → G-Force**. The flag asks for fresh readings. Back returns to Multimedia.
+Open **Vehicle information → G-Force**. The flag asks for fresh readings. Back returns to Vehicle information.
 
 ![G-Force in QEMU with simulated CDS readings](../../docs/images/g-force.png)
 

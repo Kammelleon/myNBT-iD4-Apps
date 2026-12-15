@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <pluginApps>
-  <pluginApp applicationType="Multimedia" applicationWeight="200" text="Boost">
+  <pluginApp applicationType="VehicleInformation" applicationWeight="200" text="Boost">
     <entryButton id="1" action="2" model="3"/>
     <actions>
       <hmiAction id="2" target="10" targetModel="5"/>

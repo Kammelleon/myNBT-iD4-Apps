@@ -3,8 +3,8 @@
 
 # Acceleration Timer for NBT Classic
 
-Open **Multimedia → Acceleration**. The header reads **Acceleration**. The flag requests fresh readings and Back
-returns to Multimedia. The app installs into its own folder and can stay installed next to
+Open **Vehicle information → Acceleration**. The header reads **Acceleration**. The flag requests fresh readings and Back
+returns to Vehicle information. The app installs into its own folder and can stay installed next to
 [Performance](../boost-sport/README.md) and Boost and Torque. Results stay in memory while the plugin is loaded.
 
 ![Acceleration page in iDrive with simulated speed](../../docs/images/acceleration-timer.png)
