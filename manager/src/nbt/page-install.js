@@ -26,7 +26,7 @@ async function install(nbt, providers, files, log = console.log, progress = () =
   progress('framework');
   await check(nbt, providers, log);
   progress('copy', 0);
-  if (!await nbt.directoryExists()) await nbt.run("mkdir '" + DIRECTORY + "'");
+  if (!await nbt.directoryExists()) await nbt.run("mkdir -p '" + DIRECTORY + "'");
   await nbt.validateFiles();
   // armed goes first and the manifest comes back last: a copy cut short leaves a folder that iDrive does not load
   // and that the Manager shows as Incomplete, with Reinstall and Uninstall

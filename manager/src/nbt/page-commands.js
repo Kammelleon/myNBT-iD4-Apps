@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 function pageCommands({ DIRECTORY, EXECUTABLE, FRAMEWORK, LOG, MANAGED, WRITABLE, managedPath }) {
   const commands = new Set();
-  for (const verb of ['mkdir', 'chmod 0755', 'ls -A', 'rm -r', 'test -L', 'test -e', 'test -d']) {
+  for (const verb of ['mkdir -p', 'chmod 0755', 'ls -A', 'rm -r', 'test -L', 'test -e', 'test -d']) {
     commands.add(verb + " '" + DIRECTORY + "'");
   }
   for (const name of MANAGED) {

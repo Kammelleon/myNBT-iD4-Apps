@@ -21,7 +21,8 @@ class FakeHeadUnit {
   }
 
   async seed() {
-    await fs.mkdir(dirname(this.path(DIRECTORY)), { recursive: true });
+    // a head unit without any package has no Plugins folder
+    await fs.mkdir(dirname(dirname(this.path(DIRECTORY))), { recursive: true });
     await fs.mkdir(this.path('/opt/hmi/lib'), { recursive: true });
     await fs.mkdir(this.path('/fs/ram3'), { recursive: true });
     const [app, core] = Object.values(FRAMEWORK);
@@ -52,6 +53,9 @@ class FakeHeadUnit {
           break;
         case 'test -d':
           code = (await fs.stat(path)).isDirectory() ? 0 : 1;
+          break;
+        case 'mkdir -p':
+          await fs.mkdir(path, { recursive: true });
           break;
         case 'mkdir':
           await fs.mkdir(path);
