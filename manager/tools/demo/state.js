@@ -32,16 +32,37 @@ const RELEASES = ['2026.12.14.48-be19f03d', '2026.12.12.45-0a1b2c3d', '2026.12.1
   notes: `Demo notes of ${version}.\n\n- a change\n- another change`,
 }));
 
+const PHONE = 'android-auto-and-carplay';
 const settings = Object.fromEntries(Object.entries(CHOICES).map(([key, [, list]]) => [key, list[0][0]]));
 const states = new Map();
 
 function installed(id, flags = {}, version = settings.phone === 'older' ? RELEASES[1].version : RELEASES[0].version) {
   const state = { installed: true, flags: { armed: true, disabled: false, idle: false, ...flags } };
-  return id === 'android-auto-and-carplay' ? { ...state, selected: 'a', running: 'a', version: version.replace(/\+CLEAN$/, '') + '+CLEAN' } : state;
+  return id === PHONE ? intoSlot(state, 'a', version, { slots: [{ slot: 'b', state: 'ready', version: RELEASES[2].version }] }) :
+    state;
 }
 
+// the phone package's state with that version in the slot; the other slot and the one in use stay as they were
+function intoSlot(state, selected, version, { running = 'a', slots = [] } = {}) {
+  const name = version.replace(/\+CLEAN$/, '') + '+CLEAN';
+  const content = ['a', 'b'].map(slot => ({ state: 'empty', version: null, ...slots.find(entry => entry.slot === slot),
+    ...(slot === selected ? { state: 'ready', version: name } : {}), slot, inUse: slot === running }));
+  return { ...state, selected, running, version: name, slots: content };
+}
+
+// the restart starts the selected slot
+function restarted() {
+  const state = states.get(PHONE);
+  if (!state?.slots || !state.installed) return;
+  const slots = state.slots.map(entry => ({ ...entry, inUse: entry.slot === state.selected }));
+  states.set(PHONE, { ...state, running: state.selected, slots });
+}
+
+const EMPTY = { selected: 'a', running: null, version: null,
+  slots: ['a', 'b'].map(slot => ({ slot, inUse: false, state: 'empty', version: null })) };
+
 const STARTS = {
-  empty: () => ({ installed: false, flags: {} }),
+  empty: id => ({ installed: false, flags: {}, ...(id === PHONE ? EMPTY : {}) }),
   all: id => installed(id),
   mixed: (id, index) => [installed(id), installed(id, { armed: false }), { installed: false, flags: {} }][index % 3],
   off: id => installed(id, { disabled: true }),
@@ -64,4 +85,4 @@ function setState(id, state) {
 
 const wait = ms => new Promise(resolve => setTimeout(resolve, settings.speed === 'slow' ? ms * 4 : ms));
 
-module.exports = { CHOICES, RELEASES, settings, installed, resetHeadUnit, stateOf, setState, wait };
+module.exports = { CHOICES, RELEASES, settings, installed, intoSlot, restarted, resetHeadUnit, stateOf, setState, wait };

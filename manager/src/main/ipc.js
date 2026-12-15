@@ -114,6 +114,17 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
     return downloads.load(app, version, log, part => send('installer:progress', { step: 'download', part }));
   }
 
+  // a package with two slots also shows what each holds; the state itself stays valid when that cannot be read
+  async function withSlots(app, nbt, state, log) {
+    if (!app.readSlots || !state || state.restartRequired) return state;
+    try {
+      return { ...state, slots: await app.readSlots(nbt, state.running) };
+    } catch (error) {
+      log('The slots could not be read: ' + error.message);
+      return state;
+    }
+  }
+
   handle('installer:disconnect', async (_args, { log }) => {
     const session = transport;
     transport = null;
@@ -167,7 +178,7 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
       let state;
       try {
         const remote = app.remote(session);
-        state = await manage(app, remote, log).status();
+        state = await withSlots(app, remote, await manage(app, remote, log).status(), log);
       } catch (error) {
         if (transport !== session) throw new InstallError('SSH error: Connection lost.');
         log('Error: ' + error.message);
@@ -180,7 +191,7 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
     return Object.fromEntries(states);
   }, true);
 
-  handle('installer:operate', async ({ id, operation, settings, version }, { log, send, event }) => {
+  handle('installer:operate', async ({ id, operation, settings, version, slot }, { log, send, event }) => {
     const app = apps.get(id);
     if (!app || !transport) throw new InstallError('Connect to the head unit first.');
     const nbt = app.remote(transport);
@@ -192,9 +203,10 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
       case 'install': {
         const { providers, files } = await bundle(app, version, log, send);
         send('installer:progress', { step: 'connect' });
-        return manager.write(operation, () => app.install(nbt, providers, files, log, (step, copied) =>
+        const state = await manager.write(operation, () => app.install(nbt, providers, files, log, (step, copied) =>
           send('installer:progress', { step, copied, total: files.length }),
-        app.payloadFolder === 'phone' ? undefined : settings));
+        app.payloadFolder === 'phone' ? { slot } : settings));
+        return withSlots(app, nbt, state, log);
       }
       case 'uninstall': {
         send('installer:progress', { step: 'connect' });
@@ -202,7 +214,7 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
         return manager.write(operation);
       }
       case 'status':
-        return manager.status();
+        return withSlots(app, nbt, await manager.status(), log);
       case 'check-update': {
         const pack = await bundle(app, version, log, send);
         const result = app.checkUpdate ? await app.checkUpdate(nbt, pack, log) : await checkPageUpdate(nbt, pack.files);

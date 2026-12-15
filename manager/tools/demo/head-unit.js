@@ -3,7 +3,7 @@
 const fs = require('node:fs/promises');
 const { join } = require('node:path');
 const { InstallError } = require('#nbt/errors');
-const { settings, installed, stateOf, setState, wait } = require('./state');
+const { settings, installed, intoSlot, restarted, stateOf, setState, wait } = require('./state');
 
 const ENET = { name: 'Ethernet (ENET cable)', address: '169.254.10.20', linkLocal: true };
 const WIFI = { name: 'Wi-Fi', address: '192.168.1.23', linkLocal: false };
@@ -41,6 +41,7 @@ function demoApp(app) {
     ...app,
     fileCount: count,
     remote: session => session,
+    readSlots: undefined,
     loadPayload: async () => ({ providers: [], files: {} }),
     loadPackage: version => ({ providers: version, files: [] }),
     async status(_nbt, log) {
@@ -50,7 +51,7 @@ function demoApp(app) {
       if (state.error) throw new InstallError(state.error);
       return state;
     },
-    async install(_nbt, version, _files, log, progress) {
+    async install(_nbt, version, _files, log, progress, options) {
       progress('framework');
       await wait(600);
       if (settings.operation === 'unsupported') {
@@ -59,7 +60,10 @@ function demoApp(app) {
       await copyFiles(app.id, count(), log, progress);
       progress('guard');
       await wait(500);
-      return setState(app.id, installed(app.id, {}, version));
+      const state = installed(app.id);
+      const before = stateOf(app.id);
+      return setState(app.id, app.releases ? intoSlot(state, options?.slot ?? 'a', version,
+        { running: before.running ?? null, slots: before.slots }) : state);
     },
     async checkUpdate(_nbt, _payload, log) {
       await wait(900);
@@ -103,6 +107,7 @@ async function restart(_session, _localAddress, log) {
   log('[demo] restart signal, nothing is sent');
   await wait(1200);
   if (settings.restart === 'refused') throw new InstallError('The head unit refused the reset (7F 11 22).');
+  restarted();
   log('The head unit is restarting.');
 }
 

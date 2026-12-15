@@ -84,10 +84,6 @@ function render() {
   if (!descriptor) return;
 
   const badge = byId('install-state');
-  const slot = byId('slot-status');
-  slot.hidden = !connected || !state?.installed || !state.selected;
-  slot.textContent = slot.hidden ? '' : 'Selected slot ' + state.selected.toUpperCase() +
-    ', running slot ' + (state.running?.toUpperCase() ?? 'none') + (state.version ? ', version ' + state.version : '');
   badge.hidden = !connected;
   const shown = summary(state, descriptor);
   badge.textContent = shown;
@@ -97,16 +93,20 @@ function render() {
   const update = byId('update');
   releases.show(descriptor, { state: connected ? state : undefined, busy });
   const other = Boolean(descriptor.releases) && installed && releases.differs(descriptor, state.version);
-  const replace = other || updates.has(selected);
-  update.hidden = Boolean(descriptor.releases) && !other;
+  slots.show(descriptor, connected ? state : undefined, { busy, choose: render });
+  const repair = ['Repair required', 'Turned off', 'Incomplete'].includes(shown);
+  // the version in use can also go into the other slot
+  const spare = installed && !other && !repair && slots.takes(descriptor, state, releases.chosen(descriptor));
+  const replace = other || spare || updates.has(selected);
+  update.hidden = Boolean(descriptor.releases) && !other && !spare;
+  update.classList.toggle('primary', !spare);
   update.dataset.operation = replace ? 'replace' : 'check-update';
-  update.textContent = other && !releases.isUpdate(descriptor, state.version) ? 'Install selected version' :
+  update.textContent = spare || other && !releases.isUpdate(descriptor, state.version) ? 'Install selected version' :
     replace ? 'Update' : 'Check for updates';
   for (const action of actions) {
     const operation = action.dataset.operation;
     action.disabled = busy || !connected || (['install', 'replace', 'uninstall'].includes(operation) && !consent);
   }
-  const repair = ['Repair required', 'Turned off', 'Incomplete'].includes(shown);
   const reinstall = installed && (repair || editedSettings.has(selected));
   // Reinstall repairs the version on the head unit; another version goes on with the button next to it
   if (installed && (!reinstall || other)) byId('install').disabled = true;
@@ -286,7 +286,8 @@ async function operate(operation) {
   const descriptor = apps.find(({ id }) => id === selected);
   try {
     const settings = operation === 'install' && descriptor?.settingsFields ? { dids: settingValues(descriptor) } : undefined;
-    const args = { id: selected, operation, settings, version: releases.chosen(descriptor) };
+    const args = { id: selected, operation, settings, version: releases.chosen(descriptor),
+      slot: slots.target(descriptor, appState()) };
     const result = await api.operate(args);
     if (operation === 'check-update') {
       if (result.current) updates.delete(selected);

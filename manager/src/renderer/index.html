@@ -11,6 +11,7 @@
   <script defer src="disclaimer.js"></script>
   <script defer src="release-state.js"></script>
   <script defer src="releases.js"></script>
+  <script defer src="slots.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
@@ -87,7 +88,6 @@
         <p id="app-description"></p>
         <p class="engine-warning" id="engine-warning" hidden></p>
         <p id="package-note" hidden></p>
-        <p id="slot-status" hidden></p>
       </header>
       <img class="preview" id="app-image" alt="">
 
@@ -118,6 +118,12 @@
               <dt>Available:</dt><dd id="release-available"></dd>
             </dl>
           </div>
+          <fieldset class="slots" id="slots" hidden>
+            <legend>Install into</legend>
+            <p>The head unit keeps two copies. The one in use cannot be replaced while it runs; the new one starts with
+              the next restart.</p>
+            <div id="slot-list"></div>
+          </fieldset>
         </section>
         <div class="buttons">
           <button type="button" class="primary" data-operation="install" id="install">Install</button>
