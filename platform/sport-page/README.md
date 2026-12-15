@@ -21,6 +21,9 @@ Return a contiguous model range with `first()` and `count()`. Fill every slot of
 `speed(stamp_ms, kmh, valid)` gets individual speed samples. Reserve `timing() == true` for timers
 (300 ms quiet speed polling and extended blank retries).
 
+Return the path of a short program from `program()` to have the page start it once per visit, after the first panel.
+Its messages go to the reader log. Name it under `programs` in `sportPaths`, so Apps Manager checks and installs it.
+
 Return pointers to stable `Feed` entries from `feed(i)`, starting at zero and ending at null or eight entries.
 Use distinct additional property names. For example, `{"sensors.fuel", 700, 900, true}` requests 700 ms
 notifications, a GET after 900 ms of quiet and first-text logging. Subscriptions start on a live tick at least

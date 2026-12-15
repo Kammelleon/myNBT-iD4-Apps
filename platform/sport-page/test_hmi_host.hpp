@@ -82,14 +82,17 @@ static void dispatch() {
 }
 
 namespace sport_page {
-static unsigned readers;
+static unsigned readers, programs;
 // the page ties its proofs to the library file it was loaded from
 static void library(const char* contents) {
     unlink(files.library);
     const int fd = open(files.library, O_WRONLY | O_CREAT | O_EXCL, 0644);
     assert(fd >= 0 && write(fd, contents, strlen(contents)) == ssize_t(strlen(contents)) && !close(fd));
 }
-static pid_t launch() { return ++readers, 9; }
+static pid_t launch(const char* program) {
+    ++(program == files.reader ? readers : programs);
+    return 9;
+}
 static bool alive(pid_t) { return false; }
 }
 

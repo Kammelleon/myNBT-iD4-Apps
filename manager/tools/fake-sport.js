@@ -7,8 +7,8 @@ function segment(data, index, type, start, size, flags) {
   values.forEach((value, i) => data.writeUInt32LE(value, 52 + index * 32 + i * 4));
 }
 
-// prefix names the app's RAM files, which the reader carries as strings
-function helper(prefix = 'boost-sport') {
+// marks are the strings the program carries; a reader carries the names of its app's RAM files
+function helper(prefix = 'boost-sport', marks = prefix + '-want\0' + prefix + '-did\0') {
   const data = Buffer.alloc(632);
   const libraries = ['libc.so.3', 'libcpp.so.4', 'libm.so.2'];
   Buffer.from([0x7f, 69, 76, 70, 1, 1, 1]).copy(data);
@@ -45,7 +45,7 @@ function helper(prefix = 'boost-sport') {
   data.writeUInt32LE(length, 592 + 20);
   const end = 200 + libraries.length * 8;
   [5, base + 260, 10, length].forEach((value, i) => data.writeUInt32LE(value, end + i * 4));
-  data.write(prefix + '-want\0' + prefix + '-did\0', 350);
+  data.write(marks, 350);
   return data;
 }
 

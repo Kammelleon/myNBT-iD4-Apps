@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// the reader runs in independent process groups without inherited HMI graphics hooks
+// an app's programs run in independent process groups without inherited HMI graphics hooks
 #ifndef PLATFORM_SPORT_PAGE_LAUNCH_HPP
 #define PLATFORM_SPORT_PAGE_LAUNCH_HPP
 #include "platform/sport-page/session.hpp"
@@ -8,9 +8,9 @@
 #include <string.h>
 
 namespace sport_page {
-inline pid_t launch() {
+inline pid_t launch(const char* program) {
     char path[128];
-    if (snprintf(path, sizeof path, "%s", files.reader) >= int(sizeof path)) return -1;
+    if (snprintf(path, sizeof path, "%s", program) >= int(sizeof path)) return -1;
     char* args[] = {path, 0};
     char libs[] = "LD_LIBRARY_PATH=/opt/sys/lib:/lib:/usr/lib:/boot/lib";
     char paths[] = "PATH=/bin:/usr/bin:/boot/bin";

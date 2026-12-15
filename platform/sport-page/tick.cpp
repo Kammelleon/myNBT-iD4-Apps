@@ -36,7 +36,7 @@ void Page::requestReader(uint64_t now, unsigned mask) {
     if (!permission_.mask || running || (readerStarts_ && recent(now, readerAsked_, reader_retry_ms))) return;
     ++readerStarts_;
     readerAsked_ = now;
-    reader_ = launch();
+    reader_ = launch(files.reader);
     if (reader_ < 1) note("diagnostic reader unavailable");
 }
 
@@ -59,6 +59,7 @@ bool Page::update(uint64_t now) {
     if (!firstShown_) {
         firstShown_ = now;
         note("panel ready");
+        if (screen_.program() && launch(screen_.program()) < 1) note("app program unavailable");
     }
     if (trial_ && firstShown_ && now - firstShown_ >= SPORT_DRAW_PROOF_MS) {
         trial_ = false;

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// a shared temperature subscription alongside the full set of screen feeds
+// a shared temperature subscription alongside the full set of screen feeds and an app program per visit
 #define SPORT_DME_FALLBACK 1
 #include "platform/sport-page/test_hmi_host.hpp"
 namespace page_runtime {
@@ -22,6 +22,7 @@ struct Mixed : Screen {
     unsigned first() const { return 32; }
     unsigned count() const { return 1; }
     unsigned readings() const { return SPORT_COOLANT | SPORT_OIL; }
+    const char* program() const { return "./extra"; }
     const Feed* feed(unsigned i) const {
         static const Feed specs[] = {
             {"a", 100, 500, true}, {"b", 100, 500, true}, {"c", 100, 500, true}, {"d", 100, 500, true},
@@ -64,7 +65,7 @@ int main() {
     assert(screen.received == 255);
     page_runtime::simulated_ms += 2300;
     bmw::dispatch();
-    assert(!readers && properties[0].gets == 1 && bmw::models[32] == 2);
+    assert(!readers && programs == 1 && properties[0].gets == 1 && bmw::models[32] == 2);
     page_runtime::simulated_ms += 200;
     bmw::dispatch();
     assert(properties[0].gets == 2);
@@ -74,6 +75,13 @@ int main() {
     bmw::dispatch();
     send(8);
     assert(!screen.received && bmw::models[32] == 1);
+    assert(programs == 1);
+    bmw::setFocus(false);
+    page_runtime::simulated_ms += 1000;
+    if (bmw::queue.load()) bmw::dispatch();
+    bmw::setFocus(true);
+    bmw::dispatch();
+    assert(programs == 2);
     page.close();
     puts("Sport temperatures and eight feeds passed");
 }

@@ -13,15 +13,17 @@ const READER = 'nbt_sport';
 const PROOFS = ['proven', 'proven.tmp', 'displayed', 'displayed.tmp', 'active', 'active.tmp'];
 
 // prefix names the app's files in /fs/ram3, which its reader copy carries as strings
-function sportPaths(name, prefix, { settings = [], obsolete = [] } = {}) {
-  const page = pagePaths(name, '/fs/ram3/' + prefix + '-page.log', { programs: [READER], settings });
+// programs: further programs of the app -> the strings each must contain
+function sportPaths(name, prefix, { settings = [], obsolete = [], programs = {} } = {}) {
+  const helpers = [READER, ...Object.keys(programs)];
+  const page = pagePaths(name, '/fs/ram3/' + prefix + '-page.log', { programs: helpers, settings });
   page.OBSOLETE.push(...obsolete);
   page.MANAGED.push(...page.OBSOLETE);
   page.FLAGS.push('proven', 'active', 'displayed');
   page.MANAGED.push(...PROOFS);
-  const PAYLOAD = [...page.FILES.filter(file => file !== page.MANIFEST), READER, ...settings, page.MANIFEST];
+  const PAYLOAD = [...page.FILES.filter(file => file !== page.MANIFEST), ...helpers, ...settings, page.MANIFEST];
   const LOGS = [page.LOG, '/fs/ram3/' + prefix + '-reader.log'];
-  return { ...page, PAYLOAD, PROOFS, LOGS, PREFIX: prefix, READER };
+  return { ...page, PAYLOAD, PROOFS, LOGS, PREFIX: prefix, READER, PROGRAMS: programs };
 }
 
 // validateIdentity refuses files of another app under this app's names
@@ -32,12 +34,13 @@ function validateSportPayload(paths, files, providers, validateIdentity) {
       throw new InstallError('Missing or empty Sport payload file: ' + name);
     }
   }
-  validateHelpers(files, {
-    [READER]: {
-      libraries: ['libc.so.3', 'libcpp.so.4', 'libm.so.2'], imports: ['dlsym', 'clock_gettime', 'fcntl'],
-      marks: [paths.PREFIX + '-want\0', paths.PREFIX + '-did\0'],
-    },
-  });
+  const libraries = ['libc.so.3', 'libcpp.so.4', 'libm.so.2'];
+  const helpers = { [READER]: { libraries, imports: ['dlsym', 'clock_gettime', 'fcntl'],
+    marks: [paths.PREFIX + '-want\0', paths.PREFIX + '-did\0'] } };
+  for (const [name, marks] of Object.entries(paths.PROGRAMS)) {
+    helpers[name] = { libraries, imports: ['dlsym', 'clock_gettime'], marks };
+  }
+  validateHelpers(files, helpers);
   validateIdentity(files);
   const allowed = [...paths.HMI_LIBS, ...paths.RUNTIME_LIBS];
   try {

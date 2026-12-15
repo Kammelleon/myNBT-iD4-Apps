@@ -26,6 +26,8 @@ public:
     virtual const Feed* feed(unsigned) const { return 0; }
     virtual void deliver(unsigned, const char*, uint64_t) {}
     virtual void enter() {}
+    // a short program in the app's folder that the page starts once per visit, after the first panel
+    virtual const char* program() const { return 0; }
     virtual void speed(uint64_t, int, bool) {}
     virtual void expire(uint64_t) {}
     // a screen that times a run asks CDS for a steady speed more often
