@@ -10,7 +10,6 @@ const { saveLogs } = require('./logs');
 
 module.exports = {
   payloadFolder: 'phone',
-  packageNote: 'CarPlay and Android Auto share one package. Installing or removing either app does the same for both.',
   remote: transport => new PhoneRemote(transport),
   loadPackage,
   install,

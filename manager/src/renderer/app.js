@@ -231,10 +231,8 @@ function select(app) {
     (app.controlUnit ? ' (' + app.controlUnit + ')' : '') + '. It reads values from the engine control unit by DID, ' +
     'and those differ between control units.' : '';
   showSettings(app);
-  byId('package-note').textContent = app.packageNote ?? '';
-  byId('package-note').hidden = !app.packageNote;
   byId('app-image').src = app.image;
-  byId('app-image').alt = app.packageNote ? '' : app.name + ' in iDrive';
+  byId('app-image').alt = app.payloadFolder === 'phone' ? '' : app.name + ' in iDrive';
   byId('progress').hidden = true;
   message(states.get(selected)?.error, 'error');
   render();
