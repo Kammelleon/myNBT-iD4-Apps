@@ -55,8 +55,9 @@
   function listText(list, looking) {
     if (looking || !list) return 'Looking for versions on GitHub…';
     if (!list.problem) return list.releases.length ? checkedText(list) : 'Press Check for new versions.';
-    return list.releases.length ? 'GitHub can\'t be reached now. These are the versions found last time.' :
-      'GitHub can\'t be reached. Connect this PC to the internet once to download a version.';
+    return (list.asked ? 'The check failed: ' : '') + (list.releases.length ?
+      'GitHub can\'t be reached. These are the versions found last time.' :
+      'GitHub can\'t be reached. Connect this PC to the internet once to download a version.');
   }
 
   function show(app, { state, busy }) {
@@ -70,7 +71,9 @@
     if (release) choice.value = release.version;
     choice.disabled = busy || !release;
     showState(app, state);
-    byId('release-note').textContent = listText(list, checking.has(app.id));
+    const note = byId('release-note');
+    note.textContent = listText(list, checking.has(app.id));
+    note.classList.toggle('failed', Boolean(list?.problem && list.asked) && !checking.has(app.id));
     byId('release-changes').hidden = !release?.notes;
     byId('release-notes').textContent = release ? plainNotes(release.notes) : '';
     byId('release-download').disabled = busy || !release;
@@ -90,7 +93,8 @@
     differs: (app, installed) => Boolean(chosen(app)) && plain(installed) !== chosen(app).version,
     isUpdate: (app, installed) => releaseState(installed, known(app)) === 'older' && chosen(app) === known(app)[0],
     choose: (app, version) => choices.set(app.id, version),
-    update: (app, list) => lists.set(app.id, list),
+    // asked: the user pressed the button; the check at the start stays quiet, a PC in the car has no internet
+    update: (app, list, asked = false) => lists.set(app.id, { ...list, asked }),
     checking: (app, on) => on ? checking.add(app.id) : checking.delete(app.id),
   };
 })();

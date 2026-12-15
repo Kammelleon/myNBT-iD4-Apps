@@ -334,17 +334,17 @@ async function operate(operation, slot) {
   }
 }
 
-async function refreshReleases(app, refresh = true) {
+async function refreshReleases(app, refresh = true, asked = false) {
   releases.checking(app, refresh);
   render();
   try {
     // a quick answer would change the button back before anyone saw that it was pressed
     const [list] = await Promise.all([api.releases({ id: app.id, refresh }),
       new Promise(resolve => setTimeout(resolve, refresh ? 600 : 0))]);
-    releases.update(app, list);
+    releases.update(app, list, asked);
   } catch (error) {
     appendLog('Error: ' + error.message);
-    releases.update(app, { releases: [], problem: error.message });
+    releases.update(app, { releases: [], problem: error.message }, asked);
   } finally {
     releases.checking(app, false);
   }
@@ -357,7 +357,7 @@ byId('release-version').addEventListener('change', event => {
   render();
 });
 
-byId('release-check').addEventListener('click', () => refreshReleases(apps.find(({ id }) => id === selected)));
+byId('release-check').addEventListener('click', () => refreshReleases(apps.find(({ id }) => id === selected), true, true));
 
 byId('release-download').addEventListener('click', async () => {
   if (busy) return;

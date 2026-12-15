@@ -176,6 +176,7 @@ main { overflow-y: auto; padding: 24px 32px 32px; }
 .releases h2 { font-size: 15px; }
 .releases > p { margin-top: 4px; color: var(--muted); font-size: 13px; }
 .releases > p:empty { display: none; }
+.releases > .failed { color: var(--bad); font-weight: 600; }
 .release-state {
   display: grid; gap: 4px; margin-top: 12px; padding: 10px 14px; border-radius: 6px;
   background: var(--side); box-shadow: inset 3px 0 0 var(--field);

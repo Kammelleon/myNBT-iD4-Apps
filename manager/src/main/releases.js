@@ -117,6 +117,8 @@ function releaseStore({ folder, fetch }) {
         onProgress(received / size);
       }
       return Buffer.concat(chunks);
+    } catch (error) {
+      throw stop.signal.aborted ? stop.signal.reason : error;
     } finally {
       clearTimeout(timer);
     }
