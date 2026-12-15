@@ -459,7 +459,21 @@ async function removeSlot(slot) {
   byId('slot-title').textContent = 'Uninstall the version in slot ' + slot.toUpperCase() + '?';
   byId('slot-removed').textContent = slots.text(removed) + ' is deleted from the head unit.';
   byId('slot-kept').textContent = slots.text(kept) + ' in slot ' + kept.slot.toUpperCase() + ' stays.';
+  byId('slot-confirm-button').textContent = 'Uninstall';
   if (await confirmed('slot')) operate('remove-slot', slot);
+}
+
+// asked only when the install would leave the same version in both slots
+async function confirmReplace() {
+  const app = apps.find(({ id }) => id === selected);
+  const version = releases.chosen(app);
+  const lost = slots.lost(app, appState(), version);
+  if (!lost) return true;
+  byId('slot-title').textContent = 'Replace the version in slot ' + lost.slot.toUpperCase() + '?';
+  byId('slot-removed').textContent = slots.text(lost) + ' is deleted from the head unit.';
+  byId('slot-kept').textContent = 'Both slots then have ' + version + ', with no other version to go back to.';
+  byId('slot-confirm-button').textContent = 'Replace';
+  return confirmed('slot');
 }
 
 function confirmUninstall() {
@@ -623,7 +637,8 @@ api.onSearchProgress(({ checked, total }) => {
 for (const action of actions) {
   action.addEventListener('click', async () => {
     const { operation } = action.dataset;
-    if (operation !== 'uninstall' || await confirmUninstall()) operate(operation);
+    const asked = { uninstall: confirmUninstall, install: confirmReplace, replace: confirmReplace }[operation];
+    if (!asked || await asked()) operate(operation);
   });
 }
 

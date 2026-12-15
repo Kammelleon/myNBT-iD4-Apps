@@ -101,6 +101,13 @@
     text: contentText,
     removable: state => (state?.slots ?? []).some(entry => canRemove(state, entry)),
     lines: state => (state?.slots ?? []).map(entry => 'Slot ' + entry.slot.toUpperCase() + ': ' + contentText(entry)),
+    // the version an install of that one would delete although nothing else keeps it, with the slot it is in
+    lost: (app, state, version) => {
+      const entry = state?.slots && target(app, state);
+      const other = entry && state.slots.find(({ slot }) => slot !== entry.slot);
+      return entry?.state === 'ready' && !failed(entry) && plain(entry.version) !== version &&
+        other.state === 'ready' && plain(other.version) === version ? entry : null;
+    },
     target: (app, state) => target(app, state)?.slot,
     // the chosen slot can still take that version
     takes: (app, state, version) => {
