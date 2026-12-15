@@ -78,3 +78,24 @@ for (const [id, app] of discoverApps(resolve(__dirname, '../..'))) {
     assert.equal(await connect().write('install', () => true), true);
   });
 }
+
+test('an app installed again before its removal finished is kept', async () => {
+  const app = discoverApps(resolve(__dirname, '../..')).get('android-auto-and-carplay');
+  const head = unit();
+  const manifest = PLUGIN + '/NbtAndroidAuto.manifest';
+  for (const path of [PLUGIN, manifest, RT]) head.files.add(path);
+  const descriptor = { ...app, uninstall: () => assert.fail('removed'), status: () => ({ installed: true }) };
+  const connect = () => removal(descriptor, app.remote(head), quiet);
+  await connect().write('uninstall');
+  // another installer puts the app back before the Manager connects again, with and without a restart between
+  for (const restarted of [false, true]) {
+    if (restarted) {
+      await connect().write('uninstall');
+      for (const path of head.files) if (path.startsWith('/fs/ram3/')) head.files.delete(path);
+    }
+    head.files.add(manifest);
+    assert.deepEqual(await connect().status(), { installed: true });
+    assert.ok(head.files.has(manifest));
+    assert.ok(![...head.files].some(path => path.includes('mynbt-remove')));
+  }
+});

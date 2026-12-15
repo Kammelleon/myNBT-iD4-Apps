@@ -67,7 +67,11 @@ function removal(app, nbt, log) {
 
   async function resume() {
     if (!await exists(session, pending)) return;
-    if (await exists(session, manifest)) return disable();
+    // another installer put the app back, or the removal stopped before it changed anything: what is there now stays
+    if (await exists(session, manifest)) {
+      await command(session, `rm -f '${pending}' && rm -f '${live}'`);
+      return log('The app is on the head unit again, so its removal is cancelled.');
+    }
     if (await exists(session, live)) return waiting(log);
     await command(session, `test -d '${RAM}' && test ! -e '${live}'`);
     await app.uninstall(nbt, log);
