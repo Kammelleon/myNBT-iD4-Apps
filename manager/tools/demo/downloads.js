@@ -12,8 +12,9 @@ function demoDownloads() {
       releases: RELEASES.map(release => ({ ...release, downloaded: kept.has(release.version) })) };
   }
 
-  async function load(_app, version, log, onProgress) {
-    if (kept.has(version)) return version;
+  async function load(app, version, log, onProgress) {
+    const pack = app.loadPackage(version);
+    if (kept.has(version)) return pack;
     if (settings.internet === 'offline') throw new InstallError('Download failed: no internet (demo)');
     log('[demo] downloading ' + version + ', nothing is sent');
     for (let part = 1; part <= 10; part += 1) {
@@ -22,7 +23,7 @@ function demoDownloads() {
     }
     if (settings.internet === 'damaged') throw new InstallError('Download damaged: the checksum differs (demo).');
     kept.add(version);
-    return version;
+    return pack;
   }
 
   return { list, load };

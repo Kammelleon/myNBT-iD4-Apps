@@ -86,7 +86,7 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
 
   handle('installer:download', async ({ id, version }, { log, send }) => {
     const app = released(id);
-    app.loadPackage(await downloads.load(app, version, log, part => send('installer:progress', { step: 'download', part })));
+    await downloads.load(app, version, log, part => send('installer:progress', { step: 'download', part }));
     return downloads.list(app);
   }, true);
 
@@ -94,8 +94,7 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
   async function bundle(app, version, log, send) {
     if (!app.releases) return app.loadPayload(join(payload, app.payloadFolder ?? app.id), true);
     send('installer:progress', { step: 'download', part: 0 });
-    return app.loadPackage(await downloads.load(app, version, log, part =>
-      send('installer:progress', { step: 'download', part })));
+    return downloads.load(app, version, log, part => send('installer:progress', { step: 'download', part }));
   }
 
   handle('installer:disconnect', async (_args, { log }) => {

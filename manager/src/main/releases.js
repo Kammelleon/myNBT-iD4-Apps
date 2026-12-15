@@ -53,7 +53,12 @@ function releaseStore({ folder, fetch }) {
     const found = (await response.json()).map(release => readRelease(release, source)).filter(Boolean)
       .sort((a, b) => a.published < b.published ? 1 : -1);
     if (!found.length) throw new Error('no usable release found');
-    const list = { checked: new Date().toISOString(), releases: found.slice(0, SHOWN) };
+    const shown = found.slice(0, SHOWN);
+    // a version kept on this PC stays in the list, so it can still be installed without the internet
+    for (const release of [...found.slice(SHOWN), ...(await saved(id)).releases]) {
+      if (!shown.some(({ version }) => version === release.version) && await present({ id }, release)) shown.push(release);
+    }
+    const list = { checked: new Date().toISOString(), releases: shown };
     await fs.mkdir(place(id), { recursive: true });
     await writeWhole(listFile(id), JSON.stringify(list));
     return list;
@@ -117,11 +122,20 @@ function releaseStore({ folder, fetch }) {
     }
   }
 
+  function open(app, version, bytes) {
+    const pack = app.loadPackage(bytes);
+    if (pack.providers.replace(/\+(CLEAN|DIRTY)$/, '') !== version) {
+      throw new InstallError(`Invalid package: ${version} was asked for, this is ${pack.providers}.`);
+    }
+    return pack;
+  }
+
+  // the package of that version, read and checked; only a usable one is kept
   async function load(app, version, log = () => {}, onProgress = () => {}) {
     const release = (await saved(app.id)).releases.find(entry => entry.version === version);
     if (!release) throw new InstallError('That version is no longer listed. Check for new versions again.');
     const kept = await present(app, release);
-    if (kept) return kept;
+    if (kept) return open(app, version, kept);
     log(`Downloading ${version} from github.com/${app.releases.repository} ...`);
     let bytes;
     try {
@@ -130,10 +144,11 @@ function releaseStore({ folder, fetch }) {
       throw new InstallError('Download failed: ' + error.message);
     }
     if (sum(bytes) !== release.sha256) throw new InstallError('Download damaged: the checksum differs from GitHub\'s.');
+    const pack = open(app, version, bytes);
     await writeWhole(packageFile(app.id, version), bytes);
     await prune(app.id);
     log('Downloaded, the checksum matches GitHub\'s.');
-    return bytes;
+    return pack;
   }
 
   return { list, load };

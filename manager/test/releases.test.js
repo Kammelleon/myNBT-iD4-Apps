@@ -7,7 +7,8 @@ const { join } = require('node:path');
 const { test } = require('node:test');
 const { releaseStore } = require('#main/releases');
 
-const app = { id: 'phone-app', releases: { repository: 'maker/package', asset: '-python.zip' } };
+const app = { id: 'phone-app', releases: { repository: 'maker/package', asset: '-python.zip' },
+  loadPackage: data => ({ providers: String(data).slice('package '.length) + '+CLEAN', data }) };
 const FILES = 'https://github.com/maker/package/releases/download/';
 const contents = version => Buffer.from('package ' + version);
 const sha256 = data => createHash('sha256').update(data).digest('hex');
@@ -70,13 +71,13 @@ test('keeps the last list and the downloaded packages without the internet', asy
   const { github, store } = await setup(t);
   await store.list(app, true);
   const parts = [];
-  assert.deepEqual(await store.load(app, VERSIONS[1], undefined, part => parts.push(part)), contents(VERSIONS[1]));
+  assert.deepEqual((await store.load(app, VERSIONS[1], undefined, part => parts.push(part))).data, contents(VERSIONS[1]));
   assert.equal(parts.at(-1), 1);
   github.online = false;
   const list = await store.list(app, true);
   assert.match(list.problem, /DISCONNECTED/);
   assert.deepEqual(list.releases.map(({ downloaded }) => downloaded), [false, true, false]);
-  assert.deepEqual(await store.load(app, VERSIONS[1]), contents(VERSIONS[1]));
+  assert.deepEqual((await store.load(app, VERSIONS[1])).data, contents(VERSIONS[1]));
   await assert.rejects(store.load(app, VERSIONS[0]), /Download failed: .*DISCONNECTED/);
   await assert.rejects(store.load(app, '2020.01.01'), /no longer listed/);
   github.online = true;
@@ -98,7 +99,7 @@ test('a download that does not match the checksum is not kept, and a damaged cop
   const copy = join(folder, app.id, VERSIONS[0] + '.zip');
   await fs.writeFile(copy, 'damaged');
   assert.equal((await store.list(app)).releases[0].downloaded, false);
-  assert.deepEqual(await store.load(app, VERSIONS[0]), contents(VERSIONS[0]));
+  assert.deepEqual((await store.load(app, VERSIONS[0])).data, contents(VERSIONS[0]));
   assert.deepEqual(await fs.readFile(copy), contents(VERSIONS[0]));
 });
 
@@ -114,6 +115,28 @@ test('only the last few downloads stay on the PC', async t => {
   await store.load(app, versions[0]);
   const kept = (await fs.readdir(join(folder, app.id))).filter(name => name.endsWith('.zip')).sort();
   assert.deepEqual(kept, [versions[0], ...versions.slice(3)].map(version => version + '.zip'));
+});
+
+test('a download that is not a usable package of that version is not kept', async t => {
+  const { folder, store } = await setup(t);
+  await store.list(app, true);
+  const refuse = () => { throw new Error('unreadable'); };
+  await assert.rejects(store.load({ ...app, loadPackage: refuse }, VERSIONS[0]), /unreadable/);
+  const other = () => ({ providers: VERSIONS[1] + '+CLEAN' });
+  await assert.rejects(store.load({ ...app, loadPackage: other }, VERSIONS[0]), /Invalid package: .* was asked for/);
+  assert.deepEqual(await fs.readdir(join(folder, app.id)), ['releases.json']);
+});
+
+test('a version kept on the PC stays listed after newer ones push it out', async t => {
+  const { github, store } = await setup(t);
+  await store.list(app, true);
+  await store.load(app, VERSIONS[2]);
+  github.answer = Array.from({ length: 10 }, (_, index) => release(`2026.12.${20 + index}`));
+  const list = await store.list(app, true);
+  assert.equal(list.releases.length, 11);
+  assert.deepEqual(names(list).at(-1), VERSIONS[2]);
+  github.online = false;
+  assert.deepEqual((await store.load(app, VERSIONS[2])).data, contents(VERSIONS[2]));
 });
 
 test('a damaged saved list counts as no list', async t => {
