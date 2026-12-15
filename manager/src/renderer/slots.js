@@ -84,7 +84,7 @@
       links.append(action('Start from this slot', 'Start from ' + name, busy, () => start(entry.slot)));
     }
     if (remove && canRemove(state, entry)) {
-      links.append(action('Remove', 'Remove the version in ' + name, busy, () => remove(entry.slot)));
+      links.append(action('Uninstall', 'Uninstall the version in ' + name, busy, () => remove(entry.slot)));
     }
     if (links.childElementCount) label.append(links);
     return label;

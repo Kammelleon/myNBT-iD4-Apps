@@ -12,7 +12,7 @@ it from that project's GitHub releases.
 - **Slots:** the head unit keeps two copies of the package. With the head unit connected, the Manager shows what each slot
   holds and lets you choose where the install goes. The slot in use cannot be chosen; the new one starts with the next
   restart. **Start from this slot** picks the one the head unit
-  starts after a restart. **Remove** deletes only that version; **Uninstall** deletes both.
+  starts after a restart. **Uninstall** in a slot deletes only that version; **Uninstall completely** deletes both.
 - **Problems in the app itself** belong to [its project](https://github.com/valinet/nbt-aacp/discussions); problems
   with downloading or installing it belong here.
 

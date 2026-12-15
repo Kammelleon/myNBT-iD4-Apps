@@ -112,6 +112,7 @@ function render() {
   // Reinstall repairs the version on the head unit; another version goes on with the button next to it
   if (installed && (!reinstall || other)) byId('install').disabled = true;
   if (!installed) byId('update').disabled = byId('uninstall').disabled = true;
+  byId('uninstall').textContent = state?.slots ? 'Uninstall completely' : 'Uninstall';
   byId('install').textContent = reinstall ? 'Reinstall' : installed ? 'Installed' : 'Install';
   if (state?.restartRequired) {
     byId('install').textContent = 'Restart required';
@@ -317,7 +318,7 @@ async function operate(operation, slot) {
       message('Slot ' + slot.toUpperCase() + ' selected', 'good', result.running === slot ? '' : 'Restart the head unit.');
     } else if (operation === 'remove-slot') {
       updateState(descriptor, result);
-      message('Removed', 'good', 'Slot ' + slot.toUpperCase() + ' is empty now.');
+      message('Uninstalled', 'good', 'Slot ' + slot.toUpperCase() + ' is empty now.');
     } else if (operation === 'status') {
       updateState(descriptor, result);
       message('Status refreshed', 'good');
@@ -456,7 +457,7 @@ function confirmed(name) {
 async function removeSlot(slot) {
   const entries = appState().slots;
   const [removed, kept] = [entries.find(entry => entry.slot === slot), entries.find(entry => entry.slot !== slot)];
-  byId('slot-title').textContent = 'Remove the version in slot ' + slot.toUpperCase() + '?';
+  byId('slot-title').textContent = 'Uninstall the version in slot ' + slot.toUpperCase() + '?';
   byId('slot-removed').textContent = slots.text(removed) + ' is deleted from the head unit.';
   byId('slot-kept').textContent = slots.text(kept) + ' in slot ' + kept.slot.toUpperCase() + ' stays.';
   if (await confirmed('slot')) operate('remove-slot', slot);
@@ -464,7 +465,7 @@ async function removeSlot(slot) {
 
 function confirmUninstall() {
   const app = apps.find(({ id }) => id === selected);
-  byId('uninstall-title').textContent = 'Uninstall ' + app.name + '?';
+  byId('uninstall-title').textContent = 'Uninstall ' + app.name + (appState().slots ? ' completely?' : '?');
   byId('uninstall-slots').hidden = app.payloadFolder !== 'phone';
   byId('uninstall-one').hidden = !slots.removable(appState());
   byId('uninstall-versions').replaceChildren(...slots.lines(appState()).map(text => {
