@@ -749,7 +749,7 @@ api.initialize().then(async settings => {
     const about = document.createElement('span');
     about.textContent = app.description;
     const status = document.createElement('span');
-    status.className = 'app-status';
+    status.className = 'app-status badge';
     card.append(image, name, about, status);
     card.addEventListener('click', () => select(app));
     (app.engine ? engineList(engineLabel(app)) : picker).append(card);
