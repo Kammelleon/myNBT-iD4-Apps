@@ -2,7 +2,7 @@
 // stage and select a complete phone package slot
 const { posix } = require('node:path');
 const { InstallError } = require('#nbt/errors');
-const { RT, PLUGIN, SLOT_FILE, SLOT_LOADED, SLOT_LINK, LOCK, MARK, RECORDS, MAIN, quote } = require('./paths');
+const { RT, PLUGIN, SLOT_FILE, SLOT_LOADED, SLOT_LINK, LOCK, MARK, RECORDS, MAIN, OLD_FILES, quote } = require('./paths');
 const { ascii, split, slotState, packageStatus } = require('./status');
 const { preflight, prepare, refuseOldPackage } = require('./preflight');
 const { filesMatch, listing, writeFiles, installPluginFolder } = require('./files');
@@ -28,9 +28,8 @@ async function finishSlot(nbt, log, slotDir, keep, version) {
   await nbt.run('rm -f ' + RECORDS.map(name => quote(slotDir + '/' + name)).join(' '));
 }
 
-async function finishInstall(nbt, log, slotDir, keep) {
-  const moved = [...new Set([...keep, 'VERSION'])].sort().map(quote).join(' ');
-  await nbt.run(`cd '${RT}' && rm -f ${moved}`, { check: false });
+async function finishInstall(nbt, log, slotDir) {
+  await nbt.run(`cd '${RT}' && rm -f ${OLD_FILES.map(quote).join(' ')}`, { check: false });
   if ((await slotState(nbt)).running) {
     await nbt.run(`test -s '${SLOT_LINK}/${MARK}' || rm -f '${SLOT_LINK}/${MARK}'`, { check: false });
   }
@@ -120,7 +119,7 @@ async function install(nbt, version, files, log = console.log, progress = () => 
   await nbt.run(`rm -f '${slotDir}/${LOCK}'`);
   log(`Slot ${target.toUpperCase()} is complete and is used from the next start on.`);
   progress('guard');
-  await finishInstall(nbt, log, slotDir, keep);
+  await finishInstall(nbt, log, slotDir);
   progress('restart');
   return packageStatus(true, running, target, String(version));
 }

@@ -16,7 +16,12 @@ const MAIN = 'libNbtAndroidAutoMain.so';
 // without these the loader has nothing to start; a package may bring any further program of its own
 const REQUIRED = [MAIN, 'NbtAndroidAuto.xml', 'NbtAndroidAuto_ALL_Texts.zip',
   'NbtAndroidAuto_ALL_Images.zip', 'boot.sh', 'native_service'];
+// what packages without slots kept in the runtime folder itself; anything else there is a setting or not ours
+const OLD_FILES = ['NbtAndroidAuto.xml', 'NbtAndroidAuto_ALL_Images.zip', 'NbtAndroidAuto_ALL_Texts.zip', 'VERSION',
+  'a2i-shim.sh', 'accessory_window', 'boot.sh', 'ca.pem', 'cert.pem', 'decode_runner', 'fifo_http', 'gpu-watch.sh',
+  'key.pem', MAIN, 'libnbt_a2i_shim.so', 'native_service', 'nbt_carplay', 'nbt_cluster', 'nbt_decoder', 'nbt_hmi_peek',
+  'nbt_hwvideo', 'nbt_knob', 'nbt_reset', 'oneplus_native', 'restart.sh'];
 const quote = value => "'" + value.replaceAll("'", "'\\''") + "'";
 
 module.exports = { HMI, RT, PLUGIN, SLOT_FILE, SLOT_INFO, GUARD_RAM, SLOT_LINK, SLOT_LOADED, MARK, LOCK, RECORDS,
-  MAIN, REQUIRED, quote };
+  MAIN, REQUIRED, OLD_FILES, quote };
