@@ -20,7 +20,7 @@ Required Notice: Copyright (c) 2026 JayJay3071 and the NBT Android Auto contribu
 
 The package the Apps Manager installs is a release of <https://github.com/valinet/nbt-aacp>. It is not part of this
 repository or of its releases: the Manager downloads it from that project to the user's PC when the user asks for it.
-It is under the licenses that project states in its own `LICENSE.md` and `NOTICE.md`; parts of it are under the PolyForm
+It is under the licenses that project states in its own `LICENSE` and `NOTICE.md`; parts of it are under the PolyForm
 Noncommercial License 1.0.0, so it may only be used for noncommercial purposes.
 
 ## Binary releases
