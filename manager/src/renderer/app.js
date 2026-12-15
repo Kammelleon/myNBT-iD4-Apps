@@ -108,7 +108,8 @@ function render() {
   }
   const repair = ['Repair required', 'Turned off', 'Incomplete'].includes(shown);
   const reinstall = installed && (repair || editedSettings.has(selected));
-  if (installed && !reinstall) byId('install').disabled = true;
+  // Reinstall repairs the version on the head unit; another version goes on with the button next to it
+  if (installed && (!reinstall || other)) byId('install').disabled = true;
   if (!installed) byId('update').disabled = byId('uninstall').disabled = true;
   byId('install').textContent = reinstall ? 'Reinstall' : installed ? 'Installed' : 'Install';
   if (state?.restartRequired) {
@@ -295,8 +296,9 @@ byId('release-download').addEventListener('click', async () => {
   message();
   render();
   try {
-    releases.update(app, await api.download({ id: app.id, version: releases.chosen(app) }));
-    message('Downloaded', 'good', 'You can install it in the car without the internet.');
+    const version = releases.chosen(app);
+    releases.update(app, await api.download({ id: app.id, version }));
+    message('Downloaded', 'good', 'You can install ' + version + ' in the car without the internet.');
   } catch (error) {
     message(error.message, 'error');
   } finally {
