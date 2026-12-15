@@ -197,9 +197,10 @@ function showMeta(app) {
     });
     meta.append(authors);
   }
-  if (app.updated) {
+  const date = releases.updated(app);
+  if (date) {
     const updated = document.createElement('span');
-    updated.append(icon('updated'), 'Last update ' + app.updated);
+    updated.append(icon('updated'), 'Last update ' + date);
     meta.append(updated);
   }
   if (app.project) {
@@ -336,6 +337,7 @@ async function refreshReleases(app, refresh = true) {
     appendLog('Error: ' + error.message);
     releases.update(app, { releases: [], problem: error.message });
   }
+  if (selected === app.id) showMeta(app);
   render();
 }
 

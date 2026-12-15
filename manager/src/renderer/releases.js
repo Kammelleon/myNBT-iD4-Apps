@@ -46,8 +46,6 @@
     choice.disabled = busy || !release;
     byId('release-head-unit').textContent = headUnitText(installed, releaseState(installed, known(app)));
     byId('release-note').textContent = listText(list);
-    byId('release-source').textContent = 'Made by ' + app.releases.repository.split('/')[0] + ', not by myNBT. Install ' +
-      'downloads it from github.com/' + app.releases.repository + ' and checks it against GitHub\'s checksum. Free for noncommercial use.';
     byId('release-changes').hidden = !release?.notes;
     byId('release-notes').textContent = release ? plainNotes(release.notes) : '';
     byId('release-download').disabled = busy || !release || release.downloaded;
@@ -59,6 +57,8 @@
     show,
     state: (app, installed) => app.releases ? releaseState(installed, known(app)) : 'none',
     chosen: app => app.releases ? chosen(app)?.version : undefined,
+    // an app that comes from its project's releases was last updated with the newest of them
+    updated: app => day(app.updated ?? known(app)[0]?.published),
     differs: (app, installed) => Boolean(chosen(app)) && plain(installed) !== chosen(app).version,
     isUpdate: (app, installed) => releaseState(installed, known(app)) === 'older' && chosen(app) === known(app)[0],
     choose: (app, version) => choices.set(app.id, version),
