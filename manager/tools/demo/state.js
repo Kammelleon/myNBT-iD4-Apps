@@ -46,7 +46,8 @@ function installed(id, flags = {}, version = settings.phone === 'older' ? RELEAS
 function intoSlot(state, selected, version, { running = 'a', slots = [] } = {}) {
   const name = version.replace(/\+CLEAN$/, '') + '+CLEAN';
   const content = ['a', 'b'].map(slot => ({ state: 'empty', version: null, ...slots.find(entry => entry.slot === slot),
-    ...(slot === selected ? { state: 'ready', version: name } : {}), slot, inUse: slot === running }));
+    ...(slot === selected ? { state: 'ready', version: name } : {}), slot, active: slot === running, inUse: slot === running }))
+    .map(entry => ({ ...entry, starts: entry.state === 'ready' }));
   return { ...state, selected, running, version: name, slots: content };
 }
 
@@ -55,7 +56,7 @@ function startFrom(state, selected) {
 }
 
 function withoutSlot(state, slot) {
-  const slots = state.slots.map(entry => entry.slot === slot ? { ...entry, state: 'empty', version: null } : entry);
+  const slots = state.slots.map(entry => entry.slot === slot ? { ...entry, state: 'empty', starts: false, version: null } : entry);
   const kept = slots.find(entry => entry.slot !== slot);
   return { ...state, slots, selected: kept.slot, version: kept.version };
 }
@@ -64,12 +65,12 @@ function withoutSlot(state, slot) {
 function restarted() {
   const state = states.get(PHONE);
   if (!state?.slots || !state.installed) return;
-  const slots = state.slots.map(entry => ({ ...entry, inUse: entry.slot === state.selected }));
+  const slots = state.slots.map(entry => ({ ...entry, active: entry.slot === state.selected, inUse: entry.slot === state.selected }));
   states.set(PHONE, { ...state, running: state.selected, slots });
 }
 
 const EMPTY = { selected: 'a', running: null, version: null,
-  slots: ['a', 'b'].map(slot => ({ slot, inUse: false, state: 'empty', version: null })) };
+  slots: ['a', 'b'].map(slot => ({ slot, active: false, inUse: false, state: 'empty', starts: false, version: null })) };
 
 const STARTS = {
   empty: id => ({ installed: false, flags: {}, ...(id === PHONE ? EMPTY : {}) }),

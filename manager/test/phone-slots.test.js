@@ -39,16 +39,16 @@ const slot = (name, version) => ({ ...Object.fromEntries(REQUIRED.map(file => [`
 test('both slots are read with their version, and the running one is in use', async () => {
   const nbt = headUnit({ ...slot('a', 'v1+CLEAN'), ...slot('b', 'v2+CLEAN'), [`${RT}/slot-b/installing`]: '' });
   assert.deepEqual(await readSlots(nbt, 'a'), [
-    { slot: 'a', inUse: true, state: 'ready', version: 'v1+CLEAN' },
-    { slot: 'b', inUse: false, state: 'incomplete', version: 'v2+CLEAN' },
+    { slot: 'a', active: true, inUse: true, state: 'ready', starts: true, version: 'v1+CLEAN' },
+    { slot: 'b', active: false, inUse: false, state: 'incomplete', starts: false, version: 'v2+CLEAN' },
   ]);
 });
 
 test('a slot the loader says it loaded is in use even when the running slot is not known', async () => {
   const nbt = headUnit({ ...slot('b', 'v2'), [SLOT_LOADED]: 'b 12-345\n' });
   assert.deepEqual(await readSlots(nbt, null), [
-    { slot: 'a', inUse: false, state: 'empty', version: null },
-    { slot: 'b', inUse: true, state: 'ready', version: 'v2' },
+    { slot: 'a', active: false, inUse: false, state: 'empty', starts: false, version: null },
+    { slot: 'b', active: false, inUse: true, state: 'ready', starts: true, version: 'v2' },
   ]);
 });
 
@@ -80,8 +80,25 @@ test('a slot that is not running starts afresh when it is selected, the running 
     const nbt = headUnit({ ...files }, changes);
     nbt.put = async (data, path) => { changes.push(`${path}=${data}`); };
     await selectSlot(nbt, chosen, () => {});
-    assert.deepEqual(changes, [`${SLOT_FILE}=${chosen}\n`, ...records]);
+    assert.deepEqual(changes, [...records, `${SLOT_FILE}=${chosen}\n`]);
   }
   const locked = headUnit({ ...files, [`${RT}/slot-b/installing`]: '' }, []);
   await assert.rejects(selectSlot(locked, 'b', () => {}), /no complete version/);
+});
+
+test('the only version that can start is not removed', async () => {
+  const both = { ...slot('a', 'v1'), ...slot('b', 'v2'), [SLOT_FILE]: 'b\n', [SLOT_INFO]: 'running=none\n' };
+  const starts = async files => (await readSlots(headUnit({ ...both, ...files }), null))[1].starts;
+  const b = name => `${RT}/slot-b/${name}`;
+  assert.equal(await starts({ [b('unproven')]: '' }), false);
+  assert.equal(await starts({ [b('state')]: '12-34 0 1 0\n' }), false);
+  assert.equal(await starts({ [b('state')]: 'damaged' }), false);
+  assert.equal(await starts({ [b('state')]: '12-34 1 1 0\n' }), true);
+  assert.equal(await starts({ [b('state')]: '- 0 0 0\n' }), true);
+  assert.equal(await starts({ [b('state')]: '12-34 0 1 0\n', [b('proven')]: '' }), true);
+  const changes = [];
+  await assert.rejects(removeSlot(headUnit({ ...both, [b('unproven')]: '' }, changes), 'a', () => {}), /failed to start/);
+  const fresh = { ...both, [b('unproven')]: '', [SLOT_INFO]: 'running=b\n' };
+  await assert.rejects(removeSlot(headUnit(fresh, changes), 'a', () => {}), /two minutes/);
+  assert.deepEqual(changes, []);
 });

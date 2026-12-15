@@ -20,20 +20,24 @@
     return state === 'incomplete' ? name + ', incomplete' : name;
   }
 
-  function useText({ slot, inUse, state }, selected) {
-    if (inUse) return slot === selected ? 'In use now' : 'In use until the restart';
-    return slot === selected && state === 'ready' ? 'Starts after the restart' : '';
+  // a slot in use is confirmed by its own plugin, or by the restart
+  const failed = ({ inUse, state, starts }) => state === 'ready' && !inUse && !starts;
+
+  function useText(state, entry) {
+    if (entry.inUse) return entry.slot === state.selected ? 'In use now' : 'In use until the restart';
+    if (failed(entry)) return 'Failed to start';
+    return entry.slot === state.selected && startText(state) ? 'Starts after the restart' : '';
   }
 
   // a slot that is not in use can be emptied as long as the other one can take over
   const canRemove = (state, { slot, inUse, state: content }) => !inUse && content !== 'empty' &&
-    state.slots.some(other => other.slot !== slot && other.state === 'ready');
+    state.slots.some(other => other.slot !== slot && other.state === 'ready' && !failed(other));
 
-  // nothing is promised for a package that is turned off or that the head unit refused to start
+  // nothing is promised for a package that is turned off or for a slot the head unit passes over
   function startText(state) {
     const next = state?.slots?.find(({ slot }) => slot === state.selected);
-    const { armed, disabled, rejected } = state?.flags ?? {};
-    return next?.state === 'ready' && armed && !disabled && !rejected ?
+    const { armed, disabled } = state?.flags ?? {};
+    return next?.state === 'ready' && !failed(next) && armed && !disabled ?
       'After a restart the NBT starts ' + contentText(next) + ' from slot ' + next.slot.toUpperCase() + '.' : '';
   }
 
@@ -66,11 +70,10 @@
       choices.set(app.id, entry.slot);
       choose();
     });
-    label.append(input, line('Slot ' + entry.slot.toUpperCase(), 'strong'), line(contentText(entry), 'span'),
-      line(useText(entry, state.selected), 'small'));
+    label.append(input, line('Slot ' + entry.slot.toUpperCase(), 'strong'), line(contentText(entry), 'span'), line(useText(state, entry), 'small'));
     const name = 'slot ' + entry.slot.toUpperCase();
     const links = document.createElement('div');
-    if (start && entry.state === 'ready' && entry.slot !== state.selected) {
+    if (start && entry.state === 'ready' && (entry.slot !== state.selected || failed(entry))) {
       links.append(action('Start from this slot', 'Start from ' + name, busy, () => start(entry.slot)));
     }
     if (remove && canRemove(state, entry)) {

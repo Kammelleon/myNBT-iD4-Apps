@@ -633,6 +633,7 @@ api.onProgress(showProgress);
 api.onLog(appendLog);
 api.onDisconnect(() => {
   connected = false;
+  for (const name of ['slot', 'uninstall', 'restart']) if (byId(name + '-confirm').open) byId(name + '-cancel').click();
   states.clear();
   updates.clear();
   editedSettings.clear();

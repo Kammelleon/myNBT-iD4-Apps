@@ -1,15 +1,27 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // what each of the two phone package slots holds, which one is in use now, and changing the others
 const { InstallError } = require('#nbt/errors');
-const { RT, SLOT_FILE, SLOT_LOADED, RECORDS, MAIN } = require('./paths');
+const { RT, SLOT_FILE, SLOT_LOADED, MARK, RECORDS, MAIN } = require('./paths');
 const { ascii, strip, slotState, slotComplete, status } = require('./status');
 
-async function slotContent(nbt, slot, inUse) {
+// the loader passes over a slot whose last start was never confirmed; some versions also keep a record of their starts
+async function slotStarts(nbt, folder) {
+  if ((await nbt.read(`test ! -e '${folder}/${MARK}'`)).code !== 0) return false;
+  const { code, stdout } = await nbt.read(`cat '${folder}/state'`);
+  if (code !== 0 || (await nbt.read(`test -e '${folder}/proven'`)).code === 0) return true;
+  return /^\S+ (1 [0-2]|0 0) [01]$/.test(strip(ascii(stdout)));
+}
+
+async function slotContent(nbt, slot, running, inUse) {
   const folder = `${RT}/slot-${slot}`;
-  if ((await nbt.read(`test -d '${folder}'`)).code !== 0) return { slot, inUse, state: 'empty', version: null };
+  if ((await nbt.read(`test -d '${folder}'`)).code !== 0) {
+    return { slot, active: false, inUse, state: 'empty', starts: false, version: null };
+  }
   const { code, stdout } = await nbt.read(`cat '${folder}/version'`);
   const version = code === 0 ? strip(ascii(stdout)) || null : null;
-  return { slot, inUse, state: await slotComplete(nbt, folder) ? 'ready' : 'incomplete', version };
+  const ready = await slotComplete(nbt, folder);
+  return { slot, active: slot === running, inUse, state: ready ? 'ready' : 'incomplete',
+    starts: ready && await slotStarts(nbt, folder), version };
 }
 
 // the loader's own record counts too: an install refuses the slot it names
@@ -17,7 +29,7 @@ async function readSlots(nbt, running) {
   const { code, stdout } = await nbt.read(`cat '${SLOT_LOADED}'`);
   const loaded = code === 0 ? /^([ab])(?:\s|$)/.exec(ascii(stdout))?.[1] : undefined;
   const slots = [];
-  for (const slot of ['a', 'b']) slots.push(await slotContent(nbt, slot, slot === running || slot === loaded));
+  for (const slot of ['a', 'b']) slots.push(await slotContent(nbt, slot, running, slot === running || slot === loaded));
   return slots;
 }
 
@@ -35,18 +47,20 @@ async function runningSlot(nbt, state, existing) {
   throw new InstallError('Cannot identify the running phone slot. Restart the NBT and reconnect.');
 }
 
-// as About on the head unit selects a slot: its record of failed starts goes, or the loader would pass it over; the
-// running slot keeps its record, the plugin is still writing it
+// as About on the head unit selects a slot: its record of failed starts goes, or the loader would pass it over. It goes
+// first, so a lost connection never leaves a slot selected that cannot start. The running slot keeps its record, the
+// plugin is still writing it
 async function select(nbt, slot, running) {
-  await nbt.put(Buffer.from(slot + '\n'), SLOT_FILE, '644');
   if (slot !== running) await nbt.run('rm -f ' + RECORDS.map(name => `'${RT}/slot-${slot}/${name}'`).join(' '));
+  await nbt.put(Buffer.from(slot + '\n'), SLOT_FILE, '644');
 }
 
 async function selectSlot(nbt, slot, log = console.log) {
   if (slot !== 'a' && slot !== 'b') throw new InstallError('Invalid slot: ' + slot);
-  const running = await runningSlot(nbt, await slotState(nbt), true);
+  const state = await slotState(nbt);
+  await runningSlot(nbt, state, true);
   if (!await slotComplete(nbt, `${RT}/slot-${slot}`)) throw new InstallError('That slot has no complete version.');
-  await select(nbt, slot, running);
+  await select(nbt, slot, state.running);
   log(`Slot ${slot.toUpperCase()} is used from the next start on.`);
   return status(nbt, log);
 }
@@ -57,12 +71,16 @@ async function removeSlot(nbt, slot, log = console.log) {
   const other = slot === 'a' ? 'b' : 'a';
   const folder = `${RT}/slot-${slot}`;
   const state = await slotState(nbt);
-  const running = await runningSlot(nbt, state, true);
-  if (running === slot) throw new InstallError('Cannot remove the running phone slot.');
+  if (await runningSlot(nbt, state, true) === slot) throw new InstallError('Cannot remove the running phone slot.');
   if (!await slotComplete(nbt, `${RT}/slot-${other}`)) {
-    throw new InstallError('The other slot has no complete version. Use Uninstall to remove the whole app.');
+    throw new InstallError('The other slot has no complete version. Uninstall the app completely instead.');
   }
-  if (state.selected === slot) await select(nbt, other, running);
+  if (!await slotStarts(nbt, `${RT}/slot-${other}`)) {
+    throw new InstallError(other === state.running ?
+      `Slot ${other.toUpperCase()} is not confirmed yet. Let it run for two minutes and try again.` :
+      `Slot ${other.toUpperCase()} failed to start, so the version in slot ${slot.toUpperCase()} stays.`);
+  }
+  if (state.selected === slot) await select(nbt, other, state.running);
   // the loader starts any slot that has the main library, so it goes first
   await nbt.run(`rm -f '${folder}/${MAIN}'`);
   await nbt.run(`rm -rf '${folder}' && test ! -e '${folder}'`);
