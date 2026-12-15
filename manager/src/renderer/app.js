@@ -300,17 +300,15 @@ async function operate(operation, slot) {
       editedSettings.delete(selected);
       // the values just written are what the head unit has now
       updateState(descriptor, { ...(result ?? { installed: true, flags: { armed: true } }), ...settings });
-      const note = descriptor.packageNote ? 'Restart the head unit.' :
-        'Restart the head unit to load the page, then leave it on for two minutes.';
       finishProgress();
-      message('Installed', 'good', descriptor.restartNote ?? note);
+      message('Installed', 'good', 'Restart the head unit.');
     } else if (operation === 'uninstall') {
       updates.delete(selected);
       updateState(descriptor, result ?? { installed: false, flags: {} });
       finishProgress();
       if (result?.restartRequired) {
         message('Restart required', 'info', 'Restart the NBT and reconnect to finish removal.');
-      } else message('Uninstalled', 'good', descriptor.restartNote ?? '');
+      } else message('Uninstalled', 'good');
     } else if (operation === 'select-slot') {
       updateState(descriptor, result);
       message('Slot ' + slot.toUpperCase() + ' selected', 'good', result.running === slot ? '' : 'Restart the head unit.');
