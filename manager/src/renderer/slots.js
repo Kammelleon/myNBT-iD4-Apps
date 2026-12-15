@@ -106,7 +106,6 @@
   window.slots = {
     show,
     text: contentText,
-    startText,
     removable: state => (state?.slots ?? []).some(entry => canRemove(state, entry)),
     lines: state => (state?.slots ?? []).map(entry => 'Slot ' + entry.slot.toUpperCase() + ': ' + contentText(entry)),
     target: (app, state) => target(app, state)?.slot,

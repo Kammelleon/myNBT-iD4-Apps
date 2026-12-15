@@ -475,9 +475,7 @@ function confirmUninstall() {
 }
 
 byId('restart').addEventListener('click', async () => {
-  if (busy || !connected) return;
-  byId('restart-slot').textContent = [...states.values()].map(slots.startText).find(Boolean) ?? '';
-  if (!await confirmed('restart')) return;
+  if (busy || !connected || !await confirmed('restart')) return;
   busy = true;
   notice();
   connectionState('working', 'Restarting…');
