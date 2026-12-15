@@ -22,7 +22,7 @@
   }
 
   function optionText({ version, published, downloaded }, index) {
-    return [version, moment(published), index === 0 ? 'newest' : '', downloaded ? 'on this PC' : ''].filter(Boolean).join(' · ');
+    return [version, moment(published), index === 0 ? 'newest' : '', downloaded ? 'saved' : ''].filter(Boolean).join(' · ');
   }
 
   // Markdown as plain lines: links keep their text
