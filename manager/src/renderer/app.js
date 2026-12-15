@@ -299,8 +299,7 @@ async function operate(operation) {
       editedSettings.delete(selected);
       // the values just written are what the head unit has now
       updateState(descriptor, { ...(result ?? { installed: true, flags: { armed: true } }), ...settings });
-      const note = descriptor.packageNote ? 'Restart the head unit and leave it on for two minutes. ' +
-        'Then hold BACK to open CarPlay or Android Auto.' :
+      const note = descriptor.packageNote ? 'Restart the head unit.' :
         'Restart the head unit to load the page, then leave it on for two minutes.';
       finishProgress();
       message('Installed', 'good', descriptor.restartNote ?? note);
