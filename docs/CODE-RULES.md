@@ -1,43 +1,26 @@
 # Code rules
 
-These rules apply to every new or moved file. Old files follow them once the refactor reaches them.
+These rules apply to every file in `apps/` and `platform/`.
 
 Everything in the repository is written in English: code, comments, documentation and commit messages.
 
 ## Layout
 
 ```
-apps/        one folder per app of the Apps Manager: android-auto-and-carplay, boost-and-torque, boost-sport
-platform/    thin wrappers over the car's libraries and QNX that several apps use
+apps/        one folder per app of the Apps Manager
+platform/    code over the car's libraries and QNX that several apps use
 ```
 
-The Android Auto and CarPlay app keeps its own layers inside `apps/android-auto-and-carplay/`:
+1. Includes go down only: `apps -> platform`. An app never includes another app.
+2. A folder is a module. Its public header has the folder's name (`platform/sport-page/sport-page.hpp`). Everything else
+   in the folder is private to it. `platform/idrive/` and `platform/sport-page/` are shared folders with public headers
+   throughout.
+3. Includes use the full path from the repository root: `#include "platform/sport-page/sport-page.hpp"`.
+4. Paths in `/fs/ram3` are named in one place, the app's own `apps/<app>/ram_files.h`.
+5. Tests sit next to the code they test.
 
-```
-runtime/     one folder per program shared by CarPlay and Android Auto: main and wiring only
-android-auto/, carplay/   the two phone parts
-core/        services both phone parts share
-platform/    thin wrappers used only by the phone programs
-```
-
-1. Includes go down only: `runtime -> apps -> core -> platform`; inside the phone app its `android-auto/` and
-   `carplay/` are the apps layer. An app never includes another app.
-2. A folder is a module. Its public header has the folder's name (`core/video/window/window.h`). Everything else in
-   the folder is private to it.
-3. Includes use the full path from the repository root:
-   `#include "apps/android-auto-and-carplay/core/contract/ram3_car.h"`.
-4. Only `platform/` loads the car's libraries (`dlopen`, `dlsym`).
-5. Modules in `core/` do not include each other. They share data through `core/contract/`, which is the one place
-   that names the state files and FIFOs. `core/base/` (time, logging) is open to every module.
-   `core/base/`, `core/contract/`, `core/supervisor/` and `core/knob/` are shared folders with public headers
-   throughout. `core/base/` may be linked only by programs of its licence pool (PolyForm, see
-   [core/base/README.md](../apps/android-auto-and-carplay/core/base/README.md));
-   `tools/check/check_rules.py` reports a GPL-3.0-only program that includes it.
-6. The supervisor may include headers from an app's `launch/` folder, and each runtime program may include headers from
-   an app's `<program>/` folder with the same name as that program.
-7. Tests sit next to the code they test.
-
-In this file `runtime/`, `core/` and their folders are the ones in `apps/android-auto-and-carplay/`.
+Android Auto and CarPlay are not built here; the Apps Manager installs them from their own project's releases
+([apps/android-auto-and-carplay](../apps/android-auto-and-carplay/README.md)).
 
 ## Size
 
@@ -50,8 +33,7 @@ In this file `runtime/`, `core/` and their folders are the ones in `apps/android
 
 A file that needs a section banner is two files.
 
-Code under another licence (`platform/most`, `platform/dsi`, the NBT-AAD session core, the phone app's `third_party/`) keeps its
-original shape and notices. The limits do not apply to it, and any of its headers may be included.
+Code under another licence (`platform/most-dsi/`) keeps its original shape and notices. The limits do not apply to it, and any of its headers may be included.
 
 ## Names
 
@@ -92,7 +74,7 @@ bool g_wePaused = false;         // the last pause came from us (resume only the
 long long g_auxLeftMs = -100000; // when onSource paused on source leave (under g_auxMx)
 ```
 
-After, in `core/audio/source/aux.cpp`:
+After:
 
 ```c
 static bool paused_by_us;
@@ -107,7 +89,7 @@ Before:
 //   push            -> DPAD_CENTER (23)
 ```
 
-After: the table moves to `docs/INPUT.md`. The code keeps named constants and no comment.
+After: the table moves to a document. The code keeps named constants and no comment.
 
 A comment worth keeping:
 
@@ -130,17 +112,8 @@ snprintf(text, sizeof text, "%.1f %s", outside, DEGREE "C");
 ## Checks
 
 `python tools/check/check_rules.py` checks what a script can see: include direction, private headers, the size
-limits, comment length, dates, test records, the banned words, /fs/ram3 paths written outside `core/contract/` or an
-app's own `apps/<app>/ram_files.h`, and a GPL-3.0-only program that includes `core/base/` (PolyForm, see
-`core/base/README.md`). Its cases are in `tools/check/test_check_rules.py`.
+limits, comment length, dates, test records, the banned words and /fs/ram3 paths written outside an app's own
+`apps/<app>/ram_files.h`. Its cases are in `tools/check/test_check_rules.py`.
 It catches mistakes in code written in the project's style; it is not a C preprocessor and does not try to defeat
 deliberate evasion, so review still reads every include.
-Run it before every commit.
-
-`apps/android-auto-and-carplay/tools/build/build_all.py` runs `tools/check/ratchet.py` before it builds. The old code still breaks the rules, so
-`tools/check/baseline.txt` holds how many problems each file has today. The build stops when a file gets more problems
-than its line allows, or when a file that is not listed has any. When a file gets better, run
-`python tools/check/ratchet.py --update` in the same commit so the lower count becomes the new limit.
-
-The build also runs `tools/check/check_shell_names.py`: the shell scripts in `runtime/boot/` cannot include
-`core/contract/`, so it checks that every /fs/ram3 path they write is listed there.
+Run it before every commit. It has to report 0 problems.

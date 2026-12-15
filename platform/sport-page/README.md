@@ -49,5 +49,5 @@ The page proves startup after 120 s (`proven`) and first display after 20 s of s
 A clean early exit from the page clears the display attempt. Proofs belong to the installed library.
 
 Run `tools/test/run_host_tests.sh`, each app's `build.py`, `panel/test_panel.py` and `installer/stage.js`,
-then `node tools/test/sport_package.js both`, `npm test`, `python -B tools/check/ratchet.py` and
+then `node tools/test/sport_package.js both`, `npm test`, `python -B tools/check/check_rules.py` and
 `python -B tools/check/check_rules.py platform/sport-page`. Verify simulated CDS updates in Classic QEMU.

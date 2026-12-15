@@ -71,7 +71,7 @@ $env:PYTHONPATH = (Resolve-Path build/deps).Path
 $env:NBT_QNX650 = 'C:/QNX650'
 python -B apps/boost-sport/screens/health/build.py
 python -B apps/boost-sport/screens/health/test.py
-python -B tools/check/ratchet.py
+python -B tools/check/check_rules.py
 ```
 
 The relocatable QNX object, bare preview panels and stress frame go to `build/boost-sport/health/`.

@@ -5,10 +5,9 @@ SSH, on the serial console, or through scripts or automation. The command causes
 by disconnecting the vehicle battery.
 
 To reset the head unit, **use the vehicle's ZGW (central gateway)** to send the diagnostic reset to the NBT.
-Follow the [documented NBT reset procedure](apps/android-auto-and-carplay/runtime/reset/README.md).
+The Apps Manager's **Restart NBT** does this ([restart.js](manager/src/nbt/restart.js)).
 
 # Code rules
 
 Layout, size limits and comment rules are in [docs/CODE-RULES.md](docs/CODE-RULES.md). Follow them in every new or
 moved file.
-The refactor towards that layout follows [docs/REFACTOR-PLAN.md](docs/REFACTOR-PLAN.md).

@@ -69,7 +69,7 @@ $env:MSYS_NO_PATHCONV = '1'
 Copy-Item C:/QNX650/target/qnx6/usr/include/zlib.h,C:/QNX650/target/qnx6/usr/include/zconf.h build/power
 docker run --rm -v "${PWD}:/src" -w /src qnx-open-host sh -c 'sh apps/boost-sport/screens/power/test_host.sh'
 python -B apps/boost-sport/screens/power/previews.py
-python -B tools/check/ratchet.py
+python -B tools/check/check_rules.py
 ```
 
 The container includes the zlib runtime and Python's zlib module. The staged headers supply its missing C

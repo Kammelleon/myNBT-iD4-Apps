@@ -10,12 +10,10 @@ import re
 import sys
 from pathlib import Path
 
-from includes import FOREIGN, PHONE, check_include_spelling, include_lines
+from includes import FOREIGN, check_include_spelling, include_lines
 
 ROOT = Path(__file__).resolve().parents[2]
 FOLDERS = ["apps", "platform"]
-# the phone app's development and car tools are not programs of the layout
-UNCHECKED = [PHONE + "tools/"]
 SOURCES = {".c", ".h", ".cpp", ".hpp", ".inc"}
 LIMITS = {"file": 150, "function": 50, "line": 120, "comment": 2}
 BANNED = [
@@ -67,8 +65,8 @@ def check_comments(lines, report):
 
 
 def check_ram3(rel, lines, report):
-    """/fs/ram3 paths are named only in the phone app's core/contract or in an app's own apps/<app>/ram_files.h."""
-    if rel.startswith(PHONE + "core/contract/") or re.fullmatch(r"apps/[^/]+/ram_files\.h", rel):
+    """/fs/ram3 paths are named only in an app's own apps/<app>/ram_files.h."""
+    if re.fullmatch(r"apps/[^/]+/ram_files\.h", rel):
         return
     in_block = False
     for n, raw in enumerate(lines, 1):
@@ -87,7 +85,7 @@ def check_ram3(rel, lines, report):
             in_block = True
         for literal in STRINGS.finditer(raw[:code_end]):
             if literal.start() >= at and "/fs/ram3" in literal.group():
-                report("/fs/ram3 path outside core/contract", n)
+                report("/fs/ram3 path outside ram_files.h", n)
 
 
 def check_functions(lines, report):
@@ -114,7 +112,7 @@ def check_file(path):
     def report(what, line=None):
         problems.append("%s:%s: %s" % (rel, line or 1, what))
 
-    if any(rel.startswith(f) for f in FOREIGN + UNCHECKED):
+    if any(rel.startswith(f) for f in FOREIGN):
         return problems
     lines = path.read_text(encoding="utf-8-sig", errors="replace").splitlines()
     if len(lines) > LIMITS["file"]:

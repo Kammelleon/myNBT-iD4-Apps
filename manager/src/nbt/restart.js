@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // restart the head unit the way the phone package's installer does: nbt_reset on the head unit over SSH, which sends
 // UDS 11 01 (hardReset) to its own diagnostic server; when nbt_reset is not installed, the same request from this PC
-// through the car's gateway (apps/android-auto-and-carplay/tools/car/nbt_reset.py)
+// through the car's gateway
 const dgram = require('node:dgram');
 const net = require('node:net');
 const { InstallError } = require('#nbt/errors');
