@@ -95,7 +95,7 @@ function render() {
     ['Restart required', 'Repair required', 'Turned off', 'Incomplete', 'Not started', 'Status unavailable']
       .includes(shown) ? 'bad' : '';
   const update = byId('update');
-  releases.show(descriptor, { installed: connected ? state?.version : undefined, busy });
+  releases.show(descriptor, { state: connected ? state : undefined, busy });
   const other = Boolean(descriptor.releases) && installed && releases.differs(descriptor, state.version);
   const replace = other || updates.has(selected);
   update.hidden = Boolean(descriptor.releases) && !other;

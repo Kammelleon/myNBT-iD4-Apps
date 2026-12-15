@@ -22,15 +22,27 @@
   // Markdown as plain lines: links keep their text
   const plainNotes = notes => notes.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[`*#]/g, '').trim();
 
-  function headUnitText(installed, state) {
-    if (!installed) return '';
-    const text = { current: 'the newest version', older: 'a newer version is out', other: 'not one of these releases' }[state];
-    return 'On the head unit: ' + plain(installed) + (text ? ', ' + text : '');
+  const TITLES = { older: 'A newer version is available', current: 'You have the newest version' };
+
+  // what the head unit has next to the newest release; state is missing without a head unit
+  function showState(app, state) {
+    const [newest] = known(app);
+    const box = byId('release-state');
+    box.hidden = !state || Boolean(state.error) || !newest;
+    if (box.hidden) return;
+    const compared = state.installed ? releaseState(state.version, known(app)) : 'none';
+    const version = plain(state.version);
+    const listed = known(app).find(entry => entry.version === version);
+    box.dataset.state = compared;
+    byId('release-state-title').textContent = TITLES[compared] ?? '';
+    byId('release-installed').textContent = !state.installed ? 'nothing yet' :
+      [version || 'unknown version', day(listed?.published)].filter(Boolean).join(' · ');
+    byId('release-available').textContent = [newest.version, day(newest.published)].filter(Boolean).join(' · ');
   }
 
-  function checkedText({ checked, releases: [newest] }) {
+  function checkedText({ checked }) {
     const time = new Date(checked).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
-    return 'Checked ' + day(checked) + ' at ' + time + '. The newest version is ' + newest.version + '.';
+    return 'Checked ' + day(checked) + ' at ' + time + '.';
   }
 
   function listText(list, looking) {
@@ -40,7 +52,7 @@
       'GitHub can\'t be reached. Connect this PC to the internet once to download a version.';
   }
 
-  function show(app, { installed, busy }) {
+  function show(app, { state, busy }) {
     const card = byId('releases');
     card.hidden = !app.releases;
     if (card.hidden) return;
@@ -50,7 +62,7 @@
     choice.replaceChildren(...known(app).map((entry, index) => new Option(optionText(entry, index), entry.version)));
     if (release) choice.value = release.version;
     choice.disabled = busy || !release;
-    byId('release-head-unit').textContent = headUnitText(installed, releaseState(installed, known(app)));
+    showState(app, state);
     byId('release-note').textContent = listText(list, checking.has(app.id));
     byId('release-changes').hidden = !release?.notes;
     byId('release-notes').textContent = release ? plainNotes(release.notes) : '';

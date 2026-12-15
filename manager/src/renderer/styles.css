@@ -172,6 +172,18 @@ main { overflow-y: auto; padding: 24px 32px 32px; }
 .releases h2 { font-size: 15px; }
 .releases > p { margin-top: 4px; color: var(--muted); font-size: 13px; }
 .releases > p:empty { display: none; }
+.release-state {
+  display: grid; gap: 4px; margin-top: 12px; padding: 10px 14px; border-radius: 6px;
+  background: var(--side); box-shadow: inset 3px 0 0 var(--field);
+}
+.release-state strong:empty { display: none; }
+.release-state dl { display: grid; grid-template-columns: max-content 1fr; gap: 2px 12px; }
+.release-state dt { color: var(--muted); }
+.release-state dd { overflow-wrap: anywhere; font-weight: 600; }
+.release-state[data-state="older"] { background: var(--info-bg); box-shadow: inset 3px 0 0 var(--info); }
+.release-state[data-state="older"] strong { color: var(--info); }
+.release-state[data-state="current"] { background: var(--good-bg); box-shadow: inset 3px 0 0 var(--good); }
+.release-state[data-state="current"] strong { color: var(--good); }
 .release-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 8px; }
 .release-row select { flex: 1 1 260px; min-width: 0; }
 #release-check { min-width: 176px; }

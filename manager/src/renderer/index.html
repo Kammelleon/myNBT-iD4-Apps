@@ -106,12 +106,18 @@
             <button type="button" id="release-download">Download for later</button>
             <button type="button" id="release-check">Check for new versions</button>
           </div>
-          <p id="release-head-unit"></p>
           <p id="release-note" role="status"></p>
           <details id="release-changes">
             <summary>What changed</summary>
             <pre id="release-notes" tabindex="0"></pre>
           </details>
+          <div class="release-state" id="release-state" role="status" hidden>
+            <strong id="release-state-title"></strong>
+            <dl>
+              <dt>Installed:</dt><dd id="release-installed"></dd>
+              <dt>Available:</dt><dd id="release-available"></dd>
+            </dl>
+          </div>
         </section>
         <div class="buttons">
           <button type="button" class="primary" data-operation="install" id="install">Install</button>
