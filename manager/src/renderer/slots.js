@@ -61,6 +61,7 @@
 
   window.slots = {
     show,
+    lines: state => (state?.slots ?? []).map(entry => 'Slot ' + entry.slot.toUpperCase() + ': ' + contentText(entry)),
     target: (app, state) => target(app, state)?.slot,
     // the chosen slot can still take that version
     takes: (app, state, version) => {

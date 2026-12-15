@@ -450,6 +450,11 @@ function confirmUninstall() {
   const app = apps.find(({ id }) => id === selected);
   byId('uninstall-title').textContent = 'Uninstall ' + app.name + '?';
   byId('uninstall-slots').hidden = app.payloadFolder !== 'phone';
+  byId('uninstall-versions').replaceChildren(...slots.lines(appState()).map(text => {
+    const item = document.createElement('li');
+    item.textContent = text;
+    return item;
+  }));
   return confirmed('uninstall');
 }
 

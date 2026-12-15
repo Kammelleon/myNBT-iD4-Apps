@@ -181,7 +181,11 @@
   <dialog class="disclaimer ssh-note" id="uninstall-confirm" aria-labelledby="uninstall-title">
     <h2 id="uninstall-title"></h2>
     <p>This removes the whole app from the head unit.</p>
-    <p id="uninstall-slots">It is removed from both slots. Removing the version in just one slot is not supported yet.</p>
+    <div class="uninstall-slots" id="uninstall-slots">
+      <strong>Both versions are uninstalled, not only the selected slot.</strong>
+      <ul id="uninstall-versions"></ul>
+      <span>Removing the version in just one slot is not supported yet.</span>
+    </div>
     <div class="disclaimer-buttons">
       <button type="button" id="uninstall-cancel">Cancel</button>
       <button type="button" class="danger" id="uninstall-confirm-button">Uninstall</button>
