@@ -431,23 +431,30 @@ form.addEventListener('submit', async event => {
   }
 });
 
-function confirmRestart() {
-  const dialog = byId('restart-confirm');
+function confirmed(name) {
+  const dialog = byId(name + '-confirm');
   return new Promise(resolve => {
     const finish = answer => {
-      byId('restart-cancel').onclick = byId('restart-confirm-button').onclick = dialog.oncancel = null;
+      byId(name + '-cancel').onclick = byId(name + '-confirm-button').onclick = dialog.oncancel = null;
       dialog.close();
       resolve(answer);
     };
-    byId('restart-cancel').onclick = () => finish(false);
-    byId('restart-confirm-button').onclick = () => finish(true);
+    byId(name + '-cancel').onclick = () => finish(false);
+    byId(name + '-confirm-button').onclick = () => finish(true);
     dialog.oncancel = event => { event.preventDefault(); finish(false); };
     dialog.showModal();
   });
 }
 
+function confirmUninstall() {
+  const app = apps.find(({ id }) => id === selected);
+  byId('uninstall-title').textContent = 'Uninstall ' + app.name + '?';
+  byId('uninstall-slots').hidden = app.payloadFolder !== 'phone';
+  return confirmed('uninstall');
+}
+
 byId('restart').addEventListener('click', async () => {
-  if (busy || !connected || !await confirmRestart()) return;
+  if (busy || !connected || !await confirmed('restart')) return;
   busy = true;
   notice();
   connectionState('working', 'Restarting…');
@@ -591,7 +598,12 @@ api.onSearchProgress(({ checked, total }) => {
   if (searching) connectionState('working', 'Searching… ' + Math.floor(checked * 100 / total) + '%');
 });
 
-for (const action of actions) action.addEventListener('click', () => operate(action.dataset.operation));
+for (const action of actions) {
+  action.addEventListener('click', async () => {
+    const { operation } = action.dataset;
+    if (operation !== 'uninstall' || await confirmUninstall()) operate(operation);
+  });
+}
 
 api.onProgress(showProgress);
 api.onLog(appendLog);

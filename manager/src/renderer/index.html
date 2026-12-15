@@ -178,6 +178,15 @@
       <button type="button" class="primary" id="restart-confirm-button">Confirm</button>
     </div>
   </dialog>
+  <dialog class="disclaimer ssh-note" id="uninstall-confirm" aria-labelledby="uninstall-title">
+    <h2 id="uninstall-title"></h2>
+    <p>This removes the whole app from the head unit.</p>
+    <p id="uninstall-slots">It is removed from both slots. Removing the version in just one slot is not supported yet.</p>
+    <div class="disclaimer-buttons">
+      <button type="button" id="uninstall-cancel">Cancel</button>
+      <button type="button" class="danger" id="uninstall-confirm-button">Uninstall</button>
+    </div>
+  </dialog>
   <dialog class="disclaimer ssh-note" id="ssh-note" aria-labelledby="ssh-note-title">
     <h2 id="ssh-note-title">Make sure your head unit is unlocked</h2>
     <p>The Manager connects to the head unit over SSH as root. Check that your NBT is unlocked and that you can
