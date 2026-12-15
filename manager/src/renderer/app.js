@@ -93,7 +93,8 @@ function render() {
   const update = byId('update');
   releases.show(descriptor, { state: connected ? state : undefined, busy });
   const other = Boolean(descriptor.releases) && installed && releases.differs(descriptor, state.version);
-  slots.show(descriptor, connected ? state : undefined, { busy, choose: render });
+  slots.show(descriptor, connected ? state : undefined, { busy, choose: render,
+    remove: consent && removeSlot });
   const repair = ['Repair required', 'Turned off', 'Incomplete'].includes(shown);
   // the version in use can also go into the other slot
   const spare = installed && !other && !repair && slots.takes(descriptor, state, releases.chosen(descriptor));
@@ -273,7 +274,7 @@ function appendLog(text) {
   log.scrollTop = log.scrollHeight;
 }
 
-async function operate(operation) {
+async function operate(operation, slot) {
   if (busy) return;
   busy = true;
   const replace = operation === 'replace';
@@ -287,7 +288,7 @@ async function operate(operation) {
   try {
     const settings = operation === 'install' && descriptor?.settingsFields ? { dids: settingValues(descriptor) } : undefined;
     const args = { id: selected, operation, settings, version: releases.chosen(descriptor),
-      slot: slots.target(descriptor, appState()) };
+      slot: slot ?? slots.target(descriptor, appState()) };
     const result = await api.operate(args);
     if (operation === 'check-update') {
       if (result.current) updates.delete(selected);
@@ -311,6 +312,9 @@ async function operate(operation) {
       if (result?.restartRequired) {
         message('Restart required', 'info', 'Restart the NBT and reconnect to finish removal.');
       } else message('Uninstalled', 'good', descriptor.restartNote ?? '');
+    } else if (operation === 'remove-slot') {
+      updateState(descriptor, result);
+      message('Removed', 'good', 'Slot ' + slot.toUpperCase() + ' is empty now.');
     } else if (operation === 'status') {
       updateState(descriptor, result);
       message('Status refreshed', 'good');
@@ -318,7 +322,7 @@ async function operate(operation) {
       message('Logs saved', 'good');
     }
   } catch (error) {
-    if ((operation === 'install' && ['copy', 'guard'].includes(progress)) || ['uninstall', 'status'].includes(operation)) {
+    if ((operation === 'install' && ['copy', 'guard'].includes(progress)) || ['uninstall', 'remove-slot', 'status'].includes(operation)) {
       updateState(descriptor, { error: error.message });
     }
     byId('progress').hidden = true;
@@ -446,10 +450,20 @@ function confirmed(name) {
   });
 }
 
+async function removeSlot(slot) {
+  const entries = appState().slots;
+  const [removed, kept] = [entries.find(entry => entry.slot === slot), entries.find(entry => entry.slot !== slot)];
+  byId('slot-title').textContent = 'Remove the version in slot ' + slot.toUpperCase() + '?';
+  byId('slot-removed').textContent = slots.text(removed) + ' is deleted from the head unit.';
+  byId('slot-kept').textContent = slots.text(kept) + ' in slot ' + kept.slot.toUpperCase() + ' stays.';
+  if (await confirmed('slot')) operate('remove-slot', slot);
+}
+
 function confirmUninstall() {
   const app = apps.find(({ id }) => id === selected);
   byId('uninstall-title').textContent = 'Uninstall ' + app.name + '?';
   byId('uninstall-slots').hidden = app.payloadFolder !== 'phone';
+  byId('uninstall-one').hidden = !slots.removable(appState());
   byId('uninstall-versions').replaceChildren(...slots.lines(appState()).map(text => {
     const item = document.createElement('li');
     item.textContent = text;

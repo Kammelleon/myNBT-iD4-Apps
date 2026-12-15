@@ -178,13 +178,22 @@
       <button type="button" class="primary" id="restart-confirm-button">Confirm</button>
     </div>
   </dialog>
+  <dialog class="disclaimer ssh-note" id="slot-confirm" aria-labelledby="slot-title">
+    <h2 id="slot-title"></h2>
+    <p id="slot-removed"></p>
+    <p id="slot-kept"></p>
+    <div class="disclaimer-buttons">
+      <button type="button" id="slot-cancel">Cancel</button>
+      <button type="button" class="danger" id="slot-confirm-button">Remove</button>
+    </div>
+  </dialog>
   <dialog class="disclaimer ssh-note" id="uninstall-confirm" aria-labelledby="uninstall-title">
     <h2 id="uninstall-title"></h2>
     <p>This removes the whole app from the head unit.</p>
     <div class="uninstall-slots" id="uninstall-slots">
-      <strong>Both versions are uninstalled, not only the selected slot.</strong>
+      <strong>Both slots are uninstalled, not only the selected one.</strong>
       <ul id="uninstall-versions"></ul>
-      <span>Removing the version in just one slot is not supported yet.</span>
+      <span id="uninstall-one">To remove only one version, use Remove in its slot.</span>
     </div>
     <div class="disclaimer-buttons">
       <button type="button" id="uninstall-cancel">Cancel</button>

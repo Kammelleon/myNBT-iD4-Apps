@@ -201,6 +201,7 @@ main { overflow-y: auto; padding: 24px 32px 32px; }
 .slot span, .slot small { grid-column: 2; overflow-wrap: anywhere; font-size: 13px; }
 .slot small { color: var(--muted); }
 .slot small:empty { display: none; }
+.slot .link { grid-column: 2; }
 .slot:has(input:checked) { border-color: var(--text); box-shadow: inset 0 0 0 1px var(--text); }
 .slot:has(input:disabled) { background: var(--side); cursor: default; }
 .release-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 8px; }

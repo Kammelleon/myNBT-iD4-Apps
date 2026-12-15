@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// the two slots of the phone package: what they hold and which one the next install goes into
+// the two slots of the phone package: what they hold, which one the next install goes into, and emptying one
 (function () {
   const byId = id => document.getElementById(id);
   const { plain } = window.releaseVersions;
@@ -25,13 +25,17 @@
     return slot === selected && state !== 'empty' ? 'Used from the next restart' : '';
   }
 
+  // a slot that is not in use can be emptied as long as the other one can take over
+  const canRemove = (state, { slot, inUse, state: content }) => !inUse && content !== 'empty' &&
+    state.slots.some(other => other.slot !== slot && other.state === 'ready');
+
   function line(text, name) {
     const element = document.createElement(name);
     element.textContent = text;
     return element;
   }
 
-  function card(app, state, entry, { busy, choose }) {
+  function card(app, state, entry, { busy, choose, remove }) {
     const label = document.createElement('label');
     label.className = 'slot';
     const input = document.createElement('input');
@@ -46,6 +50,15 @@
     });
     label.append(input, line('Slot ' + entry.slot.toUpperCase(), 'strong'), line(contentText(entry), 'span'),
       line(useText(entry, state.selected), 'small'));
+    if (remove && canRemove(state, entry)) {
+      const button = line('Remove', 'button');
+      button.type = 'button';
+      button.className = 'link';
+      button.disabled = busy;
+      button.setAttribute('aria-label', 'Remove the version in slot ' + entry.slot.toUpperCase());
+      button.addEventListener('click', () => remove(entry.slot));
+      label.append(button);
+    }
     return label;
   }
 
@@ -61,6 +74,8 @@
 
   window.slots = {
     show,
+    text: contentText,
+    removable: state => (state?.slots ?? []).some(entry => canRemove(state, entry)),
     lines: state => (state?.slots ?? []).map(entry => 'Slot ' + entry.slot.toUpperCase() + ': ' + contentText(entry)),
     target: (app, state) => target(app, state)?.slot,
     // the chosen slot can still take that version

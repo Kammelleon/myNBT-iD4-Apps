@@ -2,21 +2,29 @@
 // what the window learns about the two phone package slots
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
-const { RT, SLOT_LOADED, REQUIRED } = require('#nbt/phone/paths');
+const { RT, SLOT_FILE, SLOT_INFO, SLOT_LOADED, MAIN, REQUIRED } = require('#nbt/phone/paths');
 const { PhoneRemote } = require('#nbt/phone/remote');
 const { refused, readsOnly } = require('#nbt/phone/command-safety');
-const { readSlots } = require('#nbt/phone/slots');
+const { readSlots, removeSlot } = require('#nbt/phone/slots');
 
-// files: path -> text on the pretend head unit; every command has to be one that only reads
-function headUnit(files) {
+// files: path -> text on the pretend head unit; every command has to be one that only reads, unless changes are kept
+function headUnit(files, changes) {
   const has = path => files[path] !== undefined || Object.keys(files).some(name => name.startsWith(path + '/'));
-  const check = part => {
-    const [, not, , path] = /^test (! )?(-[def]) '([^']+)'$/.exec(part);
+  const check = part => part.replace(/^test /, '').split(' -o ').some(one => {
+    const [, not, path] = /^(! )?-[def] '([^']+)'$/.exec(one);
     return has(path) !== Boolean(not);
+  });
+  const done = { code: 0, stdout: Buffer.alloc(0), stderr: Buffer.alloc(0) };
+  const change = command => {
+    changes.push(command);
+    const folder = /^rm -rf '([^']+)' && test ! -e '\1'$/.exec(command)?.[1];
+    for (const name of Object.keys(files)) if (folder && name.startsWith(folder + '/')) delete files[name];
+    return done;
   };
   return new PhoneRemote({
     async execute(command) {
       assert.equal(refused(command), null);
+      if (changes && !readsOnly(command)) return change(command);
       assert.ok(readsOnly(command), command);
       const path = /^cat '([^']+)'$/.exec(command)?.[1];
       const ok = path ? files[path] !== undefined : command.split(' && ').every(check);
@@ -42,4 +50,25 @@ test('a slot the loader says it loaded is in use even when the running slot is n
     { slot: 'a', inUse: false, state: 'empty', version: null },
     { slot: 'b', inUse: true, state: 'ready', version: 'v2' },
   ]);
+});
+
+test('removing the selected slot selects the other one, then deletes the main library before the rest', async () => {
+  const changes = [];
+  const nbt = headUnit({ ...slot('a', 'v1'), ...slot('b', 'v2'), [SLOT_FILE]: 'b\n', [SLOT_INFO]: 'running=a\n' }, changes);
+  nbt.put = async (data, path) => { changes.push(`${path}=${data}`); };
+  await removeSlot(nbt, 'b', () => {});
+  assert.deepEqual(changes, [SLOT_FILE + '=a\n', `rm -f '${RT}/slot-b/${MAIN}'`,
+    `rm -rf '${RT}/slot-b' && test ! -e '${RT}/slot-b'`]);
+  assert.deepEqual((await readSlots(nbt, 'a')).map(({ state }) => state), ['ready', 'empty']);
+});
+
+test('the running slot and the only complete slot are not removed', async () => {
+  const changes = [];
+  const both = { ...slot('a', 'v1'), ...slot('b', 'v2'), [SLOT_FILE]: 'a\n' };
+  await assert.rejects(removeSlot(headUnit({ ...both, [SLOT_INFO]: 'running=a\n' }, changes), 'a', () => {}), /running phone slot/);
+  await assert.rejects(removeSlot(headUnit(both, changes), 'b', () => {}), /Cannot identify/);
+  const damaged = { ...both, [SLOT_INFO]: 'running=none\n', [`${RT}/slot-b/installing`]: '' };
+  await assert.rejects(removeSlot(headUnit(damaged, changes), 'a', () => {}), /no complete version/);
+  await assert.rejects(removeSlot(headUnit(both, changes), '../x', () => {}), /Invalid slot/);
+  assert.deepEqual(changes, []);
 });

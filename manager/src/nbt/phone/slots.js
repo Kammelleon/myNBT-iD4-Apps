@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// what each of the two phone package slots holds, and which one is in use now
-const { RT, SLOT_LOADED } = require('./paths');
-const { ascii, strip, slotComplete } = require('./status');
+// what each of the two phone package slots holds, which one is in use now, and emptying the one that is not
+const { InstallError } = require('#nbt/errors');
+const { RT, SLOT_FILE, SLOT_LOADED, MAIN } = require('./paths');
+const { ascii, strip, slotState, slotComplete, status } = require('./status');
 
 async function slotContent(nbt, slot, inUse) {
   const folder = `${RT}/slot-${slot}`;
@@ -20,4 +21,36 @@ async function readSlots(nbt, running) {
   return slots;
 }
 
-module.exports = { readSlots };
+async function runningSlot(nbt, state, existing) {
+  const record = await nbt.read(`cat '${SLOT_LOADED}'`);
+  if (record.code === 0) {
+    const loaded = /^([ab])(?:\s+\d+-\d+)?$/.exec(ascii(record.stdout).trim())?.[1];
+    if (loaded && (!state.running || loaded === state.running)) return loaded;
+  } else if ((await nbt.read(`test ! -e '${SLOT_LOADED}'`)).code === 0) {
+    if (state.running || state.idle || state.disabled || !existing) return state.running;
+    // an older package without slots, or a first install that stopped before any slot: no slot can be running
+    const slots = `test -d '${RT}/slot-a' -o -d '${RT}/slot-b'`;
+    if ((await nbt.read(slots)).code === 1) return null;
+  }
+  throw new InstallError('Cannot identify the running phone slot. Restart the NBT and reconnect.');
+}
+
+// the other slot has to be able to take over: it stays the only one
+async function removeSlot(nbt, slot, log = console.log) {
+  if (slot !== 'a' && slot !== 'b') throw new InstallError('Invalid slot: ' + slot);
+  const other = slot === 'a' ? 'b' : 'a';
+  const folder = `${RT}/slot-${slot}`;
+  const state = await slotState(nbt);
+  if (await runningSlot(nbt, state, true) === slot) throw new InstallError('Cannot remove the running phone slot.');
+  if (!await slotComplete(nbt, `${RT}/slot-${other}`)) {
+    throw new InstallError('The other slot has no complete version. Use Uninstall to remove the whole app.');
+  }
+  if (state.selected === slot) await nbt.put(Buffer.from(other + '\n'), SLOT_FILE, '644');
+  // the loader starts any slot that has the main library, so it goes first
+  await nbt.run(`rm -f '${folder}/${MAIN}'`);
+  await nbt.run(`rm -rf '${folder}' && test ! -e '${folder}'`);
+  log(`Slot ${slot.toUpperCase()} is empty. Slot ${other.toUpperCase()} is used from the next start on.`);
+  return status(nbt, log);
+}
+
+module.exports = { readSlots, runningSlot, removeSlot };

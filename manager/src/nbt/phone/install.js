@@ -2,8 +2,9 @@
 // stage and select a complete phone package slot
 const { posix } = require('node:path');
 const { InstallError } = require('#nbt/errors');
-const { RT, PLUGIN, SLOT_FILE, SLOT_LOADED, SLOT_LINK, LOCK, MARK, RECORDS, MAIN, OLD_FILES, quote } = require('./paths');
+const { RT, PLUGIN, SLOT_FILE, SLOT_LINK, LOCK, MARK, RECORDS, MAIN, OLD_FILES, quote } = require('./paths');
 const { ascii, split, slotState, packageStatus } = require('./status');
+const { runningSlot } = require('./slots');
 const { preflight, prepare, refuseOldPackage } = require('./preflight');
 const { filesMatch, listing, writeFiles, installPluginFolder } = require('./files');
 
@@ -48,20 +49,6 @@ async function finishInstall(nbt, log, slotDir) {
   const result = await nbt.read(`ls -l '${RT}' '${slotDir}' '${PLUGIN}'`);
   log(result.stdout.toString().trimEnd());
   log('Done. Restart iDrive, then hold BACK to open CarPlay / Android Auto.');
-}
-
-async function runningSlot(nbt, state, existing) {
-  const record = await nbt.read(`cat '${SLOT_LOADED}'`);
-  if (record.code === 0) {
-    const loaded = /^([ab])(?:\s+\d+-\d+)?$/.exec(ascii(record.stdout).trim())?.[1];
-    if (loaded && (!state.running || loaded === state.running)) return loaded;
-  } else if ((await nbt.read(`test ! -e '${SLOT_LOADED}'`)).code === 0) {
-    if (state.running || state.idle || state.disabled || !existing) return state.running;
-    // an older package without slots, or a first install that stopped before any slot: no slot can be running
-    const slots = `test -d '${RT}/slot-a' -o -d '${RT}/slot-b'`;
-    if ((await nbt.read(slots)).code === 1) return null;
-  }
-  throw new InstallError('Cannot identify the running phone slot. Restart the NBT and reconnect.');
 }
 
 async function reserve(nbt, slotDir, existing, target) {

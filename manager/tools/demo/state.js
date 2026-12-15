@@ -50,6 +50,12 @@ function intoSlot(state, selected, version, { running = 'a', slots = [] } = {}) 
   return { ...state, selected, running, version: name, slots: content };
 }
 
+function withoutSlot(state, slot) {
+  const slots = state.slots.map(entry => entry.slot === slot ? { ...entry, state: 'empty', version: null } : entry);
+  const kept = slots.find(entry => entry.slot !== slot);
+  return { ...state, slots, selected: kept.slot, version: kept.version };
+}
+
 // the restart starts the selected slot
 function restarted() {
   const state = states.get(PHONE);
@@ -85,4 +91,4 @@ function setState(id, state) {
 
 const wait = ms => new Promise(resolve => setTimeout(resolve, settings.speed === 'slow' ? ms * 4 : ms));
 
-module.exports = { CHOICES, RELEASES, settings, installed, intoSlot, restarted, resetHeadUnit, stateOf, setState, wait };
+module.exports = { CHOICES, RELEASES, settings, installed, intoSlot, withoutSlot, restarted, resetHeadUnit, stateOf, setState, wait };
