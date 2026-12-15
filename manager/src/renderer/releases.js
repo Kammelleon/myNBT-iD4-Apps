@@ -5,6 +5,7 @@
   const { releaseState, plain } = window.releaseVersions;
   const lists = new Map();
   const choices = new Map();
+  const checking = new Set();
 
   const known = app => lists.get(app.id)?.releases ?? [];
   const chosen = app => known(app).find(({ version }) => version === choices.get(app.id)) ?? known(app)[0];
@@ -27,9 +28,14 @@
     return 'On the head unit: ' + plain(installed) + (text ? ', ' + text : '');
   }
 
-  function listText(list) {
-    if (!list) return 'Looking for versions on GitHub…';
-    if (!list.problem) return list.releases.length ? '' : 'Press Check for new versions.';
+  function checkedText({ checked, releases: [newest] }) {
+    const time = new Date(checked).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+    return 'Checked ' + day(checked) + ' at ' + time + '. The newest version is ' + newest.version + '.';
+  }
+
+  function listText(list, looking) {
+    if (looking || !list) return 'Looking for versions on GitHub…';
+    if (!list.problem) return list.releases.length ? checkedText(list) : 'Press Check for new versions.';
     return list.releases.length ? 'GitHub can\'t be reached now. These are the versions found last time.' :
       'GitHub can\'t be reached. Connect this PC to the internet once to download a version.';
   }
@@ -45,12 +51,15 @@
     if (release) choice.value = release.version;
     choice.disabled = busy || !release;
     byId('release-head-unit').textContent = headUnitText(installed, releaseState(installed, known(app)));
-    byId('release-note').textContent = listText(list);
+    byId('release-note').textContent = listText(list, checking.has(app.id));
     byId('release-changes').hidden = !release?.notes;
     byId('release-notes').textContent = release ? plainNotes(release.notes) : '';
     byId('release-download').disabled = busy || !release || release.downloaded;
     byId('release-download').textContent = release?.downloaded ? 'On this PC' : 'Download for later';
-    byId('release-check').disabled = busy;
+    const check = byId('release-check');
+    check.disabled = busy || checking.has(app.id);
+    check.setAttribute('aria-busy', String(checking.has(app.id)));
+    check.textContent = checking.has(app.id) ? 'Checking…' : 'Check for new versions';
   }
 
   window.releases = {
@@ -63,5 +72,6 @@
     isUpdate: (app, installed) => releaseState(installed, known(app)) === 'older' && chosen(app) === known(app)[0],
     choose: (app, version) => choices.set(app.id, version),
     update: (app, list) => lists.set(app.id, list),
+    checking: (app, on) => on ? checking.add(app.id) : checking.delete(app.id),
   };
 })();

@@ -91,7 +91,15 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
     return app;
   }
 
-  handle('installer:releases', async ({ id, refresh }) => downloads.list(released(id), refresh === true));
+  handle('installer:releases', async ({ id, refresh }, { log }) => {
+    const app = released(id);
+    if (refresh !== true) return downloads.list(app);
+    log(`Checking github.com/${app.releases.repository} for new versions ...`);
+    const found = await downloads.list(app, true);
+    log(found.problem ? 'The check failed: ' + found.problem + '.' :
+      `${found.releases.length} versions found, the newest is ${found.releases[0].version}.`);
+    return found;
+  });
 
   handle('installer:download', async ({ id, version }, { log, send }) => {
     const app = released(id);

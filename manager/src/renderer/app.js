@@ -331,11 +331,18 @@ async function operate(operation) {
 }
 
 async function refreshReleases(app, refresh = true) {
+  releases.checking(app, refresh);
+  render();
   try {
-    releases.update(app, await api.releases({ id: app.id, refresh }));
+    // a quick answer would change the button back before anyone saw that it was pressed
+    const [list] = await Promise.all([api.releases({ id: app.id, refresh }),
+      new Promise(resolve => setTimeout(resolve, refresh ? 600 : 0))]);
+    releases.update(app, list);
   } catch (error) {
     appendLog('Error: ' + error.message);
     releases.update(app, { releases: [], problem: error.message });
+  } finally {
+    releases.checking(app, false);
   }
   if (selected === app.id) showMeta(app);
   render();
