@@ -15,8 +15,14 @@
     return Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
   }
 
+  // the day with the hour and minute, in this PC's time zone
+  function moment(published) {
+    const date = new Date(published);
+    return day(published) && day(published) + ', ' + date.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  }
+
   function optionText({ version, published, downloaded }, index) {
-    return [version, day(published), index === 0 ? 'newest' : '', downloaded ? 'on this PC' : ''].filter(Boolean).join(' · ');
+    return [version, moment(published), index === 0 ? 'newest' : '', downloaded ? 'on this PC' : ''].filter(Boolean).join(' · ');
   }
 
   // Markdown as plain lines: links keep their text
@@ -36,13 +42,12 @@
     box.dataset.state = compared;
     byId('release-state-title').textContent = TITLES[compared] ?? '';
     byId('release-installed').textContent = !state.installed ? 'nothing yet' :
-      [version || 'unknown version', day(listed?.published)].filter(Boolean).join(' · ');
-    byId('release-available').textContent = [newest.version, day(newest.published)].filter(Boolean).join(' · ');
+      [version || 'unknown version', moment(listed?.published)].filter(Boolean).join(' · ');
+    byId('release-available').textContent = [newest.version, moment(newest.published)].filter(Boolean).join(' · ');
   }
 
   function checkedText({ checked }) {
-    const time = new Date(checked).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
-    return 'Checked ' + day(checked) + ' at ' + time + '.';
+    return 'Checked ' + moment(checked) + '.';
   }
 
   function listText(list, looking) {
@@ -79,7 +84,7 @@
     state: (app, installed) => app.releases ? releaseState(installed, known(app)) : 'none',
     chosen: app => app.releases ? chosen(app)?.version : undefined,
     // an app that comes from its project's releases was last updated with the newest of them
-    updated: app => day(app.updated ?? known(app)[0]?.published),
+    updated: app => app.updated ? day(app.updated) : moment(known(app)[0]?.published),
     differs: (app, installed) => Boolean(chosen(app)) && plain(installed) !== chosen(app).version,
     isUpdate: (app, installed) => releaseState(installed, known(app)) === 'older' && chosen(app) === known(app)[0],
     choose: (app, version) => choices.set(app.id, version),
