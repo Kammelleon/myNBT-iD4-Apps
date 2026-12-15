@@ -59,7 +59,6 @@ function demoApp(app) {
       await copyFiles(app.id, count(), log, progress);
       progress('guard');
       await wait(500);
-      progress('restart');
       return setState(app.id, installed(app.id, {}, version));
     },
     async checkUpdate(_nbt, _payload, log) {

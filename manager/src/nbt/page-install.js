@@ -47,7 +47,6 @@ async function install(nbt, providers, files, log = console.log, progress = () =
   await nbt.writeSettings?.(prepared);
   await nbt.write('armed', Buffer.from('1\n'));
   log(NAME + ' installed and armed.');
-  progress('restart');
 }
 
 async function uninstall(nbt, log = console.log) {

@@ -120,7 +120,6 @@ async function install(nbt, version, files, log = console.log, progress = () => 
   log(`Slot ${target.toUpperCase()} is complete and is used from the next start on.`);
   progress('guard');
   await finishInstall(nbt, log, slotDir);
-  progress('restart');
   return packageStatus(true, running, target, String(version));
 }
 

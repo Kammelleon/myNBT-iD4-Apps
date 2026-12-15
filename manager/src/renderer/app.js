@@ -6,11 +6,11 @@ const picker = byId('apps');
 const actions = [...document.querySelectorAll('[data-operation]')];
 const STEPS = {
   install: [['connect', 'Connect'], ['framework', 'Check head unit'], ['copy', 'Copy files'],
-    ['guard', 'Arm startup guard'], ['restart', 'Restart head unit']],
+    ['guard', 'Arm startup guard']],
   uninstall: [['connect', 'Connect'], ['remove', 'Disable loading']],
   download: [['download', 'Download']],
 };
-const BAR = { install: [8, 20, 35, 90, 100], uninstall: [20, 60] };
+const BAR = { install: [8, 20, 35, 90], uninstall: [20, 60] };
 let running = 'install';
 
 const states = new Map();
