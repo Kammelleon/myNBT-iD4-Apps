@@ -2,10 +2,10 @@
 // what the window learns about the two phone package slots
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
-const { RT, SLOT_FILE, SLOT_INFO, SLOT_LOADED, MAIN, REQUIRED } = require('#nbt/phone/paths');
+const { RT, SLOT_FILE, SLOT_INFO, SLOT_LOADED, RECORDS, MAIN, REQUIRED } = require('#nbt/phone/paths');
 const { PhoneRemote } = require('#nbt/phone/remote');
 const { refused, readsOnly } = require('#nbt/phone/command-safety');
-const { readSlots, removeSlot } = require('#nbt/phone/slots');
+const { readSlots, selectSlot, removeSlot } = require('#nbt/phone/slots');
 
 // files: path -> text on the pretend head unit; every command has to be one that only reads, unless changes are kept
 function headUnit(files, changes) {
@@ -71,4 +71,17 @@ test('the running slot and the only complete slot are not removed', async () => 
   await assert.rejects(removeSlot(headUnit(damaged, changes), 'a', () => {}), /no complete version/);
   await assert.rejects(removeSlot(headUnit(both, changes), '../x', () => {}), /Invalid slot/);
   assert.deepEqual(changes, []);
+});
+
+test('a slot that is not running starts afresh when it is selected, the running one keeps its record', async () => {
+  const files = { ...slot('a', 'v1'), ...slot('b', 'v2'), [SLOT_FILE]: 'a\n', [SLOT_INFO]: 'running=a\n' };
+  for (const [chosen, records] of [['a', []], ['b', ['rm -f ' + RECORDS.map(name => `'${RT}/slot-b/${name}'`).join(' ')]]]) {
+    const changes = [];
+    const nbt = headUnit({ ...files }, changes);
+    nbt.put = async (data, path) => { changes.push(`${path}=${data}`); };
+    await selectSlot(nbt, chosen, () => {});
+    assert.deepEqual(changes, [`${SLOT_FILE}=${chosen}\n`, ...records]);
+  }
+  const locked = headUnit({ ...files, [`${RT}/slot-b/installing`]: '' }, []);
+  await assert.rejects(selectSlot(locked, 'b', () => {}), /no complete version/);
 });

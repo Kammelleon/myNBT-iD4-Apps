@@ -5,7 +5,7 @@ const { loadPackage } = require('./payload');
 const { install } = require('./install');
 const { uninstall } = require('./uninstall');
 const { status } = require('./status');
-const { readSlots, removeSlot } = require('./slots');
+const { readSlots, selectSlot, removeSlot } = require('./slots');
 const { saveLogs } = require('./logs');
 
 module.exports = {
@@ -17,6 +17,7 @@ module.exports = {
   uninstall,
   status,
   readSlots,
+  selectSlot,
   removeSlot,
   saveLogs,
 };

@@ -94,7 +94,7 @@ function render() {
   releases.show(descriptor, { state: connected ? state : undefined, busy });
   const other = Boolean(descriptor.releases) && installed && releases.differs(descriptor, state.version);
   slots.show(descriptor, connected ? state : undefined, { busy, choose: render,
-    remove: consent && removeSlot });
+    start: consent && (slot => operate('select-slot', slot)), remove: consent && removeSlot });
   const repair = ['Repair required', 'Turned off', 'Incomplete'].includes(shown);
   // the version in use can also go into the other slot
   const spare = installed && !other && !repair && slots.takes(descriptor, state, releases.chosen(descriptor));
@@ -312,6 +312,9 @@ async function operate(operation, slot) {
       if (result?.restartRequired) {
         message('Restart required', 'info', 'Restart the NBT and reconnect to finish removal.');
       } else message('Uninstalled', 'good', descriptor.restartNote ?? '');
+    } else if (operation === 'select-slot') {
+      updateState(descriptor, result);
+      message('Slot ' + slot.toUpperCase() + ' selected', 'good', result.running === slot ? '' : 'Restart the head unit.');
     } else if (operation === 'remove-slot') {
       updateState(descriptor, result);
       message('Removed', 'good', 'Slot ' + slot.toUpperCase() + ' is empty now.');
@@ -322,7 +325,7 @@ async function operate(operation, slot) {
       message('Logs saved', 'good');
     }
   } catch (error) {
-    if ((operation === 'install' && ['copy', 'guard'].includes(progress)) || ['uninstall', 'remove-slot', 'status'].includes(operation)) {
+    if ((operation === 'install' && ['copy', 'guard'].includes(progress)) || ['uninstall', 'select-slot', 'remove-slot', 'status'].includes(operation)) {
       updateState(descriptor, { error: error.message });
     }
     byId('progress').hidden = true;
@@ -473,7 +476,9 @@ function confirmUninstall() {
 }
 
 byId('restart').addEventListener('click', async () => {
-  if (busy || !connected || !await confirmed('restart')) return;
+  if (busy || !connected) return;
+  byId('restart-slot').textContent = [...states.values()].map(slots.startText).find(Boolean) ?? '';
+  if (!await confirmed('restart')) return;
   busy = true;
   notice();
   connectionState('working', 'Restarting…');

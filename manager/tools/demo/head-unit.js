@@ -3,7 +3,7 @@
 const fs = require('node:fs/promises');
 const { join } = require('node:path');
 const { InstallError } = require('#nbt/errors');
-const { settings, installed, intoSlot, withoutSlot, restarted, stateOf, setState, wait } = require('./state');
+const { settings, installed, intoSlot, startFrom, withoutSlot, restarted, stateOf, setState, wait } = require('./state');
 
 const ENET = { name: 'Ethernet (ENET cable)', address: '169.254.10.20', linkLocal: true };
 const WIFI = { name: 'Wi-Fi', address: '192.168.1.23', linkLocal: false };
@@ -42,6 +42,11 @@ function demoApp(app) {
     fileCount: count,
     remote: session => session,
     readSlots: undefined,
+    async selectSlot(_nbt, slot, log) {
+      await wait(400);
+      log('[demo] selected slot ' + slot.toUpperCase());
+      return setState(app.id, startFrom(stateOf(app.id), slot));
+    },
     async removeSlot(_nbt, slot, log) {
       await wait(600);
       log('[demo] removed slot ' + slot.toUpperCase());

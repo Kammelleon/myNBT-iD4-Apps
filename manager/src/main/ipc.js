@@ -196,7 +196,7 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
     if (!app || !transport) throw new InstallError('Connect to the head unit first.');
     const nbt = app.remote(transport);
     const manager = manage(app, nbt, log);
-    if (['install', 'uninstall', 'remove-slot'].includes(operation)) {
+    if (['install', 'uninstall', 'select-slot', 'remove-slot'].includes(operation)) {
       if (!await consent.read()) throw new InstallError('Accept the disclaimer first.');
     }
     switch (operation) {
@@ -213,9 +213,12 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
         send('installer:progress', { step: 'remove' });
         return manager.write(operation);
       }
-      case 'remove-slot':
-        if (!app.removeSlot) throw new InstallError('Unknown installer operation.');
-        return withSlots(app, nbt, await manager.write(operation, () => app.removeSlot(nbt, slot, log)), log);
+      case 'select-slot':
+      case 'remove-slot': {
+        const change = operation === 'select-slot' ? app.selectSlot : app.removeSlot;
+        if (!change) throw new InstallError('Unknown installer operation.');
+        return withSlots(app, nbt, await manager.write(operation, () => change(nbt, slot, log)), log);
+      }
       case 'status':
         return withSlots(app, nbt, await manager.status(), log);
       case 'check-update': {

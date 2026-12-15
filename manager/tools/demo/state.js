@@ -50,6 +50,10 @@ function intoSlot(state, selected, version, { running = 'a', slots = [] } = {}) 
   return { ...state, selected, running, version: name, slots: content };
 }
 
+function startFrom(state, selected) {
+  return { ...state, selected, version: state.slots.find(({ slot }) => slot === selected).version };
+}
+
 function withoutSlot(state, slot) {
   const slots = state.slots.map(entry => entry.slot === slot ? { ...entry, state: 'empty', version: null } : entry);
   const kept = slots.find(entry => entry.slot !== slot);
@@ -91,4 +95,4 @@ function setState(id, state) {
 
 const wait = ms => new Promise(resolve => setTimeout(resolve, settings.speed === 'slow' ? ms * 4 : ms));
 
-module.exports = { CHOICES, RELEASES, settings, installed, intoSlot, withoutSlot, restarted, resetHeadUnit, stateOf, setState, wait };
+module.exports = { CHOICES, RELEASES, settings, installed, intoSlot, startFrom, withoutSlot, restarted, resetHeadUnit, stateOf, setState, wait };
