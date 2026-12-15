@@ -108,7 +108,8 @@ the head unit and installs them over the ENET cable in a few clicks.
 4. **Pick an app** and click **Install**. **Check for updates** compares the copy on the head unit with the one in
    the Manager and offers **Update** when they differ; **Uninstall** removes the app.
 5. **Restart the head unit** with **Restart NBT** under Disconnect. After the restart the app shows up in iDrive,
-   where its README says.
+   where its README says. Leave it on for two minutes: an app restarted or switched off sooner after its first start
+   stays off until you install it again. Several apps can share one restart.
 
 ## Android Auto and CarPlay
 

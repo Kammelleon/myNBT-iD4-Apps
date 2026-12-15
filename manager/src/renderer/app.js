@@ -229,7 +229,7 @@ async function operate(operation) {
       // the values just written are what the head unit has now
       updateState(descriptor, { ...(result ?? { installed: true, flags: { armed: true } }), ...settings });
       const note = descriptor.packageNote ? 'Restart iDrive, then hold BACK to open CarPlay or Android Auto.' :
-        'Restart the head unit to load the page.';
+        'Restart the head unit to load the page, then leave it on for two minutes.';
       finishProgress();
       message('Installed', 'good', descriptor.restartNote ?? note);
     } else if (operation === 'uninstall') {
