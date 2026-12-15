@@ -22,7 +22,7 @@
   }
 
   function optionText({ version, published, downloaded }, index) {
-    return [version, moment(published), index === 0 ? 'newest' : '', downloaded ? 'saved' : ''].filter(Boolean).join(' · ');
+    return [version, moment(published), index === 0 ? 'newest' : '', downloaded ? 'downloaded' : ''].filter(Boolean).join(' · ');
   }
 
   // Markdown as plain lines: links keep their text
@@ -71,8 +71,8 @@
     byId('release-note').textContent = listText(list, checking.has(app.id));
     byId('release-changes').hidden = !release?.notes;
     byId('release-notes').textContent = release ? plainNotes(release.notes) : '';
-    byId('release-download').disabled = busy || !release || release.downloaded;
-    byId('release-download').textContent = release?.downloaded ? 'On this PC' : 'Download for later';
+    byId('release-download').disabled = busy || !release;
+    byId('release-download').hidden = Boolean(release?.downloaded);
     const check = byId('release-check');
     check.disabled = busy || checking.has(app.id);
     check.setAttribute('aria-busy', String(checking.has(app.id)));
