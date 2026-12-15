@@ -7,9 +7,11 @@ const { ascii, strip, slotState, slotComplete, status } = require('./status');
 // the loader passes over a slot whose last start was never confirmed; some versions also keep a record of their starts
 async function slotStarts(nbt, folder) {
   if ((await nbt.read(`test ! -e '${folder}/${MARK}'`)).code !== 0) return false;
+  if ((await nbt.read(`test ! -e '${folder}/state'`)).code === 0) return true;
   const { code, stdout } = await nbt.read(`cat '${folder}/state'`);
-  if (code !== 0 || (await nbt.read(`test -e '${folder}/proven'`)).code === 0) return true;
-  return /^\S+ (1 [0-2]|0 0) [01]$/.test(strip(ascii(stdout)));
+  const record = code === 0 && /^(?:-|\d+-\d+) ([01]) ([0-2]) [01]\n$/.exec(ascii(stdout));
+  if (!record) return false;
+  return record[1] === '1' || record[2] === '0' || (await nbt.read(`test -e '${folder}/proven'`)).code === 0;
 }
 
 async function slotContent(nbt, slot, running, inUse) {

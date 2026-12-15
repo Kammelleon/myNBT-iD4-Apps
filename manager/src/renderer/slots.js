@@ -20,12 +20,12 @@
     return state === 'incomplete' ? name + ', incomplete' : name;
   }
 
-  // a slot in use is confirmed by its own plugin, or by the restart
-  const failed = ({ inUse, state, starts }) => state === 'ready' && !inUse && !starts;
+  // the active slot is confirmed by its own plugin, or by the restart
+  const failed = ({ active, state, starts }) => state === 'ready' && !active && !starts;
 
   function useText(state, entry) {
-    if (entry.inUse) return entry.slot === state.selected ? '' : 'In use until the restart';
     if (failed(entry)) return 'Failed to start';
+    if (entry.inUse) return entry.slot === state.selected ? '' : 'In use until the restart';
     return entry.slot === state.selected && startText(state) ? 'Starts after the restart' : '';
   }
 

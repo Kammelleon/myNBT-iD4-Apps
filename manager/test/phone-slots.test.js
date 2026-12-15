@@ -93,6 +93,7 @@ test('the only version that can start is not removed', async () => {
   assert.equal(await starts({ [b('unproven')]: '' }), false);
   assert.equal(await starts({ [b('state')]: '12-34 0 1 0\n' }), false);
   assert.equal(await starts({ [b('state')]: 'damaged' }), false);
+  assert.equal(await starts({ [b('state')]: '', [b('proven')]: '' }), false);
   assert.equal(await starts({ [b('state')]: '12-34 1 1 0\n' }), true);
   assert.equal(await starts({ [b('state')]: '- 0 0 0\n' }), true);
   assert.equal(await starts({ [b('state')]: '12-34 0 1 0\n', [b('proven')]: '' }), true);
