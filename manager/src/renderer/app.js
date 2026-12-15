@@ -100,7 +100,7 @@ function render() {
   const replace = other || updates.has(selected);
   update.hidden = Boolean(descriptor.releases) && !other;
   update.dataset.operation = replace ? 'replace' : 'check-update';
-  update.textContent = other && !releases.isUpdate(descriptor, state.version) ? 'Install this version' :
+  update.textContent = other && !releases.isUpdate(descriptor, state.version) ? 'Install selected version' :
     replace ? 'Update' : 'Check for updates';
   for (const action of actions) {
     const operation = action.dataset.operation;

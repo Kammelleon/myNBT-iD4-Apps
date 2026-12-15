@@ -8,7 +8,7 @@ it from that project's GitHub releases.
   installed until you press **Install** or **Update**.
 - **Download:** the package comes from the project's own releases and has to match the SHA-256 checksum GitHub publishes
   for it. **Download for later** keeps it on the PC, so you can install it in the car without the internet.
-- **Going back:** pick an older version in the list and press **Install this version**.
+- **Going back:** pick an older version in the list and press **Install selected version**.
 - **Problems in the app itself** belong to [its project](https://github.com/valinet/nbt-aacp/discussions); problems
   with downloading or installing it belong here.
 
