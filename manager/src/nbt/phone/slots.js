@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // what each of the two phone package slots holds, which one is in use now, and changing the others
 const { InstallError } = require('#nbt/errors');
-const { RT, PLUGIN, SLOT_FILE, SLOT_LOADED, MAIN } = require('./paths');
+const { RT, PLUGIN, SLOT_FILE, SLOT_LOADED, PLUGIN_LOG, MAIN } = require('./paths');
 const { ascii, strip, slotState, slotComplete, slotStarts, status } = require('./status');
 
 async function slotContent(nbt, slot, running, inUse) {
@@ -35,8 +35,12 @@ async function runningSlot(nbt, state, existing) {
     // an older package without slots, or a first install that stopped before any slot: no slot can be running
     const slots = `test -d '${RT}/slot-a' -o -d '${RT}/slot-b'`;
     if ((await nbt.read(slots)).code === 1) return null;
-    // without the loader nothing starts from a slot: a first install or an uninstall that stopped half way
-    if ((await nbt.read(`test ! -e '${PLUGIN}/libNbtAndroidAuto.so'`)).code === 0) return null;
+    // programs still in the runtime folder itself: the upgrade of an older package stopped half way
+    if ((await nbt.read(`test -f '${RT}/native_service'`)).code === 0) return null;
+    // without the loader nothing starts from a slot: a first install or an uninstall that stopped half way. A plugin
+    // loaded before that uninstall goes on using its slot until the restart
+    const absent = `test ! -e '${PLUGIN}/libNbtAndroidAuto.so' && test ! -e '${PLUGIN_LOG}'`;
+    if ((await nbt.read(absent)).code === 0) return null;
   }
   throw new InstallError('Cannot identify the running phone slot. Restart the NBT and reconnect.');
 }

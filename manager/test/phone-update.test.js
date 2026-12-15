@@ -36,12 +36,13 @@ test('unsupported platforms and NbtAad stop before package writes', async () => 
   }
 });
 
-const loader = `test ! -e '${PLUGIN}/libNbtAndroidAuto.so'`;
+const loader = `test ! -e '${PLUGIN}/libNbtAndroidAuto.so' && test ! -e '/fs/ram3/nbt-aa-plugin.log'`;
+const flat = `test -f '${RT}/native_service'`;
 
 test('missing information blocks writes and the loaded record protects a live slot', async () => {
   const slots = `test -d '${RT}/slot-a' -o -d '${RT}/slot-b'`;
   const unknown = simulate(cmd => cmd.includes(SLOT_INFO) ? answer('', 1) : cmd === slots ? answer() :
-    cmd === loader ? answer('', 1) : undefined);
+    cmd === loader || cmd === flat ? answer('', 1) : undefined);
   await assert.rejects(unknown.run(), /Cannot identify/);
   assert.ok(!unknown.calls.some(cmd => cmd.startsWith('mkdir')));
   const loaded = simulate(cmd => {
@@ -64,10 +65,19 @@ test('a package without slots, as older versions installed it, can be upgraded',
 test('slots without the loader, left by a first install or an uninstall that stopped, can be installed again', async () => {
   const slots = `test -d '${RT}/slot-a' -o -d '${RT}/slot-b'`;
   const { calls, run } = simulate(cmd => cmd.includes(SLOT_INFO) ? answer('', 1) : cmd === slots ? answer() :
-    cmd === loader ? answer() : undefined);
+    cmd === flat ? answer('', 1) : cmd === loader ? answer() : undefined);
   const outcome = await run().then(() => null, error => error);
   assert.ok(!/Cannot identify/.test(outcome?.message ?? ''), outcome?.message);
   assert.ok(calls.includes(loader));
+});
+
+test('an upgrade of a package without slots that stopped half way can be repeated', async () => {
+  const slots = `test -d '${RT}/slot-a' -o -d '${RT}/slot-b'`;
+  const { calls, run } = simulate(cmd => cmd.includes(SLOT_INFO) ? answer('', 1) : [slots, flat].includes(cmd) ? answer() :
+    cmd === loader ? answer('', 1) : undefined);
+  const outcome = await run().then(() => null, error => error);
+  assert.ok(!/Cannot identify/.test(outcome?.message ?? ''), outcome?.message);
+  assert.ok(calls.includes(flat));
 });
 
 test('a loader choice after the initial read aborts before changing slot contents', async () => {
