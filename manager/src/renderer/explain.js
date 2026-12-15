@@ -33,7 +33,7 @@
     [/^Unknown package format\. (.*)/, (_, advice) => ['This version can\'t be installed', advice]],
     [/^Install \S+ before/, () => ['Install the app first', 'This needs the app on the head unit.']],
     [/log unavailable/, () => ['No log yet', 'Open the app in iDrive once, then save the logs again.']],
-    [/^Command failed/, () => ['The head unit refused a command', 'Nothing else was changed.']],
+    [/^Command failed/, () => ['The head unit refused a command', 'Check the status before you try again.']],
     [/^Another operation is in progress/, () => ['Still busy', 'Wait for the current step to finish.']],
   ];
 
