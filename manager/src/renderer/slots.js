@@ -78,6 +78,7 @@
       title.append(chip);
     }
     const use = line(useText(state, entry), 'small');
+    use.classList.toggle('next', !entry.inUse && !failed(entry));
     label.append(input, title, line(contentText(entry), 'span'), use);
     const name = 'slot ' + entry.slot.toUpperCase();
     const links = document.createElement('div');
