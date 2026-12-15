@@ -37,7 +37,7 @@ const states = new Map();
 
 function installed(id, flags = {}, version = settings.phone === 'older' ? RELEASES[1].version : RELEASES[0].version) {
   const state = { installed: true, flags: { armed: true, disabled: false, idle: false, ...flags } };
-  return id === 'android-auto-and-carplay' ? { ...state, selected: 'a', running: 'a', version: version + '+CLEAN' } : state;
+  return id === 'android-auto-and-carplay' ? { ...state, selected: 'a', running: 'a', version: version.replace(/\+CLEAN$/, '') + '+CLEAN' } : state;
 }
 
 const STARTS = {
