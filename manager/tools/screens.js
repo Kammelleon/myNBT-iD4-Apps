@@ -7,6 +7,7 @@ const { setTimeout: delay } = require('node:timers/promises');
 const { registerHandlers } = require('#main/ipc');
 const { openWindow } = require('#main/window');
 const { FILES, DIRECTORY, FRAMEWORK } = require('#boost/paths');
+const { demoDownloads } = require('./demo/downloads');
 const { FakeHeadUnit } = require('./fake-head-unit');
 const { elf, fakePayload } = require('./fake-payload');
 
@@ -32,7 +33,7 @@ async function screenshots() {
     await fake.seed();
     await fakePayload(join(payload, 'boost-and-torque'));
     registerHandlers({
-      root, payload, userData: consent,
+      root, payload, userData: consent, downloads: demoDownloads(),
       findHeadUnit: async () => null,
       connectHeadUnit: async ({ user, host, port }, log) => {
         log('SSH ' + user + '@' + host + ':' + port + '  host key ssh-rsa ' + '0'.repeat(32));

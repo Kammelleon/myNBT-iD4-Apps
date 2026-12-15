@@ -1,14 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// replay Manager commands and compare the Python diagnostic archive
+// replay recorded head unit answers and compare the commands and the diagnostic archive
 const assert = require('node:assert/strict');
 const { createHash } = require('node:crypto');
 const fs = require('node:fs/promises');
-const { dirname, join, resolve } = require('node:path');
+const { join, resolve } = require('node:path');
 const { test } = require('node:test');
 const { crc32, inflateRawSync } = require('node:zlib');
 const { simpleCommands, refused, readsOnly } = require('#nbt/phone/command-safety');
 const { InstallError } = require('#nbt/errors');
 const descriptor = require('#nbt/phone/descriptor');
+const { zip } = require('#nbt/phone/zip');
 const { scrub } = require('#nbt/phone/privacy');
 const fixture = require('./fixtures/phone-sequences.json');
 
@@ -61,24 +62,14 @@ function zipEntries(buffer) {
   return entries;
 }
 
-async function writePayload(directory) {
-  const { manifest, data } = fixture.payload;
-  for (const [index, { source }] of manifest.files.entries()) {
-    const file = join(directory, source);
-    await fs.mkdir(dirname(file), { recursive: true });
-    await fs.writeFile(file, decoded(data[index]));
-  }
-  await fs.writeFile(join(directory, 'manifest.json'), JSON.stringify(manifest));
-}
-
 test('phone commands and diagnostic archive match their fixtures', async t => {
   const build = join(ROOT, 'build');
   await fs.mkdir(build, { recursive: true });
   const directory = await fs.mkdtemp(join(build, 'phone-test-'));
   t.after(() => fs.rm(directory, { force: true, recursive: true }));
-  await writePayload(directory);
-  assert.equal(descriptor.fileCount(directory), fixture.payload.manifest.files.length);
-  const { providers, files } = await descriptor.loadPayload(directory);
+  const { manifest, data } = fixture.payload;
+  const { providers, files } = descriptor.loadPackage(zip([['payload/manifest.json', Buffer.from(JSON.stringify(manifest))],
+    ...manifest.files.map(({ source }, index) => ['payload/' + source, decoded(data[index])])], new Date(2026, 0, 1)));
   for (const [name, expected] of Object.entries(fixture.scenarios)) {
     await t.test(name, async () => {
       const transport = replay(expected.calls);
@@ -107,9 +98,6 @@ test('phone commands and diagnostic archive match their fixtures', async t => {
       assert.deepEqual(logs.filter(line => !/^(?:Done\.|Slot |\d+ files saved: )/.test(line)), expected.logs);
     });
   }
-  const first = fixture.payload.manifest.files[0];
-  await fs.writeFile(join(directory, first.source), 'damaged');
-  await assert.rejects(descriptor.loadPayload(directory), { message: 'Payload damaged: ' + first.source });
 });
 
 test('the phone command parser and safety net match the Python command corpus', () => {

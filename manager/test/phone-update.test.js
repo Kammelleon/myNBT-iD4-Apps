@@ -1,10 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// slot races, compatibility and update checks against recorded phone payloads
+// slot races and compatibility against recorded phone payloads
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const phone = require('#nbt/phone/descriptor');
 const { SLOT_INFO, SLOT_LOADED, SLOT_FILE, PLUGIN, RT } = require('#nbt/phone/paths');
-const { posixCksum } = require('#nbt/cksum');
 const { payload, scenarios } = require('./fixtures/phone-sequences.json');
 
 const quiet = () => {};
@@ -74,30 +73,4 @@ test('failed final loader verification keeps the slot locked and unselected', as
   });
   await assert.rejects(run(), /loader verification/);
   assert.ok(!calls.some(cmd => cmd.includes(SLOT_FILE + '.tmp') || /^rm -f .*installing/.test(cmd)));
-});
-
-function check(boot, mismatch, complete = true) {
-  const remote = phone.remote({
-    async execute(cmd) {
-      if (cmd.includes(SLOT_INFO)) return answer('running=a\nselected=' + boot);
-      if (cmd.includes('/version')) return answer('v');
-      if (cmd.includes('/installing')) return answer('', complete ? 0 : 1);
-      if (cmd.includes(SLOT_FILE + "'")) return answer('b');
-      if (cmd.startsWith('test -d')) return answer();
-      if (!cmd.startsWith('cksum')) return answer('', 1);
-      return answer(files.map(({ target, data }) => {
-        const path = target.replace('{slot}', RT + '/slot-b');
-        return [path.includes(mismatch) ? -1 : posixCksum(data), data.length, path].join(' ');
-      }).join('\n'));
-    },
-  });
-  return phone.checkUpdate(remote, { providers: 'v', files }, quiet);
-}
-
-test('only a complete matching pending build is current, fallback enables repair', async () => {
-  assert.equal((await check('a')).current, true);
-  assert.equal((await check('b')).current, false);
-  assert.equal((await check('a', 'libNbtAndroidAuto.so')).current, false);
-  assert.equal((await check('a', 'native_service')).current, false);
-  assert.equal((await check('a', undefined, false)).current, false);
 });

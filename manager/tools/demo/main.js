@@ -7,6 +7,7 @@ const { registerHandlers } = require('#main/ipc');
 const { openWindow } = require('#main/window');
 const { discoverApps } = require('#main/apps');
 const { CHOICES, settings, resetHeadUnit } = require('./state');
+const { demoDownloads } = require('./downloads');
 const { adapters, connect, demoApp, restart, search } = require('./head-unit');
 
 const root = process.cwd();
@@ -59,7 +60,7 @@ app.whenReady().then(() => {
   const apps = new Map([...discoverApps(root)].map(([id, entry]) => [id, demoApp(entry)]));
   const ids = [...apps.keys()];
   resetHeadUnit(ids);
-  registerHandlers({ root, payload: join(root, 'build/payload'), userData, apps,
+  registerHandlers({ root, payload: join(root, 'build/payload'), userData, apps, downloads: demoDownloads(),
     lock: (_session, action) => action(),
     manage: (entry, session, log) => ({
       status: () => entry.status(session, log),

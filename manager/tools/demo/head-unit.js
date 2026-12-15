@@ -42,6 +42,7 @@ function demoApp(app) {
     fileCount: count,
     remote: session => session,
     loadPayload: async () => ({ providers: [], files: {} }),
+    loadPackage: version => ({ providers: version, files: [] }),
     async status(_nbt, log) {
       await wait(200);
       const state = stateOf(app.id);
@@ -49,7 +50,7 @@ function demoApp(app) {
       if (state.error) throw new InstallError(state.error);
       return state;
     },
-    async install(_nbt, _providers, _files, log, progress) {
+    async install(_nbt, version, _files, log, progress) {
       progress('framework');
       await wait(600);
       if (settings.operation === 'unsupported') {
@@ -59,7 +60,7 @@ function demoApp(app) {
       progress('guard');
       await wait(500);
       progress('restart');
-      return setState(app.id, installed(app.id));
+      return setState(app.id, installed(app.id, {}, version));
     },
     async checkUpdate(_nbt, _payload, log) {
       await wait(900);

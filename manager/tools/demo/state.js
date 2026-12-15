@@ -17,18 +17,27 @@ const CHOICES = {
     ['mismatch', 'A file does not copy correctly']]],
   update: ['Check for updates', [
     ['current', 'The head unit has the latest version'], ['older', 'The head unit has an older version']]],
+  phone: ['Android Auto and CarPlay version (applies on the next Connect)', [
+    ['older', 'An older release'], ['current', 'The newest release']]],
+  internet: ['Internet', [
+    ['ok', 'GitHub answers'], ['offline', 'No internet'], ['damaged', 'A download arrives damaged']]],
   restart: ['Restart NBT', [['ok', 'The head unit restarts'], ['refused', 'The head unit refuses the restart']]],
   adapters: ['Network adapters', [
     ['one', 'One ENET adapter'], ['two', 'ENET and Wi-Fi'], ['none', 'Wi-Fi only, no ENET']]],
   speed: ['Speed', [['normal', 'Normal'], ['slow', 'Slow, to watch every step']]],
 };
 
+const RELEASES = ['2026.12.14.48-be19f03d', '2026.12.12.45-0a1b2c3d', '2026.12.10.41-4e5f6a7b'].map((version, index) => ({
+  version, published: `2026-12-${14 - index * 2}T12:00:00Z`, size: 2500000,
+  notes: `Demo notes of ${version}.\n\n- a change\n- another change`,
+}));
+
 const settings = Object.fromEntries(Object.entries(CHOICES).map(([key, [, list]]) => [key, list[0][0]]));
 const states = new Map();
 
-function installed(id, flags = {}) {
+function installed(id, flags = {}, version = settings.phone === 'older' ? RELEASES[1].version : RELEASES[0].version) {
   const state = { installed: true, flags: { armed: true, disabled: false, idle: false, ...flags } };
-  return id === 'android-auto-and-carplay' ? { ...state, selected: 'a', running: 'a', version: '2026.12.13.1' } : state;
+  return id === 'android-auto-and-carplay' ? { ...state, selected: 'a', running: 'a', version: version + '+CLEAN' } : state;
 }
 
 const STARTS = {
@@ -55,4 +64,4 @@ function setState(id, state) {
 
 const wait = ms => new Promise(resolve => setTimeout(resolve, settings.speed === 'slow' ? ms * 4 : ms));
 
-module.exports = { CHOICES, settings, installed, resetHeadUnit, stateOf, setState, wait };
+module.exports = { CHOICES, RELEASES, settings, installed, resetHeadUnit, stateOf, setState, wait };

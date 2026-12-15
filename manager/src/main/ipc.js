@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-const { BrowserWindow, dialog, ipcMain } = require('electron');
+const { BrowserWindow, dialog, ipcMain, net } = require('electron');
 const { join } = require('node:path');
 const { DEFAULT_HOST, connect } = require('#nbt/ssh');
 const { discover, isLinkLocal, listAdapters } = require('#nbt/discover');
@@ -9,9 +9,11 @@ const { discoverApps } = require('./apps');
 const { checkPageUpdate } = require('#nbt/page-update');
 const { exclusive, removal } = require('#nbt/operations');
 const { restartHeadUnit } = require('#nbt/restart');
+const { releaseStore } = require('./releases');
 
 function registerHandlers({ root, payload, userData, apps = discoverApps(root), connectHeadUnit = connect,
-  findHeadUnit = discover, adapters = listAdapters, restart = restartHeadUnit, lock = exclusive, manage = removal }) {
+  findHeadUnit = discover, adapters = listAdapters, restart = restartHeadUnit, lock = exclusive, manage = removal,
+  downloads = releaseStore({ folder: join(userData, 'packages'), fetch: (url, options) => net.fetch(url, options) }) }) {
   const consent = consentStore(userData);
   let transport;
   let transportFrom;
@@ -44,8 +46,8 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
     version: require(join(root, 'package.json')).version,
     host: DEFAULT_HOST,
     apps: [...apps.values()].map(({ id, name, description, image, engine, controlUnit, settingsFields, fileCount,
-      payloadFolder, packageNote, restartNote }) => ({
-      id, name, description, image, engine, controlUnit, settingsFields, payloadFolder, packageNote, restartNote,
+      payloadFolder, packageNote, restartNote, releases }) => ({
+      releases, id, name, description, image, engine, controlUnit, settingsFields, payloadFolder, packageNote, restartNote,
       fileCount: typeof fileCount === 'function' ? fileCount(join(payload, payloadFolder ?? id)) : fileCount,
     })),
   }));
@@ -73,6 +75,28 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
   }, true);
 
   handle('installer:search-cancel', async () => search?.abort());
+
+  function released(id) {
+    const app = apps.get(id);
+    if (!app?.releases) throw new InstallError('Unknown installer operation.');
+    return app;
+  }
+
+  handle('installer:releases', async ({ id, refresh }) => downloads.list(released(id), refresh === true));
+
+  handle('installer:download', async ({ id, version }, { log, send }) => {
+    const app = released(id);
+    app.loadPackage(await downloads.load(app, version, log, part => send('installer:progress', { step: 'download', part })));
+    return downloads.list(app);
+  }, true);
+
+  // a page comes with this build; a phone package comes from its project's releases
+  async function bundle(app, version, log, send) {
+    if (!app.releases) return app.loadPayload(join(payload, app.payloadFolder ?? app.id), true);
+    send('installer:progress', { step: 'download', part: 0 });
+    return app.loadPackage(await downloads.load(app, version, log, part =>
+      send('installer:progress', { step: 'download', part })));
+  }
 
   handle('installer:disconnect', async (_args, { log }) => {
     const session = transport;
@@ -140,7 +164,7 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
     return Object.fromEntries(states);
   }, true);
 
-  handle('installer:operate', async ({ id, operation, settings }, { log, send, event }) => {
+  handle('installer:operate', async ({ id, operation, settings, version }, { log, send, event }) => {
     const app = apps.get(id);
     if (!app || !transport) throw new InstallError('Connect to the head unit first.');
     const nbt = app.remote(transport);
@@ -150,10 +174,11 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
     }
     switch (operation) {
       case 'install': {
+        const { providers, files } = await bundle(app, version, log, send);
         send('installer:progress', { step: 'connect' });
-        const { providers, files } = await app.loadPayload(join(payload, app.payloadFolder ?? id), true);
         return manager.write(operation, () => app.install(nbt, providers, files, log, (step, copied) =>
-          send('installer:progress', { step, copied }), app.payloadFolder === 'phone' ? undefined : settings));
+          send('installer:progress', { step, copied, total: files.length }),
+        app.payloadFolder === 'phone' ? undefined : settings));
       }
       case 'uninstall': {
         send('installer:progress', { step: 'connect' });
@@ -163,8 +188,8 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
       case 'status':
         return manager.status();
       case 'check-update': {
-        const bundle = await app.loadPayload(join(payload, app.payloadFolder ?? id), true);
-        const result = app.checkUpdate ? await app.checkUpdate(nbt, bundle, log) : await checkPageUpdate(nbt, bundle.files);
+        const pack = await bundle(app, version, log, send);
+        const result = app.checkUpdate ? await app.checkUpdate(nbt, pack, log) : await checkPageUpdate(nbt, pack.files);
         log(app.name + (result.current ? ' is up to date.' : ': a different version is available.'));
         return result;
       }

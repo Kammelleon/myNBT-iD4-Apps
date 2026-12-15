@@ -5,6 +5,14 @@ const { pathToFileURL } = require('node:url');
 
 const FIELDS = ['name', 'description', 'image', 'license'];
 
+// an app can be installed from the releases its own project publishes on GitHub, instead of from this build
+function releaseSource(id, { repository, asset }) {
+  if (!/^[A-Za-z0-9-]+\/[A-Za-z0-9._-]+$/.test(repository ?? '') || !/^[A-Za-z0-9._-]+\.zip$/.test(asset ?? '')) {
+    throw new Error(id + '/app.json: bad releases');
+  }
+  return { repository, asset };
+}
+
 // every apps/<id>/app.json is one app; an app without an installer yet is not offered
 function readApp(root, id) {
   const folder = join(root, 'apps', id);
@@ -22,7 +30,8 @@ function readApp(root, id) {
   const engine = typeof entry.engine === 'string' && entry.engine ? entry.engine : undefined;
   const controlUnit = engine && typeof entry.controlUnit === 'string' && entry.controlUnit ? entry.controlUnit : undefined;
   const order = Number.isInteger(entry.order) ? entry.order : Infinity;
-  return { ...installer, id, name, description, license, engine, controlUnit, order,
+  const releases = entry.releases && releaseSource(id, entry.releases);
+  return { ...installer, id, releases, name, description, license, engine, controlUnit, order,
     image: pathToFileURL(join(root, image)).href };
 }
 

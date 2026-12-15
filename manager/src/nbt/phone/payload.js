@@ -1,76 +1,68 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// verify the phone manifest before sending any commands
-const { readFileSync } = require('node:fs');
-const { readFile, realpath } = require('node:fs/promises');
+// read and verify a phone release package before sending any commands
 const { createHash } = require('node:crypto');
-const { join, relative, isAbsolute, sep } = require('node:path');
 const { InstallError } = require('#nbt/errors');
-const { RT, PLUGIN, SLOT_FILES, RT_FILES, REQUIRED } = require('./paths');
+const { entries: unzip } = require('#nbt/zip-entries');
+const { RT, PLUGIN, LOCK, RECORDS, REQUIRED } = require('./paths');
 
-const OLD_PAYLOAD = 'The package is from before the slots (2026-12-06): rebuild it with make_payload.py.';
-const components = path => typeof path === 'string' && path.split('/').every(part =>
-  part.length && !/[^a-zA-Z0-9._-]/.test(part) && part !== '.' && part !== '..');
-
+const LARGEST = 32 * 1024 * 1024;
+const MANIFEST = /^([^/]+\/)?payload\/manifest\.json$/;
+const NAME = /^[a-zA-Z0-9][a-zA-Z0-9._-]*$/;
 const LOADER = [PLUGIN + '/libNbtAndroidAuto.so', PLUGIN + '/NbtAndroidAuto.manifest'];
-const KNOWN = new Set([...LOADER, ...SLOT_FILES.map(name => '{slot}/' + name), ...RT_FILES.map(name => RT + '/' + name)]);
+// what the installer and the driver's settings write; a package must not decide or replace them
+const RESERVED = new Set([LOCK, ...RECORDS, 'version', 'slot', 'disabled', 'boot.guard', 'gateway', 'vid.dpi']);
 
-// only the files make_payload.py produces, each with a mode and content
-function validEntry({ source, target, mode, data }) {
-  return components(source) && typeof mode === 'string' && /^[0-7]{3,4}$/.test(mode) && data.length > 0 &&
-    KNOWN.has(target);
+// a program or data file of the slot, the loader pair, or a picture or font both slots share; a setting is never
+// part of a package
+function validTarget(target) {
+  if (typeof target !== 'string') return false;
+  if (LOADER.includes(target)) return true;
+  const slot = target.startsWith('{slot}/') ? target.slice('{slot}/'.length) : undefined;
+  if (slot !== undefined) return NAME.test(slot) && !RESERVED.has(slot);
+  const shared = target.startsWith(RT + '/') ? target.slice(RT.length + 1) : '';
+  return NAME.test(shared) && /\.(png|font)$/.test(shared);
 }
 
-function checkComplete(entries) {
-  const targets = entries.map(entry => entry.target);
+function checkComplete(files) {
+  const targets = files.map(file => file.target);
   const missing = [...LOADER, ...REQUIRED.map(name => '{slot}/' + name)].filter(target => !targets.includes(target));
-  if (missing.length) throw new InstallError('Invalid payload: missing ' + missing.join(', '));
-  if (new Set(targets).size !== targets.length) throw new InstallError('Invalid payload: a target is listed twice');
+  if (missing.length) throw new InstallError('Invalid package: missing ' + missing.join(', '));
+  if (new Set(targets).size !== targets.length) throw new InstallError('Invalid package: a target is listed twice');
 }
 
-async function loadPayload(directory) {
-  const manifestPath = join(directory, 'manifest.json');
-  let manifest;
+function parse(bytes) {
   try {
-    manifest = JSON.parse(await readFile(manifestPath, 'utf8'));
+    const contents = unzip(bytes, LARGEST, LARGEST);
+    const name = [...contents.keys()].find(path => MANIFEST.test(path));
+    if (!name) throw new Error('no payload/manifest.json');
+    const manifest = JSON.parse(contents.get(name).toString('utf8'));
+    return { contents, manifest, folder: name.slice(0, -'manifest.json'.length) };
   } catch (error) {
-    if (error.code === 'ENOENT') throw new InstallError('Payload missing: ' + manifestPath);
-    throw error;
-  }
-  const root = await realpath(directory);
-  const entries = [];
-  for (const entry of manifest.files) {
-    if (!components(entry.source)) throw new InstallError('Invalid payload source: ' + entry.source);
-    const path = await realpath(join(root, entry.source));
-    const local = relative(root, path);
-    if (!local || isAbsolute(local) || local === '..' || local.startsWith('..' + sep)) {
-      throw new InstallError('Invalid payload source: ' + entry.source);
-    }
-    const data = await readFile(path);
-    if (createHash('sha256').update(data).digest('hex') !== entry.sha256) {
-      throw new InstallError('Payload damaged: ' + entry.source);
-    }
-    entries.push({ ...entry, data });
-  }
-  if (manifest.layout !== 'slots') throw new InstallError(OLD_PAYLOAD);
-  for (const entry of entries) {
-    if (!validEntry(entry)) throw new InstallError('Invalid payload target or mode: ' + entry.target);
-  }
-  checkComplete(entries);
-  const version = manifest.version ?? '?';
-  if (typeof version !== 'string' || /[^\x20-\x7e]/.test(version)) {
-    throw new InstallError('Invalid payload version: ' + version);
-  }
-  return { providers: version, files: entries };
-}
-
-function fileCount(directory) {
-  try {
-    const manifest = JSON.parse(readFileSync(join(directory, 'manifest.json'), 'utf8'));
-    return Array.isArray(manifest.files) ? manifest.files.length : 0;
-  } catch (error) {
-    if (error.code === 'ENOENT' || error instanceof SyntaxError) return 0;
-    throw error;
+    throw new InstallError('Package damaged: ' + error.message);
   }
 }
 
-module.exports = { loadPayload, fileCount };
+function loadPackage(bytes) {
+  const { contents, manifest, folder } = parse(bytes);
+  if (manifest?.layout !== 'slots' || !Array.isArray(manifest.files)) {
+    throw new InstallError('Unknown package format. This version needs a newer Apps Manager, or is too old for it.');
+  }
+  const { version } = manifest;
+  if (typeof version !== 'string' || !/^[\x21-\x7e]{1,64}$/.test(version)) {
+    throw new InstallError('Invalid package version: ' + version);
+  }
+  const files = manifest.files.map(({ source, target, mode, sha256 }) => {
+    const data = typeof source === 'string' ? contents.get(folder + source) : undefined;
+    if (!data?.length || createHash('sha256').update(data).digest('hex') !== sha256) {
+      throw new InstallError('Package damaged: ' + source);
+    }
+    if (!validTarget(target) || !/^[0-7]{3}$/.test(mode)) {
+      throw new InstallError('Invalid package target or mode: ' + target);
+    }
+    return { source, target, mode, data };
+  });
+  checkComplete(files);
+  return { providers: version, files };
+}
+
+module.exports = { loadPackage };

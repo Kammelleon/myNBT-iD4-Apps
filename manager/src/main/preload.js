@@ -22,6 +22,8 @@ contextBridge.exposeInMainWorld('installer', {
   onSearchProgress: callback => listen('search-progress', callback),
   consent: checks => invoke('consent', checks),
   operate: options => invoke('operate', options),
+  releases: options => invoke('releases', options),
+  download: options => invoke('download', options),
   onLog: callback => listen('log', callback),
   onProgress: callback => listen('progress', callback),
   onDisconnect: callback => listen('disconnected', callback),

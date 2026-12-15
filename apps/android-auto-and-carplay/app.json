@@ -4,5 +4,9 @@
   "image": "docs/images/android-auto-and-carplay.png",
   "order": 1,
   "license": "GPL-3.0-only AND PolyForm-Noncommercial-1.0.0",
-  "installer": "installer/descriptor.js"
+  "installer": "installer/descriptor.js",
+  "releases": {
+    "repository": "valinet/nbt-aacp",
+    "asset": "-python.zip"
+  }
 }

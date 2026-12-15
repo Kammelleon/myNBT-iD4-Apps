@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// unpacks a small zip archive completely, so a damaged one is noticed before it reaches the head unit
+// unpacks a zip archive completely, so a damaged one is noticed before it reaches the head unit
 const { crc32, inflateRawSync } = require('node:zlib');
 
 const LIMIT = 65536;
 
-function entries(data, limit = LIMIT) {
+function entries(data, limit = LIMIT, largest = LIMIT) {
   const end = data.length - 22;
   if (data.length > limit) throw new Error('too large');
   if (end < 0 || data.readUInt32LE(end) !== 0x06054b50) throw new Error('no end record');
@@ -22,7 +22,7 @@ function entries(data, limit = LIMIT) {
     const start = local + 30 + data.readUInt16LE(local + 26) + data.readUInt16LE(local + 28);
     if (start + packed > end) throw new Error('entry past the directory');
     const stored = data.subarray(start, start + packed);
-    const contents = method === 8 ? inflateRawSync(stored, { maxOutputLength: LIMIT }) : stored;
+    const contents = method === 8 ? inflateRawSync(stored, { maxOutputLength: largest }) : stored;
     if (contents.length !== data.readUInt32LE(entry + 24) || crc32(contents) !== data.readUInt32LE(entry + 16)) {
       throw new Error('checksum of ' + name);
     }

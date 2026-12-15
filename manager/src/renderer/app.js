@@ -8,6 +8,7 @@ const STEPS = {
   install: [['connect', 'Connect'], ['framework', 'Check head unit'], ['copy', 'Copy files'],
     ['guard', 'Arm startup guard'], ['restart', 'Restart head unit']],
   uninstall: [['connect', 'Connect'], ['remove', 'Disable loading']],
+  download: [['download', 'Download']],
 };
 const BAR = { install: [8, 20, 35, 90, 100], uninstall: [20, 60] };
 let running = 'install';
@@ -38,7 +39,7 @@ function updateState(descriptor, state) {
   }
 }
 
-function summary(state) {
+function summary(state, app) {
   if (!connected) return 'Not connected';
   if (!state || state.error) return 'Status unavailable';
   if (state.restartRequired) return 'Restart required';
@@ -47,7 +48,8 @@ function summary(state) {
   if (!state.installed) return 'Not installed';
   // install writes armed last, so a folder without it is an install or uninstall that did not finish
   if (!state.flags?.armed) return 'Incomplete';
-  return state.flags?.idle ? 'Not started' : 'Installed';
+  if (state.flags?.idle) return 'Not started';
+  return app && releases.state(app, state.version) === 'older' ? 'Update available' : 'Installed';
 }
 
 
@@ -56,11 +58,11 @@ function render() {
   const state = appState();
   const installed = connected && state?.installed === true;
   for (const card of document.querySelectorAll('.app-card')) {
-    const status = summary(states.get(card.dataset.id));
+    const status = summary(states.get(card.dataset.id), apps.find(({ id }) => id === card.dataset.id));
     const label = card.querySelector('.app-status');
     // every tile would say Not connected, so the status appears only with a head unit
     label.textContent = connected ? status : '';
-    label.dataset.tone = status === 'Installed' ? 'good' :
+    label.dataset.tone = ['Installed', 'Update available'].includes(status) ? 'good' :
       ['Restart required', 'Repair required', 'Turned off', 'Incomplete', 'Not started'].includes(status) ? 'bad' : '';
     card.disabled = busy;
   }
@@ -87,14 +89,19 @@ function render() {
   slot.textContent = slot.hidden ? '' : 'Selected slot ' + state.selected.toUpperCase() +
     ', running slot ' + (state.running?.toUpperCase() ?? 'none') + (state.version ? ', version ' + state.version : '');
   badge.hidden = !connected;
-  badge.textContent = summary(state);
-  const shown = summary(state);
-  badge.dataset.tone = shown === 'Installed' ? 'good' :
+  const shown = summary(state, descriptor);
+  badge.textContent = shown;
+  badge.dataset.tone = ['Installed', 'Update available'].includes(shown) ? 'good' :
     ['Restart required', 'Repair required', 'Turned off', 'Incomplete', 'Not started', 'Status unavailable']
       .includes(shown) ? 'bad' : '';
   const update = byId('update');
-  update.dataset.operation = updates.has(selected) ? 'replace' : 'check-update';
-  update.textContent = updates.has(selected) ? 'Update' : 'Check for updates';
+  releases.show(descriptor, { installed: connected ? state?.version : undefined, busy });
+  const other = Boolean(descriptor.releases) && installed && releases.differs(descriptor, state.version);
+  const replace = other || updates.has(selected);
+  update.hidden = Boolean(descriptor.releases) && !other;
+  update.dataset.operation = replace ? 'replace' : 'check-update';
+  update.textContent = other && !releases.isUpdate(descriptor, state.version) ? 'Install this version' :
+    replace ? 'Update' : 'Check for updates';
   for (const action of actions) {
     const operation = action.dataset.operation;
     action.disabled = busy || !connected || (['install', 'replace', 'uninstall'].includes(operation) && !consent);
@@ -109,6 +116,7 @@ function render() {
     byId('install').disabled = true;
   }
   if (descriptor.payloadFolder === 'phone' && state?.error) byId('install').disabled = true;
+  if (descriptor.releases && !releases.chosen(descriptor)) byId('install').disabled = update.disabled = true;
 }
 
 // shown once, right after the disclaimer is accepted
@@ -169,21 +177,24 @@ function select(app) {
   render();
 }
 
-function showProgress({ step, copied }) {
+function showProgress({ step, copied, part, total: files }) {
   // a late step event must not redraw the list after the operation has finished
   if (!busy) return;
   progress = step;
-  const total = Math.max(apps.find(({ id }) => id === selected).fileCount, copied ?? 0);
-  const steps = STEPS[running];
+  const descriptor = apps.find(({ id }) => id === selected);
+  const total = Math.max(files ?? descriptor.fileCount ?? 0, copied ?? 0);
+  const steps = running === 'install' && descriptor.releases ? [...STEPS.download, ...STEPS.install] : STEPS[running];
   const active = steps.findIndex(([id]) => id === step);
   byId('steps').replaceChildren(...steps.map(([id, label], index) => {
     const item = document.createElement('li');
-    item.textContent = id === 'copy' ? label + ' (' + (copied ?? (index < active ? total : 0)) + '/' + total + ')' : label;
+    item.textContent = id === 'download' && index === active ? label + ' (' + Math.floor((part ?? 0) * 100) + '%)' :
+      id === 'copy' ? label + ' (' + (copied ?? (index < active ? total : 0)) + '/' + total + ')' : label;
     if (index < active) item.className = 'complete';
     if (index === active) item.setAttribute('aria-current', 'step');
     return item;
   }));
-  const bar = BAR[running][active];
+  const bar = step === 'download' ? (part ?? 0) * (running === 'download' ? 100 : 8) :
+    BAR[running][active - (steps.length - STEPS[running].length)];
   byId('progress-bar').value = step === 'copy' ? bar + (copied ?? 0) * 43 / (total || 1) : bar;
   byId('progress').hidden = false;
 }
@@ -215,7 +226,7 @@ async function operate(operation) {
   const descriptor = apps.find(({ id }) => id === selected);
   try {
     const settings = operation === 'install' && descriptor?.settingsFields ? { dids: settingValues(descriptor) } : undefined;
-    const args = { id: selected, operation, settings };
+    const args = { id: selected, operation, settings, version: releases.chosen(descriptor) };
     const result = await api.operate(args);
     if (operation === 'check-update') {
       if (result.current) updates.delete(selected);
@@ -228,7 +239,8 @@ async function operate(operation) {
       editedSettings.delete(selected);
       // the values just written are what the head unit has now
       updateState(descriptor, { ...(result ?? { installed: true, flags: { armed: true } }), ...settings });
-      const note = descriptor.packageNote ? 'Restart iDrive, then hold BACK to open CarPlay or Android Auto.' :
+      const note = descriptor.packageNote ? 'Restart the head unit and leave it on for two minutes. ' +
+        'Then hold BACK to open CarPlay or Android Auto.' :
         'Restart the head unit to load the page, then leave it on for two minutes.';
       finishProgress();
       message('Installed', 'good', descriptor.restartNote ?? note);
@@ -253,9 +265,46 @@ async function operate(operation) {
     message(error.message, 'error');
   } finally {
     busy = false;
+    if (descriptor?.releases && operation === 'install') await refreshReleases(descriptor, false);
     render();
   }
 }
+
+async function refreshReleases(app, refresh = true) {
+  try {
+    releases.update(app, await api.releases({ id: app.id, refresh }));
+  } catch (error) {
+    appendLog('Error: ' + error.message);
+    releases.update(app, { releases: [], problem: error.message });
+  }
+  render();
+}
+
+byId('release-version').addEventListener('change', event => {
+  releases.choose(apps.find(({ id }) => id === selected), event.target.value);
+  render();
+});
+
+byId('release-check').addEventListener('click', () => refreshReleases(apps.find(({ id }) => id === selected)));
+
+byId('release-download').addEventListener('click', async () => {
+  if (busy) return;
+  const app = apps.find(({ id }) => id === selected);
+  busy = true;
+  running = 'download';
+  message();
+  render();
+  try {
+    releases.update(app, await api.download({ id: app.id, version: releases.chosen(app) }));
+    message('Downloaded', 'good', 'You can install it in the car without the internet.');
+  } catch (error) {
+    message(error.message, 'error');
+  } finally {
+    busy = false;
+    byId('progress').hidden = true;
+    render();
+  }
+});
 
 form.addEventListener('submit', async event => {
   event.preventDefault();
@@ -601,6 +650,7 @@ api.initialize().then(async settings => {
     (app.engine ? engineList(engineLabel(app)) : picker).append(card);
   }
   render();
+  for (const app of apps.filter(entry => entry.releases)) refreshReleases(app);
   if (!consent) {
     await window.disclaimer.askOnce(byId('disclaimer'), checks => api.consent({ checks }));
     consent = true;

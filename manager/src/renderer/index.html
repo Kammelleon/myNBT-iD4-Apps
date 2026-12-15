@@ -9,6 +9,8 @@
   <link rel="stylesheet" href="styles.css">
   <script defer src="explain.js"></script>
   <script defer src="disclaimer.js"></script>
+  <script defer src="release-state.js"></script>
+  <script defer src="releases.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
@@ -93,6 +95,22 @@
         <p>Used for the next install or update. Change them only if you know your control unit's DIDs.</p>
         <div class="settings-fields" id="settings-fields"></div>
         <button type="button" class="quiet" id="settings-reset">Reset to defaults</button>
+      </section>
+
+      <section class="card settings" id="releases" aria-labelledby="releases-title" hidden>
+        <h2 id="releases-title">Version</h2>
+        <p id="release-source"></p>
+        <div class="release-row">
+          <select id="release-version" aria-label="Version to install"></select>
+          <button type="button" id="release-download">Download for later</button>
+          <button type="button" id="release-check">Check for new versions</button>
+        </div>
+        <p id="release-head-unit"></p>
+        <p id="release-note" role="status"></p>
+        <details id="release-changes">
+          <summary>What changed</summary>
+          <pre id="release-notes" tabindex="0"></pre>
+        </details>
       </section>
 
       <section class="card" id="actions" aria-label="Install">

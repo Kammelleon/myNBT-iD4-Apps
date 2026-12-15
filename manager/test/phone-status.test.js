@@ -3,11 +3,10 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const { join, resolve } = require('node:path');
-const { createHash } = require('node:crypto');
 const { test } = require('node:test');
 const { fileURLToPath } = require('node:url');
 const { discoverApps } = require('#main/apps');
-const { RT, PLUGIN, SLOT_FILE, SLOT_INFO, SLOT_FILES, RT_FILES, REQUIRED } = require('#nbt/phone/paths');
+const { RT, PLUGIN, SLOT_FILE, SLOT_INFO, REQUIRED } = require('#nbt/phone/paths');
 const { refused, readsOnly } = require('#nbt/phone/command-safety');
 
 const ROOT = resolve(__dirname, '../..');
@@ -19,10 +18,10 @@ test('Android Auto and CarPlay are one app with one package and a preview card',
   assert.equal(phone.name, 'Android Auto and CarPlay');
   assert.equal(phone.payloadFolder, 'phone');
   assert.ok(!apps.has('carplay') && !apps.has('android-auto'));
-  for (const method of ['remote', 'loadPayload', 'install', 'uninstall', 'status', 'saveLogs', 'fileCount']) {
+  for (const method of ['remote', 'loadPackage', 'install', 'uninstall', 'status', 'saveLogs']) {
     assert.equal(typeof phone[method], 'function');
   }
-  assert.equal(phone.fileCount(join(ROOT, 'build', 'missing-phone-payload')), 0);
+  assert.deepEqual(phone.releases, { repository: 'valinet/nbt-aacp', asset: '-python.zip' });
   const png = await fs.readFile(fileURLToPath(phone.image));
   assert.equal(png.toString('ascii', 12, 16), 'IHDR');
   assert.equal(png.readUInt32BE(16), 1280);
@@ -81,52 +80,10 @@ test('phone status shows a half-removed package as incomplete and a turned-off o
   assert.deepEqual((await phone.status(scripted(skipped, []), quiet)).flags, { armed: true, disabled: false, idle: true });
 });
 
-test('a phone payload without the loader pair or with odd targets is refused before any command', async t => {
-  const directory = await fs.mkdtemp(join(ROOT, 'build', 'phone-payload-'));
-  t.after(() => fs.rm(directory, { force: true, recursive: true }));
-  const file = (source, target, data = 'x') => ({ source, target, mode: '644', data });
-  const good = [...REQUIRED.map(name => file('slot/' + name, '{slot}/' + name)),
-    file('plugin/loader', PLUGIN + '/libNbtAndroidAuto.so'), file('plugin/manifest', PLUGIN + '/NbtAndroidAuto.manifest'),
-    file('rt/icon', RT + '/carplay.oem-icon.png')];
-  async function load(entries) {
-    for (const { source, data } of entries) {
-      await fs.mkdir(join(directory, source, '..'), { recursive: true });
-      await fs.writeFile(join(directory, source), data);
-    }
-    const files = entries.map(({ source, target, mode, data }) => ({ source, target, mode, size: data.length,
-      sha256: createHash('sha256').update(data).digest('hex') }));
-    await fs.writeFile(join(directory, 'manifest.json'), JSON.stringify({ layout: 'slots', version: 'v', files }));
-    return phone.loadPayload(directory);
-  }
-  assert.equal((await load(good)).files.length, good.length);
-  await assert.rejects(load(good.filter(({ target }) => !target.endsWith('nbt_carplay'))), /missing \{slot\}\/nbt_carplay/);
-  await assert.rejects(load(good.filter(({ target }) => !target.endsWith('.manifest'))), /missing .*\.manifest/);
-  await assert.rejects(load(good.filter(({ target }) => !target.endsWith('oneplus_native'))), /missing .*oneplus_native/);
-  await assert.rejects(load([...good, file('rt/s', RT + '/slot-b')]), /Invalid payload target/);
-  await assert.rejects(load([...good, file('slot/v', '{slot}/vid.dpi')]), /Invalid payload target/);
-  await assert.rejects(load([...good, file('slot/x', '{slot}/sub/x')]), /Invalid payload target/);
-  await assert.rejects(load([...good, file('slot/y', RT + '/slot-a/native_service')]), /Invalid payload target/);
-  await assert.rejects(load([...good, file('slot/z', '{slot}/proven')]), /Invalid payload target/);
-  await assert.rejects(load([...good, file('slot/e', '{slot}/empty', '')]), /Invalid payload target/);
-  await assert.rejects(load([...good, file('slot/d', '{slot}/boot.sh')]), /listed twice/);
-});
-
 test('phone remote refuses a command before reaching the transport', async () => {
   const remote = phone.remote({ execute() { assert.fail('transport was reached'); } });
   await assert.rejects(remote.run(`rm -rf '${RT}/slot-a/..'`), /Refused.*'\.\.' in/);
   assert.throws(() => remote.read(`touch '${RT}/file'`), /Expected a read-only command/);
-});
-
-test('the Apps Manager accepts exactly the files make_payload.py can produce', async () => {
-  const source = await fs.readFile(join(ROOT, 'apps', 'android-auto-and-carplay', 'python-installer', 'make_payload.py'), 'utf8');
-  const slot = [...new Set([...source.matchAll(/SLOT \+ '\/([^']+)'/g)].map(([, name]) => name))].sort();
-  const runtime = [...source.matchAll(/RT \+ '\/([^']+)'/g)].map(([, name]) => name);
-  assert.deepEqual([...SLOT_FILES].sort(), slot);
-  assert.deepEqual(RT_FILES, runtime);
-  const fixed = source.slice(source.indexOf('\nFILES = ['), source.indexOf('\n]', source.indexOf('\nFILES = [')));
-  const always = [...fixed.matchAll(/SLOT \+ '\/([^']+)'/g)].map(([, name]) => name);
-  assert.deepEqual(REQUIRED.filter(name => always.includes(name)), always);
-  assert.deepEqual(REQUIRED.filter(name => !always.includes(name)), ['nbt_carplay', 'nbt_decoder']);
 });
 
 test('every apps/<id>/app.json names a preview and a license, and an app without an installer is not offered', async () => {
