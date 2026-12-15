@@ -74,3 +74,12 @@ test('failed final loader verification keeps the slot locked and unselected', as
   await assert.rejects(run(), /loader verification/);
   assert.ok(!calls.some(cmd => cmd.includes(SLOT_FILE + '.tmp') || /^rm -f .*installing/.test(cmd)));
 });
+
+test('a slot gets the main library only after everything else, so a half-written one never starts', async () => {
+  const main = `'${RT}/slot-b/libNbtAndroidAutoMain.so'`;
+  const { calls, run } = simulate(cmd => /^cat '.*version\.tmp'$/.test(cmd) ? answer('v\n') : undefined);
+  await run();
+  const writes = calls.filter(cmd => cmd.startsWith('cat >') && cmd.includes('/slot-b/'));
+  assert.ok(calls.indexOf('rm -f ' + main) >= 0 && calls.indexOf('rm -f ' + main) < calls.indexOf(writes[0]));
+  assert.equal(writes.at(-1), `cat > '${RT}/slot-b/libNbtAndroidAutoMain.so.tmp'`);
+});

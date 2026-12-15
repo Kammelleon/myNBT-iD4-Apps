@@ -2,11 +2,10 @@
 // stage and select a complete phone package slot
 const { posix } = require('node:path');
 const { InstallError } = require('#nbt/errors');
-const { RT, PLUGIN, SLOT_FILE, SLOT_LOADED, SLOT_LINK, LOCK, MARK, RECORDS, quote } = require('./paths');
+const { RT, PLUGIN, SLOT_FILE, SLOT_LOADED, SLOT_LINK, LOCK, MARK, RECORDS, MAIN, quote } = require('./paths');
 const { ascii, split, slotState, packageStatus } = require('./status');
 const { preflight, prepare, refuseOldPackage } = require('./preflight');
 const { filesMatch, listing, writeFiles, installPluginFolder } = require('./files');
-
 
 function forSlot(files, slotDir) {
   const plugin = [];
@@ -107,9 +106,14 @@ async function install(nbt, version, files, log = console.log, progress = () => 
   for (const directory of [...new Set(rest.map(entry => posix.dirname(entry.path)))].sort()) {
     await nbt.run('mkdir -p ' + quote(directory));
   }
-  const skipped = await writeFiles(nbt, log, rest, force, onFile);
+  // the loader starts any slot that has the main library, even one an install left half written: it goes first and
+  // comes back last
+  const main = slotDir + '/' + MAIN;
+  await nbt.run('rm -f ' + quote(main));
+  const skipped = await writeFiles(nbt, log, rest.filter(entry => entry.path !== main), force, onFile);
   log(`  ${skipped} of ${rest.length} files unchanged, not written again`);
   await finishSlot(nbt, log, slotDir, keep, version);
+  await writeFiles(nbt, log, rest.filter(entry => entry.path === main), true, onFile);
   await installPluginFolder(nbt, log, plugin, force, onFile);
   if (!await filesMatch(nbt, plugin)) throw new InstallError('Phone loader verification failed.');
   await nbt.put(Buffer.from(target + '\n'), SLOT_FILE, '644');

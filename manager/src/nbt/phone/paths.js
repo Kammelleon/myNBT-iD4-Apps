@@ -12,10 +12,11 @@ const SLOT_LOADED = '/fs/ram3/nbt-aa-loaded';
 const MARK = 'unproven';
 const LOCK = 'installing';
 const RECORDS = ['state', 'keyoff', 'retry', MARK, 'proven'];
+const MAIN = 'libNbtAndroidAutoMain.so';
 // without these the loader has nothing to start; a package may bring any further program of its own
-const REQUIRED = ['libNbtAndroidAutoMain.so', 'NbtAndroidAuto.xml', 'NbtAndroidAuto_ALL_Texts.zip',
+const REQUIRED = [MAIN, 'NbtAndroidAuto.xml', 'NbtAndroidAuto_ALL_Texts.zip',
   'NbtAndroidAuto_ALL_Images.zip', 'boot.sh', 'native_service'];
 const quote = value => "'" + value.replaceAll("'", "'\\''") + "'";
 
 module.exports = { HMI, RT, PLUGIN, SLOT_FILE, SLOT_INFO, GUARD_RAM, SLOT_LINK, SLOT_LOADED, MARK, LOCK, RECORDS,
-  REQUIRED, quote };
+  MAIN, REQUIRED, quote };
