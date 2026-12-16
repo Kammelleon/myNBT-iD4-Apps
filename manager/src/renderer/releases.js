@@ -86,6 +86,7 @@
 
   window.releases = {
     show,
+    plainNotes,
     state: (app, installed) => app.releases ? releaseState(installed, known(app)) : 'none',
     chosen: app => app.releases ? chosen(app)?.version : undefined,
     // an app that comes from its project's releases was last updated with the newest of them

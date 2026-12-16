@@ -87,6 +87,24 @@ installing.
   back and arms the [startup guard](#features). Nothing is written until you tick the two boxes of the note.
 - **Says what went wrong** in plain words, with the full details in the log.
 - **Tools** per app: refreshing the status and saving the logs.
+- **Updates itself:** it says when a newer version is out and puts it in place once you agree.
+
+### Updates of the Manager
+
+Versions up to 1.1.1 can't update themselves: download the next one by hand from the [releases](../../../releases) page.
+From then on the Manager asks GitHub for a newer version each time it starts. Without the internet it says nothing.
+
+1. **Download now** gets the new version in the background and checks its size and its checksum against GitHub's.
+   Nothing is downloaded before that.
+2. **Restart now** opens the new version and closes the old one. The button waits while the Manager works on the head
+   unit. With **Later** the download is kept, and the next start offers the restart again.
+3. The new version takes the place of the old file, so one Manager is left.
+
+The file keeps its name and folder, so shortcuts and a name you gave it stay valid. If the name has a version number in
+it, that number stays the old one; the version that runs is in the window's title.
+
+The old file stays until the new version's window is open. If anything fails before that, the old version goes on
+working and the notice links to the releases page.
 
 ## Install
 
@@ -215,7 +233,8 @@ run, and the restart through the car's gateway is not sent.
 `npm run demo` opens the Apps Manager with a pretend head unit, so every screen can be tried without a car. Nothing is
 sent over the network. The **Demo** menu switches what the pretend head unit does: which apps it has installed, what
 the search finds, whether Connect works, whether install and uninstall succeed or fail, which network adapters the PC
-has, and a slow speed to watch each install step. A red **DEMO** badge stays in the corner.
+has, whether a newer Apps Manager is out, and a slow speed to watch each install step. A red **DEMO** badge stays in
+the corner.
 
 ## Credits and license
 

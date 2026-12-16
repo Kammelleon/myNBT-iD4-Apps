@@ -12,6 +12,7 @@
   <script defer src="release-state.js"></script>
   <script defer src="releases.js"></script>
   <script defer src="slots.js"></script>
+  <script defer src="manager-update.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
@@ -62,6 +63,20 @@
   </aside>
 
   <main>
+    <section class="manager-update" id="manager-update" aria-labelledby="manager-update-title" hidden>
+      <strong id="manager-update-title"></strong>
+      <p id="manager-update-text" role="status"></p>
+      <progress id="manager-update-bar" max="100" value="0" aria-label="Download progress"></progress>
+      <details id="manager-update-changes">
+        <summary>What changed</summary>
+        <pre id="manager-update-notes" tabindex="0"></pre>
+      </details>
+      <div class="buttons">
+        <button type="button" class="primary" id="manager-update-yes"></button>
+        <button type="button" id="manager-update-page">Open the releases page</button>
+        <button type="button" id="manager-update-no"></button>
+      </div>
+    </section>
     <section id="intro" aria-labelledby="intro-title">
       <h1 id="intro-title"><img class="logo" src="logo.png" alt="">myNBT Apps Manager <span class="version" id="version"></span></h1>
       <p class="lead">App store for the BMW NBT (iDrive 4) head unit. Pick an app and install it.</p>

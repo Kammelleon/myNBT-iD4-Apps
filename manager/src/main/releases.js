@@ -4,23 +4,19 @@ const { createHash } = require('node:crypto');
 const fs = require('node:fs/promises');
 const { join } = require('node:path');
 const { InstallError } = require('#nbt/errors');
+const { askGitHub, receive, releaseFile } = require('./github');
 
 const SHOWN = 10;
 const KEPT = 5;
 const LARGEST = 32 * 1024 * 1024;
-const LIST_TIMEOUT = 15000;
-const IDLE_TIMEOUT = 30000;
 // the version becomes a file name on this PC, so nothing else is accepted
 const TAG = /^v(\d{4}\.\d{2}\.\d{2}(?:\.\d+)*(?:-[0-9a-f]{7,40})?)$/;
 
 function readRelease(release, { repository, asset }) {
   const version = TAG.exec(release?.tag_name ?? '')?.[1];
-  const file = Array.isArray(release?.assets) ? release.assets.find(({ name }) => name?.endsWith(asset)) : undefined;
-  const sha256 = /^sha256:([0-9a-f]{64})$/.exec(file?.digest ?? '')?.[1];
-  const url = String(file?.browser_download_url);
-  if (release?.draft || !version || !sha256 || !(file.size > 0 && file.size <= LARGEST) ||
-      !url.startsWith(`https://github.com/${repository}/releases/download/`)) return null;
-  return { version, sha256, url, size: file.size, published: String(release.published_at),
+  const file = releaseFile(release, repository, name => name.endsWith(asset), LARGEST);
+  if (release?.draft || !version || !file) return null;
+  return { version, ...file, published: String(release.published_at),
     notes: String(release.body ?? '').slice(0, 20000) };
 }
 
@@ -47,10 +43,8 @@ function releaseStore({ folder, fetch }) {
   }
 
   async function ask({ id, releases: source }) {
-    const response = await fetch(`https://api.github.com/repos/${source.repository}/releases?per_page=30`, {
-      headers: { accept: 'application/vnd.github+json' }, signal: AbortSignal.timeout(LIST_TIMEOUT) });
-    if (!response.ok) throw new Error('GitHub answered ' + response.status);
-    const found = (await response.json()).map(release => readRelease(release, source)).filter(Boolean)
+    const found = (await askGitHub(fetch, source.repository + '/releases?per_page=30'))
+      .map(release => readRelease(release, source)).filter(Boolean)
       .sort((a, b) => a.published < b.published ? 1 : -1);
     if (!found.length) throw new Error('no usable release found');
     const shown = found.slice(0, SHOWN);
@@ -96,34 +90,6 @@ function releaseStore({ folder, fetch }) {
     for (const [name] of aged.sort((a, b) => b[1] - a[1]).slice(KEPT)) await fs.rm(join(place(id), name), { force: true });
   }
 
-  async function receive({ url, size }, onProgress) {
-    const stop = new AbortController();
-    let timer;
-    const wait = () => {
-      clearTimeout(timer);
-      timer = setTimeout(() => stop.abort(new Error('no data for 30 seconds')), IDLE_TIMEOUT);
-    };
-    try {
-      wait();
-      const response = await fetch(url, { signal: stop.signal });
-      if (!response.ok) throw new Error('GitHub answered ' + response.status);
-      const chunks = [];
-      let received = 0;
-      for await (const chunk of response.body) {
-        wait();
-        received += chunk.length;
-        if (received > size) throw new Error('larger than announced');
-        chunks.push(chunk);
-        onProgress(received / size);
-      }
-      return Buffer.concat(chunks);
-    } catch (error) {
-      throw stop.signal.aborted ? stop.signal.reason : error;
-    } finally {
-      clearTimeout(timer);
-    }
-  }
-
   function open(app, version, bytes) {
     const pack = app.loadPackage(bytes);
     if (pack.providers.replace(/\+(CLEAN|DIRTY)$/, '') !== version) {
@@ -139,12 +105,16 @@ function releaseStore({ folder, fetch }) {
     const kept = await present(app, release);
     if (kept) return open(app, version, kept);
     log(`Downloading ${version} from github.com/${app.releases.repository} ...`);
-    let bytes;
+    const chunks = [];
     try {
-      bytes = await receive(release, onProgress);
+      await receive(fetch, release, (chunk, part) => {
+        chunks.push(chunk);
+        onProgress(part);
+      });
     } catch (error) {
       throw new InstallError('Download failed: ' + error.message);
     }
+    const bytes = Buffer.concat(chunks);
     if (sum(bytes) !== release.sha256) throw new InstallError('Download damaged: the checksum differs from GitHub\'s.');
     const pack = open(app, version, bytes);
     await writeWhole(packageFile(app.id, version), bytes);

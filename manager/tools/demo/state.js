@@ -21,6 +21,9 @@ const CHOICES = {
     ['older', 'An older release'], ['current', 'The newest release']]],
   internet: ['Internet', [
     ['ok', 'GitHub answers'], ['offline', 'No internet'], ['damaged', 'A download arrives damaged']]],
+  manager: ['New Apps Manager (applies on Start over)', [
+    ['offered', 'A newer version is out'], ['refused', 'The new version does not start'],
+    ['updated', 'It was just updated'], ['none', 'This is the newest version']]],
   restart: ['Restart NBT', [['ok', 'The head unit restarts'], ['refused', 'The head unit refuses the restart']]],
   adapters: ['Network adapters', [
     ['one', 'One ENET adapter'], ['two', 'ENET and Wi-Fi'], ['none', 'Wi-Fi only, no ENET']]],
