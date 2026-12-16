@@ -33,6 +33,7 @@
     "productName": "myNBT Apps Manager",
     "directories": { "output": "build/installer" },
     "win": { "target": "portable", "icon": "manager/assets/icon.png" },
+    "portable": { "unpackDirName": true },
     "files": [
       "package.json",
       "manager/src/**/*",
