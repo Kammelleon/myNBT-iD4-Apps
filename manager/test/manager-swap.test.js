@@ -22,6 +22,7 @@ async function setup(t) {
 }
 
 const running = new Promise(() => {});
+const takeLock = async () => {};
 
 test('the new version runs before the old file is replaced under the same name', async t => {
   const { exe, folder, file, beside, args } = await setup(t);
@@ -30,7 +31,7 @@ test('the new version runs before the old file is replaced under the same name',
     assert.deepEqual([started, target], [file, exe]);
     replaced = fs.readFile(exe, 'utf8').then(content => {
       assert.equal(content, 'old');
-      return takePlace({ exe, folder, limit: 400 });
+      return takePlace({ exe, folder, takeLock, limit: 400 });
     });
     return { ended: running, stop: assert.fail };
   } });
@@ -70,7 +71,7 @@ test('nothing starts when the copy next to the old file fails or is damaged', as
 
 test('a file that stays locked is left as it is and the new version says so', async t => {
   const { exe, folder, beside } = await setup(t);
-  await fs.writeFile(exe + '.part', 'new');
+  await fs.writeFile(exe + '.mynbt-update', 'new');
   const { rename } = fs;
   t.after(() => { fs.rename = rename; });
   let tries = 0;
@@ -79,12 +80,12 @@ test('a file that stays locked is left as it is and the new version says so', as
     if (tries < 3) throw Object.assign(new Error('locked'), { code: 'EBUSY' });
     return rename(...paths);
   };
-  await takePlace({ exe, folder, limit: 2000 });
+  await takePlace({ exe, folder, takeLock, limit: 2000 });
   assert.equal(await fs.readFile(exe, 'utf8'), 'new');
   await fs.writeFile(exe, 'old');
-  await fs.writeFile(exe + '.part', 'new');
+  await fs.writeFile(exe + '.mynbt-update', 'new');
   fs.rename = async () => { throw Object.assign(new Error('locked'), { code: 'EPERM' }); };
-  await assert.rejects(takePlace({ exe, folder, limit: 400 }), /could not replace the old one \(EPERM\)/);
+  await assert.rejects(takePlace({ exe, folder, takeLock, limit: 400 }), /could not replace the old one \(EPERM\)/);
   assert.equal(await fs.readFile(exe, 'utf8'), 'old');
   assert.deepEqual(await beside(), ['My Manager.exe']);
 });

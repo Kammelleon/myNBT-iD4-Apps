@@ -35,7 +35,7 @@ async function fetchWhole(fetch, release, path, onProgress) {
   try {
     await receive(fetch, release, async (chunk, done) => {
       hash.update(chunk);
-      await file.write(chunk);
+      await file.writeFile(chunk);
       onProgress(done);
     }).catch(error => {
       throw new InstallError('The download failed: ' + error.message + '.');
@@ -51,12 +51,14 @@ async function fetchWhole(fetch, release, path, onProgress) {
 }
 
 // exe: the Manager's file on this PC; replaces: this program is a new version that still has to take that place.
-// instance: lets go of and takes back the lock that keeps a second Manager from starting
+// takeLock: waits for the lock that keeps a second Manager from starting
 class ManagerUpdater {
   #found = null;
+  #finished;
+  #downloading;
 
-  constructor({ version, exe, replaces = false, folder, fetch, instance, start, limit }) {
-    Object.assign(this, { version, exe, replaces, folder, fetch, instance, start, limit });
+  constructor({ version, exe, replaces = false, folder, fetch, takeLock, start, limit }) {
+    Object.assign(this, { version, exe, replaces, folder, fetch, takeLock, start, limit });
   }
 
   #staged() {
@@ -77,10 +79,15 @@ class ManagerUpdater {
     }
   }
 
-  // true when this program has replaced an older Manager
-  async finish() {
-    const { exe, folder, limit } = this;
-    if (this.replaces) await swap.takePlace({ exe, folder, limit });
+  // true when this program has replaced an older Manager; a reloaded window gets the same answer
+  finish() {
+    this.#finished ??= this.#arrive();
+    return this.#finished;
+  }
+
+  async #arrive() {
+    const { exe, folder, takeLock, limit } = this;
+    if (this.replaces) await swap.takePlace({ exe, folder, takeLock, limit });
     else await swap.dropIncoming(exe);
     await this.#tidy();
     return this.replaces;
@@ -93,7 +100,13 @@ class ManagerUpdater {
     return { version, notes, ready: await this.#isReady() };
   }
 
-  async download(onProgress) {
+  // a reloaded window may ask again while the first download still runs
+  download(onProgress) {
+    this.#downloading ??= this.#download(onProgress).finally(() => { this.#downloading = undefined; });
+    return this.#downloading;
+  }
+
+  async #download(onProgress) {
     if (!this.#found) throw new InstallError('No newer version is known.');
     if (await this.#isReady()) return;
     await swap.checkWritable(this.exe);
@@ -110,13 +123,7 @@ class ManagerUpdater {
       throw new InstallError('The downloaded file is missing or damaged. Download it again.');
     }
     const { exe, folder, start, limit } = this;
-    this.instance.release();
-    try {
-      await swap.startNew({ exe, file, sha256: this.#found.sha256, folder, start, limit });
-    } catch (error) {
-      this.instance.take();
-      throw error;
-    }
+    await swap.startNew({ exe, file, sha256: this.#found.sha256, folder, start, limit });
   }
 }
 

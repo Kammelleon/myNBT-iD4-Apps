@@ -15,7 +15,7 @@ const START_LIMIT = 120000;
 const UNLOCK_LIMIT = 60000;
 const PAUSE = 200;
 
-const incoming = exe => exe + '.part';
+const incoming = exe => exe + '.mynbt-update';
 const marker = folder => join(folder, 'started');
 
 async function holds(path, sha256) {
@@ -31,6 +31,12 @@ async function holds(path, sha256) {
 
 // an unfinished copy next to the Manager is of no use to anyone
 const dropIncoming = exe => fs.rm(incoming(exe), { force: true }).catch(() => {});
+
+// without it a power loss soon after the update could leave an empty file
+async function flush(path) {
+  const file = await fs.open(path, 'r+');
+  await file.sync().finally(() => file.close());
+}
 
 async function checkWritable(exe) {
   try {
@@ -71,6 +77,7 @@ async function startNew({ exe, file, sha256, folder, start = launch, limit = STA
     await fs.copyFile(file, incoming(exe)).catch(error => {
       throw new InstallError('The new version could not be copied to ' + dirname(exe) + ' (' + error.code + ').');
     });
+    await flush(incoming(exe));
     if (!await holds(incoming(exe), sha256)) throw new InstallError('The new version was damaged while it was copied.');
     let program;
     try {
@@ -86,9 +93,10 @@ async function startNew({ exe, file, sha256, folder, start = launch, limit = STA
   }
 }
 
-// called by the new version: says that it runs, then takes the old file's place as soon as Windows lets go of it
-async function takePlace({ exe, folder, limit = UNLOCK_LIMIT }) {
+// called by the new version: says that it runs, then takes the old one's lock and file as soon as they are free
+async function takePlace({ exe, folder, takeLock, limit = UNLOCK_LIMIT }) {
   await fs.writeFile(marker(folder), '');
+  await takeLock();
   for (let waited = 0; ; waited += PAUSE) {
     try {
       await fs.rename(incoming(exe), exe);

@@ -31,7 +31,7 @@ async function setup(t) {
     return url === API ? Response.json(github.answer, { status: github.status ?? 200 }) : new Response(github.file);
   }
   const open = (version = '1.1.1', more = {}) => new ManagerUpdater({ version, exe, folder, fetch,
-    instance: { release() {}, take() {} }, ...more });
+    takeLock: async () => {}, ...more });
   return { place, exe, folder, github, open };
 }
 
@@ -107,8 +107,22 @@ test('a start clears what earlier updates left and keeps a later version', async
   for (const name of ['1.1.0.exe', '1.1.1.exe', '1.2.0.exe', '1.2.0.exe.part']) {
     await fs.writeFile(join(folder, name), '');
   }
-  await fs.writeFile(exe + '.part', 'half');
+  await fs.writeFile(exe + '.mynbt-update', 'half');
+  await fs.writeFile(exe + '.part', 'a browser download');
   assert.equal(await open().finish(), false);
   assert.deepEqual(await fs.readdir(folder), ['1.2.0.exe']);
-  assert.deepEqual((await fs.readdir(place)).sort(), ['Manager.exe', 'update']);
+  assert.deepEqual((await fs.readdir(place)).sort(), ['Manager.exe', 'Manager.exe.part', 'update']);
+});
+
+test('a reloaded window starts no second download and no second swap', async t => {
+  const { exe, folder, github, open } = await setup(t);
+  const updater = open();
+  await updater.check();
+  await Promise.all([updater.download(() => {}), updater.download(() => {})]);
+  assert.equal(github.asked.filter(url => url !== API).length, 1);
+  await fs.writeFile(exe + '.mynbt-update', NEW);
+  const next = open('1.2.0', { replaces: true });
+  assert.deepEqual([await next.finish(), await next.finish()], [true, true]);
+  assert.deepEqual(await fs.readFile(exe), NEW);
+  assert.deepEqual(await fs.readdir(folder), ['started']);
 });
