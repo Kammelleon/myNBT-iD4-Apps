@@ -28,8 +28,12 @@ run gets the large timer, and a completed run can hold it for one second before 
 WAITING means no interval has started and the launch is unarmed. READY clears the trace and shows 0.0 s.
 An aborted attempt leaves the last and best completed results available in the table.
 
+With iDrive's split screen on, the large timer, the status and the strip always show the 0 to 100 km/h run. The
+last and best results of 0–100 and 100–200 stand below. 80–120 and the speed trace have no room there, but all
+three intervals are still timed.
+
 The strip follows current speed across 40 segments. The chart samples the stored trace at evenly spaced
-times, interpolating between retained points. Up to 28 columns fill the smallest scale that fits the run
+times, interpolating between retained points. Up to 24 columns fill the smallest scale that fits the run
 (5, 10, 20, 30, 60 or 120 seconds). The newest column lights up in pale blue while timing.
 
 ## Timing and accuracy

@@ -3,8 +3,7 @@
 from pathlib import Path
 
 from PIL import Image, ImageDraw
-
-from draw import frame, font, glyphs, label, spread, track, OFF, WHITE, GRAY, SCALE, LIGHT, RED
+from draw import frame, font, glyphs, label, split_frame, spread, track, OFF, WHITE, GRAY, SCALE, LIGHT, RED
 from sport_panel import Panel as SportPanel
 
 INTERVALS = ("0–100", "100–200", "80–120")
@@ -16,13 +15,22 @@ def backdrop():
     image = frame()
     label(image, "KM/H", 646, 117, 20, 2)
     label(image, "SPEED TRACE", 18, 228, 15, 3)
-    label(image, "LAST", 878, 38, 16, 3)
-    label(image, "BEST", 971, 38, 16, 3)
+    for text, x in (("LAST", 878), ("BEST", 971)):
+        label(image, text, x, 38, 16, 3)
     label(image, "KM/H · SECONDS", 763, 362, 14, 2, SCALE)
-    draw = ImageDraw.Draw(image)
-    for y in range(52, 341, 96):
-        draw.line((763, y, 1020, y), (255, 255, 255, 36))
-    draw.line((18, 334, 693, 334), (255, 255, 255, 36))
+    for line in [(18, 334, 693, 334)] + [(763, y, 1020, y) for y in range(52, 341, 96)]:
+        ImageDraw.Draw(image).line(line, (255, 255, 255, 36))
+    return image
+
+
+def split_backdrop():
+    image = split_frame()
+    label(image, "0–100 KM/H", 142, 21, 20, 3)
+    label(image, "KM/H", 620, 114, 20, 2)
+    spread(image, ["0", "25", "50", "75", "100 KM/H"], 18, 662, 172, 15, 1, False)
+    for text, right in (("LAST", 480), ("BEST", 662)):
+        label(image, text, right - font(16).getlength(text) - 9, 214, 16, 3)
+    label(image, "0–100", 18, 266, 26, 3, WHITE)
     return image
 
 
@@ -51,8 +59,8 @@ def axis(texts):
 def columns():
     for color in (OFF, "#2f8ae0", LIGHT):
         for height in ([3] if color == OFF else range(6, 97, 6)):
-            image = Image.new("RGBA", (21, 96))
-            ImageDraw.Draw(image).rectangle((0, 96-height, 20, 95), color)
+            image = Image.new("RGBA", (24, 96))
+            ImageDraw.Draw(image).rectangle((0, 96-height, 23, 95), color)
             yield image
 
 
@@ -65,10 +73,8 @@ def seconds(color):
         yield image.resize((55, 46))
     for value in range(11):
         image = Image.new("RGBA", (36, 46))
-        if value < 10:
-            ImageDraw.Draw(image).text((0, 42), f".{value}", color, font=face, anchor="ls")
-        else:
-            ImageDraw.Draw(image).text((35, 42), "\u2212", color, font=face, anchor="rs")
+        x, text, anchor = (0, f".{value}", "ls") if value < 10 else (35, "\u2212", "rs")
+        ImageDraw.Draw(image).text((x, 42), text, color, font=face, anchor=anchor)
         yield image.resize((30, 46))
 
 
@@ -78,11 +84,17 @@ def results(panel):
     panel.add(55844, seconds(LIGHT))
     for i in range(3):
         y = 114 + 96*i
-        panel.place(243+i, 55705+2*i+int(i == 0), 763, y-21)
+        panel.place(237+i, 55705+2*i+int(i == 0), 763, y-21)
         for j, base in enumerate((55711, 55844)):
-            model = 246+4*i+2*j
+            model = 240+4*i+2*j
             panel.place(model, base+121, 844+90*j, y-42)
             panel.place(model+1, base+132, 899+90*j, y-42)
+
+
+def elapsed(panel, model):
+    for i in range(2):
+        panel.place(model+i, 55012 if i else 55001, 18+i*56, 0)
+        panel.place(model+2+i, 55621 if i else 55611, 74+i*56, 0)
 
 
 def generate(panel):
@@ -96,27 +108,43 @@ def generate(panel):
     panel.add(55605, (caption(t, c, 230, right=True) for t, c in STATUS))
     panel.place(202, 55605, 464, 0)
     panel.add(55611, fractions())
+    elapsed(panel, 203)
     for i in range(3):
-        panel.place(203+i, 55012 if i else 55001, 18+i*56, 0)
-        panel.place(206+i, 55621 if i else 55611, 74+i*56, 0)
-        panel.place(209+i, 55028 if i else 55027, 608-i*30, 57)
+        panel.place(207+i, 55028 if i else 55027, 608-i*30, 57)
     panel.add(55622, track([WHITE]*34+[LIGHT]*6, 683, 34, 8, 3))
-    panel.place(212, 55622, 14, 136)
+    panel.place(210, 55622, 14, 136)
     panel.add(55663, (axis([str(start+i*step) for i in range(4)]+[f"{start+4*step} KM/H"])
                       for start, step in ((0, 25), (100, 25), (80, 10))))
-    panel.place(213, 55663, 18, 177)
+    panel.place(211, 55663, 18, 177)
     panel.add(55666, (axis(["0", f"{s/2:g}", f"{s} S"]) for s in (5, 10, 20, 30, 60, 120)))
-    panel.place(214, 55666, 18, 340)
+    panel.place(212, 55666, 18, 340)
     panel.add(55672, columns())
-    for i in range(28):
-        panel.place(215+i, 55672, 18+round(i*655/27), 238)
+    for i in range(24):
+        panel.place(213+i, 55672, 18+round(i*652/23), 238)
     results(panel)
+
+
+# 0–100 stays in front there, whichever run the full layout shows
+def beside_split_screen(panel):
+    panel.split = True
+    panel.add(55100, [split_backdrop()])
+    panel.place(258, 55100, 0, 0)
+    elapsed(panel, 252)
+    panel.place(256, 55605, 435, 0)
+    panel.move(range(207, 210), -26, -3)
+    panel.add(55101, track([WHITE]*34+[LIGHT]*6, 648, 30, 8, 3))
+    panel.place(257, 55101, 14, 124)
+    for i, dy in enumerate((152, 128)):
+        panel.move([240+4*i, 241+4*i], -449, dy)
+        panel.move([242+4*i, 243+4*i], -357, dy)
+    panel.move([238], -745, 128)
 
 
 class Panel(SportPanel):
     def __init__(self):
         super().__init__(Path(__file__).resolve().parents[1] / "page/template.xml")
+        generate(self)
+        beside_split_screen(self)
 
     def generate(self, target):
-        generate(self)
         return self.save(target)

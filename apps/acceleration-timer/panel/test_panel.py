@@ -2,12 +2,17 @@
 # verify the built Acceleration layout, its single flag action and every installed image
 import io
 from pathlib import Path
+import sys
 import xml.etree.ElementTree as ET
 from zipfile import ZipFile
 
 from PIL import Image
 
-PAYLOAD = Path(__file__).resolve().parents[3] / "build/acceleration-timer/page/payload"
+ROOT = Path(__file__).resolve().parents[3]
+sys.path[:0] = [str(ROOT / "platform/sport-page/panel"), str(ROOT / "tools/build")]
+from layout_check import check_places
+
+PAYLOAD = ROOT / "build/acceleration-timer/page/payload"
 
 
 def check_layout(images):
@@ -18,31 +23,26 @@ def check_layout(images):
     models = {int(m.get("id")): int(m.get("imageId")) for m in tree.findall(".//imageIdModel")}
     assert models.pop(30) == 56892
     states = tree.findall(".//toolbarHmiState")
-    assert [len(s.findall("components/image")) for s in states] == [58]
+    assert [len(s.findall("components/image")) for s in states] == [59]
     assert [b.get("action") for b in states[0].findall(".//button")] == ["21"]
     assert states[0].find(".//button[@action='21']").get("imageModel") == "30"
-    assert set(models) == set(range(200, 258))
-    for node in tree.findall(".//image"):
-        props = {int(p.get("id")): p.get("value") for p in node.findall(".//property")}
-        index = models.pop(int(node.get("model")))
-        w, h = images[index].size
-        assert (w, h) == (int(props[9]), int(props[10]))
-        assert 4 <= int(props[20]) <= 1028 - w and 8 <= int(props[21]) <= 382 - h
-    assert not models
+    assert set(models) == set(range(200, 259))
+    assert check_places(tree, models, images) == {207, 208, 209, 238, *range(240, 248), *range(252, 259)}
 
 
 def check_images(images):
-    strip = images[55622]
-    pitch = (strip.width - 8 + 3) / 40
-    for level in range(41):
-        for i, color in enumerate(["f2f4f7"]*34 + ["81c4ff"]*6):
-            x = int((i+.5)*pitch + (8-3)/2)
-            expected = bytes.fromhex(color if i < level else "1a1f27")
-            assert images[55622+level].getpixel((x, strip.height//2)) == (*expected, 255), (level, i)
-    assert images[55672].getbbox() == (0, 93, 21, 96)
+    for base in (55622, 55101):
+        strip = images[base]
+        pitch = (strip.width - 8 + 3) / 40
+        for level in range(41):
+            for i, color in enumerate(["f2f4f7"]*34 + ["81c4ff"]*6):
+                x = int((i+.5)*pitch + (8-3)/2)
+                expected = bytes.fromhex(color if i < level else "1a1f27")
+                assert images[base+level].getpixel((x, strip.height//2)) == (*expected, 255), (base, level, i)
+    assert images[55672].getbbox() == (0, 93, 24, 96)
     for base in (55672, 55688):
         for i in range(1, 17):
-            assert images[base+i].getbbox() == (0, 96-6*i, 21, 96)
+            assert images[base+i].getbbox() == (0, 96-6*i, 24, 96)
     for base in (55711, 55844):
         assert not images[base+121].getbbox()
         assert len({images[base+i].tobytes() for i in range(133)}) == 133
@@ -58,7 +58,7 @@ def main():
     archive = PAYLOAD / "AccelerationTimer_ALL_Images.zip"
     assert archive.stat().st_size < 900000
     with ZipFile(archive) as db:
-        assert len(db.namelist()) == 400 and db.testzip() is None
+        assert len(db.namelist()) == 442 and db.testzip() is None
         images = {int(Path(n).stem): Image.open(io.BytesIO(db.read(n))).convert("RGBA") for n in db.namelist()}
     check_layout(images)
     check_images(images)
