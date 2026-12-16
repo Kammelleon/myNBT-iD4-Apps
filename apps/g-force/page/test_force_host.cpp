@@ -64,12 +64,13 @@ static void controls() {
     Meter view = shown(screen, 1600);
     assert(view.at(233) == 55147 && view.at(234) == 55147 && view.at(235) == 55148 && view.at(205) == 55115);
     assert(view.at(236) == 55153 && view.at(237) == 55150 && view.at(238) == 55158);
-    assert(view.at(239) == 55207 && view.at(206) == 55128 && view.at(240) == 55211);
+    // the car counts degrees to the left
+    assert(view.at(239) == 55208 && view.at(206) == 55134 && view.at(240) == 55211);
     view = shown(screen, 1601);
     assert(view.at(233) == 55157 && view.at(236) == 55157 && view.at(240) == 55209);
     assert(view.at(205) == 55085 && view.at(206) == 55131 && view.at(239) == 55206);
     screen.deliver(2, "{\"steeringWheel\":{\"angle\":999,\"error\":0}}", 100);
-    assert(shown(screen).at(206) == 55146 && shown(screen).at(239) == 55208);
+    assert(shown(screen).at(206) == 55116 && shown(screen).at(239) == 55207);
     screen.deliver(1, "{\"acceleratorPedal\":{\"position\":45}}", 100);
     screen.deliver(3, "{\"brakeContact\":0}", 100);
     assert(shown(screen).at(205) == 55099 && shown(screen).at(240) == 55210);

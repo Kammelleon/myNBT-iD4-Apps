@@ -79,7 +79,7 @@ public:
     void blank(unsigned* ids) { Meter().draw(Inputs(), Peaks(), ids); }
 
 private:
-    enum { lateral_sign = 1, longitudinal_sign = 1, steering_sign = 1, rejected_lines = 10 };
+    enum { lateral_sign = 1, longitudinal_sign = 1, steering_sign = -1, rejected_lines = 10 };
     Inputs live_;
     Peaks peaks_;
     int noted_[6];  // the four g directions, pedal percent, steering degrees

@@ -26,7 +26,7 @@ All four properties are unverified on hardware. These are the working assumption
 |---|---|
 | `driving.acceleration` | Positive right and forward, in m/s². Reject each axis beyond ±2 g. |
 | `driving.acceleratorPedal` | Whole `position` from 0 to 100 percent. Ignore `ecoPosition`. |
-| `driving.steeringWheel` | Degrees, positive right. Require zero `error`. Accept ±999°, round to whole degrees. |
+| `driving.steeringWheel` | Degrees, positive left. Require zero `error`. Accept ±999°, round to whole degrees. |
 | `driving.brakeContact` | Signed integer, zero released and any other value pressed. |
 
 The steering bar reaches its end at 180° in either direction. The three-digit reading can continue beyond that.
