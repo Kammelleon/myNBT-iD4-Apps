@@ -15,6 +15,7 @@
   "scripts": {
     "start": "electron .",
     "test": "node --test \"manager/test/*.test.js\" \"apps/*/installer/tests/*.test.js\"",
+    "test:qnx": "node --test --test-concurrency=1 --test-force-exit \"manager/test-qnx/*.test.js\"",
     "dist": "node manager/tools/verify_payload.js && electron-builder --win portable",
     "screens": "electron manager/tools/screens.js",
     "demo": "electron manager/tools/demo/main.js",

@@ -1,0 +1,4 @@
+# Shell commands in /bin of the head unit. What is not here, such as rmdir, head, awk, sort, wc or base64, does not
+# exist there; test and echo are built into its shell. Programs of the car itself are left out.
+cat chmod cksum cmp cp cut date dd df du file find getconf grep hogs id ksh less ln ls mkdir more mount mv nice pidin
+ping rm sed slay sleep sloginfo stty su tail tar touch tr umount uname use uue waitfor

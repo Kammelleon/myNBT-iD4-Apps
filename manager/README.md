@@ -192,6 +192,23 @@ Rebuild after changing revisions or staged files. `npm start` runs the app from 
 
 Tests: `tools/test/run_host_tests.sh` (Linux or the `qnx-open-host` container) and `npm test`.
 
+### Test on real QNX
+
+`npm run test:qnx` starts QNX 6.5 in an emulator and runs every workflow of the Apps Manager against it over SSH, with
+the built apps and two real releases of the phone package. A command that is missing on the head unit, refuses an option
+or answers in another way than expected fails the test. It needs Windows and:
+
+- the QNX SDP 6.5.0 in `C:/QNX650`, or its folder in `NBT_QNX650`;
+- QEMU: the full path of `qemu-system-x86_64` or `qemu-system-i386` in `NBT_QEMU`, unless `qemu-system-i386` is on the PATH;
+- the apps built by `build_manager_payload.py`;
+- two release packages (`.zip`) of the phone project in `build/phone-packages`, or their folder in `NBT_PHONE_PACKAGES`.
+
+The machine has only the commands the head unit has ([commands.txt](tools/qnx/commands.txt)) and the same kind of file
+system. Every command it got, with its exit code and error output, is in `build/qnx/<test>/commands.json`.
+
+It does not cover what needs the car: the programs from the SDP stand in for the head unit's own copies, iDrive does not
+run, and the restart through the car's gateway is not sent.
+
 ### Demo mode
 
 `npm run demo` opens the Apps Manager with a pretend head unit, so every screen can be tried without a car. Nothing is

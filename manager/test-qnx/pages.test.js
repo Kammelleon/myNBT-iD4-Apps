@@ -1,0 +1,139 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// every operation on the apps that come with the Manager, against real QNX commands
+const assert = require('node:assert/strict');
+const fs = require('node:fs/promises');
+const { after, before, test } = require('node:test');
+const { elf } = require('#tools/fake-payload');
+const { discoverApps } = require('#main/apps');
+const { RT } = require('#nbt/phone/paths');
+const { RESET_COMMAND } = require('#nbt/restart');
+const { openManager, ROOT } = require('../tools/qnx/window');
+
+const pages = [...discoverApps(ROOT)].filter(([, app]) => !app.releases);
+let manager;
+
+// the car's framework libraries cannot be part of the project, so these export what the pages import
+async function framework() {
+  for (const name of ['libAppFramework.A.so', 'libCoreFramework.A.so']) {
+    const symbols = new Set();
+    for (const [id] of pages) {
+      const map = await fs.readFile(`${ROOT}/build/payload/${id}/symbols.txt`, 'utf8');
+      for (const line of map.split(/\r?\n/)) if (line.startsWith(name + ' ')) symbols.add(line.slice(name.length + 1));
+    }
+    await manager.shell(`cat > /opt/hmi/lib/${name}`, elf([...symbols]));
+  }
+}
+
+before(async () => {
+  manager = await openManager('pages');
+  await framework();
+});
+after(() => manager?.stop());
+
+const folderOf = app => app.remote({}).paths.DIRECTORY;
+const present = path => manager.shell(`test -e '${path}' && echo yes || echo no`).then(text => text.trim() === 'yes');
+
+test('a head unit without any app', async () => {
+  for (const [id, state] of Object.entries(await manager.connect())) assert.equal(state.installed, false, id + ': ' + state.error);
+});
+
+for (const [id, app] of pages) {
+  const { paths } = app.remote({});
+  const installed = async () => {
+    const state = await manager.operate(id, 'install');
+    const now = await manager.operate(id, 'status');
+    assert.ok(now.installed && now.flags.armed, JSON.stringify([state, now]));
+    assert.deepEqual(await manager.operate(id, 'check-update'), { current: true });
+  };
+
+  test(app.name + ': install, reinstall, check for updates and logs', async () => {
+    await installed();
+    const list = (await manager.shell(`ls -l '${folderOf(app)}'`)).split('\n');
+    for (const name of paths.EXECUTABLE) assert.match(list.find(line => line.endsWith(' ' + name)), /^-rwxr-xr-x/);
+    await installed();
+    await manager.shell(`echo old > '${paths.managedPath(paths.LIBRARY)}'`);
+    assert.deepEqual(await manager.operate(id, 'check-update'), { current: false });
+    await installed();
+    await assert.rejects(manager.operate(id, 'logs'), /unavailable/);
+    await manager.shell(`echo 'load: attempt recorded' > '${paths.LOG}'`);
+    await manager.operate(id, 'logs');
+    assert.match(await fs.readFile(`${manager.logs}/${paths.LOG.split('/').at(-1)}`, 'utf8'), /attempt recorded/);
+  });
+
+  test(app.name + ': Restart NBT is no failed start, unless the restart is refused', async () => {
+    const attempt = paths.managedPath('attempt');
+    const reset = code => manager.shell(`mkdir -p ${RT} && cat > ${RT}/nbt_reset && chmod 755 ${RT}/nbt_reset`,
+      `#!/bin/sh\nexit ${code}\n`);
+    await manager.shell(`touch '${attempt}'`);
+    await reset(3);
+    await assert.rejects(manager.call('restart'), /nbt_reset failed \(3\)/);
+    assert.equal(await present(attempt), true);
+    await reset(0);
+    await manager.call('restart');
+    assert.equal(await present(attempt), false);
+    await manager.shell(`rm -r ${RT}`);
+    await manager.connect();
+  });
+
+  test(app.name + ': uninstall, restart, gone, and installed again', async () => {
+    assert.equal((await manager.operate(id, 'uninstall')).restartRequired, true);
+    assert.equal((await manager.connect())[id].restartRequired, true);
+    await assert.rejects(manager.operate(id, 'install'), /Restart required/);
+    await manager.restart();
+    const state = (await manager.connect())[id];
+    assert.equal(state.installed, false, JSON.stringify(state));
+    assert.equal(await present(folderOf(app)), false);
+    await installed();
+  });
+
+  test(app.name + ': a file that is not ours stops the removal and is named', async () => {
+    await manager.shell(`touch '${folderOf(app)}/notes'`);
+    await manager.operate(id, 'uninstall');
+    await manager.restart();
+    assert.match((await manager.connect())[id].error, /Unknown files left in .*: notes$/);
+    await manager.shell(`rm '${folderOf(app)}/notes'`);
+    assert.equal((await manager.connect())[id].installed, false);
+  });
+
+  test(app.name + ': an app put back by another installer keeps its files', async () => {
+    const manifest = paths.managedPath(paths.MANIFEST);
+    await installed();
+    const text = await manager.shell(`cat '${manifest}'`);
+    await manager.operate(id, 'uninstall');
+    await manager.shell(`cat > '${manifest}'`, text);
+    const state = (await manager.connect())[id];
+    assert.ok(state.installed && !state.restartRequired, JSON.stringify(state));
+    await installed();
+  });
+
+  test(app.name + ': a file that arrives damaged is not put in place', async () => {
+    const target = paths.managedPath(paths.LIBRARY);
+    manager.hooks.before = command => command === `cat '${target}.tmp'` && manager.shell(`echo damaged > '${target}.tmp'`);
+    await assert.rejects(manager.operate(id, 'install'), /Read-back mismatch/);
+    delete manager.hooks.before;
+    assert.equal(await present(target + '.tmp'), false);
+    await installed();
+  });
+
+  test(app.name + ': an install cut short is repaired by the next one', async () => {
+    let writes = 0;
+    manager.hooks.before = command => {
+      if (command.startsWith('cat > ') && (writes += 1) === 3) manager.drop();
+    };
+    await assert.rejects(manager.operate(id, 'install'));
+    delete manager.hooks.before;
+    await manager.restart();
+    const state = (await manager.connect())[id];
+    assert.ok(!state.error && !state.flags.armed, JSON.stringify(state));
+    await installed();
+  });
+}
+
+test('the lock keeps a second Manager out, and the restart command says when nbt_reset is missing', async () => {
+  const lock = '/fs/ram3/mynbt-manager.lock';
+  assert.equal(await present(lock), false);
+  await manager.shell(`mkdir ${lock}`);
+  await assert.rejects(manager.operate(pages[0][0], 'install'), /Another Manager holds the lock/);
+  await manager.shell(`rm -r ${lock}`);
+  assert.equal((await manager.shell(`(${RESET_COMMAND}); echo $?`)).trim(), '127');
+});

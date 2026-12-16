@@ -1,0 +1,32 @@
+[virtual=x86,elf] .bootstrap = {
+    startup-bios -D8250..115200
+    PATH=/proc/boot:/bin LD_LIBRARY_PATH=/proc/boot procnto
+}
+[+script] .script = {
+    devc-ser8250 -e -b115200 3f8,4 &
+    waitfor /dev/ser1 4
+    reopen /dev/ser1
+    slogger
+    pipe
+    waitfor /dev/pipe 5
+    devc-pty
+    pci-bios
+    waitfor /dev/pci 4
+    random -t -p
+    waitfor /dev/random 5
+    devb-ram ram capacity=393216 disk name=ramd &
+    waitfor /dev/ramd0t77 10
+    mkqnx6fs -q /dev/ramd0t77
+    mount -t qnx6 -o sync=optional /dev/ramd0t77 /disk
+    mkdir -p /disk/var/opt/hmi/data/rw /disk/opt/hmi/lib /disk/opt/mm/bin /disk/opt/mm/lib/cinemo /disk/ram3
+    ln -sP /disk/var /var
+    ln -sP /disk/opt /opt
+    ln -sP /disk/ram3 /fs/ram3
+    io-pkt-v4-hc -d e1000
+    waitfor /dev/socket 10
+    ifconfig wm0 10.0.2.15 netmask 255.255.255.0 up
+    ksh -c "until dd if=/dev/urandom of=/dev/null bs=32 count=1 2>/dev/null; do sleep 1; done"
+    [argv0="/proc/boot/sshd"] sshd -f /etc/ssh/sshd_config
+    display_msg "QNX READY"
+    [+session] ksh &
+}
