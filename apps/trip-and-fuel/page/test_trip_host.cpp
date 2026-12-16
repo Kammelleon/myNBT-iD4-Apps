@@ -88,7 +88,7 @@ static void images() {
     d.valid = SPORT_KMH;
     d.kmh = 90;
     for (unsigned i = 0; i < 8; ++i) {
-        assert(screen.feed(i)->log_text);
+        assert(screen.feed(i)->log_text == (strcmp(screen.feed(i)->property, "driving.odometer") != 0));
         screen.deliver(i, messages[i], 1000);
     }
     assert(!screen.feed(8));

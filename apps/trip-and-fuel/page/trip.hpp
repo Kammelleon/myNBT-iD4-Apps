@@ -20,7 +20,7 @@ public:
             {"sensors.fuel", 1000, 2000, true},
             {"driving.averageConsumption", 1000, 2000, true},
             {"driving.averageSpeed", 1000, 2000, true},
-            {"driving.odometer", 1000, 2000, true},
+            {"driving.odometer", 1000, 2000, false},
             {"sensors.temperatureExterior", 1000, 2000, true},
             {"sensors.battery", 1000, 2000, true},
             {"sensors.temperatureInterior", 1000, 2000, true}

@@ -82,7 +82,7 @@ int main() {
     static most::Client client;
     const char* error = run(client);
     if (error) fprintf(stderr, "nbt_trip %s\n", error);
-    else fprintf(stderr, "nbt_trip distance=%d km\n", answered());
+    else fputs("nbt_trip distance received\n", stderr);
     // DSI retains callbacks until process exit
     _exit(error != NULL);
 }

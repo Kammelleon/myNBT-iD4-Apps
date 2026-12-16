@@ -61,7 +61,7 @@ The odometer and cabin temperature have no vehicle samples yet. Kilometres and d
 Compare the distance with iDrive's trip computer page.
 Check the counter scale against measured consumption and confirm the average speed unit, battery percentage,
 reserve flag, ranges and update intervals. The page log at `/fs/ram3/trip-and-fuel-page.log` records the first
-complete text for each additional property per load, including the average unit codes, plus speed availability,
+complete text for each additional property per load except the odometer, including the average unit codes, plus speed availability,
 GET timeouts and silent properties after a visit of at least ten seconds. Compare these readings with the
 instruments. A single counter value cannot establish the fuel scale.
 
