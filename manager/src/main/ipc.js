@@ -10,14 +10,17 @@ const { checkPageUpdate } = require('#nbt/page-update');
 const { exclusive, removal } = require('#nbt/operations');
 const { restartHeadUnit } = require('#nbt/restart');
 const { releaseStore } = require('./releases');
+const { RELEASES_PAGE } = require('./updater');
 
 function registerHandlers({ root, payload, userData, apps = discoverApps(root), connectHeadUnit = connect,
   findHeadUnit = discover, adapters = listAdapters, restart = restartHeadUnit, lock = exclusive, manage = removal,
-  downloads = releaseStore({ folder: join(userData, 'packages'), fetch: (url, options) => net.fetch(url, options) }) }) {
+  downloads = releaseStore({ folder: join(userData, 'packages'), fetch: (url, options) => net.fetch(url, options) }),
+  updates = null, quit = () => {} }) {
   const consent = consentStore(userData);
   let transport;
   let transportFrom;
   let busy = false;
+  let handingOver = false;
   let search;
 
   function handle(channel, action, exclusive = false) {
@@ -64,13 +67,40 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
 
   handle('installer:adapters', async () => adapters());
 
-  // only an app's project page or one of its authors' GitHub profiles opens, in the PC's browser
+  // only the Manager's releases, an app's project page and its authors' GitHub profiles open, in the PC's browser
   handle('installer:open-link', async url => {
-    const known = [...apps.values()].some(app => app.project === url ||
+    const known = url === RELEASES_PAGE || [...apps.values()].some(app => app.project === url ||
       app.authors?.some(author => 'https://github.com/' + author.github === url));
     if (!known) throw new InstallError('Unknown link.');
     await shell.openExternal(url);
   });
+
+  // the first call of a new version also tells the old one that this window works; null without an updater
+  handle('installer:update-check', async (_args, { log }) => {
+    if (!updates) return null;
+    const replaced = await updates.finish();
+    const offer = await updates.check().catch(error => {
+      log('No check for a new Apps Manager: ' + error.message + '.');
+      return null;
+    });
+    return { replaced, offer };
+  });
+
+  handle('installer:update-download', async (_args, { send }) => {
+    await updates.download(part => send('installer:update-progress', part));
+  });
+
+  // exclusive: it is refused while the head unit is being changed, and nothing starts on the head unit meanwhile
+  handle('installer:update-restart', async (_args, { log }) => {
+    handingOver = true;
+    try {
+      log('Starting the new version ...');
+      await updates.restart();
+    } finally {
+      handingOver = false;
+    }
+    quit();
+  }, true);
 
   handle('installer:search', async ({ localAddress } = {}, { log, send }) => {
     const from = adapterAddress(localAddress);
@@ -257,7 +287,8 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
     }
   }, true);
 
-  return { isBusy: () => busy };
+  // closing during the hand-over is harmless: the old file stays until the new version takes its place
+  return { isBusy: () => busy && !handingOver };
 }
 
 module.exports = { registerHandlers };
