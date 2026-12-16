@@ -88,7 +88,7 @@ static void testRefresh() {
     assert(page && page_guard::absent("stop"));
     dispatch();
     dispatch();
-    assert(subscriptions == 1 && page_guard::absent("attempt"));
+    assert(subscriptions == 1 && page_guard::absent("attempt") && !page_guard::absent("proven"));
     focusPage(true);
     dispatch();
     assert(updates == 4 && page_reader::starts == 1);
@@ -109,12 +109,17 @@ static void testRefresh() {
     focusPage(true);
     assert(!nextTask() && page_reader::starts == 2);
     pluginAppInfo.destroy(page);
-    assert(unlink("loaded") == 0);
+    // a proven page leaves no attempt that a short drive could strand
+    assert(unlink("loaded") == 0 && rename("drawing", "kept") == 0);
+    PluginApp* later = pluginAppInfo.create(dispatcher, "Boost", params, params);
+    assert(later && page_guard::absent("attempt"));
+    pluginAppInfo.destroy(later);
+    assert(unlink("loaded") == 0 && rename("kept", "drawing") == 0);
     assert(!pluginAppInfo.create(dispatcher, "Boost", params, params));
     assert(!page_guard::absent("disabled"));
-    const char* files[] = {"drawing", "armed", "loaded", "attempt", "disabled", "page.log"};
+    const char* files[] = {"drawing", "armed", "loaded", "proven", "disabled", "page.log"};
     for (unsigned i = 0; i < sizeof files / sizeof files[0]; ++i) assert(unlink(files[i]) == 0);
-    assert(rmdir("stop") == 0 && fchdir(cwd) == 0 && close(cwd) == 0 && rmdir(scratch) == 0);
+    assert(fchdir(cwd) == 0 && close(cwd) == 0 && rmdir(scratch) == 0);
 }
 }
 #endif

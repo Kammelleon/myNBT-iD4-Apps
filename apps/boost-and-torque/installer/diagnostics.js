@@ -50,7 +50,8 @@ async function status(nbt, log = console.log) {
     const lines = data.toString('utf8').split(/\r\n|[\n\r\v\f\x1c-\x1e\x85\u2028\u2029]/);
     if (lines.at(-1) === '') lines.pop();
     const transition = lines.findLast(line => /load: attempt recorded|proof: attempt removed|proof: unlink failed/.test(line));
-    proven = Boolean(flags.armed && transition?.includes('proof: attempt removed'));
+    // pages before the proven marker told it in their log only
+    proven = Boolean(flags.armed && (flags.proven || transition?.includes('proof: attempt removed')));
     log(lines.slice(-20).join('\n'));
   }
   return { installed, flags, speed, proven, dids };

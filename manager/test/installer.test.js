@@ -168,7 +168,7 @@ test('status shows last 20 lines and logs copy both available files', async t =>
   const bytes = Buffer.from(pageLog.join('\n') + '\n');
   await fs.writeFile(fake.path(LOG), bytes);
   await app.status(nbt, log);
-  assert.deepEqual(lines.slice(-6, -1), ['armed = present', 'attempt = absent', 'disabled = absent', 'speed = 2 (normal)',
+  assert.deepEqual(lines.slice(-6, -1), ['attempt = absent', 'disabled = absent', 'proven = absent', 'speed = 2 (normal)',
     'dids = 12 4205 0.078125 4201 0.0390625']);
   assert.deepEqual(lines.at(-1).split('\n'), pageLog.slice(5));
   await app.saveLogs(nbt, output, log);

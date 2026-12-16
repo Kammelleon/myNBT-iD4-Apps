@@ -82,7 +82,7 @@ void Page::postProof() {
 }
 
 void Page::proveWhenDue() {
-    if (page_runtime::stopped()) return;
+    if (page_runtime::stopped() || page_runtime::proven()) return;
     if (page_runtime::now_ms() - created_ms_ < proof_delay_ms) postProof();
     else page_runtime::prove();
 }

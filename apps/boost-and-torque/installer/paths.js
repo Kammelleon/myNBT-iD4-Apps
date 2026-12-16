@@ -6,7 +6,8 @@ const READER = 'nbt_boost';
 const page = pagePaths('BoostAndTorque', '/fs/ram3/boost-and-torque-page.log', {
   settings: [SPEED, DIDS], programs: [READER],
 });
-const PROOFS = ['drawing', 'drawing.tmp', 'displayed'];
+const PROOFS = ['proven', 'proven.tmp', 'drawing', 'drawing.tmp', 'displayed'];
+page.FLAGS.push('proven');
 page.MANAGED.push(...PROOFS);
 const { managedPath } = page;
 const STOP = '/fs/ram3/boost-and-torque-stop';

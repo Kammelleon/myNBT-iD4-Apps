@@ -37,8 +37,9 @@ A successful page start clears the stop marker.
 
 ### Startup guard
 
-The page must stay loaded for two minutes after iDrive loads it. A boot that ends sooner leaves an `attempt`
-marker, and the next start disables the page. An iDrive restart within the same head unit boot disables it too.
+On the first start after an install the page must stay loaded for two minutes. A boot that ends sooner leaves an
+`attempt` marker, and the next start disables the page. After the two minutes the page writes `proven`, and later
+starts can be as short as they like. An iDrive restart within the same head unit boot always disables the page.
 `disable_aacp.txt` on either USB port vetoes the start. Reinstalling clears the markers.
 
 The first display has a separate trial. Before updating either dial the page records `drawing`.
