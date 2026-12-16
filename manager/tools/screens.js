@@ -8,6 +8,7 @@ const { registerHandlers } = require('#main/ipc');
 const { openWindow } = require('#main/window');
 const { FILES, DIRECTORY, FRAMEWORK } = require('#boost/paths');
 const { demoDownloads } = require('./demo/downloads');
+const { demoUpdates } = require('./demo/updates');
 const { FakeHeadUnit } = require('./fake-head-unit');
 const { elf, fakePayload } = require('./fake-payload');
 
@@ -33,7 +34,7 @@ async function screenshots() {
     await fake.seed();
     await fakePayload(join(payload, 'boost-and-torque'));
     registerHandlers({
-      root, payload, userData: consent, downloads: demoDownloads(),
+      root, payload, userData: consent, downloads: demoDownloads(), updates: demoUpdates(),
       findHeadUnit: async () => null,
       connectHeadUnit: async ({ user, host, port }, log) => {
         log('SSH ' + user + '@' + host + ':' + port + '  host key ssh-rsa ' + '0'.repeat(32));
@@ -69,6 +70,20 @@ async function screenshots() {
     await until("!document.querySelector('#disclaimer').open && !document.querySelector('#ssh-note').open");
 
     await until("!document.querySelector('#intro').hidden && document.querySelector('.app-card')");
+    const phase = name => until(`document.querySelector('#manager-update').dataset.phase === '${name}'`);
+    const yes = "document.querySelector('#manager-update-yes').click()";
+    await phase('offered');
+    await evaluate("document.querySelector('#manager-update-changes').open = true");
+    await save('manager-update');
+    await evaluate(yes);
+    await until("document.querySelector('#manager-update-bar').value >= 50");
+    await save('manager-update-download');
+    await phase('ready');
+    await save('manager-update-ready');
+    await evaluate(yes);
+    await phase('failed');
+    await save('manager-update-failed');
+    await evaluate("document.querySelector('#manager-update-no').click()");
     // the start screen is captured whole, so every app card shows
     const extra = await evaluate("Math.max(...[...document.querySelectorAll('*')].map(e => e.scrollHeight - e.clientHeight))");
     window.setContentSize(1040, 680 + extra);

@@ -55,6 +55,7 @@ function summary(state, app) {
 
 
 function render() {
+  window.managerUpdate.show(busy);
   const descriptor = apps.find(({ id }) => id === selected);
   const state = appState();
   const installed = connected && state?.installed === true;
@@ -772,6 +773,7 @@ api.initialize().then(async settings => {
   }
   render();
   for (const app of apps.filter(entry => entry.releases)) refreshReleases(app);
+  window.managerUpdate.start(settings.version, on => { busy = on; render(); });
   if (!consent) {
     await window.disclaimer.askOnce(byId('disclaimer'), checks => api.consent({ checks }));
     consent = true;
