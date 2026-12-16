@@ -23,7 +23,8 @@ The page reads the boost record and the latest CDS torque sample every tick whil
 still reads an optional `speed` file in the app folder (1 for 250 ms, 3 for 100 ms); the Apps Manager removes it on
 every install, so the page runs at the normal rate. Each dial shows `--` and parks at zero when its sample is missing,
 invalid or stale. Live boost and torque expire after two seconds, ambient pressure after 15 seconds. Both dials
-share the 41 images 55000 to 55040.
+share the 41 images 55000 to 55040. With iDrive's split screen on, both dials stay, with the smaller images 55100 to
+55140. iDrive picks the layout by itself, so the page updates both sizes.
 
 While it has focus the page writes `<ms> <period_ms>` to the want record and removes it on blur. On focus it
 starts the reader from its app folder: a copy goes to RAM and runs with `--idle-exit 20`, its output appended

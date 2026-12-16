@@ -81,7 +81,7 @@ def polar(degrees,radius):
     return tuple(round(SCALE*(CENTER+radius*t)) for t in (math.cos(angle),math.sin(angle)))
 
 
-def draw_frame(step):
+def draw_frame(step, size=SIZE):
     base, hot = skins()
     frame = base.copy()
     angle = START + SWEEP*step/40
@@ -94,7 +94,7 @@ def draw_frame(step):
             (1,152,99,(255,246,202))]:
         brush.polygon([polar(angle-spread,outer-3),polar(angle,outer),polar(angle+spread,outer-3),
                        polar(angle+.30,inner),polar(angle-.30,inner)],fill=color)
-    rgba = frame.resize((SIZE,SIZE),Image.Resampling.LANCZOS)
+    rgba = frame.resize((size,size),Image.Resampling.LANCZOS)
     compact = rgba.convert("RGB").quantize(palette=TEMPLATE,dither=Image.Dither.NONE)
     lookup = bytes([43]+list(range(1,64))+[43]*192)
     indexed = Image.frombytes("P",rgba.size,compact.tobytes().translate(lookup))

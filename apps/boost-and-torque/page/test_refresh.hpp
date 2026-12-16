@@ -95,7 +95,7 @@ static void testRefresh() {
     assert(subscriptions == 1 && page_guard::absent("attempt") && !page_guard::absent("proven"));
     focusPage(true);
     dispatch();
-    assert(updates == 4 && page_reader::starts == 1);
+    assert(updates == 6 && page_reader::starts == 1);
     assert(unlink("want") == 0);
     dispatch();
     assert(!page_guard::absent("want"));
@@ -105,7 +105,7 @@ static void testRefresh() {
     assert(!nextTask());
     focusPage(true);
     dispatch();
-    assert(updates == 8);
+    assert(updates == 12);
     assert(mkdir("stop", 0700) == 0);
     dispatch();
     assert(page_guard::absent("want"));

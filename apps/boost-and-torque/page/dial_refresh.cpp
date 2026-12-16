@@ -4,11 +4,11 @@
 #include "apps/boost-and-torque/page/ram_records.hpp"
 #include "apps/boost-and-torque/page/reader_process.hpp"
 #include "apps/boost-and-torque/page/page_runtime.hpp"
-
 namespace boost_and_torque {
 namespace {
 const unsigned report_interval_ms = 1000;
 const unsigned image_models[page_values::dial_count] = {31, 33};
+const unsigned split_models[page_values::dial_count] = {35, 36};  // smaller, with their frames from 55100
 const unsigned text_models[page_values::dial_count] = {32, 34};
 }
 
@@ -70,7 +70,8 @@ page_values::Changes Page::updateDials(const page_values::Display& display, cons
     page_values::Changes delivered;
     for (unsigned i = 0; i < page_values::dial_count; ++i) {
         const page_values::Dial& dial = display.dials[i];
-        delivered.images[i] = changed.images[i] && updateModel(image_models[i], bmw::ImageID(dial.image));
+        delivered.images[i] = changed.images[i] && updateModel(image_models[i], bmw::ImageID(dial.image)) &&
+                              updateModel(split_models[i], bmw::ImageID(dial.image + 100));
         delivered.texts[i] = changed.texts[i] && updateModel(text_models[i], dial.text);
     }
     return delivered;
