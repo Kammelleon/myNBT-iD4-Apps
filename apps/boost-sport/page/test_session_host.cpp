@@ -5,6 +5,7 @@
 #include "platform/sport-page/page.cpp"
 #include "platform/sport-page/visit.cpp"
 #include "platform/sport-page/subscriptions.cpp"
+#include "platform/sport-page/reports.cpp"
 #include "platform/sport-page/tick.cpp"
 
 static void newBoot() {

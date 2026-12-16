@@ -3,7 +3,6 @@
 #include "apps/boost-and-torque/page/page.hpp"
 #include "apps/boost-and-torque/page/ram_records.hpp"
 #include "apps/boost-and-torque/page/page_runtime.hpp"
-#include <stdio.h>
 
 namespace boost_and_torque {
 namespace {
@@ -12,20 +11,17 @@ namespace {
 #endif
 const unsigned proof_delay_ms = BOOST_PROOF_MS;
 
-void say(const char* message) {
-    page_runtime::log(message);
-    printf("BOOST_AND_TORQUE %s\n", message);
-    fflush(stdout);
-}
+void say(const char* message) { page_runtime::log(message); }
 }
 
 Page::Page(bmw::IDispatcher& dispatcher, const char* name, const bmw::Bundle& params, const bmw::Bundle& cfg)
     : PluginApp(dispatcher, bmw::BasicString<char>(name), params, cfg), tick_(*this), proof_(*this),
       torque_subscription_(*this), timer_(wakeTick, this), proof_timer_(wakeProof, this), notice_(*this, say),
+      watch_(say, &page_runtime::now_ms),
       drawing_(page_runtime::display_paths), generation_(0), created_ms_(page_runtime::now_ms()),
       visible_(false), pending_(false), closing_(false), refresh_(true),
       torque_subscribed_(false), torque_rejected_(0), torque_asked_ms_(0),
-      period_ms_(page_values::normal_period_ms), rate_start_ms_(0), last_tick_ms_(0), rate_(), shown_(),
+      period_ms_(page_values::normal_period_ms), shown_at_ms_(0), torque_events_(0), readings_(0), counts_(), shown_(),
       retries_(), reader_() {
     pthread_mutex_init(&lock_, 0);
     pthread_mutex_init(&want_lock_, 0);
@@ -55,6 +51,7 @@ void Page::close() {
     timer_.close();
     proof_timer_.close();
     notice_.close();
+    watch_.close();
     stop();
 }
 
@@ -67,11 +64,18 @@ bool Page::focus(void* object, const bmw::Parcel& parcel) {
 
 void Page::wakeTick(void* context, unsigned token) {
     Page& page = *static_cast<Page*>(context);
+    const uint64_t woke = page_runtime::now_ms();
     pthread_mutex_lock(&page.lock_);
     const bool due = !page.closing_ && page.visible_ && token == page.generation_ && !page.pending_;
     if (due) page.pending_ = true;
     pthread_mutex_unlock(&page.lock_);
-    if (due) page.post(&page.tick_, 0);
+    if (due) page.postTick(woke);
+}
+
+void Page::postTick(uint64_t woke) {
+    watch_.fired(woke);
+    post(&tick_, 0);
+    watch_.posted();
 }
 
 void Page::wakeProof(void* context, unsigned token) {
@@ -91,7 +95,11 @@ void Page::postProof() {
 void Page::proveWhenDue() {
     if (page_runtime::stopped() || page_runtime::proven()) return;
     if (page_runtime::now_ms() - created_ms_ < proof_delay_ms) postProof();
-    else page_runtime::prove();
+    else {
+        watch_.call("startup proof", 0);
+        page_runtime::prove();
+        watch_.returned();
+    }
 }
 }
 
@@ -102,18 +110,19 @@ bmw::PluginApp* create(bmw::IDispatcher& dispatcher, const char* name,
                        const bmw::Bundle& params, const bmw::Bundle& cfg) {
     const bool resume = page_runtime::stopped();
     if (!page_runtime::allow()) return 0;
+    session_log::open(page_runtime::log_paths);
     Page* page = new Page(dispatcher, name, params, cfg);
     if (!page->start()) {
         // kept, not deleted: after a refused start the dispatcher may still reach the object
         page_runtime::log("start failed");
+        session_log::keep(page_runtime::log_paths);
         return 0;
     }
     if (resume && rmdir(RAM3_BOOST_STOP) != 0) {
         page->close();
         return 0;
     }
-    printf("BOOST_AND_TORQUE ready\n");
-    fflush(stdout);
+    page_runtime::log("ready");
     page->startTimers();
     return page;
 }

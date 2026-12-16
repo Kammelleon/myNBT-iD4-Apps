@@ -3,7 +3,8 @@
 # Sport page
 
 Use `apps/acceleration-timer` as a small example. Build `page/entry.cpp` with this folder's
-`page.cpp`, `visit.cpp`, `subscriptions.cpp` and `tick.cpp`. Export `pluginAppInfo` with
+`page.cpp`, `visit.cpp`, `subscriptions.cpp`, `reports.cpp` and `tick.cpp`, and put `nbt_log` next to the library with
+`build_session_log` from `tools/build/session_log.py`. Export `pluginAppInfo` with
 `sport_page::create<YourScreen>` and `sport_page::destroy`. Give the app its own manifest, connector id,
 library, install directory, `page/template.xml` and text and image archives. Keep state 10, focus event 20
 and refresh action 21. Define `sport_page::files` with `SPORT_PAGE_FILES` and the app's `ram_files.h`
@@ -35,7 +36,7 @@ timestamps under the page lock. Text lasts only for the call and is null for inc
 (159 characters maximum). Invalidate bad or expired values. Include `platform/sport-page/value.hpp` and use
 `sport_page::cds::thousandths(text, "fuel", "range", value)` or pass `"odometer", 0` for a scalar.
 Success sets an `int64_t` from up to six decimals, rounding ties away from zero. Failure leaves it unchanged.
-Once per load the page logs each opted-in feed's first complete text (up to 120 characters) and reports
+Log with `note` only: it never waits ([session log](../session-log/README.md)). Once per load the page logs each opted-in feed's first complete text (up to 120 characters) and reports
 each feed silent at the end of a visit lasting at least 10 s without a delivery.
 
 ## Images and startup

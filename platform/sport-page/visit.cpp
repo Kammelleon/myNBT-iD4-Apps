@@ -8,7 +8,10 @@ void Page::fail(const char* reason) {
     failed_ = true;
     shown_ = false;
     ++faults_;
-    note(reason);
+    watch_.leave();
+    char text[96];
+    snprintf(text, sizeof text, "page stopped, fault %u: %s", faults_, reason);
+    note(text);
     clearRequests();
 }
 
@@ -29,8 +32,10 @@ void Page::finishDrawing() {
 void Page::startVisit(uint64_t now) {
     blankTries_ = 0;
     if (!shown_ && !hasImage_) return;
+    watch_.call("display guard", 0);
     const Owner who = drawn_ ? ours : owner(install_);
     if (who == unknown || (!drawn_ && who == ours && !beginDrawing())) {
+        watch_.returned();
         if (++guardTries_ < 3) {
             visitPending_ = true;
         } else {
@@ -39,6 +44,7 @@ void Page::startVisit(uint64_t now) {
         }
         return;
     }
+    watch_.returned();
     trial_ = !drawn_ && who == ours;
     started_ = true;
     screen_.enter();
@@ -46,9 +52,12 @@ void Page::startVisit(uint64_t now) {
     memset(samples_, 0, sizeof samples_);
     for (unsigned i = 0; i < routeCount_; ++i) {
         routes_[i].poll.refresh();
-        routes_[i].received_ms = 0;
+        routes_[i].received_ms = routes_[i].heard_ms = 0;
+        routes_[i].heard = 0;
+        routes_[i].quiet = false;
     }
     clearRequests();
+    valid_ = changes_ = asks_ = timeouts_ = 0;
     firstQuery_ = firstShown_ = readerAsked_ = 0;
     seen_ = permission_.mask = readerStarts_ = refused_ = 0;
 }
@@ -61,7 +70,9 @@ bool Page::apply(const unsigned* target, bool clearing) {
         imagePending_ = true;
         hasImage_ = true;
         pthread_mutex_unlock(&lock_);
-        const bool ok = updateModel(screen_.first()+i, bmw::ImageID(target[i]));
+        watch_.call("image", screen_.first() + i);
+        const bool ok = updateModel(screen_.first() + i, bmw::ImageID(target[i]));
+        watch_.updated(ok);
         pthread_mutex_lock(&lock_);
         imagePending_ = false;
         images_[i] = ok ? target[i] : 0;

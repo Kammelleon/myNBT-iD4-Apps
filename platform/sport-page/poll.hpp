@@ -43,6 +43,8 @@ public:
         return accept;
     }
     void refresh() { asked_ = 0; disabled_ = false; }
+    unsigned misses() const { return misses_; }
+    bool disabled() const { return disabled_; }
 private:
     enum { timeout_ms = 5000, quick_tries = 3, max_shift = 4, max_misses = 12 };
     unsigned retry_ms() const {

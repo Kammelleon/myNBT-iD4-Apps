@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// model faults and diagnostic refusals are bounded
+// model faults and diagnostic refusals are bounded; the N55 DME fallback is on
 #include <stdlib.h>
-// these checks drive the N55 DME reader, so they build the pages with the fallback on
 #define SPORT_DME_FALLBACK 1
 #include "apps/boost-sport/page/test_boost_host.hpp"
 namespace page_runtime {
@@ -12,6 +11,7 @@ static uint64_t testTime() { return simulated_ms ? simulated_ms : now_ms(); }
 #include "platform/sport-page/page.cpp"
 #include "platform/sport-page/visit.cpp"
 #include "platform/sport-page/subscriptions.cpp"
+#include "platform/sport-page/reports.cpp"
 #include "platform/sport-page/tick.cpp"
 
 #undef now_ms

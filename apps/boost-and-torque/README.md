@@ -30,7 +30,7 @@ While it has focus the page writes `<ms> <period_ms>` to the want record and rem
 starts the reader from its app folder: a copy goes to RAM and runs with `--idle-exit 20`, its output appended
 to `RAM3_BOOST_LOG`. While no boost value arrives the page starts it again after 5, 10, 20 and 40 seconds, then
 every 80 seconds. A second reader ends at once on the reader's lock. The page's own log is `RAM3_BOOST_PAGE_LOG`,
-one line per second with update counts, timing and the values shown.
+written by the [session log](../../platform/session-log/README.md), which also takes in the reader's messages.
 
 Before disarming the page for replacement or removal, the installer creates the RAM directory
 `RAM3_BOOST_STOP`. The page stops renewing demand and launching helpers, and the reader exits.
@@ -156,8 +156,8 @@ to `build/payload/boost-and-torque/`. Run `npm run dist` after staging to packag
 
 | App control | What it does |
 |---|---|
-| **Refresh status** | Reads whether the app is installed or turned off, and writes the RAM records, guard markers, refresh setting and last 20 page log lines to **Log** |
-| **Save logs…** | Copies the page log and any available reader log to a folder you choose |
+| **Refresh status** | Reads whether the app is installed or turned off, and writes the RAM records, guard markers and refresh setting to **Log** |
+| **Download logs of this app** | Saves the page and reader logs and the last sessions to `mynbt/logs/nbt` next to the program and opens the folder |
 | **Uninstall** | Removes the app folder and the reader's copy in RAM |
 
 `simulate_records.py <ram-directory>` supplies moving boost samples using the PC's monotonic clock. For QEMU, point it at a

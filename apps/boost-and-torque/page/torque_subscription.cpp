@@ -45,6 +45,7 @@ void Page::subscribeTorque() {
         bmw::BasicString<char> name(torque_name);
         bmw::CdsDelegate handler = {this, onTorque};
         cdsAddPropertyChangedEventHandler(name, torque_interval_ms, handler);
+        page_runtime::log("CDS engine.torque subscribed");
         torque_subscribed_ = true;
     }
     pthread_mutex_unlock(&subscription_lock_);
@@ -60,7 +61,9 @@ void Page::askTorque(uint64_t now_ms) {
         torque_asked_ms_ = now_ms;
         bmw::BasicString<char> name(torque_name);
         bmw::CdsDelegate handler = {this, onTorque};
+        watch_.call("CDS GET", 0);
         cdsGetPropertyAsync(name, handler);
+        watch_.returned();
     }
     pthread_mutex_unlock(&subscription_lock_);
 }
@@ -81,12 +84,10 @@ bool Page::onTorque(void* object, const bmw::BasicString<unsigned short>& value)
         const unsigned short* text = value.data();
         int nm;
         const unsigned long long seq = page.torque_sample_.accept(text, sample_ms, nm);
+        ++page.torque_events_;
+        page.watch_.heard();
         if (seq == 1) {
-            logRaw("raw", text);
-        } else if (seq >= 2 && seq <= 41) {
-            char message[48];
-            snprintf(message, sizeof message, "CDS engine.torque %d", nm);
-            page_runtime::log(message);
+            logRaw("first", text);
         } else if (!seq && page.torque_rejected_ < 3) {
             ++page.torque_rejected_;
             logRaw("rejected", text);

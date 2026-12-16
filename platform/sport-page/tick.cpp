@@ -36,8 +36,12 @@ void Page::requestReader(uint64_t now, unsigned mask) {
     if (!permission_.mask || running || (readerStarts_ && recent(now, readerAsked_, reader_retry_ms))) return;
     ++readerStarts_;
     readerAsked_ = now;
+    watch_.call("reader start", readerStarts_);
     reader_ = launch(files.reader);
-    if (reader_ < 1) note("diagnostic reader unavailable");
+    watch_.returned();
+    char text[96];
+    snprintf(text, sizeof text, "diagnostic reader %d, start %u, fields %u", int(reader_), readerStarts_, mask);
+    reader_ < 1 ? noteError(text) : note(text);
 }
 
 bool Page::update(uint64_t now) {
@@ -46,6 +50,7 @@ bool Page::update(uint64_t now) {
     if (permission_.mask && alive(reader_) && readRecord(line)) mergeRecord(line, did, now, entered_);
     SportData data = liveValues(samples_, did, now);
     data.valid &= readings_;
+    reportReadings(data.valid);
     if (did[speed].stamp && !recent(now, samples_[speed].stamp, 2200))
         screen_.speed(did[speed].stamp, did[speed].value, true);
     screen_.expire(now);
@@ -59,12 +64,16 @@ bool Page::update(uint64_t now) {
     if (!firstShown_) {
         firstShown_ = now;
         note("panel ready");
-        if (screen_.program() && launch(screen_.program()) < 1) note("app program unavailable");
+        watch_.call("program start", 0);
+        if (screen_.program() && launch(screen_.program()) < 1) noteError("app program unavailable");
+        watch_.returned();
     }
     if (trial_ && firstShown_ && now - firstShown_ >= SPORT_DRAW_PROOF_MS) {
         trial_ = false;
+        watch_.call("display proof", 0);
         drawn_ = endDrawing(install_, true);
-        note(drawn_ ? "image updates stable" : "image stability proof not written");
+        watch_.returned();
+        drawn_ ? note("image updates stable") : noteError("image stability proof not written");
     }
     const unsigned mask = demandMask(samples_, now, firstQuery_);
     const unsigned wanted = (readings_ & (SPORT_RPM | SPORT_KMH)) | ((readings_ & (SPORT_COOLANT | SPORT_OIL)) >> 1);
@@ -72,38 +81,32 @@ bool Page::update(uint64_t now) {
     return true;
 }
 
-void Page::reportPause(uint64_t now) {
-    const unsigned pause_ms = 1000;
-    const uint64_t last = ticked_;
-    ticked_ = now;
-    if (!shown_ || !last || last < entered_ || now < last || now - last < pause_ms) return;
-    char message[64];
-    snprintf(message, sizeof message, "page loop stood still for %u ms", unsigned(now - last));
-    note(message);
-}
-
 void Page::dispatch(unsigned slot) {
+    const uint64_t run = page_runtime::now_ms();
+    watch_.waiting(run);
     pthread_mutex_lock(&lock_);
     queued_ &= ~slot;
     if (closing_ || !(live_ & slot)) {
+        watch_.finished();
         pthread_mutex_unlock(&lock_);
         return;
     }
     live_ = 0;
     ++timer_;
     uint64_t now = page_runtime::now_ms();
-    reportPause(now);
+    watch_.started(run);
     const bool entering = visitPending_;
     visitPending_ = false;
     if (entering) {
         startVisit(now);
         now = page_runtime::now_ms();
     }
-    if (shown_ && started_ && (!now || !update(now))) fail("model update or clock failed");
+    if (shown_ && started_ && (!now || !update(now))) fail(now ? "image refused or clock failed" : "no clock");
     if (started_ && failed_ && hasImage_) blank();
     const bool retry = started_ && failed_ && hasImage_ && (timing_ || blankTries_ < 3);
     const unsigned delay_ms = retry && timing_ ? 150u << blankTries_ : 150;
     pending_ = !closing_ && (visitPending_ || shown_ || retry) && wakeup_.arm(delay_ms, ++timer_);
+    if (pending_) watch_.armed(delay_ms);
     if (visitPending_ && !pending_) {
         visitPending_ = false;
         fail("visit timer failed");
@@ -118,5 +121,7 @@ void Page::dispatch(unsigned slot) {
     pthread_mutex_unlock(&lock_);
     if (query) subscribe();
     if (query) requestCurrent();
+    summarize();
+    watch_.finished();
 }
 }

@@ -16,6 +16,7 @@
 #define BOOST_PROOF_MS 80
 #define RAM3_APPS_NOTICE "missing/notice"
 #define BOOST_SUBSCRIBE_MS 10
+#define RAM3_BOOST_LOG "reader.log"
 #define APPS_BOOST_AND_TORQUE_PAGE_READER_PROCESS_HPP
 namespace page_reader {
 unsigned starts;
@@ -24,6 +25,7 @@ bool start() { ++starts; return true; }
 #include "apps/boost-and-torque/page/page.cpp"
 #include "apps/boost-and-torque/page/torque_subscription.cpp"
 #include "apps/boost-and-torque/page/dial_refresh.cpp"
+#include "apps/boost-and-torque/page/reports.cpp"
 
 namespace bmw {
 class IDispatcher {};

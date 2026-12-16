@@ -28,20 +28,6 @@ void Page::configure() {
     }
 }
 
-void Page::reportSilence() {
-    if (!started_ || routeCount_ == builtins || !entered_) return;
-    const uint64_t now = page_runtime::now_ms();
-    if (now < entered_ || now - entered_ < 10000) return;
-    for (unsigned i = builtins; i < routeCount_; ++i) {
-        Subscription& route = routes_[i];
-        if (route.received_ms || route.silent) continue;
-        char message[159];
-        snprintf(message, sizeof message, "CDS %s silent", route.feed.property);
-        note(message);
-        route.silent = true;
-    }
-}
-
 // Subscribing stores the handler before the request leaves, so a later GET finds it in place.
 void Page::subscribe() {
     pthread_mutex_lock(&cds_lock_);
@@ -53,29 +39,13 @@ void Page::subscribe() {
         if (!spec.property) continue;
         bmw::BasicString<char> name(spec.property);
         bmw::CdsDelegate handler = {&routes_[i], receive};
+        watch_.call("CDS subscription", i);
         cdsAddPropertyChangedEventHandler(name, spec.interval_ms, handler);
+        watch_.returned();
     }
     if (add) note("CDS subscribed");
     if (add) subscribed_ = true;
     pthread_mutex_unlock(&cds_lock_);
-}
-
-void Page::expireGet(unsigned index, uint64_t now) {
-    if (!routes_[index].poll.expire(now)) return;
-    char message[96];
-    snprintf(message, sizeof message, "CDS GET timed out for %s", routes_[index].feed.property);
-    note(message);
-}
-
-// A gap with no "page loop" line beside it is a silent car, not a page that stood still.
-void Page::reportGap(Subscription& route, uint64_t now) {
-    const unsigned gap_ms = 4000;
-    const uint64_t last = route.heard_ms;
-    route.heard_ms = now;
-    if (!shown_ || !last || last < entered_ || now < last || now - last < gap_ms) return;
-    char message[96];
-    snprintf(message, sizeof message, "CDS %s back after %u ms", route.feed.property, unsigned(now - last));
-    note(message);
 }
 
 // mark the get under the lock because the handler may run before the request returns
@@ -87,14 +57,18 @@ void Page::requestCurrent() {
         pthread_mutex_lock(&lock_);
         const uint64_t now = page_runtime::now_ms();
         expireGet(i, now);
+        reportQuiet(routes_[i], now);
         const uint64_t stamp = i < builtins ? samples_[i].stamp : routes_[i].received_ms;
         const bool ask = shown_ && started_ && !failed_ && !closing_ &&
                          routes_[i].poll.due(now, stamp, spec.quiet_ms);
+        asks_ += ask;
         pthread_mutex_unlock(&lock_);
         if (ask) {
             bmw::BasicString<char> name(spec.property);
             bmw::CdsDelegate handler = {&routes_[i], receive};
+            watch_.call("CDS GET", i);
             cdsGetPropertyAsync(name, handler);
+            watch_.returned();
         }
     }
     pthread_mutex_unlock(&cds_lock_);

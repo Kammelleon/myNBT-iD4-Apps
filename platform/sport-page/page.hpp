@@ -6,6 +6,7 @@
 #include "platform/sport-page/session.hpp"
 #include "platform/sport-page/screen.hpp"
 #include "platform/idrive/idrive_framework.hpp"
+#include "platform/idrive/page_watch.hpp"
 #include "platform/idrive/wakeup.hpp"
 #include "platform/idrive/notice.hpp"
 
@@ -33,7 +34,8 @@ private:
         Feed feed;
         Poll poll;
         uint64_t received_ms, heard_ms;
-        bool logged, silent;
+        unsigned heard;  // since the last summary
+        bool logged, silent, quiet;
     };
     static bool focus(void*, const bmw::Parcel&);
     static bool refresh(void*, const bmw::Parcel&);
@@ -51,7 +53,10 @@ private:
     bool blank();
     void expireGet(unsigned, uint64_t);
     void reportGap(Subscription&, uint64_t);
-    void reportPause(uint64_t);
+    void reportQuiet(Subscription&, uint64_t);
+    void reportReadings(unsigned);
+    void reportFocus(bool enter, bool leave);
+    void summarize();
     void prove();
     void tick() { dispatch(1); }
     void rescue() { dispatch(2); }
@@ -63,6 +68,7 @@ private:
     Task proof_, tick_, rescue_;
     page_runtime::Wakeup wakeup_, proofClock_;
     page_runtime::Notice notice_;
+    page_runtime::PageWatch watch_;
     const Install install_;
     pthread_mutex_t lock_, cds_lock_;
     Subscription routes_[capacity];
@@ -77,7 +83,8 @@ private:
     unsigned images_[max_images];
     unsigned seen_, timer_, queued_, live_, blankTries_, guardTries_;
     unsigned faults_, readerStarts_, refused_, proofTries_, proofAsks_;
-    uint64_t created_, entered_, firstQuery_, firstShown_, readerAsked_, ticked_;
+    unsigned visits_, valid_, changes_, asks_, timeouts_;
+    uint64_t created_, entered_, firstQuery_, firstShown_, readerAsked_, focusedSince_;
     pid_t reader_;
 };
 }

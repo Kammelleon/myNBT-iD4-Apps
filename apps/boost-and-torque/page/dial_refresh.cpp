@@ -6,29 +6,9 @@
 #include "apps/boost-and-torque/page/page_runtime.hpp"
 namespace boost_and_torque {
 namespace {
-const unsigned report_interval_ms = 1000;
 const unsigned image_models[page_values::dial_count] = {31, 33};
 const unsigned split_models[page_values::dial_count] = {35, 36};  // smaller, with their frames from 55100
 const unsigned text_models[page_values::dial_count] = {32, 34};
-}
-
-void Page::Rate::record(const page_values::Changes& changed, const page_values::Changes& delivered, unsigned gap) {
-    ++ticks;
-    if (gap > gap_ms) gap_ms = gap;
-    for (unsigned i = 0; i < page_values::dial_count; ++i) {
-        images += delivered.images[i];
-        texts += delivered.texts[i];
-        failed += changed.images[i] - delivered.images[i] + changed.texts[i] - delivered.texts[i];
-    }
-}
-
-void Page::Rate::log(unsigned elapsed_ms, unsigned period_ms, const page_values::Shown& shown) const {
-    char message[160];
-    snprintf(message, sizeof message,
-             "ticks=%u images=%u texts=%u failed=%u unconfirmed=%u ms=%u gap=%u period=%u boost=%s torque=%s",
-             ticks, images, texts, failed, unconfirmed, elapsed_ms, gap_ms, period_ms,
-             shown.text(page_values::boost), shown.text(page_values::torque));
-    page_runtime::log(message);
 }
 
 void Page::setVisible(bool visible) {
@@ -48,9 +28,8 @@ void Page::setVisible(bool visible) {
         if (visible) period_ms_ = page_values::speed_period(speed);
         refresh_ = true;
         if (visible) reader_.focus();
-        rate_start_ms_ = now_ms;
-        last_tick_ms_ = 0;
-        rate_ = Rate();
+        counts_ = Counts();
+        torque_events_ = readings_ = 0;
         pending_ = pending_ || start_tick;
     }
     pthread_mutex_unlock(&lock_);
@@ -59,40 +38,67 @@ void Page::setVisible(bool visible) {
     pthread_mutex_unlock(&want_lock_);
 
     if (changed) {
-        printf("BOOST_AND_TORQUE focus=%u\n", unsigned(visible));
-        fflush(stdout);
-        page_runtime::log(visible ? "focus=1" : "focus=0");
+        char text[48] = "focus=1";
+        if (visible) {
+            session_log::keep(page_runtime::log_paths);
+            watch_.enter();
+            watch_.armed(0);
+            shown_at_ms_ = now_ms;
+        } else {
+            watch_.leave();
+            snprintf(text, sizeof text, "focus=0 after %u ms", page_runtime::since(shown_at_ms_, now_ms));
+        }
+        page_runtime::log(text);
     }
-    if (start_tick) post(&tick_, 0);
+    if (start_tick) postTick(now_ms);
+}
+
+template<class Value> bool Page::update(unsigned model, const Value& value) {
+    watch_.call("model", model);
+    const bool accepted = updateModel(model, value);
+    watch_.updated(accepted);
+    return accepted;
 }
 
 page_values::Changes Page::updateDials(const page_values::Display& display, const page_values::Changes& changed) {
     page_values::Changes delivered;
     for (unsigned i = 0; i < page_values::dial_count; ++i) {
         const page_values::Dial& dial = display.dials[i];
-        delivered.images[i] = changed.images[i] && updateModel(image_models[i], bmw::ImageID(dial.image)) &&
-                              updateModel(split_models[i], bmw::ImageID(dial.image + 100));
-        delivered.texts[i] = changed.texts[i] && updateModel(text_models[i], dial.text);
+        delivered.images[i] = changed.images[i] && update(image_models[i], bmw::ImageID(dial.image)) &&
+                              update(split_models[i], bmw::ImageID(dial.image + 100));
+        delivered.texts[i] = changed.texts[i] && update(text_models[i], dial.text);
     }
     return delivered;
 }
 
+// false when the page is not shown or may not draw; called under the page's lock
+bool Page::begin(uint64_t run) {
+    pending_ = false;
+    if (!visible_ || closing_ || page_runtime::stopped()) return false;
+    watch_.started(run);
+    watch_.call("display guard", 0);
+    const bool allowed = drawing_.begin();
+    watch_.returned();
+    if (!allowed) page_runtime::log("display guard refused, the page stands still");
+    return allowed;
+}
+
 void Page::sample() {
+    const uint64_t run = page_runtime::now_ms();
+    watch_.waiting(run);
     pthread_mutex_lock(&want_lock_);
     pthread_mutex_lock(&lock_);
-    pending_ = false;
-    if (!visible_ || closing_ || page_runtime::stopped() || !drawing_.begin()) {
+    if (!begin(run)) {
+        watch_.finished();
         page_files::clear_want();
         pthread_mutex_unlock(&lock_);
         pthread_mutex_unlock(&want_lock_);
         return;
     }
-    const unsigned period_ms = period_ms_;
-    const unsigned token = generation_;
+    const unsigned period_ms = period_ms_, token = generation_;
     pthread_mutex_unlock(&lock_);
 
     page_values::Line boost_line, torque_line;
-    const uint64_t tick_ms = page_runtime::now_ms();
     page_files::read_line(page_files::boost_path, boost_line);
     torque_sample_.line(torque_line);
     const uint64_t now_ms = page_runtime::now_ms();
@@ -110,41 +116,27 @@ void Page::sample() {
     pthread_mutex_unlock(&lock_);
     pthread_mutex_unlock(&want_lock_);
 
-    if (start_reader) page_runtime::log(page_reader::start() ? "reader: started" : "reader: not started");
+    if (start_reader) {
+        watch_.call("reader start", 0);
+        page_runtime::log(page_reader::start() ? "reader: started" : "reader: not started");
+        watch_.returned();
+    }
+    reportReadings(display);
     const page_values::Changes delivered = updateDials(display, changed);
-    recordDials(display, changed, delivered, tick_ms, period_ms);
+    recordDials(display, changed, delivered);
     // outside want_lock_: close() takes subscription_lock_ before it
     askTorque(page_runtime::now_ms());
+    rearm(period_ms, token);
+    summarize();
+    watch_.finished();
+}
+
+void Page::rearm(unsigned period_ms, unsigned token) {
     pthread_mutex_lock(&lock_);
     const bool fallback = !closing_ && visible_ && token == generation_ && !timer_.arm(period_ms, token);
     if (fallback) pending_ = true;
+    if (visible_ && token == generation_) watch_.armed(period_ms);
     pthread_mutex_unlock(&lock_);
     if (fallback) post(&tick_, period_ms);
-}
-
-void Page::recordDials(const page_values::Display& display, const page_values::Changes& changed,
-                            const page_values::Changes& delivered, uint64_t tick_ms, unsigned period_ms) {
-    Rate report = Rate();
-    page_values::Shown shown;
-    unsigned elapsed_ms = 0;
-    pthread_mutex_lock(&lock_);
-    if (!refresh_ && !closing_) {
-        retries_.record(changed, delivered, rate_.unconfirmed);
-        shown_.accept(display, delivered);
-        rate_.record(changed, delivered, last_tick_ms_ ? unsigned(tick_ms - last_tick_ms_) : 0);
-        last_tick_ms_ = tick_ms;
-        const unsigned window_ms = unsigned(tick_ms - rate_start_ms_);
-        if (window_ms >= report_interval_ms) {
-            elapsed_ms = window_ms;
-            report = rate_;
-            shown = shown_;
-            rate_start_ms_ = tick_ms;
-            rate_ = Rate();
-        }
-    }
-    if (!page_runtime::stopped())
-        drawing_.finish(!refresh_ && !closing_, shown_.complete(display), page_runtime::now_ms());
-    pthread_mutex_unlock(&lock_);
-    if (elapsed_ms) report.log(elapsed_ms, period_ms, shown);
 }
 }

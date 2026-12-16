@@ -33,7 +33,7 @@ All four properties are unverified on hardware. These are the working assumption
 The steering bar reaches its end at 180° in either direction. The three-digit reading can continue beyond that.
 The angle limit is the display capacity. The app does not use steering speed.
 
-Use Apps Manager to save **g-force-page.log** before power-off. The shared page logs the first complete
+Download the logs with the Apps Manager. The shared page logs the first complete
 text per feed and reports silent feeds when leaving after at least ten seconds. G-Force adds the raw text,
 with monotonic milliseconds, of each new extreme: a g reading 0.05 g above the last one logged in that
 direction, the pedal 10 percent higher, the steering angle 45° further, and the first released and first

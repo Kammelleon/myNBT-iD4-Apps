@@ -12,5 +12,5 @@ from page_layout import SPLIT_SIZE, TEXTS
 if __name__ == "__main__":
     frames = [(55000 + step, draw_frame(step)) for step in range(41)]
     frames += [(55100 + step, draw_frame(step, SPLIT_SIZE)) for step in range(41)]
-    build(HERE, "BoostAndTorque", ["page.cpp", "dial_refresh.cpp", "torque_subscription.cpp"],
+    build(HERE, "BoostAndTorque", ["page.cpp", "dial_refresh.cpp", "torque_subscription.cpp", "reports.cpp"],
           TEXTS, frames)

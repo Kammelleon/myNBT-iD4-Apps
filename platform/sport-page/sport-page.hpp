@@ -17,11 +17,13 @@ template<class Shown> struct Plugin {
 template<class Shown> bmw::PluginApp* create(bmw::IDispatcher& dispatcher, const char* name,
                                              const bmw::Bundle& params, const bmw::Bundle& cfg) {
     if (!allow()) return 0;
+    session_log::open(files.log);
     // operator new ends the whole process when memory runs out
     void* memory = malloc(sizeof(Plugin<Shown>));
     Plugin<Shown>* plugin = memory ? new (memory) Plugin<Shown>(dispatcher, name, params, cfg) : 0;
     if (!plugin || !plugin->page.start()) {
         note("startup failed");
+        session_log::keep(files.log);
         return 0;
     }
     plugin->page.schedule();

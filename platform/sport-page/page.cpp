@@ -11,7 +11,9 @@ Page::Page(bmw::IDispatcher& d, const char* name, const bmw::Bundle& params, con
            Screen& screen)
     : PluginApp(d, bmw::BasicString<char>(name), params, config),
       proof_(*this, &Page::prove), tick_(*this, &Page::tick), rescue_(*this, &Page::rescue),
-      wakeup_(wake, this), proofClock_(proofDue, this), notice_(*this, note), install_(installed()),
+      wakeup_(wake, this), proofClock_(proofDue, this), notice_(*this, note),
+      watch_(note, &page_runtime::now_ms),
+      install_(installed()),
       routes_(), routeCount_(builtins), permission_(), samples_(),
       focused_(false), shown_(false), pending_(false), closing_(false), started_(false), failed_(false),
       hasImage_(false),
@@ -20,8 +22,9 @@ Page::Page(bmw::IDispatcher& d, const char* name, const bmw::Bundle& params, con
       screen_(screen), timing_(screen.timing()), readings_(screen.readings()), images_(),
       seen_(0), timer_(0), queued_(0), live_(0), blankTries_(0), guardTries_(0),
       faults_(0), readerStarts_(0), refused_(0), proofTries_(0), proofAsks_(0),
+      visits_(0), valid_(0), changes_(0), asks_(0), timeouts_(0),
       created_(page_runtime::now_ms()), entered_(0),
-      firstQuery_(0), firstShown_(0), readerAsked_(0), ticked_(0), reader_(0) {
+      firstQuery_(0), firstShown_(0), readerAsked_(0), focusedSince_(0), reader_(0) {
     screen_.blank(images_);
     pthread_mutex_init(&lock_, 0);
     pthread_mutex_init(&cds_lock_, 0);
@@ -35,6 +38,7 @@ Page::Page(bmw::IDispatcher& d, const char* name, const bmw::Bundle& params, con
 // stranded message after a backward clock step. Late duplicates do no work.
 void Page::wake(void* context, unsigned ticket) {
     Page& p = *static_cast<Page*>(context);
+    const uint64_t woke = page_runtime::now_ms();
     Task* task = 0;
     pthread_mutex_lock(&p.lock_);
     if (!p.closing_ && p.pending_ && ticket == p.timer_ && p.queued_ != 3) {
@@ -45,7 +49,10 @@ void Page::wake(void* context, unsigned ticket) {
         if (p.queued_ != 3) p.wakeup_.arm(600, ++p.timer_);
     }
     pthread_mutex_unlock(&p.lock_);
-    if (task) p.post(task, 0);
+    if (!task) return;
+    p.watch_.fired(woke);
+    p.post(task, 0);
+    p.watch_.posted();
 }
 
 // Delayed posts carry that wall time too, so the proof waits on elapsed time.
@@ -73,9 +80,11 @@ void Page::prove() {
     const bool open = !closing_ && !proofDone_;
     if (open && age >= proof_ms) {
         // a write that failed is tried again when the clock asks next
+        watch_.call("startup proof", 0);
         const bool proven = proveStart(install_);
+        watch_.returned();
         proofDone_ = proven || ++proofTries_ >= proof_tries;
-        note(proven ? "startup proven" : "startup proof failed");
+        proven ? note("startup proven") : noteError("startup proof failed");
     }
     pthread_mutex_unlock(&lock_);
     if (open && age < proof_ms) post(&proof_, proof_ms - unsigned(age));
@@ -87,7 +96,7 @@ bool Page::focus(void* object, const bmw::Parcel& parcel) {
     const bool ok = parcel.readBool(active);
     pthread_mutex_lock(&p.lock_);
     const bool focused = ok && active && !p.closing_;
-    const bool enter = focused && !p.focused_;
+    const bool enter = focused && !p.focused_, leave = !focused && p.focused_;
     p.focused_ = focused;
     if (enter) {
         if (p.faults_ < max_faults) p.failed_ = false;
@@ -102,9 +111,9 @@ bool Page::focus(void* object, const bmw::Parcel& parcel) {
     const bool queue = enter && (!p.pending_ || (p.blankTries_ && !p.live_));
     if (queue) p.pending_ = true;
     const unsigned ticket = queue ? ++p.timer_ : 0;
-    const bool shown = p.shown_;
+    p.reportFocus(enter, leave);
+    if (queue) p.watch_.armed(0);
     pthread_mutex_unlock(&p.lock_);
-    note(shown ? "focus=1" : "focus=0");
     if (queue) wake(&p, ticket);
     return ok;
 }
@@ -130,6 +139,7 @@ void Page::close() {
     proofClock_.close();
     notice_.close();
     wakeup_.close();
+    watch_.close();
     stop();
 }
 }

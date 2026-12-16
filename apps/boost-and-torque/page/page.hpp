@@ -8,6 +8,7 @@
 #include "platform/idrive/idrive_framework.hpp"
 #include "apps/boost-and-torque/page/torque_sample.hpp"
 #include "apps/boost-and-torque/page/display_guard.hpp"
+#include "platform/idrive/page_watch.hpp"
 #include "platform/idrive/wakeup.hpp"
 #include "platform/idrive/notice.hpp"
 #include <pthread.h>
@@ -35,10 +36,9 @@ class Page : public bmw::PluginApp {
     private:
         Page& owner_;
     };
-    struct Rate {
-        unsigned ticks, images, texts, failed, unconfirmed, gap_ms;
-        void record(const page_values::Changes& changed, const page_values::Changes& delivered, unsigned gap);
-        void log(unsigned elapsed_ms, unsigned period_ms, const page_values::Shown& shown) const;
+    struct Counts {
+        unsigned images, texts, failed, unconfirmed;
+        void record(const page_values::Changes& changed, const page_values::Changes& delivered);
     };
 public:
     Page(bmw::IDispatcher& dispatcher, const char* name, const bmw::Bundle& params, const bmw::Bundle& cfg);
@@ -57,16 +57,23 @@ private:
     static bool onTorque(void* object, const bmw::BasicString<unsigned short>& value);
     static bool focus(void* object, const bmw::Parcel& parcel);
     void setVisible(bool visible);
+    template<class Value> bool update(unsigned model, const Value& value);
     void sample();
     page_values::Changes updateDials(const page_values::Display& display, const page_values::Changes& changed);
     void recordDials(const page_values::Display& display, const page_values::Changes& changed,
-                     const page_values::Changes& delivered, uint64_t tick_ms, unsigned period_ms);
+                     const page_values::Changes& delivered);
+    void postTick(uint64_t woke);
+    void reportReadings(const page_values::Display& display);
+    bool begin(uint64_t run);
+    void rearm(unsigned period_ms, unsigned token);
+    void summarize();
 
     Tick tick_;
     Proof proof_;
     TorqueSubscription torque_subscription_;
     page_runtime::Wakeup timer_, proof_timer_;
     page_runtime::Notice notice_;
+    page_runtime::PageWatch watch_;
     page_runtime::DisplayGuard drawing_;
     unsigned generation_;
     uint64_t created_ms_;
@@ -78,8 +85,9 @@ private:
     uint64_t torque_asked_ms_;
     page_torque::Sample torque_sample_;
     unsigned period_ms_;
-    uint64_t rate_start_ms_, last_tick_ms_;
-    Rate rate_;
+    uint64_t shown_at_ms_;
+    unsigned torque_events_, readings_;
+    Counts counts_;
     page_values::Shown shown_;
     page_values::Retries retries_;
     page_values::ReaderStart reader_;
