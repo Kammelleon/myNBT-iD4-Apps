@@ -120,7 +120,7 @@ async function screenshots() {
     const installButton = "document.querySelector('[data-operation=install]')";
     await evaluate(installButton + '.click()');
     try {
-      await until("document.querySelector('#steps [aria-current=step]')?.textContent === 'Copy files (2/6)'");
+      await until("document.querySelector('#steps [aria-current=step]')?.textContent === 'Copy files (2/7)'");
       await save('installing');
     } finally {
       pause.resolve();

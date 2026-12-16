@@ -14,9 +14,9 @@
 #include <assert.h>
 #include <atomic>
 
-#define TEST_SPORT_FILES(library, tag)                                                                      \
+#define TEST_SPORT_FILES(library, app)                                                                      \
     const sport_page::Files sport_page::files = SPORT_PAGE_FILES(".", library, RAM3_SPORT_WANT, RAM3_SPORT_DID, \
-        RAM3_SPORT_LOADED, RAM3_SPORT_PAGE_LOG, "test-sport-reader-log", tag)
+        RAM3_SPORT_LOADED, RAM3_SPORT_PAGE_LOG, "test-sport-reader-log", app)
 
 namespace bmw {
 class IDispatcher {};

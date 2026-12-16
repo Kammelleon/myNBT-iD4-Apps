@@ -7,7 +7,7 @@ const { join } = require('node:path');
 const { test } = require('node:test');
 const { FakeHeadUnit } = require('#tools/fake-head-unit');
 const { elf } = require('#tools/fake-payload');
-const { helper, zip } = require('#tools/fake-sport');
+const { helper, logger, zip } = require('#tools/fake-sport');
 const app = require('../descriptor');
 // Performance's folder and log, which this app must never touch
 const PERFORMANCE = '/var/opt/hmi/data/rw/Plugins/BoostSport';
@@ -36,6 +36,7 @@ async function setup(t) {
   }
   await fs.writeFile(join(root, IMAGES), zip(images));
   await fs.writeFile(join(root, 'nbt_sport'), helper('acceleration-timer'));
+  await fs.writeFile(join(root, 'nbt_log'), logger());
   await fs.writeFile(join(root, LIBRARY), library());
   await fs.writeFile(join(root, 'symbols.txt'), 'libAppFramework.A.so app_export\nlibCoreFramework.A.so core_export\n');
   const target = join(root, 'staged');
@@ -47,9 +48,9 @@ async function setup(t) {
   return { root, directory: unit.path(DIRECTORY), unit, remote, install, files };
 }
 
-test('six files in its own folder, its own reader copy and no reader launch', async t => {
+test('seven files in its own folder, its own reader copy and no reader launch', async t => {
   const { directory, unit, install, files, remote } = await setup(t);
-  assert.equal(app.fileCount, 6);
+  assert.equal(app.fileCount, 7);
   assert.notEqual(DIRECTORY, PERFORMANCE);
   await install();
   assert.deepEqual((await fs.readdir(directory)).sort(), [...PAYLOAD, 'armed'].sort());
@@ -85,9 +86,9 @@ test('Performance files and another app\'s reader are refused before any command
 test('logs are the app\'s own and paths match its RAM file names', async t => {
   const { root, remote, unit } = await setup(t);
   const header = await fs.readFile(join(__dirname, '../../ram_files.h'), 'utf8');
-  for (const path of LOGS) assert.ok(header.includes('"' + path + '"'));
+  for (const path of [LOGS.LOG, LOGS.READER]) assert.ok(header.includes('"' + path + '"'));
   assert.ok(header.includes('"/fs/ram3/boost-and-torque-reader.lock"'));
-  for (const path of LOGS) {
+  for (const path of [LOGS.LOG, LOGS.READER]) {
     await fs.writeFile(unit.path(path), path);
     await app.saveLogs(remote, root, quiet);
     assert.equal(await fs.readFile(join(root, path.split('/').pop()), 'utf8'), path);

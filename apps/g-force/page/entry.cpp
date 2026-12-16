@@ -6,7 +6,7 @@
 #define G_FORCE_HOME "/var/opt/hmi/data/rw/Plugins/GForce"
 
 const sport_page::Files sport_page::files = SPORT_PAGE_FILES(G_FORCE_HOME, "libGForce.so", RAM3_G_FORCE_WANT,
-    RAM3_G_FORCE_DID, RAM3_G_FORCE_LOADED, RAM3_G_FORCE_PAGE_LOG, RAM3_G_FORCE_READER_LOG, "G_FORCE");
+    RAM3_G_FORCE_DID, RAM3_G_FORCE_LOADED, RAM3_G_FORCE_PAGE_LOG, RAM3_G_FORCE_READER_LOG, "g-force");
 
 extern "C" {
 __attribute__((visibility("default"))) sport_page::Descriptor pluginAppInfo =

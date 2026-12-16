@@ -11,10 +11,11 @@ static uint64_t testTime() { return simulated_ms; }
 #include "platform/sport-page/page.cpp"
 #include "platform/sport-page/visit.cpp"
 #include "platform/sport-page/subscriptions.cpp"
+#include "platform/sport-page/reports.cpp"
 #include "platform/sport-page/tick.cpp"
 #undef now_ms
 
-TEST_SPORT_FILES("force.so", "G_FORCE");
+TEST_SPORT_FILES("force.so", "test-force");
 using namespace sport_page;
 using page_runtime::simulated_ms;
 

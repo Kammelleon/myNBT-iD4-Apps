@@ -19,8 +19,9 @@ sys.path.insert(0, str(HERE / "panel"))
 from layout import Panel
 import qnx_toolchain as qnx
 from idrive_page import build_images, build_library, write_symbols, LANGUAGES
+from session_log import build_session_log
 
-PROGRAMS = ("nbt_sport", "nbt_trip")
+PROGRAMS = ("nbt_sport", "nbt_trip", "nbt_log")
 
 
 def page(args, stage):
@@ -76,6 +77,7 @@ def main():
         stage = Path(temp)
         page(args, stage)
         shutil.copyfile(OUT / "reader/nbt_sport", stage / "nbt_sport")
+        build_session_log(stage / "nbt_log")
         trip_program(stage / "nbt_trip")
         package(stage, folder)
     print(folder / f"{NAME}.zip")

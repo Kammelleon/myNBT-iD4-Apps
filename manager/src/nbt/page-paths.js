@@ -1,11 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-only
 const { InstallError } = require('./errors');
+const { LOGGER, logPaths } = require('./page-logs');
 
 const HMI_LIBS = ['libAppFramework.A.so', 'libCoreFramework.A.so'];
 const RUNTIME_LIBS = ['libcpp-ne.so.4', 'libc.so.3'];
 const FRAMEWORK = Object.fromEntries(HMI_LIBS.map(name => [name, '/opt/hmi/lib/' + name]));
 
-function pagePaths(name, log, { settings = [], programs = [], data = [], images = true } = {}) {
+// logName is how the app's log files are called
+function pagePaths(name, logName, { settings = [], programs: own = [], data = [], images = true } = {}) {
+  const LOGS = logPaths(logName);
+  const programs = [...own, LOGGER];
   const DIRECTORY = '/var/opt/hmi/data/rw/Plugins/' + name;
   const LIBRARY = 'lib' + name + '.so';
   const MANIFEST = name + '.manifest';
@@ -25,7 +29,7 @@ function pagePaths(name, log, { settings = [], programs = [], data = [], images 
   }
 
   return {
-    NAME: name, LOG: log, DIRECTORY, EXECUTABLE, FILES, FLAGS, LIBRARY, MANAGED, MANIFEST,
+    NAME: name, LOG: LOGS.LOG, LOGS, DIRECTORY, EXECUTABLE, FILES, FLAGS, LIBRARY, MANAGED, MANIFEST,
     OBSOLETE, PAYLOAD, WRITABLE, managedPath, FRAMEWORK, HMI_LIBS, RUNTIME_LIBS,
   };
 }

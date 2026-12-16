@@ -3,7 +3,7 @@
 #ifndef PLATFORM_SPORT_PAGE_SESSION_HPP
 #define PLATFORM_SPORT_PAGE_SESSION_HPP
 #include "platform/sport-page/files.hpp"
-#include "platform/idrive/page_runtime.hpp"
+#include "platform/session-log/session-log.hpp"
 #include <sys/stat.h>
 
 #ifndef SPORT_PROOF_MS
@@ -44,9 +44,14 @@ inline Owner owner(const Install& origin) {
 }
 
 inline void note(const char* message) {
-    page_runtime::log(files.page_log, message);
-    printf("%s %s\n", files.tag, message);
-    fflush(stdout);
+    session_log::say(files.page_log, message);
+}
+// the reason is the last error the system gave, so it is called right after the failure
+inline void noteError(const char* message) {
+    const int reason = errno;
+    char text[120];
+    snprintf(text, sizeof text, "%s, errno %d", message, reason);
+    note(text);
 }
 // only a marker that can be read counts
 inline bool present(const char* path) {
@@ -60,7 +65,7 @@ inline bool allow() {
     note(reason);
     if (!ok || present(files.displayed) || !present(files.active)) return ok;
     // the head unit went down while the panel was drawn for the first time
-    if (!page_guard::mark(guard.directory, guard.disabled, guard.disabled_tmp)) note("disable write failed");
+    if (!page_guard::mark(guard.directory, guard.disabled, guard.disabled_tmp)) noteError("disable write failed");
     note("skip: first display interrupted; disabled");
     return false;
 }

@@ -6,5 +6,5 @@
 #define SPORT_HOME "."
 #include "apps/boost-sport/page/boost.hpp"
 
-TEST_SPORT_FILES("libBoostSport.so", "BOOST_SPORT");
+TEST_SPORT_FILES("libBoostSport.so", "test-sport");
 #endif

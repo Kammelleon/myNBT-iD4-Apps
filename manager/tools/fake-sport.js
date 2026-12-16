@@ -8,9 +8,10 @@ function segment(data, index, type, start, size, flags) {
 }
 
 // marks are the strings the program carries; a reader carries the names of its app's RAM files
-function helper(prefix = 'boost-sport', marks = prefix + '-want\0' + prefix + '-did\0') {
+function helper(prefix = 'boost-sport', marks = prefix + '-want\0' + prefix + '-did\0', {
+  libraries = ['libc.so.3', 'libcpp.so.4', 'libm.so.2'], symbols = ['dlsym', 'clock_gettime', 'fcntl'],
+} = {}) {
   const data = Buffer.alloc(632);
-  const libraries = ['libc.so.3', 'libcpp.so.4', 'libm.so.2'];
   Buffer.from([0x7f, 69, 76, 70, 1, 1, 1]).copy(data);
   data.writeUInt16LE(2, 16);
   data.writeUInt16LE(3, 18);
@@ -28,7 +29,6 @@ function helper(prefix = 'boost-sport', marks = prefix + '-want\0' + prefix + '-
     data.writeUInt32LE(length, 204 + i * 8);
     length += data.write(library + '\0', 260 + length);
   }
-  const symbols = ['dlsym', 'clock_gettime', 'fcntl'];
   for (const [i, symbol] of symbols.entries()) {
     const position = 416 + (i + 1) * 16;
     data.writeUInt32LE(length, position);
@@ -37,7 +37,7 @@ function helper(prefix = 'boost-sport', marks = prefix + '-want\0' + prefix + '-
   }
   data.writeUInt32LE(11, 552 + 4);
   data.writeUInt32LE(416, 552 + 16);
-  data.writeUInt32LE(64, 552 + 20);
+  data.writeUInt32LE(16 + symbols.length * 16, 552 + 20);
   data.writeUInt32LE(2, 552 + 24);
   data.writeUInt32LE(16, 552 + 36);
   data.writeUInt32LE(3, 592 + 4);
@@ -48,6 +48,9 @@ function helper(prefix = 'boost-sport', marks = prefix + '-want\0' + prefix + '-
   data.write(marks, 350);
   return data;
 }
+
+// the program that writes an app's log
+const logger = () => helper('', 'session-%d%s.log\0', { libraries: ['libc.so.3'], symbols: ['shm_open', 'statvfs'] });
 
 // a stored, uncompressed zip archive
 function zip(files) {
@@ -78,4 +81,4 @@ function zip(files) {
   return Buffer.concat([...parts, ...directory, end]);
 }
 
-module.exports = { helper, zip };
+module.exports = { helper, logger, zip };

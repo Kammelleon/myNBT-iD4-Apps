@@ -28,7 +28,8 @@ def main():
     shutil.rmtree(REPOSITORY / "build" / "payload", ignore_errors=True)
     run(sys.executable, BOOST_AND_TORQUE / "page" / "build.py", "--fw", args.hmi_libs, "--out", BUILD / "page")
     run(sys.executable, "-B", BOOST_AND_TORQUE / "reader" / "build.py", "--out", BUILD / "reader")
-    run("node", "manager/tools/stage_payload.js", "boost-and-torque", BUILD / "page", BUILD / "reader" / "nbt_boost")
+    run("node", "manager/tools/stage_payload.js", "boost-and-torque", BUILD / "page", BUILD / "reader" / "nbt_boost",
+        BUILD / "reader" / "nbt_log")
     for app in ("boost-sport", "acceleration-timer", "trip-and-fuel", "g-force"):
         run(sys.executable, "-B", REPOSITORY / "apps" / app / "build.py", "--fw", args.hmi_libs)
         run("node", f"apps/{app}/installer/stage.js")

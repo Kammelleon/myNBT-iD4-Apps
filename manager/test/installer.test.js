@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-only
 const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
-const { join } = require('node:path');
+const { dirname, join } = require('node:path');
 const { test } = require('node:test');
 const { InstallError } = require('#nbt/errors');
 const { posixCksum } = require('#nbt/cksum');
+const { LOGGER } = require('#nbt/page-logs');
 const { BoostAndTorqueNbt } = require('#boost/remote');
-const { DIRECTORY, FILES, FRAMEWORK, LIBRARY, LOG, MANIFEST, PROOFS, READER, READER_RUN, STOP, readerCommand } =
+const { DIRECTORY, FILES, FRAMEWORK, LIBRARY, LOG, LOGS, MANIFEST, PROOFS, READER, READER_RUN, STOP, readerCommand } =
   require('#boost/paths');
 const app = require('#boost/descriptor');
 const { FakeHeadUnit } = require('#tools/fake-head-unit');
@@ -39,18 +40,18 @@ test('install, uninstall and command scope', async t => {
     const path = fake.path(DIRECTORY + '/' + name);
     assert.deepEqual(await fs.readFile(path), data);
     if (process.platform !== 'win32') {
-      assert.equal((await fs.stat(path)).mode & 0o777, [LIBRARY, READER].includes(name) ? 0o755 : 0o644);
+      assert.equal((await fs.stat(path)).mode & 0o777, [LIBRARY, READER, LOGGER].includes(name) ? 0o755 : 0o644);
     }
   }
   if (process.platform !== 'win32') assert.equal((await fs.stat(fake.path(DIRECTORY))).mode & 0o777, 0o755);
   assert.deepEqual(fake.sent.filter(command => command.startsWith('cat >')),
-    [...FILES.filter(name => name !== MANIFEST), READER, MANIFEST, 'dids', 'armed']
+    [...FILES.filter(name => name !== MANIFEST), READER, LOGGER, MANIFEST, 'dids', 'armed']
       .map(name => "cat > '" + DIRECTORY + '/' + name + ".tmp'"));
   assert.ok(fake.sent.at(-1).endsWith("'" + DIRECTORY + "/armed'"));
   const start = fake.sent.length;
   await app.uninstall(nbt, log);
   assert.equal(fake.sent.slice(start).find(command => command.startsWith('rm ')), "rm -f '" + DIRECTORY + "/armed'");
-  assert.equal(fake.sent.at(-1), "rm -r '" + DIRECTORY + "'");
+  assert.deepEqual(fake.sent.slice(-2), ["rm -r '" + DIRECTORY + "'", "rm -rf '" + LOGS.DISK + "'"]);
   await absent(fake.path(DIRECTORY));
 
   for (const command of fake.sent) {
@@ -58,6 +59,7 @@ test('install, uninstall and command scope', async t => {
       if (Object.values(FRAMEWORK).includes(path)) assert.match(command, /^(cat|cksum) /);
       else if (path === READER_RUN) assert.equal(command, "rm -f '" + READER_RUN + "'");
       else if (path === STOP) assert.match(command, /^(test -d|mkdir) /);
+      else if (path === LOGS.DISK) assert.match(command, /^rm -rf /);
       else assert.ok(path === DIRECTORY || path.startsWith(DIRECTORY + '/'), command);
     }
   }
@@ -73,7 +75,7 @@ test('reinstall clears disabled and attempt markers', async t => {
     await fs.writeFile(fake.path(DIRECTORY + '/' + name), '');
   }
   await install();
-  assert.deepEqual((await fs.readdir(fake.path(DIRECTORY))).sort(), [...FILES, READER, 'dids', 'armed'].sort());
+  assert.deepEqual((await fs.readdir(fake.path(DIRECTORY))).sort(), [...FILES, READER, LOGGER, 'dids', 'armed'].sort());
 });
 
 test('invalid control unit values leave the installed app untouched', async t => {
@@ -82,7 +84,7 @@ test('invalid control unit values leave the installed app untouched', async t =>
   const sent = fake.sent.length;
   await assert.rejects(app.install(nbt, providers, files, log, () => {}, { dids: { liveScale: '0,08' } }), /not valid/);
   assert.equal(fake.sent.length, sent);
-  assert.deepEqual((await fs.readdir(fake.path(DIRECTORY))).sort(), [...FILES, READER, 'dids', 'armed'].sort());
+  assert.deepEqual((await fs.readdir(fake.path(DIRECTORY))).sort(), [...FILES, READER, LOGGER, 'dids', 'armed'].sort());
 });
 
 test('boost reader exits, output and RAM records', async t => {
@@ -119,10 +121,10 @@ test('speed names and levels, invalid stored value, reinstall back to normal and
   await install();
   await absent(speed);
   await app.status(nbt, log);
-  assert.equal(lines.at(-3), 'speed = 2 (normal)');
+  assert.equal(lines.at(-2), 'speed = 2 (normal)');
   await fs.writeFile(speed, '3');
   await app.status(nbt, log);
-  assert.equal(lines.at(-3), 'speed = 2 (normal)');
+  assert.equal(lines.at(-2), 'speed = 2 (normal)');
   await fs.writeFile(speed + '.tmp', '');
   await app.uninstall(nbt, log);
   await absent(fake.path(DIRECTORY));
@@ -161,22 +163,31 @@ test('read-back failure leaves manifest and armed marker absent', async t => {
   await absent(fake.path(DIRECTORY));
 });
 
-test('status shows last 20 lines and logs copy both available files', async t => {
-  const { fake, nbt, install, output, log, lines } = await setup(t);
+test('the log in memory, the one before it and the sessions on the disk are saved', async t => {
+  const { fake, nbt, install, output, log } = await setup(t);
   await install();
-  const pageLog = Array.from({ length: 25 }, (_, index) => 'line ' + index);
-  const bytes = Buffer.from(pageLog.join('\n') + '\n');
-  await fs.writeFile(fake.path(LOG), bytes);
-  await app.status(nbt, log);
-  assert.deepEqual(lines.slice(-6, -1), ['attempt = absent', 'disabled = absent', 'proven = absent', 'speed = 2 (normal)',
-    'dids = 12 4205 0.078125 4201 0.0390625']);
-  assert.deepEqual(lines.at(-1).split('\n'), pageLog.slice(5));
+  await assert.rejects(app.saveLogs(nbt, output, log), /logs unavailable/);
+  const put = async (path, text) => {
+    await fs.mkdir(dirname(fake.path(path)), { recursive: true });
+    await fs.writeFile(fake.path(path), text);
+  };
+  const saved = name => fs.readFile(join(output, 'boost-and-torque-' + name + '.log'), 'utf8');
+  await put(LOG, 'later\n');
   await app.saveLogs(nbt, output, log);
-  assert.deepEqual(await fs.readFile(join(output, 'boost-and-torque-page.log')), bytes);
-  await absent(join(output, 'boost-and-torque-reader.log'));
-  await fs.writeFile(fake.path('/fs/ram3/boost-and-torque-reader.log'), 'nbt_boost: requests=39\n');
+  assert.deepEqual(await fs.readdir(output), ['boost-and-torque-page.log']);
+  await put(LOG + '.old', 'earlier\n');
+  await put(LOGS.READER, 'nbt_boost: requests=39\n');
+  await put(LOGS.DISK + '/session-1.log', 'begin\n');
+  await put(LOGS.DISK + '/session-1-mid.log', 'middle\n');
+  await put(LOGS.DISK + '/session-1-end.log', 'end\n');
+  await put(LOGS.DISK + '/session-3.log', 'old\n');
   await app.saveLogs(nbt, output, log);
-  assert.equal(await fs.readFile(join(output, 'boost-and-torque-reader.log'), 'utf8'), 'nbt_boost: requests=39\n');
+  assert.equal(await saved('page'), 'earlier\nlater\n');
+  assert.equal(await saved('reader'), 'nbt_boost: requests=39\n');
+  assert.match(await saved('session-1'), /^begin\n---.*---\nmiddle\nend\n$/);
+  assert.equal(await saved('session-3'), 'old\n');
+  await app.uninstall(nbt, log);
+  await absent(fake.path(LOGS.DISK));
 });
 
 test('framework validates POSIX checksums, retries three reads and rejects oversized reports', async () => {
@@ -208,9 +219,10 @@ test('framework validates POSIX checksums, retries three reads and rejects overs
 
 // Unlike the Python installer, install also removes a refresh setting left by an older version,
 // so the page always runs at the normal rate.
-// The stop marker and the display proof markers came after the Python installer; the fixture checks
+// The stop marker, the display proof markers and the log program came after the Python installer; the fixture checks
 // everything else.
 const pythonSteps = entries => entries.filter(([command]) => !command.includes("'" + STOP + "'") &&
+  !command.includes('/' + LOGGER) && !command.includes("'" + LOGS.DISK + "'") && !command.includes(LOG + '.old') &&
   !PROOFS.some(name => command.includes("'" + DIRECTORY + '/' + name + "'")));
 
 function withNormalSpeed(sequence) {

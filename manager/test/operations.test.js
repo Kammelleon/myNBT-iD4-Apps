@@ -29,6 +29,7 @@ function unit() {
       const has = files.has(name);
       if (verb === 'mkdir' && has) code = 1;
       else if (verb === 'mkdir' || verb === 'touch') files.add(name);
+      else if (verb === 'rm -rf') files.delete(name);
       else if (verb === 'rm -r') {
         code = has ? 0 : 1;
         for (const file of [...files]) if (file === name || file.startsWith(name + '/')) files.delete(file);

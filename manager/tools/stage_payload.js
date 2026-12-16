@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 const fs = require('node:fs/promises');
-const { join } = require('node:path');
+const { basename, join } = require('node:path');
 const { loadPayload } = require('#nbt/page-payload');
 const apps = {
   'boost-and-torque': require('#boost/paths'),
@@ -18,12 +18,12 @@ async function required(path, label) {
 async function stage(...args) {
   const id = Object.hasOwn(apps, args[0]) ? args.shift() : 'boost-and-torque';
   const paths = apps[id];
-  const [page, reader] = args;
-  if (!page || (paths.READER && !reader)) {
-    throw new Error('Usage: node manager/tools/stage_payload.js [app-id] <page-output> [reader]');
+  const [page, ...programs] = args;
+  if (!page || (paths.READER && !programs.length)) {
+    throw new Error('Usage: node manager/tools/stage_payload.js [app-id] <page-output> [programs...]');
   }
   const sideFiles = {};
-  if (reader) sideFiles[paths.READER] = await required(reader, paths.READER + ' reader');
+  for (const program of programs) sideFiles[basename(program)] = await required(program, basename(program));
   const archive = await fs.stat(join(page, 'payload')).catch(error => {
     if (error.code !== 'ENOENT') throw error;
   });

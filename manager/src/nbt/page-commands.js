@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
-function pageCommands({ DIRECTORY, EXECUTABLE, FRAMEWORK, LOG, MANAGED, WRITABLE, managedPath }) {
+const { logCommands } = require('./page-logs');
+
+function pageCommands({ DIRECTORY, EXECUTABLE, FRAMEWORK, LOGS, MANAGED, WRITABLE, managedPath }) {
   const commands = new Set();
   for (const verb of ['mkdir -p', 'chmod 0755', 'ls -a', 'rm -r', 'test -L', 'test -e', 'test -d']) {
     commands.add(verb + " '" + DIRECTORY + "'");
@@ -18,7 +20,7 @@ function pageCommands({ DIRECTORY, EXECUTABLE, FRAMEWORK, LOG, MANAGED, WRITABLE
     commands.add("cat '" + temp + "'");
     commands.add("chmod " + mode + " '" + temp + "' && mv '" + temp + "' '" + path + "'");
   }
-  commands.add("cat '" + LOG + "'");
+  for (const command of logCommands(LOGS)) commands.add(command);
   for (const path of Object.values(FRAMEWORK)) {
     commands.add("cat '" + path + "'");
     commands.add("cksum '" + path + "'");

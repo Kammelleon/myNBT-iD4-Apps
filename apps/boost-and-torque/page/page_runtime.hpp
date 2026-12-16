@@ -5,6 +5,7 @@
 
 #include "apps/boost-and-torque/ram_files.h"
 #include "platform/idrive/page_runtime.hpp"
+#include "platform/session-log/session-log.hpp"
 #include "apps/boost-and-torque/page/display_guard.hpp"
 
 namespace page_runtime {
@@ -24,10 +25,13 @@ const DisplayPaths display_paths = {
     BOOST_AND_TORQUE_DIR, BOOST_AND_TORQUE_DIR "/drawing", BOOST_AND_TORQUE_DIR "/drawing.tmp",
     BOOST_AND_TORQUE_DIR "/displayed"
 };
+const session_log::Paths log_paths = {
+    BOOST_AND_TORQUE_DIR "/nbt_log", "/nbt-log-boost-and-torque", BOOST_AND_TORQUE_DIR, RAM3_BOOST_PAGE_LOG,
+    RAM3_BOOST_LOG, SESSION_LOG_FOLDER "boost-and-torque"
+};
 #undef BOOST_AND_TORQUE_DIR
 inline bool stopped() { return !page_guard::absent(RAM3_BOOST_STOP); }
-const char log_path[] = RAM3_BOOST_PAGE_LOG;
-inline void log(const char* message) { log(log_path, message); }
+inline void log(const char* message) { session_log::say(log_paths.page_log, message); }
 
 inline bool proven() { return access(proven_path, F_OK) == 0; }
 

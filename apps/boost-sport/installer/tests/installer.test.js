@@ -9,7 +9,7 @@ const { FakeHeadUnit } = require('#tools/fake-head-unit');
 const { elf } = require('#tools/fake-payload');
 const app = require('../descriptor');
 const { DIRECTORY, LIBRARY, LOGS, MANIFEST, PAYLOAD, SCALES, managedPath } = require('../paths');
-const { helper, zip } = require('#tools/fake-sport');
+const { helper, logger, zip } = require('#tools/fake-sport');
 const { validateScales } = require('../payload');
 const { stage } = require('../stage');
 const quiet = () => {};
@@ -36,6 +36,7 @@ async function setup(t) {
   }
   await fs.writeFile(join(root, IMAGES), zip(images));
   await fs.writeFile(join(root, 'nbt_sport'), helper());
+  await fs.writeFile(join(root, 'nbt_log'), logger());
   await fs.writeFile(join(root, SCALES), 'rpm=8000\nnm=600\n');
   await fs.writeFile(join(root, LIBRARY), library());
   await fs.writeFile(join(root, 'symbols.txt'), 'libAppFramework.A.so app_export\nlibCoreFramework.A.so core_export\n');
@@ -50,9 +51,9 @@ async function setup(t) {
   return { root, directory, unit, remote, install, files };
 }
 
-test('seven files, installed artwork, two executables and no reader launch', async t => {
+test('eight files, installed artwork, two executables and no reader launch', async t => {
   const { directory, unit, install, files, remote } = await setup(t);
-  assert.equal(app.fileCount, 7);
+  assert.equal(app.fileCount, 8);
   assert.equal((await app.status(remote, quiet)).installed, false);
   await install();
   assert.deepEqual((await fs.readdir(directory)).sort(), [...PAYLOAD, 'armed'].sort());
@@ -65,7 +66,8 @@ test('seven files, installed artwork, two executables and no reader launch', asy
   await assert.rejects(remote.run("rm -f '" + managedPath('active') + "'"), /outside/);
   await assert.rejects(remote.run("cat '" + managedPath('active') + "'"), /outside/);
   await app.uninstall(remote, quiet);
-  assert.ok(unit.sent.filter(command => command.startsWith('rm ')).every(command => command.includes(DIRECTORY)));
+  assert.ok(unit.sent.filter(command => command.startsWith('rm ')).every(command => command.includes(DIRECTORY) ||
+    command === "rm -rf '" + LOGS.DISK + "'"));
   await assert.rejects(fs.stat(directory), { code: 'ENOENT' });
 });
 
@@ -178,14 +180,14 @@ test('failed update and uninstall retain active until a successful reinstall', a
 test('logs can be exported independently and paths match the app contract', async t => {
   const { root, remote, unit } = await setup(t);
   const header = await fs.readFile(join(__dirname, '../../ram_files.h'), 'utf8');
-  for (const path of LOGS) assert.ok(header.includes('"' + path + '"'));
+  for (const path of [LOGS.LOG, LOGS.READER]) assert.ok(header.includes('"' + path + '"'));
   await assert.rejects(app.saveLogs(remote, root, quiet), /unavailable/);
-  for (const path of [...LOGS].reverse()) {
+  for (const path of [LOGS.READER, LOGS.LOG]) {
     await fs.writeFile(unit.path(path), path);
     await app.saveLogs(remote, root, quiet);
     assert.equal(await fs.readFile(join(root, path.split('/').pop()), 'utf8'), path);
   }
-  await assert.rejects(remote.readLog(LOGS[0] + '.old'), /outside/);
+  await assert.rejects(remote.readLog(LOGS.LOG + '.older'), /outside/);
 });
 
 test('both line endings and all supported gauge ranges are accepted', () => {
@@ -215,7 +217,7 @@ test('invalid scales abort staging and installation before any transport request
 test('status reads the start proof from its marker, not from an old log', async t => {
   const { remote, unit, install, directory } = await setup(t);
   await install();
-  await fs.writeFile(unit.path(LOGS[0]), 'load: attempt recorded\r\nstartup proven\r\nfocus=0\r\n');
+  await fs.writeFile(unit.path(LOGS.LOG), 'load: attempt recorded\r\nstartup proven\r\nfocus=0\r\n');
   assert.equal((await app.status(remote, quiet)).proven, false);
   await fs.writeFile(join(directory, 'proven'), '1\n');
   assert.ok((await app.status(remote, quiet)).proven);

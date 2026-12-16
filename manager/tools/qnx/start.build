@@ -18,10 +18,11 @@
     waitfor /dev/ramd0t77 10
     mkqnx6fs -q /dev/ramd0t77
     mount -t qnx6 -o sync=optional /dev/ramd0t77 /disk
-    mkdir -p /disk/var/opt/hmi/data/rw /disk/opt/hmi/lib /disk/opt/mm/bin /disk/opt/mm/lib/cinemo /disk/ram3
+    mkdir -p /disk/var/opt/hmi/data/rw /disk/opt/hmi/lib /disk/opt/mm/bin /disk/opt/mm/lib/cinemo /disk/ram3 /disk/share
     ln -sP /disk/var /var
     ln -sP /disk/opt /opt
     ln -sP /disk/ram3 /fs/ram3
+    ln -sP /disk/share /mnt/share
     io-pkt-v4-hc -d e1000
     waitfor /dev/socket 10
     ifconfig wm0 10.0.2.15 netmask 255.255.255.0 up

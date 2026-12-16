@@ -74,6 +74,12 @@ class FakeHeadUnit {
         case 'ls -a':
           stdout = Buffer.from(['.', '..', ...await fs.readdir(path)].join('\n') + '\n');
           break;
+        case 'ls':
+          stdout = Buffer.from((await fs.readdir(path)).join('\n') + '\n');
+          break;
+        case 'rm -rf':
+          await fs.rm(path, { force: true, recursive: true });
+          break;
         case 'rm -r':
           await fs.stat(path);
           await fs.rm(path, { recursive: true });

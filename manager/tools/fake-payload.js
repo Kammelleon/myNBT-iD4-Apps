@@ -50,6 +50,7 @@ async function fakePayload(directory) {
     await fs.writeFile(join(directory, name), Buffer.concat([Buffer.from(name), Buffer.from(Array.from({ length: 256 }, (_, i) => i))]));
   }
   await fs.writeFile(join(directory, READER), readerBytes);
+  await fs.writeFile(join(directory, 'nbt_log'), 'the log program');
   await fs.writeFile(join(directory, LIBRARY), elf(['pluginAppInfo'], ['app_export', 'core_export', 'open']));
   await fs.writeFile(join(directory, 'symbols.txt'), 'libAppFramework.A.so app_export\n' +
     'libCoreFramework.A.so core_export\nlibc.so.3 open\n');

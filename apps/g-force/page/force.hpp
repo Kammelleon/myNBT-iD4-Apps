@@ -111,7 +111,7 @@ private:
         if (!text || !ms) return;
         char line[156];
         snprintf(line, sizeof line, "%llu ms %.120s", (unsigned long long)ms, text);
-        page_runtime::log(files.page_log, line);
+        note(line);
     }
 };
 }

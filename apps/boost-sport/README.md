@@ -91,7 +91,7 @@ node tools/test/sport_package.js boost-sport
 npm test
 ```
 
-The local package test installs and removes all seven actual files on a disposable directory using the extracted
+The local package test installs and removes all eight actual files on a disposable directory using the extracted
 framework libraries. The C++ tests in `tools/test/run_host_tests.sh` exercise the reader, both guards, faults and
 the page lifecycle. The panel test checks the state, its single flag action and the installed images with
 Pillow. In QEMU, check that the toolbar shows only the flag and Back returns to Vehicle information.

@@ -4,6 +4,7 @@ const { InstallError } = require('./errors');
 const { dynamicSymbols } = require('./elf-symbols');
 const { pageCommands } = require('./page-commands');
 const { install } = require('./page-install');
+const { LOGGER } = require('./page-logs');
 const { pagePaths } = require('./page-paths');
 const { PageRemote } = require('./page-remote');
 const { validateHelpers } = require('./qnx-program');
@@ -16,14 +17,13 @@ const PROOFS = ['proven', 'proven.tmp', 'displayed', 'displayed.tmp', 'active', 
 // programs: further programs of the app -> the strings each must contain
 function sportPaths(name, prefix, { settings = [], obsolete = [], programs = {} } = {}) {
   const helpers = [READER, ...Object.keys(programs)];
-  const page = pagePaths(name, '/fs/ram3/' + prefix + '-page.log', { programs: helpers, settings });
+  const page = pagePaths(name, prefix, { programs: helpers, settings });
   page.OBSOLETE.push(...obsolete);
   page.MANAGED.push(...page.OBSOLETE);
   page.FLAGS.push('proven', 'active', 'displayed');
   page.MANAGED.push(...PROOFS);
-  const PAYLOAD = [...page.FILES.filter(file => file !== page.MANIFEST), ...helpers, ...settings, page.MANIFEST];
-  const LOGS = [page.LOG, '/fs/ram3/' + prefix + '-reader.log'];
-  return { ...page, PAYLOAD, PROOFS, LOGS, PREFIX: prefix, READER, PROGRAMS: programs };
+  const PAYLOAD = [...page.FILES.filter(file => file !== page.MANIFEST), ...helpers, LOGGER, ...settings, page.MANIFEST];
+  return { ...page, PAYLOAD, PROOFS, PREFIX: prefix, READER, PROGRAMS: programs };
 }
 
 // validateIdentity refuses files of another app under this app's names
@@ -36,7 +36,8 @@ function validateSportPayload(paths, files, providers, validateIdentity) {
   }
   const libraries = ['libc.so.3', 'libcpp.so.4', 'libm.so.2'];
   const helpers = { [READER]: { libraries, imports: ['dlsym', 'clock_gettime', 'fcntl'],
-    marks: [paths.PREFIX + '-want\0', paths.PREFIX + '-did\0'] } };
+    marks: [paths.PREFIX + '-want\0', paths.PREFIX + '-did\0'] },
+  [LOGGER]: { libraries: ['libc.so.3'], imports: ['shm_open', 'statvfs'], marks: ['session-%d%s.log\0'] } };
   for (const [name, marks] of Object.entries(paths.PROGRAMS)) {
     helpers[name] = { libraries, imports: ['dlsym', 'clock_gettime'], marks };
   }
@@ -59,9 +60,6 @@ function sportRemote(paths, validatePayload) {
   const commands = pageCommands(paths);
   const clearActive = "rm -f '" + paths.managedPath('active') + "'";
   commands.delete(clearActive);
-  for (const path of paths.LOGS) {
-    for (const verb of ['cat', 'test -L', 'test -f']) commands.add(verb + " '" + path + "'");
-  }
 
   return class SportRemote extends PageRemote {
     #installing = false;
@@ -85,11 +83,6 @@ function sportRemote(paths, validatePayload) {
     // Runs once the new files are in place and before they are armed: the new library proves itself.
     async resetProofs() {
       for (const name of PROOFS) await this.remove(name);
-    }
-
-    async readLog(path = paths.LOG) {
-      if (await this.exists(path, '-L') || !await this.exists(path, '-f')) return null;
-      return super.readLog(path);
     }
   };
 }

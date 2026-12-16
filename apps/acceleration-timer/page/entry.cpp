@@ -6,7 +6,7 @@
 #define TIMER_HOME "/var/opt/hmi/data/rw/Plugins/AccelerationTimer"
 
 const sport_page::Files sport_page::files = SPORT_PAGE_FILES(TIMER_HOME, "libAccelerationTimer.so", RAM3_TIMER_WANT,
-    RAM3_TIMER_DID, RAM3_TIMER_LOADED, RAM3_TIMER_PAGE_LOG, RAM3_TIMER_READER_LOG, "ACCELERATION_TIMER");
+    RAM3_TIMER_DID, RAM3_TIMER_LOADED, RAM3_TIMER_PAGE_LOG, RAM3_TIMER_READER_LOG, "acceleration-timer");
 
 extern "C" {
 __attribute__((visibility("default"))) sport_page::Descriptor pluginAppInfo =

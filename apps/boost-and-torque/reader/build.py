@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# build the QNX boost reader and check its imports against the car's libraries
+# build the QNX boost reader and the log program, and check its imports against the car's libraries
 import argparse
 import os
 from pathlib import Path
@@ -11,6 +11,7 @@ ROOT = HERE.parents[2]
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(ROOT / "tools/build"))
 import qnx_toolchain as qnx
+from session_log import build_session_log
 
 
 def undefined(path):
@@ -100,6 +101,7 @@ def main():
                "boost_reader.cpp", "most_transport.cpp", "most_transport_events.cpp", (most / "dsi_client.cpp").as_posix(),
                (most / "most/client.cpp").as_posix(), "-o", binary.as_posix(), "-lm"]
     subprocess.run(command, cwd=HERE, check=True)
+    build_session_log(out / "nbt_log")
     imports = undefined(binary)
     (out / "symbols.txt").write_text("".join(name + "\n" for name in sorted(imports)), encoding="ascii")
     print(f"Built {binary} ({binary.stat().st_size} bytes)")

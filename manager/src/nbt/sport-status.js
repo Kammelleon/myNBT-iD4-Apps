@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // startup state, page and reader logs, staging, removal and the Manager entry of an app with a Sport page
 const fs = require('node:fs/promises');
-const { join, posix } = require('node:path');
-const { InstallError } = require('./errors');
+const { join } = require('node:path');
 const { check } = require('./page-install');
+const { removeLogs, saveLogs } = require('./page-logs');
 const { sportRemote } = require('./sport-page');
 
 function sportStatus(paths) {
-  const { DIRECTORY, FLAGS, LIBRARY, LOGS, MANAGED, MANIFEST, NAME, managedPath } = paths;
+  const { FLAGS, LIBRARY, MANAGED, MANIFEST, NAME, managedPath } = paths;
 
   async function status(nbt, log = console.log) {
     const present = await nbt.directoryExists();
@@ -20,27 +20,10 @@ function sportStatus(paths) {
       log(name + ' = ' + (flags[name] ? 'present' : 'absent'));
     }
     if (!manifest) flags.armed = false;
-    const data = await nbt.readLog();
-    const lines = data?.toString('utf8').trimEnd().split(/\r?\n/) ?? [];
-    log(lines.slice(-20).join('\n') || NAME + ' page log unavailable.');
     // as on the head unit, a display proof outweighs the attempt left next to it by a power cut
     const interrupted = flags.active && !flags.displayed;
     const proven = installed && flags.armed && flags.proven && !flags.disabled && !interrupted;
     return { installed, flags, proven };
-  }
-
-  async function saveLogs(nbt, output, log = console.log) {
-    let saved = 0;
-    for (const path of LOGS) {
-      const data = await nbt.readLog(path);
-      if (data === null) continue;
-      if (!saved) await fs.mkdir(output, { recursive: true });
-      const target = join(output, posix.basename(path));
-      await fs.writeFile(target, data);
-      log('Saved ' + target);
-      ++saved;
-    }
-    if (!saved) throw new InstallError(NAME + ' logs unavailable');
   }
 
   async function uninstall(nbt, log = console.log) {
@@ -54,6 +37,7 @@ function sportStatus(paths) {
       if (await nbt.exists(managedPath('active'))) log('Keeping the active marker until reinstall.');
       else await nbt.removeDirectory();
     }
+    await removeLogs(nbt);
     log(NAME + ' is uninstalled.');
   }
 

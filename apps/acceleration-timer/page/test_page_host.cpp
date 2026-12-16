@@ -11,11 +11,12 @@ static uint64_t testTime() { return simulated_ms ? simulated_ms : now_ms(); }
 #include "platform/sport-page/page.cpp"
 #include "platform/sport-page/visit.cpp"
 #include "platform/sport-page/subscriptions.cpp"
+#include "platform/sport-page/reports.cpp"
 #include "platform/sport-page/tick.cpp"
 #undef now_ms
 #include "apps/acceleration-timer/page/runs.hpp"
 
-TEST_SPORT_FILES("libAccelerationTimer.so", "ACCELERATION_TIMER");
+TEST_SPORT_FILES("libAccelerationTimer.so", "test-timer");
 
 using namespace sport_page;
 

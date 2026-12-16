@@ -2,7 +2,8 @@
 const fs = require('node:fs/promises');
 const { join, posix } = require('node:path');
 const { InstallError } = require('#nbt/errors');
-const { FLAGS, LOG, MANIFEST, READER, READER_LOG, RECORDS, SPEED, managedPath } = require('./paths');
+const { saveLogs } = require('#nbt/page-logs');
+const { FLAGS, MANIFEST, READER, RECORDS, SPEED, managedPath } = require('./paths');
 
 const SPEED_NAMES = ['slow', 'normal', 'fast'];
 const READER_EXITS = new Map([
@@ -45,31 +46,14 @@ async function status(nbt, log = console.log) {
   if (installed) log('dids = ' + (dids ? Object.values(dids).join(' ') : 'absent or not valid'));
   const data = await nbt.readLog();
   let proven = false;
-  if (data === null) log('Boost and torque log unavailable.');
-  else {
+  if (data !== null) {
     const lines = data.toString('utf8').split(/\r\n|[\n\r\v\f\x1c-\x1e\x85\u2028\u2029]/);
     if (lines.at(-1) === '') lines.pop();
     const transition = lines.findLast(line => /load: attempt recorded|proof: attempt removed|proof: unlink failed/.test(line));
     // pages before the proven marker told it in their log only
     proven = Boolean(flags.armed && (flags.proven || transition?.includes('proof: attempt removed')));
-    log(lines.slice(-20).join('\n'));
   }
   return { installed, flags, speed, proven, dids };
-}
-
-async function saveLogs(nbt, output, log = console.log) {
-  const data = await nbt.readLog();
-  if (data === null) throw new InstallError('Boost and torque log unavailable');
-  await fs.mkdir(output, { recursive: true });
-  const target = join(output, posix.basename(LOG));
-  await fs.writeFile(target, data);
-  log('Saved ' + target);
-  const reader = await nbt.readLog(READER_LOG);
-  if (reader !== null) {
-    const target = join(output, posix.basename(READER_LOG));
-    await fs.writeFile(target, reader);
-    log('Saved ' + target);
-  }
 }
 
 async function runReader(nbt, output, seconds, log = console.log) {

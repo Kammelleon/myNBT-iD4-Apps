@@ -10,10 +10,11 @@ static uint64_t testTime() { return simulated_ms; }
 #include "platform/sport-page/page.cpp"
 #include "platform/sport-page/visit.cpp"
 #include "platform/sport-page/subscriptions.cpp"
+#include "platform/sport-page/reports.cpp"
 #include "platform/sport-page/tick.cpp"
 #undef now_ms
 
-TEST_SPORT_FILES("mixed.so", "MIXED");
+TEST_SPORT_FILES("mixed.so", "test-mixed");
 using namespace sport_page;
 using bmw::properties;
 

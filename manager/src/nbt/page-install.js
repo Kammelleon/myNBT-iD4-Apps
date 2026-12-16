@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 const { InstallError } = require('#nbt/errors');
 const { dynamicSymbols } = require('#nbt/elf-symbols');
+const { removeLogs } = require('./page-logs');
 const { HMI_LIBS } = require('./page-paths');
 
 async function check(nbt, providers, log = console.log) {
@@ -59,6 +60,7 @@ async function uninstall(nbt, log = console.log) {
     await nbt.clearRuntime?.();
     await nbt.removeDirectory();
   }
+  await removeLogs(nbt);
   log(NAME + ' is uninstalled.');
 }
 
