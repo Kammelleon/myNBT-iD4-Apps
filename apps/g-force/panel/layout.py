@@ -4,32 +4,51 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
-from draw import frame, font, glyphs, label, track, WHITE, SCALE, LIGHT, RED, OFF
+from draw import frame, font, glyphs, label, split_frame, track, WHITE, SCALE, LIGHT, RED, OFF
 from sport_panel import Panel as SportPanel
 
 
-def backdrop():
-    image = frame()
+def circle(image, dx=0, dy=0):
     rings = Image.new("RGBA", (1200, 1200))
     draw = ImageDraw.Draw(rings)
     for radius, color in [(148, "#ffffff1a"), (125, "#e7222e8c"), (66, "#ffffff33")]:
         r = 4*radius
         draw.ellipse((600-r, 600-r, 599+r, 599+r), outline=color, width=4)
     draw.ellipse((580, 580, 619, 619), fill=LIGHT)
-    image.alpha_composite(rings.resize((300, 300), Image.Resampling.LANCZOS), (70, 36))
-    for text, x, y in (("BRAKE", 196, 32), ("ACCEL", 196, 355), ("L", 56, 192), ("R", 376, 192),
-                       ("LEFT", 420, 286), ("RIGHT", 568, 286), ("ACCEL", 420, 330), ("BRAKE", 568, 330)):
-        label(image, text, x, y, 15, 2, SCALE)
-    label(image, "0.5", 272, 137, 15, 0, SCALE)
-    label(image, "1.0", 326, 93, 15, 0, RED)
-    for text, y in (("LATERAL", 69), ("LONGITUDINAL", 167), ("PEAK THIS DRIVE", 241)):
+    image.alpha_composite(rings.resize((300, 300), Image.Resampling.LANCZOS), (70+dx, 36+dy))
+    for text, x, y in (("BRAKE", 196, 32), ("ACCEL", 196, 355), ("L", 56, 192), ("R", 376, 192)):
+        label(image, text, x+dx, y+dy, 15, 2, SCALE)
+    label(image, "0.5", 272+dx, 137+dy, 15, 0, SCALE)
+    label(image, "1.0", 326+dx, 93+dy, 15, 0, RED)
+
+
+def peaks(image, columns, y):
+    label(image, "PEAK THIS DRIVE", columns[0], y, 18, 3)
+    for i, text in enumerate(("LEFT", "RIGHT", "ACCEL", "BRAKE")):
+        label(image, text, columns[i % 2], y+45+44*(i//2), 15, 2, SCALE)
+
+
+def backdrop():
+    image = frame()
+    circle(image)
+    peaks(image, (420, 568), 241)
+    for text, y in (("LATERAL", 69), ("LONGITUDINAL", 167)):
         label(image, text, 420, y, 18, 3)
-    for y in (69, 167):
         label(image, "G", 681, y, 20)
     for text, y in (("THROTTLE", 73), ("STEERING", 189), ("BRAKE", 277)):
         label(image, text, 763, y, 18, 3)
     label(image, "%", 1005, 73, 20)
     ImageDraw.Draw(image).text((946, 189), "\u00b0", WHITE, font=font(60, "Bold"), anchor="ls")
+    return image
+
+
+def split_backdrop():
+    image = split_frame()
+    circle(image, -46, 5)
+    peaks(image, (380, 530), 267)
+    for text, y in (("LATERAL", 98), ("LONGITUDINAL", 202)):
+        label(image, text, 380, y-58, 18, 3)
+        label(image, "G", 491, y, 20)
     return image
 
 
@@ -104,4 +123,17 @@ class Panel(SportPanel):
         self.place(239, 55206, 968, 168)
         self.add(55209, brake())
         self.place(240, 55209, 763, 283)
+        self.beside_split_screen()
         return self.save(target)
+
+    # throttle, steering and brake have no room there
+    def beside_split_screen(self):
+        self.split = True
+        self.add(55212, [split_backdrop()])
+        self.place(241, 55212, 0, 0)
+        self.move(range(201, 205), -46, 5)
+        for i, dy in enumerate((29, 35)):
+            self.move(range(207+5*i, 211+5*i), -190, dy)
+            self.move([211+5*i], -30, dy-28)
+        for i in range(4):
+            self.move(range(217+4*i, 221+4*i), -30 if i % 2 else -40, 26)

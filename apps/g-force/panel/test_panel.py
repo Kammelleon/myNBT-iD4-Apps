@@ -2,12 +2,17 @@
 # verify the built G-Force layout, its single flag action and every installed image
 import io
 from pathlib import Path
+import sys
 import xml.etree.ElementTree as ET
 from zipfile import ZipFile
 
 from PIL import Image
 
-PAYLOAD = Path(__file__).resolve().parents[3] / "build/g-force/page/payload"
+ROOT = Path(__file__).resolve().parents[3]
+sys.path[:0] = [str(ROOT / "platform/sport-page/panel"), str(ROOT / "tools/build")]
+from layout_check import check_places
+
+PAYLOAD = ROOT / "build/g-force/page/payload"
 
 
 def check_layout(images):
@@ -18,21 +23,15 @@ def check_layout(images):
     models = {int(m.get("id")): int(m.get("imageId")) for m in tree.findall(".//imageIdModel")}
     assert models.pop(30) == 56892
     states = tree.findall(".//toolbarHmiState")
-    assert [len(s.findall("components/image")) for s in states] == [41]
+    assert [len(s.findall("components/image")) for s in states] == [42]
     assert [b.get("action") for b in states[0].findall(".//button")] == ["21"]
     assert states[0].find(".//button[@action='21']").get("imageModel") == "30"
-    assert set(models) == set(range(200, 241))
-    for node in tree.findall(".//image"):
-        props = {int(p.get("id")): p.get("value") for p in node.findall(".//property")}
-        index = models.pop(int(node.get("model")))
-        w, h = images[index].size
-        assert (w, h) == (int(props[9]), int(props[10]))
-        assert 4 <= int(props[20]) <= 1028 - w and 8 <= int(props[21]) <= 382 - h
-    assert not models
+    assert set(models) == set(range(200, 242))
+    assert check_places(tree, models, images) == set(models) - {200, 205, 206, *range(233, 241)}
 
 
 def check_images(images):
-    assert set(images) == set(range(55000, 55212))
+    assert set(images) == set(range(55000, 55213))
     for arm in range(4):
         for level in range(21):
             image = images[55001+21*arm+level]
@@ -64,7 +63,7 @@ def main():
     archive = PAYLOAD / "GForce_ALL_Images.zip"
     assert archive.stat().st_size < 900000
     with ZipFile(archive) as db:
-        assert len(db.namelist()) == 212 and db.testzip() is None
+        assert len(db.namelist()) == 213 and db.testzip() is None
         images = {int(Path(n).stem): Image.open(io.BytesIO(db.read(n))).convert("RGBA") for n in db.namelist()}
     check_layout(images)
     check_images(images)

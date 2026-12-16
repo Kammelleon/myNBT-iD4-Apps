@@ -13,6 +13,7 @@ The digits show magnitude in g, with a direction label outside a ±0.02 g neutra
 **Peak this drive** keeps the highest accepted magnitude in each direction while the plugin stays loaded.
 Peaks at or above 1 g appear in red. Leaving the page stops sampling and preserves the peaks.
 Reopening clears live readings. Each direction shows a dash until it has a peak.
+With iDrive's split screen on, the cross, both readings and the peaks stay. Throttle, steering and brake are hidden.
 
 The [Sport page](../../platform/sport-page/README.md) subscribes on a focused tick after its three-second
 startup delay. G-Force requests 100 ms changes and polls after 500 ms of silence on the shared 150 ms tick.
