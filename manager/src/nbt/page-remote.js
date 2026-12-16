@@ -51,8 +51,10 @@ class PageRemote {
 
   // the head unit has no rmdir: list the folder and remove it only when nothing is left in it
   async removeDirectory() {
-    const { stdout } = await this.run("ls -A '" + this.paths.DIRECTORY + "'");
-    if (stdout.toString('latin1').trim()) throw new InstallError('Unknown files left in ' + this.paths.DIRECTORY);
+    const { stdout } = await this.run("ls -a '" + this.paths.DIRECTORY + "'");
+    // QNX has no option that leaves out the folder itself and its parent
+    const left = stdout.toString('latin1').split(/\r?\n/).filter(name => name && name !== '.' && name !== '..');
+    if (left.length) throw new InstallError('Unknown files left in ' + this.paths.DIRECTORY + ': ' + left.join(', '));
     await this.run("rm -r '" + this.paths.DIRECTORY + "'");
   }
 

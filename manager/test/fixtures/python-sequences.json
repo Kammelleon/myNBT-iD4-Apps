@@ -697,7 +697,7 @@
       "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     ],
     [
-      "ls -A '/var/opt/hmi/data/rw/Plugins/BoostAndTorque'",
+      "ls -a '/var/opt/hmi/data/rw/Plugins/BoostAndTorque'",
       "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     ],
     [

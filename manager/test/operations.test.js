@@ -22,6 +22,10 @@ function unit() {
     for (const part of text.split(' && ')) {
       const [verb, path] = part.split(" '");
       const name = path.slice(0, -1);
+      if (verb === 'ls -a') {
+        const inside = [...files].filter(file => file.startsWith(name + '/')).map(file => file.slice(name.length + 1));
+        return { code: 0, stdout: Buffer.from(['.', '..', ...inside, ''].join('\n')) };
+      }
       const has = files.has(name);
       if (verb === 'mkdir' && has) code = 1;
       else if (verb === 'mkdir' || verb === 'touch') files.add(name);
@@ -121,4 +125,20 @@ test('a restart the user asks for does not count against a page that is proving 
   assert.ok(!head.files.has(attempt));
   await undo();
   assert.ok(head.files.has(attempt));
+});
+
+test('a removal that stopped at the empty folder ends on the next connection', async () => {
+  const app = discoverApps(resolve(__dirname, '../..')).get('acceleration-timer');
+  const head = unit();
+  const { DIRECTORY } = app.remote(head).paths;
+  const pending = '/var/opt/hmi/data/rw/.mynbt-remove-acceleration-timer';
+  const connect = () => removal({ ...app, status: () => ({ installed: head.files.has(DIRECTORY) }) }, app.remote(head), quiet);
+  for (const path of [DIRECTORY, DIRECTORY + '/notes', pending]) head.files.add(path);
+  // a file the app does not know is named and kept
+  await assert.rejects(connect().status(), /Unknown files left in .*AccelerationTimer: notes$/);
+  assert.ok(head.files.has(DIRECTORY + '/notes'));
+  head.files.delete(DIRECTORY + '/notes');
+  assert.deepEqual(await connect().status(), { installed: false });
+  assert.ok(!head.files.has(pending));
+  assert.equal(await connect().write('install', () => 'installed'), 'installed');
 });
