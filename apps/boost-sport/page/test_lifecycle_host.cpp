@@ -23,13 +23,13 @@ int main() {
     assert(!bmw::calls && present(files.active));
     bmw::sample(4500);
     bmw::dispatch();
-    assert(bmw::calls == 6 && bmw::models[51] == 55123);
+    assert(bmw::calls == 7 && bmw::models[51] == 55123 && bmw::models[57] == 55424);
     bmw::dispatch();
-    assert(bmw::calls == 6);
+    assert(bmw::calls == 7);
     bmw::blur = true;
     bmw::sample(4501);
     bmw::dispatch();
-    assert(bmw::calls == 7 && !present(files.active) && !bmw::queue.load());
+    assert(bmw::calls == 8 && !present(files.active) && !bmw::queue.load());
     const char settings[] = "rpm=6000\nnm=640\n";
     assert(publish("scales.cfg", "scales.tmp", settings, sizeof settings - 1));
     bmw::blur = false;

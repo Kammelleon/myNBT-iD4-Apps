@@ -7,7 +7,7 @@
 
 namespace sport_page {
 struct Scales {
-    unsigned rpm, nm, rpmLabel, nmLabel;
+    unsigned rpm, nm, rpmLabel, nmLabel;  // labels in the full layout, 313 ids before those in split screen
 
     bool select(unsigned r, unsigned t) {
         const unsigned limits[] = {500, 600, 640, 700, 750, 800, 900, 1000};
@@ -24,7 +24,7 @@ struct Scales {
     }
 };
 
-struct Models : ImageSet<32, 56> {
+struct Models : ImageSet<32, 60> {
     static unsigned temperature(int value, bool valid, int red) {
         if (!valid || value <= 40) return 55200;
         const unsigned band = value >= red ? 2 : value >= 80 ? 1 : 0;
@@ -43,6 +43,11 @@ struct Models : ImageSet<32, 56> {
         at(54) = temperature(d.oil, d.valid & SPORT_OIL, 150);
         at(55) = scales.rpmLabel;
         at(56) = scales.nmLabel;
+        // the shorter tracks and scales beside the split screen
+        at(57) = at(51) + 301;
+        at(58) = at(52) + 142;
+        at(59) = scales.rpmLabel + 313;
+        at(60) = scales.nmLabel + 313;
     }
 };
 }

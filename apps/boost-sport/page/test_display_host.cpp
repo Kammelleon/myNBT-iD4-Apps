@@ -12,6 +12,7 @@ int main() {
             assert(scales.select(6000+r*1000, limits[t]));
             m.select(SportData(), scales);
             assert(m.at(55) == 55160+r && m.at(56) == 55164+t);
+            assert(m.at(59) == 55473+r && m.at(60) == 55477+t);
             assert(m.at(32) == 55011 && m.at(33) == 55012 && m.at(43) == 55055);
             assert(m.at(53) == 55200 && m.at(54) == 55200);
         }
@@ -19,7 +20,7 @@ int main() {
     assert(scales.select(8000, 600) && !scales.select(9000, 650) && scales.rpm == 8000);
     SportData d = {4500, 120, 520, 95, 105, SPORT_ALL};
     m.select(d, scales);
-    assert(m.at(51) == 55123 && m.at(52) == 55326);
+    assert(m.at(51) == 55123 && m.at(52) == 55326 && m.at(57) == 55424 && m.at(58) == 55468);
     assert(m.at(53) == 55248 && m.at(54) == 55250);
     assert(m.at(49) == 55016 && m.at(50) == 55043);
     d.rpm = 7600;

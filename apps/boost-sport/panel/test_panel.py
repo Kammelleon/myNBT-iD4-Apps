@@ -2,12 +2,17 @@
 # verify the built Classic layout, its default state and every installed image
 import io
 from pathlib import Path
+import sys
 import xml.etree.ElementTree as ET
 from zipfile import ZipFile
 
 from PIL import Image
 
-PAYLOAD = Path(__file__).resolve().parents[3] / "build/boost-sport/page/payload"
+ROOT = Path(__file__).resolve().parents[3]
+sys.path[:0] = [str(ROOT / "platform/sport-page/panel"), str(ROOT / "tools/build")]
+from layout_check import check_places
+
+PAYLOAD = ROOT / "build/boost-sport/page/payload"
 
 
 def check_layout(images):
@@ -19,17 +24,11 @@ def check_layout(images):
     models = {int(m.get("id")): int(m.get("imageId")) for m in tree.findall(".//imageIdModel")}
     assert models.pop(30) == 56892
     states = tree.findall(".//toolbarHmiState")
-    assert [len(s.findall("components/image")) for s in states] == [26]
+    assert [len(s.findall("components/image")) for s in states] == [31]
     assert [b.get("action") for b in states[0].findall(".//button")] == ["21"]
     assert states[0].find(".//button[@action='21']").get("imageModel") == "30"
-    assert set(models) == set(range(31, 57))
-    for node in tree.findall(".//image"):
-        props = {int(p.get("id")): p.get("value") for p in node.findall(".//property")}
-        index = models.pop(int(node.get("model")))
-        w, h = images[index].size
-        assert (w, h) == (int(props[9]), int(props[10]))
-        assert 4 <= int(props[20]) <= 1028 - w and 8 <= int(props[21]) <= 382 - h
-    assert not models
+    assert set(models) == set(range(31, 62))
+    assert check_places(tree, models, images) == set(models) - {31, 51, 52, 55, 56}
 
 
 def check_levels(images, base, colors, tilt, gap, rpm=False):
@@ -46,6 +45,8 @@ def check_levels(images, base, colors, tilt, gap, rpm=False):
 def check_tracks(images):
     check_levels(images, 55100, ["f2f4f7"]*22 + ["81c4ff"]*8 + ["e7222e"]*10, 8, 3, True)
     check_levels(images, 55300, ["16588e"]*15 + ["2f8ae0"]*15, 6, 3)
+    check_levels(images, 55401, ["f2f4f7"]*22 + ["81c4ff"]*8 + ["e7222e"]*10, 8, 3, True)
+    check_levels(images, 55442, ["16588e"]*15 + ["2f8ae0"]*15, 6, 3)
     for base, color in zip((55200, 55233, 55266), ("16588e", "81c4ff", "e7222e")):
         check_levels(images, base, [color]*32, 0, 2)
 
@@ -54,7 +55,7 @@ def main():
     archive = PAYLOAD / "BoostSport_ALL_Images.zip"
     assert archive.stat().st_size < 900000
     with ZipFile(archive) as db:
-        assert len(db.namelist()) == 240 and db.testzip() is None
+        assert len(db.namelist()) == 325 and db.testzip() is None
         images = {int(Path(n).stem): Image.open(io.BytesIO(db.read(n))).convert("RGBA") for n in db.namelist()}
     check_layout(images)
     check_tracks(images)

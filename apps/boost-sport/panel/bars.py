@@ -3,12 +3,12 @@
 from draw import BLUE, LIGHT, RED, WHITE, track
 
 
-def rpm():
-    return track([WHITE]*22 + [LIGHT]*8 + [RED]*10, 683, 34, 8, 3, 30)
+def rpm(width=683, height=34):
+    return track([WHITE]*22 + [LIGHT]*8 + [RED]*10, width, height, 8, 3, 30)
 
 
-def torque():
-    return track([BLUE]*15 + ["#2f8ae0"]*15, 681, 22, 6, 3)
+def torque(width=681, height=22):
+    return track([BLUE]*15 + ["#2f8ae0"]*15, width, height, 6, 3)
 
 
 def temperatures():

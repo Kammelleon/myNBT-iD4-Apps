@@ -15,6 +15,9 @@ header and toolbar outside this area. The PC build renders Saira Condensed Bold 
 for captions and scales under the [SIL Open Font License 1.1](../../platform/sport-page/panel/fonts/OFL.txt).
 The deployable app contains no recorded values, generated telemetry, video source or emulator adapter.
 
+With iDrive's split screen on, the page shows all readings in its left part: engine and road speed on top,
+torque below, then both temperatures without their scales.
+
 ## What appears on the main page
 
 | Reading | BMW CDS property | DME fallback (N55 only, off) | Display |
