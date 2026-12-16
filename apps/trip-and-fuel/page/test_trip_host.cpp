@@ -80,7 +80,7 @@ static void images() {
     sport_page::Trip screen;
     unsigned empty[64], ids[64];
     screen.blank(empty);
-    assert(screen.first() == 32 && screen.count() == 37 && screen.readings() == SPORT_KMH);
+    assert(screen.first() == 32 && screen.count() == 39 && screen.readings() == SPORT_KMH);
     assert(empty[0] == 55011 && empty[6] == 55011 && empty[9] == 55011 && empty[14] == 55034);
     assert(empty[17] == 55034 && empty[20] == 55034 && empty[26] == 55057 && empty[30] == 55057);
     assert(empty[33] == 55057 && empty[5] == 55138 && empty[8] == 55095 && empty[13] == 55097);
@@ -99,6 +99,7 @@ static void images() {
     assert(ids[6] == 55007 && ids[7] == 55005 && ids[8] == 55095 && ids[9] == 55004 && ids[11] == 55009);
     assert(ids[13] == 55120 && ids[14] == 55024 && ids[16] == 55044 && ids[17] == 55028 && ids[18] == 55030);
     assert(ids[20] == 55034 && ids[26] == 55072 && ids[29] == 55087);
+    assert(ids[37] == 56020 && ids[38] == 56065);
     assert(ids[30] == 55049 && ids[31] == 55055 && ids[33] == 55048 && ids[36] == 55064);
     screen.deliver(fuel, "{\"fuel\":{\"reserve\":1,\"tanklevel\":6}}", 3100);
     screen.deliver(outside, "{\"temperatureExterior\":-0.5}", 3100);

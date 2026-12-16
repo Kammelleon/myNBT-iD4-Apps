@@ -4,7 +4,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
-from draw import frame, font, glyphs, label, spread, track, WHITE, GRAY, LIGHT, RED
+from draw import frame, font, glyphs, label, split_frame, spread, track, WHITE, GRAY, LIGHT, RED
 from sport_panel import Panel as SportPanel
 
 
@@ -25,6 +25,22 @@ def backdrop():
     for y, name, unit in [(78, "OUTSIDE", "\u00b0C"), (194, "BATTERY", "%"), (310, "CABIN", "\u00b0C")]:
         label(image, name, 763, y, 18, 3)
         label(image, unit, 1003, y, 20)
+    return image
+
+
+def split_backdrop():
+    image = split_frame()
+    label(image, "CONSUMPTION NOW", 18, 78, 20, 3)
+    spread(image, ["0", "5", "10", "15", "20+"], 18, 662, 133, 15, 1, False)
+    label(image, "TANK", 18, 195, 20, 3)
+    label(image, "L", 150, 195, 20)
+    label(image, "RANGE", 400, 195, 20, 3)
+    label(image, "KM", 634, 195, 20)
+    spread(image, ["0", "20", "40", "60", "80 L"], 18, 662, 250, 15, 1, False)
+    label(image, "AVERAGE", 18, 340, 18, 3)
+    label(image, "L/100 KM", 206, 340, 20)
+    label(image, "DISTANCE", 345, 340, 18, 3)
+    label(image, "KM", 634, 340, 20)
     return image
 
 
@@ -51,14 +67,14 @@ def prefix(image, source, count):
     if not count:
         return image
     mask = Image.new("1", image.size)
-    x = 17*count - 2
+    x = round((image.width-2)/40*count) - 2
     ImageDraw.Draw(mask).polygon([(0, 0), (x+5, 0), (x, 19), (0, 19)], 1)
     return Image.composite(source, image, mask)
 
 
-def tank():
-    dark = list(track(["#3a1216"]*5 + [WHITE]*35, 682, 20, 5, 3))[5]
-    for level, image in enumerate(track([RED]*5 + [WHITE]*35, 682, 20, 5, 3)):
+def tank(width=682):
+    dark = list(track(["#3a1216"]*5 + [WHITE]*35, width, 20, 5, 3))[5]
+    for level, image in enumerate(track([RED]*5 + [WHITE]*35, width, 20, 5, 3)):
         yield prefix(dark, image, level) if level < 5 else image
 
 
@@ -108,4 +124,20 @@ class Panel(SportPanel):
         self.cells(58, 55047, 3, 997, 78, True)
         self.cells(62, 55047, 3, 997, 194)
         self.cells(65, 55047, 3, 997, 310, True)
+        self.beside_split_screen()
         return self.save(target)
+
+    # average speed, outside temperature, battery and cabin have no room there
+    def beside_split_screen(self):
+        self.split = True
+        self.add(56000, [split_backdrop()])
+        self.place(71, 56000, 0, 0)
+        self.add(56001, track([LIGHT]*40, 644, 20, 5, 3))
+        self.add(56042, tank(644))
+        self.place(69, 56001, 18, 93)
+        self.place(70, 56042, 18, 210)
+        self.move(range(32, 37), -47, 0)
+        self.move([38, 39], 0, 8)
+        self.move(range(41, 45), -42, 8)
+        self.move(range(46, 49), 101, -6)
+        self.move(range(52, 58), -25, -6)

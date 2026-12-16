@@ -17,6 +17,9 @@ counter sample at 1.5 seconds. The other fields expire at 5 seconds. Both averag
 value and require unit 1. **DISTANCE** is the distance since the trip computer was reset, the one these averages
 cover. Opening the page does not reset it.
 
+With iDrive's split screen on, consumption, tank, range, average consumption and distance stay. The consumption bar
+has one color there.
+
 | CDS property | Accepted values and display |
 | --- | --- |
 | engine.consumption | Whole counts from 0 to 65535. Rates up to 999.9, with the bar full at 20. |

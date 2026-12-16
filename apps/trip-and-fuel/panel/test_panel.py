@@ -2,12 +2,17 @@
 # verify the built Trip and Fuel layout, its single flag action and every installed image
 import io
 from pathlib import Path
+import sys
 import xml.etree.ElementTree as ET
 from zipfile import ZipFile
 
 from PIL import Image
 
-PAYLOAD = Path(__file__).resolve().parents[3] / "build/trip-and-fuel/page/payload"
+ROOT = Path(__file__).resolve().parents[3]
+sys.path[:0] = [str(ROOT / "platform/sport-page/panel"), str(ROOT / "tools/build")]
+from layout_check import check_places
+
+PAYLOAD = ROOT / "build/trip-and-fuel/page/payload"
 
 
 def check_layout(images):
@@ -18,17 +23,11 @@ def check_layout(images):
     models = {int(m.get("id")): int(m.get("imageId")) for m in tree.findall(".//imageIdModel")}
     assert models.pop(30) == 56892
     states = tree.findall(".//toolbarHmiState")
-    assert [len(s.findall("components/image")) for s in states] == [38]
+    assert [len(s.findall("components/image")) for s in states] == [41]
     assert [b.get("action") for b in states[0].findall(".//button")] == ["21"]
     assert states[0].find(".//button[@action='21']").get("imageModel") == "30"
-    assert set(models) == set(range(31, 69))
-    for node in tree.findall(".//image"):
-        props = {int(p.get("id")): p.get("value") for p in node.findall(".//property")}
-        index = models.pop(int(node.get("model")))
-        w, h = images[index].size
-        assert (w, h) == (int(props[9]), int(props[10]))
-        assert 4 <= int(props[20]) <= 1028 - w and 8 <= int(props[21]) <= 382 - h
-    assert not models
+    assert set(models) == set(range(31, 72))
+    assert check_places(tree, models, images) == {*range(32, 37), 38, 39, *range(41, 45), 46, 47, 48, *range(52, 58), 69, 70, 71}
 
 
 def check_images(images):
@@ -37,6 +36,9 @@ def check_images(images):
             x = 9+17*i
             tank = ("e7222e" if i < 5 else "f2f4f7") if i < lit else ("3a1216" if i < 5 else "1a1f27")
             assert images[55097+lit].getpixel((x, 10)) == (*bytes.fromhex(tank), 255)
+            x2 = round(9+16.05*i)
+            assert images[56042+lit].getpixel((x2, 10)) == (*bytes.fromhex(tank), 255)
+            assert images[56001+lit].getpixel((x2, 10)) == (*bytes.fromhex("81c4ff" if i < lit else "1a1f27"), 255)
             for blue in range(lit+1):
                 expected = "81c4ff" if i < blue else "f2f4f7" if i < lit else "1a1f27"
                 bar = images[55138+lit*(lit+1)//2+blue]
@@ -52,7 +54,7 @@ def main():
     archive = PAYLOAD / "TripAndFuel_ALL_Images.zip"
     assert archive.stat().st_size < 900000
     with ZipFile(archive) as db:
-        assert len(db.namelist()) == 999 and db.testzip() is None
+        assert len(db.namelist()) == 1082 and db.testzip() is None
         images = {int(Path(n).stem): Image.open(io.BytesIO(db.read(n))).convert("RGBA") for n in db.namelist()}
     check_layout(images)
     check_images(images)
