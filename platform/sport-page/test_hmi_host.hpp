@@ -4,6 +4,7 @@
 #define PLATFORM_SPORT_PAGE_TEST_HMI_HOST_HPP
 #define PLATFORM_SPORT_PAGE_LAUNCH_HPP
 #define SPORT_PROOF_MS 300
+#define RAM3_APPS_NOTICE "missing/notice"
 #define SPORT_DRAW_PROOF_MS 400
 #define RAM3_SPORT_WANT "test-sport-want"
 #define RAM3_SPORT_DID "test-sport-did"
@@ -41,8 +42,7 @@ PluginApp::~PluginApp() {}
 bool PluginApp::start() { return true; }
 void PluginApp::stop() {}
 void PluginApp::addHandler(unsigned state, unsigned, const FocusHandler& handler) {
-    assert(state == 10);
-    focus = handler;
+    if (state == 10) focus = handler;
 }
 void PluginApp::post(Runnable* task, unsigned delay_ms) {
     // A wall clock jump would strand any delayed refresh in the BMW queue.
@@ -110,7 +110,10 @@ bool PluginApp::updateModel(unsigned model, const ImageID&) {
     models[model] = id;
     return true;
 }
-void PluginApp::addHandler(unsigned, const FocusHandler& flag) { refresh = flag; }
+void PluginApp::addHandler(unsigned action, const FocusHandler& flag) { if (action == 21) refresh = flag; }
+bool PluginApp::updateModel(unsigned, const char*) { return true; }
+void PluginApp::triggerEvent(unsigned) {}
+void PluginApp::triggerEvent(unsigned, const Parcel&) {}
 static inline void sample(int value, bool speed = false) {
     char text[64];
     unsigned short payload[64] = {};

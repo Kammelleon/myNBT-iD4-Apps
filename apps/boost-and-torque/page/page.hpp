@@ -9,6 +9,7 @@
 #include "apps/boost-and-torque/page/torque_sample.hpp"
 #include "apps/boost-and-torque/page/display_guard.hpp"
 #include "platform/idrive/wakeup.hpp"
+#include "platform/idrive/notice.hpp"
 #include <pthread.h>
 
 namespace boost_and_torque {
@@ -65,6 +66,7 @@ private:
     Proof proof_;
     TorqueSubscription torque_subscription_;
     page_runtime::Wakeup timer_, proof_timer_;
+    page_runtime::Notice notice_;
     page_runtime::DisplayGuard drawing_;
     unsigned generation_;
     uint64_t created_ms_;

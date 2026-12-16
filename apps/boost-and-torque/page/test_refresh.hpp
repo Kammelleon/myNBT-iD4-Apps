@@ -14,6 +14,7 @@
 #define RAM3_BOOST_PAGE_LOADED "loaded"
 #define BOOST_AND_TORQUE_DIR "."
 #define BOOST_PROOF_MS 80
+#define RAM3_APPS_NOTICE "missing/notice"
 #define BOOST_SUBSCRIBE_MS 10
 #define APPS_BOOST_AND_TORQUE_PAGE_READER_PROCESS_HPP
 namespace page_reader {
@@ -41,7 +42,10 @@ PluginApp::PluginApp(IDispatcher&, BasicString<char>, const Bundle&, const Bundl
 PluginApp::~PluginApp() {}
 bool PluginApp::start() { return true; }
 void PluginApp::stop() {}
-void PluginApp::addHandler(unsigned, unsigned, const FocusHandler& h) { handler = h; }
+void PluginApp::addHandler(unsigned state, unsigned, const FocusHandler& h) { if (state == 10) handler = h; }
+void PluginApp::addHandler(unsigned, const FocusHandler&) {}
+void PluginApp::triggerEvent(unsigned) {}
+void PluginApp::triggerEvent(unsigned, const Parcel&) {}
 void PluginApp::post(Runnable* task, unsigned delay_ms) {
     assert(!delay_ms);
     pthread_mutex_lock(&mutex);

@@ -11,11 +11,17 @@ namespace {
 #define BOOST_PROOF_MS 120000
 #endif
 const unsigned proof_delay_ms = BOOST_PROOF_MS;
+
+void say(const char* message) {
+    page_runtime::log(message);
+    printf("BOOST_AND_TORQUE %s\n", message);
+    fflush(stdout);
+}
 }
 
 Page::Page(bmw::IDispatcher& dispatcher, const char* name, const bmw::Bundle& params, const bmw::Bundle& cfg)
     : PluginApp(dispatcher, bmw::BasicString<char>(name), params, cfg), tick_(*this), proof_(*this),
-      torque_subscription_(*this), timer_(wakeTick, this), proof_timer_(wakeProof, this),
+      torque_subscription_(*this), timer_(wakeTick, this), proof_timer_(wakeProof, this), notice_(*this, say),
       drawing_(page_runtime::display_paths), generation_(0), created_ms_(page_runtime::now_ms()),
       visible_(false), pending_(false), closing_(false), refresh_(true),
       torque_subscribed_(false), torque_rejected_(0), torque_asked_ms_(0),
@@ -48,6 +54,7 @@ void Page::close() {
     pthread_mutex_unlock(&subscription_lock_);
     timer_.close();
     proof_timer_.close();
+    notice_.close();
     stop();
 }
 

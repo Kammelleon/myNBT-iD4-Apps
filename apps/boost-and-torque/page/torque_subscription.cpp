@@ -29,6 +29,7 @@ void logRaw(const char* label, const unsigned short* text) {
 }
 
 void Page::startTimers() {
+    if (!page_runtime::proven()) notice_.start();
     if (proof_timer_.arm(torque_delay_ms, 0)) return;
     post(&torque_subscription_, torque_delay_ms);
     postProof();

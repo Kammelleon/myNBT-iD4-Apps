@@ -7,6 +7,7 @@
 #include "platform/sport-page/screen.hpp"
 #include "platform/idrive/idrive_framework.hpp"
 #include "platform/idrive/wakeup.hpp"
+#include "platform/idrive/notice.hpp"
 
 namespace sport_page {
 class Page : public bmw::PluginApp {
@@ -61,6 +62,7 @@ private:
     void requestReader(uint64_t, unsigned);
     Task proof_, tick_, rescue_;
     page_runtime::Wakeup wakeup_, proofClock_;
+    page_runtime::Notice notice_;
     const Install install_;
     pthread_mutex_t lock_, cds_lock_;
     Subscription routes_[capacity];

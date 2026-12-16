@@ -24,6 +24,8 @@ done
 g++ -std=c++11 $F -I"$ROOT/platform/most-dsi" -pthread -Wl,--wrap=clock_gettime "$P/reader/test_most_transport_host.cpp" \
     "$P/reader/most_transport.cpp" "$P/reader/most_transport_events.cpp" -o test_most_transport_host
 run test_most_transport_host
+g++ -std=c++03 $F -pthread "$ROOT/platform/idrive/test_notice_host.cpp" -o test_notice_host
+run test_notice_host
 SPORT="$ROOT/apps/boost-sport"
 for t in test_reader_host test_masks_host; do
     g++ -std=c++11 $F -I"$ROOT/platform/most-dsi" "$ROOT/platform/sport-reader/$t.cpp" -o "$t"

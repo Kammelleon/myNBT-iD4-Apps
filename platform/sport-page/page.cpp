@@ -11,7 +11,7 @@ Page::Page(bmw::IDispatcher& d, const char* name, const bmw::Bundle& params, con
            Screen& screen)
     : PluginApp(d, bmw::BasicString<char>(name), params, config),
       proof_(*this, &Page::prove), tick_(*this, &Page::tick), rescue_(*this, &Page::rescue),
-      wakeup_(wake, this), proofClock_(proofDue, this), install_(installed()),
+      wakeup_(wake, this), proofClock_(proofDue, this), notice_(*this, note), install_(installed()),
       routes_(), routeCount_(builtins), permission_(), samples_(),
       focused_(false), shown_(false), pending_(false), closing_(false), started_(false), failed_(false),
       hasImage_(false),
@@ -50,7 +50,9 @@ void Page::wake(void* context, unsigned ticket) {
 
 // Delayed posts carry that wall time too, so the proof waits on elapsed time.
 void Page::schedule() {
-    if (!proofDone_ && !proofClock_.arm(proof_ms, 0)) post(&proof_, proof_ms);
+    if (proofDone_) return;
+    if (!proofClock_.arm(proof_ms, 0)) post(&proof_, proof_ms);
+    notice_.start();
 }
 
 // A post stamped before the clock was set back would wait, so the request repeats.
@@ -126,6 +128,7 @@ void Page::close() {
     pthread_mutex_unlock(&lock_);
     pthread_mutex_unlock(&cds_lock_);
     proofClock_.close();
+    notice_.close();
     wakeup_.close();
     stop();
 }

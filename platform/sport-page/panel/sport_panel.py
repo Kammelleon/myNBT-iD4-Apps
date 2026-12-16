@@ -4,6 +4,7 @@ import io
 import xml.etree.ElementTree as ET
 
 from draw import captions, glyphs
+from first_start_notice import with_notice
 
 
 class Panel:
@@ -39,8 +40,7 @@ class Panel:
 
     # writes the description to target and yields each installed image as PNG bytes
     def save(self, target):
-        xml = ET.tostring(self.tree.getroot(), encoding="unicode").replace(" />", "/>")
-        target.write_bytes(('<?xml version="1.0" encoding="UTF-8"?>\n' + xml + '\n').encode())
+        target.write_bytes(with_notice(self.tree.getroot()))
         for index, image in self.images.items():
             stream = io.BytesIO()
             image.save(stream, "PNG", optimize=True)

@@ -16,7 +16,8 @@ platform/    code over the car's libraries and QNX that several apps use
    in the folder is private to it. `platform/idrive/` and `platform/sport-page/` are shared folders with public headers
    throughout.
 3. Includes use the full path from the repository root: `#include "platform/sport-page/sport-page.hpp"`.
-4. Paths in `/fs/ram3` are named in one place, the app's own `apps/<app>/ram_files.h`.
+4. Paths in `/fs/ram3` are named in one place, the app's own `apps/<app>/ram_files.h`. Those that all pages share
+   are in `platform/idrive/ram_files.h`.
 5. Tests sit next to the code they test.
 
 Android Auto and CarPlay are not built here; the Apps Manager installs them from their own project's releases

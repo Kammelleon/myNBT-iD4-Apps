@@ -48,6 +48,10 @@ and 240 models, and an image ZIP under 900,000 bytes.
 
 Install with `armed`. USB disable markers or `disabled` block startup. A same-boot reload, an unproven
 `attempt` or interrupted first display (`active` without `displayed`) disables the app on the next load.
+While an app without `proven` runs its first two minutes, `platform/idrive/notice.hpp` asks the driver in an iDrive
+popup to leave the head unit on. Several new apps share one popup. `tools/build/first_start_notice.py` adds it to
+every page's description and takes the ids 6 to 9 and 11 to 18.
+
 The page proves startup after 120 s (`proven`) and first display after 20 s of stable drawing (`displayed`).
 A clean early exit from the page clears the display attempt. Proofs belong to the installed library.
 

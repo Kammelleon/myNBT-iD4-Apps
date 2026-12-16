@@ -116,8 +116,9 @@ installing.
    already there). The app checks first that
    your head unit has everything the page needs, then copies the files and arms the startup guard.
 4. **Restart the head unit.** iDrive loads the page on the next start.
-   - On that first start the page checks itself for **2 minutes**. Don't turn off the ignition until then. If the
-     head unit restarts sooner, the page is not loaded again until you install it once more.
+   - On that first start the page checks itself for **2 minutes**, and a message on the screen counts them down. It
+     may wait behind BMW's welcome screen. Don't turn off the ignition until then. If the head unit restarts sooner,
+     the page is not loaded again until you install it once more.
 
 **Removing** ? Select **Uninstall**, restart the head unit and reconnect to finish removing the files.
 If the local restart helper is missing, restart manually. A manual restart also clears an abandoned Manager

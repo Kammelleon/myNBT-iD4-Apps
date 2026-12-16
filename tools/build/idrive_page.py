@@ -10,6 +10,7 @@ import xml.etree.ElementTree as ET
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 from elf_symbols import HMI_LIBS, RUNTIME_LIBS, dynamic_symbols
+from first_start_notice import with_notice
 import qnx_toolchain as qnx
 
 REPOSITORY = Path(__file__).resolve().parents[2]
@@ -56,6 +57,8 @@ def check_description(xml):
     if size_bytes >= DESCRIPTION_LIMIT_BYTES:
         raise ValueError(f"{xml.name} is {size_bytes:,} bytes. iDrive descriptions must be under "
                          f"{DESCRIPTION_LIMIT_BYTES:,} bytes or the menu entry may disappear.")
+    if not xml.read_bytes().endswith(b"\n"):
+        raise ValueError(f"{xml.name} must end with a newline, or iDrive drops its last state")
     root = ET.parse(xml).getroot()
     components = sum(len(group) for group in root.iter("components"))
     models = sum(node.tag.endswith("Model") for node in root.iter())
@@ -93,7 +96,7 @@ def build(page, name, sources, labels, frames, layout=None, programs=None):
         nm, providers = build_library(args, library, [page / source for source in sources])
         xml = staging / (name + ".xml")
         if layout is None:
-            shutil.copyfile(page / xml.name, xml)
+            xml.write_bytes(with_notice(ET.parse(page / xml.name).getroot()))
         else:
             layout(xml)
         manifest = name + ".manifest"

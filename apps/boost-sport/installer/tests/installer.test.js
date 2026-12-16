@@ -94,6 +94,7 @@ test('another app\'s library and damaged descriptors are refused before any comm
     edited('BoostSport.xml', '<image id="131" model="31">', '<image id="131" model="32">'),
     ...[
       '<hmiAction id="2" targetModel="31"/>', '<toolbarHmiState id="10" textModel="31"/>',
+      '<popupHmiState id="11" textModel="31"/>',
       '</wrong>', '<image id="131" model="31"/>', '<imageIdModel id="31" imageId="55000"/>',
       '<image id="155" model="32"/>', '<image id="155" model="31" model="31"/>',
       '<button id="101" imageModel="32"/>', '<!--' + 'x'.repeat(100000) + '-->',

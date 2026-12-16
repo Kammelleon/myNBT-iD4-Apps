@@ -64,6 +64,7 @@ function validDescription(data, menu) {
     for (const [key, id] of Object.entries(attrs)) {
       if (key === 'model' || key.endsWith('Model')) {
         const kind = tag === 'image' || key === 'imageModel' ? 'imageIdModel' :
+          tag === 'popupHmiState' ? 'raDataModel' :
           tag === 'entryButton' || key === 'textModel' ? 'textIdModel' : key === 'targetModel' ? 'raIntModel' : null;
         references.push([id, kind]);
       }

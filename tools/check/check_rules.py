@@ -65,8 +65,8 @@ def check_comments(lines, report):
 
 
 def check_ram3(rel, lines, report):
-    """/fs/ram3 paths are named only in an app's own apps/<app>/ram_files.h."""
-    if re.fullmatch(r"apps/[^/]+/ram_files\.h", rel):
+    """/fs/ram3 paths are named only in an app's own ram_files.h and in the shared one of platform/idrive."""
+    if re.fullmatch(r"(apps/[^/]+|platform/idrive)/ram_files\.h", rel):
         return
     in_block = False
     for n, raw in enumerate(lines, 1):

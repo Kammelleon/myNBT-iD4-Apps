@@ -57,6 +57,8 @@ public:
     void post(Runnable* work, unsigned delay_ms);
     void addHandler(unsigned component, unsigned event, const FocusHandler& handler);
     void addHandler(unsigned action, const FocusHandler& handler);
+    void triggerEvent(unsigned event);
+    void triggerEvent(unsigned event, const Parcel& argument);
     void setProperty(unsigned component, unsigned property, const Parcel& value);
     bool updateModel(unsigned model, const ImageID& image);
     bool updateModel(unsigned model, const char* text);
