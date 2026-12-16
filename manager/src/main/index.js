@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-only
 const { app, dialog, net } = require('electron');
-const { join } = require('node:path');
+const os = require('node:os');
+const { dirname, join } = require('node:path');
 const { setTimeout: delay } = require('node:timers/promises');
 const { registerHandlers } = require('./ipc');
 const { REPLACES } = require('./manager-swap');
+const { sessionLog } = require('./session-log');
 const { ManagerUpdater } = require('./updater');
 const { openWindow } = require('./window');
 
@@ -39,13 +41,30 @@ function updater() {
     folder: join(app.getPath('userData'), 'update'), fetch: (url, options) => net.fetch(url, options), takeLock });
 }
 
+// next to the exe the user opened; a copy run from source keeps its logs in build
+function startLog(root) {
+  const beside = replaced ? dirname(replaced) : process.env.PORTABLE_EXECUTABLE_DIR ??
+    (app.isPackaged ? dirname(app.getPath('exe')) : join(root, 'build'));
+  const journal = sessionLog({ folders: [join(beside, 'mynbt/logs'), join(app.getPath('userData'), 'logs')] });
+  journal.write(`myNBT Apps Manager ${app.getVersion()}, Windows ${os.release()} ${os.arch()}, started ${new Date().toISOString()}`);
+  process.on('uncaughtExceptionMonitor', error => journal.failure('Unexpected error', error));
+  process.on('unhandledRejection', error => journal.failure('Unhandled rejection', error));
+  app.on('render-process-gone', (_event, _contents, details) => journal.write(`The window's process ended: ${details.reason}`));
+  app.on('quit', (_event, code) => journal.write(`Closed (${code}).`));
+  return journal;
+}
+
 app.whenReady().then(() => {
   const root = app.getAppPath();
+  const journal = startLog(root);
   const payload = app.isPackaged ? join(process.resourcesPath, 'payload') : join(root, 'build/payload');
-  const handlers = registerHandlers({ root, payload, userData: app.getPath('userData'), updates: updater(),
+  const handlers = registerHandlers({ root, payload, userData: app.getPath('userData'), updates: updater(), journal,
     quit: () => app.exit(0) });
   const { window, loaded } = openWindow(root);
   shown = window;
+  window.webContents.on('console-message', ({ level, message }) => {
+    if (level === 'error' || level === 'warning') journal.write(`Window ${level}: ${message}`);
+  });
   window.on('close', event => {
     if (!handlers.isBusy()) return;
     event.preventDefault();
