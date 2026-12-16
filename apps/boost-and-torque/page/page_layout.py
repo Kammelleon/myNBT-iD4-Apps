@@ -16,12 +16,12 @@ BOOST_SCALE = ["0", "0.5", "1", "1.5", "2"]
 TORQUE_SCALE = ["0", "160", "320", "480", "640"]
 TEXTS = [PAGE_TITLE, BOOST_CAPTION, TORQUE_CAPTION, *BOOST_SCALE, *TORQUE_SCALE[1:], HEADER]
 LEFT, RIGHT = 314, 734
-# beside iDrive's split screen: the same centers as BMW's own dials there, and rings with a gap between them
-SPLIT = {LEFT: 150, RIGHT: 450}
-SPLIT_SIZE = 290
+# beside iDrive's split screen: both dials end left of the arc that iDrive draws down the page's right edge
+SPLIT = {LEFT: 138, RIGHT: 396}
+SPLIT_SIZE = 262
 CY = 185
 POINTS = [(-63,43),(-63,-43),(0,-81),(63,-43),(63,43)]
-SPLIT_POINTS = [(-53,38),(-53,-38),(0,-72),(53,-38),(53,38)]
+SPLIT_POINTS = [(-47,34),(-47,-32),(0,-65),(47,-32),(47,34)]
 DIGIT_WIDTH = {"0":20,"0.5":49,"1":19,"1.5":49,"2":20,"160":59,"320":59,"480":59,"640":59}
 
 

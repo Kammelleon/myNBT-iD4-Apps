@@ -62,18 +62,18 @@
               <property id="2" value="false"/>
               <property id="3" value="true"/>
               <property id="39" value="0"/>
-              <property id="9" value="290"/>
-              <property id="10" value="290"/>
+              <property id="9" value="262"/>
+              <property id="10" value="262"/>
               <property id="20" value="2000">
                 <condition conditionType="LAYOUTBAG">
                   <assignments>
                     <assignment conditionValue="0" value="2000"/>
-                    <assignment conditionValue="1" value="5"/>
+                    <assignment conditionValue="1" value="7"/>
                     <assignment conditionValue="2" value="2000"/>
                   </assignments>
                 </condition>
               </property>
-              <property id="21" value="40"/>
+              <property id="21" value="54"/>
             </properties>
           </image>
           <image id="102" model="33">
@@ -102,18 +102,18 @@
               <property id="2" value="false"/>
               <property id="3" value="true"/>
               <property id="39" value="0"/>
-              <property id="9" value="290"/>
-              <property id="10" value="290"/>
+              <property id="9" value="262"/>
+              <property id="10" value="262"/>
               <property id="20" value="2000">
                 <condition conditionType="LAYOUTBAG">
                   <assignments>
                     <assignment conditionValue="0" value="2000"/>
-                    <assignment conditionValue="1" value="305"/>
+                    <assignment conditionValue="1" value="265"/>
                     <assignment conditionValue="2" value="2000"/>
                   </assignments>
                 </condition>
               </property>
-              <property id="21" value="40"/>
+              <property id="21" value="54"/>
             </properties>
           </image>
           <label id="104" model="54" text="0">
@@ -128,7 +128,7 @@
                 <condition conditionType="LAYOUTBAG">
                   <assignments>
                     <assignment conditionValue="0" value="225"/>
-                    <assignment conditionValue="1" value="71"/>
+                    <assignment conditionValue="1" value="65"/>
                     <assignment conditionValue="2" value="225"/>
                   </assignments>
                 </condition>
@@ -137,7 +137,7 @@
                 <condition conditionType="LAYOUTBAG">
                   <assignments>
                     <assignment conditionValue="0" value="208"/>
-                    <assignment conditionValue="1" value="203"/>
+                    <assignment conditionValue="1" value="199"/>
                     <assignment conditionValue="2" value="208"/>
                   </assignments>
                 </condition>
@@ -156,7 +156,7 @@
                 <condition conditionType="LAYOUTBAG">
                   <assignments>
                     <assignment conditionValue="0" value="211"/>
-                    <assignment conditionValue="1" value="57"/>
+                    <assignment conditionValue="1" value="51"/>
                     <assignment conditionValue="2" value="211"/>
                   </assignments>
                 </condition>
@@ -165,7 +165,7 @@
                 <condition conditionType="LAYOUTBAG">
                   <assignments>
                     <assignment conditionValue="0" value="122"/>
-                    <assignment conditionValue="1" value="127"/>
+                    <assignment conditionValue="1" value="133"/>
                     <assignment conditionValue="2" value="122"/>
                   </assignments>
                 </condition>
@@ -184,7 +184,7 @@
                 <condition conditionType="LAYOUTBAG">
                   <assignments>
                     <assignment conditionValue="0" value="289"/>
-                    <assignment conditionValue="1" value="125"/>
+                    <assignment conditionValue="1" value="113"/>
                     <assignment conditionValue="2" value="289"/>
                   </assignments>
                 </condition>
@@ -193,7 +193,7 @@
                 <condition conditionType="LAYOUTBAG">
                   <assignments>
                     <assignment conditionValue="0" value="84"/>
-                    <assignment conditionValue="1" value="93"/>
+                    <assignment conditionValue="1" value="100"/>
                     <assignment conditionValue="2" value="84"/>
                   </assignments>
                 </condition>
@@ -212,7 +212,7 @@
                 <condition conditionType="LAYOUTBAG">
                   <assignments>
                     <assignment conditionValue="0" value="337"/>
-                    <assignment conditionValue="1" value="163"/>
+                    <assignment conditionValue="1" value="145"/>
                     <assignment conditionValue="2" value="337"/>
                   </assignments>
                 </condition>
@@ -221,7 +221,7 @@
                 <condition conditionType="LAYOUTBAG">
                   <assignments>
                     <assignment conditionValue="0" value="122"/>
-                    <assignment conditionValue="1" value="127"/>
+                    <assignment conditionValue="1" value="133"/>
                     <assignment conditionValue="2" value="122"/>
                   </assignments>
                 </condition>
@@ -240,7 +240,7 @@
                 <condition conditionType="LAYOUTBAG">
                   <assignments>
                     <assignment conditionValue="0" value="351"/>
-                    <assignment conditionValue="1" value="177"/>
+                    <assignment conditionValue="1" value="159"/>
                     <assignment conditionValue="2" value="351"/>
                   </assignments>
                 </condition>
@@ -249,7 +249,7 @@
                 <condition conditionType="LAYOUTBAG">
                   <assignments>
                     <assignment conditionValue="0" value="208"/>
-                    <assignment conditionValue="1" value="203"/>
+                    <assignment conditionValue="1" value="199"/>
                     <assignment conditionValue="2" value="208"/>
                   </assignments>
                 </condition>
@@ -268,7 +268,7 @@
                 <condition conditionType="LAYOUTBAG">
                   <assignments>
                     <assignment conditionValue="0" value="645"/>
-                    <assignment conditionValue="1" value="371"/>
+                    <assignment conditionValue="1" value="323"/>
                     <assignment conditionValue="2" value="645"/>
                   </assignments>
                 </condition>
@@ -277,7 +277,7 @@
                 <condition conditionType="LAYOUTBAG">
                   <assignments>
                     <assignment conditionValue="0" value="208"/>
-                    <assignment conditionValue="1" value="203"/>
+                    <assignment conditionValue="1" value="199"/>
                     <assignment conditionValue="2" value="208"/>
                   </assignments>
                 </condition>
@@ -296,7 +296,7 @@
                 <condition conditionType="LAYOUTBAG">
                   <assignments>
                     <assignment conditionValue="0" value="626"/>
-                    <assignment conditionValue="1" value="352"/>
+                    <assignment conditionValue="1" value="304"/>
                     <assignment conditionValue="2" value="626"/>
                   </assignments>
                 </condition>
@@ -305,7 +305,7 @@
                 <condition conditionType="LAYOUTBAG">
                   <assignments>
                     <assignment conditionValue="0" value="122"/>
-                    <assignment conditionValue="1" value="127"/>
+                    <assignment conditionValue="1" value="133"/>
                     <assignment conditionValue="2" value="122"/>
                   </assignments>
                 </condition>
@@ -324,7 +324,7 @@
                 <condition conditionType="LAYOUTBAG">
                   <assignments>
                     <assignment conditionValue="0" value="689"/>
-                    <assignment conditionValue="1" value="405"/>
+                    <assignment conditionValue="1" value="351"/>
                     <assignment conditionValue="2" value="689"/>
                   </assignments>
                 </condition>
@@ -333,7 +333,7 @@
                 <condition conditionType="LAYOUTBAG">
                   <assignments>
                     <assignment conditionValue="0" value="84"/>
-                    <assignment conditionValue="1" value="93"/>
+                    <assignment conditionValue="1" value="100"/>
                     <assignment conditionValue="2" value="84"/>
                   </assignments>
                 </condition>
@@ -352,7 +352,7 @@
                 <condition conditionType="LAYOUTBAG">
                   <assignments>
                     <assignment conditionValue="0" value="752"/>
-                    <assignment conditionValue="1" value="458"/>
+                    <assignment conditionValue="1" value="398"/>
                     <assignment conditionValue="2" value="752"/>
                   </assignments>
                 </condition>
@@ -361,7 +361,7 @@
                 <condition conditionType="LAYOUTBAG">
                   <assignments>
                     <assignment conditionValue="0" value="122"/>
-                    <assignment conditionValue="1" value="127"/>
+                    <assignment conditionValue="1" value="133"/>
                     <assignment conditionValue="2" value="122"/>
                   </assignments>
                 </condition>
@@ -380,7 +380,7 @@
                 <condition conditionType="LAYOUTBAG">
                   <assignments>
                     <assignment conditionValue="0" value="752"/>
-                    <assignment conditionValue="1" value="458"/>
+                    <assignment conditionValue="1" value="398"/>
                     <assignment conditionValue="2" value="752"/>
                   </assignments>
                 </condition>
@@ -389,7 +389,7 @@
                 <condition conditionType="LAYOUTBAG">
                   <assignments>
                     <assignment conditionValue="0" value="208"/>
-                    <assignment conditionValue="1" value="203"/>
+                    <assignment conditionValue="1" value="199"/>
                     <assignment conditionValue="2" value="208"/>
                   </assignments>
                 </condition>
@@ -408,7 +408,7 @@
                 <condition conditionType="LAYOUTBAG">
                   <assignments>
                     <assignment conditionValue="0" value="262"/>
-                    <assignment conditionValue="1" value="98"/>
+                    <assignment conditionValue="1" value="86"/>
                     <assignment conditionValue="2" value="262"/>
                   </assignments>
                 </condition>
@@ -428,7 +428,7 @@
                 <condition conditionType="LAYOUTBAG">
                   <assignments>
                     <assignment conditionValue="0" value="688"/>
-                    <assignment conditionValue="1" value="404"/>
+                    <assignment conditionValue="1" value="350"/>
                     <assignment conditionValue="2" value="688"/>
                   </assignments>
                 </condition>
@@ -448,7 +448,7 @@
                 <condition conditionType="LAYOUTBAG">
                   <assignments>
                     <assignment conditionValue="0" value="206"/>
-                    <assignment conditionValue="1" value="42"/>
+                    <assignment conditionValue="1" value="30"/>
                     <assignment conditionValue="2" value="206"/>
                   </assignments>
                 </condition>
@@ -468,7 +468,7 @@
                 <condition conditionType="LAYOUTBAG">
                   <assignments>
                     <assignment conditionValue="0" value="615"/>
-                    <assignment conditionValue="1" value="331"/>
+                    <assignment conditionValue="1" value="277"/>
                     <assignment conditionValue="2" value="615"/>
                   </assignments>
                 </condition>
