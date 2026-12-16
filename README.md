@@ -103,7 +103,8 @@ the head unit and installs them over the ENET cable in a few clicks.
 > proceeding. The installer asks you to confirm this before it starts.
 
 1. **Download the myNBT Apps Manager** (`myNBT-Apps-Manager-<version>.exe`) from [Releases](../../releases) and run
-   it. It is a portable app, so there is nothing to install on the laptop.
+   it. It is a portable app, so there is nothing to install on the laptop. Later versions come
+   [from the Manager itself](manager/README.md#updates-of-the-manager).
 2. **Connect the laptop** with the ENET cable and turn the ignition on.
 3. **Connect to the head unit.** The magnifier in the address field searches the ENET network for it. Enter the root
    password and click **Connect**.
