@@ -89,14 +89,16 @@ static void cdsHandover() {
     bmw::setFocus(true);
     bmw::dispatch();
     assert(bmw::requests == 3);
+    // an unanswered request is repeated on its own
     for (unsigned i = 0; i < 34; ++i) bmw::dispatch();
+    assert(bmw::requests == 4);
     bmw::sample(1200);
     assert(bmw::refresh.function(bmw::refresh.object, bmw::Parcel()));
     bmw::dispatch();
-    assert(bmw::requests == 4 && bmw::models[32] == 55011);
+    assert(bmw::requests == 5 && bmw::models[32] == 55011);
     bmw::sample(1200);
     bmw::dispatch();
-    assert(bmw::requests == 4 && bmw::models[32] == 55002);
+    assert(bmw::requests == 5 && bmw::models[32] == 55002);
     bmw::setFocus(false);
     bmw::dispatch();
 }

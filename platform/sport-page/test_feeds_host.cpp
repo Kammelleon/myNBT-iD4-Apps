@@ -93,10 +93,7 @@ static void deliveries(Panel& panel) {
 static void timeout(Panel& panel) {
     simulated_ms += 5000;
     bmw::dispatch();
-    assert(logged("polling stopped for sensors.fuel") == 1 && properties[0].gets == 2);
-    assert(bmw::refresh.function(bmw::refresh.object, bmw::Parcel()));
-    bmw::dispatch();
-    assert(properties[0].gets == 3);
+    assert(logged("timed out for sensors.fuel") == 1 && properties[0].gets == 3);
     const unsigned calls = panel.calls;
     send(0, "late");
     assert(panel.calls == calls);

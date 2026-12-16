@@ -63,7 +63,7 @@ void Page::subscribe() {
 void Page::expireGet(unsigned index, uint64_t now) {
     if (!routes_[index].poll.expire(now)) return;
     char message[96];
-    snprintf(message, sizeof message, "CDS GET timed out, polling stopped for %s", routes_[index].feed.property);
+    snprintf(message, sizeof message, "CDS GET timed out for %s", routes_[index].feed.property);
     note(message);
 }
 
