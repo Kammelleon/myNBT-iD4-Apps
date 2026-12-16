@@ -2,6 +2,7 @@
 // every operation on the CarPlay and Android Auto package, against real QNX commands and real releases
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const { join } = require('node:path');
 const { after, before, test } = require('node:test');
 const { HMI, PLUGIN, RT, SLOT_INFO, SLOT_LINK, SLOT_LOADED } = require('#nbt/phone/paths');
 const { RESET_COMMAND } = require('#nbt/restart');
@@ -76,8 +77,9 @@ test('records of the service: guard, failed start and leftovers', async () => {
 test('logs', async () => {
   await manager.shell(`mkdir -p ${RT}/logs ${RT}/snapshots && echo line > ${RT}/logs/one.log && ` +
     `echo "1.0 service start" > ${RT}/sessions.log && echo "0.5 service start" > ${RT}/sessions.log.1`);
-  const { target } = await operate('logs');
-  assert.ok(fs.statSync(target).size > 500);
+  const { folder } = await operate('logs');
+  const [archive] = fs.readdirSync(folder);
+  assert.ok(fs.statSync(join(folder, archive)).size > 500);
 });
 
 test('the restart command runs nbt_reset of the running slot, the selected slot or none', async () => {

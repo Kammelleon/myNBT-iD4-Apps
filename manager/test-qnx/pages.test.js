@@ -56,8 +56,12 @@ for (const [id, app] of pages) {
     await installed();
     await assert.rejects(manager.operate(id, 'logs'), /unavailable/);
     await manager.shell(`echo 'load: attempt recorded' > '${paths.LOG}'`);
-    await manager.operate(id, 'logs');
-    assert.match(await fs.readFile(`${manager.logs}/${paths.LOG.split('/').at(-1)}`, 'utf8'), /attempt recorded/);
+    await manager.shell(`mkdir -p '${paths.LOGS.DISK}' && echo 'TROUBLE in 5 s' > '${paths.LOGS.DISK}/session-2.log'`);
+    for (const folder of [(await manager.operate(id, 'logs')).folder, (await manager.call('download-logs')).folder]) {
+      assert.match(folder, /logs.nbt.20\d\d-/);
+      assert.match(await fs.readFile(`${folder}/${paths.LOGS.name}-page.log`, 'utf8'), /attempt recorded/);
+      assert.match(await fs.readFile(`${folder}/${paths.LOGS.name}-session-2.log`, 'utf8'), /^TROUBLE/);
+    }
   });
 
   test(app.name + ': Restart NBT is no failed start, unless the restart is refused', async () => {
@@ -83,6 +87,7 @@ for (const [id, app] of pages) {
     const state = (await manager.connect())[id];
     assert.equal(state.installed, false, JSON.stringify(state));
     assert.equal(await present(folderOf(app)), false);
+    assert.equal(await present(paths.LOGS.DISK), false);
     await installed();
   });
 

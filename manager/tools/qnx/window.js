@@ -17,9 +17,10 @@ async function openManager(name, { packages = {} } = {}) {
   const handlers = new Map();
   const logs = join(folder, 'logs');
   const electron = { BrowserWindow: { fromWebContents: () => null }, ipcMain: { handle: (channel, run) => handlers.set(channel, run) },
-    dialog: { showOpenDialog: async () => ({ canceled: false, filePaths: [logs] }) }, net: {}, shell: {} };
+    net: {}, shell: { openPath: async () => '' } };
   require.cache[require.resolve('electron')] = { exports: electron };
   const { registerHandlers } = require('#main/ipc');
+  const { sessionLog } = require('#main/session-log');
   const { connect } = require('#nbt/ssh');
   const { DISCLAIMER_CHECKS } = require('#main/consent');
   const sent = [];
@@ -42,6 +43,7 @@ async function openManager(name, { packages = {} } = {}) {
   }
 
   registerHandlers({ root: ROOT, payload: join(ROOT, 'build/payload'), userData: join(folder, 'user'), connectHeadUnit,
+    journal: sessionLog({ folders: [logs] }),
     adapters: () => [], downloads: { load: async (app, version) => app.loadPackage(packages[version]), list: async () => [] } });
   const frame = {};
   const sender = { mainFrame: frame, isDestroyed: () => false, send: (_channel, data) => lines.push(data) };

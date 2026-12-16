@@ -142,12 +142,14 @@ Reports from other cars, engines, NBT software levels and phones are very welcom
 
 ## Reporting problems
 
-Save the app's logs with **Tools → Save logs** in the Apps Manager and attach them to a
+Connect to the head unit in the Apps Manager and press **Download NBT logs**. A folder opens with the logs of every
+installed app, also from before the last restarts. Attach it to a
 [bug report](../../discussions/new?category=bug-reports) in Discussions; the form asks for the car, the NBT version and
 the app. A problem in Android Auto or CarPlay itself is best reported in
 [its own project](https://github.com/valinet/nbt-aacp/discussions), with those logs. How a release works on your car as a whole goes to
 [Compatibility Reports](../../discussions/new?category=compatibility-reports).
-The logs can contain the car's VIN and the phone's name: remove them if you do not want them public.
+If the Apps Manager itself failed, attach its own log too: every start writes one to `mynbt/logs/installer` next to the
+program. The logs can contain the car's VIN and the phone's name: remove them if you do not want them public.
 
 ## Credits
 

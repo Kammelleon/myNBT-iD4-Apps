@@ -47,6 +47,7 @@
           <input name="password" type="password" autocomplete="off">
         </label>
         <button class="primary" id="connect" type="submit">Connect</button>
+        <button type="button" id="download-logs" data-tip="Save the logs of all installed apps from the head unit and open the folder" hidden>Download NBT logs</button>
         <button type="button" class="danger" id="restart" hidden>Restart NBT</button>
       </form>
       <p class="connection-state" id="connection-state" data-state="offline" role="status">Not connected</p>
@@ -58,6 +59,7 @@
       <details class="drawer" id="log-panel">
         <summary>Log</summary>
         <pre id="log" tabindex="0" aria-label="Installer log"></pre>
+        <button type="button" class="link" id="open-logs">Open logs folder</button>
       </details>
     </section>
   </aside>
@@ -159,7 +161,7 @@
         <summary>Tools</summary>
         <div class="buttons">
           <button type="button" data-operation="status">Refresh status</button>
-          <button type="button" data-operation="logs">Save logs…</button>
+          <button type="button" data-operation="logs">Download logs of this app</button>
         </div>
       </details>
     </section>

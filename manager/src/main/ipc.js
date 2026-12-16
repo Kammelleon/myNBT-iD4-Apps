@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
-const { BrowserWindow, dialog, ipcMain, net, shell } = require('electron');
+const { mkdir } = require('node:fs/promises');
+const { ipcMain, net, shell } = require('electron');
 const { join } = require('node:path');
 const { DEFAULT_HOST, connect } = require('#nbt/ssh');
 const { discover, isLinkLocal, listAdapters } = require('#nbt/discover');
@@ -10,13 +11,16 @@ const { checkPageUpdate } = require('#nbt/page-update');
 const { exclusive, removal } = require('#nbt/operations');
 const { restartHeadUnit } = require('#nbt/restart');
 const { releaseStore } = require('./releases');
+const { silent } = require('./session-log');
+const { downloadLogs } = require('./download-logs');
 const { RELEASES_PAGE } = require('./updater');
 
 function registerHandlers({ root, payload, userData, apps = discoverApps(root), connectHeadUnit = connect,
   findHeadUnit = discover, adapters = listAdapters, restart = restartHeadUnit, lock = exclusive, manage = removal,
   downloads = releaseStore({ folder: join(userData, 'packages'), fetch: (url, options) => net.fetch(url, options) }),
-  updates = null, quit = () => {} }) {
+  updates = null, quit = () => {}, journal = silent }) {
   const consent = consentStore(userData);
+  const logs = journal.folder ?? join(userData, 'logs');
   let transport;
   let transportFrom;
   let busy = false;
@@ -31,11 +35,20 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
       const send = (name, data) => {
         if (!event.sender.isDestroyed()) event.sender.send(name, data);
       };
-      const log = line => send('installer:log', line);
+      const log = line => {
+        journal.write(line);
+        send('installer:log', line);
+      };
+      const started = Date.now();
+      const { password, ...shown } = args !== null && typeof args === 'object' ? args : { value: args };
+      journal.write(`> ${channel.replace('installer:', '')} ${JSON.stringify(shown)}`);
       try {
-        return { value: await action(args, { log, send, event }) };
+        const value = await action(args, { log, send, event });
+        journal.write(`< ${channel.replace('installer:', '')} done in ${Date.now() - started} ms`);
+        return { value };
       } catch (error) {
-        log('Error: ' + error.message);
+        journal.failure(`< ${channel.replace('installer:', '')} failed after ${Date.now() - started} ms`, error);
+        send('installer:log', 'Error: ' + error.message);
         return { error: error.message };
       } finally {
         if (exclusive) busy = false;
@@ -207,11 +220,12 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
     if (from === undefined && isLinkLocal(host.trim()) && linked.length === 1) from = linked[0].address;
     transport?.close();
     transport = null;
-    const session = await connectHeadUnit({ host: host.trim(), port, user: user.trim(), password, localAddress: from }, log, () => {
+    const session = journal.watch(await connectHeadUnit({ host: host.trim(), port, user: user.trim(), password, localAddress: from }, log, () => {
+      journal.write('The SSH connection is closed.');
       if (session !== transport) return;
       transport = null;
       send('installer:disconnected');
-    });
+    }));
     transport = session;
     transportFrom = from;
     const states = [];
@@ -238,7 +252,23 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
     return Object.fromEntries(states);
   }, true);
 
-  handle('installer:operate', async ({ id, operation, settings, version, slot }, { log, send, event }) => {
+  // the folder opens in Explorer; when that fails its path is still in the window's log
+  async function openFolder(folder) {
+    await shell.openPath(folder);
+    return { folder };
+  }
+
+  handle('installer:download-logs', async (_args, { log }) => {
+    if (!transport) throw new InstallError('Connect to the head unit first.');
+    return openFolder(await downloadLogs([...apps.values()], transport, logs, log));
+  }, true);
+
+  handle('installer:open-logs', async () => {
+    await mkdir(logs, { recursive: true });
+    return openFolder(logs);
+  });
+
+  handle('installer:operate', async ({ id, operation, settings, version, slot }, { log, send }) => {
     const app = apps.get(id);
     if (!app || !transport) throw new InstallError('Connect to the head unit first.');
     const nbt = app.remote(transport);
@@ -275,12 +305,7 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
         return result;
       }
       case 'logs': {
-        const selection = await dialog.showOpenDialog(BrowserWindow.fromWebContents(event.sender), {
-          title: 'Save logs',
-          properties: ['openDirectory', 'createDirectory'],
-        });
-        if (selection.canceled) return { canceled: true };
-        return app.saveLogs(nbt, selection.filePaths[0], log);
+        return openFolder(await downloadLogs([app], transport, logs, log));
       }
       default:
         throw new InstallError('Unknown installer operation.');

@@ -86,7 +86,9 @@ installing.
 - **Checks before it writes:** it makes sure the head unit has everything the app needs, copies the files, reads them
   back and arms the [startup guard](#features). Nothing is written until you tick the two boxes of the note.
 - **Says what went wrong** in plain words, with the full details in the log.
-- **Tools** per app: refreshing the status and saving the logs.
+- **Keeps logs:** its own, one per start, in `mynbt/logs/installer` next to the program, and what **Download NBT logs**
+  fetches from the head unit in `mynbt/logs/nbt`. [What the head unit keeps](../platform/session-log/README.md).
+- **Tools** per app: refreshing the status and downloading its logs.
 - **Updates itself:** it says when a newer version is out and puts it in place once you agree.
 
 ### Updates of the Manager
@@ -155,7 +157,7 @@ Open **MENU → Vehicle information → Boost**. The dials move as soon as the p
 The number in the middle is the exact value; the needle moves in the steps above. A dial shows `--` and rests at zero
 when its value is missing or older than two seconds.
 
-The dials refresh every 150 ms. Under **Tools** the Apps Manager refreshes the app's status and saves the logs. Details:
+The dials refresh every 150 ms. Under **Tools** the Apps Manager refreshes the app's status and downloads its logs. Details:
 [apps/boost-and-torque/README.md](../apps/boost-and-torque/README.md).
 
 ## Troubleshooting
@@ -163,11 +165,11 @@ The dials refresh every 150 ms. Under **Tools** the Apps Manager refreshes the a
 **Boost is not in the Vehicle information menu.** The startup guard may have turned the page off after an early restart, or a
 `disable_aacp.txt` file is on a USB stick in the car. The app then shows **Turned off**; select **Update** to install it again.
 
-**The boost dial shows `--`.** The reader gets no answer from the engine. **Save logs** under **Tools** and look at
-the reader log.
+**The boost dial shows `--`.** The reader gets no answer from the engine. **Download NBT logs** and look for
+`reader:` in the page log.
 
 **The torque dial shows `--`.** iDrive sends no `engine.torque` yet; the page subscribes three seconds after start.
-Save the logs: the page log shows the first value it got.
+Download the logs: the page log shows the first value it got.
 
 ## Make your own page
 
@@ -186,7 +188,8 @@ is the template for new pages.
 
 ```
 apps/<name>/        page/, installer/, README and optional reader/ with ram_files.h
-platform/idrive/    shared PluginApp declarations, startup guard and logging
+platform/idrive/    shared PluginApp declarations, startup guard and the watch over a page's refreshes
+platform/session-log/ the log of a page, in memory and on the hard disk
 platform/most-dsi/  MOST and DSI client used by readers
 manager/            myNBT Apps Manager, the Windows installer app
 tools/build/        QNX toolchain lookup and ELF helper

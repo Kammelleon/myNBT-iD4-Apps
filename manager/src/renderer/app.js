@@ -74,11 +74,11 @@ function render() {
   byId('search').setAttribute('aria-busy', String(searching));
   byId('search').dataset.tip = searching ? 'Stop the search' : 'Search the ENET network (169.254.x.x) for the head unit';
   byId('connect').textContent = connected ? 'Disconnect' : 'Connect';
-  byId('restart').hidden = !connected;
+  byId('restart').hidden = byId('download-logs').hidden = !connected;
   for (const input of byId('settings-fields').querySelectorAll('input')) input.disabled = busy;
   if (descriptor?.settingsFields && !editedSettings.has(descriptor.id)) fillSettings(descriptor, savedSettings(descriptor));
   byId('settings-reset').disabled = busy;
-  byId('restart').disabled = busy;
+  byId('restart').disabled = byId('download-logs').disabled = busy;
   byId('connect').classList.toggle('primary', !connected);
   for (const input of form.querySelectorAll('input, select')) input.disabled = busy || connected;
   byId('app').hidden = !descriptor;
@@ -320,8 +320,8 @@ async function operate(operation, slot, version) {
     } else if (operation === 'status') {
       updateState(descriptor, result);
       message('Status refreshed', 'good');
-    } else if (operation === 'logs' && !result?.canceled) {
-      message('Logs saved', 'good');
+    } else if (operation === 'logs') {
+      message('Logs saved', 'good', 'Their folder is open now.');
     }
   } catch (error) {
     if ((operation === 'install' && ['copy', 'guard'].includes(progress)) || ['uninstall', 'select-slot', 'remove-slot', 'status'].includes(operation)) {
@@ -621,6 +621,25 @@ buttons.addEventListener('pointermove', event => {
 buttons.addEventListener('pointerleave', () => {
   tip.hidden = true;
 });
+
+byId('download-logs').addEventListener('click', async () => {
+  if (busy) return;
+  busy = true;
+  render();
+  notice();
+  connectionState('working', 'Downloading logs…');
+  try {
+    await api.downloadLogs();
+  } catch (error) {
+    notice(error.message);
+  } finally {
+    busy = false;
+    if (connected) connectionState('connected', 'Connected');
+    render();
+  }
+});
+
+byId('open-logs').addEventListener('click', () => api.openLogs().catch(error => notice(error.message)));
 
 byId('show-log').addEventListener('click', () => {
   byId('log-panel').open = true;
