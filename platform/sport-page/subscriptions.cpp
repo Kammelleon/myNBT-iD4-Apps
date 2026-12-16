@@ -67,6 +67,17 @@ void Page::expireGet(unsigned index, uint64_t now) {
     note(message);
 }
 
+// A gap with no "page loop" line beside it is a silent car, not a page that stood still.
+void Page::reportGap(Subscription& route, uint64_t now) {
+    const unsigned gap_ms = 4000;
+    const uint64_t last = route.heard_ms;
+    route.heard_ms = now;
+    if (!shown_ || !last || last < entered_ || now < last || now - last < gap_ms) return;
+    char message[96];
+    snprintf(message, sizeof message, "CDS %s back after %u ms", route.feed.property, unsigned(now - last));
+    note(message);
+}
+
 // mark the get under the lock because the handler may run before the request returns
 void Page::requestCurrent() {
     pthread_mutex_lock(&cds_lock_);
@@ -105,6 +116,7 @@ bool Page::receive(void* object, const bmw::BasicString<unsigned short>& value) 
     unsigned notify = 0;
     const uint64_t now = page_runtime::now_ms();
     if (!p.closing_ || route.index < builtins) p.expireGet(route.index, now);
+    if (!p.closing_) p.reportGap(route, now);
     const bool fresh = route.poll.answered();
     const bool accept = fresh && now && p.shown_ && p.started_ && !p.closing_ && !p.failed_;
     if (accept && route.index >= builtins) {

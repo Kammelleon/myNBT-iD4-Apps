@@ -94,9 +94,11 @@ static void timeout(Panel& panel) {
     simulated_ms += 5000;
     bmw::dispatch();
     assert(logged("timed out for sensors.fuel") == 1 && properties[0].gets == 3);
+    // only the time between two ticks is long here, so the log blames the page and not the car
+    assert(logged("page loop stood still for 5000 ms") == 1);
     const unsigned calls = panel.calls;
     send(0, "late");
-    assert(panel.calls == calls);
+    assert(panel.calls == calls && logged("CDS sensors.fuel back after 5900 ms") == 1);
     send(0, "fresh");
     assert(panel.calls == calls + 1);
 }

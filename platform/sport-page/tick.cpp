@@ -72,6 +72,16 @@ bool Page::update(uint64_t now) {
     return true;
 }
 
+void Page::reportPause(uint64_t now) {
+    const unsigned pause_ms = 1000;
+    const uint64_t last = ticked_;
+    ticked_ = now;
+    if (!shown_ || !last || last < entered_ || now < last || now - last < pause_ms) return;
+    char message[64];
+    snprintf(message, sizeof message, "page loop stood still for %u ms", unsigned(now - last));
+    note(message);
+}
+
 void Page::dispatch(unsigned slot) {
     pthread_mutex_lock(&lock_);
     queued_ &= ~slot;
@@ -82,6 +92,7 @@ void Page::dispatch(unsigned slot) {
     live_ = 0;
     ++timer_;
     uint64_t now = page_runtime::now_ms();
+    reportPause(now);
     const bool entering = visitPending_;
     visitPending_ = false;
     if (entering) {
