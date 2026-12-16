@@ -56,6 +56,11 @@ def frame():
     return image
 
 
+# the part of the frame that iDrive's split screen leaves
+def split_frame():
+    return frame().crop((0, 0, 690, 374))
+
+
 OFF = "#1a1f27"
 
 

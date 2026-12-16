@@ -42,9 +42,13 @@ each feed silent at the end of a visit lasting at least 10 s without a delivery.
 
 In `panel/layout.py`, use `Panel.add` for installed PNG ids and `Panel.place` for model ids, initial images
 and positions inside 1024 by 374. `ImageSet<first, last>` and `copy` map the chosen archive ids to slots.
-Only changed ids go to `updateModel`. Keep within `max_images` (64 models). Classic showed about 60 images
-at once in the emulator. `tools/build/idrive_page.py` requires XML under 100,000 bytes, at most 240 components
-and 240 models, and an image ZIP under 900,000 bytes.
+Only changed ids go to `updateModel`. Classic draws the first 60 images of a page and leaves out the rest, also
+when some are outside the screen. `tools/build/idrive_page.py` requires that, XML under 100,000 bytes, at most
+240 components and 240 models, and an image ZIP under 900,000 bytes.
+
+iDrive's split screen leaves the left 690 pixels. After `Panel.split = True`, `place` adds images for that layout
+only and `move` gives an image of the full layout its place there. What has no place in a layout is hidden in it.
+iDrive switches between both by itself, so the page's code updates all images and knows nothing about it.
 
 Install with `armed`. USB disable markers or `disabled` block startup. A same-boot reload, an unproven
 `attempt` or interrupted first display (`active` without `displayed`) disables the app on the next load.
