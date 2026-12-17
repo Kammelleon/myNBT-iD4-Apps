@@ -7,7 +7,8 @@
 namespace boost_and_torque {
 namespace {
 const char units_name[] = "vehicle.units";
-const unsigned units_interval_ms = 10000;
+// how often the car sends its units, and how often a visible page asks while they are not known
+const unsigned units_interval_ms = 10000, units_retry_ms = 10000;
 }
 
 void Page::configureUnits() {
@@ -41,6 +42,7 @@ void Page::subscribeUnits() {
     const bmw::CdsDelegate handler = {this, onUnits};
     cdsAddPropertyChangedEventHandler(name, units_interval_ms, handler);
     cdsGetPropertyAsync(name, handler);
+    units_asked_ms_ = page_runtime::now_ms();
 }
 
 void Page::unsubscribeUnits() {
@@ -48,14 +50,28 @@ void Page::unsubscribeUnits() {
     cdsRemovePropertyChangedEventHandler(name);
 }
 
+// a lost or broken first reply would keep Automatic on metric for the whole visit
+void Page::askUnits(uint64_t now_ms) {
+    pthread_mutex_lock(&subscription_lock_);
+    pthread_mutex_lock(&lock_);
+    const bool unknown = !closing_ && !car_.known;
+    pthread_mutex_unlock(&lock_);
+    if (unknown && torque_subscribed_ && now_ms >= units_asked_ms_ + units_retry_ms) {
+        units_asked_ms_ = now_ms;
+        bmw::BasicString<char> name(units_name);
+        const bmw::CdsDelegate handler = {this, onUnits};
+        cdsGetPropertyAsync(name, handler);
+    }
+    pthread_mutex_unlock(&subscription_lock_);
+}
+
 bool Page::onUnits(void* object, const bmw::BasicString<unsigned short>& value) {
     Page& page = *static_cast<Page*>(object);
     char text[256];
     const unsigned short* wide = value.data();
     unsigned size = 0;
-    while (wide && size < sizeof text - 1 && wide[size]) {
-        text[size] = wide[size] < 0x80 ? static_cast<char>(wide[size]) : '?';
-        ++size;
+    for (; wide && size < sizeof text - 1 && wide[size]; ++size) {
+        text[size] = wide[size] < 0x80 ? char(wide[size]) : '?';
     }
     text[size] = '\0';
     units::Car car = units::Car();
@@ -117,10 +133,10 @@ void Page::updateLabels(const units::Choice& choice) {
     for (unsigned i = 0; i < page_values::label_count; ++i) {
         all = update(page_values::first_label + i, labels.text[i]) && all;
     }
-    if (!all) return;
+    // a refused label is sent again with all the others on the next refresh
     pthread_mutex_lock(&lock_);
     labels_ = choice;
-    labeled_ = true;
+    labeled_ = all;
     pthread_mutex_unlock(&lock_);
 }
 }

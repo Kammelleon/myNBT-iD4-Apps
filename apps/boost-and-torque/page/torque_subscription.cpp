@@ -67,6 +67,7 @@ void Page::askTorque(uint64_t now_ms) {
         watch_.returned();
     }
     pthread_mutex_unlock(&subscription_lock_);
+    askUnits(now_ms);
 }
 
 void Page::unsubscribeTorque() {

@@ -67,6 +67,7 @@ private:
     void configureUnits();
     void showUnits(const char* why);
     void subscribeUnits();
+    void askUnits(uint64_t now_ms);
     void unsubscribeUnits();
     void tickUnits();
     void updateLabels(const units::Choice& choice);
@@ -96,7 +97,7 @@ private:
     bool visible_, pending_, closing_, refresh_;
     bool torque_subscribed_;
     unsigned torque_rejected_;
-    uint64_t torque_asked_ms_;
+    uint64_t torque_asked_ms_, units_asked_ms_;
     page_torque::Sample torque_sample_;
     unsigned period_ms_;
     uint64_t shown_at_ms_;
