@@ -8,6 +8,7 @@
 
   function line(unit) {
     if (unit.status === 'none') return [unit.unit, 'no answer'];
+    if (unit.status === 'skipped') return [unit.unit, 'not read'];
     if (unit.status === 'unknown') return [unit.unit, 'unknown, index ' + unit.index];
     return [unit.unit, unit.name + (unit.engine ? ' · ' + unit.engine : '')];
   }
@@ -53,7 +54,7 @@
       const result = await window.installer.identify();
       if (generation !== view.generation) return;
       ({ units: view.units, suggestions: view.suggestions } = result);
-      show(view.units);
+      show(view.units, result.stopped);
       changed();
     } catch (error) {
       if (generation === view.generation) show(null, error.message.replace(/^Error invoking remote method '[^']+': (Error: )?/, ''));

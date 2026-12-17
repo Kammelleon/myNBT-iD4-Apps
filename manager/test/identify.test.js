@@ -51,7 +51,8 @@ test('names known units, keeps unknown indexes and marks units that do not answe
     0: [0, record(0, 0x0F13F0)], 1: [0, record(1, 0x0F99A0)], 3: [0, record(3, null, 8)],
   });
   const lines = [];
-  const units = await identify(session, await binary(t), line => lines.push(line));
+  const { units, stopped } = await identify(session, await binary(t), line => lines.push(line));
+  assert.equal(stopped, undefined);
   assert.deepEqual(units.map(unit => unit.status), ['known', 'unknown', 'none', 'none', 'none']);
   assert.equal(units[0].table, 'MEVD172');
   assert.equal(units[0].engine, 'N55');
@@ -61,13 +62,20 @@ test('names known units, keeps unknown indexes and marks units that do not answe
   assert.equal(commands.at(-1), "rm -f '/fs/ram3/ecu-identify' '/fs/ram3/ecu-identify.tmp'");
 });
 
-test('stops when another reader holds the tunnel and still removes the program', async t => {
+test('stops when another reader holds the tunnel, keeps what it read and still removes the program', async t => {
   const { session, commands } = headUnit({ 0: [7, ''] });
-  await assert.rejects(identify(session, await binary(t), () => {}), /gauge page is reading/);
+  const locked = await identify(session, await binary(t), () => {});
+  assert.match(locked.stopped, /gauge page is reading/);
+  assert.deepEqual(locked.units.map(unit => unit.status), ['skipped', 'skipped', 'skipped', 'skipped', 'skipped']);
   assert.equal(commands.at(-1), "rm -f '/fs/ram3/ecu-identify' '/fs/ram3/ecu-identify.tmp'");
   for (const [answer, error] of [[[3, ''], /exit 3/], [[5, ''], /exit 5/], [[9, ''], /exit 9/], [[0, 'MOST noise'], /unreadable/]]) {
-    const broken = headUnit({ 1: answer });
-    await assert.rejects(identify(broken.session, await binary(t), () => {}), error);
+    const broken = headUnit({ 0: [0, record(0, 0x0F13F0)], 1: answer });
+    const lines = [];
+    const { units, stopped } = await identify(broken.session, await binary(t), line => lines.push(line));
+    assert.match(stopped, error);
+    assert.ok(lines.includes(stopped));
+    assert.deepEqual(units.map(unit => unit.status), ['known', 'skipped', 'skipped', 'skipped', 'skipped']);
+    assert.equal(units[0].table, 'MEVD172');
     assert.equal(broken.commands.filter(command => command.includes('--once')).length, 2);
   }
 });

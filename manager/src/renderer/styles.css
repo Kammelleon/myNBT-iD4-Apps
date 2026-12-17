@@ -467,7 +467,8 @@ button.danger:not(:disabled):hover { background: var(--bad-bg); border-color: va
 .units { margin: 10px 0 0; padding: 0; list-style: none; font-size: 13px; }
 .units li { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; }
 .units li span { color: var(--muted); }
-.units li[data-status="none"] strong, .units li[data-status="unknown"] strong { font-weight: 400; color: var(--muted); }
+.units li[data-status="none"] strong, .units li[data-status="unknown"] strong,
+.units li[data-status="skipped"] strong { font-weight: 400; color: var(--muted); }
 .units li[data-status="error"] { color: var(--bad); }
 #detect { width: 100%; }
 #actions .buttons button:disabled { pointer-events: none; }

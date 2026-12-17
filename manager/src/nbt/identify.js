@@ -38,27 +38,40 @@ function describe(ecu, reading) {
 
 function summary(unit) {
   if (unit.status === 'none') return unit.unit + ': no answer';
+  if (unit.status === 'skipped') return unit.unit + ': not read';
   if (unit.status === 'unknown') return unit.unit + ': index ' + unit.index + ' (not in the table)';
   return unit.unit + ': ' + unit.name + (unit.engine ? ' (' + unit.engine + ')' : '') + ', index ' + unit.index;
 }
 
+// why the reader's answer for one unit stops the scan, or nothing when the scan goes on
+function stopReason(code, reading) {
+  if (code === LOCKED) return 'A gauge page is reading the car right now. Close it in iDrive and try again.';
+  if (code === 0 && !reading) return 'The control unit reader gave an unreadable answer.';
+  if (code !== 0 && !NO_ANSWER.includes(code)) {
+    return 'The car\'s diagnostic link did not answer clearly (exit ' + code + '). Detection stopped.';
+  }
+  return null;
+}
+
+// the units read before a stop stay in the list; the ones after it are marked as not read
 async function scan(run, log) {
   const units = [];
   for (const [channel, ecu] of UNITS.entries()) {
     const { code, stdout, stderr } = await run(LIBRARIES + REMOTE + ' --once ' + (1 << channel), { check: false, maxOutput: 4096 });
     const detail = stderr.toString('latin1').trim().split('\n')[0];
     if (detail) log('nbt_identify ' + ecu + ': ' + detail);
-    if (code === LOCKED) throw new InstallError('A gauge page is reading the car right now. Close it in iDrive and try again.');
     const reading = code === 0 ? parseRecord(stdout.toString('latin1'), channel) : null;
-    if (code === 0 && !reading) throw new InstallError('The control unit reader gave an unreadable answer.');
-    if (code !== 0 && !NO_ANSWER.includes(code)) {
-      throw new InstallError('The car\'s diagnostic link did not answer clearly (exit ' + code + '). Detection stopped.');
+    const stopped = stopReason(code, reading);
+    if (stopped) {
+      log(stopped);
+      for (const rest of UNITS.slice(channel)) units.push({ ecu: rest, unit: TABLE.units[rest], status: 'skipped' });
+      return { units, stopped };
     }
     const unit = describe(ecu, reading);
     log(summary(unit));
     units.push(unit);
   }
-  return units;
+  return { units };
 }
 
 async function identify(session, binary, log) {

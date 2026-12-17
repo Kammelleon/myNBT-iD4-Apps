@@ -212,8 +212,9 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
   handle('installer:identify', async (_args, { log }) => {
     const session = transport;
     if (!session) throw new InstallError('Connect to the head unit first.');
-    const units = await lock(session, () => identifyUnits(session, join(payload, 'identify', 'nbt_identify'), log), log);
-    return { units, suggestions: suggestions(apps, profilesFor(units)) };
+    const { units, stopped } = await lock(session,
+      () => identifyUnits(session, join(payload, 'identify', 'nbt_identify'), log), log);
+    return { units, stopped, suggestions: suggestions(apps, profilesFor(units)) };
   }, true);
 
   handle('installer:consent', async ({ checks }) => {

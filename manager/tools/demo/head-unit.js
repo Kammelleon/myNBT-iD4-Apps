@@ -131,7 +131,7 @@ async function identifyUnits(_session, _binary, log) {
     log(summary(unit));
     units.push(unit);
   }
-  return units;
+  return { units };
 }
 
 async function restart(_session, _localAddress, log) {
