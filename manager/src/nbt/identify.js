@@ -49,6 +49,13 @@ function summary(unit) {
   return unit.unit + ': ' + unit.name + (unit.engine ? ' (' + unit.engine + ')' : '') + ', index ' + unit.index;
 }
 
+// one line that adds up to all five units
+function tally(units) {
+  const count = status => units.filter(unit => unit.status === status).length;
+  return 'Detection finished: known ' + count('known') + ', unknown ' + count('unknown') + ', refused ' +
+    count('refused') + ', no answer ' + count('none') + ', not read ' + count('skipped') + '.';
+}
+
 // why the reader's answer for one unit stops the scan, or nothing when the scan goes on
 function stopReason(code, reading) {
   if (code === LOCKED) return 'A gauge page is reading the car right now. Close it in iDrive and try again.';
@@ -63,6 +70,7 @@ function stopReason(code, reading) {
 async function scan(run, log) {
   const units = [];
   for (const [channel, ecu] of UNITS.entries()) {
+    log('Detection ' + (channel + 1) + ' of ' + UNITS.length + ': asking ' + TABLE.units[ecu] + ' (' + ecu + ') for F150.');
     const { code, stdout, stderr } = await run(LIBRARIES + REMOTE + ' --once ' + (1 << channel), { check: false, maxOutput: 4096 });
     // every line the reader wrote, so a failed library load or MOST start shows in the log
     const details = stderr.toString('latin1').trim().split('\n').filter(Boolean).slice(0, DETAIL_LINES);
@@ -72,12 +80,14 @@ async function scan(run, log) {
     if (stopped) {
       log(stopped);
       for (const rest of UNITS.slice(channel)) units.push({ ecu: rest, unit: TABLE.units[rest], status: 'skipped' });
+      log(tally(units));
       return { units, stopped };
     }
     const unit = describe(ecu, reading);
     log(summary(unit));
     units.push(unit);
   }
+  log(tally(units));
   return { units };
 }
 

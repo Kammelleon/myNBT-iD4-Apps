@@ -29,7 +29,7 @@ function headUnit(answers, failing = /^$/) {
       const once = / --once (\d+)$/.exec(command);
       if (once) {
         const [code, text] = answers[Math.log2(Number(once[1]))] ?? [8, ''];
-        return reply(command, check, code, text, 'nbt_sport exit=' + code + '\n');
+        return reply(command, check, code, text, 'nbt_sport reader exit mode=once code=' + code + '\n');
       }
       if (/^chmod|^rm/.test(command)) return reply(command, check, 0);
       throw new Error('unexpected ' + command);
@@ -55,6 +55,8 @@ test('names known units, keeps unknown indexes and tells silent units from refus
   assert.equal(stopped, undefined);
   assert.deepEqual(units.map(unit => unit.status), ['known', 'unknown', 'none', 'refused', 'none']);
   assert.ok(lines.includes('DSC: answered with a refusal to the F150 read'), lines.join('\n'));
+  assert.ok(lines.includes('Detection 1 of 5: asking Engine (12) for F150.'));
+  assert.equal(lines.at(-1), 'Detection finished: known 1, unknown 1, refused 1, no answer 2, not read 0.');
   assert.equal(units[0].table, 'MEVD172');
   assert.equal(units[0].engine, 'N55');
   assert.equal(units[1].index, '0F99A0');
