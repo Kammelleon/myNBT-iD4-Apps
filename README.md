@@ -73,7 +73,7 @@ the head unit and installs them over the ENET cable in a few clicks.
 | <img src="docs/images/g-force.png" alt="G-Force" width="420"> | **[G-Force](apps/g-force/README.md)**<br>A four-arm g-meter with directional peaks, throttle, steering and brake contact from iDrive CDS. |
 | <img src="docs/images/engine-temperatures.png" alt="Temperatures" width="420"> | **[Temperatures](apps/engine-temperatures/README.md)**<br>Coolant and engine oil from iDrive, plus gearbox oil and charge air read by DID from the detected engine and gearbox control units. |
 | <img src="docs/images/tuning-health.png" alt="Tuning Health" width="420"> | **[Tuning Health](apps/tuning-health/README.md)**<br>**Vehicle information > Health** compares boost, rail pressure and lambda with their targets and shows charge air, oil and coolant temperatures. The DIDs come from the detected engine control unit. |
-| <img src="docs/images/xdrive.png" alt="xDrive status" width="420"> | **[xDrive](apps/xdrive/README.md)**<br>**Vehicle information > xDrive** shows the torque control status and the DSC, LMV and EGS indices. Read-only. |
+| <img src="docs/images/xdrive.png" alt="xDrive status" width="420"> | **[xDrive](apps/xdrive/README.md)**<br>**Vehicle information > xDrive** shows the DSC transfer case function, LMV request and reported front axle torque. Read-only. |
 | <img src="docs/images/boost-and-torque.png" alt="Boost and torque" width="420"> | **[Boost and torque](apps/boost-and-torque/README.md)**<br>Boost and torque dials. Boost comes straight from the engine control unit by DID; the Manager fills in the DIDs and scales of the detected control unit, or you enter them before installing. |
 
 ### In the car

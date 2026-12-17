@@ -40,7 +40,7 @@ the iDrive controller like any stock page and filled with live data from the car
 | [**Acceleration Timer**](#acceleration-timer) | **Vehicle information > Acceleration** | 0–100, 100–200 and 80–120 km/h times with last and best results | Road speed from CDS |
 | [**Trip and Fuel**](../apps/trip-and-fuel/README.md) | **Vehicle information > Trip and Fuel** | Consumption, range, tank, trip averages, odometer, temperatures and battery charge | CDS |
 | [**G-Force**](../apps/g-force/README.md) | **Vehicle information > G-Force** | Lateral and longitudinal g with peaks, throttle, steering and brake | CDS |
-| [**xDrive**](../apps/xdrive/README.md) | **Vehicle information > xDrive** | Read-only ON/OFF status. The app cannot switch the drive mode. | DSC and transfer case diagnostic data over MOST |
+| [**xDrive**](../apps/xdrive/README.md) | **Vehicle information > xDrive** | Read-only DSC function, LMV request and front axle torque estimate. The app cannot switch the drive mode. | DSC and transfer case diagnostic data over MOST |
 
 ### Boost and Torque
 
