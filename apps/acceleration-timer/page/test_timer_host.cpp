@@ -63,6 +63,13 @@ int main() {
         assert(speed.at(207) == (kmh == 350 ? 55017u : 55027u));
         assert(speed.at(210) == (kmh == 350 ? 55662u : 55622u));
     }
+    // 100 km/h is 62 mph: the mph backdrops, captions and axis, and a full 0-60 track
+    AccelerationState miles = AccelerationState();
+    acceleration_units(&miles, 1);
+    data.kmh = 100;
+    speed.select(miles, data);
+    assert(speed.at(200) == 55980 && speed.at(258) == 55981 && speed.at(201) == 55982 && speed.at(211) == 55985);
+    assert(speed.at(207) == 55019 && speed.at(208) == 55023 && speed.at(210) == 55662 && speed.at(237) == 55989);
     Timer t;
     AccelerationRun run = AccelerationRun();
     const unsigned limits[] = {5000, 10000, 20000, 30000, 60000, 120000};

@@ -46,6 +46,7 @@ void Page::subscribeTorque() {
         bmw::CdsDelegate handler = {this, onTorque};
         cdsAddPropertyChangedEventHandler(name, torque_interval_ms, handler);
         page_runtime::log("CDS engine.torque subscribed");
+        subscribeUnits();
         torque_subscribed_ = true;
     }
     pthread_mutex_unlock(&subscription_lock_);
@@ -66,12 +67,14 @@ void Page::askTorque(uint64_t now_ms) {
         watch_.returned();
     }
     pthread_mutex_unlock(&subscription_lock_);
+    askUnits(now_ms);
 }
 
 void Page::unsubscribeTorque() {
     if (torque_subscribed_) {
         bmw::BasicString<char> name(torque_name);
         cdsRemovePropertyChangedEventHandler(name);
+        unsubscribeUnits();
         torque_subscribed_ = false;
     }
 }

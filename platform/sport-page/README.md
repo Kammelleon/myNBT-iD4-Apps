@@ -12,7 +12,8 @@ and refresh action 21. Define `sport_page::files` with `SPORT_PAGE_FILES` and th
 in `reader/files.cpp` with matching paths, a DID temporary file and the common lock. DME fallback defaults off.
 A screen with its own channel table also links `reader/files.cpp` into the page and builds it with
 `-DSPORT_PAGE_CHANNELS=sport::channelCount`, as `apps/engine-temperatures/build.py` does: the page accepts only
-a reply record with exactly that many channels.
+a reply record with exactly that many channels. The raw sample limit defaults to 65535. Pages that read
+up to four bytes per field can use `-DSPORT_PAGE_RAW_LIMIT=0xFFFFFFFFu` and check each field before use.
 
 ## Screen
 

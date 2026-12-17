@@ -64,6 +64,21 @@ for (const [id, app] of pages) {
     }
   });
 
+  if (app.settingsFields?.some(({ key }) => key === 'units')) {
+    test(app.name + ': the units chosen at install, then changed on the NBT, are read back and kept', async () => {
+      const values = Object.fromEntries(app.settingsFields.map(({ key, value }) => [key, value]));
+      const units = paths.managedPath('units');
+      await manager.operate(id, 'install', { settings: { dids: { ...values, units: 'imperial' } } });
+      assert.equal(await manager.shell(`cat '${units}'`), 'imperial\n');
+      assert.equal((await manager.operate(id, 'status')).dids.units, 'imperial');
+      await manager.shell(`echo metric > '${units}'`);
+      assert.equal((await manager.operate(id, 'status')).dids.units, 'metric');
+      await installed();
+      assert.equal(await manager.shell(`cat '${units}'`), 'metric\n');
+      assert.equal(await present(units + '.tmp'), false);
+    });
+  }
+
   test(app.name + ': Restart NBT is no failed start, unless the restart is refused', async () => {
     const attempt = paths.managedPath('attempt');
     const reset = code => manager.shell(`mkdir -p ${RT} && cat > ${RT}/nbt_reset && chmod 755 ${RT}/nbt_reset`,

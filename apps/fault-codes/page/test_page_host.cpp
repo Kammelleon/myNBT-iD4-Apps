@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // simulated focus, buttons, CDS and RAM records through the page
 #include "apps/fault-codes/page/test_page_framework.hpp"
+#include "apps/fault-codes/ram_files.h"
 
 using namespace faults;
 
@@ -104,7 +105,21 @@ static void silentCds() {
     assert(asked >= 2 && asked <= 6);
 }
 
+// the page log names each launch, verdict, unit and blocked clear
+static void journalLines() {
+    FILE* file = fopen(RAM3_FAULTS_PAGE_LOG, "r");
+    assert(file);
+    std::string text;
+    char chunk[512];
+    for (size_t got; (got = fread(chunk, 1, sizeof chunk, file)) > 0;) text.append(chunk, got);
+    fclose(file);
+    const char* wanted[] = {"scan launch action=read ecu=all op=", "scan result op=", "action=clear ecu=12",
+                            "scan unit op=", " ecu=63 state=", "clear blocked ecu=12 sent=no reason=\""};
+    for (unsigned i = 0; i < sizeof wanted / sizeof *wanted; ++i) assert(text.find(wanted[i]) != std::string::npos);
+}
+
 int main() {
+    assert(!system("mkdir -p \"$(dirname " RAM3_FAULTS_PAGE_LOG ")\""));
     bmw::IDispatcher dispatcher;
     bmw::Bundle bundle;
     Page page(dispatcher, "FaultCodes", bundle, bundle);
@@ -121,6 +136,7 @@ int main() {
     clearHead();
     sharedDetails();
     silentCds();
+    journalLines();
     page.close();
     assert(bmw::stopped == 1);
 }

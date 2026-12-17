@@ -14,7 +14,8 @@ Page::Page(bmw::IDispatcher& d, const char* name, const bmw::Bundle& params, con
       wakeup_(wake, this), proofClock_(proofDue, this), notice_(*this, note),
       watch_(note, &page_runtime::now_ms),
       install_(installed()),
-      routes_(), routeCount_(builtins), permission_(), didVisit_(), samples_(),
+      routes_(), routeCount_(builtins), unitRoute_(capacity), unitChoices_(),
+      unitMode_(units::automatic), car_(), units_(units::metric_units()), permission_(), didVisit_(), samples_(),
       focused_(false), shown_(false), pending_(false), closing_(false), started_(false), failed_(false),
       hasImage_(false),
       subscribed_(false), proofDone_(present(files.proven)), drawn_(present(files.displayed)), trial_(false),
@@ -32,6 +33,7 @@ Page::Page(bmw::IDispatcher& d, const char* name, const bmw::Bundle& params, con
     bmw::FocusHandler state = {this, focus}, flag = {this, refresh};
     addHandler(10, 1, state);
     addHandler(21, flag);
+    configureUnits();
 }
 
 // Classic timestamps even post(0) with wall time. One spare slot can pass a

@@ -13,6 +13,7 @@ static uint64_t testTime() { return simulated_ms; }
 #include "platform/sport-page/subscriptions.cpp"
 #include "platform/sport-page/reports.cpp"
 #include "platform/sport-page/tick.cpp"
+#include "platform/sport-page/settings.cpp"
 #undef now_ms
 
 TEST_SPORT_FILES("force.so", "test-force");
@@ -127,7 +128,7 @@ static void lifecycle() {
     simulated_ms += 3100;
     bmw::setFocus(true);
     bmw::dispatch();
-    assert(!screen.readings() && !screen.feed(4) && bmw::subscriptions == 4);
+    assert(!screen.readings() && !screen.feed(4) && bmw::subscriptions == 5);
     for (unsigned i = 0; i < 4; ++i) {
         assert(bmw::properties[i].interval_ms == 100 && screen.feed(i)->quiet_ms == 500 && screen.feed(i)->log_text);
         assert(!strcmp(bmw::properties[i].name, screen.feed(i)->property));

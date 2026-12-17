@@ -44,6 +44,7 @@ void testSlots() {
     check(schedule.take(1700, true) == kLive && schedule.skipped() == 3, "skip missed live slots");
     schedule.returned(kLive, 1700);
     check(!schedule.take(1701, true) && !schedule.take(1800, true), "no catch-up burst");
+    check(schedule.waitMs(1701) == 199 && schedule.waitMs(1900) == 0, "the wait ends at the next slot");
     check(schedule.take(1900, true) == kLive, "next live slot follows the full period");
     check(schedule.take(11200, true) == kAmbient, "ambient is due after ten seconds");
 }

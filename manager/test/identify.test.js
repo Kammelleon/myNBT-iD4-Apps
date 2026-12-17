@@ -29,7 +29,7 @@ function headUnit(answers, failing = /^$/) {
       const once = / --once (\d+)$/.exec(command);
       if (once) {
         const [code, text] = answers[Math.log2(Number(once[1]))] ?? [8, ''];
-        return reply(command, check, code, text, 'nbt_sport exit=' + code + '\n');
+        return reply(command, check, code, text, 'nbt_sport reader exit mode=once code=' + code + '\n');
       }
       if (/^chmod|^rm/.test(command)) return reply(command, check, 0);
       throw new Error('unexpected ' + command);
@@ -46,14 +46,17 @@ async function binary(t) {
   return path;
 }
 
-test('names known units, keeps unknown indexes and marks units that do not answer', async t => {
+test('names known units, keeps unknown indexes and tells silent units from refusing ones', async t => {
   const { session, commands } = headUnit({
     0: [0, record(0, 0x0F13F0)], 1: [0, record(1, 0x0F99A0)], 3: [0, record(3, null, 8)],
   });
   const lines = [];
   const { units, stopped } = await identify(session, await binary(t), line => lines.push(line));
   assert.equal(stopped, undefined);
-  assert.deepEqual(units.map(unit => unit.status), ['known', 'unknown', 'none', 'none', 'none']);
+  assert.deepEqual(units.map(unit => unit.status), ['known', 'unknown', 'none', 'refused', 'none']);
+  assert.ok(lines.includes('DSC: answered with a refusal to the F150 read'), lines.join('\n'));
+  assert.ok(lines.includes('Detection 1 of 5: asking Engine (12) for F150.'));
+  assert.equal(lines.at(-1), 'Detection finished: known 1, unknown 1, refused 1, no answer 2, not read 0.');
   assert.equal(units[0].table, 'MEVD172');
   assert.equal(units[0].engine, 'N55');
   assert.equal(units[1].index, '0F99A0');
@@ -98,4 +101,6 @@ test('refuses malformed records', () => {
   assert.equal(parseRecord('S2 ' + record(0, 1).slice(3), 0), null);
   assert.equal(parseRecord(record(0, 'x'), 0), null);
   assert.deepEqual(parseRecord(record(2, 0x0F1480), 2), { index: '0F1480' });
+  // a fourth byte after the index does not change it, as in the fault reader
+  assert.deepEqual(parseRecord(record(1, 0x0F13F007), 1), { index: '0F13F0' });
 });

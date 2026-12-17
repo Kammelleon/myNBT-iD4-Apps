@@ -13,7 +13,7 @@ P="$ROOT/apps/boost-and-torque"
 
 run() { echo "== $1"; "./$1"; }
 
-for t in test_dial_values_host test_shown_dials_host test_startup_guard_host test_torque_host; do
+for t in test_dial_values_host test_shown_dials_host test_startup_guard_host test_torque_host test_units_host; do
     g++ -std=c++03 $F -pthread "$P/page/$t.cpp" -o "$t"
     run "$t"
 done
@@ -37,7 +37,8 @@ for t in test_reader_host test_masks_host; do
 done
 g++ -std=c++11 $F -I"$ROOT/platform/most-dsi" "$ROOT/platform/sport-reader/test_channels_host.cpp" -o test_channels_host
 run test_channels_host
-for t in test_dids_host test_values_host test_poll_host test_value_host test_feeds_host test_mixed_host; do
+for t in test_dids_host test_values_host test_poll_host test_value_host test_feeds_host test_mixed_host \
+         test_units_host; do
     channels=4
     case "$t" in
         test_dids_host) channels=16 ;;
@@ -53,16 +54,20 @@ for t in page/test_scales_host page/test_lifecycle_host page/test_faults_host \
     run sport_test
 done
 TIMER="$ROOT/apps/acceleration-timer"
-gcc -std=c99 $F -c "$TIMER/acceleration/acceleration.c" "$TIMER/acceleration/view.c"
-gcc -std=c99 $F "$TIMER/acceleration/test_logic.c" acceleration.o -o test_acceleration
+gcc -std=c99 $F -c "$TIMER/acceleration/acceleration.c" "$TIMER/acceleration/view.c" "$TIMER/acceleration/finish.c"
+gcc -std=c99 $F "$TIMER/acceleration/test_logic.c" acceleration.o view.o finish.o -o test_acceleration
 run test_acceleration </dev/null
+gcc -std=c99 $F "$TIMER/acceleration/test_imperial.c" acceleration.o view.o finish.o -o test_imperial
+run test_imperial
 for t in page/test_timer_host page/test_page_host; do
-    g++ -std=c++11 $F -pthread "$TIMER/$t.cpp" acceleration.o view.o -o timer_test
+    g++ -std=c++11 $F -pthread "$TIMER/$t.cpp" acceleration.o view.o finish.o -o timer_test
     echo "$t"
     run timer_test
 done
 g++ -std=c++11 $F -pthread "$ROOT/apps/trip-and-fuel/page/test_trip_host.cpp" -o trip_test
 run trip_test
+g++ -std=c++11 $F -pthread "$ROOT/apps/trip-and-fuel/page/test_units_host.cpp" -o trip_units_test
+run trip_units_test
 g++ -std=c++11 $F "$ROOT/apps/trip-and-fuel/page/test_distance_host.cpp" -o distance_test
 run distance_test
 g++ -std=c++11 $F -pthread "$ROOT/apps/trip-and-fuel/page/test_window_host.cpp" -o window_test
@@ -77,12 +82,17 @@ DIDS=-DSPORT_PAGE_CHANNELS=sport::channelCount
 g++ -std=c++11 $F -pthread $DIDS "$HEALTH/page/test_health_host.cpp" "$HEALTH/reader/files.cpp" \
     health.o reading.o -o health_test
 run health_test
+g++ -std=c++11 $F -pthread $DIDS "$HEALTH/page/test_units_host.cpp" "$HEALTH/reader/files.cpp" \
+    health.o reading.o -o health_units
+run health_units
 g++ -std=c++11 $F -pthread $DIDS "$HEALTH/page/test_channels_host.cpp" "$HEALTH/reader/files.cpp" \
     health.o reading.o -o health_channels
 run health_channels
 TEMPS="$ROOT/apps/engine-temperatures"
 g++ -std=c++11 $F -pthread $DIDS "$TEMPS/page/test_temperatures_host.cpp" "$TEMPS/reader/files.cpp" -o test_temperatures
 run test_temperatures
+g++ -std=c++11 $F -pthread $DIDS "$TEMPS/page/test_fahrenheit_host.cpp" "$TEMPS/reader/files.cpp" -o test_fahrenheit
+run test_fahrenheit
 g++ -std=c++11 $F -pthread $DIDS "$TEMPS/page/test_channels_host.cpp" "$TEMPS/reader/files.cpp" -o temps_channels
 run temps_channels
 g++ -std=c++11 $F -pthread "$TEMPS/page/test_replies_host.cpp" -o test_replies
@@ -100,4 +110,11 @@ for test in test_page_host test_page_review_host; do
     run "$test"
 done
 sh "$ROOT/apps/fault-codes/reader/test_host.sh"
+XDRIVE="$ROOT/apps/xdrive"
+g++ -std=c++11 $F -pthread $DIDS -DSPORT_PAGE_RAW_LIMIT=0xFFFFFFFFu "$XDRIVE/page/test_status_host.cpp" \
+    "$XDRIVE/reader/files.cpp" -o test_xdrive
+run test_xdrive
+g++ -std=c++11 $F -pthread $DIDS -DSPORT_PAGE_RAW_LIMIT=0xFFFFFFFFu "$XDRIVE/page/test_pound_feet_host.cpp" \
+    "$XDRIVE/reader/files.cpp" -o test_pound_feet
+run test_pound_feet
 echo "all host tests passed"

@@ -31,9 +31,9 @@ inline State& state() {
 }
 
 // straight into the page's log file, for a fault that keeps nbt_log from writing it
-inline void tell(const Paths& paths, const char* fault) {
+inline void tell(const Paths& paths, const char* stage, int error) {
     char line[80];
-    snprintf(line, sizeof line, "%s, errno %d", fault, errno);
+    snprintf(line, sizeof line, "log unavailable stage=%s error=%d", stage, error);
     page_runtime::log(paths.page_log, line);
 }
 
@@ -48,7 +48,7 @@ inline void open(const Paths& paths) {
         if (memory != MAP_FAILED) log.ring = static_cast<nbt_log_ring*>(memory);
         close(fd);
     }
-    if (!log.ring) tell(paths, "no shared memory for the log");
+    if (!log.ring) tell(paths, "shared_memory", errno);
     log.started = true;
 #else
     (void)paths;
@@ -89,7 +89,7 @@ inline void* start(void* context) {
         const int nothing = ::open("/dev/null", O_RDWR);
         if (nothing < 0) continue;
         const pid_t pid = page_runtime::run_program(args, nothing);
-        if (pid < 0) tell(paths, "nbt_log did not start");
+        if (pid < 0) tell(paths, "spawn", errno);
         close(nothing);
         if (pid > 0) return 0;
     }
@@ -104,7 +104,8 @@ inline void keep(const Paths& paths) {
     pthread_t thread;
     pthread_attr_init(&attr);
     pthread_attr_setdetachstate(&attr, PTHREAD_CREATE_DETACHED);
-    if (pthread_create(&thread, &attr, start, const_cast<Paths*>(&paths))) tell(paths, "nbt_log has no thread");
+    const int failed = pthread_create(&thread, &attr, start, const_cast<Paths*>(&paths));
+    if (failed) tell(paths, "thread", failed);
     pthread_attr_destroy(&attr);
 }
 }

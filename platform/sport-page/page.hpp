@@ -27,7 +27,8 @@ private:
         Page& page_;
         Work work_;
     };
-    enum { builtins = 4, capacity = builtins + max_feeds };
+    // the feeds of the screen and, last, the car's unit settings
+    enum { builtins = 4, capacity = builtins + max_feeds + 1 };
     struct Subscription {
         Page* page;
         unsigned index;
@@ -37,7 +38,17 @@ private:
         unsigned heard;  // since the last summary
         bool logged, silent, quiet;
     };
+    struct UnitChoice {
+        Page* page;
+        units::Mode mode;
+    };
     static bool focus(void*, const bmw::Parcel&);
+    static bool chooseUnits(void*, const bmw::Parcel&);
+    static bool settingsFocus(void*, const bmw::Parcel&);
+    void configureUnits();
+    void receiveUnits(const char*);
+    void showUnits(const char*);
+    void tickUnits();
     static bool refresh(void*, const bmw::Parcel&);
     static bool receive(void*, const bmw::BasicString<unsigned short>&);
     void configure();
@@ -72,7 +83,11 @@ private:
     const Install install_;
     pthread_mutex_t lock_, cds_lock_;
     Subscription routes_[capacity];
-    unsigned routeCount_;
+    unsigned routeCount_, unitRoute_;
+    UnitChoice unitChoices_[units::modes];
+    units::Mode unitMode_;
+    units::Car car_;
+    units::Choice units_;
     Permission permission_;
     DidVisit didVisit_;
     Fallback fallback_;

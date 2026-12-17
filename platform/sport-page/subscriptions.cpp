@@ -17,7 +17,7 @@ void Page::configure() {
         const Feed spec = {property[i], i == coolant ? 1000u : 200u, Poll::quiet(i, timing_), false};
         routes_[i].feed = spec;
     }
-    while (routeCount_ < capacity) {
+    while (routeCount_ < builtins + max_feeds) {
         const Feed* spec = screen_.feed(routeCount_ - builtins);
         if (!spec || !spec->property) break;
         routes_[routeCount_++].feed = *spec;
@@ -78,9 +78,11 @@ bool Page::receive(void* object, const bmw::BasicString<unsigned short>& value) 
     Subscription& route = *static_cast<Subscription*>(object);
     Page& p = *route.page;
     const unsigned short* src = value.data();
-    char text[160];
+    // vehicle.units runs to about 190 characters; a screen's feed still gets at most 159
+    char text[256];
+    const unsigned limit = route.index == p.unitRoute_ ? sizeof text - 1 : 159;
     unsigned used = 0;
-    while (src && used < sizeof text - 1 && src[used] && src[used] < 128) {
+    while (src && used < limit && src[used] && src[used] < 128) {
         text[used] = char(src[used]);
         ++used;
     }
@@ -93,7 +95,10 @@ bool Page::receive(void* object, const bmw::BasicString<unsigned short>& value) 
     if (!p.closing_) p.reportGap(route, now);
     const bool fresh = route.poll.answered();
     const bool accept = fresh && now && p.shown_ && p.started_ && !p.closing_ && !p.failed_;
-    if (accept && route.index >= builtins) {
+    if (accept && route.index == p.unitRoute_) {
+        route.received_ms = now;
+        p.receiveUnits(complete ? text : 0);
+    } else if (accept && route.index >= builtins) {
         route.received_ms = now;
         p.screen_.deliver(route.index - builtins, complete ? text : 0, now);
         if (complete && route.feed.log_text && !route.logged) {

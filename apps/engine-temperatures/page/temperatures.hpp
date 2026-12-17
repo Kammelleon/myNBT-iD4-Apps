@@ -37,6 +37,7 @@ class Temperatures : public Screen {
     unsigned refused;
     uint64_t now_ms, cold_ms;
     int warm_seconds, rate;
+    bool fahrenheit;
 
     void gearboxRate(const Sample& current) {
         if (!current.stamp || !baseline.stamp) {
@@ -66,9 +67,9 @@ class Temperatures : public Screen {
     }
 
 public:
-    Temperatures() { enter(); }
+    Temperatures() : fahrenheit(false) { enter(); }
     unsigned first() const { return ThermalPanel::start; }
-    unsigned count() const { return 35; }
+    unsigned count() const { return 36; }
     unsigned readings() const { return SPORT_COOLANT | SPORT_OIL; }
 
     void enter() {
@@ -80,6 +81,8 @@ public:
         now_ms = cold_ms = 0;
         warm_seconds = -1;
     }
+
+    void units(const units::Choice& choice) { fahrenheit = choice.fahrenheit; }
 
     // the install's channels file in place of the built-in table; for tests and enter()
     void useChannels(const TempChannels& table) {
@@ -124,7 +127,7 @@ public:
     }
 
     void select(const SportData& data, unsigned* ids) {
-        ThermalPanel panel;
+        ThermalPanel panel(fahrenheit);
         const ThermalPanel::State state = panel.engine(data);
         warmUp((data.valid & readings()) == readings() ? state : ThermalPanel::missing);
         panel.clockDigits(warm_seconds);
@@ -134,7 +137,7 @@ public:
     }
 
     void blank(unsigned* ids) {
-        ThermalPanel panel;
+        ThermalPanel panel(fahrenheit);
         panel.engine(SportData());
         panel.clockDigits(-1);
         panel.diagnostics(Sample(), Sample());

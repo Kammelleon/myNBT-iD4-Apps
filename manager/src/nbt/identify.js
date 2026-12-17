@@ -25,11 +25,15 @@ function parseRecord(text, channel) {
   }
   if (Number(parts[1]) & (1 << channel)) return { refused: true };
   if (parts[2 + 2 * channel] === '0') return null;
-  return { index: Number(parts[3 + 2 * channel]).toString(16).toUpperCase().padStart(6, '0') };
+  // the index is the reply's first three bytes, as the fault reader takes it; a longer reply keeps them in front
+  let value = Number(parts[3 + 2 * channel]);
+  while (value > 0xFFFFFF) value = Math.floor(value / 256);
+  return { index: value.toString(16).toUpperCase().padStart(6, '0') };
 }
 
 function describe(ecu, reading) {
   const unit = { ecu, unit: TABLE.units[ecu] };
+  if (reading?.refused) return { ...unit, status: 'refused' };
   if (!reading?.index) return { ...unit, status: 'none' };
   const variant = TABLE.variants.find(entry => entry.ecu === ecu && entry.index === reading.index);
   if (!variant) return { ...unit, status: 'unknown', index: reading.index };
@@ -39,9 +43,17 @@ function describe(ecu, reading) {
 
 function summary(unit) {
   if (unit.status === 'none') return unit.unit + ': no answer';
+  if (unit.status === 'refused') return unit.unit + ': answered with a refusal to the F150 read';
   if (unit.status === 'skipped') return unit.unit + ': not read';
   if (unit.status === 'unknown') return unit.unit + ': index ' + unit.index + ' (not in the table)';
   return unit.unit + ': ' + unit.name + (unit.engine ? ' (' + unit.engine + ')' : '') + ', index ' + unit.index;
+}
+
+// one line that adds up to all five units
+function tally(units) {
+  const count = status => units.filter(unit => unit.status === status).length;
+  return 'Detection finished: known ' + count('known') + ', unknown ' + count('unknown') + ', refused ' +
+    count('refused') + ', no answer ' + count('none') + ', not read ' + count('skipped') + '.';
 }
 
 // why the reader's answer for one unit stops the scan, or nothing when the scan goes on
@@ -58,6 +70,7 @@ function stopReason(code, reading) {
 async function scan(run, log) {
   const units = [];
   for (const [channel, ecu] of UNITS.entries()) {
+    log('Detection ' + (channel + 1) + ' of ' + UNITS.length + ': asking ' + TABLE.units[ecu] + ' (' + ecu + ') for F150.');
     const { code, stdout, stderr } = await run(LIBRARIES + REMOTE + ' --once ' + (1 << channel), { check: false, maxOutput: 4096 });
     // every line the reader wrote, so a failed library load or MOST start shows in the log
     const details = stderr.toString('latin1').trim().split('\n').filter(Boolean).slice(0, DETAIL_LINES);
@@ -67,12 +80,14 @@ async function scan(run, log) {
     if (stopped) {
       log(stopped);
       for (const rest of UNITS.slice(channel)) units.push({ ecu: rest, unit: TABLE.units[rest], status: 'skipped' });
+      log(tally(units));
       return { units, stopped };
     }
     const unit = describe(ecu, reading);
     log(summary(unit));
     units.push(unit);
   }
+  log(tally(units));
   return { units };
 }
 

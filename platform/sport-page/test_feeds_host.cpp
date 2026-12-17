@@ -11,6 +11,7 @@ static uint64_t testTime() { return simulated_ms; }
 #include "platform/sport-page/subscriptions.cpp"
 #include "platform/sport-page/reports.cpp"
 #include "platform/sport-page/tick.cpp"
+#include "platform/sport-page/settings.cpp"
 #undef now_ms
 
 TEST_SPORT_FILES("feeds.so", "test-feeds");
@@ -62,7 +63,8 @@ static unsigned logged(const char* part) {
 }
 
 static void deliveries(Panel& panel) {
-    assert(bmw::subscriptions == 3 && !strcmp(properties[0].name, "sensors.fuel"));
+    assert(bmw::subscriptions == 4 && !strcmp(properties[0].name, "sensors.fuel"));
+    assert(!strcmp(properties[3].name, "vehicle.units") && properties[3].interval_ms == 10000);
     assert(!strcmp(properties[1].name, "driving.odometer") && !strcmp(properties[2].name, "driving.acceleration"));
     assert(properties[0].interval_ms == 700 && properties[1].interval_ms == 400 && properties[2].interval_ms == 200);
     send(1, "{\"odometer\":23}");
@@ -108,7 +110,7 @@ int main() {
     char dir[] = "feeds-XXXXXX";
     assert(mkdtemp(dir) && !chdir(dir));
     library("feeds");
-    bmw::expected = 3;
+    bmw::expected = 4;
     bmw::IDispatcher dispatcher;
     bmw::Bundle bundle;
     Panel panel = Panel();
@@ -140,6 +142,6 @@ int main() {
     page.close();
     send(0, "closed");
     assert(panel.calls == calls + 1 && logged("CDS driving.acceleration silent") == 1);
-    assert(logged("CDS sensors.fuel silent") == 1 && bmw::subscriptions == 3);
+    assert(logged("CDS sensors.fuel silent") == 1 && bmw::subscriptions == 4);
     puts("Sport screen feeds passed");
 }

@@ -13,37 +13,43 @@ SCALES = Path(__file__).resolve().parents[1] / "page/scales.inc"
 TEMPS = re.findall(r'SCALE\(\w+, "([^"]+)", (\d+), (\d+), (\d+)\)', SCALES.read_text())
 assert len(TEMPS) == 3
 MODELS, CELLS = (32, 46, 58), (4, 3, 3)
+PSI = ("0", "14.5", "29")
 
 
-def backdrop():
+def fahrenheit(text):
+    return str(round(int(text) * 1.8 + 32))
+
+
+# psi and Fahrenheit relabel the boost and temperature scales; the bars keep their metric ranges
+def backdrop(psi=False, hot=False):
     image = frame()
     label(image, "ACTUAL AGAINST TARGET", 146, 16, 20, 3)
     for i, (name, scale) in enumerate(ROWS):
         y = 44 + 112*i
         label(image, name, 18, y, 18, 3)
         if i != 2:
-            label(image, "BAR", 177, y+62, 22, 2)
+            label(image, "PSI" if psi and i == 0 else "BAR", 177, y+62, 22, 2)
         label(image, "TARGET", 275, y+6, 18, 2)
         label(image, "DIFF", 578, y+6, 18, 2)
-        spread(image, scale, 275, 696, y+68, 15, 1, False)
+        spread(image, PSI if psi and i == 0 else scale, 275, 696, y+68, 15, 1, False)
     for i, (name, *scale) in enumerate(TEMPS):
         y = 72 + 116*i
         label(image, name, 763, y, 18, 3)
-        label(image, "\u00b0C", 1005, y, 20)
-        spread(image, scale, 763, 1020, y+46, 14, 0)
+        label(image, "\u00b0F" if hot else "\u00b0C", 1005, y, 20)
+        spread(image, [fahrenheit(t) for t in scale] if hot else scale, 763, 1020, y+46, 14, 0)
     return image
 
 
-def split_backdrop():
+def split_backdrop(psi=False):
     image = split_frame()
     label(image, "ACTUAL AGAINST TARGET", 146, 16, 20, 3)
     for i, (name, scale) in enumerate(ROWS):
         y = 90 + 114*i
         label(image, name, 18, y-2, 20, 3)
         if i != 2:
-            label(image, "BAR", 438, y, 20, 2)
+            label(image, "PSI" if psi and i == 0 else "BAR", 438, y, 20, 2)
         label(image, "TARGET", 514, y-2, 18, 2)
-        spread(image, scale, 18, 662, y+48, 15, 1, False)
+        spread(image, PSI if psi and i == 0 else scale, 18, 662, y+48, 15, 1, False)
     return image
 
 
@@ -133,4 +139,6 @@ class Panel(SportPanel):
         self.place(82, 55368, 449, 0)
         self.place(83, 55371, 409, 30)
         self.beside_split_screen()
+        # page/models.hpp: psi, Fahrenheit, both; then split screen in psi
+        self.add(55600, [backdrop(True), backdrop(False, True), backdrop(True, True), split_backdrop(True)])
         return self.save(target)

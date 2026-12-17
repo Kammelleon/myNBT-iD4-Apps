@@ -11,17 +11,18 @@
 namespace sport_page {
 class Boost : public Screen {
 public:
-    Boost() { scales_.select(8000, 600); }
+    Boost() : units_(units::metric_units()) { scales_.select(8000, 600); }
     unsigned first() const { return Models::start; }
     bool dmeFallback() const { return true; }
     unsigned count() const { return sizeof(Models().ids) / sizeof(unsigned); }
     void select(const SportData& data, unsigned* ids) {
         Models target;
-        target.select(data, scales_);
+        target.select(data, scales_, units_);
         copy(target, ids);
     }
     void blank(unsigned* ids) { select(SportData(), ids); }
     void enter() { configure(); }
+    void units(const units::Choice& choice) { units_ = choice; }
 
 private:
     void configure() {
@@ -39,6 +40,7 @@ private:
         scales_.select(8000, 600);
     }
     Scales scales_;
+    units::Choice units_;
 };
 }
 #endif

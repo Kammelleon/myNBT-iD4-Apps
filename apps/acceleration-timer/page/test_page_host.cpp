@@ -13,6 +13,7 @@ static uint64_t testTime() { return simulated_ms ? simulated_ms : now_ms(); }
 #include "platform/sport-page/subscriptions.cpp"
 #include "platform/sport-page/reports.cpp"
 #include "platform/sport-page/tick.cpp"
+#include "platform/sport-page/settings.cpp"
 #undef now_ms
 #include "apps/acceleration-timer/page/runs.hpp"
 
@@ -102,7 +103,7 @@ static void displayGuard() {
     bmw::dispatch();
     // the proof runs from the first shown panel, even when no model had to change
     assert(!bmw::calls && present("displayed"));
-    assert(bmw::subscriptions == 1 && readers == 1);
+    assert(bmw::subscriptions == 2 && readers == 1);
     FILE* file = fopen(RAM3_SPORT_WANT, "r");
     unsigned mask;
     assert(file && fscanf(file, "%*u 250 %u", &mask) == 1 && !fclose(file) && mask == 2);
@@ -112,7 +113,7 @@ static void displayGuard() {
 int main() {
     char dir[] = "timer-page-XXXXXX";
     assert(mkdtemp(dir) && !chdir(dir));
-    bmw::expected = 1;
+    bmw::expected = 2;
     timedRun();
     quietSpeed();
     displayGuard();

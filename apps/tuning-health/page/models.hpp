@@ -3,10 +3,16 @@
 #ifndef APPS_TUNING_HEALTH_PAGE_MODELS_HPP
 #define APPS_TUNING_HEALTH_PAGE_MODELS_HPP
 #include "apps/tuning-health/health/health.h"
+#include "platform/sport-page/convert.hpp"
 #include "platform/sport-page/images.hpp"
+#include "platform/sport-page/units.hpp"
 
 namespace sport_page {
-struct Models : ImageSet<32, 89> {
+// boost in psi and temperatures in Fahrenheit are shown values only: bars, markers and warnings stay metric;
+// rail pressure stays in bar, as psi would need a fourth digit
+struct Models : ImageSet<31, 90> {
+    units::Choice unit;
+
     struct Scale {
         HealthChannel channel;
         int low, working, limit;
@@ -39,15 +45,20 @@ struct Models : ImageSet<32, 89> {
         }
     }
 
+    // hundredths of a bar in hundredths of a psi
+    int shown(unsigned index, int value) const {
+        return index == 0 && unit.psi ? units::scaled(value, 145038, 10000) : value;
+    }
+
     int row(unsigned index, unsigned model, unsigned cells, HealthComparison r, int low, int span) {
         const bool decimal = index != 1;
         const bool bad = r.outside_tolerance;
         const bool refused = r.actual_status == HEALTH_REFUSED || r.target_status == HEALTH_REFUSED;
         const HealthStatus diff = r.paired ? HEALTH_FRESH : refused ? HEALTH_REFUSED : HEALTH_STALE;
-        digits(model, 55001, cells, r.actual, r.actual_status, decimal);
-        digits(model+cells, 55027, cells, r.target, r.target_status, decimal);
+        digits(model, 55001, cells, shown(index, r.actual), r.actual_status, decimal);
+        digits(model+cells, 55027, cells, shown(index, r.target), r.target_status, decimal);
         model += 2*cells;
-        digits(model, bad ? 55053 : 55027, 4, r.difference, diff, decimal, true);
+        digits(model, bad ? 55053 : 55027, 4, shown(index, r.difference), diff, decimal, true);
         const unsigned lit = r.actual_status == HEALTH_FRESH ? level(r.actual-low, span, 30) : 0;
         at(model+4) = (bad ? 55136 : 55105) + lit;
         at(84+index) = (bad ? 55405 : 55374) + lit;
@@ -61,12 +72,16 @@ struct Models : ImageSet<32, 89> {
     void temperature(const HealthState& state, unsigned model, const Scale& scale) {
         const HealthStatus status = health_status(&state, scale.channel);
         const int v = health_temperature(&state, scale.channel);
-        digits(model, 55079, 3, v, status, false);
+        digits(model, 55079, 3, unit.fahrenheit ? units::fahrenheit(v) : v, status, false);
         const unsigned base = v >= scale.limit ? 55335 : v >= scale.working ? 55302 : 55269;
         at(model+3) = status == HEALTH_FRESH ? base + scale.fill(v) : 55269;
     }
 
-    void select(const HealthState& state) {
+    void select(const HealthState& state, const units::Choice& shown_units) {
+        unit = shown_units;
+        const unsigned look = unit.psi + 2 * unit.fahrenheit;
+        at(31) = look ? 55599 + look : 55000;
+        at(90) = unit.psi ? 55603 : 55373;
         const HealthComparison boost = health_compare(&state, HEALTH_BOOST);
         const int b = row(0, 32, 4, boost, 0, 200);
         const int r = row(1, 46, 3, health_compare(&state, HEALTH_RAIL), 0, 200);

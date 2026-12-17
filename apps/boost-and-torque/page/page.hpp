@@ -11,6 +11,7 @@
 #include "platform/idrive/page_watch.hpp"
 #include "platform/idrive/wakeup.hpp"
 #include "platform/idrive/notice.hpp"
+#include "platform/sport-page/units.hpp"
 #include <pthread.h>
 
 namespace boost_and_torque {
@@ -36,6 +37,10 @@ class Page : public bmw::PluginApp {
     private:
         Page& owner_;
     };
+    struct UnitChoice {
+        Page* page;
+        units::Mode mode;
+    };
     struct Counts {
         unsigned images, texts, failed, unconfirmed;
         void record(const page_values::Changes& changed, const page_values::Changes& delivered);
@@ -56,6 +61,16 @@ private:
     void askTorque(uint64_t now_ms);
     static bool onTorque(void* object, const bmw::BasicString<unsigned short>& value);
     static bool focus(void* object, const bmw::Parcel& parcel);
+    static bool onUnits(void* object, const bmw::BasicString<unsigned short>& value);
+    static bool settingsFocus(void* object, const bmw::Parcel& parcel);
+    static bool chooseUnits(void* object, const bmw::Parcel& parcel);
+    void configureUnits();
+    void showUnits(const char* why);
+    void subscribeUnits();
+    void askUnits(uint64_t now_ms);
+    void unsubscribeUnits();
+    void tickUnits();
+    void updateLabels(const units::Choice& choice);
     void setVisible(bool visible);
     template<class Value> bool update(unsigned model, const Value& value);
     void sample();
@@ -82,7 +97,7 @@ private:
     bool visible_, pending_, closing_, refresh_;
     bool torque_subscribed_;
     unsigned torque_rejected_;
-    uint64_t torque_asked_ms_;
+    uint64_t torque_asked_ms_, units_asked_ms_;
     page_torque::Sample torque_sample_;
     unsigned period_ms_;
     uint64_t shown_at_ms_;
@@ -91,6 +106,11 @@ private:
     page_values::Shown shown_;
     page_values::Retries retries_;
     page_values::ReaderStart reader_;
+    UnitChoice unit_choices_[units::modes];
+    units::Mode unit_mode_;
+    units::Car car_;
+    units::Choice units_, labels_;
+    bool labeled_;
 };
 }
 #endif

@@ -28,7 +28,7 @@ static void crossings(void)
     assert(passing->start_ms == 1487 && !passing->last_ms);
     acceleration_sample(&state, 1800, 103, 1);
     assert(launch->last_ms == 628 && launch->best_ms == 628 && launch->new_best);
-    assert(launch->trace[0].kmh == 0 && launch->trace[launch->count - 1].kmh == 100);
+    assert(launch->trace[0].speed == 0 && launch->trace[launch->count - 1].speed == 1000);
     acceleration_sample(&state, 2060, 123, 1);
     assert(passing->last_ms == 534 && rolling->phase == ACC_RUNNING);
     acceleration_sample(&state, 2300, 146, 1);
@@ -130,7 +130,7 @@ static void replay(void)
         if (stamp_ms == 122456)
             assert(run->phase == ACC_RUNNING && run->start_ms == 122356);
         if (stamp_ms == 124515)
-            assert(run->phase == ACC_ABORTED && run->reason == ACC_SLOWING && run->peak_kmh == 87);
+            assert(run->phase == ACC_ABORTED && run->reason == ACC_SLOWING && run->peak == 870);
         ++n;
     }
     if (!n) return;

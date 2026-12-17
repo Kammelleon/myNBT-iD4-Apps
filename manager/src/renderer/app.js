@@ -773,8 +773,9 @@ function showProfileChoice(app) {
     if (busy || select.value === '') return;
     const choice = app.profileChoices[Number(select.value)];
     if (!choice) return;
-    editedSettings.set(app.id, { ...choice.settings });
-    userKeys.set(app.id, new Set(Object.keys(choice.settings)));
+    // a profile sets the control unit values; other fields, such as the units, keep what is in the form
+    editedSettings.set(app.id, { ...settingValues(app), ...choice.settings });
+    userKeys.set(app.id, new Set([...(userKeys.get(app.id) ?? []), ...Object.keys(choice.settings)]));
     fillSettings(app, choice.settings);
     render();
   };

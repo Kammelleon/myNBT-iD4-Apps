@@ -5,6 +5,8 @@
 
 #include "platform/sport-reader/demand.hpp"
 #include "platform/sport-reader/sport-reader.h"
+#include "platform/sport-reader/nrc.hpp"
+#include <time.h>
 
 namespace sport {
 
@@ -58,19 +60,38 @@ public:
     Diagnostics() : reported_(0) {}
 
     void log(FILE* stream, const Event& event, Status status) {
+        const unsigned ecu = channel(event.index).ecu;
+        if (status == kOk && event.error && event.nrc) {
+            // the control unit refused one value: only that channel stops for this reader
+            stamp(stream);
+            fprintf(stream, "diag refused ecu=%02X did=%04X nrc=%02X name=%s elapsed_ms=%lld "
+                    "action=disable_channel\n", ecu, event.id, event.nrc, nrcName(event.nrc), event.elapsed_ms);
+            return;
+        }
         if (status != kOk || event.error) {
-            fprintf(stream, "nbt_sport status=%d did=%04X error=%s nrc=%02X\n",
-                    int(status), event.id, event.error ? event.error : "unknown", event.nrc);
+            stamp(stream);
+            fprintf(stream, "diag failed status=%s ecu=%02X did=%04X reason=%s nrc=%02X name=%s "
+                    "elapsed_ms=%lld\n", statusName(status), ecu, event.id, event.error ? event.error : "unknown",
+                    event.nrc, event.nrc ? nrcName(event.nrc) : "na", event.elapsed_ms);
             return;
         }
         const unsigned flag = bit(event.index);
         if (!event.bytes || (reported_ & flag)) return;
-        fprintf(stream, "nbt_sport did=%04X bytes=%u raw=%u reply_ms=%lld ecu=%02X\n",
-                event.id, event.bytes, event.raw, event.elapsed_ms, channel(event.index).ecu);
+        stamp(stream);
+        fprintf(stream, "diag reply ecu=%02X did=%04X bytes=%u raw=%u elapsed_ms=%lld first=yes\n",
+                ecu, event.id, event.bytes, event.raw, event.elapsed_ms);
         reported_ |= flag;
     }
 
 private:
+    // the collector stamps a reader line when it takes it in, up to five seconds late, so each line carries the
+    // moment it happened on the page's clock
+    static void stamp(FILE* stream) {
+        struct timespec now;
+        if (clock_gettime(CLOCK_MONOTONIC, &now)) now.tv_sec = now.tv_nsec = 0;
+        fprintf(stream, "nbt_sport at=%ld.%03ld ", long(now.tv_sec), long(now.tv_nsec / 1000000));
+    }
+
     unsigned reported_;
 };
 

@@ -3,8 +3,19 @@
 from pathlib import Path
 
 import bars
-from art import background, split_background, NM_STEPS, RPM_LIMITS, scale_labels
+from PIL import Image
+
+from art import background, split_background, LOOKS, NM_STEPS, RPM_LIMITS, scale_labels
+from draw import label
 from sport_panel import Panel as SportPanel
+
+
+# as draw.captions, smaller after four digits where the caption has less room
+def pound_feet_captions(width):
+    for count in range(1, 5):
+        image = Image.new("RGBA", (3*width+58, 25))
+        label(image, "LB-FT", (count-1)*width+9, 21, 22 if count < 4 else 14, 2 if count < 4 else 1)
+        yield image
 
 
 class Panel(SportPanel):
@@ -32,7 +43,16 @@ class Panel(SportPanel):
         self.place(55, 55162, 18, 177)
         self.place(56, 55165, 18, 331)
         self.beside_split_screen()
+        self.imperial()
         return self.save(target)
+
+    # backdrops in mph and Fahrenheit, the lb-ft caption after 1 to 4 digits and the lb-ft scales
+    def imperial(self):
+        self.add(55500, (background(*look) for look in LOOKS))
+        self.add(55503, (split_background(*look) for look in LOOKS))
+        self.add(55506, pound_feet_captions(36))
+        self.add(55510, (scale_labels(limit, False, pound_feet=True) for limit in NM_STEPS))
+        self.add(55518, (scale_labels(limit, False, 447, 1, True) for limit in NM_STEPS))
 
     def beside_split_screen(self):
         self.split = True

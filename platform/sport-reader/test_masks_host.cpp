@@ -93,8 +93,11 @@ void testLogs() {
     log.log(f, s.event(), s.status());
     rewind(f);
     char text[160];
-    assert(fgets(text, sizeof text, f) && strstr(text, "did=4402 bytes=2 raw=160 reply_ms=60"));
-    assert(fgets(text, sizeof text, f) && strstr(text, "did=4807 error=ecu-nrc nrc=31"));
+    assert(fgets(text, sizeof text, f) && !strncmp(text, "nbt_sport at=", 13) &&
+           strstr(text, "diag reply ecu=12 did=4402 bytes=2 raw=160 elapsed_ms=60"));
+    assert(fgets(text, sizeof text, f) &&
+           strstr(text, "diag refused ecu=12 did=4807 nrc=31 name=request_out_of_range") &&
+           strstr(text, "action=disable_channel"));
     assert(!fgets(text, sizeof text, f));
     fclose(f);
     assert(!remove("sport-reader-trace.tmp"));

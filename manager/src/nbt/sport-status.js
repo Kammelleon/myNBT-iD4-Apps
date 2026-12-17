@@ -5,6 +5,7 @@ const { join } = require('node:path');
 const { check } = require('./page-install');
 const { removeLogs, saveLogs } = require('./page-logs');
 const { sportRemote } = require('./sport-page');
+const { FIELD, NOTE } = require('./units-setting');
 
 function sportStatus(paths, channels = null) {
   const { FLAGS, LIBRARY, MANAGED, MANIFEST, NAME, managedPath } = paths;
@@ -23,7 +24,8 @@ function sportStatus(paths, channels = null) {
     // as on the head unit, a display proof outweighs the attempt left next to it by a power cut
     const interrupted = flags.active && !flags.displayed;
     const proven = installed && flags.armed && flags.proven && !flags.disabled && !interrupted;
-    const dids = channels && installed ? await nbt.readChannels() : null;
+    const tables = channels && installed ? await nbt.readChannels() : null;
+    const dids = installed ? { ...tables, units: await nbt.readUnits() } : null;
     return { installed, flags, proven, ...(dids && { dids }) };
   }
 
@@ -62,8 +64,10 @@ function sportDescriptor(paths, loadPayload, validatePayload, channels = null) {
     fileCount: paths.PAYLOAD.length,
     remote: transport => new SportRemote(transport),
     loadPayload,
-    ...(channels && { settingsFields: channels.settingsFields, settingsTitle: channels.settingsTitle,
-      settingsNote: channels.settingsNote, fromProfile: channels.fromProfile, manualChoices: false }),
+    settingsFields: [...channels?.settingsFields ?? [], FIELD],
+    settingsTitle: channels ? channels.settingsTitle + ' and units' : 'Units',
+    settingsNote: channels ? channels.settingsNote + ' ' + NOTE : NOTE,
+    ...(channels && { fromProfile: channels.fromProfile, manualChoices: false }),
     install: (nbt, providers, files, log, progress, settings) => nbt.install(providers, files, log, progress, settings),
     check,
     ...sportStatus(paths, channels),

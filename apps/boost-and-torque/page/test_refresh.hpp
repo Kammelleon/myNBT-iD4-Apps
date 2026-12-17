@@ -26,6 +26,7 @@ bool start() { ++starts; return true; }
 #include "apps/boost-and-torque/page/torque_subscription.cpp"
 #include "apps/boost-and-torque/page/dial_refresh.cpp"
 #include "apps/boost-and-torque/page/reports.cpp"
+#include "apps/boost-and-torque/page/unit_settings.cpp"
 
 namespace bmw {
 class IDispatcher {};
@@ -60,6 +61,7 @@ bool PluginApp::updateModel(unsigned, const ImageID&) {
     return true;
 }
 bool PluginApp::updateModel(unsigned, const char*) { ++updates; return true; }
+bool PluginApp::updateModel(unsigned, bool) { return true; }
 void PluginApp::cdsGetPropertyAsync(BasicString<char>&, const CdsDelegate&) {}
 void PluginApp::cdsAddPropertyChangedEventHandler(BasicString<char>&, unsigned, const CdsDelegate&) {
     ++subscriptions;
@@ -94,10 +96,12 @@ static void testRefresh() {
     assert(page && page_guard::absent("stop"));
     dispatch();
     dispatch();
-    assert(subscriptions == 1 && page_guard::absent("attempt") && !page_guard::absent("proven"));
+    // engine.torque and vehicle.units
+    assert(subscriptions == 2 && page_guard::absent("attempt") && !page_guard::absent("proven"));
     focusPage(true);
     dispatch();
-    assert(updates == 6 && page_reader::starts == 1);
+    // two dials of three models each, then the two captions and ten scale numbers once
+    assert(updates == 18 && page_reader::starts == 1);
     assert(unlink("want") == 0);
     dispatch();
     assert(!page_guard::absent("want"));
@@ -107,7 +111,7 @@ static void testRefresh() {
     assert(!nextTask());
     focusPage(true);
     dispatch();
-    assert(updates == 12);
+    assert(updates == 24);
     assert(mkdir("stop", 0700) == 0);
     dispatch();
     assert(page_guard::absent("want"));

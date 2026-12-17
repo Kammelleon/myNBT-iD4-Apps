@@ -24,7 +24,7 @@ def check_layout(images):
     assert models.pop(30) == 56892
     states = tree.findall(".//toolbarHmiState")
     assert [len(s.findall("components/image")) for s in states] == [60]
-    assert [b.get("action") for b in states[0].findall(".//button")] == ["21"]
+    assert [b.get("action") for b in states[0].findall("toolbarComponents/button")] == ["21"]
     assert states[0].find(".//button[@action='21']").get("imageModel") == "30"
     assert set(models) == set(range(31, 91))
     assert check_places(tree, models, images) == set(models) - {31, *range(40, 46), *range(52, 58), *range(64, 82)}
@@ -50,13 +50,16 @@ def check_images(images):
     assert not images[55368].getbbox() and not images[55371].getbbox()
     assert images[55000].size == (1024, 374)
     assert images[55000].getchannel("A").histogram()[0] > 0.9*1024*374
+    looks = [images[i] for i in (55000, 55600, 55601, 55602)]
+    assert len({image.size for image in looks}) == 1 and len({image.tobytes() for image in looks}) == 4
+    assert images[55603].size == images[55373].size and images[55603].tobytes() != images[55373].tobytes()
 
 
 def main():
     archive = PAYLOAD / "TuningHealth_ALL_Images.zip"
     assert archive.stat().st_size < 900000
     with ZipFile(archive) as db:
-        assert len(db.namelist()) == 538 and db.testzip() is None
+        assert len(db.namelist()) == 542 and db.testzip() is None
         images = {int(Path(n).stem): Image.open(io.BytesIO(db.read(n))).convert("RGBA") for n in db.namelist()}
     check_layout(images)
     check_images(images)

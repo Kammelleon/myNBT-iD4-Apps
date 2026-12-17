@@ -11,9 +11,10 @@
 namespace sport_page {
 class Health : public Screen {
 public:
-    Health() : state_(), ranges_(), loaded_(false) {}
+    Health() : state_(), ranges_(), loaded_(false), units_(units::metric_units()) {}
     unsigned first() const { return Models::start; }
     unsigned count() const { return sizeof(Models().ids) / sizeof(unsigned); }
+    const HealthState& state() const { return state_; }
     void enter() {
         state_ = HealthState();
         loaded_ = sport::readChannels(HEALTH_CHANNELS, scales_, HEALTH_OIL);
@@ -27,8 +28,9 @@ public:
         absent();
     }
     void expire(uint64_t ms) { health_sample(&state_, 0, ms); }
-    void select(const SportData&, unsigned* ids) { render(state_, ids); }
-    void blank(unsigned* ids) { render(HealthState(), ids); }
+    void units(const units::Choice& choice) { units_ = choice; }
+    void select(const SportData&, unsigned* ids) { render(state_, units_, ids); }
+    void blank(unsigned* ids) { render(HealthState(), units_, ids); }
 
     // the built-in display drops callback timestamps and keeps temperatures for five seconds
     unsigned readings() const { return 0; }
@@ -88,7 +90,9 @@ private:
             // charge air rounds once to whole degrees, kept in the quarter degrees the state stores
             const double units = i == HEALTH_CHARGE ? 4 * double(int32_t(value < 0 ? value - 0.5 : value + 0.5)) :
                                                       value / unit(i);
-            if (!c.present || (c.bytes < 4 && raw >> (8 * c.bytes)) || units > 2e9 || units < -2e9) {
+            // the charge air field has three cells, so a reading outside what an intake can see shows as missing
+            const bool wild = i == HEALTH_CHARGE && (value < -50 || value > 250);
+            if (!c.present || (c.bytes < 4 && raw >> (8 * c.bytes)) || units > 2e9 || units < -2e9 || wild) {
                 state_.values[i].valid = 0;
                 return false;
             }
@@ -103,9 +107,9 @@ private:
         return health_reply(&state_, health_did(i), bytes+2-width, width, ms);
     }
 
-    static void render(const HealthState& state, unsigned* ids) {
+    static void render(const HealthState& state, const units::Choice& shown, unsigned* ids) {
         Models target;
-        target.select(state);
+        target.select(state, shown);
         copy(target, ids);
     }
     HealthState state_;
@@ -116,6 +120,7 @@ private:
     Range ranges_[HEALTH_OIL];
     sport::ChannelScale scales_[HEALTH_OIL];
     bool loaded_;
+    units::Choice units_;
 };
 }
 #endif

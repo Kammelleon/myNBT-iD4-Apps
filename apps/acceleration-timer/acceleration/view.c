@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // select the foreground interval and its driver-facing status
 #include "apps/acceleration-timer/acceleration/intervals.h"
+#include <string.h>
 
 static unsigned foreground(const AccelerationState *state)
 {
@@ -28,7 +29,26 @@ static unsigned foreground(const AccelerationState *state)
 unsigned acceleration_view(const AccelerationState *state, unsigned *lower, unsigned *upper)
 {
     unsigned i = state->armed ? (unsigned)ACC_LAUNCH : foreground(state);
-    *lower = lower_kmh[i];
-    *upper = upper_kmh[i];
+    *lower = goals[state->imperial][i].lower;
+    *upper = goals[state->imperial][i].upper;
     return i;
+}
+
+const AccelerationGoal *acceleration_goal(const AccelerationState *state, unsigned interval)
+{
+    return &goals[state->imperial][interval];
+}
+
+void acceleration_units(AccelerationState *state, int imperial)
+{
+    if (!state->imperial == !imperial)
+        return;
+    memset(state->runs, 0, sizeof state->runs);
+    state->imperial = imperial ? 1 : 0;
+    state->speed = acceleration_display(state, state->kmh);
+}
+
+unsigned acceleration_speed(const AccelerationState *state, unsigned kmh)
+{
+    return acceleration_display(state, kmh);
 }

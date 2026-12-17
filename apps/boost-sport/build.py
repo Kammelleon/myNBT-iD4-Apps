@@ -17,7 +17,7 @@ sys.path.insert(0, str(ROOT / "platform/sport-page/panel"))
 sys.path.insert(0, str(HERE / "panel"))
 from layout import Panel
 import qnx_toolchain as qnx
-from idrive_page import build_images, build_library, write_symbols, LANGUAGES
+from idrive_page import write_texts, build_images, build_library, write_symbols
 from session_log import build_session_log
 
 PROGRAMS = ("nbt_sport", "nbt_log")
@@ -25,16 +25,14 @@ PROGRAMS = ("nbt_sport", "nbt_log")
 
 def page(args, stage):
     shared = ROOT / "platform/sport-page"
-    sources = [HERE / "page/entry.cpp", *(shared / f for f in ("page.cpp", "visit.cpp", "subscriptions.cpp", "reports.cpp", "tick.cpp"))]
+    sources = [HERE / "page/entry.cpp", *(shared / f for f in ("page.cpp", "visit.cpp", "subscriptions.cpp", "reports.cpp", "tick.cpp", "settings.cpp"))]
     library = stage / "libBoostSport.so"
     nm, providers = build_library(args, library, sources)
     write_symbols(library, nm, providers, stage / "symbols.txt")
     build_images(stage / "BoostSport_ALL_Images.zip", Panel().generate(stage / "BoostSport.xml"))
     shutil.copyfile(HERE / "page/BoostSport.manifest", stage / "BoostSport.manifest")
     shutil.copyfile(HERE / "scales.cfg", stage / "scales.cfg")
-    with ZipFile(stage / "BoostSport_ALL_Texts.zip", "w", ZIP_DEFLATED) as texts:
-        for language in LANGUAGES:
-            texts.writestr(language + ".txt", f"100000={language}\n1=Performance\n2=Performance Dashboard\n")
+    write_texts(stage / "BoostSport_ALL_Texts.zip", ("Performance", "Performance Dashboard"), stage / "BoostSport.xml")
 
 
 def package(stage, folder):

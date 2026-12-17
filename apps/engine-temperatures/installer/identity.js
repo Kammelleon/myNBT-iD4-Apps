@@ -5,7 +5,7 @@ const paths = require('./paths');
 
 const page = ['<pluginApps>', 'text="Temperatures"', '<imageIdModel id="200" imageId="55000"',
   '<image id="300" model="200">', '</pluginApps>'];
-const ranges = () => [[55000, 55351]];
+const ranges = () => [[55000, 55354]];
 
 const label = 'a Temperatures';
 const validateIdentity = sportIdentity(paths, { label, etch: '225', page, menu: 'Temperatures', ranges });

@@ -31,7 +31,7 @@ async function setup(t) {
   await fs.writeFile(join(root, XML), '<pluginApps><pluginApp text="Acceleration">' +
     '<imageIdModel id="200" imageId="55600"/><image id="300" model="200"></image></pluginApp></pluginApps>');
   const images = {};
-  for (const [first, last] of [[55001, 55012], [55017, 55028], [55100, 55141], [55600, 55600], [55602, 55976]]) {
+  for (const [first, last] of [[55001, 55012], [55017, 55028], [55100, 55141], [55600, 55600], [55602, 55976], [55980, 55993]]) {
     for (let id = first; id <= last; ++id) images[id + '.png'] = Buffer.from('89504e470d0a1a0a', 'hex');
   }
   await fs.writeFile(join(root, IMAGES), zip(images));

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // clock steps, unit read credit, motion and shared detail routes
 #include "apps/fault-codes/page/test_page_framework.hpp"
+#include "apps/fault-codes/page/runtime_paths.hpp"
 
 using namespace faults;
 
@@ -117,6 +118,8 @@ static void clearOutcomes() {
 }
 
 int main() {
+    FILE* library = fopen(FAULTS_LIBRARY, "w");
+    assert(library && fputs("page", library) >= 0 && !fclose(library));
     bmw::IDispatcher dispatcher;
     bmw::Bundle bundle;
     Page page(dispatcher, "FaultCodes", bundle, bundle);
@@ -125,4 +128,23 @@ int main() {
     read(3, "unit 12 ok 0 -\nunit 63 ok 0 -\n");
     clearOutcomes();
     page.close();
+    // a proven start without an attempt: the page leaves the proof alone
+    char folder[160];
+    snprintf(folder, sizeof folder, "mkdir -p '%s'", guard_paths.directory);
+    FILE* proof = system(folder) ? 0 : fopen(proven_path, "w");
+    assert(proof && !fclose(proof) && (!remove(guard_paths.attempt) || page_guard::absent(guard_paths.attempt)));
+    Page again(dispatcher, "FaultCodes", bundle, bundle);
+    again.schedule();
+    fixture::advanceTo(fixture::elapsed() + 130000);
+    usleep(20000);
+    while (fixture::dispatch()) {}
+    assert(fixture::proofs == 1);
+    again.close();
+    // a reinstall writes another library: the running page no longer owns the proofs
+    assert(stillLoaded());
+    FILE* replaced = fopen(FAULTS_LIBRARY, "w");
+    assert(replaced && fputs("new page", replaced) >= 0 && !fclose(replaced));
+    assert(owner() == faults::replaced && prove());
+    // a library that cannot be looked at leaves the proof for a later try
+    assert(!remove(FAULTS_LIBRARY) && owner() == unknown && !prove());
 }

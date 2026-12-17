@@ -24,7 +24,7 @@ struct View : Temperatures {
 static void engineFeed() {
     Sample fields[5] = {};
     View v;
-    assert(v.first() == 200 && v.count() == 35 && v.readings() == (SPORT_COOLANT | SPORT_OIL));
+    assert(v.first() == 200 && v.count() == 36 && v.readings() == (SPORT_COOLANT | SPORT_OIL));
     assert(cds::accept(coolant, "{\"temperature\":{\"engine\":96,\"oil\":108}}", fields, 1000));
     v.show(5999, display(fields, 5999));
     assert(v.ids[1] == 55007 && v.ids[2] == 55010 && v.ids[3] == 55012 && v.ids[5] == 55064);

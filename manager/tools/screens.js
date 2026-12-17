@@ -91,10 +91,12 @@ async function screenshots() {
     await save('start');
     window.setContentSize(1040, 680);
     await delay(200);
-    await evaluate("document.querySelector('.app-card[data-id=boost-sport]').click()");
-    await until("!document.querySelector('#app').hidden && document.querySelector('#app-image').naturalWidth > 0");
-    await save('boost-sport');
-    await evaluate("document.querySelector('#back').click()");
+    for (const id of ['boost-sport', 'xdrive']) {
+      await evaluate(`document.querySelector('.app-card[data-id=${id}]').click()`);
+      await until("!document.querySelector('#app').hidden && document.querySelector('#app-image').naturalWidth > 0");
+      await save(id);
+      await evaluate("document.querySelector('#back').click()");
+    }
     await evaluate("document.querySelector('.app-card[data-id=boost-and-torque]').click()");
     await until("!document.querySelector('#app').hidden && document.querySelector('#app-image').naturalWidth > 0");
     await save('disconnected');

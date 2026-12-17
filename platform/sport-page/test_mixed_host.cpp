@@ -12,6 +12,7 @@ static uint64_t testTime() { return simulated_ms; }
 #include "platform/sport-page/subscriptions.cpp"
 #include "platform/sport-page/reports.cpp"
 #include "platform/sport-page/tick.cpp"
+#include "platform/sport-page/settings.cpp"
 #undef now_ms
 
 TEST_SPORT_FILES("mixed.so", "test-mixed");
@@ -67,7 +68,7 @@ int main() {
     char dir[] = "mixed-XXXXXX";
     assert(mkdtemp(dir) && !chdir(dir));
     library("mixed");
-    bmw::expected = 9;
+    bmw::expected = 10;
     bmw::IDispatcher dispatcher;
     bmw::Bundle bundle;
     Mixed screen = Mixed();
@@ -75,7 +76,7 @@ int main() {
     page_runtime::simulated_ms += 3100;
     bmw::setFocus(true);
     bmw::dispatch();
-    assert(bmw::subscriptions == 9 && !strcmp(properties[0].name, "engine.temperature"));
+    assert(bmw::subscriptions == 10 && !strcmp(properties[0].name, "engine.temperature"));
     assert(properties[0].interval_ms == 1000 && properties[0].gets == 1);
     for (unsigned i = 0; i < 9; ++i) send(i);
     assert(screen.received == 255);

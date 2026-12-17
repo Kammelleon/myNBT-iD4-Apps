@@ -109,10 +109,29 @@ test('every apps/<id>/app.json names a preview and a license, and an app without
   const root = resolve(__dirname, '../..');
   const apps = discoverApps(root);
   for (const id of ['boost-and-torque', 'boost-sport', 'acceleration-timer', 'trip-and-fuel', 'g-force',
-                    'engine-temperatures', 'tuning-health', 'android-auto-and-carplay']) {
+                    'engine-temperatures', 'tuning-health', 'xdrive', 'android-auto-and-carplay']) {
     const entry = JSON.parse(await fs.readFile(join(root, 'apps', id, 'app.json'), 'utf8'));
     for (const field of ['name', 'description', 'image', 'license']) assert.equal(typeof entry[field], 'string', id + ' ' + field);
     await fs.access(join(root, 'apps', id, 'LICENSE.md'));
     assert.equal(apps.has(id), Boolean(entry.installer), id);
   }
+});
+
+// iDrive registers a page by the id in its manifest; two apps with one id cannot both run
+test('every page app has its own connector id', async () => {
+  const root = resolve(__dirname, '../..');
+  const seen = new Map();
+  for (const id of await fs.readdir(join(root, 'apps'))) {
+    for (const folder of ['page', 'panel']) {
+      const files = await fs.readdir(join(root, 'apps', id, folder)).catch(() => []);
+      for (const file of files.filter(name => name.endsWith('.manifest'))) {
+        const ids = [...(await fs.readFile(join(root, 'apps', id, folder, file), 'utf8')).matchAll(/<id>(\d+)<\/id>/g)];
+        assert.equal(ids.length, 1, file);
+        const etch = ids[0][1];
+        assert.ok(!seen.has(etch), file + ' and ' + seen.get(etch) + ' share id ' + etch);
+        seen.set(etch, file);
+      }
+    }
+  }
+  assert.ok(seen.size >= 8, [...seen.values()].join(', '));
 });

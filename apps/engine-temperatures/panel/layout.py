@@ -9,34 +9,38 @@ from sport_panel import Panel as SportPanel
 
 ROWS = (("COOLANT", 118), ("OIL", 151), ("GEARBOX", 121))
 STATES = (("", WHITE), ("WARMING", WHITE), ("READY", LIGHT), ("TOO HOT", RED))
+# axis labels of the temperature bars and the charge air bar
+SCALES = {"°C": (["40", "70", "100", "130", "160"], ["0", "30", "60", "90"]),
+          "°F": (["104", "158", "212", "266", "320"], ["32", "86", "140", "194"])}
 
 
-def backdrop():
+def backdrop(unit="°C"):
+    bars, air = SCALES[unit]
     image = frame()
     label(image, "ENGINE AND GEARBOX", 142, 17, 20, 3)
     for i, (name, _) in enumerate(ROWS):
         y = 66 + 111*i
         label(image, name, 18, y, 20, 3)
-        label(image, "°C", 674, y, 20)
-        spread(image, ["40", "70", "100", "130", "160"], 18, 694, y+52, 15, 1)
+        label(image, unit, 674, y, 20)
+        spread(image, bars, 18, 694, y+52, 15, 1)
     label(image, "WARM AFTER", 763, 73, 18, 3)
     label(image, "MIN", 989, 73, 20)
     label(image, "CHARGE AIR", 763, 189, 18, 3)
-    label(image, "°C", 1003, 189, 20)
-    spread(image, ["0", "30", "60", "90"], 763, 1020, 237, 15, 1)
+    label(image, unit, 1003, 189, 20)
+    spread(image, air, 763, 1020, 237, 15, 1)
     label(image, "ENGINE", 763, 283, 18, 3)
     return image
 
 
-def split_backdrop():
+def split_backdrop(unit="°C"):
     image = split_frame()
     label(image, "ENGINE AND GEARBOX", 142, 17, 20, 3)
     for i, (name, _) in enumerate(ROWS):
         label(image, name, 18, 74+90*i, 20, 3)
-        label(image, "°C", 640, 74+90*i, 20)
-    spread(image, ["40", "70", "100", "130", "160"], 18, 662, 308, 15, 1)
+        label(image, unit, 640, 74+90*i, 20)
+    spread(image, SCALES[unit][0], 18, 662, 308, 15, 1)
     label(image, "CHARGE AIR", 18, 360, 18, 3)
-    label(image, "°C", 256, 360, 20)
+    label(image, unit, 256, 360, 20)
     label(image, "ENGINE", 340, 360, 18, 3)
     return image
 
@@ -101,6 +105,12 @@ def beside_split_screen(panel):
     panel.move([220], -330, 28)
 
 
+# the same page in Fahrenheit: backdrops with Fahrenheit scales and the trend unit
+def fahrenheit(panel):
+    panel.add(55352, [backdrop("°F"), split_backdrop("°F")])
+    panel.add(55354, [caption("°F/MIN", WHITE)])
+
+
 class Panel(SportPanel):
     def __init__(self):
         super().__init__(Path(__file__).resolve().parents[1] / "page/template.xml")
@@ -120,4 +130,5 @@ class Panel(SportPanel):
         self.place(220, 55041, 763, 288)
         details(self)
         beside_split_screen(self)
+        fahrenheit(self)
         return self.save(target)

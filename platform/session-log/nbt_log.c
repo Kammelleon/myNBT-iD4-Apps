@@ -75,12 +75,13 @@ static int due(struct lines* lines, unsigned long long now, unsigned long long s
 }
 
 static void collect(struct lines* lines, struct nbt_log_ring* ring, unsigned* dropped) {
-    char text[60];
+    char text[80];
     const unsigned all = ring->dropped;
     lines_page(lines, ring);
     lines_reader(lines);
     if (all == *dropped) return;
-    snprintf(text, sizeof text, "log: %u lines left out", all - *dropped);
+    /* the page counts a line it could not keep: busy writer, its minute's budget spent or a full ring */
+    snprintf(text, sizeof text, "log loss source=page dropped=%u total=%u", all - *dropped, all);
     *dropped = all;
     lines_say(lines, text);
 }
