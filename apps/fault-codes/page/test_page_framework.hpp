@@ -2,7 +2,6 @@
 // HMI delegates and reader records for the offline page flow
 #ifndef APPS_FAULT_CODES_PAGE_TEST_PAGE_FRAMEWORK_HPP
 #define APPS_FAULT_CODES_PAGE_TEST_PAGE_FRAMEWORK_HPP
-
 // no other app shares the notice in the fixture
 #define RAM3_APPS_NOTICE "missing/notice"
 #define FAULTS_LIBRARY "fault-library.test"
@@ -113,8 +112,9 @@ bool Reader::start(Kind kind, Unit unit, uint64_t now, uint64_t until) {
     child_ = 1;
     return true;
 }
-
-void Reader::revoke() { fixture::revokes += running() && operation.kind == clear_memory; }
+void Reader::revoke(uint64_t now) {
+    fixture::revokes += running() && operation.kind == clear_memory && now <= operation.until + 50;
+}
 static FILE* record(const char* text) {
     FILE* file = tmpfile();
     assert(file && fputs(text, file) >= 0);

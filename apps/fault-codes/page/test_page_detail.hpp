@@ -63,6 +63,10 @@ static void clearHead() {
     // the engine starting while the clear waits stops the reader before it sends
     bmw::send(0, "{\"RPMSpeed\":800}");
     assert(fixture::revokes == 1);
+    // after the clear's last moment the reader is left to report what the unit answered
+    fixture::advanceTo(fixture::elapsed() + 2100);
+    bmw::send(0, "{\"RPMSpeed\":800}");
+    assert(fixture::revokes == 1);
     fixture::result_text = "fault-codes 1\nop 8 clear 63\nclear 63 cleared\nunit 63 ok 0 -\nend done\n";
     fixture::tick();
     assert(text(result_base + head, 0) == "Fault memory cleared.");

@@ -47,8 +47,9 @@ bool Reader::start(Kind kind, Unit unit, uint64_t now, uint64_t until) {
     return running();
 }
 
-void Reader::revoke() {
-    if (running() && operation.kind == clear_memory) kill(child_, SIGKILL);
+// once the clear's last moment to go out has passed it went out or never will, and the reader's answer counts
+void Reader::revoke(uint64_t now) {
+    if (running() && operation.kind == clear_memory && now <= operation.until + 50) kill(child_, SIGKILL);
 }
 
 ReaderEvent Reader::poll(uint64_t now) {

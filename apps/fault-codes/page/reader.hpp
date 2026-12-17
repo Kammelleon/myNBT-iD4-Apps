@@ -14,7 +14,7 @@ public:
     explicit Reader(uint64_t seed);
     bool start(Kind kind, Unit unit, uint64_t now, uint64_t until = 0);
     // a clear still waiting to be sent stops at once when the car moves or the page closes
-    void revoke();
+    void revoke(uint64_t now);
     ReaderEvent poll(uint64_t now);
     bool progress(Progress& out) const;
     uint64_t started() const { return started_; }
