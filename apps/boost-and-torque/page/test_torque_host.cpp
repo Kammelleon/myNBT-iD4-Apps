@@ -66,7 +66,10 @@ void checkSample() {
     assert(sample.accept("{\"torque\":-2147483648}", max_ms, nm) == 2 && nm == INT_MIN);
     sample.line(torque_line);
     assert(strcmp(torque_line.bytes, "2 18446744073709551615 -2147483648\n") == 0);
-    expect(select(boost_line, torque_line, max_ms).dials[torque], 55000, "-2147483648");
+    expect(select(boost_line, torque_line, max_ms).dials[torque], 55000, "--");
+    assert(sample.accept("{\"torque\":65535}", max_ms, nm) == 3);
+    sample.line(torque_line);
+    expect(select(boost_line, torque_line, max_ms).dials[torque], 55000, "--");
 
     sample.clear();
     sample.line(torque_line);

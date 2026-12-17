@@ -18,8 +18,9 @@ void examples() {
     expect(negative.dials[torque], 55000, "-12");
     const Display clamped = display("0 50000 65535 50000 0\n", "0 50000 2147483647\n");
     expect(clamped.dials[boost], 55040, "5.12");
-    expect(clamped.dials[torque], 55040, "2147483647");
-    expect(display("", "0 50000 -2147483648\n").dials[torque], 55000, "-2147483648");
+    expect(clamped.dials[torque], 55000, "--");
+    expect(display("", "0 50000 -2147483648\n").dials[torque], 55000, "--");
+    expect(display("", "0 50000 2000\n").dials[torque], 55040, "2000");
     expect(display("", "0 50000 8\n").dials[torque], 55001, "8");
     expect(display(" 0\t50000 13120 50000 25600 \r\n", "").dials[boost], 55001, "0.03");
     const Display wide = display("18446744073709551615 50000 19584 50000 25600\n", "18446744073709551615 50000 387\n");
