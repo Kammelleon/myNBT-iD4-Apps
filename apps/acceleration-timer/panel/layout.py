@@ -7,31 +7,41 @@ from draw import frame, font, glyphs, label, split_frame, spread, track, OFF, WH
 from sport_panel import Panel as SportPanel
 
 INTERVALS = ("0–100", "100–200", "80–120")
+# imperial: the same three result slots, the last one the quarter mile
+IMPERIAL = ("0–60", "60–130", "¼ MILE")
+AXES = {"KM/H": ((0, 25), (100, 25), (80, 10)), "MPH": ((0, 15), (60, 17.5), (0, 40))}
 STATUS = (("WAITING", GRAY), ("READY", GRAY), ("RUNNING", LIGHT),
           ("DONE", WHITE), ("DONE · NEW BEST", WHITE), ("ABORTED", RED))
 
 
-def backdrop():
+def backdrop(unit="KM/H"):
     image = frame()
-    label(image, "KM/H", 646, 117, 20, 2)
+    label(image, unit, 646, 117, 20, 2)
     label(image, "SPEED TRACE", 18, 228, 15, 3)
     for text, x in (("LAST", 878), ("BEST", 971)):
         label(image, text, x, 38, 16, 3)
-    label(image, "KM/H · SECONDS", 763, 362, 14, 2, SCALE)
+    label(image, unit + " · SECONDS", 763, 362, 14, 2, SCALE)
     for line in [(18, 334, 693, 334)] + [(763, y, 1020, y) for y in range(52, 341, 96)]:
         ImageDraw.Draw(image).line(line, (255, 255, 255, 36))
     return image
 
 
-def split_backdrop():
+def split_backdrop(unit="KM/H"):
     image = split_frame()
-    label(image, "0–100 KM/H", 142, 21, 20, 3)
-    label(image, "KM/H", 620, 114, 20, 2)
-    spread(image, ["0", "25", "50", "75", "100 KM/H"], 18, 662, 172, 15, 1, False)
+    first = "0–60" if unit == "MPH" else "0–100"
+    label(image, f"{first} {unit}", 142, 21, 20, 3)
+    label(image, unit, 620, 114, 20, 2)
+    spread(image, speeds(AXES[unit][0], unit), 18, 662, 172, 15, 1, False)
     for text, right in (("LAST", 480), ("BEST", 662)):
         label(image, text, right - font(16).getlength(text) - 9, 214, 16, 3)
-    label(image, "0–100", 18, 266, 26, 3, WHITE)
+    label(image, first, 18, 266, 26, 3, WHITE)
     return image
+
+
+# five evenly spaced speeds from start in steps, the last with its unit
+def speeds(scale, unit):
+    start, step = scale
+    return [f"{start+i*step:g}" for i in range(4)] + [f"{start+4*step:g} {unit}"]
 
 
 def caption(text, color, width, spacing=3, right=False):
@@ -80,6 +90,7 @@ def seconds(color):
 
 def results(panel):
     panel.add(55705, (caption(t, c, 76, 1) for t in INTERVALS for c in (GRAY, WHITE)))
+    panel.add(55988, (caption(t, c, 76, 1) for t in IMPERIAL for c in (GRAY, WHITE)))
     panel.add(55711, seconds(WHITE))
     panel.add(55844, seconds(LIGHT))
     for i in range(3):
@@ -89,6 +100,13 @@ def results(panel):
             model = 240+4*i+2*j
             panel.place(model, base+121, 844+90*j, y-42)
             panel.place(model+1, base+132, 899+90*j, y-42)
+
+
+# the images the page shows instead when the units are imperial
+def imperial(panel):
+    panel.add(55980, [backdrop("MPH"), split_backdrop("MPH")])
+    panel.add(55982, (caption(t if "MILE" in t else t+" MPH", GRAY, 200) for t in IMPERIAL))
+    panel.add(55985, (axis(speeds(scale, "MPH")) for scale in AXES["MPH"]))
 
 
 def elapsed(panel, model):
@@ -104,6 +122,7 @@ def generate(panel):
     panel.add(55600, [backdrop()])
     panel.place(200, 55600, 0, 0)
     panel.add(55602, (caption(t+" KM/H", GRAY, 200) for t in INTERVALS))
+    imperial(panel)
     panel.place(201, 55602, 142, 0)
     panel.add(55605, (caption(t, c, 230, right=True) for t, c in STATUS))
     panel.place(202, 55605, 464, 0)
@@ -113,8 +132,7 @@ def generate(panel):
         panel.place(207+i, 55028 if i else 55027, 608-i*30, 57)
     panel.add(55622, track([WHITE]*34+[LIGHT]*6, 683, 34, 8, 3))
     panel.place(210, 55622, 14, 136)
-    panel.add(55663, (axis([str(start+i*step) for i in range(4)]+[f"{start+4*step} KM/H"])
-                      for start, step in ((0, 25), (100, 25), (80, 10))))
+    panel.add(55663, (axis(speeds(scale, "KM/H")) for scale in AXES["KM/H"]))
     panel.place(211, 55663, 18, 177)
     panel.add(55666, (axis(["0", f"{s/2:g}", f"{s} S"]) for s in (5, 10, 20, 30, 60, 120)))
     panel.place(212, 55666, 18, 340)

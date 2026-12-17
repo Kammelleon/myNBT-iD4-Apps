@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// select elapsed tenths, results and trace levels from the sampled run
+// select elapsed tenths, results and trace levels from the sampled run, in km/h or in mph
 #ifndef APPS_ACCELERATION_TIMER_PAGE_TIMER_HPP
 #define APPS_ACCELERATION_TIMER_PAGE_TIMER_HPP
 #include "platform/sport-page/images.hpp"
@@ -7,7 +7,13 @@
 #include "apps/acceleration-timer/acceleration/acceleration.h"
 
 namespace sport_page {
-struct Timer : ImageSet<201, 257> {
+// the images of each unit system: backdrop, split backdrop, interval captions, speed axes and result captions
+struct Art {
+    unsigned backdrop, split, captions, axes, results;
+};
+const Art art[2] = {{55600, 55100, 55602, 55663, 55705}, {55980, 55981, 55982, 55985, 55988}};
+
+struct Timer : ImageSet<200, 258> {
     void elapsed(unsigned model, unsigned ms, bool blank) {
         unsigned tenths = (ms + 50) / 100;
         if (tenths > 999) tenths = 999;
@@ -24,11 +30,12 @@ struct Timer : ImageSet<201, 257> {
         at(model+1) = base + 122 + (ms ? tenths % 10 : 10);
     }
 
-    void split(const AccelerationState& state, int kmh) {
+    void split(const AccelerationState& state, int speed) {
         const AccelerationRun& run = state.runs[ACC_LAUNCH];
         elapsed(252, state.armed ? 0 : run.elapsed_ms, !state.armed && run.phase == ACC_ABORTED);
         at(256) = status(state, run);
-        at(257) = 55101 + level(kmh, 100, 40);
+        at(257) = 55101 + level(speed, acceleration_goal(&state, ACC_LAUNCH)->upper, 40);
+        at(258) = art[state.imperial].split;
     }
 
     static unsigned status(const AccelerationState& state, const AccelerationRun& run) {
@@ -42,7 +49,7 @@ struct Timer : ImageSet<201, 257> {
         const AccelerationPoint& a = run.trace[i-1];
         const AccelerationPoint& b = i < run.count ? run.trace[i] : a;
         const int span = i < run.count ? int(b.elapsed_ms - a.elapsed_ms) : 1;
-        const int delta = (a.kmh - lower)*span + (b.kmh - a.kmh)*int(ms - a.elapsed_ms);
+        const int delta = (a.speed - lower)*span + (b.speed - a.speed)*int(ms - a.elapsed_ms);
         return 2 + level(delta, range*span, 14);
     }
 
@@ -69,18 +76,20 @@ struct Timer : ImageSet<201, 257> {
         unsigned lower, upper;
         const unsigned index = acceleration_view(&state, &lower, &upper);
         const AccelerationRun& run = state.runs[index];
-        at(201) = 55602 + index;
+        const Art& shown = art[state.imperial];
+        at(200) = shown.backdrop;
+        at(201) = shown.captions + index;
         at(202) = status(state, run);
         elapsed(203, state.armed ? 0 : run.elapsed_ms, !state.armed && run.phase == ACC_ABORTED);
         const bool valid = (data.valid & SPORT_KMH) && data.kmh >= 0 && data.kmh <= ACC_MAX_KMH;
-        number(207, 55017, 3, data.kmh, valid);
-        const int kmh = valid ? data.kmh : 0;
-        at(210) = 55622 + level(kmh - int(lower), upper-lower, 40);
-        at(211) = 55663 + index;
+        const int speed = valid ? int(acceleration_speed(&state, data.kmh)) : 0;
+        number(207, 55017, 3, (speed + 5) / 10, valid);
+        at(210) = 55622 + level(speed - int(lower), upper-lower, 40);
+        at(211) = shown.axes + index;
         chart(run, lower, upper-lower, state.armed);
-        split(state, kmh);
+        split(state, speed);
         for (unsigned i = 0; i < ACC_INTERVALS; ++i) {
-            at(237+i) = 55705 + 2*i + (i == index);
+            at(237+i) = shown.results + 2*i + (i == index);
             result(240+4*i, 55711, state.runs[i].last_ms);
             result(242+4*i, 55844, state.runs[i].best_ms);
         }

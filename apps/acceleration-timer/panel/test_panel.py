@@ -24,7 +24,7 @@ def check_layout(images):
     assert models.pop(30) == 56892
     states = tree.findall(".//toolbarHmiState")
     assert [len(s.findall("components/image")) for s in states] == [59]
-    assert [b.get("action") for b in states[0].findall(".//button")] == ["21"]
+    assert [b.get("action") for b in states[0].findall("toolbarComponents/button")] == ["21"]
     assert states[0].find(".//button[@action='21']").get("imageModel") == "30"
     assert set(models) == set(range(200, 259))
     assert check_places(tree, models, images) == {207, 208, 209, 238, *range(240, 248), *range(252, 259)}
@@ -58,10 +58,13 @@ def main():
     archive = PAYLOAD / "AccelerationTimer_ALL_Images.zip"
     assert archive.stat().st_size < 900000
     with ZipFile(archive) as db:
-        assert len(db.namelist()) == 442 and db.testzip() is None
+        assert len(db.namelist()) == 456 and db.testzip() is None
         images = {int(Path(n).stem): Image.open(io.BytesIO(db.read(n))).convert("RGBA") for n in db.namelist()}
     check_layout(images)
     check_images(images)
+    # the mph set has the size of the km/h one and other contents
+    for metric, imperial in ((55600, 55980), (55100, 55981), (55602, 55982), (55663, 55985), (55705, 55988)):
+        assert images[metric].size == images[imperial].size and images[metric] != images[imperial]
     print(len(images), "installed images verified")
 
 

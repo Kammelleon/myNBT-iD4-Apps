@@ -54,11 +54,13 @@ for t in page/test_scales_host page/test_lifecycle_host page/test_faults_host \
     run sport_test
 done
 TIMER="$ROOT/apps/acceleration-timer"
-gcc -std=c99 $F -c "$TIMER/acceleration/acceleration.c" "$TIMER/acceleration/view.c"
-gcc -std=c99 $F "$TIMER/acceleration/test_logic.c" acceleration.o -o test_acceleration
+gcc -std=c99 $F -c "$TIMER/acceleration/acceleration.c" "$TIMER/acceleration/view.c" "$TIMER/acceleration/finish.c"
+gcc -std=c99 $F "$TIMER/acceleration/test_logic.c" acceleration.o view.o finish.o -o test_acceleration
 run test_acceleration </dev/null
+gcc -std=c99 $F "$TIMER/acceleration/test_imperial.c" acceleration.o view.o finish.o -o test_imperial
+run test_imperial
 for t in page/test_timer_host page/test_page_host; do
-    g++ -std=c++11 $F -pthread "$TIMER/$t.cpp" acceleration.o view.o -o timer_test
+    g++ -std=c++11 $F -pthread "$TIMER/$t.cpp" acceleration.o view.o finish.o -o timer_test
     echo "$t"
     run timer_test
 done

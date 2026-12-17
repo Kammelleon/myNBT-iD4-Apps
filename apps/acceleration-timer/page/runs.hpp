@@ -19,9 +19,12 @@ public:
     }
     void blank(unsigned* ids) {
         Timer empty;
-        empty.select(AccelerationState(), SportData());
+        AccelerationState none = AccelerationState();
+        acceleration_units(&none, runs_.imperial);
+        empty.select(none, SportData());
         copy(empty, ids);
     }
+    void units(const units::Choice& choice) { acceleration_units(&runs_, choice.miles); }
     void speed(uint64_t stamp_ms, int kmh, bool valid) { acceleration_sample(&runs_, stamp_ms, kmh, valid); }
     void expire(uint64_t now_ms) { acceleration_expire(&runs_, now_ms); }
     unsigned readings() const { return SPORT_KMH; }
