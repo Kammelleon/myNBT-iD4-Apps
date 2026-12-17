@@ -71,7 +71,8 @@ the head unit and installs them over the ENET cable in a few clicks.
 | <img src="docs/images/acceleration-timer.png" alt="Acceleration Timer" width="420"> | **[Acceleration Timer](apps/acceleration-timer/README.md)**<br>Its own **Vehicle information** entry that times 0–100, 100–200 and 80–120 km/h, with the last and best results. Times them from the road speed in iDrive's car data (CDS `driving.speedActual`). |
 | <img src="docs/images/trip-and-fuel.png" alt="Trip and Fuel" width="420"> | **[Trip and Fuel](apps/trip-and-fuel/README.md)**<br>Live fuel consumption, range, tank level, trip averages and distance, outside and cabin temperatures and battery charge from CDS. |
 | <img src="docs/images/g-force.png" alt="G-Force" width="420"> | **[G-Force](apps/g-force/README.md)**<br>A four-arm g-meter with directional peaks, throttle, steering and brake contact from iDrive CDS. |
-| <img src="docs/images/boost-and-torque.png" alt="Boost and torque" width="420"> | **[Boost and torque](apps/boost-and-torque/README.md)** · *N55B30 only (MEVD17.2)*<br>Boost and torque dials. Boost comes straight from the engine control unit by DID; another control unit's DIDs and scales can be entered in the Manager before installing. |
+| <img src="docs/images/engine-temperatures.png" alt="Temperatures" width="420"> | **[Temperatures](apps/engine-temperatures/README.md)**<br>Coolant and engine oil from iDrive, plus gearbox oil and charge air read by DID from the detected engine and gearbox control units. |
+| <img src="docs/images/boost-and-torque.png" alt="Boost and torque" width="420"> | **[Boost and torque](apps/boost-and-torque/README.md)**<br>Boost and torque dials. Boost comes straight from the engine control unit by DID; the Manager fills in the DIDs and scales of the detected control unit, or you enter them before installing. |
 
 ### In the car
 
@@ -166,7 +167,7 @@ The repository has parts under different licences: overview in [LICENSE.md](LICE
 [NOTICE.md](NOTICE.md).
 
 - **Kamil Bugla's (Kammelleon) parts**: the myNBT Apps Manager, the apps Performance Dashboard, Acceleration Timer, Trip
-  and Fuel, G-Force and Boost and torque, and the code they share. [GNU GPL version 3](LICENSE-GPL-3.0.txt) with an author attribution term
+  and Fuel, G-Force, Temperatures and Boost and torque, and the code they share. [GNU GPL version 3](LICENSE-GPL-3.0.txt) with an author attribution term
   (section 7(b)): every copy of these files, or of a work based on them, must keep the Required Notice below in its
   documentation and in the legal notices it shows.
 - **The bridge board for wireless CarPlay** by Valentin Radu and JayJay3071: GNU GPL version 3.

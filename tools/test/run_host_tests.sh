@@ -69,4 +69,12 @@ g++ -std=c++11 $F -pthread "$ROOT/apps/trip-and-fuel/page/test_window_host.cpp" 
 run window_test
 g++ -std=c++11 $F -pthread "$ROOT/apps/g-force/page/test_force_host.cpp" -o test_force_host
 run test_force_host
+DIDS=-DSPORT_PAGE_CHANNELS=sport::channelCount
+TEMPS="$ROOT/apps/engine-temperatures"
+g++ -std=c++11 $F -pthread $DIDS "$TEMPS/page/test_temperatures_host.cpp" "$TEMPS/reader/files.cpp" -o test_temperatures
+run test_temperatures
+g++ -std=c++11 $F -pthread $DIDS "$TEMPS/page/test_channels_host.cpp" "$TEMPS/reader/files.cpp" -o temps_channels
+run temps_channels
+g++ -std=c++11 $F -pthread "$TEMPS/page/test_replies_host.cpp" -o test_replies
+run test_replies
 echo "all host tests passed"
