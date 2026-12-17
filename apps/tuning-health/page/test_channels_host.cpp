@@ -46,7 +46,25 @@ static void profile() {
     assert(model(46) == 55016 && model(47) == 55015 && model(49) == 55042);
 }
 
+// an intake sensor's raw zero on a profile with the Kelvin offset is no reading, not 273 degrees
+static void wildCharge() {
+    sport::ChannelScale scales[HEALTH_OIL];
+    assert(sport::parseChannels("12 4205 2 0.078125 1 0 0\n12 4AB0 2 0.0390625 1 0 0\n12 58EF 2 0.0005 1 0 0\n"
+                                "12 4AC4 2 0.0005 1 0 0\n12 582C 2 0.00024414 1 0 0\n12 5816 2 0.00024414 1 0 0\n"
+                                "12 4846 2 0.1 1 -273.14 0\n12 4201 2 0.0390625 1 0 0\n", scales, HEALTH_OIL));
+    Health health;
+    health.enter();
+    health.useChannels(scales);
+    health.didReply(HEALTH_CHARGE, 0, 1000);
+    assert(!health.state().values[HEALTH_CHARGE].valid);
+    health.didReply(HEALTH_CHARGE, 65535, 1001);
+    assert(!health.state().values[HEALTH_CHARGE].valid);
+    health.didReply(HEALTH_CHARGE, 3131, 1002);
+    assert(health.state().values[HEALTH_CHARGE].valid && health.state().values[HEALTH_CHARGE].units == 160);
+}
+
 int main() {
     profile();
+    wildCharge();
     puts("Health channels file checks passed");
 }

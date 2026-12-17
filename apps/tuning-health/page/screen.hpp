@@ -14,6 +14,7 @@ public:
     Health() : state_(), ranges_(), loaded_(false) {}
     unsigned first() const { return Models::start; }
     unsigned count() const { return sizeof(Models().ids) / sizeof(unsigned); }
+    const HealthState& state() const { return state_; }
     void enter() {
         state_ = HealthState();
         loaded_ = sport::readChannels(HEALTH_CHANNELS, scales_, HEALTH_OIL);
@@ -88,7 +89,9 @@ private:
             // charge air rounds once to whole degrees, kept in the quarter degrees the state stores
             const double units = i == HEALTH_CHARGE ? 4 * double(int32_t(value < 0 ? value - 0.5 : value + 0.5)) :
                                                       value / unit(i);
-            if (!c.present || (c.bytes < 4 && raw >> (8 * c.bytes)) || units > 2e9 || units < -2e9) {
+            // the charge air field has three cells, so a reading outside what an intake can see shows as missing
+            const bool wild = i == HEALTH_CHARGE && (value < -50 || value > 250);
+            if (!c.present || (c.bytes < 4 && raw >> (8 * c.bytes)) || units > 2e9 || units < -2e9 || wild) {
                 state_.values[i].valid = 0;
                 return false;
             }
