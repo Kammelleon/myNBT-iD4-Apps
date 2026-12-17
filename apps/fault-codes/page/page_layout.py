@@ -32,7 +32,7 @@ def target(state):
 class Layout:
     def __init__(self):
         self.root = ET.Element("pluginApps")
-        app = element(self.root, "pluginApp", applicationType="Multimedia", applicationWeight=203, text=TITLE)
+        app = element(self.root, "pluginApp", applicationType="VehicleInformation", applicationWeight=207, text=TITLE)
         element(app, "entryButton", id=1, action=target(HOME), model=3)
         self.actions = element(app, "actions")
         self.models = element(app, "models")

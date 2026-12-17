@@ -2,7 +2,7 @@
 <!-- scope, operation and build instructions for fault memory -->
 # Fault memory
 
-Open **Multimedia → Fault memory** and select **Read fault memory**. The app reads the engine electronics
+Open **Vehicle information → Fault memory** and select **Read fault memory**. The app reads the engine electronics
 (unit 0x12) through the head unit's MOST diagnostic tunnel and the head unit (0x63) through its local
 diagnostic server at 127.0.0.1:6801. Both paths work without an external adapter when the units respond.
 The app has no gateway route, discovery, broadcasts or other targets.
