@@ -10,12 +10,14 @@ void reportXDrive(const xdrive::Readings& data);
 
 class XDrive : public Screen {
 public:
+    XDrive() : logged_(0) {}
     unsigned first() const { return 200; }
     unsigned count() const { return 37; }
     unsigned readings() const { return 0; }
     void enter() {
         data_ = xdrive::Readings();
         previous_ = data_;
+        logged_ = 0;
     }
     void expire(uint64_t ms) { data_.expire(ms); }
     unsigned wantedDids(uint64_t) const { return data_.wanted(); }
@@ -24,16 +26,25 @@ public:
 
     void select(const SportData&, unsigned* ids) {
         draw(data_, ids);
-        if (previous_.present != data_.present || previous_.refused != data_.refused ||
-            previous_.value[xdrive::Function] != data_.value[xdrive::Function] ||
-            previous_.request() != data_.request() || previous_.source() != data_.source() ||
-            previous_.value[xdrive::Actual] != data_.value[xdrive::Actual]) reportXDrive(data_);
+        const bool status = previous_.present != data_.present || previous_.refused != data_.refused ||
+                            previous_.value[xdrive::Function] != data_.value[xdrive::Function] ||
+                            previous_.request() != data_.request() || previous_.source() != data_.source();
+        // torque alone changes almost every reply; one line per two seconds keeps the log inside its budget
+        const uint64_t at = data_.stamp[xdrive::Actual];
+        const bool torque = previous_.value[xdrive::Actual] != data_.value[xdrive::Actual] &&
+                            (!logged_ || at - logged_ >= torque_log_ms);
+        if (status || torque) {
+            reportXDrive(data_);
+            logged_ = at;
+        }
         previous_ = data_;
     }
     void blank(unsigned* ids) { draw(xdrive::Readings(), ids); }
 
 private:
+    enum { torque_log_ms = 2000 };
     xdrive::Readings data_, previous_;
+    uint64_t logged_;
 
     static unsigned function(const xdrive::Readings& d) {
         using namespace xdrive;

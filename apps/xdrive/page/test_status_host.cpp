@@ -121,8 +121,28 @@ static void record() {
     for (unsigned i = 11; i < 37; ++i) assert(ids[i] == 55040);
 }
 
+// torque alone logs at most every two seconds, a status change at once
+static void torqueLog() {
+    XDrive page;
+    identify(page);
+    unsigned ids[37];
+    const unsigned torque[] = {0x09C502, 0x09C602, 0x09C702, 0x09C802};
+    const uint64_t at[] = {1100, 1600, 3200, 3300};
+    changes = 0;
+    for (unsigned i = 0; i < 4; ++i) {
+        page.didReply(Target, 0x09C4200F, at[i]);
+        page.didReply(Actual, torque[i], at[i]);
+        page.select(SportData(), ids);
+    }
+    assert(changes == 2);
+    page.didReply(Target, 0x09C4E80F, 3400);
+    page.select(SportData(), ids);
+    assert(changes == 3);
+}
+
 int main() {
     independent();
+    torqueLog();
     limits();
     record();
     puts("xDrive identity, independent signals, front axle torque and freshness passed");
