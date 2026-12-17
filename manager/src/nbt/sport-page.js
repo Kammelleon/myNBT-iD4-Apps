@@ -8,16 +8,22 @@ const { LOGGER } = require('./page-logs');
 const { pagePaths } = require('./page-paths');
 const { PageRemote } = require('./page-remote');
 const { validateHelpers } = require('./qnx-program');
+const { CHANNELS } = require('./sport-channels');
 
 const READER = 'nbt_sport';
 // an interrupted display trial matters only until the first sustained visit
 const PROOFS = ['proven', 'proven.tmp', 'displayed', 'displayed.tmp', 'active', 'active.tmp'];
 
 // prefix names the app's files in /fs/ram3, which its reader copy carries as strings
+// channels: the app reads a channels file written from the chosen control unit tables
 // programs: further programs of the app -> the strings each must contain
-function sportPaths(name, prefix, { settings = [], obsolete = [], programs = {} } = {}) {
+function sportPaths(name, prefix, { settings = [], obsolete = [], channels = false, programs = {} } = {}) {
   const helpers = [READER, ...Object.keys(programs)];
   const page = pagePaths(name, prefix, { programs: helpers, settings });
+  if (channels) {
+    page.WRITABLE.push(CHANNELS);
+    page.MANAGED.push(CHANNELS, CHANNELS + '.tmp');
+  }
   page.OBSOLETE.push(...obsolete);
   page.MANAGED.push(...page.OBSOLETE);
   page.FLAGS.push('proven', 'active', 'displayed');
@@ -56,10 +62,13 @@ function validateSportPayload(paths, files, providers, validateIdentity) {
 }
 
 // validatePayload runs every app check before the first command
-function sportRemote(paths, validatePayload) {
+// channels: the app's sportChannels, or null
+function sportRemote(paths, validatePayload, channels = null) {
   const commands = pageCommands(paths);
   const clearActive = "rm -f '" + paths.managedPath('active') + "'";
   commands.delete(clearActive);
+  const settings = channels ? paths.managedPath(CHANNELS) : null;
+  if (settings) for (const verb of ['cat', 'test -L', 'test -f']) commands.add(verb + " '" + settings + "'");
 
   return class SportRemote extends PageRemote {
     #installing = false;
@@ -68,21 +77,39 @@ function sportRemote(paths, validatePayload) {
       super(transport, paths, command => commands.has(command) || (this.#installing && command === clearActive));
     }
 
-    async install(providers, files, log, progress) {
+    async install(providers, files, log, progress, settings) {
       validatePayload(files, providers);
       const snapshot = Object.fromEntries(paths.PAYLOAD.map(name => [name, Buffer.from(files[name])]));
       const imports = new Map(providers);
       this.#installing = true;
       try {
-        await install(this, imports, snapshot, log, progress);
+        await install(this, imports, snapshot, log, progress, settings);
       } finally {
         this.#installing = false;
       }
     }
 
+    prepareSettings(settings) {
+      return channels ? channels.prepare(settings) : null;
+    }
+
+    // no file keeps the reader's and the page's built-in table
+    async writeSettings(prepared) {
+      if (!channels) return;
+      if (prepared) await this.write(CHANNELS, prepared);
+      else await this.remove(CHANNELS);
+    }
+
     // Runs once the new files are in place and before they are armed: the new library proves itself.
     async resetProofs() {
       for (const name of PROOFS) await this.remove(name);
+    }
+
+    // the tables of the installed channels file; null when it is one no choice gives
+    async readChannels() {
+      const linked = await this.exists(settings, '-L');
+      const data = linked || !await this.exists(settings, '-f') ? null : await this.readLog(settings);
+      return channels.match(data === null ? null : data.toString('latin1'));
     }
   };
 }

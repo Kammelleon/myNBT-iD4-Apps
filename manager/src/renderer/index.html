@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="styles.css">
   <script defer src="explain.js"></script>
   <script defer src="disclaimer.js"></script>
+  <script defer src="units.js"></script>
   <script defer src="release-state.js"></script>
   <script defer src="releases.js"></script>
   <script defer src="slots.js"></script>
@@ -47,10 +48,12 @@
           <input name="password" type="password" autocomplete="off">
         </label>
         <button class="primary" id="connect" type="submit">Connect</button>
+        <button type="button" id="detect" hidden data-tip="Reads which engine, gearbox and chassis control units the car has">Detect control units</button>
         <button type="button" id="download-logs" data-tip="Save the logs of all installed apps from the head unit and open the folder" hidden>Download NBT logs</button>
         <button type="button" class="danger" id="restart" hidden>Restart NBT</button>
       </form>
       <p class="connection-state" id="connection-state" data-state="offline" role="status">Not connected</p>
+      <ul class="units" id="units" aria-label="Control units" hidden></ul>
       <p class="found restarted" id="restarted" role="status" hidden>Restart sent. Connect again once the head unit is back.</p>
       <div class="notice" id="connection-notice" role="alert" hidden>
         <strong></strong><span></span>
@@ -107,13 +110,6 @@
       </header>
       <img class="preview" id="app-image" alt="">
 
-      <section class="card settings" id="settings" aria-labelledby="settings-title" hidden>
-        <h2 id="settings-title">Engine control unit values</h2>
-        <p>Used for the next install or update. Change them only if you know your control unit's DIDs.</p>
-        <div class="settings-fields" id="settings-fields"></div>
-        <button type="button" class="quiet" id="settings-reset">Reset to defaults</button>
-      </section>
-
       <section class="card" id="actions" aria-label="Install">
         <section class="releases" id="releases" aria-labelledby="releases-title" hidden>
           <h2 id="releases-title">Version</h2>
@@ -140,6 +136,17 @@
             <div id="slot-list"></div>
           </fieldset>
         </section>
+        <div class="settings" id="settings" aria-labelledby="settings-title" hidden>
+          <h2 id="settings-title">Engine control unit values</h2>
+          <p id="settings-note">Used for the next install or update. Change them only if you know your control unit's DIDs.</p>
+          <div class="settings-fields" id="settings-fields"></div>
+          <label class="profile-choice" id="settings-profile-label" hidden>
+            <span class="label">Fill from a control unit table</span>
+            <select id="settings-profile"><option value="">Choose a table…</option></select>
+          </label>
+          <p class="detected" id="settings-detected" hidden><span></span> <button type="button" class="quiet">Use these values</button></p>
+          <button type="button" class="quiet" id="settings-reset">Reset to defaults</button>
+        </div>
         <div class="buttons">
           <button type="button" class="primary" data-operation="install" id="install">Install</button>
           <button type="button" class="primary" data-operation="check-update" id="update">Check for updates</button>
@@ -155,7 +162,6 @@
           <button type="button" class="close" aria-label="Dismiss">×</button>
         </div>
       </section>
-
 
       <details class="drawer" id="tools">
         <summary>Tools</summary>

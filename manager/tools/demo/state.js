@@ -5,7 +5,8 @@ const CHOICES = {
   start: ['On the head unit (applies on the next Connect)', [
     ['empty', 'Nothing installed'], ['all', 'Everything installed'],
     ['mixed', 'Mixed: installed, incomplete, not installed'], ['off', 'Turned off by the startup guard'],
-    ['idle', 'Installed but not started'], ['unknown', 'Status unavailable']]],
+    ['idle', 'Installed but not started'], ['older', 'An older CarPlay and Android Auto package without slots'],
+    ['unknown', 'Status unavailable']]],
   search: ['Search', [
     ['found', 'Finds 169.254.199.99, port 22'], ['found31', 'Finds 169.254.12.34, port 31'],
     ['none', 'Finds no head unit'], ['nolink', 'No ENET link']]],
@@ -17,6 +18,9 @@ const CHOICES = {
     ['mismatch', 'A file does not copy correctly']]],
   update: ['Check for updates', [
     ['current', 'The head unit has the latest version'], ['older', 'The head unit has an older version']]],
+  identify: ['Detect control units', [
+    ['n55', 'N55 with MEVD17.2, 8HP and xDrive'], ['unknown', 'An engine index not in the table'],
+    ['busy', 'A gauge page holds the tunnel']]],
   phone: ['Android Auto and CarPlay version (applies on the next Connect)', [
     ['older', 'An older release'], ['current', 'The newest release']]],
   internet: ['Internet', [
@@ -81,6 +85,9 @@ const STARTS = {
   mixed: (id, index) => [installed(id), installed(id, { armed: false }), { installed: false, flags: {} }][index % 3],
   off: id => installed(id, { disabled: true }),
   idle: id => installed(id, { idle: true }),
+  older: id => id === 'android-auto-and-carplay' ? { installed: true, selected: 'a', running: null,
+    version: '2026.12.05.2', flags: { armed: false, disabled: false, idle: false, older: true } } :
+    { installed: false, flags: {} },
   unknown: () => ({ error: 'Timeout: the head unit did not answer the status check.' }),
 };
 

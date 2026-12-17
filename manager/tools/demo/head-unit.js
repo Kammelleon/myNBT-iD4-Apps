@@ -3,6 +3,7 @@
 const fs = require('node:fs/promises');
 const { join } = require('node:path');
 const { InstallError } = require('#nbt/errors');
+const { describe, summary, UNITS } = require('#nbt/identify');
 const { settings, installed, intoSlot, startFrom, withoutSlot, restarted, stateOf, setState, wait } = require('./state');
 
 const ENET = { name: 'Ethernet (ENET cable)', address: '169.254.10.20', linkLocal: true };
@@ -71,6 +72,8 @@ function demoApp(app) {
       progress('guard');
       await wait(500);
       const state = installed(app.id);
+      // the values the install would write, shown again by the next status
+      if (options?.dids && app.settingsFields) state.dids = { ...options.dids };
       const before = stateOf(app.id);
       return setState(app.id, app.releases ? intoSlot(state, options?.slot ?? 'a', version,
         { running: before.running ?? null, slots: before.slots }) : state);
@@ -113,6 +116,24 @@ async function search({ signal, onProgress, log, localAddress }) {
   return null;
 }
 
+// pretend F150 answers; the names come from the same table and code as on a real head unit
+async function identifyUnits(_session, _binary, log) {
+  log('[demo] control unit detection, nothing is sent');
+  if (settings.identify === 'busy') {
+    await wait(600);
+    throw new InstallError('A gauge page is reading the car right now. Close it in iDrive and try again.');
+  }
+  const answers = { 12: settings.identify === 'unknown' ? '0F1D40' : '0F13F0', 18: '0F14B0', 19: '0F1480', 29: '0F1060' };
+  const units = [];
+  for (const ecu of UNITS) {
+    await wait(500);
+    const unit = describe(ecu, answers[ecu] ? { index: answers[ecu] } : null);
+    log(summary(unit));
+    units.push(unit);
+  }
+  return units;
+}
+
 async function restart(_session, _localAddress, log) {
   log('[demo] restart signal, nothing is sent');
   await wait(1200);
@@ -131,4 +152,4 @@ async function connect({ host, port, user }, log, onClose) {
   return { close: () => { clearTimeout(timer); dropSession = () => {}; } };
 }
 
-module.exports = { adapters, connect, demoApp, restart, search };
+module.exports = { adapters, connect, demoApp, identifyUnits, restart, search };

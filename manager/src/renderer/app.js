@@ -19,6 +19,8 @@ const updates = new Set();
 // values typed for an app stay until it is installed or the head unit changes; until then the fields show the head
 // unit's values, then the defaults
 const editedSettings = new Map();
+// per app, the fields the user set by hand; detection fills only the others
+const userKeys = new Map();
 let apps = [];
 let selected;
 let connected = false;
@@ -47,12 +49,12 @@ function summary(state, app) {
   if (state.flags?.rejected) return 'Repair required';
   if (state.flags?.disabled) return 'Turned off';
   if (!state.installed) return 'Not installed';
+  if (state.flags?.older) return 'Older package';
   // install writes armed last, so a folder without it is an install or uninstall that did not finish
   if (!state.flags?.armed) return 'Incomplete';
   if (state.flags?.idle) return 'Not started';
   return app && releases.state(app, state.version) === 'older' ? 'Update available' : 'Installed';
 }
-
 
 function render() {
   window.managerUpdate.show(busy);
@@ -74,11 +76,13 @@ function render() {
   byId('search').setAttribute('aria-busy', String(searching));
   byId('search').dataset.tip = searching ? 'Stop the search' : 'Search the ENET network (169.254.x.x) for the head unit';
   byId('connect').textContent = connected ? 'Disconnect' : 'Connect';
-  byId('restart').hidden = byId('download-logs').hidden = !connected;
-  for (const input of byId('settings-fields').querySelectorAll('input')) input.disabled = busy;
+  byId('restart').hidden = byId('download-logs').hidden = byId('detect').hidden = !connected;
+  if (!connected) window.controlUnits.clear();
+  for (const input of byId('settings-fields').querySelectorAll('input, select')) input.disabled = busy;
+  byId('settings-profile').disabled = busy;
   if (descriptor?.settingsFields && !editedSettings.has(descriptor.id)) fillSettings(descriptor, savedSettings(descriptor));
   byId('settings-reset').disabled = busy;
-  byId('restart').disabled = byId('download-logs').disabled = busy;
+  byId('restart').disabled = byId('download-logs').disabled = byId('detect').disabled = busy;
   byId('connect').classList.toggle('primary', !connected);
   for (const input of form.querySelectorAll('input, select')) input.disabled = busy || connected;
   byId('app').hidden = !descriptor;
@@ -397,6 +401,7 @@ form.addEventListener('submit', async event => {
       states.clear();
       updates.clear();
       editedSettings.clear();
+      userKeys.clear();
       byId('progress').hidden = true;
       message();
       connectionState('offline', 'Not connected');
@@ -421,6 +426,7 @@ form.addEventListener('submit', async event => {
     states.clear();
     updates.clear();
     editedSettings.clear();
+    userKeys.clear();
     for (const [id, state] of Object.entries(result)) states.set(id, state);
     connected = true;
     connectionState('connected', 'Connected');
@@ -451,6 +457,18 @@ function confirmed(name) {
     dialog.showModal();
   });
 }
+
+byId('detect').addEventListener('click', async () => {
+  if (busy || !connected) return;
+  busy = true;
+  render();
+  try {
+    await window.controlUnits.run();
+  } finally {
+    busy = false;
+    render();
+  }
+});
 
 async function removeSlot(slot) {
   const entries = appState().slots;
@@ -498,6 +516,7 @@ byId('restart').addEventListener('click', async () => {
     states.clear();
     updates.clear();
     editedSettings.clear();
+    userKeys.clear();
     byId('progress').hidden = true;
     message();
     connectionState('offline', 'Not connected');
@@ -672,6 +691,7 @@ api.onDisconnect(() => {
   states.clear();
   updates.clear();
   editedSettings.clear();
+  userKeys.clear();
   connectionState('error', 'Connection lost');
   notice('SSH error: Connection lost.');
   render();
@@ -687,14 +707,14 @@ function savedSettings(app) {
 }
 
 function fillSettings(app, values) {
-  for (const input of byId('settings-fields').querySelectorAll('input')) {
+  for (const input of byId('settings-fields').querySelectorAll('input, select')) {
     if (input.name in values && input.value !== values[input.name]) input.value = values[input.name];
   }
 }
 
 function settingValues(app) {
   const values = {};
-  for (const input of byId('settings-fields').querySelectorAll('input')) values[input.name] = input.value.trim();
+  for (const input of byId('settings-fields').querySelectorAll('input, select')) values[input.name] = input.value.trim();
   return app.settingsFields.every(({ key }) => key in values) ? values :
     Object.fromEntries(app.settingsFields.map(({ key, value }) => [key, value]));
 }
@@ -702,6 +722,9 @@ function settingValues(app) {
 function showSettings(app) {
   const fields = byId('settings-fields');
   byId('settings').hidden = !app.settingsFields;
+  byId('settings-title').textContent = app.settingsTitle ?? 'Engine control unit values';
+  byId('settings-note').textContent = app.settingsNote ??
+    'Used for the next install or update. Change them only if you know your control unit\'s DIDs.';
   fields.replaceChildren();
   if (!app.settingsFields) return;
   const current = editedSettings.get(app.id) ?? savedSettings(app);
@@ -715,19 +738,84 @@ function showSettings(app) {
     hint.setAttribute('aria-label', 'About ' + field.label);
     hint.dataset.tip = field.tip;
     title.append(field.label, hint);
-    const input = document.createElement('input');
+    // a field with options is a choice, such as a control unit table
+    const input = document.createElement(field.options ? 'select' : 'input');
+    for (const option of field.options ?? []) input.append(new Option(option.label, option.value));
     input.name = field.key;
     input.value = current[field.key] ?? field.value;
-    input.spellcheck = false;
-    input.autocomplete = 'off';
-    input.addEventListener('input', () => {
+    if (!field.options) {
+      input.spellcheck = false;
+      input.autocomplete = 'off';
+    }
+    input.addEventListener(field.options ? 'change' : 'input', () => {
       editedSettings.set(app.id, settingValues(app));
+      userKeys.set(app.id, new Set([...(userKeys.get(app.id) ?? []), field.key]));
+      showDetected(app);
       render();
     });
     label.append(title, input);
     fields.append(label);
   }
+  showDetected(app);
+  showProfileChoice(app);
 }
+
+function showProfileChoice(app) {
+  const select = byId('settings-profile');
+  byId('settings-profile-label').hidden = !app.profileChoices?.length;
+  select.replaceChildren(select.options[0]);
+  select.value = '';
+  for (const [index, choice] of (app.profileChoices ?? []).entries()) {
+    select.append(new Option(choice.name + ' (' + choice.table + ')', String(index)));
+  }
+  select.onchange = () => {
+    // the placeholder keeps the values in the form
+    if (busy || select.value === '') return;
+    const choice = app.profileChoices[Number(select.value)];
+    if (!choice) return;
+    editedSettings.set(app.id, { ...choice.settings });
+    userKeys.set(app.id, new Set(Object.keys(choice.settings)));
+    fillSettings(app, choice.settings);
+    render();
+  };
+}
+
+// the values of the detected control unit, offered and never applied without a click
+function showDetected(app) {
+  const note = byId('settings-detected');
+  const suggestion = window.controlUnits.suggestions?.[app.id];
+  note.hidden = !suggestion;
+  if (!suggestion) return;
+  const used = Object.entries(suggestion.settings).every(([key, value]) => settingValues(app)[key] === value);
+  note.querySelector('span').textContent = (used ? 'Using the values of the detected ' : 'Detected ') + suggestion.name +
+    ' (table ' + suggestion.table + ')' + (used ? '.' : ': ' + Object.values(suggestion.settings).join(' '));
+  note.querySelector('button').hidden = used;
+  note.querySelector('button').onclick = () => {
+    if (busy) return;
+    editedSettings.set(app.id, { ...settingValues(app), ...suggestion.settings });
+    userKeys.delete(app.id);
+    fillSettings(app, suggestion.settings);
+    showDetected(app);
+    render();
+  };
+}
+
+// detected values replace the defaults of every app the user has not edited by hand
+document.addEventListener('control-units', () => {
+  for (const [id, suggestion] of Object.entries(window.controlUnits.suggestions ?? {})) {
+    const app = apps.find(entry => entry.id === id);
+    if (!app?.settingsFields) continue;
+    const manual = userKeys.get(id) ?? new Set();
+    const detected = Object.entries(suggestion.settings).filter(([key]) => !manual.has(key));
+    if (!detected.length) continue;
+    editedSettings.set(id, { ...(editedSettings.get(id) ?? savedSettings(app)), ...Object.fromEntries(detected) });
+  }
+  const app = apps.find(({ id }) => id === selected);
+  if (app?.settingsFields) {
+    fillSettings(app, editedSettings.get(app.id) ?? savedSettings(app));
+    showDetected(app);
+  }
+});
 
 byId('settings-reset').addEventListener('click', () => {
   const app = apps.find(({ id }) => id === selected);
@@ -735,7 +823,9 @@ byId('settings-reset').addEventListener('click', () => {
   // the defaults count as typed values, so the next install writes them
   const defaults = Object.fromEntries(app.settingsFields.map(({ key, value }) => [key, value]));
   editedSettings.set(app.id, defaults);
+  userKeys.set(app.id, new Set(Object.keys(defaults)));
   fillSettings(app, defaults);
+  showDetected(app);
   render();
 });
 

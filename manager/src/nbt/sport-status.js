@@ -6,7 +6,7 @@ const { check } = require('./page-install');
 const { removeLogs, saveLogs } = require('./page-logs');
 const { sportRemote } = require('./sport-page');
 
-function sportStatus(paths) {
+function sportStatus(paths, channels = null) {
   const { FLAGS, LIBRARY, MANAGED, MANIFEST, NAME, managedPath } = paths;
 
   async function status(nbt, log = console.log) {
@@ -23,7 +23,8 @@ function sportStatus(paths) {
     // as on the head unit, a display proof outweighs the attempt left next to it by a power cut
     const interrupted = flags.active && !flags.displayed;
     const proven = installed && flags.armed && flags.proven && !flags.disabled && !interrupted;
-    return { installed, flags, proven };
+    const dids = channels && installed ? await nbt.readChannels() : null;
+    return { installed, flags, proven, ...(dids && { dids }) };
   }
 
   async function uninstall(nbt, log = console.log) {
@@ -55,15 +56,17 @@ async function stageSport(paths, loadPayload, source, target) {
 }
 
 // what the Apps Manager calls for an app with a Sport page
-function sportDescriptor(paths, loadPayload, validatePayload) {
-  const SportRemote = sportRemote(paths, validatePayload);
+function sportDescriptor(paths, loadPayload, validatePayload, channels = null) {
+  const SportRemote = sportRemote(paths, validatePayload, channels);
   return {
     fileCount: paths.PAYLOAD.length,
     remote: transport => new SportRemote(transport),
     loadPayload,
-    install: (nbt, ...args) => nbt.install(...args),
+    ...(channels && { settingsFields: channels.settingsFields, settingsTitle: channels.settingsTitle,
+      settingsNote: channels.settingsNote, fromProfile: channels.fromProfile, manualChoices: false }),
+    install: (nbt, providers, files, log, progress, settings) => nbt.install(providers, files, log, progress, settings),
     check,
-    ...sportStatus(paths),
+    ...sportStatus(paths, channels),
   };
 }
 

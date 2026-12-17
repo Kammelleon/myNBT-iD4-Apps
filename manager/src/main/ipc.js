@@ -10,13 +10,18 @@ const { discoverApps } = require('./apps');
 const { checkPageUpdate } = require('#nbt/page-update');
 const { exclusive, removal } = require('#nbt/operations');
 const { restartHeadUnit } = require('#nbt/restart');
+const { identify } = require('#nbt/identify');
+const { choices, profilesFor, suggestions } = require('#nbt/profiles');
 const { releaseStore } = require('./releases');
 const { silent } = require('./session-log');
 const { downloadLogs } = require('./download-logs');
 const { RELEASES_PAGE } = require('./updater');
 
+const pick = (object, keys) => Object.fromEntries(keys.map(key => [key, object[key]]));
+
 function registerHandlers({ root, payload, userData, apps = discoverApps(root), connectHeadUnit = connect,
   findHeadUnit = discover, adapters = listAdapters, restart = restartHeadUnit, lock = exclusive, manage = removal,
+  identifyUnits = identify,
   downloads = releaseStore({ folder: join(userData, 'packages'), fetch: (url, options) => net.fetch(url, options) }),
   updates = null, quit = () => {}, journal = silent }) {
   const consent = consentStore(userData);
@@ -61,11 +66,11 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
     consent: await consent.read(),
     version: require(join(root, 'package.json')).version,
     host: DEFAULT_HOST,
-    apps: [...apps.values()].map(({ id, name, description, image, engine, controlUnit, settingsFields, fileCount,
-      payloadFolder, releases, authors, project, updated }) => ({
-      releases, id, name, description, image, engine, controlUnit, settingsFields, payloadFolder,
-      authors, project, updated,
-      fileCount: typeof fileCount === 'function' ? fileCount(join(payload, payloadFolder ?? id)) : fileCount,
+    apps: [...apps.values()].map(app => ({
+      ...pick(app, ['id', 'name', 'description', 'image', 'engine', 'controlUnit', 'settingsFields', 'settingsTitle', 'settingsNote', 'payloadFolder',
+        'authors', 'project', 'updated', 'releases']),
+      profileChoices: choices(app),
+      fileCount: typeof app.fileCount === 'function' ? app.fileCount(join(payload, app.payloadFolder ?? app.id)) : app.fileCount,
     })),
   }));
 
@@ -202,6 +207,13 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
     // the head unit goes down now; close the session so its loss is not reported as an error
     if (transport === session) transport = null;
     session.close();
+  }, true);
+
+  handle('installer:identify', async (_args, { log }) => {
+    const session = transport;
+    if (!session) throw new InstallError('Connect to the head unit first.');
+    const units = await lock(session, () => identifyUnits(session, join(payload, 'identify', 'nbt_identify'), log), log);
+    return { units, suggestions: suggestions(apps, profilesFor(units)) };
   }, true);
 
   handle('installer:consent', async ({ checks }) => {

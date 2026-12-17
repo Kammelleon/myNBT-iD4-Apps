@@ -1,0 +1,92 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// control unit identification against a pretend head unit shell
+const assert = require('node:assert/strict');
+const fs = require('node:fs/promises');
+const { join } = require('node:path');
+const { test } = require('node:test');
+const { identify, parseRecord } = require('#nbt/identify');
+
+const record = (channel, raw, refused = 0) => {
+  const pairs = Array.from({ length: 5 }, (_, i) => i === channel && raw !== null ? '1234 ' + raw : '0 0');
+  return 'S3 ' + refused + ' ' + pairs.join(' ') + '\n';
+};
+
+function headUnit(answers, failing = /^$/) {
+  const files = new Map();
+  const commands = [];
+  const reply = (command, check, code, stdout = '', stderr = '') => {
+    if (check && code !== 0) throw new Error('Command failed (' + code + '): ' + command);
+    return { code, stdout: Buffer.from(stdout), stderr: Buffer.from(stderr) };
+  };
+  const session = {
+    async execute(command, { stdin, check }) {
+      commands.push(command);
+      if (failing.test(command)) return reply(command, check, 1);
+      const write = /^cat > '(.+)'$/.exec(command);
+      if (write) { files.set(write[1], stdin); return reply(command, check, 0); }
+      const read = /^cat '(.+)'$/.exec(command);
+      if (read) return { code: 0, stdout: files.get(read[1]), stderr: Buffer.alloc(0) };
+      const once = / --once (\d+)$/.exec(command);
+      if (once) {
+        const [code, text] = answers[Math.log2(Number(once[1]))] ?? [8, ''];
+        return reply(command, check, code, text, 'nbt_sport exit=' + code + '\n');
+      }
+      if (/^chmod|^rm/.test(command)) return reply(command, check, 0);
+      throw new Error('unexpected ' + command);
+    },
+  };
+  return { session, commands };
+}
+
+async function binary(t) {
+  const folder = await fs.mkdtemp(join(__dirname, 'identify-'));
+  t.after(() => fs.rm(folder, { force: true, recursive: true }));
+  const path = join(folder, 'nbt_identify');
+  await fs.writeFile(path, 'program');
+  return path;
+}
+
+test('names known units, keeps unknown indexes and marks units that do not answer', async t => {
+  const { session, commands } = headUnit({
+    0: [0, record(0, 0x0F13F0)], 1: [0, record(1, 0x0F99A0)], 3: [0, record(3, null, 8)],
+  });
+  const lines = [];
+  const units = await identify(session, await binary(t), line => lines.push(line));
+  assert.deepEqual(units.map(unit => unit.status), ['known', 'unknown', 'none', 'none', 'none']);
+  assert.equal(units[0].table, 'MEVD172');
+  assert.equal(units[0].engine, 'N55');
+  assert.equal(units[1].index, '0F99A0');
+  assert.ok(lines.includes('Engine: MEVD17.2 (N55), index 0F13F0'));
+  assert.equal(commands.at(-1), "rm -f '/fs/ram3/ecu-identify' '/fs/ram3/ecu-identify.tmp'");
+});
+
+test('stops when another reader holds the tunnel and still removes the program', async t => {
+  const { session, commands } = headUnit({ 0: [7, ''] });
+  await assert.rejects(identify(session, await binary(t), () => {}), /gauge page is reading/);
+  assert.equal(commands.at(-1), "rm -f '/fs/ram3/ecu-identify' '/fs/ram3/ecu-identify.tmp'");
+  for (const [answer, error] of [[[3, ''], /exit 3/], [[5, ''], /exit 5/], [[9, ''], /exit 9/], [[0, 'MOST noise'], /unreadable/]]) {
+    const broken = headUnit({ 1: answer });
+    await assert.rejects(identify(broken.session, await binary(t), () => {}), error);
+    assert.equal(broken.commands.filter(command => command.includes('--once')).length, 2);
+  }
+});
+
+test('a failed upload never starts a reader and the files are removed', async t => {
+  for (const step of [/^chmod/, /^cat > /]) {
+    const { session, commands } = headUnit({}, step);
+    await assert.rejects(identify(session, await binary(t), () => {}), /Command failed/);
+    assert.ok(!commands.some(command => command.includes('--once')));
+    assert.equal(commands.at(-1), "rm -f '/fs/ram3/ecu-identify' '/fs/ram3/ecu-identify.tmp'");
+  }
+  const lines = [];
+  const removal = headUnit({}, /^rm/);
+  await identify(removal.session, await binary(t), line => lines.push(line));
+  assert.ok(lines.includes('Could not remove /fs/ram3/ecu-identify (exit 1).'));
+});
+
+test('refuses malformed records', () => {
+  assert.equal(parseRecord('S3 0 1 2\n', 0), null);
+  assert.equal(parseRecord('S2 ' + record(0, 1).slice(3), 0), null);
+  assert.equal(parseRecord(record(0, 'x'), 0), null);
+  assert.deepEqual(parseRecord(record(2, 0x0F1480), 2), { index: '0F1480' });
+});

@@ -9,7 +9,7 @@ const { discoverApps } = require('#main/apps');
 const { CHOICES, settings, resetHeadUnit } = require('./state');
 const { demoDownloads } = require('./downloads');
 const { demoUpdates } = require('./updates');
-const { adapters, connect, demoApp, restart, search } = require('./head-unit');
+const { adapters, connect, demoApp, identifyUnits, restart, search } = require('./head-unit');
 
 const root = process.cwd();
 const userData = join(app.getPath('temp'), 'mynbt-apps-manager-demo');
@@ -68,7 +68,7 @@ app.whenReady().then(() => {
       status: () => entry.status(session, log),
       write: (operation, action) => operation === 'uninstall' ? entry.uninstall(session, log) : action(),
     }),
-    adapters, findHeadUnit: search, connectHeadUnit: connect, restart });
+    adapters, findHeadUnit: search, connectHeadUnit: connect, restart, identifyUnits });
   const { window, loaded } = openWindow(root);
   window.on('page-title-updated', event => event.preventDefault());
   window.setTitle(TITLE);

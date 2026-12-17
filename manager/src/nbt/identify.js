@@ -1,0 +1,78 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// names the control units: a one-shot reader in RAM reads F150 of each one, the BMW group table names the index
+const fs = require('node:fs/promises');
+const { InstallError } = require('./errors');
+const { put } = require('./put');
+const TABLE = require('../../../platform/ecu-identify/variants.json');
+
+const REMOTE = '/fs/ram3/ecu-identify';
+// the channel order of platform/ecu-identify/files.cpp
+const UNITS = ['12', '18', '19', '29', '1C'];
+const EMPTY = Buffer.alloc(0);
+// reader exit codes: 7 another reader holds the tunnel, 8 no reply in time; any other failure, the head unit's
+// own refusal (9) included, leaves the tunnel in an unknown state, so the scan stops
+const LOCKED = 7;
+const NO_ANSWER = [8];
+
+// "S3 <refused> <time> <raw> ..." with one pair per channel
+function parseRecord(text, channel) {
+  const parts = text.trim().split(/\s+/);
+  if (parts[0] !== 'S3' || parts.length !== 2 + 2 * UNITS.length || !parts.every((p, i) => !i || /^\d+$/.test(p))) {
+    return null;
+  }
+  if (Number(parts[1]) & (1 << channel)) return { refused: true };
+  if (parts[2 + 2 * channel] === '0') return null;
+  return { index: Number(parts[3 + 2 * channel]).toString(16).toUpperCase().padStart(6, '0') };
+}
+
+function describe(ecu, reading) {
+  const unit = { ecu, unit: TABLE.units[ecu] };
+  if (!reading?.index) return { ...unit, status: 'none' };
+  const variant = TABLE.variants.find(entry => entry.ecu === ecu && entry.index === reading.index);
+  if (!variant) return { ...unit, status: 'unknown', index: reading.index };
+  return { ...unit, status: 'known', index: reading.index, table: variant.table, name: variant.name,
+    ...(variant.engine ? { engine: variant.engine } : {}) };
+}
+
+function summary(unit) {
+  if (unit.status === 'none') return unit.unit + ': no answer';
+  if (unit.status === 'unknown') return unit.unit + ': index ' + unit.index + ' (not in the table)';
+  return unit.unit + ': ' + unit.name + (unit.engine ? ' (' + unit.engine + ')' : '') + ', index ' + unit.index;
+}
+
+async function scan(run, log) {
+  const units = [];
+  for (const [channel, ecu] of UNITS.entries()) {
+    const { code, stdout, stderr } = await run(REMOTE + ' --once ' + (1 << channel), { check: false, maxOutput: 4096 });
+    const detail = stderr.toString('latin1').trim().split('\n')[0];
+    if (detail) log('nbt_identify ' + ecu + ': ' + detail);
+    if (code === LOCKED) throw new InstallError('A gauge page is reading the car right now. Close it in iDrive and try again.');
+    const reading = code === 0 ? parseRecord(stdout.toString('latin1'), channel) : null;
+    if (code === 0 && !reading) throw new InstallError('The control unit reader gave an unreadable answer.');
+    if (code !== 0 && !NO_ANSWER.includes(code)) {
+      throw new InstallError('The car\'s diagnostic link did not answer clearly (exit ' + code + '). Detection stopped.');
+    }
+    const unit = describe(ecu, reading);
+    log(summary(unit));
+    units.push(unit);
+  }
+  return units;
+}
+
+async function identify(session, binary, log) {
+  const run = (command, options = {}) => session.execute(command, { stdin: EMPTY, timeout: 30, check: true, ...options });
+  const data = await fs.readFile(binary);
+  try {
+    await put(run, data, REMOTE, '755');
+    return await scan(run, log);
+  } finally {
+    try {
+      const { code } = await run("rm -f '" + REMOTE + "' '" + REMOTE + ".tmp'", { check: false });
+      if (code !== 0) log('Could not remove ' + REMOTE + ' (exit ' + code + ').');
+    } catch {
+      log('Could not confirm the removal of ' + REMOTE + '. Restarting the head unit clears it.');
+    }
+  }
+}
+
+module.exports = { UNITS, describe, identify, parseRecord, summary };
