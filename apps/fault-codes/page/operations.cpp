@@ -1,19 +1,23 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // dispatching operations and publishing only complete results
 #include "apps/fault-codes/page/page.hpp"
-#include "apps/fault-codes/page/runtime_paths.hpp"
+#include "apps/fault-codes/page/journal.hpp"
 #include <string.h>
 
 namespace faults {
 void Page::startRead(uint64_t now) {
-    if (reader_.running()) return;
+    if (reader_.running()) {
+        journal::say("scan ignored action=read reason=reader_running op=%llu",
+                     (unsigned long long)reader_.operation.id);
+        return;
+    }
     detail_origin_ = 0;
     show_units_ = false;
     memset(units_, 0, sizeof units_);
     for (unsigned i = 0; i < all; ++i) permission_.read(Unit(i), missing, 0);
     const bool started = reader_.start(read_memory, all, now);
     strcpy(read_line_, started ? "Starting diagnostic reader ..." : "Could not start the diagnostic reader.");
-    log(started ? "read started" : "read launch failed");
+    journal::launch(reader_.operation, read_memory, all, started);
 }
 
 void Page::startClear(Unit unit, uint64_t now) {
@@ -21,17 +25,17 @@ void Page::startClear(Unit unit, uint64_t now) {
     const char* blocked = permission_.take(unit, now, reader_.running());
     if (blocked) {
         strcpy(message, blocked);
-        log("clear blocked");
+        journal::blocked(unit, blocked);
     } else if (!reader_.start(clear_memory, unit, now)) {
         strcpy(message, "Could not start the diagnostic reader.");
-        log("clear launch failed");
+        journal::launch(reader_.operation, clear_memory, unit, false);
     } else {
         permission_.started(unit, now);
         detail_origin_ = 0;
         memset(&units_[unit], 0, sizeof units_[unit]);
         forgetLists();
         strcpy(message, "Starting diagnostic reader ...");
-        log("clear started");
+        journal::launch(reader_.operation, clear_memory, unit, true);
     }
 }
 
@@ -54,17 +58,18 @@ void Page::apply(ReaderEvent event) {
     const bool read = operation.kind == read_memory;
     char* message = read ? read_line_ : clear_line_[operation.unit];
     const size_t capacity = sizeof read_line_;
+    const uint64_t now = page_runtime::now_ms(), elapsed = now > reader_.started() ? now - reader_.started() : 0;
     switch (event) {
     case timed_out:
         strcpy(message, read ? "The reader did not finish within 120 seconds." : unknown_clear);
-        log("reader timed out");
+        journal::unresolved(operation, "page_timeout", elapsed);
         return;
     case invalid_result:
         strcpy(message, read ? "No complete result from the diagnostic reader." : unknown_clear);
-        log("reader result missing or invalid");
+        journal::unresolved(operation, "no_valid_result", elapsed);
         return;
     default:
-        log("reader result accepted");
+        journal::result(operation, result, elapsed);
     }
     if (result.ending == locked) strcpy(message, "The diagnostic reader is busy.");
     else if (result.ending == failed)
