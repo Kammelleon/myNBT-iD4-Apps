@@ -25,7 +25,10 @@ function parseRecord(text, channel) {
   }
   if (Number(parts[1]) & (1 << channel)) return { refused: true };
   if (parts[2 + 2 * channel] === '0') return null;
-  return { index: Number(parts[3 + 2 * channel]).toString(16).toUpperCase().padStart(6, '0') };
+  // the index is the reply's first three bytes, as the fault reader takes it; a longer reply keeps them in front
+  let value = Number(parts[3 + 2 * channel]);
+  while (value > 0xFFFFFF) value = Math.floor(value / 256);
+  return { index: value.toString(16).toUpperCase().padStart(6, '0') };
 }
 
 function describe(ecu, reading) {

@@ -98,4 +98,6 @@ test('refuses malformed records', () => {
   assert.equal(parseRecord('S2 ' + record(0, 1).slice(3), 0), null);
   assert.equal(parseRecord(record(0, 'x'), 0), null);
   assert.deepEqual(parseRecord(record(2, 0x0F1480), 2), { index: '0F1480' });
+  // a fourth byte after the index does not change it, as in the fault reader
+  assert.deepEqual(parseRecord(record(1, 0x0F13F007), 1), { index: '0F13F0' });
 });
