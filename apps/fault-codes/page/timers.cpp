@@ -42,7 +42,7 @@ void Page::prove() {
     pthread_mutex_lock(&lock_);
     if (!closing_ && !proof_done_ && elapsed(proof_delay_ms)) {
         proof_done_ = true;
-        log(page_guard::prove(guard_paths) ? "proof: attempt removed" : "proof: unlink failed");
+        faults::prove();
     }
     pthread_mutex_unlock(&lock_);
 }

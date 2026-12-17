@@ -95,8 +95,13 @@ extern "C" int __wrap_pthread_mutex_lock(pthread_mutex_t* mutex) {
     return __real_pthread_mutex_lock(mutex);
 }
 
+// the proof's attempt is counted; the proven marker's temporary goes to the real call
+extern "C" int __real_unlink(const char* path);
 extern "C" int __wrap_unlink(const char* path) {
-    assert(strstr(path, "/FaultCodes/attempt"));
+    if (!strstr(path, "/FaultCodes/attempt")) {
+        assert(strstr(path, "/FaultCodes/proven"));
+        return __real_unlink(path);
+    }
     ++fixture::proofs;
     return 0;
 }

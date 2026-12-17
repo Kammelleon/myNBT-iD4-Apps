@@ -8,10 +8,7 @@
 namespace faults {
 static bmw::PluginApp* create(bmw::IDispatcher& dispatcher, const char* name,
                               const bmw::Bundle& params, const bmw::Bundle& config) {
-    const char* decision;
-    const bool allowed = page_guard::allow(guard_paths, decision);
-    log(decision);
-    if (!allowed) return 0;
+    if (!allow()) return 0;
     void* memory = malloc(sizeof(Page));
     Page* page = memory ? new (memory) Page(dispatcher, name, params, config) : 0;
     if (!page || !page->start()) {

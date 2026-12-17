@@ -15,8 +15,25 @@ const page_guard::Paths guard_paths = {
     FAULTS_HOME "/disabled", FAULTS_HOME "/disabled.tmp", RAM3_FAULTS_PAGE_LOG ".loaded",
     "/fs/usb0/disable_aacp.txt", "/fs/usb1/disable_aacp.txt"
 };
+const char proven_path[] = FAULTS_HOME "/proven";
+const char proven_tmp[] = FAULTS_HOME "/proven.tmp";
 #undef FAULTS_HOME
 
 inline void log(const char* message) { page_runtime::log(RAM3_FAULTS_PAGE_LOG, message); }
+
+// An installation proves its start once, so a later short drive leaves no attempt behind.
+inline bool allow() {
+    const char* decision;
+    const bool allowed = access(proven_path, F_OK) == 0 ? page_guard::allow_proven(guard_paths, decision) :
+                                                           page_guard::allow(guard_paths, decision);
+    log(decision);
+    return allowed;
+}
+
+inline void prove() {
+    // the proof comes before its attempt goes, so a power cut between the two leaves the proof
+    if (!page_guard::mark(guard_paths.directory, proven_path, proven_tmp)) log("proof: mark write failed");
+    log(page_guard::prove(guard_paths) ? "proof: attempt removed" : "proof: unlink failed");
+}
 }
 #endif
