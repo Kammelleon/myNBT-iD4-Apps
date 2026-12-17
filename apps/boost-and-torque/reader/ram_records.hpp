@@ -9,10 +9,18 @@
 #include <fcntl.h>
 #include <stdio.h>
 #include <string.h>
+#include <sys/stat.h>
 #include <time.h>
 #include <unistd.h>
 
 namespace boost {
+
+// nbt_log takes the reader log in 64 KB steps; without it the log is emptied at 256 KB instead of filling RAM
+inline bool logRoom() {
+    struct stat log;
+    return fstat(STDERR_FILENO, &log) || !S_ISREG(log.st_mode) || log.st_size <= 256 * 1024 ||
+           ftruncate(STDERR_FILENO, 0) == 0;
+}
 
 inline bool stopRequested(const char* path = RAM3_BOOST_STOP) {
     return access(path, F_OK) == 0 || errno != ENOENT;
