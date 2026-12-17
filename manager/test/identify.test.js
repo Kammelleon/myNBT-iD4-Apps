@@ -46,14 +46,15 @@ async function binary(t) {
   return path;
 }
 
-test('names known units, keeps unknown indexes and marks units that do not answer', async t => {
+test('names known units, keeps unknown indexes and tells silent units from refusing ones', async t => {
   const { session, commands } = headUnit({
     0: [0, record(0, 0x0F13F0)], 1: [0, record(1, 0x0F99A0)], 3: [0, record(3, null, 8)],
   });
   const lines = [];
   const { units, stopped } = await identify(session, await binary(t), line => lines.push(line));
   assert.equal(stopped, undefined);
-  assert.deepEqual(units.map(unit => unit.status), ['known', 'unknown', 'none', 'none', 'none']);
+  assert.deepEqual(units.map(unit => unit.status), ['known', 'unknown', 'none', 'refused', 'none']);
+  assert.ok(lines.includes('DSC: answered with a refusal to the F150 read'), lines.join('\n'));
   assert.equal(units[0].table, 'MEVD172');
   assert.equal(units[0].engine, 'N55');
   assert.equal(units[1].index, '0F99A0');

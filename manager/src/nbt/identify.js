@@ -33,6 +33,7 @@ function parseRecord(text, channel) {
 
 function describe(ecu, reading) {
   const unit = { ecu, unit: TABLE.units[ecu] };
+  if (reading?.refused) return { ...unit, status: 'refused' };
   if (!reading?.index) return { ...unit, status: 'none' };
   const variant = TABLE.variants.find(entry => entry.ecu === ecu && entry.index === reading.index);
   if (!variant) return { ...unit, status: 'unknown', index: reading.index };
@@ -42,6 +43,7 @@ function describe(ecu, reading) {
 
 function summary(unit) {
   if (unit.status === 'none') return unit.unit + ': no answer';
+  if (unit.status === 'refused') return unit.unit + ': answered with a refusal to the F150 read';
   if (unit.status === 'skipped') return unit.unit + ': not read';
   if (unit.status === 'unknown') return unit.unit + ': index ' + unit.index + ' (not in the table)';
   return unit.unit + ': ' + unit.name + (unit.engine ? ' (' + unit.engine + ')' : '') + ', index ' + unit.index;
