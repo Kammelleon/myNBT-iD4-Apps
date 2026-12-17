@@ -801,15 +801,18 @@ function showDetected(app) {
   };
 }
 
-// detected values replace the defaults of every app the user has not edited by hand
+// detected values replace only defaults: a value typed here or one an install left on the NBT that differs from the
+// default keeps the whole suggestion back, so it is offered with its button and never mixed into custom values
 document.addEventListener('control-units', () => {
   for (const [id, suggestion] of Object.entries(window.controlUnits.suggestions ?? {})) {
     const app = apps.find(entry => entry.id === id);
     if (!app?.settingsFields) continue;
     const manual = userKeys.get(id) ?? new Set();
-    const detected = Object.entries(suggestion.settings).filter(([key]) => !manual.has(key));
-    if (!detected.length) continue;
-    editedSettings.set(id, { ...(editedSettings.get(id) ?? savedSettings(app)), ...Object.fromEntries(detected) });
+    const saved = states.get(id)?.dids ?? {};
+    const defaults = Object.fromEntries(app.settingsFields.map(({ key, value }) => [key, value]));
+    const kept = key => manual.has(key) || (saved[key] != null && saved[key] !== defaults[key]);
+    if (Object.keys(suggestion.settings).some(kept)) continue;
+    editedSettings.set(id, { ...(editedSettings.get(id) ?? savedSettings(app)), ...suggestion.settings });
   }
   const app = apps.find(({ id }) => id === selected);
   if (app?.settingsFields) {
