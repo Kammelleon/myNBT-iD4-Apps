@@ -100,9 +100,10 @@ bool Page::pressDetail(void* object, const bmw::Parcel& parcel) {
 bool Page::pressClear(void* object, const bmw::Parcel&) {
     const Route& route = *static_cast<Route*>(object);
     Page& page = *route.page;
+    // the press time is taken before the lock, so a wait for it never stretches the two seconds a clear has
+    const uint64_t pressed = page_runtime::now_ms();
     pthread_mutex_lock(&page.lock_);
-    if (!page.closing_ && page.focused_ == confirm_base + route.id)
-        page.permission_.press(Unit(route.id), page_runtime::now_ms());
+    if (!page.closing_ && page.focused_ == confirm_base + route.id) page.permission_.press(Unit(route.id), pressed);
     pthread_mutex_unlock(&page.lock_);
     return true;
 }
