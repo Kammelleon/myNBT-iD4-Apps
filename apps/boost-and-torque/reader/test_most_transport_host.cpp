@@ -13,6 +13,7 @@ void* receiver;
 std::atomic<long long> clock_ns(1000000000);
 std::atomic<unsigned> replies(0);
 std::atomic<bool> hold_send(true);
+std::atomic<unsigned> device(0x5001);
 
 void announce(unsigned key, unsigned address, unsigned second = 0) {
     std::vector<uint8_t> data;
@@ -93,6 +94,7 @@ DsiClient::DsiClient() {}
 namespace most {
 Client::Client() {}
 LinkState Client::state() const { return kUp; }
+unsigned Client::deviceId() const { return device; }
 bool Client::start(const char*) { return true; }
 bool Client::setInfoTap(InfoTapCb cb, void* user) { registry = cb; receiver = user; return true; }
 bool Client::addRoute(uint8_t block, int inst, int fkt, int op, Handler cb, void* user) {
@@ -130,6 +132,14 @@ int main() {
     assert(tunnel.linkLost());
     fclose(trace);
 
+    // the fake answers to 5001: a reader that is 2222 leaves the reply alone
+    device = 0x2222;
+    static Transport foreign(NULL, 0);
+    assert(foreign.start());
+    announce(0x06F0, 0x120);
+    foreign.submit(kEngine, kAmbient, 0, nowMs());
+    waitForReplies(3);
+    assert(foreign.poll(nowMs()).reply.status == kWaiting);
     static Transport ambiguous(NULL, 0);
     assert(ambiguous.start());
     announce(0x06F0, 0x120, 0x121);
