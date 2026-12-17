@@ -54,7 +54,7 @@ void Page::unsubscribeUnits() {
 void Page::askUnits(uint64_t now_ms) {
     pthread_mutex_lock(&subscription_lock_);
     pthread_mutex_lock(&lock_);
-    const bool unknown = !closing_ && !car_.known;
+    const bool unknown = !closing_ && visible_ && !car_.known;
     pthread_mutex_unlock(&lock_);
     if (unknown && torque_subscribed_ && now_ms >= units_asked_ms_ + units_retry_ms) {
         units_asked_ms_ = now_ms;
