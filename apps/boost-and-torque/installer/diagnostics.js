@@ -42,7 +42,8 @@ async function status(nbt, log = console.log) {
   const setting = installed ? (await nbt.readSpeed())?.toString('latin1') : null;
   const speed = ['1\n', '2\n', '3\n'].includes(setting) ? Number(setting) : 2;
   log(describeSpeed(speed));
-  const dids = installed ? await nbt.readProfile() : null;
+  const profile = installed ? await nbt.readProfile() : null;
+  const dids = profile ? { ...profile, units: await nbt.readUnits() } : null;
   if (installed) log('dids = ' + (dids ? Object.values(dids).join(' ') : 'absent or not valid'));
   const data = await nbt.readLog();
   let proven = false;

@@ -219,11 +219,11 @@ test('framework validates POSIX checksums, retries three reads and rejects overs
 
 // Unlike the Python installer, install also removes a refresh setting left by an older version,
 // so the page always runs at the normal rate.
-// The stop marker, the display proof markers and the log program came after the Python installer; the fixture checks
-// everything else.
+// The stop marker, the display proof markers, the log program and the units setting came after the Python installer;
+// the fixture checks everything else.
 const pythonSteps = entries => entries.filter(([command]) => !command.includes("'" + STOP + "'") &&
   !command.includes('/' + LOGGER) && !command.includes("'" + LOGS.DISK + "'") && !command.includes(LOG + '.old') &&
-  !PROOFS.some(name => command.includes("'" + DIRECTORY + '/' + name + "'")));
+  ![...PROOFS, 'units', 'units.tmp'].some(name => command.includes("'" + DIRECTORY + '/' + name + "'")));
 
 function withNormalSpeed(sequence) {
   const after = sequence.findIndex(([command]) => command === "rm -f '" + DIRECTORY + "/attempt.tmp'");

@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-only
 const { PageRemote } = require('#nbt/page-remote');
 const paths = require('./paths');
-const { READER_RUN, SPEED, managedPath, readerCommand } = paths;
+const { READER_RUN, SPEED, UNITS, managedPath, readerCommand } = paths;
 const allowed = require('./whitelist');
 const { DIDS, parseProfile, profileLine } = require('./dids');
+const { prepareUnits, parseUnits } = require('#nbt/units-setting');
 
 class BoostAndTorqueNbt extends PageRemote {
   constructor(transport) {
@@ -30,12 +31,20 @@ class BoostAndTorqueNbt extends PageRemote {
 
   // the control unit values for nbt_boost, checked before the install changes anything
   prepareSettings(settings) {
-    return { dids: Buffer.from(profileLine(settings?.dids)) };
+    return { dids: Buffer.from(profileLine(settings?.dids)), units: prepareUnits(settings) };
   }
 
-  // written before the page is armed
-  writeSettings(prepared) {
-    return this.write(DIDS, prepared.dids);
+  // written before the page is armed; no units choice keeps the NBT's own
+  async writeSettings(prepared) {
+    await this.write(DIDS, prepared.dids);
+    if (prepared.units) await this.write(UNITS, prepared.units);
+  }
+
+  // what OPTION > Settings > Units or the last install left on the NBT
+  async readUnits() {
+    const path = managedPath(UNITS);
+    const linked = await this.exists(path, '-L');
+    return parseUnits(linked || !await this.exists(path, '-f') ? null : await this.readLog(path));
   }
 
   async readProfile() {
