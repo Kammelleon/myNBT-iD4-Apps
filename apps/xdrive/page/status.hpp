@@ -3,6 +3,7 @@
 #ifndef APPS_XDRIVE_PAGE_STATUS_HPP
 #define APPS_XDRIVE_PAGE_STATUS_HPP
 #include "apps/xdrive/page/readings.hpp"
+#include "platform/sport-page/convert.hpp"
 #include "platform/sport-page/screen.hpp"
 
 namespace sport_page {
@@ -77,8 +78,7 @@ private:
             return;
         }
         const int nm = d.torqueNm();
-        // 1 Nm is 0.737562 lb-ft
-        const int shown = !pound_feet ? nm : (nm * 737562 + (nm < 0 ? -500000 : 500000)) / 1000000;
+        const int shown = pound_feet ? units::pound_feet(nm) : nm;
         unsigned magnitude = unsigned(shown < 0 ? -shown : shown), pos = 5;
         do {
             ids[--pos] = 55041 + magnitude % 10;

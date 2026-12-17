@@ -2,6 +2,7 @@
 // temperature digits, bar levels and warm-up indicators
 #ifndef APPS_ENGINE_TEMPERATURES_MODELS_HPP
 #define APPS_ENGINE_TEMPERATURES_MODELS_HPP
+#include "platform/sport-page/convert.hpp"
 #include "platform/sport-page/images.hpp"
 
 namespace sport_page {
@@ -12,10 +13,7 @@ struct ThermalPanel : ImageSet<200, 235> {
     explicit ThermalPanel(bool f) : fahrenheit(f) {}
 
     // whole degrees in the shown unit; the thresholds and bars stay in Celsius
-    int shown(int celsius) const {
-        if (!fahrenheit) return celsius;
-        return (celsius * 18 + (celsius < 0 ? -5 : 5)) / 10 + 32;
-    }
+    int shown(int celsius) const { return fahrenheit ? units::fahrenheit(celsius) : celsius; }
 
     State row(unsigned index, int degrees, bool valid, int red) {
         const unsigned model = 201 + index * 5;
@@ -39,8 +37,8 @@ struct ThermalPanel : ImageSet<200, 235> {
     }
 
     void trend(int celsius_tenths) {
-        const int tenths = fahrenheit && celsius_tenths != 1000
-            ? (celsius_tenths * 18 + (celsius_tenths < 0 ? -5 : 5)) / 10 : celsius_tenths;
+        const int tenths = fahrenheit && celsius_tenths != 1000 ? units::fahrenheit_change(celsius_tenths)
+                                                                : celsius_tenths;
         const bool show = tenths >= -999 && tenths <= 999;
         const unsigned magnitude = tenths < 0 ? -tenths : tenths;
         for (unsigned i = 226; i <= 230; ++i) at(i) = 55223;
