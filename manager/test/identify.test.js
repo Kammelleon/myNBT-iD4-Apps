@@ -57,6 +57,7 @@ test('names known units, keeps unknown indexes and marks units that do not answe
   assert.equal(units[0].engine, 'N55');
   assert.equal(units[1].index, '0F99A0');
   assert.ok(lines.includes('Engine: MEVD17.2 (N55), index 0F13F0'));
+  assert.ok(commands.includes('LD_LIBRARY_PATH=/opt/sys/lib:/lib:/usr/lib /fs/ram3/ecu-identify --once 1'));
   assert.equal(commands.at(-1), "rm -f '/fs/ram3/ecu-identify' '/fs/ram3/ecu-identify.tmp'");
 });
 

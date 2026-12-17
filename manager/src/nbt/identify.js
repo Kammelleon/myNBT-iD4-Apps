@@ -6,6 +6,8 @@ const { put } = require('./put');
 const TABLE = require('../../../platform/ecu-identify/variants.json');
 
 const REMOTE = '/fs/ram3/ecu-identify';
+// an SSH command does not inherit the boot environment, and the MOST library and its dependencies live in /opt/sys/lib
+const LIBRARIES = 'LD_LIBRARY_PATH=/opt/sys/lib:/lib:/usr/lib ';
 // the channel order of platform/ecu-identify/files.cpp
 const UNITS = ['12', '18', '19', '29', '1C'];
 const EMPTY = Buffer.alloc(0);
@@ -43,7 +45,7 @@ function summary(unit) {
 async function scan(run, log) {
   const units = [];
   for (const [channel, ecu] of UNITS.entries()) {
-    const { code, stdout, stderr } = await run(REMOTE + ' --once ' + (1 << channel), { check: false, maxOutput: 4096 });
+    const { code, stdout, stderr } = await run(LIBRARIES + REMOTE + ' --once ' + (1 << channel), { check: false, maxOutput: 4096 });
     const detail = stderr.toString('latin1').trim().split('\n')[0];
     if (detail) log('nbt_identify ' + ecu + ': ' + detail);
     if (code === LOCKED) throw new InstallError('A gauge page is reading the car right now. Close it in iDrive and try again.');
