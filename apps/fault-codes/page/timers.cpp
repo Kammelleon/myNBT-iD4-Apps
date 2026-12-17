@@ -81,7 +81,8 @@ void Page::dispatch(unsigned slot) {
     if (event != unchanged) apply(event);
     const bool request = focused_ != 0;
     if (request) draw();
-    pending_ = request || reader_.running();
+    // drawing lets go of the lock, so the page may have closed or lost focus meanwhile
+    pending_ = !closing_ && (focused_ != 0 || reader_.running());
     const bool fallback = pending_ && !wakeup_.arm(poll_ms, ++timer_);
     if (fallback) {
         live_ = slot;
