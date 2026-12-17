@@ -11,16 +11,19 @@ volatile sig_atomic_t stopping = 0;
 
 void stop(int) { stopping = 1; }
 
-bool setup() {
+// MOST messages are printed on standard output: a page's reader drops them, a one-shot read passes them to stderr
+bool setup(bool once) {
     struct sigaction action;
     memset(&action, 0, sizeof action);
     action.sa_handler = &stop;
     if (sigemptyset(&action.sa_mask) || sigaction(SIGTERM, &action, NULL) || sigaction(SIGINT, &action, NULL) ||
         signal(SIGPIPE, SIG_IGN) == SIG_ERR) return false;
-    const int sink = open("/dev/null", O_WRONLY);
+    const int sink = once ? dup(STDERR_FILENO) : open("/dev/null", O_WRONLY);
     if (sink < 0) return false;
     const bool ok = dup2(sink, STDOUT_FILENO) >= 0;
     if (sink != STDOUT_FILENO) close(sink);
+    // the process ends with _exit, which flushes nothing
+    if (once) setvbuf(stdout, NULL, _IOLBF, 0);
     return ok;
 }
 
@@ -70,9 +73,9 @@ int main(int argc, char** argv) {
     using namespace sport;
     const unsigned once = onceMask(argc, argv);
     if (argc != 1 && !once) return kUsage;
-    // a one-shot record goes to the original standard output; MOST messages go to /dev/null with the rest
+    // a one-shot record goes to the original standard output
     const int record = once ? dup(STDOUT_FILENO) : -1;
-    if ((once && record < 0) || !setup()) return kLocal;
+    if ((once && record < 0) || !setup(once != 0)) return kLocal;
     if (!lockReader()) { fprintf(stderr, "nbt_sport reader lock unavailable\n"); return kLocked; }
     static Transport tunnel;
     if (loadTable(files.table)) fprintf(stderr, "nbt_sport channels from %s\n", files.table);

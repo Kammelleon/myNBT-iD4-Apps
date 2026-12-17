@@ -8,7 +8,8 @@ const { join } = require('node:path');
 const SDP = process.env.NBT_QNX650 ?? 'C:/QNX650';
 const TARGET = SDP + '/target/qnx6';
 const FOLDERS = ['bin', 'usr/bin', 'sbin', 'usr/sbin'];
-const LIBRARIES = ['libc.so', 'libm.so', 'libz.so.2', 'libsocket.so', 'libcrypto.so.1', 'libcam.so', 'io-blk.so', 'cam-disk.so',
+// libcpp.so.4: the C++ runtime the project's readers link, which the head unit keeps in /lib
+const LIBRARIES = ['libc.so', 'libm.so', 'libcpp.so.4', 'libz.so.2', 'libsocket.so', 'libcrypto.so.1', 'libcam.so', 'io-blk.so', 'cam-disk.so',
   'fs-qnx6.so', 'devnp-e1000.so'];
 const SERVICES = ['devc-ser8250', 'devb-ram', 'mkqnx6fs', 'pci-bios', 'io-pkt-v4-hc', 'ifconfig', 'random', 'sshd', 'slogger', 'mount', 'pipe', 'devc-pty'];
 const HEADER = 0x180;

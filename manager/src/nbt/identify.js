@@ -15,6 +15,7 @@ const EMPTY = Buffer.alloc(0);
 // own refusal (9) included, leaves the tunnel in an unknown state, so the scan stops
 const LOCKED = 7;
 const NO_ANSWER = [8];
+const DETAIL_LINES = 60;
 
 // "S3 <refused> <time> <raw> ..." with one pair per channel
 function parseRecord(text, channel) {
@@ -58,8 +59,9 @@ async function scan(run, log) {
   const units = [];
   for (const [channel, ecu] of UNITS.entries()) {
     const { code, stdout, stderr } = await run(LIBRARIES + REMOTE + ' --once ' + (1 << channel), { check: false, maxOutput: 4096 });
-    const detail = stderr.toString('latin1').trim().split('\n')[0];
-    if (detail) log('nbt_identify ' + ecu + ': ' + detail);
+    // every line the reader wrote, so a failed library load or MOST start shows in the log
+    const details = stderr.toString('latin1').trim().split('\n').filter(Boolean).slice(0, DETAIL_LINES);
+    for (const detail of details) log('nbt_identify ' + ecu + ': ' + detail.trimEnd());
     const reading = code === 0 ? parseRecord(stdout.toString('latin1'), channel) : null;
     const stopped = stopReason(code, reading);
     if (stopped) {
