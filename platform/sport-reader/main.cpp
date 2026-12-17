@@ -38,7 +38,7 @@ Status run(Transport& tunnel) {
         const long long now_ms = nowMs();
         const unsigned mask = state.at(now_ms);
         if (mask == kInvalid || now_ms < wanted_ms) {
-            fprintf(stderr, "nbt_sport invalid demand or clock\n");
+            fprintf(stderr, "nbt_sport reader demand_invalid reason=%s\n", mask == kInvalid ? "record" : "clock");
             return kLocal;
         }
         const bool want = mask != kIdle;
@@ -78,14 +78,20 @@ int main(int argc, char** argv) {
     // a one-shot record goes to the original standard output
     const int record = once ? dup(STDOUT_FILENO) : -1;
     if ((once && record < 0) || !setup(once != 0)) return kLocal;
-    if (!lockReader()) { fprintf(stderr, "nbt_sport reader lock unavailable\n"); return kLocked; }
+    if (!lockReader()) {
+        fprintf(stderr, "nbt_sport reader lock_failed reason=another_reader_or_io\n");
+        return kLocked;
+    }
     static Transport tunnel;
-    if (loadTable(files.table)) fprintf(stderr, "nbt_sport channels from %s\n", files.table);
+    const bool installed = loadTable(files.table);
+    const char* source = installed ? "installed" : files.table ? "builtin" : "fixed";
+    fprintf(stderr, "nbt_sport reader channels source=%s\n", source);
     Status status = kLocal;
     if (validTable() && clearSamples()) status = once ? readOnce(tunnel, once, record, &stopping) : run(tunnel);
     stopping = 1;
     if (!clearSamples()) status = kLocal;
-    fprintf(stderr, "nbt_sport exit=%d\n", int(status));
+    fprintf(stderr, "nbt_sport reader exit mode=%s code=%d reason=%s\n", once ? "once" : "page", int(status),
+            statusName(status));
     // DSI retains callbacks until process exit
     _exit(status);
 }
