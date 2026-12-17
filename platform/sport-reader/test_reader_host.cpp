@@ -86,7 +86,8 @@ void testRound() {
         s.receive(samples[i], sizes[i], time + 30);
         assert(!s.take(out, time + 40));
         s.sent(true, time + 45);
-        assert(s.take(out, time + 50));
+        assert(s.idleMs(time + 45) == 0 && s.take(out, time + 50));
+        assert(s.idleMs(time + 50) == 251 && s.idleMs(time + 300) == 1 && s.idleMs(time + 301) == 0);
         assert(!s.queue(kAll, time + 299));
     }
     assert(s.metric() == kRpm && s.queue(kAll, 4301));

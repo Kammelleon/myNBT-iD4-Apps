@@ -65,6 +65,11 @@ Status Transport::poll(unsigned mask, Samples& samples, bool& updated, Event& ev
     return session_.status();
 }
 
+long long Transport::idleMs() {
+    Guard guard(lock_);
+    return session_.idleMs(nowMs());
+}
+
 Status Transport::settled(Event& event) {
     Guard guard(lock_);
     if (session_.status() == kOk && (most_.state() != most::kUp || most_.deviceId() != device_))

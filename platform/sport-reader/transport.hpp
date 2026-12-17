@@ -23,6 +23,8 @@ public:
     Status poll(unsigned mask, Samples& samples, bool& updated, Event& event);
     // the session state without asking for another read
     Status settled(Event& event);
+    // the wait before the next read may go, or 0 while one is in flight
+    long long idleMs();
 
 private:
     static void link(nbt::most::LinkState state, void* self);

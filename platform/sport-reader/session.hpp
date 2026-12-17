@@ -15,6 +15,10 @@ public:
     Status status() const { return status_; }
     unsigned metric() const { return metric_; }
     bool queued() const { return phase_ == kQueued; }
+    // how long until the next read may go, while none is in flight
+    long long idleMs(long long now_ms) const {
+        return phase_ == kReady && status_ == kOk && due_ms_ > now_ms ? due_ms_ - now_ms : 0;
+    }
 
     const Event& event() const { return event_; }
 
