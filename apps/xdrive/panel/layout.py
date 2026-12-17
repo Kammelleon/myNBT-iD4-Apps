@@ -20,7 +20,7 @@ FIELDS = ((356, 44, 2), (356, 134, 2), (356, 224, 2), (21, 224, 2),
           (90, 304, 6), (308, 304, 6), (526, 304, 6))
 
 
-def frame():
+def frame(unit="Nm"):
     image = Image.new("RGBA", (672, 374))
     draw = ImageDraw.Draw(image)
     draw.line((325, 14, 325, 265), LINE)
@@ -28,7 +28,9 @@ def frame():
     label(image, "FRONT TORQUE", 20, 34, 24, 3, WHITE)
     draw.line((20, 48, 295, 48), LINE)
     draw.line((20, 48, 82, 48), LIGHT, 3)
-    label(image, "Nm", 249, 149, 36, 0, LIGHT)
+    face = font(36 if unit == "Nm" else 30, "Bold")
+    assert 249 + face.getlength(unit) < 320
+    label(image, unit, 249, 149, 36 if unit == "Nm" else 30, 0, LIGHT)
     label(image, "LMV estimate", 20, 180, 22, 1)
     label(image, "TORQUE QUALITY", 20, 214, 18, 2, GRAY)
     for y, title in ((34, "DSC / LMV FUNCTION"), (124, "LMV REQUEST"), (214, "SOURCE ECU STATUS")):
@@ -84,6 +86,8 @@ class Panel(SportPanel):
             for i in range(count):
                 self.place(model, 55040, 340+x+21*i, y)
                 model += 1
+        # the readings panel with torque in pound-feet
+        self.add(55053, [frame("lb-ft")])
         self.split = True
         self.move(range(201, model), -331, 0)
         return self.save(target)

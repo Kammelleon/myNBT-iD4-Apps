@@ -20,10 +20,11 @@ def check():
     archive = PAYLOAD / "XDrive_ALL_Images.zip"
     assert archive.stat().st_size < 900000
     with ZipFile(archive) as db:
-        assert len(db.namelist()) == 53 and db.testzip() is None
+        assert len(db.namelist()) == 54 and db.testzip() is None
         images = {int(Path(n).stem): Image.open(io.BytesIO(db.read(n))).convert("RGBA") for n in db.namelist()}
-    assert set(images) == set(range(55000, 55053))
-    assert images[55001].size == (672, 374)
+    assert set(images) == set(range(55000, 55054))
+    assert images[55001].size == images[55053].size == (672, 374)
+    assert images[55001].tobytes() != images[55053].tobytes()
     for start, end, size in ((2, 20, (235, 50)), (20, 24, (217, 50)), (24, 41, (21, 40)), (41, 53, (46, 99))):
         assert {images[55000+i].size for i in range(start, end)} == {size}
     for start, end in ((2, 7), (7, 16), (16, 20), (20, 24), (24, 41), (41, 53)):
@@ -61,4 +62,4 @@ if __name__ == "__main__":
         full.save(ROOT / "docs/images/xdrive.png")
         split = preview(tree, images, [55004, 55014, 55018, 55021], "0", "00E80F02", True)
         split.save(ROOT / "build/xdrive/split.png")
-    print("xDrive full and split layouts and 53 installed images verified")
+    print("xDrive full and split layouts and 54 installed images verified")

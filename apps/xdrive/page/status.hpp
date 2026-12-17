@@ -10,7 +10,7 @@ void reportXDrive(const xdrive::Readings& data);
 
 class XDrive : public Screen {
 public:
-    XDrive() : logged_(0) {}
+    XDrive() : logged_(0), pound_feet_(false) {}
     unsigned first() const { return 200; }
     unsigned count() const { return 37; }
     unsigned readings() const { return 0; }
@@ -24,8 +24,10 @@ public:
     void didReply(unsigned i, unsigned raw, uint64_t ms) { data_.accept(i, raw, ms); }
     void didRefused(unsigned i) { data_.reject(i); }
 
+    void units(const units::Choice& choice) { pound_feet_ = choice.pound_feet; }
+
     void select(const SportData&, unsigned* ids) {
-        draw(data_, ids);
+        draw(data_, pound_feet_, ids);
         const bool status = previous_.present != data_.present || previous_.refused != data_.refused ||
                             previous_.value[xdrive::Function] != data_.value[xdrive::Function] ||
                             previous_.request() != data_.request() || previous_.source() != data_.source();
@@ -39,12 +41,13 @@ public:
         }
         previous_ = data_;
     }
-    void blank(unsigned* ids) { draw(xdrive::Readings(), ids); }
+    void blank(unsigned* ids) { draw(xdrive::Readings(), pound_feet_, ids); }
 
 private:
     enum { torque_log_ms = 2000 };
     xdrive::Readings data_, previous_;
     uint64_t logged_;
+    bool pound_feet_;
 
     static unsigned function(const xdrive::Readings& d) {
         using namespace xdrive;
@@ -67,30 +70,32 @@ private:
         }
     }
 
-    static void torque(const xdrive::Readings& d, unsigned* ids) {
+    static void torque(const xdrive::Readings& d, bool pound_feet, unsigned* ids) {
         for (unsigned i = 0; i < 5; ++i) ids[i] = 55052;
         if (!d.validTorque()) {
             ids[2] = ids[3] = ids[4] = 55051;
             return;
         }
         const int nm = d.torqueNm();
-        unsigned magnitude = unsigned(nm < 0 ? -nm : nm), pos = 5;
+        // 1 Nm is 0.737562 lb-ft
+        const int shown = !pound_feet ? nm : (nm * 737562 + (nm < 0 ? -500000 : 500000)) / 1000000;
+        unsigned magnitude = unsigned(shown < 0 ? -shown : shown), pos = 5;
         do {
             ids[--pos] = 55041 + magnitude % 10;
             magnitude /= 10;
         } while (magnitude);
-        if (nm < 0) ids[--pos] = 55051;
+        if (shown < 0) ids[--pos] = 55051;
     }
 
-    static void draw(const xdrive::Readings& d, unsigned* ids) {
+    static void draw(const xdrive::Readings& d, bool pound_feet, unsigned* ids) {
         using namespace xdrive;
         ids[0] = 55000;
-        ids[1] = 55001;
+        ids[1] = pound_feet ? 55053 : 55001;
         ids[2] = function(d);
         ids[3] = target(d);
         ids[4] = !d.has(Target) ? 55016 : d.source() == 1 ? 55017 : d.source() == 15 ? 55018 : 55019;
         ids[5] = !d.has(Actual) ? 55020 : !d.validTorque() ? 55023 : d.quality() > 8 ? 55022 : 55021;
-        torque(d, ids + 6);
+        torque(d, pound_feet, ids + 6);
         const unsigned fields[] = {Function, Target, Target, Actual, Dsc, Lmv, Egs};
         const unsigned bytes[] = {d.value[Function], d.request(), d.source(), d.quality(),
                                   d.value[Dsc], d.value[Lmv], d.value[Egs]};
