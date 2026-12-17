@@ -43,6 +43,9 @@ void changes() {
     changed = shown.compare(boost_stale);
     assert(changed.images[boost] && changed.texts[boost]);
     assert(!changed.images[torque] && !changed.texts[torque]);
+    // a torque image that reached one view only is sent again even when the value comes back
+    shown.forget(shown.compare(stale), Changes());
+    assert(shown.compare(before).images[torque]);
 }
 
 void retries() {

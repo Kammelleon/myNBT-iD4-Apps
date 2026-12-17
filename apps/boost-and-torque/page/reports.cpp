@@ -19,6 +19,7 @@ void Page::recordDials(const page_values::Display& display, const page_values::C
     if (!refresh_ && !closing_) {
         retries_.record(changed, delivered, counts_.unconfirmed);
         shown_.accept(display, delivered);
+        shown_.forget(changed, delivered);
         counts_.record(changed, delivered);
     }
     if (!page_runtime::stopped())

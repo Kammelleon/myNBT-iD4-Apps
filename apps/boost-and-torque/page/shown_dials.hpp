@@ -81,6 +81,12 @@ public:
         }
     }
 
+    // an image sent to the full and split dials that did not reach both may show anything, so it is sent again
+    void forget(const Changes& changed, const Changes& delivered) {
+        for (unsigned i = 0; i < dial_count; ++i)
+            if (changed.images[i] && !delivered.images[i]) valid_.images[i] = false;
+    }
+
     const char* text(DialId dial) const { return valid_.texts[dial] ? display_.dials[dial].text : "?"; }
 
 private:
