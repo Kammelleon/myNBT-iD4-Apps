@@ -47,13 +47,24 @@ int health_reply(HealthState *state, unsigned did, const unsigned char *data, un
     return health_value(state, index, decode(index, data), stamp_ms);
 }
 
+// an absolute pressure under 20 kPa or a lambda under 0.5 is a bad reply, never a healthy engine
+static int plausible(unsigned index, int32_t units)
+{
+    enum { min_pressure = 20 * 256, min_lambda = 4096 / 2 };
+    if (index == HEALTH_BOOST || index == HEALTH_BOOST_TARGET || index == HEALTH_AMBIENT)
+        return units >= min_pressure;
+    if (index == HEALTH_LAMBDA || index == HEALTH_LAMBDA_TARGET)
+        return units >= min_lambda;
+    return 1;
+}
+
 int health_value(HealthState *state, unsigned index, int32_t units, uint64_t stamp_ms)
 {
     HealthValue *value = index < HEALTH_OIL ? &state->values[index] : 0;
     if (!value || stamp_ms < value->stamp_ms || value->misses >= MAX_MISSES)
         return 0;
     advance(state, stamp_ms);
-    *value = (HealthValue){stamp_ms, units, 1, 0, {0, 0}};
+    *value = (HealthValue){stamp_ms, units, 1, 0, !plausible(index, units), 0};
     return 1;
 }
 
@@ -72,9 +83,9 @@ static void sample_temperature(HealthValue *value, int degrees_c, int valid, uin
     if (stamp_ms < value->stamp_ms)
         return;
     if (!valid || degrees_c < -40 || degrees_c > 200)
-        *value = (HealthValue){stamp_ms, 0, 0, 0, {0, 0}};
+        *value = (HealthValue){stamp_ms, 0, 0, 0, 0, 0};
     else
-        *value = (HealthValue){stamp_ms, degrees_c, 1, 0, {0, 0}};
+        *value = (HealthValue){stamp_ms, degrees_c, 1, 0, 0, 0};
 }
 
 void health_sample(HealthState *state, const SportData *sample, uint64_t stamp_ms)
@@ -118,7 +129,7 @@ enum HealthStatus health_status(const HealthState *state, enum HealthChannel cha
                           3 * CDS_PERIOD_MS;
     if (value->misses >= MAX_MISSES)
         return HEALTH_REFUSED;
-    if (!value->valid || state->now_ms - value->stamp_ms > max_age_ms)
+    if (!value->valid || value->implausible || state->now_ms - value->stamp_ms > max_age_ms)
         return HEALTH_STALE;
     return HEALTH_FRESH;
 }
