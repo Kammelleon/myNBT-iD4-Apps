@@ -60,6 +60,9 @@ test('seven files in its own folder, its own reader copy and no reader launch', 
   assert.deepEqual((await fs.readdir(directory)).sort(), [...PAYLOAD, 'armed', 'channels'].sort());
   assert.equal((await fs.readFile(join(directory, 'channels'))).toString(),
     '12 4846 2 0.1 1 -273.14 0\n-\n');
+  // an engine none of the tables fit: every value off, never the built-in N55 ones
+  await install({ dids: { '12': 'none', '18': 'none' } });
+  assert.equal((await fs.readFile(join(directory, 'channels'))).toString(), '-\n-\n');
   for (const name of PAYLOAD) assert.deepEqual(await fs.readFile(join(directory, name)), files[name]);
   assert.ok(unit.sent.some(c => c.startsWith("chmod 0755 '" + managedPath('nbt_sport') + ".tmp'")));
   assert.ok(unit.sent.every(c => !/--once|LD_LIBRARY_PATH|boost-sport|BoostSport/.test(c)));
