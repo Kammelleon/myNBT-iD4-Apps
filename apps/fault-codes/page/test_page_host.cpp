@@ -71,7 +71,7 @@ static void clearPage() {
     assert(text(result_base, 0) == "Reading again engine electronics ...");
     fixture::result_text = "fault-codes 1\nop 2 clear 12\nclear 12 cleared\nunit 12 ok 0 AF\nend done\n";
     fixture::tick();
-    assert(text(result_base, 0) == "Fault memory cleared." && text(result_base, 1) == "no faults");
+    assert(text(result_base, 0) == "Fault memory cleared." && text(result_base, 1) == "no pending or confirmed faults");
     bmw::focus(result_base, false);
     bmw::focus(result_base);
     assert(fixture::clears == 1 && text(result_base, 0) == "Fault memory cleared.");

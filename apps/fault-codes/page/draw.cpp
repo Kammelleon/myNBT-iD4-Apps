@@ -11,7 +11,7 @@ static void summary(const UnitResult& entry, char* text, size_t capacity) {
     case ok:
         if (entry.omitted) snprintf(text, capacity, "%u faults shown, %u more", entry.count, entry.omitted);
         else if (entry.count) snprintf(text, capacity, "%u %s", entry.count, entry.count == 1 ? "fault" : "faults");
-        else snprintf(text, capacity, "no faults");
+        else snprintf(text, capacity, "no pending or confirmed faults");
         break;
     case no_reply: snprintf(text, capacity, "no reply"); break;
     case refused: snprintf(text, capacity, "refused (%s)", entry.refusal); break;

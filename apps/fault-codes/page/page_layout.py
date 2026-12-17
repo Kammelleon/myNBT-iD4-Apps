@@ -12,7 +12,7 @@ TEXT_BASE = 30
 NAMES = ("Engine electronics", "Head unit")
 TEXTS = [TITLE, *NAMES, "Read fault memory", "Read again", "Clear fault memory ...",
          "Clear fault memory and freeze-frame data?", "This cannot be undone.", "A fault still present comes back.",
-         "Cancel", "Clear now", "Back to unit"]
+         "Cancel", "Clear now", "Back to unit", "Faults not listed here are cleared too."]
 BOOL_PROPERTIES = {"enabled": "1", "selectable": "2", "visible": "3"}
 # a state property: the screen uses the whole width, without the menu on the left
 WIDE_STATE = 24
@@ -114,15 +114,17 @@ class Layout:
         screen = self.state(state, title, unit_page)
         self.row(screen, 0, "Clear fault memory and freeze-frame data?")
         self.row(screen, 1, title)
-        self.row(screen, 2, "This cannot be undone.")
-        self.row(screen, 3, "A fault still present comes back.")
-        self.row(screen, 4, "Cancel", target(unit_page))
+        # the list shows pending and confirmed faults only; the clear takes every stored record
+        self.row(screen, 2, "Faults not listed here are cleared too.")
+        self.row(screen, 3, "This cannot be undone.")
+        self.row(screen, 4, "A fault still present comes back.")
+        self.row(screen, 5, "Cancel", target(unit_page))
         combined = 490 + unit
         action = element(self.actions, "combinedAction", id=combined)
         actions = element(action, "actions")
         element(actions, "raAction", id=CLEAR_ACTION + unit)
         element(actions, "hmiAction", id=495 + unit, target=RESULT + unit)
-        self.row(screen, 5, "Clear now", combined)
+        self.row(screen, 6, "Clear now", combined)
         result = self.state(RESULT + unit, title, unit_page)
         self.row(result, 0)
         self.row(result, 1, hidden=True)

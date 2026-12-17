@@ -65,7 +65,8 @@ static void clearHead() {
     assert(fixture::revokes == 1);
     fixture::result_text = "fault-codes 1\nop 8 clear 63\nclear 63 cleared\nunit 63 ok 0 -\nend done\n";
     fixture::tick();
-    assert(text(result_base + head, 0) == "Fault memory cleared." && text(result_base + head, 1) == "no faults");
+    assert(text(result_base + head, 0) == "Fault memory cleared.");
+    assert(text(result_base + head, 1) == "no pending or confirmed faults");
     bmw::focus(result_base + head, false);
     bmw::focus(result_base + head);
     assert(fixture::clears == 2);
