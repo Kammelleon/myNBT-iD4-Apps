@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// fake-clock coverage of clear interlocks and paging
+// fake-clock coverage of clear interlocks
 #include "apps/fault-codes/page/cds_samples.hpp"
-#include "apps/fault-codes/page/paging.hpp"
+#include "apps/fault-codes/page/records.hpp"
 #include <assert.h>
 
 using namespace faults;
@@ -121,22 +121,9 @@ static void motion() {
     }
 }
 
-static void paging() {
-    assert(!range(0, 0).more && range(0, 0).last == 0);
-    assert(range(0, 15).last == 15 && !range(0, 15).more);
-    assert(range(0, 16).more && range(1, 16).first == 15 && range(1, 16).last == 16);
-    for (unsigned i = 0; i < 4; ++i) {
-        const Range rows = range(i, 64);
-        assert(rows.first == i * 15 && rows.last == (i + 1) * 15 && rows.more);
-    }
-    assert(range(4, 64).first == 60 && range(4, 64).last == 64 && !range(4, 64).more);
-    assert(range(5, 65).first == 64 && range(5, 65).last == 64);
-}
-
 int main() {
     confirmation();
     readAndCooldown();
     samples();
     motion();
-    paging();
 }

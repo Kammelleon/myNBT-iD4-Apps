@@ -29,6 +29,7 @@ void Page::startClear(Unit unit, uint64_t now) {
         permission_.started(unit, now);
         detail_origin_ = 0;
         memset(&units_[unit], 0, sizeof units_[unit]);
+        forgetLists();
         strcpy(message, "Starting diagnostic reader ...");
         log("clear started");
     }
@@ -79,6 +80,7 @@ void Page::apply(ReaderEvent event) {
         } else strcpy(message, outcome);
     }
     if (read) show_units_ = true;
+    forgetLists();
     for (unsigned i = 0; i < all; ++i) {
         if (!read && i != unsigned(operation.unit)) continue;
         units_[i] = result.units[i];

@@ -15,7 +15,7 @@ Page::Page(bmw::IDispatcher& dispatcher, const char* name, const bmw::Bundle& pa
       timer_(0), queued_(0), live_(0),
       proof_posts_(0), registration_posts_(0), proof_done_(false), closing_(false), subscribed_(false),
       pending_(false), show_units_(false), units_(),
-      read_line_(), clear_line_(), drawn_(), shown_() {
+      read_line_(), clear_line_(), listed_(), detailed_(false), drawn_(), shown_() {
     pthread_mutex_init(&lock_, 0);
     pthread_mutex_init(&cds_lock_, 0);
     registerFocus(home);
@@ -25,12 +25,8 @@ Page::Page(bmw::IDispatcher& dispatcher, const char* name, const bmw::Bundle& pa
     for (unsigned state = unit_base; state <= detail; ++state) {
         if (isUnit(state) || isConfirm(state) || isResult(state) || state == detail) registerFocus(state);
     }
-    for (unsigned slot = 0; slot < page_size; ++slot) {
-        detail_routes_[slot].page = this;
-        detail_routes_[slot].id = slot;
-        bmw::FocusHandler handler = {&detail_routes_[slot], pressDetail};
-        addHandler(detail_action + slot, handler);
-    }
+    bmw::FocusHandler detail_handler = {this, pressDetail};
+    addHandler(detail_action, detail_handler);
     for (unsigned i = 0; i < all; ++i) {
         clear_routes_[i].page = this;
         clear_routes_[i].id = i;
@@ -73,18 +69,20 @@ bool Page::focus(void* object, const bmw::Parcel& parcel) {
     return true;
 }
 
-bool Page::pressDetail(void* object, const bmw::Parcel&) {
-    const Route& route = *static_cast<Route*>(object);
-    Page& page = *route.page;
+// iDrive passes the row of the list that was pressed
+bool Page::pressDetail(void* object, const bmw::Parcel& parcel) {
+    Page& page = *static_cast<Page*>(object);
+    int row = -1;
+    if (!parcel.readInt32(row)) row = -1;
     pthread_mutex_lock(&page.lock_);
     if (!page.closing_ && isUnit(page.focused_)) {
         page.detail_origin_ = page.focused_;
-        const Unit unit = stateUnit(page.detail_origin_, unit_base, page_count);
-        const unsigned index = (page.detail_origin_ - unit_base) % page_count * page_size + route.id;
-        page.detail_index_ = index < page.units_[unit].count ? index : unsigned(fault_limit);
-        memset(page.drawn_, 0, sizeof page.drawn_);
+        const Unit unit = stateUnit(page.detail_origin_, unit_base);
+        const bool known = row >= 0 && unsigned(row) < page.units_[unit].count;
+        page.detail_index_ = known ? unsigned(row) : unsigned(fault_limit);
+        page.detailed_ = false;
         page.drawDetail(detail);
-        memset(page.drawn_, 0, sizeof page.drawn_);
+        page.detailed_ = false;
     }
     pthread_mutex_unlock(&page.lock_);
     return true;
@@ -113,6 +111,7 @@ void Page::switchScreen(unsigned state, uint64_t now) {
     const unsigned previous = last_focused_;
     focused_ = last_focused_ = state;
     memset(drawn_, 0, sizeof drawn_);
+    forgetLists();
     if (isResult(state)) {
         const Unit unit = stateUnit(state, result_base);
         if (previous == confirm_base + unsigned(unit)) startClear(unit, now);

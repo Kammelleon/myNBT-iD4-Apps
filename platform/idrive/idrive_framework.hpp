@@ -6,6 +6,7 @@
 namespace bmw {
 class IDispatcher;
 class Bundle;
+class DataTableBase;
 
 // a string object whose first word points at its characters
 template<class Char> class BasicString {
@@ -22,6 +23,7 @@ public:
     Parcel();
     explicit Parcel(bool value);
     bool readBool(bool& value) const;
+    bool readInt32(int& value) const;
 private:
     unsigned storage_[5];
 };
@@ -63,6 +65,7 @@ public:
     bool updateModel(unsigned model, const ImageID& image);
     bool updateModel(unsigned model, const char* text);
     bool updateModel(unsigned model, const BasicString<unsigned short>& text);
+    bool updateModel(unsigned model, const DataTableBase& table);
     void cdsGetPropertyAsync(BasicString<char>& property, const CdsDelegate& handler);
     void cdsAddPropertyChangedEventHandler(BasicString<char>& property, unsigned interval_ms,
                                            const CdsDelegate& handler);

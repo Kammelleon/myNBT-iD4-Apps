@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// native string models for summaries, fault rows and clear results
+// native string models for summaries and clear results, and Richtext lists for faults and their details
 #include "apps/fault-codes/page/page.hpp"
+#include "platform/idrive/data_table.hpp"
 #include <ctype.h>
 #include <string.h>
 
@@ -70,27 +71,28 @@ void Page::drawHome(unsigned state) {
     row(state, 3, text, true);
 }
 
+void Page::forgetLists() {
+    memset(listed_, 0, sizeof listed_);
+    detailed_ = false;
+}
+
 void Page::drawUnit(unsigned state) {
-    const Unit unit = stateUnit(state, unit_base, page_count);
-    const unsigned page = (state - unit_base) % page_count;
+    const Unit unit = stateUnit(state, unit_base);
     const UnitResult& entry = units_[unit];
-    const Range rows = range(page, entry.count);
     char text[160];
-    for (unsigned slot = 0; slot < page_size && page * page_size + slot < fault_limit; ++slot) {
-        if (rows.first + slot >= rows.last) text[0] = 0;
-        else {
-            const Fault& fault = entry.faults[rows.first + slot];
-            const char* full = description(fault);
-            snprintf(text, sizeof text, "%s  %.48s%s  %s",
-                     fault.code, full, strlen(full) > 48 ? "..." : "", presence(fault.status));
+    if (!listed_[unit]) {
+        // iDrive wraps each row of a Richtext list, so the whole description is shown
+        bmw::DataTable<1> rows;
+        for (unsigned i = 0; i < entry.count && i < unsigned(fault_limit); ++i) {
+            const Fault& fault = entry.faults[i];
+            snprintf(text, sizeof text, "%s %s. %s", fault.code, description(fault), presence(fault.status));
+            rows.put(i, 0, text);
         }
-        row(state, slot, text, true);
+        listed_[unit] = updateModel(model(state, list_row), rows);
     }
     summary(entry, text, sizeof text);
     row(state, heading_row, text);
-    if (page + 1 < page_count) row(state, more_row, rows.more ? "More" : "", true);
-    if (entry.omitted && !rows.more && rows.last == entry.count)
-        snprintf(text, sizeof text, "%u additional faults were omitted by the reader.", entry.omitted);
+    if (entry.omitted) snprintf(text, sizeof text, "%u additional faults were omitted by the reader.", entry.omitted);
     else text[0] = 0;
     row(state, notice_row, text, true);
 }
@@ -108,25 +110,26 @@ void Page::drawResult(unsigned state) {
     row(state, 1, text, true);
 }
 
-void Page::drawDetail(unsigned state) {
-    const Unit unit = isUnit(detail_origin_) ? stateUnit(detail_origin_, unit_base, page_count) : all;
+void Page::drawDetail(unsigned) {
+    if (detailed_) return;
+    const Unit unit = isUnit(detail_origin_) ? stateUnit(detail_origin_, unit_base) : all;
     const Fault* fault = unit != all && detail_index_ < units_[unit].count ? &units_[unit].faults[detail_index_] : 0;
-    row(state, 0, fault ? fault->code : "Fault unavailable");
-    row(state, 1, unit == all ? "" : unitName(unit));
-    const char* source = fault ? description(*fault) : "";
-    for (unsigned i = 0; i < 3; ++i) {
-        char text[56];
-        source = wrap(source, text, 2 - i);
-        row(state, 2 + i, text, true);
+    char text[512];
+    if (!fault) snprintf(text, sizeof text, "Fault unavailable");
+    else {
+        static const char* const labels[] = {
+            "Test failed now", "Pending", "Confirmed", "Failed since last clear", "Warning lamp requested"
+        };
+        static const unsigned masks[] = {1, 4, 8, 32, 128};
+        int used = snprintf(text, sizeof text, "%s  %s\n%s", fault->code, unitName(unit), description(*fault));
+        for (unsigned i = 0; i < 5 && used > 0 && unsigned(used) < sizeof text; ++i) {
+            used += snprintf(text + used, sizeof text - used, "\n%s: %s", labels[i],
+                             fault->status & masks[i] ? "Yes" : "No");
+        }
     }
-    static const char* const labels[] = {
-        "Test failed now", "Pending", "Confirmed", "Failed since last clear", "Warning lamp requested"
-    };
-    static const unsigned masks[] = {1, 4, 8, 32, 128};
-    for (unsigned i = 0; i < 5; ++i) {
-        char text[64] = "";
-        if (fault) snprintf(text, sizeof text, "%s: %s", labels[i], fault->status & masks[i] ? "Yes" : "No");
-        row(state, 5 + i, text, true);
-    }
+    // one Richtext cell: iDrive wraps the description and keeps the line breaks
+    bmw::DataTable<1> lines;
+    lines.put(0, 0, text);
+    detailed_ = updateModel(model(detail, list_row), lines);
 }
 }

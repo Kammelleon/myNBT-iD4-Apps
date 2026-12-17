@@ -4,6 +4,7 @@
 #define APPS_FAULT_CODES_PAGE_PAGE_HPP
 
 #include "apps/fault-codes/page/layout_ids.hpp"
+#include "apps/fault-codes/page/paging.hpp"
 #include "apps/fault-codes/page/permission.hpp"
 #include "apps/fault-codes/page/reader.hpp"
 #include "platform/idrive/idrive_framework.hpp"
@@ -55,6 +56,7 @@ private:
     void drawDetail(unsigned state);
     void drawResult(unsigned state);
     void row(unsigned state, unsigned index, const char* text, bool hide_empty = false);
+    void forgetLists();
 
     enum { registration_delay_ms = 3000, proof_delay_ms = 120000 };
     Task tick_, rescue_, proof_, registration_;
@@ -63,7 +65,7 @@ private:
     Permission permission_;
     Reader reader_;
     pthread_mutex_t lock_, cds_lock_;
-    Route routes_[detail + 1], detail_routes_[page_size], cds_routes_[2], clear_routes_[all];
+    Route routes_[detail + 1], cds_routes_[2], clear_routes_[all];
     uint64_t asked_[2];
     unsigned focused_, last_focused_, detail_origin_, detail_index_;
     unsigned timer_, queued_, live_, proof_posts_, registration_posts_;
@@ -71,6 +73,8 @@ private:
     bool closing_, subscribed_, pending_, show_units_;
     UnitResult units_[all];
     char read_line_[160], clear_line_[all][160];
+    // a list and the detail text go to iDrive only when they changed or their screen came back
+    bool listed_[all], detailed_;
     bool drawn_[24];
     char shown_[24][160];
 };

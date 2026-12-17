@@ -5,6 +5,7 @@
 
 #include "apps/fault-codes/page/page.hpp"
 #include "apps/fault-codes/page/test_page_clock.hpp"
+#include "apps/fault-codes/page/test_page_table.hpp"
 #include <map>
 #include <string>
 
@@ -22,14 +23,6 @@ static std::map<unsigned, FocusHandler> states, actions;
 static std::map<unsigned, std::string> models;
 static std::map<unsigned, bool> visibility;
 static CdsDelegate cds[2];
-
-template<class T> BasicString<T>::BasicString(const T* text) : characters_(const_cast<T*>(text)) {}
-template<class T> BasicString<T>::~BasicString() {}
-template class BasicString<char>;
-template class BasicString<unsigned short>;
-
-Parcel::Parcel(bool value) : storage_() { storage_[0] = value; }
-bool Parcel::readBool(bool& value) const { value = storage_[0] != 0; return true; }
 
 PluginApp::PluginApp(IDispatcher&, BasicString<char>, const Bundle&, const Bundle&) {}
 PluginApp::~PluginApp() {}
@@ -84,7 +77,8 @@ static void focus(unsigned state, bool active = true) {
     assert(route.function(route.object, Parcel(active)));
 }
 
-static void press(unsigned id) {
+static void press(unsigned id, int row = -1) {
+    pressed_row = row;
     assert(actions.count(id));
     const FocusHandler& route = actions[id];
     assert(route.function(route.object, Parcel(true)));

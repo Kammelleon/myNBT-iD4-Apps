@@ -32,19 +32,17 @@ static void readPage() {
     assert(visible(home, 1) && text(home, 1) == "Engine electronics  1 fault");
     assert(visible(home, 2) && text(home, 2) == "Head unit  no reply");
     assert(!visible(home, 3));
-    const unsigned unit = unitPage(engine, 0);
+    const unsigned unit = unitState(engine);
     bmw::focus(unit);
-    assert(visible(unit, 0) && !visible(unit, 1) && !visible(unit, more_row));
-    assert(text(unit, 0) == "A1B201  Description unavailable  Present");
-    bmw::press(detail_action);
+    const std::vector<std::string>& rows = bmw::lists[model(unit, list_row)];
+    assert(rows.size() == 1 && rows[0] == "A1B201 Description unavailable. Present");
+    assert(text(unit, heading_row) == "1 fault" && !visible(unit, notice_row));
+    bmw::press(detail_action, 0);
     bmw::focus(detail);
-    assert(text(detail, 0) == "A1B201");
-    assert(text(detail, 1) == "Engine electronics");
-    assert(text(detail, 5) == "Test failed now: Yes");
-    assert(text(detail, 6) == "Pending: Yes");
-    assert(text(detail, 7) == "Confirmed: Yes");
-    assert(text(detail, 8) == "Failed since last clear: Yes");
-    assert(text(detail, 9) == "Warning lamp requested: Yes");
+    assert(bmw::lists[model(detail, list_row)].size() == 1);
+    assert(bmw::lists[model(detail, list_row)][0] ==
+           "A1B201  Engine electronics\nDescription unavailable\nTest failed now: Yes\nPending: Yes\n"
+           "Confirmed: Yes\nFailed since last clear: Yes\nWarning lamp requested: Yes");
 }
 
 static void clearPage() {

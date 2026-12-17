@@ -3,6 +3,12 @@
 #ifndef APPS_FAULT_CODES_PAGE_TEST_PAGE_DETAIL_HPP
 #define APPS_FAULT_CODES_PAGE_TEST_PAGE_DETAIL_HPP
 
+static std::string detailText() {
+    const std::vector<std::string>& lines = bmw::lists[model(detail, list_row)];
+    assert(lines.size() == 1);
+    return lines[0];
+}
+
 static void headDetails() {
     bmw::focus(home);
     bmw::press(read_action);
@@ -11,35 +17,40 @@ static void headDetails() {
                            "unit 63 ok 2 -\nfault 63 B70001 08 Display signal missing\n"
                            "fault 63 B70002 01 Audio amplifier output signal outside the expected range\nend done\n";
     fixture::tick();
-    bmw::focus(115);
-    assert(visible(115, 0) && visible(115, 1) && !visible(115, 2));
-    bmw::press(detail_action);
-    assert(text(detail, 0) == "B70001" && text(detail, 1) == "Head unit");
-    assert(visible(detail, 2) && text(detail, 2) == "Display signal missing");
-    assert(visible(detail, 7) && text(detail, 7) == "Confirmed: Yes");
+    const unsigned unit = unitState(head);
+    bmw::focus(unit);
+    assert(bmw::lists[model(unit, list_row)].size() == 2);
+    assert(bmw::lists[model(unit, list_row)][1] ==
+           "B70002 Audio amplifier output signal outside the expected range. Present");
+    bmw::press(detail_action, 0);
+    assert(detailText() == "B70001  Head unit\nDisplay signal missing\nTest failed now: No\nPending: No\n"
+                           "Confirmed: Yes\nFailed since last clear: No\nWarning lamp requested: No");
     bmw::focus(detail);
-    bmw::focus(115);
-    bmw::press(detail_action + 1);
-    bmw::focus(115, false);
+    bmw::focus(unit);
+    bmw::press(detail_action, 1);
+    bmw::focus(unit, false);
     bmw::focus(detail);
-    assert(text(detail, 0) == "B70002" && text(detail, 5) == "Test failed now: Yes");
-    assert(text(detail, 2) == "Audio amplifier output signal");
-    assert(text(detail, 3) == "outside the expected range");
+    assert(detailText().find("B70002  Head unit\nAudio amplifier output signal outside the expected range\n"
+                             "Test failed now: Yes\n") == 0);
+    bmw::focus(unit);
+    bmw::press(detail_action, 7);
+    assert(detailText() == "Fault unavailable");
 }
 
 static void staleDetail() {
-    bmw::focus(115);
+    const unsigned unit = unitState(head);
+    bmw::focus(unit);
     bmw::press(read_again_action);
     bmw::focus(detail);
-    assert(text(detail, 0) == "Fault unavailable");
+    assert(detailText() == "Fault unavailable");
     fixture::result_text = "fault-codes 1\nop 7 read all\nunit 12 ok 0 -\nunit 63 ok 2 -\n"
                            "fault 63 B70003 08 A\nfault 63 B70004 01 B\nend done\n";
     fixture::tick();
-    assert(text(detail, 0) == "Fault unavailable");
-    for (unsigned i = 2; i < 10; ++i) assert(!visible(detail, i) && text(detail, i).empty());
-    bmw::focus(115);
-    bmw::press(detail_action + 1);
-    assert(text(detail, 0) == "B70004");
+    assert(detailText() == "Fault unavailable");
+    bmw::focus(unit);
+    assert(bmw::lists[model(unit, list_row)].size() == 2);
+    bmw::press(detail_action, 1);
+    assert(detailText().find("B70004  Head unit\n") == 0);
 }
 
 static void clearHead() {
@@ -73,21 +84,20 @@ static void sharedDetails() {
     fixture::result_text = records.c_str();
     fixture::tick();
     for (unsigned i = 0; i < all; ++i) {
-        for (unsigned page = 0; page < page_count; ++page) {
-            const unsigned origin = unitPage(Unit(i), page);
+        const unsigned origin = unitState(Unit(i));
+        bmw::focus(origin);
+        const std::vector<std::string> rows = bmw::lists[model(origin, list_row)];
+        assert(rows.size() == unsigned(fault_limit));
+        for (unsigned row = 0; row < rows.size(); ++row) {
+            const std::string code = rows[row].substr(0, 6);
+            bmw::press(detail_action, int(row));
+            bmw::focus(origin, false);
+            bmw::focus(detail);
+            assert(detailText().find(code + "  " + unitName(Unit(i)) + "\n") == 0);
+            bmw::lists.erase(model(origin, list_row));
+            bmw::focus(detail, false);
             bmw::focus(origin);
-            for (unsigned slot = 0; slot < page_size && page * page_size + slot < fault_limit; ++slot) {
-                const std::string code = text(origin, slot).substr(0, 6);
-                bmw::press(detail_action + slot);
-                assert(text(detail, 0) == code);
-                bmw::focus(origin, false);
-                bmw::focus(detail);
-                assert(text(detail, 0) == code && text(detail, 1) == unitName(Unit(i)));
-                bmw::models.erase(model(origin, slot));
-                bmw::focus(detail, false);
-                bmw::focus(origin);
-                assert(text(origin, slot).substr(0, 6) == code);
-            }
+            assert(bmw::lists[model(origin, list_row)] == rows);
         }
     }
 }

@@ -7,12 +7,15 @@ import xml.etree.ElementTree as ET
 TITLE = "Fault memory"
 HOME, UNIT, CONFIRM, RESULT, DETAIL = 100, 110, 130, 132, 200
 DETAIL_ACTION, DETAIL_COMBINED, CLEAR_ACTION = 400, 420, 480
-LIMIT, PAGE_SIZE, PAGES = 64, 15, 5
+# text models start here, clear of the first start notice's ids
+TEXT_BASE = 30
 NAMES = ("Engine electronics", "Head unit")
 TEXTS = [TITLE, *NAMES, "Read fault memory", "Read again", "Clear fault memory ...",
          "Clear fault memory and freeze-frame data?", "This cannot be undone.", "A fault still present comes back.",
          "Cancel", "Clear now", "Back to unit"]
 BOOL_PROPERTIES = {"enabled": "1", "selectable": "2", "visible": "3"}
+# a state property: the screen uses the whole width, without the menu on the left
+WIDE_STATE = 24
 
 
 def element(parent, tag, **attrs):
@@ -33,26 +36,26 @@ class Layout:
     def __init__(self):
         self.root = ET.Element("pluginApps")
         app = element(self.root, "pluginApp", applicationType="VehicleInformation", applicationWeight=207, text=TITLE)
-        element(app, "entryButton", id=1, action=target(HOME), model=3)
+        element(app, "entryButton", id=1, action=target(HOME), model=TEXT_BASE)
         self.actions = element(app, "actions")
         self.models = element(app, "models")
         for index in range(len(TEXTS)):
-            element(self.models, "textIdModel", id=index + 3, textId=index + 1, preinst="false")
+            element(self.models, "textIdModel", id=index + TEXT_BASE, textId=index + 1, preinst="false")
         element(self.actions, "raAction", id=475)
         again = element(element(self.actions, "combinedAction", id=477), "actions")
         element(again, "raAction", id=476)
         element(again, "hmiAction", id=478, target=HOME)
-        for slot in range(PAGE_SIZE):
-            actions = element(element(self.actions, "combinedAction", id=DETAIL_COMBINED + slot), "actions")
-            element(actions, "raAction", id=DETAIL_ACTION + slot)
-            element(actions, "hmiAction", id=440 + slot, target=DETAIL)
+        # a pressed fault row tells the page its row, then opens the detail screen
+        actions = element(element(self.actions, "combinedAction", id=DETAIL_COMBINED), "actions")
+        element(actions, "raAction", id=DETAIL_ACTION)
+        element(actions, "hmiAction", id=440, target=DETAIL)
         self.events = element(app, "events")
         self.states = element(app, "hmiStates")
 
     def state(self, state, title, parent=None):
         element(self.actions, "hmiAction", id=target(state), target=state)
         element(self.events, "focusEvent", id=9000 + state, target=state)
-        node = element(self.states, "hmiState", id=state, textModel=TEXTS.index(title) + 3, text=title)
+        node = element(self.states, "hmiState", id=state, textModel=TEXTS.index(title) + TEXT_BASE, text=title)
         if parent is not None:
             node.set("parentId", str(parent))
         return state, element(node, "components")
@@ -60,7 +63,7 @@ class Layout:
     def row(self, screen, slot, text="", action=None, hidden=False):
         state, rows = screen
         component = 1000 + state * 24 + slot
-        model = TEXTS.index(text) + 3 if text else component + 10000
+        model = TEXTS.index(text) + TEXT_BASE if text else component + 10000
         if not text:
             element(self.models, "raDataModel", id=model)
         tag = "button" if action is not None else "label"
@@ -77,31 +80,37 @@ class Layout:
         self.row(screen, 0, "Read fault memory", 475)
         self.row(screen, 3, hidden=True)
         for unit in range(len(NAMES)):
-            self.row(screen, unit + 1, action=target(UNIT + unit * PAGES), hidden=True)
+            self.row(screen, unit + 1, action=target(UNIT + unit), hidden=True)
 
-    def unit(self, unit, page):
-        base = UNIT + unit * PAGES
-        state = base + page
-        screen = self.state(state, NAMES[unit], state - 1 if page else HOME)
+    def faults(self, screen, action=None):
+        # a Richtext list wraps each row over as many lines as its text needs
+        state, rows = screen
+        component = 1000 + state * 24
+        element(self.models, "raListModel", id=component + 10000, modelType="Richtext")
+        widget = element(rows, "list", id=component, model=component + 10000)
+        if action is None:
+            properties(widget, selectable=False)
+        else:
+            widget.set("action", str(action))
+
+    def unit(self, unit):
+        screen = self.state(UNIT + unit, NAMES[unit], HOME)
         self.row(screen, 19)
-        for index in range(page * PAGE_SIZE, min((page + 1) * PAGE_SIZE, LIMIT)):
-            slot = index % PAGE_SIZE
-            self.row(screen, slot, action=DETAIL_COMBINED + slot, hidden=True)
+        self.faults(screen, DETAIL_COMBINED)
         self.row(screen, 15, hidden=True)
-        if page + 1 < PAGES:
-            self.row(screen, 16, action=target(state + 1), hidden=True)
         self.row(screen, 17, "Read again", 477)
         self.row(screen, 18, "Clear fault memory ...", target(CONFIRM + unit))
 
     def detail(self):
         # leave the parent unset so Back follows iDrive history to the originating list
-        screen = self.state(DETAIL, TITLE)
-        for slot in range(10):
-            self.row(screen, slot, hidden=slot >= 2)
+        node = self.state(DETAIL, TITLE)
+        element(element(self.states.find(f"hmiState[@id='{DETAIL}']"), "properties"), "property", id=WIDE_STATE,
+                value="3")
+        self.faults(node)
 
     def clear(self, unit, title):
         state = CONFIRM + unit
-        unit_page = UNIT + unit * PAGES
+        unit_page = UNIT + unit
         screen = self.state(state, title, unit_page)
         self.row(screen, 0, "Clear fault memory and freeze-frame data?")
         self.row(screen, 1, title)
@@ -124,8 +133,7 @@ def write(output):
     layout = Layout()
     layout.home()
     for unit, name in enumerate(NAMES):
-        for page in range(PAGES):
-            layout.unit(unit, page)
+        layout.unit(unit)
         layout.clear(unit, name)
     layout.detail()
     header = '<?xml version="1.0" encoding="UTF-8"?>\n<!-- SPDX-License-Identifier: GPL-3.0-only -->\n'

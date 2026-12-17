@@ -136,6 +136,10 @@ The Fault memory page adapts the focus callbacks and non-null delegate objects f
 `src/idrive/NbtCarPanel.xml:115–146` by Fotios (biofotis, <https://github.com/biofotis/nbt-android-auto>),
 under the GNU General Public License version 3 (`GPL-3.0-only`).
 
+The memory layout of the iDrive list table in `platform/idrive/data_table.hpp` (cell, column map and table) follows
+`source/entrynav/sdk/bmw_list.h` of [iDriveDeck](https://github.com/inotbarnacle/iDriveDeck), Copyright (c) 2026
+ID6 Apps contributors, under the MIT License. Only the layout facts are used; the code is written anew.
+
 The [fault description dictionary][fault-dictionary] in `apps/fault-codes/texts/dtc-texts.txt` comes from
 biofotis's fork under GPL-3.0-only. Copyright JayJay3071 and the NBT Android Auto contributors, with the
 additional permission in the [upstream notice][fault-notice]. The reader's HSFZ framing follows biofotis's
