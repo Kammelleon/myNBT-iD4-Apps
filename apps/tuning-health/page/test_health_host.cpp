@@ -52,7 +52,10 @@ static void limits(Health& screen) {
     const unsigned ages[] = {5000, 7500, 3750, 5000, 3750, 7500, 10000, 30000};
     for (unsigned i = 0; i < HEALTH_OIL; ++i) {
         HealthState state = HealthState();
-        const unsigned char bytes[] = {255, 255};
+        // the highest reply, except ambient pressure, whose highest real reading is about 1000 hPa
+        const bool ambient = i == HEALTH_AMBIENT;
+        const unsigned char bytes[] = {static_cast<unsigned char>(ambient ? 100 : 255),
+                                       static_cast<unsigned char>(ambient ? 0 : 255)};
         const HealthChannel channel = HealthChannel(i);
         assert(health_reply(&state, health_did(i), bytes, i == 6 ? 1 : 2, 100));
         state.now_ms = ages[i]+100;

@@ -115,6 +115,10 @@ static void zeros(void)
         assert(c.paired == (i == HEALTH_RAIL) && !c.outside_tolerance);
     }
     assert(health_status(&state, HEALTH_AMBIENT) == HEALTH_STALE && health_due(&state, 401) == 124);
+    reply(&state, 0x4201, 65535, 402);
+    assert(health_status(&state, HEALTH_AMBIENT) == HEALTH_STALE);
+    reply(&state, 0x4201, 25600, 403);
+    assert(health_status(&state, HEALTH_AMBIENT) == HEALTH_FRESH);
 }
 
 static void recorded_oil(void)

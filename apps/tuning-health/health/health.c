@@ -47,11 +47,13 @@ int health_reply(HealthState *state, unsigned did, const unsigned char *data, un
     return health_value(state, index, decode(index, data), stamp_ms);
 }
 
-// an absolute pressure under 20 kPa or a lambda under 0.5 is a bad reply, never a healthy engine
+// an absolute pressure under 20 kPa, an ambient pressure over 120 kPa or a lambda under 0.5 is a bad reply
 static int plausible(unsigned index, int32_t units)
 {
-    enum { min_pressure = 20 * 256, min_lambda = 4096 / 2 };
-    if (index == HEALTH_BOOST || index == HEALTH_BOOST_TARGET || index == HEALTH_AMBIENT)
+    enum { min_pressure = 20 * 256, max_ambient = 120 * 256, min_lambda = 4096 / 2 };
+    if (index == HEALTH_AMBIENT)
+        return units >= min_pressure && units <= max_ambient;
+    if (index == HEALTH_BOOST || index == HEALTH_BOOST_TARGET)
         return units >= min_pressure;
     if (index == HEALTH_LAMBDA || index == HEALTH_LAMBDA_TARGET)
         return units >= min_lambda;
