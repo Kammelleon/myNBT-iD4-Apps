@@ -7,6 +7,7 @@
 #include "platform/sport-page/subscriptions.cpp"
 #include "platform/sport-page/reports.cpp"
 #include "platform/sport-page/tick.cpp"
+#include "platform/sport-page/settings.cpp"
 
 static void newBoot() {
     assert(!unlink(RAM3_SPORT_LOADED));
@@ -69,7 +70,7 @@ static void guards() {
 static void cdsHandover() {
     bmw::setFocus(true);
     bmw::dispatch();
-    assert(bmw::subscriptions == 4 && bmw::requests == 1 && access("active", F_OK) == 0);
+    assert(bmw::subscriptions == 5 && bmw::requests == 1 && access("active", F_OK) == 0);
     bmw::sample(900);
     bmw::dispatch();
     assert(bmw::models[32] == 55010 && bmw::requests == 1);
@@ -123,7 +124,7 @@ int main() {
     // a value that still arrives after the close is dropped
     bmw::sample(1200);
     // the handlers stay with the framework and the next start needs no attempt
-    assert(bmw::subscriptions == 4 && access("disabled", F_OK) != 0);
+    assert(bmw::subscriptions == 5 && access("disabled", F_OK) != 0);
     newBoot();
     assert(allow() && access("attempt", F_OK) != 0);
     puts("PASS both proofs, CDS subscription and GET timeout across refresh and re-entry");

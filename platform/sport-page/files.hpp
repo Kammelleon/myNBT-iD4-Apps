@@ -10,6 +10,7 @@ struct Files {
     page_guard::Paths guard;
     const char *proven, *proven_tmp, *active, *active_tmp, *displayed, *displayed_tmp;
     const char *library, *reader, *reader_log, *want, *want_tmp, *did, *page_log;
+    const char *units, *units_tmp;
     session_log::Paths log;
 };
 extern const Files files;
@@ -21,6 +22,7 @@ extern const Files files;
      "/fs/usb0/disable_aacp.txt", "/fs/usb1/disable_aacp.txt"},                                                 \
     home "/proven", home "/proven.tmp", home "/active", home "/active.tmp", home "/displayed",                   \
     home "/displayed.tmp", home "/" library, home "/nbt_sport", reader_log, want, want ".tmp", did, page_log,    \
+    home "/units", home "/units.tmp",                                                                           \
     {home "/nbt_log", "/nbt-log-" app, home, page_log, reader_log, SESSION_LOG_FOLDER app}                       \
 }
 #endif

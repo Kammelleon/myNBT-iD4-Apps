@@ -37,7 +37,8 @@ for t in test_reader_host test_masks_host; do
 done
 g++ -std=c++11 $F -I"$ROOT/platform/most-dsi" "$ROOT/platform/sport-reader/test_channels_host.cpp" -o test_channels_host
 run test_channels_host
-for t in test_dids_host test_values_host test_poll_host test_value_host test_feeds_host test_mixed_host; do
+for t in test_dids_host test_values_host test_poll_host test_value_host test_feeds_host test_mixed_host \
+         test_units_host; do
     channels=4
     case "$t" in
         test_dids_host) channels=16 ;;

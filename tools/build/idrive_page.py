@@ -11,6 +11,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 from elf_symbols import HMI_LIBS, RUNTIME_LIBS, dynamic_symbols
 from first_start_notice import with_notice
+import unit_settings
 import qnx_toolchain as qnx
 
 REPOSITORY = Path(__file__).resolve().parents[2]
@@ -73,6 +74,18 @@ def check_description(xml):
                          f"iDrive descriptions may contain at most {DESCRIPTION_LIMIT_PER_KIND} of each.")
 
 
+# the labels from text id 1 on, and the texts of the units settings when the description has them
+def write_texts(target, labels, description):
+    entries = dict(enumerate(labels, 1))
+    if unit_settings.has_settings(ET.parse(description).getroot()):
+        if len(labels) >= min(unit_settings.TEXTS):
+            raise ValueError("labels reach the text ids of the units settings")
+        entries.update(unit_settings.TEXTS)
+    with ZipFile(target, "w", ZIP_DEFLATED) as texts:
+        for language in LANGUAGES:
+            texts.writestr(language + ".txt", f"100000={language}\n" + "".join(f"{i}={t}\n" for i, t in entries.items()))
+
+
 def build_images(target, frames):
     largest = (0, "")
     with ZipFile(target, "w", ZIP_DEFLATED) as images:
@@ -106,10 +119,7 @@ def build(page, name, sources, labels, frames, layout=None, programs=None):
             layout(xml)
         manifest = name + ".manifest"
         shutil.copyfile(page / manifest, staging / manifest)
-        with ZipFile(staging / (name + "_ALL_Texts.zip"), "w", ZIP_DEFLATED) as texts:
-            entries = "".join(f"{i}={text}\n" for i, text in enumerate(labels, 1))
-            for language in LANGUAGES:
-                texts.writestr(language + ".txt", f"100000={language}\n" + entries)
+        write_texts(staging / (name + "_ALL_Texts.zip"), labels, xml)
         images = name + "_ALL_Images.zip"
         if frames is not None:
             build_images(staging / images, frames)

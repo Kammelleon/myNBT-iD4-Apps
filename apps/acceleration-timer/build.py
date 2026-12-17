@@ -18,7 +18,7 @@ sys.path.insert(0, str(ROOT / "platform/sport-page/panel"))
 sys.path.insert(0, str(HERE / "panel"))
 from layout import Panel
 import qnx_toolchain as qnx
-from idrive_page import build_images, build_library, write_symbols, LANGUAGES
+from idrive_page import write_texts, build_images, build_library, write_symbols
 from session_log import build_session_log
 
 PROGRAMS = ("nbt_sport", "nbt_log")
@@ -26,16 +26,14 @@ PROGRAMS = ("nbt_sport", "nbt_log")
 
 def page(args, stage):
     shared = ROOT / "platform/sport-page"
-    sources = [HERE / "page/entry.cpp", *(shared / f for f in ("page.cpp", "visit.cpp", "subscriptions.cpp", "reports.cpp", "tick.cpp"))]
+    sources = [HERE / "page/entry.cpp", *(shared / f for f in ("page.cpp", "visit.cpp", "subscriptions.cpp", "reports.cpp", "tick.cpp", "settings.cpp"))]
     sources += [HERE / "acceleration/acceleration.c", HERE / "acceleration/view.c"]
     library = stage / f"lib{NAME}.so"
     nm, providers = build_library(args, library, sources)
     write_symbols(library, nm, providers, stage / "symbols.txt")
     build_images(stage / f"{NAME}_ALL_Images.zip", Panel().generate(stage / f"{NAME}.xml"))
     shutil.copyfile(HERE / f"page/{NAME}.manifest", stage / f"{NAME}.manifest")
-    with ZipFile(stage / f"{NAME}_ALL_Texts.zip", "w", ZIP_DEFLATED) as texts:
-        for language in LANGUAGES:
-            texts.writestr(language + ".txt", f"100000={language}\n1=Acceleration\n2=Acceleration\n")
+    write_texts(stage / f"{NAME}_ALL_Texts.zip", ("Acceleration", "Acceleration"), stage / f"{NAME}.xml")
 
 
 def package(stage, folder):

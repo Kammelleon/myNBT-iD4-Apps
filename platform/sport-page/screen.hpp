@@ -2,6 +2,7 @@
 // what one app shows on a Sport page; the page calls it under its lock
 #ifndef PLATFORM_SPORT_PAGE_SCREEN_HPP
 #define PLATFORM_SPORT_PAGE_SCREEN_HPP
+#include "platform/sport-page/units.hpp"
 #include "platform/sport-reader/sport-reader.h"
 #include <stdint.h>
 
@@ -37,6 +38,8 @@ public:
     virtual bool timing() const { return false; }
     // a reader table of rpm, speed, coolant and oil, which fills CDS gaps once an install wrote its channels file
     virtual bool dmeFallback() const { return false; }
+    // the units to show from the next select on; a screen starts with metric_units()
+    virtual void units(const units::Choice&) {}
 
 protected:
     ~Screen() {}

@@ -5,6 +5,7 @@ import xml.etree.ElementTree as ET
 
 from draw import captions, glyphs
 from first_start_notice import with_notice
+from unit_settings import add_settings
 import split_screen
 
 
@@ -63,6 +64,7 @@ class Panel:
     # writes the description to target and yields each installed image as PNG bytes
     def save(self, target):
         self.widgets()
+        add_settings(self.tree.getroot())
         target.write_bytes(with_notice(self.tree.getroot()))
         for index, image in self.images.items():
             stream = io.BytesIO()

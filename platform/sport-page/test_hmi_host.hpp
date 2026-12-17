@@ -30,7 +30,7 @@ struct Property {
     CdsDelegate handler;
 };
 static Property properties[12];
-static unsigned requests, speedRequests, subscriptions, expected = 4;
+static unsigned requests, speedRequests, subscriptions, expected = 5;
 
 template<class T> BasicString<T>::BasicString(const T* text) : characters_(const_cast<T*>(text)) {}
 template<class T> BasicString<T>::~BasicString() {}
@@ -41,8 +41,11 @@ PluginApp::PluginApp(IDispatcher&, BasicString<char>, const Bundle&, const Bundl
 PluginApp::~PluginApp() {}
 bool PluginApp::start() { return true; }
 void PluginApp::stop() {}
+static FocusHandler actions[64], states[64];
+static bool ticks[64];
 void PluginApp::addHandler(unsigned state, unsigned, const FocusHandler& handler) {
     if (state == 10) focus = handler;
+    if (state < 64) states[state] = handler;
 }
 void PluginApp::post(Runnable* task, unsigned delay_ms) {
     // A wall clock jump would strand any delayed refresh in the BMW queue.
@@ -51,7 +54,7 @@ void PluginApp::post(Runnable* task, unsigned delay_ms) {
 // the real framework drops a reply whose property was never subscribed
 void PluginApp::cdsGetPropertyAsync(BasicString<char>& name, const CdsDelegate& delegate) {
     assert(subscriptions == expected);
-    if (expected == 1) assert(!strcmp(name.data(), "driving.speedActual"));
+    if (expected == 2) assert(!strcmp(name.data(), "driving.speedActual") || !strcmp(name.data(), "vehicle.units"));
     unsigned i = 0;
     while (i < subscriptions && strcmp(properties[i].name, name.data())) ++i;
     assert(i < subscriptions && properties[i].handler.object == delegate.object);
@@ -111,8 +114,15 @@ bool PluginApp::updateModel(unsigned model, const ImageID&) {
     models[model] = id;
     return true;
 }
-void PluginApp::addHandler(unsigned action, const FocusHandler& flag) { if (action == 21) refresh = flag; }
+void PluginApp::addHandler(unsigned action, const FocusHandler& flag) {
+    if (action == 21) refresh = flag;
+    if (action < 64) actions[action] = flag;
+}
 bool PluginApp::updateModel(unsigned, const char*) { return true; }
+bool PluginApp::updateModel(unsigned model, bool value) {
+    if (model < 64) ticks[model] = value;
+    return true;
+}
 void PluginApp::triggerEvent(unsigned) {}
 void PluginApp::triggerEvent(unsigned, const Parcel&) {}
 static inline void sample(int value, bool speed = false) {
