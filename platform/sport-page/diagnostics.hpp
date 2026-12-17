@@ -9,6 +9,9 @@
 #ifndef SPORT_PAGE_CHANNELS
 #define SPORT_PAGE_CHANNELS 4
 #endif
+#ifndef SPORT_PAGE_RAW_LIMIT
+#define SPORT_PAGE_RAW_LIMIT 65535u
+#endif
 
 namespace sport_page {
 struct DidRecord {
@@ -36,7 +39,7 @@ struct DidRecord {
         while (*line == ' ' && count < sport::maxChannels) {
             ++line;
             if (!number(line, 0x7FFFFFFFFFFFFFFFLL, stamp[count]) || *line++ != ' ') return false;
-            if (!number(line, 65535, value) || (!stamp[count] && value)) return false;
+            if (!number(line, SPORT_PAGE_RAW_LIMIT, value) || (!stamp[count] && value)) return false;
             if ((refused & (1u << count)) && stamp[count]) return false;
             raw[count++] = unsigned(value);
         }

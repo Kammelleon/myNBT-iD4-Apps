@@ -50,6 +50,8 @@ static void fallback() {
     assert(!demandMask(v, 100000, 0, true) && !demandMask(v, 3199, 1000, true));
     const char line[] = "S3 0 3300 3800 3300 6400 3300 192 3300 217\n";
     DidRecord record;
+    assert(record.parse("S3 0 1 65535 2 0 3 0 4 0\n"));
+    assert(!record.parse("S3 0 1 65536 2 0 3 0 4 0\n"));
     assert(record.parse(line));
     assert(scaled(coolant, 0) == -48 && scaled(coolant, 62) == -2 && scaled(coolant, 64) == 0);
     assert(!allowed(speed, 401) && !allowed(rpm, 9001) && !allowed(oil, -41));
