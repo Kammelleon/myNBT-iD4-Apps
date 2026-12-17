@@ -1,0 +1,15 @@
+{
+  "name": "xDrive",
+  "description": "Read-only ON/OFF status from DSC and the transfer case. This app cannot switch the drive mode.",
+  "image": "docs/images/xdrive.png",
+  "order": 10,
+  "license": "GPL-3.0-only",
+  "installer": "installer/descriptor.js",
+  "authors": [
+    {
+      "name": "Kammelleon",
+      "github": "Kammelleon"
+    }
+  ],
+  "project": "https://github.com/Kammelleon/myNBT-iD4-Apps/tree/main/apps/xdrive"
+}

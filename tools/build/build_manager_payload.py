@@ -39,7 +39,7 @@ def main():
     run("node", "manager/tools/stage_payload.js", "boost-and-torque", BUILD / "page", BUILD / "reader" / "nbt_boost",
         BUILD / "reader" / "nbt_log")
     for app in ("boost-sport", "acceleration-timer", "trip-and-fuel", "g-force", "engine-temperatures",
-                "tuning-health"):
+                "tuning-health", "xdrive"):
         run(sys.executable, "-B", REPOSITORY / "apps" / app / "build.py", "--fw", args.hmi_libs)
         run("node", f"apps/{app}/installer/stage.js")
     stage_identify()
