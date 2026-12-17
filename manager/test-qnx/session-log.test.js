@@ -65,7 +65,7 @@ test('a page never waits for a program that hangs, and the lines that were left 
   assert.ok(Number(dropped) > 1000, dropped);
   assert.ok(Number(longest) < 20000, longest + ' us');
   await signal('CONT');
-  await until(async () => (await session(1)).includes(`log: ${dropped} lines left out`), 'the count');
+  await until(async () => (await session(1)).includes(`log loss source=page dropped=${dropped} total=`), 'the count');
 });
 
 test('a restart begins a new session, and a talkative one stays within its limit', async () => {
