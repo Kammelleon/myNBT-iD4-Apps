@@ -14,6 +14,7 @@ void Page::startRead(uint64_t now) {
     detail_origin_ = 0;
     show_units_ = false;
     memset(units_, 0, sizeof units_);
+    forgetLists();
     for (unsigned i = 0; i < all; ++i) permission_.read(Unit(i), missing, false, 0);
     const bool started = reader_.start(read_memory, all, now);
     strcpy(read_line_, started ? "Starting diagnostic reader ..." : "Could not start the diagnostic reader.");
