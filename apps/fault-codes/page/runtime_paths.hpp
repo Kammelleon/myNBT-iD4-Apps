@@ -5,6 +5,7 @@
 
 #include "apps/fault-codes/ram_files.h"
 #include "platform/idrive/page_runtime.hpp"
+#include "platform/session-log/session-log.hpp"
 
 namespace faults {
 #define FAULTS_HOME "/var/opt/hmi/data/rw/Plugins/FaultCodes"
@@ -17,9 +18,13 @@ const page_guard::Paths guard_paths = {
 };
 const char proven_path[] = FAULTS_HOME "/proven";
 const char proven_tmp[] = FAULTS_HOME "/proven.tmp";
+const session_log::Paths log_paths = {
+    FAULTS_HOME "/nbt_log", "/nbt-log-fault-codes", FAULTS_HOME, RAM3_FAULTS_PAGE_LOG, RAM3_FAULTS_READER_LOG,
+    SESSION_LOG_FOLDER "fault-codes"
+};
 #undef FAULTS_HOME
 
-inline void log(const char* message) { page_runtime::log(RAM3_FAULTS_PAGE_LOG, message); }
+inline void log(const char* message) { session_log::say(log_paths.page_log, message); }
 
 // An installation proves its start once, so a later short drive leaves no attempt behind.
 inline bool allow() {

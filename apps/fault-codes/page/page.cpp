@@ -58,6 +58,8 @@ bool Page::focus(void* object, const bmw::Parcel& parcel) {
     pthread_mutex_lock(&page.lock_);
     bool schedule = false;
     if (!page.closing_ && focused) {
+        // the first visit is when there is something worth keeping
+        session_log::keep(log_paths);
         if (page.focused_ != route.id) page.switchScreen(route.id, page_runtime::now_ms());
         page.draw();
         schedule = !page.pending_;

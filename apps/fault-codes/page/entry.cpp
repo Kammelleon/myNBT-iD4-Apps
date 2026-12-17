@@ -9,10 +9,12 @@ namespace faults {
 static bmw::PluginApp* create(bmw::IDispatcher& dispatcher, const char* name,
                               const bmw::Bundle& params, const bmw::Bundle& config) {
     if (!allow()) return 0;
+    session_log::open(log_paths);
     void* memory = malloc(sizeof(Page));
     Page* page = memory ? new (memory) Page(dispatcher, name, params, config) : 0;
     if (!page || !page->start()) {
         log("start failed");
+        session_log::keep(log_paths);
         return 0;
     }
     page->schedule();
