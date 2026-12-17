@@ -8,7 +8,7 @@ const sport_page::Files sport_page::files = SPORT_PAGE_FILES(".", "health.so", "
 
 using namespace sport_page;
 static unsigned ids[max_images];
-static unsigned model(unsigned n) { return ids[n-32]; }
+static unsigned model(unsigned n) { return ids[n-31]; }
 
 static void show(Health& screen, unsigned ms) {
     screen.expire(ms);
@@ -20,7 +20,7 @@ static void visit(Health& screen) {
     screen.blank(empty);
     screen.enter();
     show(screen, 1);
-    assert(screen.count() == 58 && screen.wantedDids(1) == 255);
+    assert(screen.count() == 60 && screen.wantedDids(1) == 255);
     assert(!memcmp(ids, empty, screen.count()*sizeof(unsigned)));
     assert(model(32) == 55011 && model(36) == 55037 && model(44) == 55105 && model(45) == 55167);
     assert(model(70) == 55089 && model(82) == 55368);
@@ -110,7 +110,7 @@ static void bars() {
         v.valid = 1;
         for (unsigned j = 0; j < 5; ++j) {
             v.units = degrees[i][j] * (i ? 1 : 4);
-            m.select(state);
+            m.select(state, units::metric_units());
             assert((m.at(73+4*i)-55269) % 33 == 8*j);
         }
     }

@@ -11,7 +11,7 @@
 namespace sport_page {
 class Health : public Screen {
 public:
-    Health() : state_(), ranges_(), loaded_(false) {}
+    Health() : state_(), ranges_(), loaded_(false), units_(units::metric_units()) {}
     unsigned first() const { return Models::start; }
     unsigned count() const { return sizeof(Models().ids) / sizeof(unsigned); }
     const HealthState& state() const { return state_; }
@@ -28,8 +28,9 @@ public:
         absent();
     }
     void expire(uint64_t ms) { health_sample(&state_, 0, ms); }
-    void select(const SportData&, unsigned* ids) { render(state_, ids); }
-    void blank(unsigned* ids) { render(HealthState(), ids); }
+    void units(const units::Choice& choice) { units_ = choice; }
+    void select(const SportData&, unsigned* ids) { render(state_, units_, ids); }
+    void blank(unsigned* ids) { render(HealthState(), units_, ids); }
 
     // the built-in display drops callback timestamps and keeps temperatures for five seconds
     unsigned readings() const { return 0; }
@@ -106,9 +107,9 @@ private:
         return health_reply(&state_, health_did(i), bytes+2-width, width, ms);
     }
 
-    static void render(const HealthState& state, unsigned* ids) {
+    static void render(const HealthState& state, const units::Choice& shown, unsigned* ids) {
         Models target;
-        target.select(state);
+        target.select(state, shown);
         copy(target, ids);
     }
     HealthState state_;
@@ -119,6 +120,7 @@ private:
     Range ranges_[HEALTH_OIL];
     sport::ChannelScale scales_[HEALTH_OIL];
     bool loaded_;
+    units::Choice units_;
 };
 }
 #endif

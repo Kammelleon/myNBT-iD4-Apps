@@ -82,6 +82,9 @@ DIDS=-DSPORT_PAGE_CHANNELS=sport::channelCount
 g++ -std=c++11 $F -pthread $DIDS "$HEALTH/page/test_health_host.cpp" "$HEALTH/reader/files.cpp" \
     health.o reading.o -o health_test
 run health_test
+g++ -std=c++11 $F -pthread $DIDS "$HEALTH/page/test_units_host.cpp" "$HEALTH/reader/files.cpp" \
+    health.o reading.o -o health_units
+run health_units
 g++ -std=c++11 $F -pthread $DIDS "$HEALTH/page/test_channels_host.cpp" "$HEALTH/reader/files.cpp" \
     health.o reading.o -o health_channels
 run health_channels

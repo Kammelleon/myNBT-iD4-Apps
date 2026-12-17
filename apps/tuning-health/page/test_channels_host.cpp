@@ -8,7 +8,7 @@ const sport_page::Files sport_page::files = SPORT_PAGE_FILES(".", "health.so", "
 
 using namespace sport_page;
 static unsigned ids[max_images];
-static unsigned model(unsigned n) { return ids[n-32]; }
+static unsigned model(unsigned n) { return ids[n-31]; }
 
 // the MEVD17.2 profile written as a channels file must show exactly what the built-in table shows
 static void profile() {
