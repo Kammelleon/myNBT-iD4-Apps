@@ -9,6 +9,7 @@ const { pagePaths } = require('./page-paths');
 const { PageRemote } = require('./page-remote');
 const { validateHelpers } = require('./qnx-program');
 const { CHANNELS } = require('./sport-channels');
+const { UNITS, prepareUnits, parseUnits } = require('./units-setting');
 
 const READER = 'nbt_sport';
 // an interrupted display trial matters only until the first sustained visit
@@ -24,6 +25,8 @@ function sportPaths(name, prefix, { settings = [], obsolete = [], channels = fal
     page.WRITABLE.push(CHANNELS);
     page.MANAGED.push(CHANNELS, CHANNELS + '.tmp');
   }
+  page.WRITABLE.push(UNITS);
+  page.MANAGED.push(UNITS, UNITS + '.tmp');
   page.OBSOLETE.push(...obsolete);
   page.MANAGED.push(...page.OBSOLETE);
   page.FLAGS.push('proven', 'active', 'displayed');
@@ -68,7 +71,10 @@ function sportRemote(paths, validatePayload, channels = null) {
   const clearActive = "rm -f '" + paths.managedPath('active') + "'";
   commands.delete(clearActive);
   const settings = channels ? paths.managedPath(CHANNELS) : null;
-  if (settings) for (const verb of ['cat', 'test -L', 'test -f']) commands.add(verb + " '" + settings + "'");
+  const units = paths.managedPath(UNITS);
+  for (const path of settings ? [settings, units] : [units]) {
+    for (const verb of ['cat', 'test -L', 'test -f']) commands.add(verb + " '" + path + "'");
+  }
 
   return class SportRemote extends PageRemote {
     #installing = false;
@@ -90,14 +96,21 @@ function sportRemote(paths, validatePayload, channels = null) {
     }
 
     prepareSettings(settings) {
-      return channels ? channels.prepare(settings) : null;
+      return { channels: channels ? channels.prepare(settings) : null, units: prepareUnits(settings) };
     }
 
-    // no file keeps the reader's and the page's built-in table
+    // no channels file keeps the reader's and the page's built-in table; no units choice keeps the NBT's own
     async writeSettings(prepared) {
+      if (prepared?.units) await this.write(UNITS, prepared.units);
       if (!channels) return;
-      if (prepared) await this.write(CHANNELS, prepared);
+      if (prepared?.channels) await this.write(CHANNELS, prepared.channels);
       else await this.remove(CHANNELS);
+    }
+
+    // what OPTION > Settings > Units or the last install left on the NBT
+    async readUnits() {
+      const linked = await this.exists(units, '-L');
+      return parseUnits(linked || !await this.exists(units, '-f') ? null : await this.readLog(units));
     }
 
     // Runs once the new files are in place and before they are armed: the new library proves itself.

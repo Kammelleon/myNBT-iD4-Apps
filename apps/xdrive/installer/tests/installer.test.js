@@ -48,14 +48,14 @@ async function setup(t) {
   const { providers, files } = await app.loadPayload(target, true);
   const remote = app.remote(unit);
   const install = () => app.install(remote, providers, files, quiet);
-  return { root, directory: unit.path(DIRECTORY), unit, remote, install, files };
+  return { root, directory: unit.path(DIRECTORY), unit, remote, install, files, providers };
 }
 
 test('xDrive installs only its own page, reader and logger, with no diagnostic commands', async t => {
   const { directory, unit, install, files, remote } = await setup(t);
   assert.equal(DIRECTORY, '/var/opt/hmi/data/rw/Plugins/XDrive');
   assert.equal(app.fileCount, 7);
-  assert.equal(app.settingsFields, undefined);
+  assert.deepEqual(app.settingsFields.map(field => field.key), ['units']);
   assert.equal((await app.status(remote, quiet)).installed, false);
   assert.ok(unit.sent.length && unit.sent.every(command => command.startsWith('test ')));
   await assert.rejects(fs.stat(directory), { code: 'ENOENT' });
@@ -116,4 +116,19 @@ test('xDrive saves its own logs and shares the reader lock', async t => {
     assert.equal(await fs.readFile(join(root, basename(path)), 'utf8'), path);
   }
   await assert.rejects(remote.readLog('/fs/ram3/boost-sport-page.log'), /outside/);
+});
+
+test('the units chosen at install stay on the NBT and a change made there is what the window shows next', async t => {
+  const { directory, remote, files, providers } = await setup(t);
+  const install = units => app.install(remote, providers, files, quiet, () => {}, { dids: { units } });
+  await install('imperial');
+  assert.equal(await fs.readFile(join(directory, 'units'), 'latin1'), 'imperial\n');
+  assert.equal((await app.status(remote, quiet)).dids.units, 'imperial');
+  await fs.writeFile(join(directory, 'units'), 'metric\n');
+  assert.equal((await app.status(remote, quiet)).dids.units, 'metric');
+  await app.install(remote, providers, files, quiet);
+  assert.equal(await fs.readFile(join(directory, 'units'), 'latin1'), 'metric\n');
+  await assert.rejects(install('furlongs'), /Unknown units/);
+  await app.uninstall(remote, quiet);
+  await assert.rejects(fs.stat(directory), { code: 'ENOENT' });
 });
