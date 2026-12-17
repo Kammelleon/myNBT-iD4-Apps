@@ -23,11 +23,12 @@ def check_layout(images):
     models = {int(m.get("id")): int(m.get("imageId")) for m in tree.findall(".//imageIdModel")}
     assert models.pop(30) == 56892
     states = tree.findall(".//toolbarHmiState")
-    assert [len(s.findall("components/image")) for s in states] == [41]
+    assert [len(s.findall("components/image")) for s in states] == [52]
     assert [b.get("action") for b in states[0].findall("toolbarComponents/button")] == ["21"]
     assert states[0].find(".//button[@action='21']").get("imageModel") == "30"
-    assert set(models) == set(range(31, 72))
-    assert check_places(tree, models, images) == {*range(32, 37), 38, 39, *range(41, 45), 46, 47, 48, *range(52, 58), 69, 70, 71}
+    assert set(models) == set(range(31, 83))
+    assert check_places(tree, models, images) == {*range(32, 37), 38, 39, *range(41, 45), 46, 47, 48, *range(52, 58), 69, 70, 71,
+                                                         72, 73, 74, 76, 81, 82}
 
 
 def check_images(images):
@@ -46,15 +47,27 @@ def check_images(images):
     for base in (55001, 55024, 55047, 55070):
         assert all(images[base+i].getbbox() for i in range(11)) and not images[base+11].getbbox()
         assert all(images[base+i].getbbox() for i in range(12, 22)) and not images[base+22].getbbox()
+    check_units(images)
     assert images[55000].size == (1024, 374)
     assert images[55000].getchannel("A").histogram()[0] > 0.94 * 1024 * 374
+
+
+# one caption image per unit, each set of one size, and scales for every consumption and fuel unit
+def check_units(images):
+    for first, count in ((57000, 2), (57002, 2), (57004, 4), (57008, 2), (57010, 2), (57012, 4), (57016, 4),
+                         (57020, 3), (57023, 3), (57026, 3)):
+        group = [images[first+i] for i in range(count)]
+        assert len({image.size for image in group}) == 1 and all(image.getbbox() for image in group)
+    assert images[57005].tobytes() == images[57006].tobytes()
+    assert len({images[i].tobytes() for i in range(57012, 57016)}) == 4
+    assert len({images[i].tobytes() for i in range(57020, 57023)}) == 3
 
 
 def main():
     archive = PAYLOAD / "TripAndFuel_ALL_Images.zip"
     assert archive.stat().st_size < 900000
     with ZipFile(archive) as db:
-        assert len(db.namelist()) == 1082 and db.testzip() is None
+        assert len(db.namelist()) == 1111 and db.testzip() is None
         images = {int(Path(n).stem): Image.open(io.BytesIO(db.read(n))).convert("RGBA") for n in db.namelist()}
     check_layout(images)
     check_images(images)

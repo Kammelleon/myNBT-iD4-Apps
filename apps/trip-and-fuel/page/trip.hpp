@@ -9,7 +9,7 @@
 namespace sport_page {
 class Trip : public Screen {
 public:
-    Trip() : values_() {}
+    Trip() : values_(), units_(units::metric_units()) {}
     unsigned first() const { return trip::Models::start; }
     bool dmeFallback() const { return true; }
     unsigned count() const { return trip::Models::size; }
@@ -34,11 +34,13 @@ public:
         values_.expire(ms);
         values_.distance.poll(ms);
     }
-    void select(const SportData& data, unsigned* ids) { copy(trip::Models(values_, data), ids); }
-    void blank(unsigned* ids) { copy(trip::Models(trip::Values(), SportData()), ids); }
+    void units(const units::Choice& choice) { units_ = choice; }
+    void select(const SportData& data, unsigned* ids) { copy(trip::Models(values_, data, units_), ids); }
+    void blank(unsigned* ids) { copy(trip::Models(trip::Values(), SportData(), units_), ids); }
 
 private:
     trip::Values values_;
+    units::Choice units_;
 };
 }
 #endif

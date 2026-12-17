@@ -4,8 +4,9 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
-from draw import frame, font, glyphs, label, split_frame, spread, track, WHITE, GRAY, LIGHT, RED
+from draw import frame, font, glyphs, label, split_frame, track, WHITE, GRAY, LIGHT, RED
 from sport_panel import Panel as SportPanel
+import unit_labels
 
 
 def backdrop():
@@ -13,34 +14,22 @@ def backdrop():
     label(image, "FUEL AND TRIP", 146, 16, 20, 3)
     label(image, "CONSUMPTION NOW", 18, 78, 20, 3)
     label(image, "TANK", 18, 187, 20, 3)
-    label(image, "L", 150, 187, 20)
     label(image, "RANGE", 466, 187, 20, 3)
-    label(image, "KM", 676, 187, 20)
-    spread(image, ["0", "5", "10", "15", "20+"], 18, 701, 133, 15, 1, False)
-    spread(image, ["0", "20", "40", "60", "80 L"], 18, 701, 242, 15, 1, False)
-    for x, name, unit, offset in [(18, "AVERAGE", "L/100 KM", 87), (264, "AVERAGE SPEED", "KM/H", 76),
-                                  (508, "DISTANCE", "KM", 151)]:
+    for x, name in [(18, "AVERAGE"), (264, "AVERAGE SPEED"), (508, "DISTANCE")]:
         label(image, name, x, 292, 18, 3)
-        label(image, unit, x+offset, 346, 20)
-    for y, name, unit in [(78, "OUTSIDE", "\u00b0C"), (194, "BATTERY", "%"), (310, "CABIN", "\u00b0C")]:
+    for y, name in [(78, "OUTSIDE"), (194, "BATTERY"), (310, "CABIN")]:
         label(image, name, 763, y, 18, 3)
-        label(image, unit, 1003, y, 20)
+    label(image, "%", 1003, 194, 20)
     return image
 
 
 def split_backdrop():
     image = split_frame()
     label(image, "CONSUMPTION NOW", 18, 78, 20, 3)
-    spread(image, ["0", "5", "10", "15", "20+"], 18, 662, 133, 15, 1, False)
     label(image, "TANK", 18, 195, 20, 3)
-    label(image, "L", 150, 195, 20)
     label(image, "RANGE", 400, 195, 20, 3)
-    label(image, "KM", 634, 195, 20)
-    spread(image, ["0", "20", "40", "60", "80 L"], 18, 662, 250, 15, 1, False)
     label(image, "AVERAGE", 18, 340, 18, 3)
-    label(image, "L/100 KM", 206, 340, 20)
     label(image, "DISTANCE", 345, 340, 18, 3)
-    label(image, "KM", 634, 340, 20)
     return image
 
 
@@ -108,6 +97,7 @@ class Panel(SportPanel):
         self.add(55047, digits(27, 56, WHITE))
         self.add(55070, digits(27, 56, LIGHT))
         self.add(55093, captions(82, [("L/100 KM", GRAY), ("L/H", GRAY)], 20, 0))
+        self.add(57026, captions(82, [("MPG", GRAY), ("KM/L", GRAY), ("GAL/H", GRAY)], 20, 0))
         self.add(55095, captions(118, [("", WHITE), ("RESERVE", RED)], 20))
         self.add(55097, tank())
         self.add(55138, consumption())
@@ -115,7 +105,7 @@ class Panel(SportPanel):
         self.place(36, 55094, 627, 57)
         self.place(37, 55138, 18, 93)
         self.cells(38, 55001, 2, 144, 187)
-        self.place(40, 55095, 178, 166)
+        self.place(40, 55095, 194, 166)
         self.cells(41, 55001, 4, 670, 187)
         self.place(45, 55097, 18, 202)
         self.cells(46, 55024, 2, 99, 346, True)
@@ -124,6 +114,7 @@ class Panel(SportPanel):
         self.cells(58, 55047, 3, 997, 78, True)
         self.cells(62, 55047, 3, 997, 194)
         self.cells(65, 55047, 3, 997, 310, True)
+        unit_labels.add(self)
         self.beside_split_screen()
         return self.save(target)
 
@@ -141,3 +132,4 @@ class Panel(SportPanel):
         self.move(range(41, 45), -42, 8)
         self.move(range(46, 49), 101, -6)
         self.move(range(52, 58), -25, -6)
+        unit_labels.add_split(self)

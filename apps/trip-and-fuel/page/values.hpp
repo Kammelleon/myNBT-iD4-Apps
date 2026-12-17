@@ -8,7 +8,7 @@
 namespace trip {
 struct Value {
     uint64_t stamp;
-    int value;
+    int value, unit;
 
     void read(const char* text, uint64_t ms, const char* key, const char* member, int low, int high, int step = 1000) {
         int64_t raw;
@@ -20,10 +20,13 @@ struct Value {
         stamp = ms;
     }
 
-    void average(const char* text, uint64_t ms, const char* key, const char* member, int limit) {
-        Value unit;
-        unit.read(text, ms, key, "unit", 1, 1);
-        read(text, unit.stamp, key, member, 0, limit, 100);
+    // averages come in the unit set in iDrive: speed 1 km/h, 2 mph; consumption 1 l/100 km, 2 mpg UK,
+    // 3 mpg US, 4 km/l
+    void average(const char* text, uint64_t ms, const char* key, const char* member, int limit, int units) {
+        Value given;
+        given.read(text, ms, key, "unit", 1, units);
+        read(text, given.stamp, key, member, 0, limit, 100);
+        unit = stamp ? given.value : 0;
     }
 };
 
@@ -88,8 +91,8 @@ struct Values {
             tank.read(text, ms, "fuel", "tanklevel", 0, 99);
             reserve.read(text, ms, "fuel", "reserve", 0, 1);
             break;
-        case average: consumption10.average(text, ms, "averageConsumption", "averageConsumption2", 999); break;
-        case speed: kmh10.average(text, ms, "averageSpeed", "averageSpeed2", 4000); break;
+        case average: consumption10.average(text, ms, "averageConsumption", "averageConsumption2", 999, 4); break;
+        case speed: kmh10.average(text, ms, "averageSpeed", "averageSpeed2", 4000, 2); break;
         case odometer: {
             Value total;
             total.read(text, ms, "odometer", 0, 0, 999999);

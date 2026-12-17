@@ -19,6 +19,7 @@ static void readings() {
     v.expire(5099);
     assert(v.range.value == 833 && v.tank.value == 46 && v.reserve.stamp && !v.reserve.value);
     assert(v.consumption10.value == 108 && v.kmh10.value == 635 && !v.distance.known());
+    assert(v.consumption10.unit == 1 && v.kmh10.unit == 1);
     assert(v.exterior10.value == 25 && v.percent.value == 82 && v.interior10.value == 215);
     v.expire(5100);
     assert(!v.range.stamp && !v.tank.stamp && !v.reserve.stamp && !v.consumption10.stamp);
@@ -41,8 +42,11 @@ static void rejected() {
     assert(!v.consumption10.stamp && !v.kmh10.stamp);
     assert(!v.exterior10.stamp && !v.percent.stamp && !v.interior10.stamp);
     v.deliver(average, "{\"averageConsumption\":{\"averageConsumption2\":8.2,\"unit\":0}}", 300);
-    v.deliver(speed, "{\"averageSpeed\":{\"averageSpeed2\":15,\"unit\":2}}", 300);
+    v.deliver(speed, "{\"averageSpeed\":{\"averageSpeed2\":15,\"unit\":3}}", 300);
     assert(!v.consumption10.stamp && !v.kmh10.stamp);
+    v.deliver(average, "{\"averageConsumption\":{\"averageConsumption2\":27.4,\"unit\":3}}", 300);
+    v.deliver(speed, "{\"averageSpeed\":{\"averageSpeed2\":15,\"unit\":2}}", 300);
+    assert(v.consumption10.value == 274 && v.consumption10.unit == 3 && v.kmh10.value == 150 && v.kmh10.unit == 2);
     v.deliver(fuel, "{\"fuel\":{\"range\":42,\"tanklevel\":5.5,\"reserve\":1}}", 300);
     assert(v.range.value == 42 && !v.tank.stamp && v.reserve.value);
 }
@@ -80,7 +84,7 @@ static void images() {
     sport_page::Trip screen;
     unsigned empty[64], ids[64];
     screen.blank(empty);
-    assert(screen.first() == 32 && screen.count() == 39 && screen.readings() == SPORT_KMH);
+    assert(screen.first() == 32 && screen.count() == 51 && screen.readings() == SPORT_KMH);
     assert(empty[0] == 55011 && empty[6] == 55011 && empty[9] == 55011 && empty[14] == 55034);
     assert(empty[17] == 55034 && empty[20] == 55034 && empty[26] == 55057 && empty[30] == 55057);
     assert(empty[33] == 55057 && empty[5] == 55138 && empty[8] == 55095 && empty[13] == 55097);
