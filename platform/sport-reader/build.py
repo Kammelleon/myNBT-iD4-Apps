@@ -98,7 +98,8 @@ def main():
     most = ROOT / "platform/most-dsi"
     binary = out / "nbt_sport"
     command = [qnx.tool("qcc"), *qnx.CXX_FLAGS, "-I" + most.as_posix(), "-I" + ROOT.as_posix(),
-               (HERE / "main.cpp").as_posix(), (HERE / "transport.cpp").as_posix(), args.files.resolve().as_posix(),
+               (HERE / "main.cpp").as_posix(), (HERE / "transport.cpp").as_posix(), (HERE / "once.cpp").as_posix(),
+               args.files.resolve().as_posix(),
                (most / "dsi_client.cpp").as_posix(),
                (most / "most/client.cpp").as_posix(), "-o", binary.as_posix(), "-lm"]
     subprocess.run(command, cwd=out, check=True)

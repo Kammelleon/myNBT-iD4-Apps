@@ -18,8 +18,11 @@ struct Guard {
 class Transport {
 public:
     Transport();
-    bool start(const volatile sig_atomic_t* stop);
+    // a fixed mask replaces the page's want file, for one-shot reads
+    bool start(const volatile sig_atomic_t* stop, unsigned fixed = 0);
     Status poll(unsigned mask, Samples& samples, bool& updated, Event& event);
+    // the session state without asking for another read
+    Status settled(Event& event);
 
 private:
     static void link(nbt::most::LinkState state, void* self);
@@ -33,7 +36,7 @@ private:
     pthread_cond_t wake_;
     const volatile sig_atomic_t* stop_;
     Session session_;
-    unsigned target_, device_;
+    unsigned target_, device_, fixed_;
     bool up_;
     long long due_ms_;
 };

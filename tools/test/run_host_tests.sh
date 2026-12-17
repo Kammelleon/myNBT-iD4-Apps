@@ -32,9 +32,11 @@ g++ -std=c++03 $F -pthread "$ROOT/platform/idrive/test_notice_host.cpp" -o test_
 run test_notice_host
 SPORT="$ROOT/apps/boost-sport"
 for t in test_reader_host test_masks_host; do
-    g++ -std=c++11 $F -I"$ROOT/platform/most-dsi" "$ROOT/platform/sport-reader/$t.cpp" -o "$t"
+    g++ -std=c++11 $F -I"$ROOT/platform/most-dsi" "$ROOT/platform/sport-reader/$t.cpp" "$SPORT/reader/files.cpp" -o "$t"
     run "$t"
 done
+g++ -std=c++11 $F -I"$ROOT/platform/most-dsi" "$ROOT/platform/sport-reader/test_channels_host.cpp" -o test_channels_host
+run test_channels_host
 for t in test_values_host test_poll_host test_value_host test_feeds_host test_mixed_host; do
     g++ -std=c++11 $F -pthread "$ROOT/platform/sport-page/$t.cpp" -o "$t"
     run "$t"

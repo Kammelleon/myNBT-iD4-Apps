@@ -31,10 +31,17 @@ async function digest(folder) {
 }
 
 async function validate(apps, folder, commit) {
+  // an app installed from its project's releases has nothing in this build
+  const staged = [...apps].filter(([, app]) => !app.releases);
+  // the control unit reader is no app, but it ships next to them
+  const expected = new Set(['identify', ...staged.map(([id]) => id)]);
+  for (const entry of await fs.readdir(folder, { withFileTypes: true })) {
+    if (!expected.has(entry.name) || !entry.isDirectory()) {
+      throw new Error('Unexpected payload entry ' + join(folder, entry.name));
+    }
+  }
   const bundles = {};
-  for (const [id, app] of apps) {
-    // an app installed from its project's releases has nothing in this build
-    if (app.releases) continue;
+  for (const [id, app] of staged) {
     const directory = join(folder, id);
     await app.loadPayload(directory, true);
     bundles[id] = { revision: commit, sha256: await digest(directory) };
@@ -48,6 +55,7 @@ async function verify(record) {
   const commit = revision();
   if (record && record !== commit) throw new Error('Source revision changed during staging.');
   const bundles = await validate(discoverApps(root), folder, commit);
+  bundles.identify = { revision: commit, sha256: await digest(join(folder, 'identify')) };
   const data = JSON.stringify(bundles, null, 2);
   if (record) await fs.writeFile(file, data);
   else if (await fs.readFile(file, 'utf8') !== data) throw new Error('Stale payload. Run build_manager_payload.py.');

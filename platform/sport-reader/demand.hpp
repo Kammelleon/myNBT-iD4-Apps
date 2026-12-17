@@ -8,9 +8,10 @@
 
 namespace sport {
 
-enum { kIdle = 0, kAll = 15, kInvalid = 16, kFreshMs = 500, kIdleMs = 10000 };
+enum { kIdle = 0, kInvalid = 65536, kFreshMs = 500, kIdleMs = 10000 };
 
-inline unsigned bit(Metric metric) { return 1u << unsigned(metric); }
+inline unsigned bit(unsigned index) { return 1u << index; }
+inline unsigned allChannels() { return bit(channelCount) - 1; }
 
 struct Demand {
     uint64_t stamp_ms;
@@ -19,13 +20,13 @@ struct Demand {
     explicit Demand(unsigned bits = kIdle, uint64_t ms = 0) : stamp_ms(ms), mask(bits) {}
 
     unsigned at(long long now_ms) const {
-        if (now_ms < 0 || mask > kAll || stamp_ms > uint64_t(now_ms)) return kInvalid;
+        if (now_ms < 0 || mask > allChannels() || stamp_ms > uint64_t(now_ms)) return kInvalid;
         return uint64_t(now_ms) - stamp_ms < kFreshMs ? mask : 0u;
     }
 };
 
 inline Demand parseWant(const char* line, size_t length) {
-    if (!line || length < 8 || length > 28 || line[0] == '0' || line[length - 1] != '\n') return Demand(kInvalid);
+    if (!line || length < 8 || length > 31 || line[0] == '0' || line[length - 1] != '\n') return Demand(kInvalid);
     uint64_t stamp_ms = 0;
     size_t i = 0;
     while (i < length && line[i] >= '0' && line[i] <= '9') {
@@ -34,7 +35,7 @@ inline Demand parseWant(const char* line, size_t length) {
         stamp_ms = stamp_ms * 10 + digit;
     }
     const size_t tail = length - i;
-    if (!stamp_ms || (tail != 7 && tail != 8) || memcmp(line + i, " 250 ", 5)) return Demand(kInvalid);
+    if (!stamp_ms || (tail < 7 || tail > 11) || memcmp(line + i, " 250 ", 5)) return Demand(kInvalid);
     i += 5;
     if (line[i] == '0') return Demand(kInvalid);
     unsigned bits = 0;
@@ -42,7 +43,7 @@ inline Demand parseWant(const char* line, size_t length) {
         if (line[i] < '0' || line[i] > '9') return Demand(kInvalid);
         bits = bits * 10 + unsigned(line[i] - '0');
     }
-    return bits && bits <= kAll ? Demand(bits, stamp_ms) : Demand(kInvalid);
+    return bits && bits <= allChannels() ? Demand(bits, stamp_ms) : Demand(kInvalid);
 }
 
 }

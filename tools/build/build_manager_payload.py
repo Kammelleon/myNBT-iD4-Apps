@@ -17,6 +17,14 @@ def run(*command):
     subprocess.run([str(part) for part in command], cwd=REPOSITORY, check=True)
 
 
+def stage_identify():
+    built = REPOSITORY / "build/ecu-identify"
+    target = REPOSITORY / "build/payload/identify"
+    run(sys.executable, "-B", REPOSITORY / "platform/ecu-identify/build.py", "--out", built)
+    target.mkdir(parents=True)
+    shutil.copyfile(built / "nbt_identify", target / "nbt_identify")
+
+
 def main():
     parser = argparse.ArgumentParser(description="Build the apps and stage them for the installer app.")
     parser.add_argument("--hmi-libs", type=Path, default=REPOSITORY / "local" / "hmi-libs",
@@ -33,6 +41,7 @@ def main():
     for app in ("boost-sport", "acceleration-timer", "trip-and-fuel", "g-force"):
         run(sys.executable, "-B", REPOSITORY / "apps" / app / "build.py", "--fw", args.hmi_libs)
         run("node", f"apps/{app}/installer/stage.js")
+    stage_identify()
     run("node", "manager/tools/verify_payload.js", revision)
 
 

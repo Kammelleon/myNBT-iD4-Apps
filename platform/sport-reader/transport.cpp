@@ -7,10 +7,11 @@
 namespace sport {
 namespace most = nbt::most;
 
-Transport::Transport() : stop_(NULL), target_(0), device_(0), up_(false), due_ms_(0) {}
+Transport::Transport() : stop_(NULL), target_(0), device_(0), fixed_(0), up_(false), due_ms_(0) {}
 
-bool Transport::start(const volatile sig_atomic_t* stop) {
+bool Transport::start(const volatile sig_atomic_t* stop, unsigned fixed) {
     stop_ = stop;
+    fixed_ = fixed;
     const long long now_ms = nowMs();
     due_ms_ = now_ms + 5000;
     pthread_t sender;
@@ -64,6 +65,14 @@ Status Transport::poll(unsigned mask, Samples& samples, bool& updated, Event& ev
     return session_.status();
 }
 
+Status Transport::settled(Event& event) {
+    Guard guard(lock_);
+    if (session_.status() == kOk && (most_.state() != most::kUp || most_.deviceId() != device_))
+        session_.fail(kLink, "link-lost");
+    event = session_.event();
+    return session_.status();
+}
+
 void* Transport::worker(void* self) {
     Transport& t = *static_cast<Transport*>(self);
     if (!t.most_.start("NBTPROJ_DIAG")) {
@@ -86,10 +95,11 @@ bool Transport::send() {
         msg.data = request(session_.metric());
         if (!target_ || msg.data.empty() || most_.state() != most::kUp || most_.deviceId() != device_)
             session_.fail(kLink, "route-invalid");
-        const Demand permission = demand();
+        const Demand permission = fixed_ ? Demand() : demand();
         const long long now_ms = nowMs();
+        const unsigned allowed = fixed_ ? fixed_ : permission.at(now_ms);
         if (*stop_) return false;
-        if (!session_.begin(permission.at(now_ms), now_ms)) return session_.status() == kOk;
+        if (!session_.begin(allowed, now_ms)) return session_.status() == kOk;
     }
     // DSI send can block even after the response callback
     const bool success = most_.send(msg);

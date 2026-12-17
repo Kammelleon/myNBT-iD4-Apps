@@ -9,11 +9,11 @@ namespace sport {
 
 class Session {
 public:
-    Session() : metric_(kRpm), phase_(kReady), status_(kOk), received_(false), sending_(false),
+    Session() : metric_(0), refused_(0), phase_(kReady), status_(kOk), received_(false), sending_(false),
                 drop_(false), sample_(), reply_ms_(0), due_ms_(0), deadline_ms_(0), started_ms_(0) {}
 
     Status status() const { return status_; }
-    Metric metric() const { return metric_; }
+    unsigned metric() const { return metric_; }
     bool queued() const { return phase_ == kQueued; }
 
     const Event& event() const { return event_; }
@@ -32,19 +32,21 @@ public:
     }
 
     void restrictTo(unsigned mask) {
-        if (mask > kAll) fail(kLocal, "bad-demand");
+        if (mask > allChannels()) fail(kLocal, "bad-demand");
         if (mask & bit(metric_)) return;
         if (queued()) phase_ = kReady;
         if (phase_ == kReading) drop_ = true;
     }
 
     bool queue(unsigned mask, long long now_ms) {
-        if (mask > kAll) fail(kLocal, "bad-demand");
+        if (mask > allChannels()) fail(kLocal, "bad-demand");
+        mask &= ~refused_;
         if (!check(now_ms) || !mask || phase_ != kReady || now_ms < due_ms_) return false;
-        while (!(mask & bit(metric_))) metric_ = Metric((metric_ + 1) % kCount);
+        while (!(mask & bit(metric_))) metric_ = (metric_ + 1) % channelCount;
         phase_ = kQueued;
         event_ = Event();
-        event_.id = did(metric_);
+        event_.index = metric_;
+        event_.id = channel(metric_).did;
         received_ = false;
         deadline_ms_ = now_ms + kReplyMs;
         return true;
@@ -75,20 +77,16 @@ public:
                 received_ = true;
                 reply_ms_ = now_ms;
                 event_.raw = sample_.raw;
-                event_.bytes = metric_ == kCoolant ? 1 : 2;
-                event_.value = sample_.value;
+                event_.bytes = sample_.bytes;
                 event_.elapsed_ms = now_ms - started_ms_;
                 return;
             case kPending: deadline_ms_ = started_ms_ + kPendingMs; return;
             case kRefused:
                 event_.nrc = sample_.nrc;
-                if (size != 5 && sample_.nrc && !drop_) {
-                    event_.refused.started_ms = started_ms_;
-                    event_.refused.mask = bit(metric_);
-                }
-                fail(kExchange, size == 5 ? "hu-nrc" : "ecu-nrc");
+                if (size == 5 || !sample_.nrc) { fail(kExchange, size == 5 ? "hu-nrc" : "bad-reply"); return; }
+                received_ = true;
+                event_.error = "ecu-nrc";
                 return;
-            case kRange: fail(kExchange, "out-of-range"); return;
             default: fail(kExchange, "bad-reply");
         }
     }
@@ -96,19 +94,24 @@ public:
     // the tunnel has no transaction ID, so a failed session cannot accept another read
     bool take(Samples& out, long long now_ms) {
         if (!check(now_ms) || phase_ != kReading || sending_ || !received_) return false;
-        if (!drop_) {
+        if (event_.nrc) {
+            refused_ |= bit(metric_);
+            out.refused = refused_;
+            out.time_ms[metric_] = 0;
+            out.raw[metric_] = 0;
+        } else if (!drop_) {
             out.time_ms[metric_] = reply_ms_;
-            out.value[metric_] = sample_.value;
+            out.raw[metric_] = sample_.raw;
         }
         phase_ = kReady;
         due_ms_ = now_ms + kGapMs + 1;
-        metric_ = Metric((metric_ + 1) % kCount);
-        return !drop_;
+        metric_ = (metric_ + 1) % channelCount;
+        return event_.nrc || !drop_;
     }
 
 private:
     enum Phase { kReady, kQueued, kReading };
-    Metric metric_;
+    unsigned metric_, refused_;
     Phase phase_;
     Status status_;
     bool received_, sending_, drop_;

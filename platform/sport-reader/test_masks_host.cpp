@@ -5,11 +5,12 @@
 
 namespace {
 using namespace sport;
+enum { kRpm, kSpeed, kCoolant, kOil, kCount, kAll = 15 };
 
 void reply(Session& s, long long now_ms) {
-    const Metric item = s.metric();
+    const unsigned item = s.metric();
     const uint8_t size = item == kCoolant ? 4 : 5;
-    const unsigned id = did(item);
+    const unsigned id = channels[item].did;
     const uint8_t frame[] = {0xF0, 0x63, 0x71, 1, 0x0F, 0x0B, 0x12, 0, size, 0x62, uint8_t(id >> 8),
                              uint8_t(id), uint8_t(item == kCoolant ? 160 : 0), 160};
     s.receive(frame, 9 + size, now_ms);
@@ -23,20 +24,20 @@ void testMasks() {
         for (int i = 0; i < 8; ++i) {
             const long long now_ms = (i + 1) * 1000;
             assert(s.queue(mask, now_ms));
-            const Metric selected = s.metric();
+            const unsigned selected = s.metric();
             assert(mask & bit(selected));
             assert(s.begin(mask, now_ms) && !s.queue(kAll, now_ms + 1));
             seen |= bit(selected);
             s.sent(true, now_ms + 5);
             reply(s, now_ms + 10);
             assert(s.take(out, now_ms + 10));
-            assert(out.time_ms[selected] == now_ms + 10 && s.event().id == did(selected));
+            assert(out.time_ms[selected] == now_ms + 10 && s.event().id == channels[selected].did);
             assert(s.event().bytes == (selected == kCoolant ? 1u : 2u));
             assert(!s.queue(mask, now_ms + 259));
         }
         assert(seen == mask && !out.retain(mask));
         assert(out.retain(0) && !out.retain(0));
-        for (unsigned i = 0; i < kCount; ++i) assert(!out.time_ms[i] && !out.value[i]);
+        for (unsigned i = 0; i < kCount; ++i) assert(!out.time_ms[i] && !out.raw[i]);
     }
 }
 
@@ -52,7 +53,7 @@ void testOilStillRequested() {
     reader.receive(frame, sizeof frame, 1045);
     assert(reader.take(out, 1050));
     char text[64];
-    assert(out.format(text, sizeof text) > 0 && !strcmp(text, "S2 0 0 0 0 0 0 1045 96\n"));
+    assert(out.format(text, sizeof text) > 0 && !strcmp(text, "S3 0 0 0 0 0 0 0 1045 192\n"));
 }
 
 void testRevocation() {
@@ -86,12 +87,13 @@ void testLogs() {
     log.log(f, s.event(), s.status());
     assert(s.queue(1, 1400) && s.begin(1, 1400));
     const uint8_t rejected[] = {0xF0, 0x63, 0x71, 1, 0x0F, 0x0B, 0x12, 0, 3, 0x7F, 0x22, 0x31};
+    s.sent(true, 1405);
     s.receive(rejected, sizeof rejected, 1410);
-    assert(s.status() == kExchange && !s.queue(1, 4000));
+    assert(s.take(out, 1411) && s.status() == kOk && !s.queue(1, 4000));
     log.log(f, s.event(), s.status());
     rewind(f);
     char text[160];
-    assert(fgets(text, sizeof text, f) && strstr(text, "did=4402 bytes=2 raw=160 value=72 reply_ms=60"));
+    assert(fgets(text, sizeof text, f) && strstr(text, "did=4402 bytes=2 raw=160 reply_ms=60"));
     assert(fgets(text, sizeof text, f) && strstr(text, "did=4807 error=ecu-nrc nrc=31"));
     assert(!fgets(text, sizeof text, f));
     fclose(f);
@@ -106,21 +108,21 @@ void testRefusal() {
     first.sent(true, 1001);
     Session ambiguous(first);
     ambiguous.receive(hu, sizeof hu, 1010);
-    assert(ambiguous.status() == kExchange && !ambiguous.event().refused.mask);
+    assert(ambiguous.status() == kExchange);
     first.receive(ecu, sizeof ecu, 1010);
-    char text[64];
-    const Refusal& refused = first.event().refused;
-    assert(first.status() == kExchange && refused.format(text, sizeof text) > 0);
-    assert(!strcmp(text, "S2 refused 1000 1\n"));
-    Session next;
-    const unsigned mask = 3 & ~refused.mask;
-    assert(next.queue(mask, 7500) && next.begin(mask, 7500) && next.event().id == 0x4AB1);
-    next.sent(true, 7501);
-    ecu[11] = 0x78;
-    next.receive(ecu, sizeof ecu, 7510);
-    reply(next, 10000);
     Samples out;
-    assert(next.take(out, 10001) && out.value[kSpeed] == 1 && !next.event().refused.mask);
+    char text[recordBytes];
+    assert(first.take(out, 1010) && first.status() == kOk && out.refused == 1);
+    assert(out.format(text, sizeof text) > 0 && !strcmp(text, "S3 1 0 0 0 0 0 0 0 0\n"));
+    assert(!first.queue(3, 1260) && first.queue(3, 1261) && first.begin(3, 1261));
+    assert(first.event().id == 0x4AB1);
+    first.sent(true, 1262);
+    ecu[11] = 0x78;
+    first.receive(ecu, sizeof ecu, 1300);
+    reply(first, 4000);
+    assert(first.take(out, 4001) && out.raw[kSpeed] == 160 && out.refused == 1);
+    first.restrictTo(0);
+    assert(!first.queue(1, 5000) && first.queue(3, 5100) && first.metric() == kSpeed);
 }
 
 void testRanges() {
@@ -128,9 +130,9 @@ void testRanges() {
     assert(s.queue(8, 1000) && s.begin(8, 1000));
     const uint8_t high[] = {0xF0, 0x63, 0x71, 1, 0x0F, 0x0B, 0x12, 0, 5, 0x62, 0x44, 2, 255, 255};
     s.receive(high, sizeof high, 1010);
-    assert(s.status() == kExchange && !strcmp(s.event().error, "out-of-range"));
-    assert(!plausible(kSpeed, 401) && !plausible(kRpm, 9001) && !plausible(kCoolant, -41));
-    assert(plausible(kSpeed, 0) && plausible(kRpm, 9000) && plausible(kOil, 200));
+    Samples out;
+    s.sent(true, 1011);
+    assert(s.take(out, 1012) && out.raw[kOil] == 65535);
 }
 }
 

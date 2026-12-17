@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Sport metric reader process
 #include "platform/sport-reader/files.hpp"
-#include "platform/sport-reader/transport.hpp"
+#include "platform/sport-channels/sport-channels.hpp"
+#include "platform/sport-reader/once.hpp"
 
 namespace sport {
 namespace {
@@ -23,7 +24,7 @@ bool setup() {
     return ok;
 }
 
-Status run(Transport& tunnel, Refusal& refused) {
+Status run(Transport& tunnel) {
     long long wanted_ms = nowMs();
     if (wanted_ms < 0) return kLocal;
     Samples samples;
@@ -43,9 +44,9 @@ Status run(Transport& tunnel, Refusal& refused) {
             if (!started && !tunnel.start(&stopping)) return kLink;
             started = true;
         } else if (active) {
-            samples = Samples();
             if (!clearSamples()) return kLocal;
         }
+        const bool resumed = want && !active && samples.refused;
         active = want;
         if (started) {
             Event event;
@@ -53,11 +54,8 @@ Status run(Transport& tunnel, Refusal& refused) {
             const bool trimmed = samples.retain(mask);
             const Status status = tunnel.poll(mask, samples, updated, event);
             if (status != kOk || updated) diagnostics.log(stderr, event, status);
-            if (status != kOk) {
-                refused = event.refused;
-                return status;
-            }
-            if (want && (trimmed || updated) && !publish(samples)) return kLocal;
+            if (status != kOk) return status;
+            if (want && (resumed || trimmed || updated) && !publish(samples)) return kLocal;
         }
         if (!want && now_ms - wanted_ms >= kIdleMs) return kOk;
         usleep(want ? 10000 : 25000);
@@ -68,18 +66,20 @@ Status run(Transport& tunnel, Refusal& refused) {
 }
 }
 
-int main(int argc, char**) {
+int main(int argc, char** argv) {
     using namespace sport;
-    if (argc != 1) return kUsage;
-    if (!setup()) return kLocal;
+    const unsigned once = onceMask(argc, argv);
+    if (argc != 1 && !once) return kUsage;
+    // a one-shot record goes to the original standard output; MOST messages go to /dev/null with the rest
+    const int record = once ? dup(STDOUT_FILENO) : -1;
+    if ((once && record < 0) || !setup()) return kLocal;
     if (!lockReader()) { fprintf(stderr, "nbt_sport reader lock unavailable\n"); return kLocked; }
     static Transport tunnel;
-    Refusal refused;
-    Status status = clearSamples() ? run(tunnel, refused) : kLocal;
+    if (loadTable(files.table)) fprintf(stderr, "nbt_sport channels from %s\n", files.table);
+    Status status = kLocal;
+    if (validTable() && clearSamples()) status = once ? readOnce(tunnel, once, record, &stopping) : run(tunnel);
     stopping = 1;
-    if (!refused.mask || !publish(refused)) {
-        if (!clearSamples() || refused.mask) status = kLocal;
-    }
+    if (!clearSamples()) status = kLocal;
     fprintf(stderr, "nbt_sport exit=%d\n", int(status));
     // DSI retains callbacks until process exit
     _exit(status);

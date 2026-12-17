@@ -6,6 +6,7 @@
 
 namespace {
 using namespace sport;
+enum { kRpm, kSpeed, kCoolant, kOil, kCount, kAll = 15 };
 
 const uint8_t rpm[] = {0xF0, 0x63, 0x71, 1, 0x0F, 0x0B, 0x12, 0, 5, 0x62, 0x48, 7, 0x2E, 0xE2};
 const uint8_t speed[] = {0xF0, 0x63, 0x71, 1, 0x0F, 0x0B, 0x12, 0, 5, 0x62, 0x4A, 0xB1, 0x2D, 0x40};
@@ -15,9 +16,10 @@ const uint8_t pending[] = {0xF0, 0x63, 0x7F, 0x31, 0x78};
 const uint8_t negative[] = {0xF0, 0x63, 0x71, 1, 0x0F, 0x0B, 0x12, 0, 3, 0x7F, 0x22, 0x31};
 
 void testMessages() {
+    assert(validTable() && channelCount == 4);
     const unsigned ids[] = {0x4807, 0x4AB1, 0x4300, 0x4402};
     for (unsigned i = 0; i < kCount; ++i) {
-        const std::vector<uint8_t> bytes = request(Metric(i));
+        const std::vector<uint8_t> bytes = request(i);
         const uint8_t prefix[] = {0x63, 0xF0, 0x31, 1, 0x0F, 0x0B, 0x12, 0, 3, 0x22};
         assert(bytes.size() == 12 && !memcmp(&bytes[0], prefix, 10) && be16(&bytes[10]) == ids[i]);
     }
@@ -28,7 +30,6 @@ void testMessages() {
     assert(decode(kRpm, speed, sizeof speed, value) == kBad);
     assert(decode(kRpm, negative, sizeof negative, value) == kRefused);
     assert(decode(kRpm, pending, sizeof pending, value) == kPending);
-    assert(scaled(kCoolant, 0) == -48 && scaled(kCoolant, 62) == -2 && scaled(kCoolant, 64) == 0);
     uint8_t bad[sizeof oil];
     for (unsigned i = 0; i < 12; ++i) {
         memcpy(bad, oil, sizeof oil);
@@ -74,13 +75,13 @@ void testRoute() {
 void testRound() {
     Session s;
     Samples out;
-    char line[128];
+    char line[recordBytes];
     const uint8_t* samples[] = {rpm, speed, coolant, oil};
     const size_t sizes[] = {sizeof rpm, sizeof speed, sizeof coolant, sizeof oil};
-    assert(out.format(line, sizeof line) > 0 && !strcmp(line, "S2 0 0 0 0 0 0 0 0\n"));
-    for (int i = 0; i < kCount; ++i) {
+    assert(out.format(line, sizeof line) > 0 && !strcmp(line, "S3 0 0 0 0 0 0 0 0 0\n"));
+    for (unsigned i = 0; i < kCount; ++i) {
         const int time = 1000 * (i + 1);
-        assert(s.metric() == Metric(i) && s.queue(kAll, time) && s.begin(kAll, time));
+        assert(s.metric() == i && s.queue(kAll, time) && s.begin(kAll, time));
         assert(!s.queue(kAll, time) && !s.begin(kAll, time));
         s.receive(samples[i], sizes[i], time + 30);
         assert(!s.take(out, time + 40));
@@ -89,7 +90,7 @@ void testRound() {
         assert(!s.queue(kAll, time + 299));
     }
     assert(s.metric() == kRpm && s.queue(kAll, 4301));
-    assert(out.format(line, sizeof line) > 0 && !strcmp(line, "S2 1030 3001 2030 91 3030 95 4030 102\n"));
+    assert(out.format(line, sizeof line) > 0 && !strcmp(line, "S3 0 1030 12002 2030 11584 3030 190 4030 200\n"));
 }
 
 void testStops() {
@@ -97,26 +98,21 @@ void testStops() {
     Samples out;
     assert(s.queue(kAll, 1000) && s.begin(kAll, 1000));
     Session bad(s), timeout(s), blocked(s), duplicate(s), pending_read(s), failed(s);
-    bad.receive(negative, sizeof negative, 1100);
+    bad.receive(speed, sizeof speed, 1100);
     assert(bad.status() == kExchange && !bad.queue(kAll, 7000));
-    assert(bad.event().refused.mask == 1 && bad.event().refused.started_ms == 1000);
     timeout.sent(true, 1010);
     assert(timeout.check(2999) && !timeout.check(3000) && !timeout.queue(kAll, 4000));
-    assert(!timeout.event().refused.mask);
     blocked.receive(rpm, sizeof rpm, 1100);
     assert(!blocked.take(out, 3000) && blocked.status() == kExchange);
     duplicate.receive(rpm, sizeof rpm, 1100);
     duplicate.receive(negative, sizeof negative, 1101);
-    assert(!duplicate.event().refused.mask);
     assert(!duplicate.check(1102));
     pending_read.sent(true, 1099);
     pending_read.receive(pending, sizeof pending, 1100);
     pending_read.receive(pending, sizeof pending, 5900);
     assert(pending_read.check(5999) && !pending_read.check(6000));
-    assert(!pending_read.event().refused.mask);
     failed.sent(false, 1050);
     failed.receive(negative, sizeof negative, 1060);
-    assert(!failed.event().refused.mask);
     assert(failed.status() == kLink && !failed.queue(kAll, 5000));
     s.restrictTo(kIdle);
     s.sent(true, 1020);
