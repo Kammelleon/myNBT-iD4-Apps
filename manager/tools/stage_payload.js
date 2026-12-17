@@ -4,6 +4,7 @@ const { basename, join } = require('node:path');
 const { loadPayload } = require('#nbt/page-payload');
 const apps = {
   'boost-and-torque': require('#boost/paths'),
+  'fault-codes': require('../../apps/fault-codes/installer/paths'),
 };
 
 async function required(path, label) {

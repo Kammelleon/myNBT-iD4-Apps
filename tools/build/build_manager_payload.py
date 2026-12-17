@@ -33,6 +33,11 @@ def main():
     for app in ("boost-sport", "acceleration-timer", "trip-and-fuel", "g-force"):
         run(sys.executable, "-B", REPOSITORY / "apps" / app / "build.py", "--fw", args.hmi_libs)
         run("node", f"apps/{app}/installer/stage.js")
+    faults = REPOSITORY / "build" / "fault-codes"
+    run(sys.executable, "-B", REPOSITORY / "apps/fault-codes/reader/build.py", "--out", faults / "reader")
+    run(sys.executable, "-B", REPOSITORY / "apps/fault-codes/page/build.py", "--fw", args.hmi_libs, "--out", faults / "page")
+    run("node", "manager/tools/stage_payload.js", "fault-codes", faults / "page", faults / "reader" / "nbt_faults",
+        faults / "reader" / "nbt_log", REPOSITORY / "apps/fault-codes/texts/dtc-texts.txt")
     run("node", "manager/tools/verify_payload.js", revision)
 
 

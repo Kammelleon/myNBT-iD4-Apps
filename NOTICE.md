@@ -27,8 +27,8 @@ Noncommercial License 1.0.0, so it may only be used for noncommercial purposes.
 
 A release of the Apps Manager carries the apps built from this repository as separate programs. Each is conveyed under
 the license of the files it is built from: the Apps Manager and the apps' page libraries under the GNU General Public
-License version 3 (see [myNBT-iD4-Apps parts](#mynbt-id4-apps-parts)). The readers `nbt_boost`, `nbt_sport` and `nbt_trip` are built
-with a PolyForm part (see [NBT-AAD](#nbt-aad)), so a release as a whole may only be used for noncommercial purposes.
+License version 3 (see [myNBT-iD4-Apps parts](#mynbt-id4-apps-parts)). The readers `nbt_boost`, `nbt_sport`, `nbt_trip` and `nbt_faults`
+are built with a PolyForm part (see [NBT-AAD](#nbt-aad)), so a release as a whole may only be used for noncommercial purposes.
 
 The source of every release is this repository, <https://github.com/Kammelleon/myNBT-iD4-Apps>, at the tag of the release.
 
@@ -80,6 +80,7 @@ These files are from myNBT-iD4-Apps by Kamil Bugla (Kammelleon) and its further 
   (`docs/images/acceleration-timer.png`)
 - the Trip and Fuel app (`apps/trip-and-fuel/`) and its preview (`docs/images/trip-and-fuel.png`)
 - the G-Force app (`apps/g-force/`) and its preview (`docs/images/g-force.png`)
+- the Fault memory app (`apps/fault-codes/`) and its preview (`docs/images/fault-codes.png`)
 - the code every page app shares: `platform/idrive/` (iDrive framework declarations, startup guard, page log)
   and `tools/build/idrive_page.py`
 - the code the Sport pages share: `platform/sport-page/` (page lifecycle, CDS plumbing, image sets, panel
@@ -121,12 +122,28 @@ of such a combination shall not include the source code for the parts of the hea
 the PolyForm Noncommercial License keep that license, so a work that contains them may only be used and conveyed for
 noncommercial purposes.
 
-The readers `nbt_boost`, `nbt_sport` and `nbt_trip` are built with the MOST and DSI client of NBT-AAD
+The readers `nbt_boost`, `nbt_sport`, `nbt_trip` and `nbt_faults` are built with the MOST and DSI client of NBT-AAD
 (`platform/most-dsi/`, see [NBT-AAD](#nbt-aad)), which is under the PolyForm Noncommercial License 1.0.0, so these
 readers may only be used and conveyed for noncommercial purposes. The page libraries
 use GPL version 3 sources. The Apps Manager carries the app files it installs as separate
 programs that keep their own terms, and it bundles Electron and ssh2, both under the MIT License; a release of it therefore may only be
 conveyed for noncommercial purposes as long as it carries the reader.
+
+## Fault memory page
+
+The Fault memory page adapts the focus callbacks and non-null delegate objects from
+`src/idrive/car_panel_plugin.cpp:520–541,565–582`, and the native string-model navigation pattern from
+`src/idrive/NbtCarPanel.xml:115–146` by Fotios (biofotis, <https://github.com/biofotis/nbt-android-auto>),
+under the GNU General Public License version 3 (`GPL-3.0-only`).
+
+The [fault description dictionary][fault-dictionary] in `apps/fault-codes/texts/dtc-texts.txt` comes from
+biofotis's fork under GPL-3.0-only. Copyright JayJay3071 and the NBT Android Auto contributors, with the
+additional permission in the [upstream notice][fault-notice]. The reader's HSFZ framing follows biofotis's
+GPL-3.0-only [`src/idrive/dtc/nbt_dtc.c`][fault-hsfz], lines 36 and 60–134.
+
+[fault-dictionary]: https://github.com/biofotis/nbt-android-auto/blob/5c6fd0f/src/idrive/dtc/dtc-own-texts.txt
+[fault-notice]: https://github.com/biofotis/nbt-android-auto/blob/5c6fd0f/NOTICE.md
+[fault-hsfz]: https://github.com/biofotis/nbt-android-auto/blob/5c6fd0f/src/idrive/dtc/nbt_dtc.c
 
 ## Saira Condensed
 

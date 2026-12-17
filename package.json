@@ -46,7 +46,8 @@
       "docs/images/performance-boost.png",
       "docs/images/acceleration-timer.png",
       "docs/images/trip-and-fuel.png",
-      "docs/images/g-force.png"
+      "docs/images/g-force.png",
+      "docs/images/fault-codes.png"
     ],
     "extraResources": [
       { "from": "build/payload", "to": "payload" },
