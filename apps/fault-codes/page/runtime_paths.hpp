@@ -6,6 +6,7 @@
 #include "apps/fault-codes/ram_files.h"
 #include "platform/idrive/page_runtime.hpp"
 #include "platform/session-log/session-log.hpp"
+#include <sys/stat.h>
 
 namespace faults {
 #define FAULTS_HOME "/var/opt/hmi/data/rw/Plugins/FaultCodes"
@@ -16,6 +17,10 @@ const page_guard::Paths guard_paths = {
     FAULTS_HOME "/disabled", FAULTS_HOME "/disabled.tmp", RAM3_FAULTS_PAGE_LOG ".loaded",
     "/fs/usb0/disable_aacp.txt", "/fs/usb1/disable_aacp.txt"
 };
+#ifndef FAULTS_LIBRARY
+#define FAULTS_LIBRARY FAULTS_HOME "/libFaultCodes.so"
+#endif
+const char library_path[] = FAULTS_LIBRARY;
 const char proven_path[] = FAULTS_HOME "/proven";
 const char proven_tmp[] = FAULTS_HOME "/proven.tmp";
 const session_log::Paths log_paths = {
@@ -28,6 +33,27 @@ inline void log(const char* message) { session_log::say(log_paths.page_log, mess
 
 inline bool proven() { return access(proven_path, F_OK) == 0; }
 
+// the library file this page was loaded from: a page that keeps running after a reinstall leaves the new one's proofs
+struct Library {
+    struct stat file;
+    bool known;
+};
+inline Library library() {
+    Library now;
+    now.known = stat(library_path, &now.file) == 0;
+    return now;
+}
+inline Library& loaded() {
+    static Library origin = library();
+    return origin;
+}
+inline bool stillLoaded() {
+    const Library origin = loaded(), now = library();
+    return origin.known && now.known && origin.file.st_dev == now.file.st_dev &&
+           origin.file.st_ino == now.file.st_ino && origin.file.st_mtime == now.file.st_mtime &&
+           origin.file.st_size == now.file.st_size;
+}
+
 // An installation proves its start once, so a later short drive leaves no attempt behind.
 inline bool allow() {
     const char* decision;
@@ -38,6 +64,10 @@ inline bool allow() {
 }
 
 inline void prove() {
+    if (!stillLoaded()) {
+        log("proof: skipped, the installed library is not the one loaded");
+        return;
+    }
     // the proof comes before its attempt goes, so a power cut between the two leaves the proof
     if (!page_guard::mark(guard_paths.directory, proven_path, proven_tmp)) log("proof: mark write failed");
     log(page_guard::prove(guard_paths) ? "proof: attempt removed" : "proof: unlink failed");

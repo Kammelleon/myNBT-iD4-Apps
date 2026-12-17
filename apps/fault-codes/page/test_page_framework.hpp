@@ -5,6 +5,7 @@
 
 // no other app shares the notice in the fixture
 #define RAM3_APPS_NOTICE "missing/notice"
+#define FAULTS_LIBRARY "fault-library.test"
 #include "apps/fault-codes/page/page.hpp"
 #include "apps/fault-codes/page/test_page_clock.hpp"
 #include "apps/fault-codes/page/test_page_table.hpp"

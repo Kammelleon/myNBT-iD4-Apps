@@ -19,6 +19,7 @@ Page::Page(bmw::IDispatcher& dispatcher, const char* name, const bmw::Bundle& pa
       read_line_(), clear_line_(), listed_(), detailed_(false), drawn_(), shown_() {
     pthread_mutex_init(&lock_, 0);
     pthread_mutex_init(&cds_lock_, 0);
+    loaded();
     registerFocus(home);
     bmw::FocusHandler read_handler = {this, pressRead};
     addHandler(read_action, read_handler);
