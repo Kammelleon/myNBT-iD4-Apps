@@ -51,11 +51,22 @@ def check_tracks(images):
         check_levels(images, base, [color]*32, 0, 2)
 
 
+# backdrops for each mix of units, lb-ft captions in the same places as NM and lb-ft scales as wide as Nm
+def check_imperial(images):
+    for metric, first, count in ((55000, 55500, 3), (55400, 55503, 3), (55041, 55506, 4)):
+        looks = [images[metric]] + [images[first+i] for i in range(count)]
+        assert len({image.size for image in looks}) == 1 and len({image.tobytes() for image in looks}) == count+1
+    for i in range(4):
+        assert abs(images[55041+i].getbbox()[0] - images[55506+i].getbbox()[0]) <= 2
+    for i in range(8):
+        assert images[55164+i].size == images[55510+i].size and images[55477+i].size == images[55518+i].size
+
+
 def main():
     archive = PAYLOAD / "BoostSport_ALL_Images.zip"
     assert archive.stat().st_size < 900000
     with ZipFile(archive) as db:
-        assert len(db.namelist()) == 325 and db.testzip() is None
+        assert len(db.namelist()) == 351 and db.testzip() is None
         images = {int(Path(n).stem): Image.open(io.BytesIO(db.read(n))).convert("RGBA") for n in db.namelist()}
     check_layout(images)
     check_tracks(images)
@@ -68,6 +79,7 @@ def main():
         starts = [images[base+i].getbbox()[0] for i in range(4)]
         assert starts == [starts[0]+width*i for i in range(4)]
     assert len({images[i].tobytes() for i in range(55160, 55172)}) == 12
+    check_imperial(images)
     # the full-size image carries captions only: a filled edge would show against iDrive's background
     alpha = images[55000].getchannel("A")
     assert images[55000].size == (1024, 374) and alpha.histogram()[0] > 0.95 * 1024 * 374
