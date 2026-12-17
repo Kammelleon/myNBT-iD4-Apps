@@ -7,6 +7,7 @@ const sport_page::Files sport_page::files = SPORT_PAGE_FILES(".", "health.so", "
     "health.log", "reader.log", "HEALTH");
 
 using namespace sport_page;
+#include "apps/tuning-health/page/test_saturated.hpp"
 static unsigned ids[max_images];
 static unsigned model(unsigned n) { return ids[n-31]; }
 
@@ -120,6 +121,7 @@ static void bars() {
 }
 
 int main() {
+    saturated();
     bars();
     thresholds();
     Health screen;
