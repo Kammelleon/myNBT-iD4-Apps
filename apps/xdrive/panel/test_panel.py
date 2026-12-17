@@ -20,27 +20,32 @@ def check():
     archive = PAYLOAD / "XDrive_ALL_Images.zip"
     assert archive.stat().st_size < 900000
     with ZipFile(archive) as db:
-        assert len(db.namelist()) == 27 and db.testzip() is None
+        assert len(db.namelist()) == 53 and db.testzip() is None
         images = {int(Path(n).stem): Image.open(io.BytesIO(db.read(n))).convert("RGBA") for n in db.namelist()}
-    assert set(images) == set(range(55000, 55027))
-    assert {images[i].size for i in range(55001, 55010)} == {(672, 374)}
-    assert {images[i].size for i in range(55010, 55027)} == {(21, 40)}
-    assert len({im.tobytes() for im in images.values()}) == 27
+    assert set(images) == set(range(55000, 55053))
+    assert images[55001].size == (672, 374)
+    for start, end, size in ((2, 20, (235, 50)), (20, 24, (217, 50)), (24, 41, (21, 40)), (41, 53, (46, 99))):
+        assert {images[55000+i].size for i in range(start, end)} == {size}
+    for start, end in ((2, 7), (7, 16), (16, 20), (20, 24), (24, 41), (41, 53)):
+        assert len({images[55000+i].tobytes() for i in range(start, end)}) == end-start
+    assert images[55052].getbbox() is None
     tree = ET.parse(PAYLOAD / "XDrive.xml")
     nodes = tree.findall(".//*[@id]")
     ids = [node.get("id") for node in nodes if node.tag != "property"]
     assert len(ids) == len(set(ids))
     models = {int(m.get("id")): int(m.get("imageId")) for m in tree.findall(".//imageIdModel")}
     assert models.pop(30) == 56892
-    assert [models[i] for i in range(200, 226)] == [55000, 55001] + [55026]*24
-    assert check_places(tree, models, images) == set(range(201, 226))
+    empty = [55000, 55001, 55002, 55007, 55016, 55020] + [55052]*2 + [55051]*3 + [55040]*26
+    assert [models[i] for i in range(200, 237)] == empty
+    assert check_places(tree, models, images) == set(range(201, 237))
     assert [b.get("action") for b in tree.findall(".//toolbarComponents/button")] == ["21"]
     return tree, images
 
 
-def preview(tree, images, tile, statuses, split=False):
+def preview(tree, images, labels, nm, statuses, split=False):
     screen = Image.new("RGBA", (split_screen.WIDTH if split else 1024, 374), "#070b10")
-    selected = [55000, tile] + [55010 + int(x, 16) for x in "0F1BD00F14800F14B0" + statuses]
+    selected = [55000, 55001] + labels + [55041 + "0123456789- ".index(x) for x in nm.rjust(5)]
+    selected += [55024 + int(x, 16) for x in statuses + "0F1BD00F14800F14B0"]
     for node in tree.findall(".//image"):
         i = int(node.get("model")) - 200
         x, y = (position(node, key, str(int(split))) for key in ("20", "21"))
@@ -52,6 +57,8 @@ def preview(tree, images, tile, statuses, split=False):
 if __name__ == "__main__":
     tree, images = check()
     if "--preview" in sys.argv:
-        preview(tree, images, 55004, "012001").save(ROOT / "docs/images/xdrive.png")
-        preview(tree, images, 55006, "00E801", True).save(ROOT / "build/xdrive/split.png")
-    print("xDrive full and split layouts and 27 installed images verified")
+        full = preview(tree, images, [55003, 55008, 55018, 55021], "986", "01200F02")
+        full.save(ROOT / "docs/images/xdrive.png")
+        split = preview(tree, images, [55004, 55014, 55018, 55021], "0", "00E80F02", True)
+        split.save(ROOT / "build/xdrive/split.png")
+    print("xDrive full and split layouts and 53 installed images verified")

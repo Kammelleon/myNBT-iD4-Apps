@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// render control unit indices and live status bytes in the native Sport page
+// independent status labels and signed front axle torque on the native xDrive screen
 #ifndef APPS_XDRIVE_PAGE_STATUS_HPP
 #define APPS_XDRIVE_PAGE_STATUS_HPP
 #include "apps/xdrive/page/readings.hpp"
@@ -11,7 +11,7 @@ void reportXDrive(const xdrive::Readings& data);
 class XDrive : public Screen {
 public:
     unsigned first() const { return 200; }
-    unsigned count() const { return 26; }
+    unsigned count() const { return 37; }
     unsigned readings() const { return 0; }
     void enter() {
         data_ = xdrive::Readings();
@@ -24,10 +24,10 @@ public:
 
     void select(const SportData&, unsigned* ids) {
         draw(data_, ids);
-        if (previous_.state() != data_.state() || previous_.present != data_.present ||
+        if (previous_.present != data_.present || previous_.refused != data_.refused ||
             previous_.value[xdrive::Function] != data_.value[xdrive::Function] ||
-            previous_.value[xdrive::Target] != data_.value[xdrive::Target] || previous_.source != data_.source)
-            reportXDrive(data_);
+            previous_.request() != data_.request() || previous_.source() != data_.source() ||
+            previous_.value[xdrive::Actual] != data_.value[xdrive::Actual]) reportXDrive(data_);
         previous_ = data_;
     }
     void blank(unsigned* ids) { draw(xdrive::Readings(), ids); }
@@ -35,18 +35,58 @@ public:
 private:
     xdrive::Readings data_, previous_;
 
-    static void draw(const xdrive::Readings& data, unsigned* ids) {
+    static unsigned function(const xdrive::Readings& d) {
+        using namespace xdrive;
+        if ((d.present & identities) == identities && !d.supported()) return 55006;
+        if (!d.has(Function)) return 55002;
+        return d.value[Function] == 1 ? 55003 : d.value[Function] == 0 ? 55004 : 55005;
+    }
+
+    static unsigned target(const xdrive::Readings& d) {
+        if (!d.has(xdrive::Target)) return 55007;
+        switch (d.request()) {
+            case 0x20: return 55008;
+            case 0x28: return 55009;
+            case 0x70: return 55010;
+            case 0x60: case 0x61: case 0x62: return 55011;
+            case 0xE0: return 55012;
+            case 0x80: return 55013;
+            case 0xFF: return 55015;
+            default: return 55014;
+        }
+    }
+
+    static void torque(const xdrive::Readings& d, unsigned* ids) {
+        for (unsigned i = 0; i < 5; ++i) ids[i] = 55052;
+        if (!d.validTorque()) {
+            ids[2] = ids[3] = ids[4] = 55051;
+            return;
+        }
+        const int nm = d.torqueNm();
+        unsigned magnitude = unsigned(nm < 0 ? -nm : nm), pos = 5;
+        do {
+            ids[--pos] = 55041 + magnitude % 10;
+            magnitude /= 10;
+        } while (magnitude);
+        if (nm < 0) ids[--pos] = 55051;
+    }
+
+    static void draw(const xdrive::Readings& d, unsigned* ids) {
+        using namespace xdrive;
         ids[0] = 55000;
-        ids[1] = 55001 + data.state();
-        unsigned pos = 2;
-        for (unsigned i = 0; i <= xdrive::Count; ++i) {
-            const unsigned field = i == xdrive::Count ? unsigned(xdrive::Target) : i;
-            const unsigned raw = i == xdrive::Count ? data.source : data.value[i];
-            const unsigned width = i < xdrive::Function ? 6 : 2;
-            for (unsigned n = width; n; --n) {
-                const unsigned digit = (raw >> (4*(n-1))) & 15;
-                ids[pos++] = (data.present & (1u << field)) ? 55010 + digit : 55026;
-            }
+        ids[1] = 55001;
+        ids[2] = function(d);
+        ids[3] = target(d);
+        ids[4] = !d.has(Target) ? 55016 : d.source() == 1 ? 55017 : d.source() == 15 ? 55018 : 55019;
+        ids[5] = !d.has(Actual) ? 55020 : !d.validTorque() ? 55023 : d.quality() > 8 ? 55022 : 55021;
+        torque(d, ids + 6);
+        const unsigned fields[] = {Function, Target, Target, Actual, Dsc, Lmv, Egs};
+        const unsigned bytes[] = {d.value[Function], d.request(), d.source(), d.quality(),
+                                  d.value[Dsc], d.value[Lmv], d.value[Egs]};
+        unsigned pos = 11;
+        for (unsigned i = 0; i < 7; ++i) {
+            for (unsigned n = i < 4 ? 2 : 6; n; --n)
+                ids[pos++] = d.has(fields[i]) ? 55024 + ((bytes[i] >> (4*(n-1))) & 15) : 55040;
         }
     }
 };

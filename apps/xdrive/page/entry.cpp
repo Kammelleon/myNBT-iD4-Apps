@@ -11,12 +11,13 @@ const sport_page::Files sport_page::files = SPORT_PAGE_FILES(XDRIVE_HOME, "libXD
 
 void sport_page::reportXDrive(const xdrive::Readings& data) {
     using namespace xdrive;
-    char line[200];
+    char line[220];
     snprintf(line, sizeof line, "xDrive fresh=%02X refused=%02X ids=%06X/%06X/%06X "
-             "DBE1=%02X at_ms=%llu 4002=%08X at_ms=%llu",
+             "DBE1=%02X at_ms=%llu 4002=%08X at_ms=%llu 4003=%06X at_ms=%llu",
              data.present, data.refused, data.value[Dsc], data.value[Lmv], data.value[Egs],
              data.value[Function], (unsigned long long)data.stamp[Function],
-             data.target_raw, (unsigned long long)data.stamp[Target]);
+             data.value[Target], (unsigned long long)data.stamp[Target],
+             data.value[Actual], (unsigned long long)data.stamp[Actual]);
     note(line);
 }
 
