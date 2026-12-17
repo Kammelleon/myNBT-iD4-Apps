@@ -17,7 +17,7 @@ int main() {
     expect(negative.dials[boost], 55000, "-9.0");
     expect(negative.dials[torque], 55000, "-9");
     const Display huge = select(line(""), line("0 50000 2147483647\n"), now_ms, imperial);
-    expect(huge.dials[torque], 55040, "1583983938");
+    expect(huge.dials[torque], 55040, "1583902334");
     const Labels metric = unit_labels(units::metric_units()), shown = unit_labels(imperial);
     assert(!strcmp(metric.text[0], "Boost (bar)") && !strcmp(metric.text[6], "2") && !strcmp(metric.text[11], "640"));
     assert(!strcmp(shown.text[0], "Boost (psi)") && !strcmp(shown.text[1], "Torque (lb-ft)"));

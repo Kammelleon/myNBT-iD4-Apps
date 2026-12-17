@@ -14,7 +14,7 @@ inline int scaled(int value, int numerator, int denominator) {
 inline int mph(int kmh) { return scaled(kmh, 15625, 25146); }
 inline int fahrenheit(int celsius) { return scaled(celsius, 9, 5) + 32; }
 // 1 Nm is 0.737562 lb-ft
-inline int pound_feet(int nm) { return scaled(nm, 7376, 10000); }
+inline int pound_feet(int nm) { return scaled(nm, 737562, 1000000); }
 // tenths of a Celsius degree change in tenths of a Fahrenheit degree change
 inline int fahrenheit_change(int tenths) { return scaled(tenths, 9, 5); }
 }
