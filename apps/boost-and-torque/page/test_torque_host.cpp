@@ -54,12 +54,12 @@ void checkSample() {
     sample.line(torque_line);
     assert(torque_line.size == strlen("1 50000 387\n"));
     assert(strcmp(torque_line.bytes, "1 50000 387\n") == 0);
-    expect(select(boost_line, torque_line, now_ms).dials[torque], 55024, "387");
+    expect(select(boost_line, torque_line, now_ms).dials[torque], 55019, "387");
 
     assert(sample.accept("{\"torque\":387.0}", now_ms + 100, nm) == 0 && nm == 387);
     sample.line(torque_line);
     assert(strcmp(torque_line.bytes, "1 50000 387\n") == 0);
-    expect(select(boost_line, torque_line, now_ms + 2000).dials[torque], 55024, "387");
+    expect(select(boost_line, torque_line, now_ms + 2000).dials[torque], 55019, "387");
     expect(select(boost_line, torque_line, now_ms + 2001).dials[torque], 55000, "--");
 
     const uint64_t max_ms = ~uint64_t(0);

@@ -14,7 +14,7 @@ HEADER = "Boost and Torque"
 BOOST_CAPTION = "Boost (bar)"
 TORQUE_CAPTION = "Torque (Nm)"
 BOOST_SCALE = ["0", "0.5", "1", "1.5", "2"]
-TORQUE_SCALE = ["0", "160", "320", "480", "640"]
+TORQUE_SCALE = ["0", "200", "400", "600", "800"]
 TEXTS = [PAGE_TITLE, HEADER]
 # the page writes the captions and scale numbers in the shown units: page/unit_labels.hpp
 CAPTION_MODELS = {BOOST_CAPTION: 40, TORQUE_CAPTION: 41}
@@ -26,7 +26,7 @@ SPLIT_SIZE = 262
 CY = 185
 POINTS = [(-63,43),(-63,-43),(0,-81),(63,-43),(63,43)]
 SPLIT_POINTS = [(-47,34),(-47,-32),(0,-65),(47,-32),(47,34)]
-DIGIT_WIDTH = {"0":20,"0.5":49,"1":19,"1.5":49,"2":20,"160":59,"320":59,"480":59,"640":59}
+DIGIT_WIDTH = {"0":20,"0.5":49,"1":19,"1.5":49,"2":20,"200":59,"400":59,"600":59,"800":59}
 
 
 def write(output):
