@@ -138,7 +138,9 @@ inline int continuous(Transport& tunnel, const Options& opts, long long start_ms
             counted = false;
             tunnel.submit(profile().ecu, did, want.period_ms, now_ms);
         }
-        usleep(!did && !want.period_ms && want.refresh_ms > now_ms ? (want.refresh_ms - now_ms) * 1000 : 5000);
+        const long long gap = !did && want.period_ms ? schedule.waitMs(now_ms) : 0;
+        const bool idle = !did && !want.period_ms && want.refresh_ms > now_ms;
+        usleep(idle ? (want.refresh_ms - now_ms) * 1000 : gap > 25 ? 25000 : gap > 5 ? gap * 1000 : 5000);
     }
     return 0;
 }

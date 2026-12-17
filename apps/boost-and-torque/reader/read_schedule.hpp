@@ -64,6 +64,14 @@ public:
 
     unsigned long long skipped() const { return skipped_; }
 
+    // how long until take may give a read, from the earlier slot and the spacing after the last reply;
+    // the reader sleeps that long between reads, up to 25 ms, and looks at a read in flight every 5 ms
+    long long waitMs(long long now_ms) const {
+        long long due = ambient_ms_ < live_ms_ ? ambient_ms_ : live_ms_;
+        if (returned_ms_ >= 0 && returned_ms_ + period_ms_ > due) due = returned_ms_ + period_ms_;
+        return due > now_ms ? due - now_ms : 0;
+    }
+
 private:
     void skipExpired(long long now_ms) {
         if (now_ms >= live_ms_ + period_ms_) {
