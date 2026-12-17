@@ -2,9 +2,10 @@
 # OPTION > Settings > Units in a page's iDrive description; the ids match platform/sport-page/units.hpp
 import xml.etree.ElementTree as ET
 
-BUTTON, OPEN, BUTTON_TEXT, STATE, TITLE = 22, 23, 24, 25, 26
-RADIOS, ACTIONS, TICKS, RADIO_TEXTS = (27, 28, 29), (31, 32, 33), (34, 35, 36), (37, 38, 39)
-FOCUS = 40
+# above the image models and image components of every Sport page
+BUTTON, OPEN, BUTTON_TEXT, STATE, TITLE = 900, 901, 902, 903, 904
+RADIOS, ACTIONS, TICKS, RADIO_TEXTS = (905, 906, 907), (908, 909, 910), (911, 912, 913), (914, 915, 916)
+FOCUS = 917
 TEXTS = {
     90: "Settings",
     91: "Units",

@@ -12,7 +12,7 @@ namespace units {
 enum Mode { automatic, metric, imperial, modes };
 enum Consumption { per_100km, mpg_uk, mpg_us, km_per_litre };
 // the settings page of tools/build/unit_settings.py: one radio button, action and tick model per mode
-enum Ids { settings_state = 25, first_action = 31, first_tick = 34, settings_focus = 40 };
+enum Ids { settings_state = 903, first_action = 908, first_tick = 911, settings_focus = 917 };
 
 struct Choice {
     bool miles, fahrenheit, pound_feet, psi;

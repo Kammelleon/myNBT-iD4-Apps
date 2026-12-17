@@ -41,11 +41,11 @@ PluginApp::PluginApp(IDispatcher&, BasicString<char>, const Bundle&, const Bundl
 PluginApp::~PluginApp() {}
 bool PluginApp::start() { return true; }
 void PluginApp::stop() {}
-static FocusHandler actions[64], states[64];
-static bool ticks[64];
+static FocusHandler actions[1024], states[1024];
+static bool ticks[1024];
 void PluginApp::addHandler(unsigned state, unsigned, const FocusHandler& handler) {
     if (state == 10) focus = handler;
-    if (state < 64) states[state] = handler;
+    if (state < 1024) states[state] = handler;
 }
 void PluginApp::post(Runnable* task, unsigned delay_ms) {
     // A wall clock jump would strand any delayed refresh in the BMW queue.
@@ -116,11 +116,11 @@ bool PluginApp::updateModel(unsigned model, const ImageID&) {
 }
 void PluginApp::addHandler(unsigned action, const FocusHandler& flag) {
     if (action == 21) refresh = flag;
-    if (action < 64) actions[action] = flag;
+    if (action < 1024) actions[action] = flag;
 }
 bool PluginApp::updateModel(unsigned, const char*) { return true; }
 bool PluginApp::updateModel(unsigned model, bool value) {
-    if (model < 64) ticks[model] = value;
+    if (model < 1024) ticks[model] = value;
     return true;
 }
 void PluginApp::triggerEvent(unsigned) {}
