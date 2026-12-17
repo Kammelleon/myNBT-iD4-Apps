@@ -128,6 +128,18 @@ int main() {
     read(3, "unit 12 ok 0 -\nunit 63 ok 0 -\n");
     clearOutcomes();
     page.close();
+    // a proven start without an attempt: the page leaves the proof alone
+    char folder[160];
+    snprintf(folder, sizeof folder, "mkdir -p '%s'", guard_paths.directory);
+    FILE* proof = system(folder) ? 0 : fopen(proven_path, "w");
+    assert(proof && !fclose(proof) && (!remove(guard_paths.attempt) || page_guard::absent(guard_paths.attempt)));
+    Page again(dispatcher, "FaultCodes", bundle, bundle);
+    again.schedule();
+    fixture::advanceTo(fixture::elapsed() + 130000);
+    usleep(20000);
+    while (fixture::dispatch()) {}
+    assert(fixture::proofs == 1);
+    again.close();
     // a reinstall writes another library: the running page no longer owns the proofs
     assert(stillLoaded());
     FILE* replaced = fopen(FAULTS_LIBRARY, "w");

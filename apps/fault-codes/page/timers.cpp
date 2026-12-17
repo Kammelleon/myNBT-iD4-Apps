@@ -18,6 +18,11 @@ void Page::schedule() {
     if (!proven()) notice_.start();
     if (!registration_clock_.arm(registration_delay_ms, registration_task))
         post(&registration_, registration_delay_ms);
+    // a proven start leaves no attempt, so there is nothing to prove and no flash write is needed
+    if (proven() && page_guard::absent(guard_paths.attempt)) {
+        proof_done_ = true;
+        return;
+    }
     if (!proof_clock_.arm(proof_delay_ms, proof_task)) post(&proof_, proof_delay_ms);
 }
 
