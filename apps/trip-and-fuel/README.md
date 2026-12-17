@@ -4,8 +4,8 @@
 # Trip and Fuel for NBT Classic
 
 Open **Vehicle information > Trip and Fuel**. Press the flag to request fresh readings or Back to return to Vehicle information.
-The page uses CDS on any engine. It needs no diagnostic identifiers. Apps Manager installs the standard reader
-copy for package compatibility. The page builds with DME fallback off and never starts the reader.
+The page uses CDS on any engine. When CDS gives no road speed, its copy of the standard reader asks the engine
+control unit, with the tables chosen in Apps Manager.
 The trip distance is not in CDS, so a second program, `nbt_trip`, asks the instrument cluster for it.
 
 ![Trip and Fuel with simulated CDS readings in QEMU](../../docs/images/trip-and-fuel.png)

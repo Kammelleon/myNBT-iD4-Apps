@@ -6,15 +6,14 @@
 #include "apps/boost-sport/page/scales.hpp"
 #include "platform/sport-page/sport-page.hpp"
 
-#ifndef SPORT_HOME
-#define SPORT_HOME "/var/opt/hmi/data/rw/Plugins/BoostSport"
-#endif
+#include "apps/boost-sport/home.h"
 
 namespace sport_page {
 class Boost : public Screen {
 public:
     Boost() { scales_.select(8000, 600); }
     unsigned first() const { return Models::start; }
+    bool dmeFallback() const { return true; }
     unsigned count() const { return sizeof(Models().ids) / sizeof(unsigned); }
     void select(const SportData& data, unsigned* ids) {
         Models target;

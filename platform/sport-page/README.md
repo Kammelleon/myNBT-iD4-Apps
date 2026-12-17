@@ -10,6 +10,9 @@ library, install directory, `page/template.xml` and text and image archives. Kee
 and refresh action 21. Define `sport_page::files` with `SPORT_PAGE_FILES` and the app's `ram_files.h`
 (want, DID, loaded, page log and reader log). For the packaged `nbt_sport` reader define `sport::files`
 in `reader/files.cpp` with matching paths, a DID temporary file and the common lock. DME fallback defaults off.
+A screen with its own channel table also links `reader/files.cpp` into the page and builds it with
+`-DSPORT_PAGE_CHANNELS=sport::channelCount`, as `apps/engine-temperatures/build.py` does: the page accepts only
+a reply record with exactly that many channels.
 
 ## Screen
 
@@ -38,6 +41,41 @@ timestamps under the page lock. Text lasts only for the call and is null for inc
 Success sets an `int64_t` from up to six decimals, rounding ties away from zero. Failure leaves it unchanged.
 Log with `note` only: it never waits ([session log](../session-log/README.md)). Once per load the page logs each opted-in feed's first complete text (up to 120 characters) and reports
 each feed silent at the end of a visit lasting at least 10 s without a delivery.
+
+## Screen DIDs
+
+Define `sport::channels` and `sport::channelCount` in the app's `reader/files.cpp` as in the
+[reader contract](../sport-reader/README.md). Use the same channel order on both sides.
+The page reads the reader's `S3` record before `expire` and asks for demand after applying the panel
+on each shown tick. These calls run under the page lock.
+
+```cpp
+virtual unsigned wantedDids(uint64_t) const { return 0; }
+virtual void didReply(unsigned, unsigned, uint64_t) {}
+virtual void didRefused(unsigned) {}
+```
+
+Return a mask of due channels from `wantedDids(now_ms)`. Bit `1u << i` selects channel index `i`.
+`didReply(i, raw, reply_ms)` delivers a requested sample once per newer timestamp in this visit,
+even if the raw number repeats. `didRefused(i)` arrives once per requested refused channel per visit.
+Clear cached data in `enter()`. Keep each reply time and apply age and conversion rules in the screen.
+A missing record gives no callback. A reader still running on re-entry retains its refusals.
+
+For example, with charge air at index 0 and gearbox oil at index 1, keep air in every round and ask
+for oil only when its last good reply is at least five seconds old. Set `oil_ms` to zero on entry and
+update it from `didReply` after validating oil. The reader rotates only through requested channels.
+
+```cpp
+unsigned wantedDids(uint64_t now_ms) const {
+    return recent(now_ms, oil_ms, 5000) ? 1u : 3u;
+}
+```
+
+The page combines screen demand with any missing CDS fields when `SPORT_DME_FALLBACK=1`.
+That option requires the four fallback channels first. Screen demand works independently of it.
+The default screen with fallback off creates no demand file and launches no reader. The page refreshes
+nonzero demand every tick and withdraws it on blur, close or zero demand. It makes at most six start
+attempts per visit, at least 6.5 seconds apart, while the reader is absent and demand continues.
 
 ## Images and startup
 

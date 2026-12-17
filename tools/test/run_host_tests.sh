@@ -37,8 +37,13 @@ for t in test_reader_host test_masks_host; do
 done
 g++ -std=c++11 $F -I"$ROOT/platform/most-dsi" "$ROOT/platform/sport-reader/test_channels_host.cpp" -o test_channels_host
 run test_channels_host
-for t in test_values_host test_poll_host test_value_host test_feeds_host test_mixed_host; do
-    g++ -std=c++11 $F -pthread "$ROOT/platform/sport-page/$t.cpp" -o "$t"
+for t in test_dids_host test_values_host test_poll_host test_value_host test_feeds_host test_mixed_host; do
+    channels=4
+    case "$t" in
+        test_dids_host) channels=16 ;;
+        test_mixed_host) channels=5 ;;
+    esac
+    g++ -std=c++11 $F -pthread -DSPORT_PAGE_CHANNELS=$channels "$ROOT/platform/sport-page/$t.cpp" -o "$t"
     run "$t"
 done
 for t in page/test_scales_host page/test_lifecycle_host page/test_faults_host \

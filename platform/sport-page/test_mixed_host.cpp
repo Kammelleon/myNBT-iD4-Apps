@@ -19,7 +19,12 @@ using namespace sport_page;
 using bmw::properties;
 
 struct Mixed : Screen {
-    unsigned received;
+    unsigned received, wanted, replies;
+    unsigned wantedDids(uint64_t) const { return wanted; }
+    void didReply(unsigned i, unsigned raw, uint64_t ms) {
+        assert(i == 4 && raw == 255 && ms == 9250);
+        ++replies;
+    }
     unsigned first() const { return 32; }
     unsigned count() const { return 1; }
     unsigned readings() const { return SPORT_COOLANT | SPORT_OIL; }
@@ -48,6 +53,16 @@ static void send(unsigned i) {
     assert(handler.function(handler.object, bmw::BasicString<unsigned short>(payload)));
 }
 
+static void nextVisit() {
+    assert(programs == 1);
+    bmw::setFocus(false);
+    page_runtime::simulated_ms += 1000;
+    if (bmw::queue.load()) bmw::dispatch();
+    bmw::setFocus(true);
+    bmw::dispatch();
+    assert(programs == 2);
+}
+
 int main() {
     char dir[] = "mixed-XXXXXX";
     assert(mkdtemp(dir) && !chdir(dir));
@@ -70,19 +85,27 @@ int main() {
     page_runtime::simulated_ms += 200;
     bmw::dispatch();
     assert(properties[0].gets == 2);
+    screen.wanted = 16;
+    running = true;
+    page_runtime::simulated_ms += 2500;
+    bmw::dispatch();
+    assert(readers == 1 && bmw::models[32] == 1);
+    const char line[] = "S3 0 0 0 0 0 9220 190 9240 204 9250 255\n";
+    assert(publish(files.did, "mixed.tmp", line, sizeof line - 1));
+    page_runtime::simulated_ms += 150;
+    bmw::dispatch();
+    assert(screen.replies == 1 && bmw::models[32] == 2);
+    send(0);
+    FILE* want = fopen(files.want, "r");
+    unsigned mask;
+    assert(want && fscanf(want, "%*u 250 %u", &mask) == 1 && !fclose(want) && mask == 16);
     screen.received = 0;
     bmw::rejected = 1;
-    page_runtime::simulated_ms += 2500;
+    page_runtime::simulated_ms += 5000;
     bmw::dispatch();
     send(8);
     assert(!screen.received && bmw::models[32] == 1);
-    assert(programs == 1);
-    bmw::setFocus(false);
-    page_runtime::simulated_ms += 1000;
-    if (bmw::queue.load()) bmw::dispatch();
-    bmw::setFocus(true);
-    bmw::dispatch();
-    assert(programs == 2);
+    nextVisit();
     page.close();
     puts("Sport temperatures and eight feeds passed");
 }

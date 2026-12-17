@@ -93,7 +93,8 @@ static pid_t launch(const char* program) {
     ++(program == files.reader ? readers : programs);
     return 9;
 }
-static bool alive(pid_t) { return false; }
+static bool running;
+static bool alive(pid_t pid) { return pid > 1 && running; }
 }
 
 namespace bmw {

@@ -71,29 +71,28 @@ static void allRefused() {
     advance(3000);
     bmw::dispatch();
     advance(2200);
+    running = true;
     for (unsigned i = 0; i < 4; ++i) {
         bmw::dispatch();
-        assert(readers == i + 1);
+        assert(readers == 1);
         FILE* file = fopen(RAM3_SPORT_WANT, "r");
         unsigned mask;
         assert(file && fscanf(file, "%*u 250 %u", &mask) == 1 && !fclose(file));
         assert(mask == 16 - (1u << i));
         char line[64];
-        int n = snprintf(line, sizeof line, "S2 refused %u %u\n", unsigned(page_runtime::simulated_ms), 1u << i);
+        int n = snprintf(line, sizeof line, "S3 %u 0 0 0 0 0 0 0 0\n", (2u << i) - 1);
         assert(publish(RAM3_SPORT_DID, "reply.tmp", line, n));
-        advance(6499);
-        bmw::dispatch();
-        assert(readers == i + 1);
-        ++page_runtime::simulated_ms;
+        advance(300);
     }
     bmw::dispatch();
-    assert(readers == 4 && !present(RAM3_SPORT_WANT));
+    assert(readers == 1 && !present(RAM3_SPORT_WANT));
     bmw::setFocus(false);
     bmw::setFocus(true);
     bmw::dispatch();
     advance(2200);
     bmw::dispatch();
-    assert(readers == 5 && present(RAM3_SPORT_WANT));
+    assert(readers == 1 && present(RAM3_SPORT_WANT));
+    running = false;
     page.close();
 }
 

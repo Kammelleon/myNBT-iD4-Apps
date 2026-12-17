@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // when a quiet CDS value is asked for again, and the worker's permission record
 #include "platform/sport-page/poll.hpp"
+#include "platform/sport-page/diagnostics.hpp"
 #include <assert.h>
 
 using namespace sport_page;
@@ -64,9 +65,12 @@ static void partialRecovery() {
     assert(want.narrow(v, 1040));
     char text[64];
     assert(want.format(text, sizeof text) == 11 && !strcmp(text, "1000 250 8\n"));
-    mergeRecord("S2 930 1100 0 0 0 0 900 95\n", d, 1040, 100);
+    DidRecord record;
+    assert(record.parse("S3 0 930 4400 0 0 0 0 900 190\n"));
+    record.fallback(d, 1040, 100, 15);
     assert(liveValues(v, d, 1040).oil == 95 && liveValues(v, d, 1040).rpm == 950);
-    mergeRecord("S2 0 0 0 0 0 0 1045 96\n", d, 1050, 100);
+    assert(record.parse("S3 0 0 0 0 0 0 0 1045 192\n"));
+    record.fallback(d, 1050, 100, 15);
     assert(liveValues(v, d, 1050).oil == 96);
     v[oil].stamp = 1055;
     v[oil].value = 97;
@@ -74,13 +78,11 @@ static void partialRecovery() {
 }
 
 int main() {
-    Sample d[5] = {};
-    mergeRecord("930 1100 0 0 0 0 900 95\n", d, 1040, 100);
-    assert(!display(d, 1040).valid);
-    assert(!refusedField("S2 refused 99 1\n", 1040, 100));
-    assert(!refusedField("S2 refused 1041 1\n", 1040, 100));
-    assert(!refusedField("S2 refused 900 3\n", 1040, 100));
-    assert(!refusedField("S2 refused 900 8 extra\n", 1040, 100));
+    DidRecord record;
+    assert(!record.parse("S2 930 1100 0 0 0 0 900 95\n"));
+    assert(!record.parse("S3 2 0 0\n") && !record.parse("S3 1 1000 2\n"));
+    assert(!record.parse("S3 0 10 65536\n") && !record.parse("S3 0 10 2 extra\n"));
+    assert(!record.parse("S3 0 9223372036854775808 1\n"));
     quietValues();
     silentCar();
     partialRecovery();

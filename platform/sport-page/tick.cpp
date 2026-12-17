@@ -2,7 +2,6 @@
 // arm diagnostics only after the HMI has accepted the first panel
 #include "platform/sport-page/page.hpp"
 #include "platform/sport-page/launch.hpp"
-#include "platform/sport-page/measurements.hpp"
 
 namespace sport_page {
 namespace {
@@ -22,12 +21,10 @@ void Page::writePermission() {
 void Page::requestReader(uint64_t now, unsigned mask) {
     const bool running = alive(reader_);
     if (!running && reader_ > 1) {
-        char line[128];
-        if (readRecord(line)) refused_ |= refusedField(line, now, entered_);
         if (readerStarts_ >= reader_starts) note("diagnostic reader stopped, CDS only until next entry");
         reader_ = 0;
     }
-    mask &= ~refused_;
+    mask &= ~didVisit_.refused;
     if (!running && readerStarts_ >= reader_starts) mask = 0;
     if (!mask && !permission_.mask) return;
     permission_.stamp = now;
@@ -36,6 +33,7 @@ void Page::requestReader(uint64_t now, unsigned mask) {
     if (!permission_.mask || running || (readerStarts_ && recent(now, readerAsked_, reader_retry_ms))) return;
     ++readerStarts_;
     readerAsked_ = now;
+    unlink(files.did);
     watch_.call("reader start", readerStarts_);
     reader_ = launch(files.reader);
     watch_.returned();
@@ -46,8 +44,12 @@ void Page::requestReader(uint64_t now, unsigned mask) {
 
 bool Page::update(uint64_t now) {
     Sample did[5] = {};
-    char line[128];
-    if (permission_.mask && alive(reader_) && readRecord(line)) mergeRecord(line, did, now, entered_);
+    DidRecord record;
+    if (permission_.mask && alive(reader_) && record.readFile()) {
+        didVisit_.collect(screen_, record, permission_.mask, now, entered_);
+        if (fallback_.loaded) record.fallback(did, now, entered_, permission_.mask, &fallback_);
+        else if (dme_fallback) record.fallback(did, now, entered_, permission_.mask);
+    }
     SportData data = liveValues(samples_, did, now);
     data.valid &= readings_;
     reportReadings(data.valid);
@@ -75,9 +77,12 @@ bool Page::update(uint64_t now) {
         watch_.returned();
         drawn_ ? note("image updates stable") : noteError("image stability proof not written");
     }
-    const unsigned mask = demandMask(samples_, now, firstQuery_);
+    const unsigned mask = fallback_.loaded ? demandMask(samples_, now, firstQuery_, true) & fallback_.present() :
+                          demandMask(samples_, now, firstQuery_);
     const unsigned wanted = (readings_ & (SPORT_RPM | SPORT_KMH)) | ((readings_ & (SPORT_COOLANT | SPORT_OIL)) >> 1);
-    requestReader(now, mask & wanted);
+    didVisit_.wanted = screen_.wantedDids(now) & 0xFFFFu;
+    didVisit_.notify(screen_);
+    requestReader(now, didVisit_.wanted | (mask & wanted));
     return true;
 }
 

@@ -77,7 +77,8 @@ ends and thins older samples for long runs.
   Torque's `nbt_boost` take too, so only one reader polls the MOST tunnel at a time. Only one page is on
   screen, and a page withdraws its demand on focus loss. A reader still held by the page just left exits after ten
   seconds without demand; the page retries its start up to six times per visit, 6.5 s apart, and keeps
-  using CDS in the meantime.
+  using CDS in the meantime. The S3 record carries a refusal mask and four timestamped raw values.
+  The page scales speed and skips refused fields for this visit. Other reads continue.
 * Uninstalling Performance or Boost and Torque removes only their folders. This app keeps its own reader copy and
   works when it is the only one installed.
 

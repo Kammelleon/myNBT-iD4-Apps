@@ -25,6 +25,9 @@ public:
     virtual unsigned readings() const { return SPORT_ALL; }
     virtual const Feed* feed(unsigned) const { return 0; }
     virtual void deliver(unsigned, const char*, uint64_t) {}
+    virtual unsigned wantedDids(uint64_t) const { return 0; }
+    virtual void didReply(unsigned, unsigned, uint64_t) {}
+    virtual void didRefused(unsigned) {}
     virtual void enter() {}
     // a short program in the app's folder that the page starts once per visit, after the first panel
     virtual const char* program() const { return 0; }
@@ -32,6 +35,8 @@ public:
     virtual void expire(uint64_t) {}
     // a screen that times a run asks CDS for a steady speed more often
     virtual bool timing() const { return false; }
+    // a reader table of rpm, speed, coolant and oil, which fills CDS gaps once an install wrote its channels file
+    virtual bool dmeFallback() const { return false; }
 
 protected:
     ~Screen() {}

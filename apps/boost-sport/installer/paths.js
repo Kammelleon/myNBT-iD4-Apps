@@ -4,6 +4,6 @@ const { sportPaths } = require('#nbt/sport-page');
 
 const SCALES = 'scales.cfg';
 const obsolete = ['sport_panel', 'sport_panel.tmp'];
-const page = sportPaths('BoostSport', 'boost-sport', { settings: [SCALES], obsolete });
+const page = sportPaths('BoostSport', 'boost-sport', { settings: [SCALES], obsolete, channels: true });
 
 module.exports = { ...page, SCALES };

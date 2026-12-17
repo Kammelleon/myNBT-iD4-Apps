@@ -6,7 +6,7 @@
 #include "platform/sport-page/samples.hpp"
 
 namespace sport_page {
-// DME fallback: MEVD17.2 DIDs, known for the N55 only, so off by default and the pages show CDS values only.
+// DME fallback: MEVD17.2 DIDs, known for the N55 only, so off by default.
 // Build with SPORT_DME_FALLBACK=1 only for an N55 with MEVD17.2.
 #ifndef SPORT_DME_FALLBACK
 #define SPORT_DME_FALLBACK 0

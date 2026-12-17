@@ -3,5 +3,5 @@
 const { sportPaths } = require('#nbt/sport-page');
 
 module.exports = sportPaths('TripAndFuel', 'trip-and-fuel', {
-  programs: { nbt_trip: ['/fs/ram3/trip-and-fuel-distance\0'] },
+  channels: true, programs: { nbt_trip: ['/fs/ram3/trip-and-fuel-distance\0'] },
 });

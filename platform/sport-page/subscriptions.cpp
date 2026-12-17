@@ -109,7 +109,7 @@ bool Page::receive(void* object, const bmw::BasicString<unsigned short>& value) 
         notify = display(p.samples_, now).valid & p.readings_ & ~p.seen_;
         if (route.index == rpm && p.samples_[rpm].stamp && p.samples_[rpm].value > 0) notify |= 32 & ~p.seen_;
         p.seen_ |= notify;
-        if (p.permission_.narrow(p.samples_, now)) p.writePermission();
+        if (p.permission_.narrow(p.samples_, now, p.didVisit_.wanted)) p.writePermission();
     }
     pthread_mutex_unlock(&p.lock_);
     for (unsigned i = 0; i < 5; ++i) if (notify & (1u << i)) note(first[i]);

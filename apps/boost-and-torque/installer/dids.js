@@ -53,4 +53,21 @@ function parseProfile(text) {
   }
 }
 
-module.exports = { DEFAULTS, DIDS, FIELDS, parseProfile, profileLine };
+// the form values from a detected engine profile: both pressures must be unsigned two-byte readings in hPa
+function fromProfile(profiles) {
+  const engine = profiles?.['12'];
+  const live = engine?.values.boost_abs;
+  const ambient = engine?.values.ambient;
+  const usable = value => value && value.bytes === 2 && !value.signed && value.add === 0 && value.unit === 'hpa';
+  if (!usable(live) || !usable(ambient)) return null;
+  const scale = value => String(Number((value.mul / value.div).toFixed(7)));
+  const settings = { ecu: '12', live: live.did, liveScale: scale(live), ambient: ambient.did, ambientScale: scale(ambient) };
+  try {
+    profileLine(settings);
+  } catch {
+    return null;
+  }
+  return { table: engine.table, name: engine.name, settings };
+}
+
+module.exports = { DEFAULTS, DIDS, FIELDS, fromProfile, parseProfile, profileLine };

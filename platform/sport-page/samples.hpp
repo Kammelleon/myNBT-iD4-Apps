@@ -23,21 +23,11 @@ inline bool allowed(int i, int v) {
     }
 }
 
-inline void mergeRecord(const char* record, Sample* dest, uint64_t now, uint64_t since) {
-    if (!record) return;
-    unsigned long long ms[4];
-    int v[4];
-    char extra;
-    if (sscanf(record, SPORT_DID_VERSION "%19llu %6d %19llu %6d %19llu %6d %19llu %6d %c",
-               ms, v, ms+1, v+1, ms+2, v+2, ms+3, v+3, &extra) != 8) return;
-    const int fields[] = {rpm, speed, coolant, oil};
-    for (int k = 0; k < 4; ++k) {
-        const int i = fields[k];
-        if (ms[k] >= since && recent(now, ms[k], 2200) && ms[k] >= dest[i].stamp && allowed(i, v[k])) {
-            dest[i].stamp = ms[k];
-            dest[i].value = v[k];
-        }
-    }
+inline int scaled(Field field, int raw) {
+    if (field == rpm) return (raw + 2) / 4;
+    if (field == speed) return (raw + 64) / 128;
+    const int quarters = raw * 3 - 192;
+    return quarters < 0 ? -((-quarters + 2) / 4) : (quarters + 2) / 4;
 }
 
 inline SportData display(const Sample* fields, uint64_t now) {
@@ -52,23 +42,5 @@ inline SportData display(const Sample* fields, uint64_t now) {
     return data;
 }
 
-inline bool readRecord(char (&line)[128]) {
-    const int fd = open_record(files.did);
-    if (fd < 0) return false;
-    const ssize_t count = read(fd, line, sizeof line);
-    close(fd);
-    if (count < 2 || count >= (ssize_t)sizeof line || line[count-1] != '\n' || memchr(line, 0, count)) return false;
-    line[count] = 0;
-    return true;
-}
-
-inline unsigned refusedField(const char* line, uint64_t now, uint64_t since) {
-    unsigned long long started;
-    unsigned mask;
-    char extra;
-    if (sscanf(line, SPORT_DID_VERSION "refused %19llu %2u %c", &started, &mask, &extra) != 2) return 0;
-    if (!started || started < since || started > now || mask > 8 || (mask & (mask - 1))) return 0;
-    return mask;
-}
 }
 #endif

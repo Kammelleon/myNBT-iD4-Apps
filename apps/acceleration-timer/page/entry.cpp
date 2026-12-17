@@ -2,8 +2,7 @@
 // the Acceleration Timer plugin: the Sport page with the Acceleration screen and its files
 #include "apps/acceleration-timer/page/runs.hpp"
 #include "apps/acceleration-timer/ram_files.h"
-
-#define TIMER_HOME "/var/opt/hmi/data/rw/Plugins/AccelerationTimer"
+#include "apps/acceleration-timer/home.h"
 
 const sport_page::Files sport_page::files = SPORT_PAGE_FILES(TIMER_HOME, "libAccelerationTimer.so", RAM3_TIMER_WANT,
     RAM3_TIMER_DID, RAM3_TIMER_LOADED, RAM3_TIMER_PAGE_LOG, RAM3_TIMER_READER_LOG, "acceleration-timer");

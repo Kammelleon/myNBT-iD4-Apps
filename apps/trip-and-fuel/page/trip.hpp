@@ -11,6 +11,7 @@ class Trip : public Screen {
 public:
     Trip() : values_() {}
     unsigned first() const { return trip::Models::start; }
+    bool dmeFallback() const { return true; }
     unsigned count() const { return trip::Models::size; }
     unsigned readings() const { return SPORT_KMH; }
     const char* program() const { return TRIP_PROGRAM; }

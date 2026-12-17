@@ -10,6 +10,7 @@ class Runs : public Screen {
 public:
     Runs() : runs_() {}
     unsigned first() const { return Timer::start; }
+    bool dmeFallback() const { return true; }
     unsigned count() const { return sizeof(Timer().ids) / sizeof(unsigned); }
     void select(const SportData& data, unsigned* ids) {
         Timer target;

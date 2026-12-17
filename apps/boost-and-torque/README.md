@@ -3,8 +3,10 @@
 A page in **Vehicle information > Boost** with two dials: boost in bar and engine torque in Nm. It is a separate iDrive
 app (`BoostAndTorque`) with its own installer. The main package does not contain it.
 
-**N55B30 only (MEVD17.2).** Boost is not in iDrive's car data (CDS), so `nbt_boost` reads it from the engine control
-unit by DID. The DIDs and their scaling are known for the N55's MEVD17.2 only; other control units need their own.
+Boost is not in iDrive's car data (CDS), so `nbt_boost` reads it from the engine control unit by DID. **Detect
+control units** in the Apps Manager fills in the DIDs and scales of the detected engine control unit when its table
+gives boost and ambient pressure as two unsigned bytes in hPa. Without detection the Manager offers the N55's
+MEVD17.2 values.
 
 | Folder | What it is | Licence |
 |---|---|---|
@@ -55,8 +57,9 @@ service it sends is ReadDataByIdentifier (0x22), one request at a time.
 
 ### Other control units
 
-These are the N55's MEVD17.2 values. Another engine control unit needs its own, and the
-[Apps Manager](../../manager/README.md) asks for them before an install or update. It writes them to
+These are the N55's MEVD17.2 values. Another engine control unit needs its own. The
+[Apps Manager](../../manager/README.md) takes them from the detected control unit's table, or you enter them,
+before an install or update. It writes them to
 `/var/opt/hmi/data/rw/Plugins/BoostAndTorque/dids` as one line:
 
 ```text

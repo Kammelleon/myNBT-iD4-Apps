@@ -4,7 +4,7 @@
 #define PLATFORM_SPORT_PAGE_PAGE_HPP
 #include "platform/sport-page/poll.hpp"
 #include "platform/sport-page/session.hpp"
-#include "platform/sport-page/screen.hpp"
+#include "platform/sport-page/diagnostics.hpp"
 #include "platform/idrive/idrive_framework.hpp"
 #include "platform/idrive/page_watch.hpp"
 #include "platform/idrive/wakeup.hpp"
@@ -74,6 +74,8 @@ private:
     Subscription routes_[capacity];
     unsigned routeCount_;
     Permission permission_;
+    DidVisit didVisit_;
+    Fallback fallback_;
     Sample samples_[5];
     bool focused_, shown_, pending_, closing_, started_, failed_, hasImage_, subscribed_, proofDone_, drawn_, trial_;
     bool imagePending_, visitPending_;
@@ -82,7 +84,7 @@ private:
     const unsigned readings_;
     unsigned images_[max_images];
     unsigned seen_, timer_, queued_, live_, blankTries_, guardTries_;
-    unsigned faults_, readerStarts_, refused_, proofTries_, proofAsks_;
+    unsigned faults_, readerStarts_, proofTries_, proofAsks_;
     unsigned visits_, valid_, changes_, asks_, timeouts_;
     uint64_t created_, entered_, firstQuery_, firstShown_, readerAsked_, focusedSince_;
     pid_t reader_;

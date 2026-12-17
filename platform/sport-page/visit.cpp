@@ -49,6 +49,8 @@ void Page::startVisit(uint64_t now) {
     started_ = true;
     screen_.enter();
     entered_ = now;
+    fallback_ = Fallback();
+    if (screen_.dmeFallback()) fallback_.load(files.guard.directory);
     memset(samples_, 0, sizeof samples_);
     for (unsigned i = 0; i < routeCount_; ++i) {
         routes_[i].poll.refresh();
@@ -59,7 +61,8 @@ void Page::startVisit(uint64_t now) {
     clearRequests();
     valid_ = changes_ = asks_ = timeouts_ = 0;
     firstQuery_ = firstShown_ = readerAsked_ = 0;
-    seen_ = permission_.mask = readerStarts_ = refused_ = 0;
+    didVisit_ = DidVisit();
+    seen_ = permission_.mask = readerStarts_ = 0;
 }
 
 // focus can change while the dispatcher waits for a model call to return

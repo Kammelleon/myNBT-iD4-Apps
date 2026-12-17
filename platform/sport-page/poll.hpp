@@ -60,8 +60,8 @@ struct Permission {
     uint64_t stamp;
     unsigned mask;
 
-    bool narrow(const Sample* fields, uint64_t now) {
-        const unsigned keep = recent(now, stamp, 500) ? mask & missing(fields, now) : 0;
+    bool narrow(const Sample* fields, uint64_t now, unsigned screen = 0) {
+        const unsigned keep = recent(now, stamp, 500) ? mask & (screen | missing(fields, now)) : 0;
         if (mask == keep) return false;
         mask = keep;
         return true;

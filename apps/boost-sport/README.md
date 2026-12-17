@@ -70,7 +70,8 @@ A rebuild replaces the staged copy. These settings affect only the bars and labe
   The fallback comes from
   its own copy of [nbt_sport](../../platform/sport-reader/README.md). It shares one reader lock with Boost and Torque
   and the Acceleration Timer, reads one DID at a time and
-  never writes ECU settings. Later starts skip DME-refused fields for the rest of the visit.
+  never writes ECU settings. The S3 record carries raw replies with individual timestamps and a refusal mask.
+  The page scales the four values and skips refused fields for this visit. Other reads continue.
   The RPM signal
   at nonzero engine speed and all four fallback replies still require verification on the installed DME.
   The [MEVD172 reference](https://emdzej.github.io/ediabasx-docs-sgbd/sgbd/mevd172/) is a starting point.
