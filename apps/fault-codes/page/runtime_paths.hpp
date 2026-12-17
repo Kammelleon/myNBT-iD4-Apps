@@ -47,12 +47,16 @@ inline Library& loaded() {
     static Library origin = library();
     return origin;
 }
-inline bool stillLoaded() {
+// unknown when either lookup failed: that says nothing about a reinstall
+enum Owner { ours, replaced, unknown };
+inline Owner owner() {
     const Library origin = loaded(), now = library();
-    return origin.known && now.known && origin.file.st_dev == now.file.st_dev &&
-           origin.file.st_ino == now.file.st_ino && origin.file.st_mtime == now.file.st_mtime &&
-           origin.file.st_size == now.file.st_size;
+    if (!origin.known || !now.known) return unknown;
+    const bool equal = origin.file.st_dev == now.file.st_dev && origin.file.st_ino == now.file.st_ino &&
+                       origin.file.st_mtime == now.file.st_mtime && origin.file.st_size == now.file.st_size;
+    return equal ? ours : replaced;
 }
+inline bool stillLoaded() { return owner() == ours; }
 
 // An installation proves its start once, so a later short drive leaves no attempt behind.
 inline bool allow() {
@@ -63,14 +67,18 @@ inline bool allow() {
     return allowed;
 }
 
-inline void prove() {
-    if (!stillLoaded()) {
+// false when the library cannot be looked at now, so the page asks again later
+inline bool prove() {
+    const Owner who = owner();
+    if (who == unknown) return false;
+    if (who == replaced) {
         log("proof: skipped, the installed library is not the one loaded");
-        return;
+        return true;
     }
     // the proof comes before its attempt goes, so a power cut between the two leaves the proof
     if (!page_guard::mark(guard_paths.directory, proven_path, proven_tmp)) log("proof: mark write failed");
     log(page_guard::prove(guard_paths) ? "proof: attempt removed" : "proof: unlink failed");
+    return true;
 }
 }
 #endif

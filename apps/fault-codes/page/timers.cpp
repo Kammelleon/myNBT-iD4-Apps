@@ -42,8 +42,7 @@ void Page::startupDue(void* context, unsigned ticket) {
 void Page::prove() {
     pthread_mutex_lock(&lock_);
     if (!closing_ && !proof_done_ && elapsed(proof_delay_ms)) {
-        proof_done_ = true;
-        faults::prove();
+        proof_done_ = faults::prove();
     }
     pthread_mutex_unlock(&lock_);
 }

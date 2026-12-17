@@ -132,6 +132,7 @@ int main() {
     assert(stillLoaded());
     FILE* replaced = fopen(FAULTS_LIBRARY, "w");
     assert(replaced && fputs("new page", replaced) >= 0 && !fclose(replaced));
-    assert(!stillLoaded());
-    assert(!remove(FAULTS_LIBRARY) && !stillLoaded());
+    assert(owner() == faults::replaced && prove());
+    // a library that cannot be looked at leaves the proof for a later try
+    assert(!remove(FAULTS_LIBRARY) && owner() == unknown && !prove());
 }
