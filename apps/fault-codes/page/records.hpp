@@ -18,6 +18,7 @@ struct Operation {
     uint64_t id;
     Kind kind;
     Unit unit;
+    uint64_t until;
 };
 
 struct Fault {
@@ -28,6 +29,7 @@ struct Fault {
 
 struct UnitResult {
     Status state;
+    bool identified;
     unsigned count, omitted;
     char refusal[3];
     Fault faults[fault_limit];

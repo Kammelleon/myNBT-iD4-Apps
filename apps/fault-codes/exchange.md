@@ -7,15 +7,20 @@ the short-lived reader `nbt_faults` and shows what the reader publishes. Paths a
 
 ```
 nbt_faults <app folder> read <op>
-nbt_faults <app folder> clear <unit> <op>
+nbt_faults <app folder> clear <unit> <until> <op>
 ```
 
 - `<app folder>`: the installed app folder; the reader loads `dtc-texts.txt` from it.
 - `<op>`: a decimal number the page chooses, different for every operation of one page process.
 - `<unit>`: two hex digits, `12` (engine electronics, over the MOST tunnel) or `63` (head unit, over its local
   diagnostic port). Any other unit is refused with `end failed unit`.
+- `<until>`: the monotonic time in ms (CLOCK_MONOTONIC, as the page reads it) after which the clear must not be
+  sent: 2 s after the driver pressed Clear now, earlier when a stationary engine or vehicle speed reading goes stale.
 - `read` asks both units. `clear` sends at most one clear request and then reads that unit again when the
-  transport is available. The reader sends the clear within 2 s of startup and skips it if the Boost lock is held.
+  transport is available. The reader sends the clear only before `<until>` and within 2 s of its own start, and
+  skips it if the Boost lock is held. The page stops a clear reader at once when the engine runs, the car moves,
+  a reading is lost or the page closes.
+- The page offers a clear only after a complete read of an identified unit in the last 5 minutes.
 
 The page starts at most one reader at a time and gives up waiting after 120 s.
 

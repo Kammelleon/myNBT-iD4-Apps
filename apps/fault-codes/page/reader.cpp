@@ -9,11 +9,12 @@
 
 namespace faults {
 static pid_t launch(const Operation& operation) {
-    char id[24];
+    char id[24], until[24];
     snprintf(id, sizeof id, "%llu", static_cast<unsigned long long>(operation.id));
+    snprintf(until, sizeof until, "%llu", static_cast<unsigned long long>(operation.until));
     const bool clear = operation.kind == clear_memory;
     const char* args[] = {reader_path, app_dir, clear ? "clear" : "read",
-                          clear ? unitCode(operation.unit) : id, clear ? id : 0, 0};
+                          clear ? unitCode(operation.unit) : id, clear ? until : 0, clear ? id : 0, 0};
     const char* env[] = {"LD_LIBRARY_PATH=/opt/sys/lib:/lib:/usr/lib:/boot/lib", "PATH=/bin:/usr/bin:/boot/bin", 0};
     struct inheritance inherit;
     memset(&inherit, 0, sizeof inherit);
@@ -33,15 +34,21 @@ static bool discard(const char* path) {
     return unlink(path) == 0 || errno == ENOENT;
 }
 
-bool Reader::start(Kind kind, Unit unit, uint64_t now) {
+bool Reader::start(Kind kind, Unit unit, uint64_t now, uint64_t until) {
     if (running() || !now || !discard(RAM3_FAULTS_RESULT) || !discard(RAM3_FAULTS_PROGRESS)) return false;
+    if (kind == clear_memory && until <= now) return false;
     ++operation.id;
     operation.kind = kind;
     operation.unit = unit;
+    operation.until = until;
     child_ = launch(operation);
     started_ = now;
     expired_ = false;
     return running();
+}
+
+void Reader::revoke() {
+    if (running() && operation.kind == clear_memory) kill(child_, SIGKILL);
 }
 
 ReaderEvent Reader::poll(uint64_t now) {

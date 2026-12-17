@@ -21,6 +21,7 @@ static bool unitLine(char* rest, UnitResult& unit) {
     if (!decimal(field(rest), count) || count > fault_limit || (count && unit.state != ok && unit.state != incomplete))
         return false;
     if (!same(rest, "-") && !hex(rest, strlen(rest))) return false;
+    unit.identified = !same(rest, "-");
     unit.count = unsigned(count);
     return true;
 }

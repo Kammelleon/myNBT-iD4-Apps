@@ -19,7 +19,7 @@ inline bool fresh(uint64_t now, uint64_t stamp, uint64_t limit_ms) {
 class Permission {
 public:
     explicit Permission(uint64_t created)
-        : created_(created), confirmed_(0), pressed_(0), last_clear_(0), unit_(all), read_(), samples() {}
+        : created_(created), confirmed_(0), pressed_(0), last_clear_(0), until_(0), unit_(all), read_(), samples() {}
 
     void visit(Unit unit, uint64_t now) {
         confirmed_ = now;
@@ -33,8 +33,9 @@ public:
         if (!pressed_ && unit == unit_ && fresh(now, confirmed_, 60000)) pressed_ = now;
     }
 
-    void read(Unit unit, Status status, uint64_t stamp) {
-        read_[unit] = status == ok ? stamp : 0;
+    // a clear needs a complete read of an identified unit
+    void read(Unit unit, Status status, bool identified, uint64_t stamp) {
+        read_[unit] = status == ok && identified ? stamp : 0;
     }
 
     void sample(unsigned property, Sample next) {
@@ -51,6 +52,7 @@ public:
             leave();
             return "Open confirmation and select Clear now.";
         }
+        const uint64_t pressed = pressed_;
         leave();
         if (running) return "A diagnostic reader is still running.";
         if (!fresh(now, read_[unit], 300000)) return "Read this unit again before clearing.";
@@ -62,8 +64,15 @@ public:
         if (samples[1].value || fresh(now, samples[1].motion_ms, 10000)) return "Stop the vehicle before clearing.";
         if (!created_ || now < created_ || now - created_ < 30000) return "Wait 30 seconds after startup.";
         if (last_clear_ && (now < last_clear_ || now - last_clear_ < 60000)) return "Wait 60 seconds between clears.";
+        // the reader sends nothing after the press and both stationary readings have gone stale
+        until_ = pressed + 2000;
+        for (unsigned i = 0; i < 2; ++i) {
+            if (samples[i].stamp + 5001 < until_) until_ = samples[i].stamp + 5001;
+        }
         return 0;
     }
+
+    uint64_t until() const { return until_; }
 
     void started(Unit unit, uint64_t now) {
         last_clear_ = now;
@@ -71,7 +80,7 @@ public:
     }
 
 private:
-    uint64_t created_, confirmed_, pressed_, last_clear_;
+    uint64_t created_, confirmed_, pressed_, last_clear_, until_;
     Unit unit_;
     uint64_t read_[all];
 

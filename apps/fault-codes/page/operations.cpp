@@ -14,7 +14,7 @@ void Page::startRead(uint64_t now) {
     detail_origin_ = 0;
     show_units_ = false;
     memset(units_, 0, sizeof units_);
-    for (unsigned i = 0; i < all; ++i) permission_.read(Unit(i), missing, 0);
+    for (unsigned i = 0; i < all; ++i) permission_.read(Unit(i), missing, false, 0);
     const bool started = reader_.start(read_memory, all, now);
     strcpy(read_line_, started ? "Starting diagnostic reader ..." : "Could not start the diagnostic reader.");
     journal::launch(reader_.operation, read_memory, all, started);
@@ -26,7 +26,7 @@ void Page::startClear(Unit unit, uint64_t now) {
     if (blocked) {
         strcpy(message, blocked);
         journal::blocked(unit, blocked);
-    } else if (!reader_.start(clear_memory, unit, now)) {
+    } else if (!reader_.start(clear_memory, unit, now, permission_.until())) {
         strcpy(message, "Could not start the diagnostic reader.");
         journal::launch(reader_.operation, clear_memory, unit, false);
     } else {
@@ -89,7 +89,9 @@ void Page::apply(ReaderEvent event) {
     for (unsigned i = 0; i < all; ++i) {
         if (!read && i != unsigned(operation.unit)) continue;
         units_[i] = result.units[i];
-        if (read && result.ending == done) permission_.read(Unit(i), units_[i].state, reader_.started());
+        if (read && result.ending == done) {
+            permission_.read(Unit(i), units_[i].state, units_[i].identified, reader_.started());
+        }
     }
 }
 }
