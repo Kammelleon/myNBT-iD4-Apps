@@ -47,7 +47,6 @@ class Page : public bmw::PluginApp {
     };
 public:
     Page(bmw::IDispatcher& dispatcher, const char* name, const bmw::Bundle& params, const bmw::Bundle& cfg);
-    ~Page();
     void startTimers();
     void close();
 
