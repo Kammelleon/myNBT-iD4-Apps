@@ -794,7 +794,9 @@ function showDetected(app) {
   note.querySelector('button').onclick = () => {
     if (busy) return;
     editedSettings.set(app.id, { ...settingValues(app), ...suggestion.settings });
-    userKeys.delete(app.id);
+    // only the fields the suggestion set give up their typed values
+    const kept = [...(userKeys.get(app.id) ?? [])].filter(key => !(key in suggestion.settings));
+    userKeys.set(app.id, new Set(kept));
     fillSettings(app, suggestion.settings);
     showDetected(app);
     render();
