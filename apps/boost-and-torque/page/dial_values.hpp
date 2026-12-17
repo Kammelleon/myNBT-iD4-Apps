@@ -4,6 +4,8 @@
 #define APPS_BOOST_AND_TORQUE_PAGE_DIAL_VALUES_HPP
 
 #include "apps/boost-and-torque/page/record_fields.hpp"
+#include "platform/sport-page/convert.hpp"
+#include "platform/sport-page/units.hpp"
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
@@ -51,7 +53,8 @@ inline unsigned image_for(int value, int step) {
     return first_image + unsigned((value + step / 2) / step);
 }
 
-inline Dial boost_dial(const Line& line, uint64_t now_ms) {
+// the needle stays on the bar scale; psi changes the digits only
+inline Dial boost_dial(const Line& line, uint64_t now_ms, bool psi = false) {
     Dial dial = {first_image, "--"};
     Fields fields(line);
     uint64_t seq, live_ms, live, ambient_ms, ambient;
@@ -64,13 +67,19 @@ inline Dial boost_dial(const Line& line, uint64_t now_ms) {
         const int magnitude_mbar = boost_mbar < 0 ? -boost_mbar : boost_mbar;
         const int hundredths_bar = (magnitude_mbar + 5) / 10;
         dial.image = image_for(boost_mbar, 50);
+        if (psi) {
+            const int tenths = units::scaled(boost_mbar, 145038, 1000000);
+            const int size = tenths < 0 ? -tenths : tenths;
+            snprintf(dial.text, sizeof dial.text, "%s%d.%d", tenths < 0 ? "-" : "", size / 10, size % 10);
+            return dial;
+        }
         snprintf(dial.text, sizeof dial.text, "%s%d.%02d",
                  boost_mbar < 0 && hundredths_bar ? "-" : "", hundredths_bar / 100, hundredths_bar % 100);
     }
     return dial;
 }
 
-inline Dial torque_dial(const Line& line, uint64_t now_ms) {
+inline Dial torque_dial(const Line& line, uint64_t now_ms, bool pound_feet = false) {
     Dial dial = {first_image, "--"};
     Fields fields(line);
     uint64_t seq, sample_ms;
@@ -79,13 +88,15 @@ inline Dial torque_dial(const Line& line, uint64_t now_ms) {
     if (fields.number(seq) && fields.separator() && fields.number(sample_ms) && fields.separator() &&
         fields.integer(torque_nm) && fields.complete() && fresh(now_ms, sample_ms, live_limit_ms)) {
         dial.image = image_for(torque_nm, 16);
-        snprintf(dial.text, sizeof dial.text, "%d", torque_nm);
+        snprintf(dial.text, sizeof dial.text, "%d", pound_feet ? units::pound_feet(torque_nm) : torque_nm);
     }
     return dial;
 }
 
-inline Display select(const Line& boost_line, const Line& torque_line, uint64_t now_ms) {
-    const Display display = {{boost_dial(boost_line, now_ms), torque_dial(torque_line, now_ms)}};
+inline Display select(const Line& boost_line, const Line& torque_line, uint64_t now_ms,
+                      const units::Choice& shown = units::metric_units()) {
+    const Display display = {{boost_dial(boost_line, now_ms, shown.psi),
+                              torque_dial(torque_line, now_ms, shown.pound_feet)}};
     return display;
 }
 

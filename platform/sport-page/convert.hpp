@@ -4,10 +4,10 @@
 #define PLATFORM_SPORT_PAGE_CONVERT_HPP
 
 namespace units {
-// value * numerator / denominator, rounded; the products stay inside 32 bits for page readings
+// value * numerator / denominator, rounded; the product in 64 bits, so any reading fits
 inline int scaled(int value, int numerator, int denominator) {
-    const int product = value * numerator;
-    return (product + (product < 0 ? -denominator / 2 : denominator / 2)) / denominator;
+    const long long product = static_cast<long long>(value) * numerator;
+    return int((product + (product < 0 ? -denominator / 2 : denominator / 2)) / denominator);
 }
 
 // 1 mile is 1.609344 km

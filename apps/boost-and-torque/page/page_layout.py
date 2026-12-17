@@ -7,6 +7,7 @@ import xml.etree.ElementTree as ET
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[2] / "tools/build"))
 from split_screen import HIDDEN, position
+from unit_settings import add_settings
 
 PAGE_TITLE = "Boost"
 HEADER = "Boost and Torque"
@@ -14,7 +15,10 @@ BOOST_CAPTION = "Boost (bar)"
 TORQUE_CAPTION = "Torque (Nm)"
 BOOST_SCALE = ["0", "0.5", "1", "1.5", "2"]
 TORQUE_SCALE = ["0", "160", "320", "480", "640"]
-TEXTS = [PAGE_TITLE, BOOST_CAPTION, TORQUE_CAPTION, *BOOST_SCALE, *TORQUE_SCALE[1:], HEADER]
+TEXTS = [PAGE_TITLE, HEADER]
+# the page writes the captions and scale numbers in the shown units: page/unit_labels.hpp
+CAPTION_MODELS = {BOOST_CAPTION: 40, TORQUE_CAPTION: 41}
+SCALE_MODELS = {"boost": range(42, 47), "torque": range(47, 52)}
 LEFT, RIGHT = 314, 734
 # beside iDrive's split screen: both dials end left of the arc that iDrive draws down the page's right edge
 SPLIT = {LEFT: 138, RIGHT: 396}
@@ -36,7 +40,7 @@ def write(output):
     ET.SubElement(models,"raIntModel",id="5",value="10")
     for model, image in ((31, 55000), (33, 55000), (35, 55100), (36, 55100)):
         ET.SubElement(models,"imageIdModel",id=str(model),imageId=str(image))
-    for model in (32,34):
+    for model in (32, 34, *CAPTION_MODELS.values(), *SCALE_MODELS["boost"], *SCALE_MODELS["torque"]):
         ET.SubElement(models,"raDataModel",id=str(model))
     text_models = {}
     for idx, text in enumerate(TEXTS[1:],2):
@@ -65,13 +69,15 @@ def write(output):
         widget("image",model,(dial-158,CY-158),(HIDDEN,CY-158),316,316)
         half = SPLIT_SIZE//2
         widget("image",small,(HIDDEN,CY-half),(SPLIT[dial]-half,CY-half),SPLIT_SIZE,SPLIT_SIZE)
-    for dial, scale in ((LEFT,BOOST_SCALE), (RIGHT,TORQUE_SCALE)):
-        for full, split, s in zip(POINTS, SPLIT_POINTS, scale):
-            label(text_models[s], s, dial, full, split, DIGIT_WIDTH[s], enabled=False)
+    for dial, scale, numbers in ((LEFT, BOOST_SCALE, SCALE_MODELS["boost"]),
+                                 (RIGHT, TORQUE_SCALE, SCALE_MODELS["torque"])):
+        for full, split, s, model in zip(POINTS, SPLIT_POINTS, scale, numbers):
+            label(model, s, dial, full, split, DIGIT_WIDTH[s], enabled=False)
     for model, dial, width in ((32, LEFT, 72), (34, RIGHT, 60)):
         label(model, "--", dial, (0, 0), (0, 0), width)
     for dial, text, width in ((LEFT, BOOST_CAPTION, 184), (RIGHT, TORQUE_CAPTION, 206)):
-        label(text_models[text], text, dial, (0, 127), (0, 127), width)
+        label(CAPTION_MODELS[text], text, dial, (0, 127), (0, 127), width)
+    add_settings(tree)
     ET.indent(tree,space="  ")
     body = ET.tostring(tree, encoding="unicode").replace(" />", "/>")
     output.write_bytes(('<?xml version="1.0" encoding="UTF-8"?>\n'+body+'\n').encode("utf-8"))

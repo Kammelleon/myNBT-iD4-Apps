@@ -22,12 +22,14 @@ Page::Page(bmw::IDispatcher& dispatcher, const char* name, const bmw::Bundle& pa
       visible_(false), pending_(false), closing_(false), refresh_(true),
       torque_subscribed_(false), torque_rejected_(0), torque_asked_ms_(0),
       period_ms_(page_values::normal_period_ms), shown_at_ms_(0), torque_events_(0), readings_(0), counts_(), shown_(),
-      retries_(), reader_() {
+      retries_(), reader_(), unit_choices_(), unit_mode_(units::automatic), car_(), units_(units::metric_units()),
+      labels_(units_), labeled_(false) {
     pthread_mutex_init(&lock_, 0);
     pthread_mutex_init(&want_lock_, 0);
     pthread_mutex_init(&subscription_lock_, 0);
     bmw::FocusHandler handler = {this, focus};
     addHandler(10, 1, handler);
+    configureUnits();
 }
 
 Page::~Page() {

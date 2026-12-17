@@ -59,6 +59,8 @@ template<class Value> bool Page::update(unsigned model, const Value& value) {
     watch_.updated(accepted);
     return accepted;
 }
+// the unit captions in unit_settings.cpp
+template bool Page::update<const char*>(unsigned, const char* const&);
 
 page_values::Changes Page::updateDials(const page_values::Display& display, const page_values::Changes& changed) {
     page_values::Changes delivered;
@@ -96,13 +98,15 @@ void Page::sample() {
         return;
     }
     const unsigned period_ms = period_ms_, token = generation_;
+    const units::Choice shown_units = units_;
+    const bool relabel = !labeled_ || labels_ != shown_units;
     pthread_mutex_unlock(&lock_);
 
     page_values::Line boost_line, torque_line;
     page_files::read_line(page_files::boost_path, boost_line);
     torque_sample_.line(torque_line);
     const uint64_t now_ms = page_runtime::now_ms();
-    const page_values::Display display = page_values::select(boost_line, torque_line, now_ms);
+    const page_values::Display display = page_values::select(boost_line, torque_line, now_ms, shown_units);
     page_files::publish_want(now_ms, period_ms);
 
     pthread_mutex_lock(&lock_);
@@ -122,6 +126,7 @@ void Page::sample() {
         watch_.returned();
     }
     reportReadings(display);
+    if (relabel) updateLabels(shown_units);
     const page_values::Changes delivered = updateDials(display, changed);
     recordDials(display, changed, delivered);
     // outside want_lock_: close() takes subscription_lock_ before it

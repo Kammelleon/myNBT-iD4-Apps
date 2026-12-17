@@ -13,7 +13,7 @@ P="$ROOT/apps/boost-and-torque"
 
 run() { echo "== $1"; "./$1"; }
 
-for t in test_dial_values_host test_shown_dials_host test_startup_guard_host test_torque_host; do
+for t in test_dial_values_host test_shown_dials_host test_startup_guard_host test_torque_host test_units_host; do
     g++ -std=c++03 $F -pthread "$P/page/$t.cpp" -o "$t"
     run "$t"
 done
