@@ -106,4 +106,22 @@ static void sharedDetails() {
     }
 }
 
+static void focusHead() {
+    bmw::focus(unitState(engine), false);
+    bmw::focus(unitState(head));
+}
+
+// a split change can blur a screen while its list goes to iDrive: the lock is free then, and the new screen is drawn
+static void blurDuringList() {
+    bmw::focus(home);
+    bmw::focus(home, false);
+    bmw::lists.clear();
+    bmw::inside_model = focusHead;
+    bmw::focus(unitState(engine));
+    assert(!bmw::inside_model);
+    assert(bmw::lists[model(unitState(head), list_row)].size() == unsigned(fault_limit));
+    assert(bmw::models[model(unitState(head), heading_row)] == "64 faults");
+    bmw::focus(unitState(head), false);
+}
+
 #endif

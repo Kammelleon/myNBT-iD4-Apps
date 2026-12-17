@@ -135,6 +135,7 @@ int main() {
     staleDetail();
     clearHead();
     sharedDetails();
+    blurDuringList();
     silentCds();
     journalLines();
     page.close();

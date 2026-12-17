@@ -75,6 +75,7 @@ void Page::close() {
     permission_.leave();
     reader_.revoke();
     focused_ = 0;
+    ++visit_;
     pthread_mutex_unlock(&lock_);
     pthread_mutex_unlock(&cds_lock_);
     registration_clock_.close();

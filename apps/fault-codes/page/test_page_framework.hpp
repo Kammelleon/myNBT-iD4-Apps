@@ -50,6 +50,7 @@ void PluginApp::triggerEvent(unsigned) {}
 void PluginApp::triggerEvent(unsigned, const Parcel&) {}
 
 bool PluginApp::updateModel(unsigned model, const char* text) {
+    duringModel();
     models[model] = text;
     return true;
 }

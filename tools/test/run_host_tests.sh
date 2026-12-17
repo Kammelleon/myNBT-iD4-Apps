@@ -106,7 +106,7 @@ for test in test_page_host test_page_review_host; do
     g++ -std=c++03 $F -pthread -Wl,--wrap=clock_gettime,--wrap=unlink \
         -Wl,--wrap=pthread_cond_timedwait,--wrap=pthread_mutex_lock \
         "$FAULTS/$test.cpp" "$FAULTS/records.cpp" "$FAULTS/page.cpp" "$FAULTS/subscriptions.cpp" \
-        "$FAULTS/draw.cpp" "$FAULTS/operations.cpp" "$FAULTS/timers.cpp" -o "$test"
+        "$FAULTS/draw.cpp" "$FAULTS/screen_calls.cpp" "$FAULTS/operations.cpp" "$FAULTS/timers.cpp" -o "$test"
     run "$test"
 done
 sh "$ROOT/apps/fault-codes/reader/test_host.sh"

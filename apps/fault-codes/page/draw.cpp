@@ -39,44 +39,27 @@ static const char* description(const Fault& fault) {
     return fault.text[0] ? fault.text : "Description unavailable";
 }
 
-void Page::row(unsigned state, unsigned index, const char* text, bool hide_empty) {
-    if (drawn_[index] && !strcmp(shown_[index], text)) return;
-    drawn_[index] = updateModel(model(state, index), text);
-    if (drawn_[index]) snprintf(shown_[index], sizeof shown_[index], "%s", text);
-    if (hide_empty) {
-        static bmw::Parcel show(true), hide(false);
-        setProperty(component(state, index), 3, *text ? show : hide);
-        setProperty(component(state, index), 1, *text ? show : hide);
-    }
-}
-
-void Page::draw() {
-    if (focused_ == home) drawHome(focused_);
-    else if (isUnit(focused_)) drawUnit(focused_);
-    else if (focused_ == detail) drawDetail(focused_);
-    else if (isResult(focused_)) drawResult(focused_);
-}
-
-void Page::drawHome(unsigned state) {
+bool Page::drawHome(unsigned state) {
     char text[160];
     for (unsigned i = 0; i < all; ++i) {
         char status[96];
         summary(units_[i], status, sizeof status);
         snprintf(text, sizeof text, "%s  %s", unitName(Unit(i)), status);
-        row(state, i + 1, show_units_ ? text : "", true);
+        if (!row(state, i + 1, show_units_ ? text : "", true)) return false;
     }
     Progress progress;
     if (reader_.operation.kind == read_memory && reader_.progress(progress)) progressLine(progress, text, sizeof text);
     else snprintf(text, sizeof text, "%s", read_line_);
-    row(state, 3, text, true);
+    return row(state, 3, text, true);
 }
 
 void Page::forgetLists() {
     memset(listed_, 0, sizeof listed_);
     detailed_ = false;
+    ++lists_;
 }
 
-void Page::drawUnit(unsigned state) {
+bool Page::drawUnit(unsigned state) {
     const Unit unit = stateUnit(state, unit_base);
     const UnitResult& entry = units_[unit];
     char text[160];
@@ -88,30 +71,33 @@ void Page::drawUnit(unsigned state) {
             snprintf(text, sizeof text, "%s %s. %s", fault.code, description(fault), presence(fault.status));
             rows.put(i, 0, text);
         }
-        listed_[unit] = updateModel(model(state, list_row), rows);
+        const unsigned lists = lists_;
+        bool ok = false;
+        if (!send(model(state, list_row), rows, ok)) return false;
+        listed_[unit] = ok && lists == lists_;
     }
     summary(entry, text, sizeof text);
-    row(state, heading_row, text);
+    if (!row(state, heading_row, text)) return false;
     if (entry.omitted) snprintf(text, sizeof text, "%u additional faults were omitted by the reader.", entry.omitted);
     else text[0] = 0;
-    row(state, notice_row, text, true);
+    return row(state, notice_row, text, true);
 }
 
-void Page::drawResult(unsigned state) {
+bool Page::drawResult(unsigned state) {
     const Unit unit = stateUnit(state, result_base);
     char text[160];
     Progress progress;
     if (reader_.operation.kind == clear_memory && reader_.operation.unit == unit && reader_.progress(progress))
         progressLine(progress, text, sizeof text);
     else snprintf(text, sizeof text, "%s", *clear_line_[unit] ? clear_line_[unit] : "No clear request to show.");
-    row(state, 0, text);
+    if (!row(state, 0, text)) return false;
     if (units_[unit].state) summary(units_[unit], text, sizeof text);
     else text[0] = 0;
-    row(state, 1, text, true);
+    return row(state, 1, text, true);
 }
 
-void Page::drawDetail(unsigned) {
-    if (detailed_) return;
+bool Page::drawDetail(unsigned) {
+    if (detailed_) return true;
     const Unit unit = isUnit(detail_origin_) ? stateUnit(detail_origin_, unit_base) : all;
     const Fault* fault = unit != all && detail_index_ < units_[unit].count ? &units_[unit].faults[detail_index_] : 0;
     char text[512];
@@ -130,6 +116,10 @@ void Page::drawDetail(unsigned) {
     // one Richtext cell: iDrive wraps the description and keeps the line breaks
     bmw::DataTable<1> lines;
     lines.put(0, 0, text);
-    detailed_ = updateModel(model(detail, list_row), lines);
+    const unsigned lists = lists_;
+    bool ok = false;
+    if (!send(model(detail, list_row), lines, ok)) return false;
+    detailed_ = ok && lists == lists_;
+    return true;
 }
 }

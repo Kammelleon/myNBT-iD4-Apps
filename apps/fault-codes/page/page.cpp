@@ -15,7 +15,7 @@ Page::Page(bmw::IDispatcher& dispatcher, const char* name, const bmw::Bundle& pa
       reader_(created_), asked_(), focused_(0), last_focused_(0), detail_origin_(0), detail_index_(fault_limit),
       timer_(0), queued_(0), live_(0),
       proof_posts_(0), registration_posts_(0), proof_done_(false), closing_(false), subscribed_(false),
-      pending_(false), show_units_(false), units_(),
+      pending_(false), show_units_(false), visit_(0), lists_(0), drawing_(false), again_(false), units_(),
       read_line_(), clear_line_(), listed_(), detailed_(false), drawn_(), shown_() {
     pthread_mutex_init(&lock_, 0);
     pthread_mutex_init(&cds_lock_, 0);
@@ -64,6 +64,7 @@ bool Page::focus(void* object, const bmw::Parcel& parcel) {
         page.pending_ = true;
     } else if (page.focused_ == route.id) {
         page.focused_ = 0;
+        ++page.visit_;
     }
     const unsigned ticket = schedule ? ++page.timer_ : 0;
     pthread_mutex_unlock(&page.lock_);
@@ -83,7 +84,13 @@ bool Page::pressDetail(void* object, const bmw::Parcel& parcel) {
         const bool known = row >= 0 && unsigned(row) < page.units_[unit].count;
         page.detail_index_ = known ? unsigned(row) : unsigned(fault_limit);
         page.detailed_ = false;
-        page.drawDetail(detail);
+        // the list is ready when its screen comes; a draw already running leaves it to that focus
+        if (!page.drawing_) {
+            page.drawing_ = true;
+            page.drawDetail(detail);
+            page.drawing_ = false;
+            if (page.again_) page.draw();
+        }
         page.detailed_ = false;
     }
     pthread_mutex_unlock(&page.lock_);
@@ -112,6 +119,7 @@ bool Page::pressRead(void* object, const bmw::Parcel&) {
 void Page::switchScreen(unsigned state, uint64_t now) {
     const unsigned previous = last_focused_;
     focused_ = last_focused_ = state;
+    ++visit_;
     memset(drawn_, 0, sizeof drawn_);
     forgetLists();
     if (isResult(state)) {
