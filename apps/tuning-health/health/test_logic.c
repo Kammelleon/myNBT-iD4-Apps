@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // verify decoding, reply age, missing readings and the request schedule
-#include "apps/boost-sport/screens/health/reading.h"
+#include "apps/tuning-health/health/health.h"
 #include <assert.h>
 #include <limits.h>
 #include <stdio.h>
@@ -38,29 +38,17 @@ static void examples(void)
 
 static void schedule(void)
 {
-    const unsigned dids[] = {0x58ef, 0x4ac4, 0x582c, 0x5816, 0x4205, 0x4ab0, 0x580f, 0x4201};
-    const unsigned expected[] = {8, 6, 8, 4, 6, 4, 3, 1};
     HealthState state = {.now_ms = 0};
-    unsigned previous = 0, cycle, slot, i;
-    for (cycle = 0; cycle < 2; ++cycle) {
-        unsigned counts[8] = {0};
-        for (slot = 0; slot < 40; ++slot) {
-            uint64_t now_ms = cycle * 10000 + slot * 250;
-            unsigned did = health_next(&state, now_ms);
-            assert((slot == 0) == (did == 0x4201));
-            for (i = 0; i < 8 && did != dids[i]; ++i) {}
-            assert(i < 8);
-            if (i < 6 && i % 2)
-                assert(previous == dids[i - 1]);
-            ++counts[i];
-            assert(health_next(&state, now_ms + 249) == 0);
-            previous = did;
-        }
-        for (i = 0; i < 8; ++i)
-            assert(counts[i] == expected[i]);
+    unsigned i;
+    assert(health_due(&state, 1) == 255);
+    for (i = 0; i < HEALTH_OIL; ++i) {
+        unsigned char data[2] = {0};
+        assert(health_reply(&state, health_did(i), data, i == HEALTH_CHARGE ? 1 : 2, 100));
     }
-    assert(health_next(&state, 30019) == 0x4201);
-    assert(health_next(&state, 30020) == 0 && health_next(&state, 30300) == 0x582c);
+    assert(health_due(&state, 1749) == 60);
+    assert(health_due(&state, 1750) == 63);
+    assert(health_due(&state, 3100) == 127);
+    assert(health_due(&state, 10100) == 255);
 }
 
 static void refusal(void)
@@ -79,11 +67,7 @@ static void refusal(void)
     health_missing(&state, 0x4201, 83);
     assert(health_status(&state, HEALTH_AMBIENT) == HEALTH_REFUSED);
     assert(!health_reply(&state, 0x4201, pair, 2, 91));
-    assert(health_next(&state, 100) == 0 && health_next(&state, 349) == 0);
-    assert(health_next(&state, 350) == 0x582c);
-    for (unsigned slot = 2; slot < 40; ++slot)
-        assert(health_next(&state, 100 + 250 * slot) != 0x4201);
-    assert(health_next(&state, 10100) == 0);
+    assert(health_due(&state, 10100) == 127);
 }
 
 static void gaps(void)

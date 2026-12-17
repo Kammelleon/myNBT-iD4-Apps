@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// decode DME replies and schedule single requests for the visit
-#include "apps/boost-sport/screens/health/reading.h"
+// decode DME replies and select the channels due on this visit
+#include "apps/tuning-health/health/health.h"
 
 enum { SLOT_MS = 250, SLOTS = 40, MAX_MISSES = 3, CDS_PERIOD_MS = 1000 };
 
@@ -9,17 +9,6 @@ static const struct {
 } channels[] = {
     {0x4205, 6}, {0x4ab0, 4}, {0x58ef, 8}, {0x4ac4, 6},
     {0x582c, 8}, {0x5816, 4}, {0x580f, 3}, {0x4201, 1}
-};
-
-static const uint8_t schedule[SLOTS] = {
-    HEALTH_AMBIENT, HEALTH_LAMBDA, HEALTH_BOOST, HEALTH_BOOST_TARGET, HEALTH_RAIL, HEALTH_RAIL_TARGET,
-    HEALTH_CHARGE, HEALTH_LAMBDA, HEALTH_LAMBDA_TARGET, HEALTH_BOOST, HEALTH_RAIL, HEALTH_RAIL_TARGET,
-    HEALTH_LAMBDA, HEALTH_BOOST, HEALTH_BOOST_TARGET, HEALTH_RAIL, HEALTH_RAIL_TARGET,
-    HEALTH_LAMBDA, HEALTH_LAMBDA_TARGET, HEALTH_CHARGE,
-    HEALTH_RAIL, HEALTH_LAMBDA, HEALTH_BOOST, HEALTH_BOOST_TARGET, HEALTH_RAIL, HEALTH_RAIL_TARGET,
-    HEALTH_LAMBDA, HEALTH_LAMBDA_TARGET, HEALTH_BOOST, HEALTH_RAIL, HEALTH_RAIL_TARGET,
-    HEALTH_LAMBDA, HEALTH_CHARGE, HEALTH_RAIL, HEALTH_BOOST, HEALTH_BOOST_TARGET,
-    HEALTH_LAMBDA, HEALTH_LAMBDA_TARGET, HEALTH_RAIL, HEALTH_RAIL_TARGET
 };
 
 static HealthValue *reading(HealthState *state, unsigned did, unsigned *index)
@@ -53,11 +42,18 @@ int health_reply(HealthState *state, unsigned did, const unsigned char *data, un
 {
     unsigned index;
     HealthValue *value = reading(state, did, &index);
-    if (!value || !data || size != (index == HEALTH_CHARGE ? 1u : 2u) ||
-        stamp_ms < value->stamp_ms || value->misses >= MAX_MISSES)
+    if (!value || !data || size != (index == HEALTH_CHARGE ? 1u : 2u))
+        return 0;
+    return health_value(state, index, decode(index, data), stamp_ms);
+}
+
+int health_value(HealthState *state, unsigned index, int32_t units, uint64_t stamp_ms)
+{
+    HealthValue *value = index < HEALTH_OIL ? &state->values[index] : 0;
+    if (!value || stamp_ms < value->stamp_ms || value->misses >= MAX_MISSES)
         return 0;
     advance(state, stamp_ms);
-    *value = (HealthValue){stamp_ms, decode(index, data), 1, 0, {0, 0}};
+    *value = (HealthValue){stamp_ms, units, 1, 0, {0, 0}};
     return 1;
 }
 
@@ -90,17 +86,29 @@ void health_sample(HealthState *state, const SportData *sample, uint64_t stamp_m
     sample_temperature(&state->values[HEALTH_COOLANT], sample->coolant, sample->valid & SPORT_COOLANT, stamp_ms);
 }
 
-unsigned health_next(HealthState *state, uint64_t now_ms)
+void health_refuse(HealthState *state, unsigned index)
 {
-    unsigned channel;
-    advance(state, now_ms);
-    if (state->scheduled && (now_ms < state->slot_ms || now_ms - state->slot_ms < SLOT_MS))
-        return 0;
-    state->scheduled = 1;
-    state->slot_ms = now_ms;
-    channel = schedule[state->slot];
-    state->slot = (state->slot + 1) % SLOTS;
-    return state->values[channel].misses < MAX_MISSES ? channels[channel].did : 0;
+    if (index < HEALTH_OIL)
+        state->values[index].misses = MAX_MISSES;
+}
+
+unsigned health_did(unsigned index)
+{
+    return index < HEALTH_OIL ? channels[index].did : 0;
+}
+
+unsigned health_due(const HealthState *state, uint64_t now_ms)
+{
+    const unsigned boost_ms = 1650, charge_ms = 3000, ambient_ms = 10000;
+    const unsigned period_ms[] = {boost_ms, boost_ms, 0, 0, 0, 0, charge_ms, ambient_ms};
+    unsigned i, mask = 0;
+    for (i = 0; i < HEALTH_OIL; ++i) {
+        const HealthValue *value = &state->values[i];
+        if (value->misses < MAX_MISSES && (!value->valid || (now_ms >= value->stamp_ms &&
+            now_ms - value->stamp_ms >= period_ms[i])))
+            mask |= 1u << i;
+    }
+    return mask;
 }
 
 enum HealthStatus health_status(const HealthState *state, enum HealthChannel channel)

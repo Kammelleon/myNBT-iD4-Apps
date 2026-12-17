@@ -50,7 +50,8 @@
       "docs/images/acceleration-timer.png",
       "docs/images/trip-and-fuel.png",
       "docs/images/g-force.png",
-      "docs/images/engine-temperatures.png"
+      "docs/images/engine-temperatures.png",
+      "docs/images/tuning-health.png"
     ],
     "extraResources": [
       { "from": "build/payload", "to": "payload" },

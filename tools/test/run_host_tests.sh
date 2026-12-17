@@ -69,7 +69,17 @@ g++ -std=c++11 $F -pthread "$ROOT/apps/trip-and-fuel/page/test_window_host.cpp" 
 run window_test
 g++ -std=c++11 $F -pthread "$ROOT/apps/g-force/page/test_force_host.cpp" -o test_force_host
 run test_force_host
+HEALTH="$ROOT/apps/tuning-health"
+gcc -std=c99 $F -c "$HEALTH/health/health.c" "$HEALTH/health/reading.c"
+gcc -std=c99 $F "$HEALTH/health/test_logic.c" health.o reading.o -o test_health
+run test_health
 DIDS=-DSPORT_PAGE_CHANNELS=sport::channelCount
+g++ -std=c++11 $F -pthread $DIDS "$HEALTH/page/test_health_host.cpp" "$HEALTH/reader/files.cpp" \
+    health.o reading.o -o health_test
+run health_test
+g++ -std=c++11 $F -pthread $DIDS "$HEALTH/page/test_channels_host.cpp" "$HEALTH/reader/files.cpp" \
+    health.o reading.o -o health_channels
+run health_channels
 TEMPS="$ROOT/apps/engine-temperatures"
 g++ -std=c++11 $F -pthread $DIDS "$TEMPS/page/test_temperatures_host.cpp" "$TEMPS/reader/files.cpp" -o test_temperatures
 run test_temperatures
