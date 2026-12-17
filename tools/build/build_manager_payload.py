@@ -43,6 +43,11 @@ def main():
         run(sys.executable, "-B", REPOSITORY / "apps" / app / "build.py", "--fw", args.hmi_libs)
         run("node", f"apps/{app}/installer/stage.js")
     stage_identify()
+    faults = REPOSITORY / "build" / "fault-codes"
+    run(sys.executable, "-B", REPOSITORY / "apps/fault-codes/reader/build.py", "--out", faults / "reader")
+    run(sys.executable, "-B", REPOSITORY / "apps/fault-codes/page/build.py", "--fw", args.hmi_libs, "--out", faults / "page")
+    run("node", "manager/tools/stage_payload.js", "fault-codes", faults / "page", faults / "reader" / "nbt_faults",
+        faults / "reader" / "nbt_log", REPOSITORY / "apps/fault-codes/texts/dtc-texts.txt")
     run("node", "manager/tools/verify_payload.js", revision)
 
 

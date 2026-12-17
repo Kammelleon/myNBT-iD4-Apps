@@ -87,4 +87,17 @@ g++ -std=c++11 $F -pthread $DIDS "$TEMPS/page/test_channels_host.cpp" "$TEMPS/re
 run temps_channels
 g++ -std=c++11 $F -pthread "$TEMPS/page/test_replies_host.cpp" -o test_replies
 run test_replies
+FAULTS="$ROOT/apps/fault-codes/page"
+g++ -std=c++03 $F "$FAULTS/test_records_host.cpp" "$FAULTS/records.cpp" -o test_fault_records_host
+run test_fault_records_host
+g++ -std=c++03 $F "$FAULTS/test_permission_host.cpp" -o test_fault_permission_host
+run test_fault_permission_host
+for test in test_page_host test_page_review_host; do
+    g++ -std=c++03 $F -pthread -Wl,--wrap=clock_gettime,--wrap=unlink \
+        -Wl,--wrap=pthread_cond_timedwait,--wrap=pthread_mutex_lock \
+        "$FAULTS/$test.cpp" "$FAULTS/records.cpp" "$FAULTS/page.cpp" "$FAULTS/subscriptions.cpp" \
+        "$FAULTS/draw.cpp" "$FAULTS/operations.cpp" "$FAULTS/timers.cpp" -o "$test"
+    run "$test"
+done
+sh "$ROOT/apps/fault-codes/reader/test_host.sh"
 echo "all host tests passed"
