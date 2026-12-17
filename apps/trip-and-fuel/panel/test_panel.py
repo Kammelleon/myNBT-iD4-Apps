@@ -24,7 +24,7 @@ def check_layout(images):
     assert models.pop(30) == 56892
     states = tree.findall(".//toolbarHmiState")
     assert [len(s.findall("components/image")) for s in states] == [41]
-    assert [b.get("action") for b in states[0].findall(".//button")] == ["21"]
+    assert [b.get("action") for b in states[0].findall("toolbarComponents/button")] == ["21"]
     assert states[0].find(".//button[@action='21']").get("imageModel") == "30"
     assert set(models) == set(range(31, 72))
     assert check_places(tree, models, images) == {*range(32, 37), 38, 39, *range(41, 45), 46, 47, 48, *range(52, 58), 69, 70, 71}
