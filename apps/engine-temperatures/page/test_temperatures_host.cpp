@@ -132,6 +132,8 @@ static void warmUp() {
     assert(v.ids[21] == 55209);
 }
 
+#include "apps/engine-temperatures/page/test_hot_water.hpp"
+
 int main() {
     assert(sport::channelCount == 2);
     const sport::Channel* c = sport::channels;
@@ -141,5 +143,6 @@ int main() {
     diagnostics();
     ranges();
     warmUp();
+    hotWater();
     puts("Temperatures screen passed");
 }

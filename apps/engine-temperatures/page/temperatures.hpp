@@ -128,8 +128,9 @@ public:
 
     void select(const SportData& data, unsigned* ids) {
         ThermalPanel panel(fahrenheit);
-        const ThermalPanel::State state = panel.engine(data);
-        warmUp((data.valid & readings()) == readings() ? state : ThermalPanel::missing);
+        ThermalPanel::State warm_up = ThermalPanel::missing;
+        panel.engine(data, &warm_up);
+        warmUp((data.valid & readings()) == readings() ? warm_up : ThermalPanel::missing);
         panel.clockDigits(warm_seconds);
         panel.diagnostics(samples[0], samples[1]);
         panel.trend(samples[1].value < 79 ? rate : 1000);
