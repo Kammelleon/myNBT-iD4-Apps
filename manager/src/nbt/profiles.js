@@ -3,10 +3,14 @@
 const DATA = require('../../../platform/ecu-profiles/profiles.json');
 const NAMES = require('../../../platform/ecu-identify/variants.json').variants;
 
-// one profile per control unit address that answered with a known table; a table without DIDs has no values
+// one profile per control unit address that answered with a known table; a table without DIDs has no values, and so
+// has a unit that answered with an index no table names, so no app reads it with another engine's DIDs
 function profilesFor(units) {
   const found = {};
   for (const unit of units ?? []) {
+    if (unit.status === 'unknown' && /^[0-9A-F]{6}$/.test(unit.index ?? '')) {
+      found[unit.ecu] = { table: 'index ' + unit.index, name: 'an unknown ' + unit.unit, values: {} };
+    }
     if (unit.status !== 'known') continue;
     const profile = Object.hasOwn(DATA.profiles, unit.table) ? DATA.profiles[unit.table] : null;
     if (profile && profile.ecu !== unit.ecu) continue;
