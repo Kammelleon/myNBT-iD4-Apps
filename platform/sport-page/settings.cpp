@@ -73,14 +73,22 @@ bool Page::chooseUnits(void* object, const bmw::Parcel&) {
     const UnitChoice& choice = *static_cast<UnitChoice*>(object);
     Page& p = *choice.page;
     pthread_mutex_lock(&p.lock_);
-    const bool changed = !p.closing_ && p.unitMode_ != choice.mode;
+    const units::Mode before = p.unitMode_;
+    const bool changed = !p.closing_ && before != choice.mode;
     if (changed) {
         p.unitMode_ = choice.mode;
         p.showUnits("chosen");
     }
     pthread_mutex_unlock(&p.lock_);
     if (changed && !units::save(files.guard.directory, files.units, files.units_tmp, choice.mode)) {
+        // back to the kept choice, so the radio buttons show what the next start will use
         noteError("units setting not saved");
+        pthread_mutex_lock(&p.lock_);
+        if (!p.closing_ && p.unitMode_ == choice.mode) {
+            p.unitMode_ = before;
+            p.showUnits("not saved");
+        }
+        pthread_mutex_unlock(&p.lock_);
     }
     p.tickUnits();
     return true;
