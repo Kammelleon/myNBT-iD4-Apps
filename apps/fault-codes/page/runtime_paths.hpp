@@ -26,11 +26,13 @@ const session_log::Paths log_paths = {
 
 inline void log(const char* message) { session_log::say(log_paths.page_log, message); }
 
+inline bool proven() { return access(proven_path, F_OK) == 0; }
+
 // An installation proves its start once, so a later short drive leaves no attempt behind.
 inline bool allow() {
     const char* decision;
-    const bool allowed = access(proven_path, F_OK) == 0 ? page_guard::allow_proven(guard_paths, decision) :
-                                                           page_guard::allow(guard_paths, decision);
+    const bool allowed = proven() ? page_guard::allow_proven(guard_paths, decision) :
+                                    page_guard::allow(guard_paths, decision);
     log(decision);
     return allowed;
 }

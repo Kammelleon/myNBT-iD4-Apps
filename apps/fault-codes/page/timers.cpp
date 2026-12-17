@@ -15,6 +15,7 @@ bool Page::elapsed(uint64_t delay_ms) const {
 }
 
 void Page::schedule() {
+    if (!proven()) notice_.start();
     if (!registration_clock_.arm(registration_delay_ms, registration_task))
         post(&registration_, registration_delay_ms);
     if (!proof_clock_.arm(proof_delay_ms, proof_task)) post(&proof_, proof_delay_ms);

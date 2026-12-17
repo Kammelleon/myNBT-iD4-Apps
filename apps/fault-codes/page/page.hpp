@@ -8,6 +8,7 @@
 #include "apps/fault-codes/page/permission.hpp"
 #include "apps/fault-codes/page/reader.hpp"
 #include "platform/idrive/idrive_framework.hpp"
+#include "platform/idrive/notice.hpp"
 #include "platform/idrive/wakeup.hpp"
 #include <pthread.h>
 
@@ -61,6 +62,7 @@ private:
     enum { registration_delay_ms = 3000, proof_delay_ms = 120000 };
     Task tick_, rescue_, proof_, registration_;
     page_runtime::Wakeup wakeup_, proof_clock_, registration_clock_;
+    page_runtime::Notice notice_;
     const uint64_t created_;
     Permission permission_;
     Reader reader_;

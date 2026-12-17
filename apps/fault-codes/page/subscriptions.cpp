@@ -77,6 +77,7 @@ void Page::close() {
     registration_clock_.close();
     proof_clock_.close();
     wakeup_.close();
+    notice_.close();
     // cds handlers stay registered until dispatch stops
     stop();
 }

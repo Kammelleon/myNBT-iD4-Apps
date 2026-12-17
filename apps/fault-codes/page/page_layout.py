@@ -136,6 +136,9 @@ def write(output):
         layout.unit(unit)
         layout.clear(unit, name)
     layout.detail()
+    sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tools" / "build"))
+    from first_start_notice import add_notice
+    add_notice(layout.root)
     header = '<?xml version="1.0" encoding="UTF-8"?>\n<!-- SPDX-License-Identifier: GPL-3.0-only -->\n'
     header += "<!-- native fault memory screens -->\n"
     body = ET.tostring(layout.root, encoding="unicode").replace(" />", "/>")

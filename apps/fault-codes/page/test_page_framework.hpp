@@ -3,6 +3,8 @@
 #ifndef APPS_FAULT_CODES_PAGE_TEST_PAGE_FRAMEWORK_HPP
 #define APPS_FAULT_CODES_PAGE_TEST_PAGE_FRAMEWORK_HPP
 
+// no other app shares the notice in the fixture
+#define RAM3_APPS_NOTICE "missing/notice"
 #include "apps/fault-codes/page/page.hpp"
 #include "apps/fault-codes/page/test_page_clock.hpp"
 #include "apps/fault-codes/page/test_page_table.hpp"
@@ -42,6 +44,9 @@ void PluginApp::addHandler(unsigned action, const FocusHandler& handler) {
     assert(handler.object);
     actions[action] = handler;
 }
+
+void PluginApp::triggerEvent(unsigned) {}
+void PluginApp::triggerEvent(unsigned, const Parcel&) {}
 
 bool PluginApp::updateModel(unsigned model, const char* text) {
     models[model] = text;
