@@ -57,6 +57,7 @@ static void reportedInOtherUnits() {
 
 static void conversions() {
     assert(economy(0, per_100km, mpg_us) == max_tenths && economy(0, mpg_us, per_100km) == 0);
+    assert(economy(0, mpg_us, mpg_uk) == 0 && economy(0, km_per_litre, mpg_us) == 0);
     assert(economy(100, per_100km, km_per_litre) == 100 && economy(-1, per_100km, mpg_uk) == -1);
     assert(volume(46, units::metric_units()) == 46 && average_speed(1000, 1, true) == 621);
 }

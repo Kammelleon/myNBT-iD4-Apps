@@ -17,10 +17,11 @@ inline bool gallons(const units::Choice& choice) {
 // litres per 100 km times this is mpg UK, mpg US or km/l, and the other way round
 inline double inverse(int unit) { return unit == mpg_uk ? 282.481 : unit == mpg_us ? 235.215 : 100.0; }
 
-// consumption in tenths from one unit to another; the inverse units of no fuel at all show their top value
+// consumption in tenths from one unit to another; the inverse units of no fuel at all show their top value,
+// and a distance per fuel of zero (no data yet) stays zero
 inline int economy(int tenths, int from, int to) {
     if (tenths < 0) return -1;
-    if (from == to) return tenths;
+    if (from == to || (!tenths && from != per_100km)) return tenths;
     const double value = tenths / 10.0;
     const double litres = from == per_100km ? value : value > 0 ? inverse(from) / value : 0;
     const double shown = to == per_100km ? litres : litres > 0 ? inverse(to) / litres : max_tenths / 10.0;
