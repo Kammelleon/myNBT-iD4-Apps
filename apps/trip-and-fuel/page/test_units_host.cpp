@@ -23,11 +23,11 @@ static void american() {
     assert(m.at(71) == 56000 && m.at(72) == 57001 && m.at(73) == 57003 && m.at(74) == 57006);
     assert(m.at(75) == 57009 && m.at(76) == 57003 && m.at(77) == 57011 && m.at(78) == 57011);
     assert(m.at(79) == 57014 && m.at(81) == 57018 && m.at(80) == 57022 && m.at(82) == 57025);
-    // 46 l is 12 US gallons, 833 km 518 miles, 10.8 l/100 km 21.8 mpg, 63.5 km/h 40 mph
+    // 46 l is 12 US gallons, 833 km 518 miles, 10.8 l/100 km 21.8 mpg, 63.5 km/h 39 mph
     assert(m.at(38) == 55003 && m.at(39) == 55002);
     assert(m.at(41) == 55009 && m.at(42) == 55002 && m.at(43) == 55006 && m.at(44) == 55012);
     assert(m.at(46) == 55025 && m.at(47) == 55026 && m.at(48) == 55044);
-    assert(m.at(49) == 55024 && m.at(50) == 55028 && m.at(51) == 55035);
+    assert(m.at(49) == 55033 && m.at(50) == 55027 && m.at(51) == 55035);
     // 2.5 C is 36.5 F, still shown as cold; 21.5 C is 70.7 F
     assert(m.at(58) == 55076 && m.at(59) == 55073 && m.at(60) == 55081 && m.at(61) == 55087);
     assert(m.at(65) == 55047 && m.at(66) == 55054 && m.at(68) == 55066);
@@ -60,6 +60,8 @@ static void conversions() {
     assert(economy(0, mpg_us, mpg_uk) == 0 && economy(0, km_per_litre, mpg_us) == 0);
     assert(economy(100, per_100km, km_per_litre) == 100 && economy(-1, per_100km, mpg_uk) == -1);
     assert(volume(46, units::metric_units()) == 46 && average_speed(1000, 1, true) == 621);
+    assert(average_whole(635, 1, true) == 39 && average_whole(395, 2, false) == 64);
+    assert(average_whole(635, 1, false) == 64);
 }
 
 int main() {
