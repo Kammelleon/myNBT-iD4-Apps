@@ -219,8 +219,8 @@ C 12,13 100201|Throttle slow
 C 12,13 101401|Throttle not learned yet
 C 12,13 101402|Throttle not learned yet
 C 12,13 101408|Throttle not learned yet
-C 12,13 101F01|Intake air amount not plausible (air leak?)
-C 12,13 101F02|Intake air amount not plausible (air leak?)
+C 12,13 101F01|Manifold pressure too high for throttle angle
+C 12,13 101F02|Manifold pressure too low for throttle angle
 C 12,13 102001|Intake air amount too high
 
 # gearbox
@@ -311,7 +311,7 @@ C 63 E1C448|MOST: not all units present
 C 63 B7F80F|GPS antenna wire broken
 C 63 B7F811|GPS antenna wire shorted
 C 63 B7F813|GPS receiver faulty
-C 63 B7F89C|No GPS in the last 20 km
+C 63 B7F89C|No GPS in the last 40 km
 C 63 B7F821|Speaker front left: wire broken
 C 63 B7F822|Speaker front left: wire shorted
 C 63 B7F823|Speaker front left: wire shorted
@@ -332,16 +332,16 @@ C 63 B7F84D|Microphone wire broken
 C 63 B7F84E|Microphone wire shorted
 C 63 B7F84F|Microphone wire shorted
 C 63 B7F85A|FM antenna amplifier wire broken
-C 63 B7F8AF|USB port off: overload
+C 63 B7F8AF|USB port supply shorted to ground
 C 63 B7F8E6|USB port 2 off: overload
 C 63 B7F8B8|Bluetooth antenna wire broken
-C 63 B7F8BB|Bluetooth chip fault
+C 63 B7F8BB|Bluetooth did not start
 C 63 B7F86A|Head unit keeps the car awake
 C 63 B7F86B|Head unit: voltage too low
 C 63 B7F86C|Head unit: voltage too high
 C 63 B7F867|Head unit too hot
 C 63 B7F883|Head unit main board fault
-C 63 B7F884|Head unit software error
+C 63 B7F884|Head unit flash file system error
 C 63 B7F8DD|Head unit keeps restarting
 C 63 B7F8AD|Ethernet link to the gateway not OK
 C 63 B7F8C3|No connection to the central display
