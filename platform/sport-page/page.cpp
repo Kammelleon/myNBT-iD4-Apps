@@ -12,7 +12,7 @@ Page::Page(bmw::IDispatcher& d, const char* name, const bmw::Bundle& params, con
     : PluginApp(d, bmw::BasicString<char>(name), params, config),
       proof_(*this, &Page::prove), tick_(*this, &Page::tick), rescue_(*this, &Page::rescue),
       wakeup_(wake, this), proofClock_(proofDue, this), notice_(*this, note), install_(installed()),
-      routes_(), routeCount_(builtins), permission_(), samples_(),
+      routes_(), buttons_(), routeCount_(builtins), permission_(), samples_(),
       focused_(false), shown_(false), pending_(false), closing_(false), started_(false), failed_(false),
       hasImage_(false),
       subscribed_(false), proofDone_(present(files.proven)), drawn_(present(files.displayed)), trial_(false),
@@ -29,6 +29,7 @@ Page::Page(bmw::IDispatcher& d, const char* name, const bmw::Bundle& params, con
     bmw::FocusHandler state = {this, focus}, flag = {this, refresh};
     addHandler(10, 1, state);
     addHandler(21, flag);
+    addButtons();
 }
 
 // Classic timestamps even post(0) with wall time. One spare slot can pass a
@@ -114,6 +115,7 @@ bool Page::refresh(void* object, const bmw::Parcel&) {
     pthread_mutex_lock(&p.lock_);
     const bool live = p.shown_ && !p.closing_ && !p.failed_;
     if (live) for (unsigned i = 0; i < p.routeCount_; ++i) p.routes_[i].poll.refresh();
+    if (live) p.screen_.press(0);
     pthread_mutex_unlock(&p.lock_);
     return live;
 }

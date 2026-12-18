@@ -21,7 +21,7 @@
 namespace bmw {
 class IDispatcher {};
 class Bundle {};
-static FocusHandler focus, refresh;
+static FocusHandler focus, refresh, actions[4], pointers[4];
 static std::atomic<Runnable*> queue(0);
 static CdsDelegate rpm, road;
 struct Property {
@@ -43,6 +43,7 @@ bool PluginApp::start() { return true; }
 void PluginApp::stop() {}
 void PluginApp::addHandler(unsigned state, unsigned, const FocusHandler& handler) {
     if (state == 10) focus = handler;
+    if (state >= 101 && state < 105) pointers[state - 101] = handler;
 }
 void PluginApp::post(Runnable* task, unsigned delay_ms) {
     // A wall clock jump would strand any delayed refresh in the BMW queue.
@@ -110,7 +111,10 @@ bool PluginApp::updateModel(unsigned model, const ImageID&) {
     models[model] = id;
     return true;
 }
-void PluginApp::addHandler(unsigned action, const FocusHandler& flag) { if (action == 21) refresh = flag; }
+void PluginApp::addHandler(unsigned action, const FocusHandler& flag) {
+    if (action == 21) refresh = flag;
+    if (action >= 21 && action < 25) actions[action - 21] = flag;
+}
 bool PluginApp::updateModel(unsigned, const char*) { return true; }
 void PluginApp::triggerEvent(unsigned) {}
 void PluginApp::triggerEvent(unsigned, const Parcel&) {}

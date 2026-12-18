@@ -6,7 +6,7 @@
 #include <stdint.h>
 
 namespace sport_page {
-enum { max_images = 60, max_feeds = 8 };
+enum { max_images = 60, max_feeds = 8, max_buttons = 4 };
 
 struct Feed {
     const char* property;
@@ -26,6 +26,10 @@ public:
     virtual const Feed* feed(unsigned) const { return 0; }
     virtual void deliver(unsigned, const char*, uint64_t) {}
     virtual void enter() {}
+    // toolbar buttons 101 on, pressed through actions 21 on; the knob points at one before it presses it
+    virtual unsigned buttons() const { return 1; }
+    virtual void point(unsigned) {}
+    virtual void press(unsigned) {}
     // a short program in the app's folder that the page starts once per visit, after the first panel
     virtual const char* program() const { return 0; }
     virtual void speed(uint64_t, int, bool) {}
