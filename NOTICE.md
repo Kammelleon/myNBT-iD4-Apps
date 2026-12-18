@@ -80,6 +80,7 @@ These files are from myNBT-iD4-Apps by Kamil Bugla (Kammelleon) and its further 
   (`docs/images/acceleration-timer.png`)
 - the Trip and Fuel app (`apps/trip-and-fuel/`) and its preview (`docs/images/trip-and-fuel.png`)
 - the G-Force app (`apps/g-force/`) and its preview (`docs/images/g-force.png`)
+- the Fault codes app (`apps/fault-codes/`) and its preview (`docs/images/fault-codes.png`)
 - the code every page app shares: `platform/idrive/` (iDrive framework declarations, startup guard, page log)
   and `tools/build/idrive_page.py`
 - the code the Sport pages share: `platform/sport-page/` (page lifecycle, CDS plumbing, image sets, panel
