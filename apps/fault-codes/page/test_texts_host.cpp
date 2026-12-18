@@ -74,6 +74,27 @@ static void emptyAndMissingFiles(const char* path) {
     assert(!Texts(path).find(0x12, 1, title, sizeof title));
 }
 
+// the installed file: sorted as the search needs it, so every line is found with its own title
+static void everyShippedTitleIsFound() {
+    char path[512];
+    const char* page = strstr(__FILE__, "page/test_texts_host.cpp");
+    assert(page && snprintf(path, sizeof path, "%.*sfault_texts.txt", int(page - __FILE__), __FILE__) < 512);
+    FILE* f = fopen(path, "r");
+    assert(f);
+    const Texts texts(path);
+    char line[line_bytes], title[title_bytes];
+    unsigned ecu, code, lines = 0;
+    int start = 0;
+    while (fgets(line, sizeof line, f)) {
+        assert(strchr(line, '\n') && sscanf(line, "%2X %6X %n", &ecu, &code, &start) == 2 && start == key_bytes);
+        *strchr(line, '\n') = 0;
+        assert(texts.find(ecu, code, title, sizeof title) && !strcmp(title, line + key_bytes));
+        ++lines;
+    }
+    fclose(f);
+    assert(lines > 10000);
+}
+
 static void marqueeWaitsMovesAndWaits() {
     assert(marquee(10, 40, 123456) == 0 && marquee(40, 40, 5000) == 0);
     // 60 characters in a window of 40 travel 20 steps of 250 ms between two pauses of 2 s
@@ -92,6 +113,7 @@ int main() {
     everyLineOfALargeFileIsFound(name);
     longLinesAreFound(name);
     emptyAndMissingFiles(name);
+    everyShippedTitleIsFound();
     marqueeWaitsMovesAndWaits();
     remove(name);
     puts("fault texts: ok");

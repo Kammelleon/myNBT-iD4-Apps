@@ -37,14 +37,8 @@ def page(args, stage):
             texts.writestr(language + ".txt", f"100000={language}\n1=Fault codes\n2=Fault codes\n")
 
 
-# the titles come from a file made on this computer by tools/make_fault_texts.py; without one the page has a single
-# line that no real code matches and says it has no description
-def titles(stage, source):
-    target = stage / "fault_texts"
-    if source:
-        shutil.copyfile(source, target)
-    else:
-        target.write_text("00 000000 No titles installed\n")
+def titles(stage):
+    shutil.copyfile(HERE / "fault_texts.txt", stage / "fault_texts")
 
 
 def faults_program(binary):
@@ -73,8 +67,6 @@ def main():
     source = parser.add_mutually_exclusive_group()
     source.add_argument("--hu", type=Path, help="root of the extracted NBT filesystem")
     source.add_argument("--fw", type=Path, default=ROOT / "local/hmi-libs", help="two Classic framework libraries")
-    parser.add_argument("--texts", type=Path, default=OUT / "fault_texts.txt",
-                        help="titles made by tools/make_fault_texts.py; none is installed when the file is absent")
     args = parser.parse_args()
     args.sdp = qnx.sdp_root()
     args.fw = (args.hu / "opt/hmi/lib" if args.hu else args.fw).resolve()
@@ -89,7 +81,7 @@ def main():
         page(args, stage)
         shutil.copyfile(OUT / "reader/nbt_sport", stage / "nbt_sport")
         faults_program(stage / "nbt_faults")
-        titles(stage, args.texts if args.texts.is_file() else None)
+        titles(stage)
         package(stage, folder)
     print(folder / f"{NAME}.zip")
 

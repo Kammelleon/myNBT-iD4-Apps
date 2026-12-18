@@ -9,6 +9,8 @@ control unit.
 
 **Status: installable from the Apps Manager, never run on a head unit.** Treat it as untested software on the car.
 
+![Fault codes overview drawn from the page's own images with sample faults](../../docs/images/fault-codes.png)
+
 ## How it reads
 
 The reader sends UDS ReadDTCInformation, sub-function 0x02 with status mask 0xFF (`19 02 FF`), to one control unit at
@@ -33,7 +35,7 @@ and a status byte. BMW control units use their own 3-byte codes, shown as six he
 | `page/models.hpp` | the glyph image of each character cell of the fault on show |
 | `page/texts.hpp`, `marquee.hpp` | the title of a code from the installed file, and the window of a long title that shows |
 | `page/test_faults_host.cpp`, `test_texts_host.cpp` | host tests of those |
-| `tools/make_fault_texts.py` | makes the titles file from a local copy of nf-diagnostics' text data |
+| `fault_texts.txt` | the title of each code, installed as `fault_texts` |
 | `page/record.hpp` | the record's header and the polling of the file |
 | `page/fault_codes.hpp` | the screen the Sport page shows |
 | `page/test_screen_host.cpp` | host test of the screen reading a record |
@@ -94,20 +96,18 @@ the other apps are drawn. The fault list does the same with a grid of character 
   ids. A record that does not parse as a whole leaves the list as it was.
 - **Titles:** the installed file `fault_texts` has one line per code, sorted: unit in hex, code in hex and the
   title. The page finds the line by bisection in the file, never loading it, and reads 64 bytes at a time to find
-  where a line starts. A title is cut at 399 characters, and a line longer than 512 bytes is not found. A code with no line shows "No
-  description for this code".
+  where a line starts. A line longer than 512 bytes is not found. A code with no line shows "No description for
+  this code".
+
 ## Titles
 
-The titles are not in this repository. BMW's diagnostic data is the source, through the text data of
-[nf-diagnostics](https://github.com/NBTFoundry/nf-diagnostics) (`data/fault_text/en.sqlite`, about 22 MB), which you
-download yourself. `tools/make_fault_texts.py` reads it and writes `build/fault-codes/fault_texts.txt`, which
-`build.py` installs. The folder `build/` is not committed.
+`fault_texts.txt` holds 15,699 titles of DME, EGS and DSC codes, from BMW's diagnostic data as the text data of
+[nf-diagnostics](https://github.com/NBTFoundry/nf-diagnostics) has it. `build.py` installs it unchanged.
 
-- **Only agreed titles:** the data has one title per control unit variant and about 40% of the engine codes are
-  worded differently on different variants, so a code is kept only when every variant words it the same. The
-  engines do not share their codes. About 15,700 of the 35,000 codes of the three units remain.
-- **Run:** `python3 apps/fault-codes/tools/make_fault_texts.py en.sqlite`, then `build.py`. Without the file the
-  build installs a single placeholder line and every code shows "No description for this code".
+- **Only agreed titles:** BMW words many codes differently on different variants of a control unit. A code is in the
+  file only when every variant words it the same, about 15,700 of the 35,000 codes of the three units.
+- **Changing the file:** keep one line per code, sorted byte by byte, in printable ASCII. The page's host test finds
+  every line of it with its own title and fails otherwise.
 - **The previews** in `docs/images/fault-codes*.png` show every screen, from the page's own code, with made-up
   faults and titles. `panel/preview.py` makes them.
 
