@@ -2,6 +2,7 @@
 // select elapsed tenths, results and trace levels from the sampled run, in km/h or in mph
 #ifndef APPS_ACCELERATION_TIMER_PAGE_TIMER_HPP
 #define APPS_ACCELERATION_TIMER_PAGE_TIMER_HPP
+#include "platform/sport-page/convert.hpp"
 #include "platform/sport-page/images.hpp"
 #include "platform/sport-reader/sport-reader.h"
 #include "apps/acceleration-timer/acceleration/acceleration.h"
@@ -83,7 +84,8 @@ struct Timer : ImageSet<200, 258> {
         elapsed(203, state.armed ? 0 : run.elapsed_ms, !state.armed && run.phase == ACC_ABORTED);
         const bool valid = (data.valid & SPORT_KMH) && data.kmh >= 0 && data.kmh <= ACC_MAX_KMH;
         const int speed = valid ? int(acceleration_speed(&state, data.kmh)) : 0;
-        number(207, 55017, 3, (speed + 5) / 10, valid);
+        // the digits round once from km/h; the tenths of the bar would round a second time
+        number(207, 55017, 3, state.imperial ? units::mph(data.kmh) : data.kmh, valid);
         at(210) = 55622 + level(speed - int(lower), upper-lower, 40);
         at(211) = shown.axes + index;
         chart(run, lower, upper-lower, state.armed);

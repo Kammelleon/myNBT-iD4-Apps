@@ -7,8 +7,8 @@
 
 using namespace faults;
 
-static const Operation read = {42, read_memory, all};
-static const Operation clear = {43, clear_memory, head};
+static const Operation read = {42, read_memory, all, 0};
+static const Operation clear = {43, clear_memory, head, 0};
 static const char header[] = "fault-codes 1\nop 42 read all\n";
 
 static bool result(const std::string& text, const Operation& operation, Result& parsed) {
@@ -57,7 +57,7 @@ static void malformedResults() {
     assert(!result(prefix + units, read, parsed));
     assert(!result(prefix + units + "end done", read, parsed));
     assert(!result(prefix + units + "end done\nextra\n", read, parsed));
-    const Operation wrong = {43, read_memory, all};
+    const Operation wrong = {43, read_memory, all, 0};
     assert(!result(prefix + units + "end done\n", wrong, parsed));
     assert(!result(prefix + "unit 12 ok 0 -\nend done\n", read, parsed));
     assert(!result(prefix + "unit 12 ok 1 -\nunit 63 ok 0 -\nend done\n", read, parsed));

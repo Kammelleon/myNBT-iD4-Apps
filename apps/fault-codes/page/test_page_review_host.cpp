@@ -83,7 +83,7 @@ static void readCredit() {
     confirm(engine);
     assert(!fixture::clears && text(result_base, 0) == "Read this unit again before clearing.");
     const uint64_t started = fixture::elapsed();
-    read(2, "unit 12 ok 0 -\nunit 63 ok 0 -\n", 10000);
+    read(2, "unit 12 ok 0 AF\nunit 63 ok 0 7A\n", 10000);
     fixture::advanceTo(started + 300000);
     stationary();
     for (unsigned i = 0; i < all; ++i) {
@@ -109,7 +109,7 @@ static void clearOutcomes() {
     fixture::tick();
     assert(fixture::clears == 1 && text(result_base, 0) == "Clear not sent: took too long.");
     fixture::advanceTo(fixture::elapsed() + 60000);
-    read(5, "unit 12 ok 0 -\nunit 63 ok 0 -\n");
+    read(5, "unit 12 ok 0 AF\nunit 63 ok 0 7A\n");
     stationary();
     confirm(engine);
     fixture::result_text = "fault-codes 1\nop 6 clear 12\nclear 12 unknown\nunit 12 no-reply 0 -\nend done\n";
@@ -125,7 +125,7 @@ int main() {
     Page page(dispatcher, "FaultCodes", bundle, bundle);
     startupAndPoll(page);
     readCredit();
-    read(3, "unit 12 ok 0 -\nunit 63 ok 0 -\n");
+    read(3, "unit 12 ok 0 AF\nunit 63 ok 0 7A\n");
     clearOutcomes();
     page.close();
     // a proven start without an attempt: the page leaves the proof alone

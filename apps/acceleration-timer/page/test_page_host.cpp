@@ -110,7 +110,19 @@ static void displayGuard() {
     page.close();
 }
 
+// leaving the page during a run and coming back gives no time, and the timer arms anew
+static void leftRun() {
+    Runs screen;
+    uint64_t ms = 1000;
+    for (unsigned i = 0; i < 6; ++i, ms += 200) screen.speed(ms, 0, true);
+    for (unsigned kmh = 4; kmh <= 96; kmh += 4, ms += 200) screen.speed(ms, int(kmh), true);
+    screen.enter();
+    screen.speed(ms + 150, 104, true);
+    assert(screen.state().runs[ACC_LAUNCH].phase == ACC_ABORTED && !screen.state().runs[ACC_LAUNCH].best_ms);
+}
+
 int main() {
+    leftRun();
     char dir[] = "timer-page-XXXXXX";
     assert(mkdtemp(dir) && !chdir(dir));
     bmw::expected = 2;

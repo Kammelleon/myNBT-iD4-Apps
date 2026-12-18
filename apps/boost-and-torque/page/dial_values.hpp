@@ -86,8 +86,9 @@ inline Dial torque_dial(const Line& line, uint64_t now_ms, bool pound_feet = fal
     int torque_nm;
     fields.separator();
     if (fields.number(seq) && fields.separator() && fields.number(sample_ms) && fields.separator() &&
-        fields.integer(torque_nm) && fields.complete() && fresh(now_ms, sample_ms, live_limit_ms)) {
-        dial.image = image_for(torque_nm, 16);
+        fields.integer(torque_nm) && fields.complete() && fresh(now_ms, sample_ms, live_limit_ms) &&
+        torque_nm >= -999 && torque_nm <= 2000) {  // the range the Sport pages accept; FFFF is no torque
+        dial.image = image_for(torque_nm, 20);  // 40 steps to 800 Nm, past a tuned N55's peak
         snprintf(dial.text, sizeof dial.text, "%d", pound_feet ? units::pound_feet(torque_nm) : torque_nm);
     }
     return dial;

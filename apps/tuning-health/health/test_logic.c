@@ -60,7 +60,7 @@ static void refusal(void)
     assert(!health_reply(&state, 0x4201, pair, 1, 10));
     assert(!health_reply(&state, 0x580f, pair, 2, 10));
     assert(!health_reply(&state, 0x4201, 0, 2, 10));
-    reply(&state, 0x4201, 1, 11);
+    reply(&state, 0x4201, 25600, 11);
     health_missing(&state, 0x4201, 23);
     assert(health_status(&state, HEALTH_AMBIENT) == HEALTH_FRESH);
     health_missing(&state, 0x4201, 47);
@@ -92,14 +92,33 @@ static void gaps(void)
     assert(health_status(&state, HEALTH_COOLANT) == HEALTH_STALE);
     reply(&state, 0x4205, 65535, 3905);
     reply(&state, 0x4ab0, 65535, 4051);
-    reply(&state, 0x4201, 0, 4213);
+    reply(&state, 0x4201, 25600, 4213);
     boost = health_compare(&state, HEALTH_BOOST);
-    assert(boost.actual == 512 && boost.target == 256 && boost.difference == 256);
+    assert(boost.actual == 412 && boost.target == 156 && boost.difference == 256);
     health_sample(&state, 0, 8905);
     assert(health_compare(&state, HEALTH_BOOST).paired);
     health_sample(&state, 0, 8906);
     assert(!health_compare(&state, HEALTH_BOOST).paired);
     assert(health_status(&state, HEALTH_BOOST_TARGET) == HEALTH_FRESH);
+}
+
+// zeros of the right size keep the schedule but never pass for a healthy engine
+static void zeros(void)
+{
+    HealthState state = {.now_ms = 0};
+    unsigned i;
+    for (i = 0; i < HEALTH_CHARGE; ++i)
+        reply(&state, health_did(i), 0, 100 + 30 * i);
+    reply(&state, 0x4201, 0, 400);
+    for (i = HEALTH_BOOST; i <= HEALTH_LAMBDA; i += 2) {
+        const HealthComparison c = health_compare(&state, (enum HealthChannel)i);
+        assert(c.paired == (i == HEALTH_RAIL) && !c.outside_tolerance);
+    }
+    assert(health_status(&state, HEALTH_AMBIENT) == HEALTH_STALE && health_due(&state, 401) == 124);
+    reply(&state, 0x4201, 65535, 402);
+    assert(health_status(&state, HEALTH_AMBIENT) == HEALTH_STALE);
+    reply(&state, 0x4201, 25600, 403);
+    assert(health_status(&state, HEALTH_AMBIENT) == HEALTH_FRESH);
 }
 
 static void recorded_oil(void)
@@ -119,6 +138,7 @@ int main(void)
     refusal();
     gaps();
     recorded_oil();
+    zeros();
     puts("Health logic: decoding, schedule, refusal, CDS routing and age checks passed");
     return 0;
 }

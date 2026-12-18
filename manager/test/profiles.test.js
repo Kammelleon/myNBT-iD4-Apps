@@ -15,7 +15,8 @@ test('the generated MEVD17.2 profile matches the Boost and torque defaults', () 
 });
 
 test('known tables at their own address give a profile, one without DIDs no values', () => {
-  assert.deepEqual(profilesFor([{ status: 'unknown', ecu: '12', index: '0F0000' }]), {});
+  assert.deepEqual(profilesFor([{ status: 'unknown', ecu: '12', unit: 'DME', index: '0F0000' }])['12'].values, {});
+  assert.deepEqual(profilesFor([{ status: 'unknown', ecu: '12', index: 'bad' }]), {});
   assert.deepEqual(profilesFor([unit('NOPE')])['12'].values, {});
   assert.deepEqual(profilesFor([unit('MEVD172', '18')]), {});
   assert.deepEqual(profilesFor([unit('toString')])['12'].values, {});
@@ -42,4 +43,11 @@ test('the tables to choose by hand are the engine tables that give both pressure
   assert.ok(list.every(({ settings }) => settings.ecu === '12'));
   assert.ok(!list.some(({ table }) => table === 'GSB231'));
   assert.equal(choices({}), undefined);
+});
+
+test('an engine that answers with an index no table names turns the Sport values off', () => {
+  const { fallbackChannels } = require('#nbt/sport-channels');
+  const engine = profilesFor([{ status: 'unknown', ecu: '12', unit: 'DME', index: '0F0000' }]);
+  assert.deepEqual(fallbackChannels().fromProfile(engine).settings, { 12: 'none' });
+  assert.equal(fromProfile(engine), null);
 });

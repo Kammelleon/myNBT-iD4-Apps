@@ -18,7 +18,8 @@ enum HealthChannel {
 typedef struct {
     uint64_t stamp_ms;
     int32_t units;
-    uint8_t valid, misses, reserved[2];
+    // implausible: a reply that keeps the schedule but no physical engine can give
+    uint8_t valid, misses, implausible, reserved;
 } HealthValue;
 
 typedef struct {

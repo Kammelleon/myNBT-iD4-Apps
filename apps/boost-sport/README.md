@@ -37,7 +37,7 @@ ranges in the [BMW N55 training manual, p. 93](https://bmwtechinfo.bmwgroup.com/
 They are 117 °C for coolant and 150 °C for oil. The thresholds of a particular Stage 2+ calibration are unknown.
 This page is experimental and provides no independent overtemperature alarm.
 
-Edit [scales.cfg](scales.cfg) before building. Use two lines, `rpm=8000` and `nm=600`, with a final newline.
+Edit [scales.cfg](scales.cfg) before building. Use two lines, `rpm=8000` and `nm=700`, with a final newline.
 Supported RPM scales are 6000, 7000, 8000 and 9000. Torque scales are 500, 600, 640, 700, 750, 800, 900 and 1000.
 To adjust just the staged copy, edit `build/payload/boost-sport/scales.cfg` and reinstall with the local Manager.
 A rebuild replaces the staged copy. These settings affect only the bars and labels.
@@ -53,7 +53,7 @@ A rebuild replaces the staged copy. These settings affect only the bars and labe
   light up blue and the final six light up red. Each temperature bar has 32 segments from 40 to 160 °C.
   Lit segments turn light blue at 80 °C and red at the marked threshold. Missing fields leave their bars empty.
   The page reads both scales on entry and falls back
-  to 8000 RPM and 600 Nm together if the file is absent or invalid.
+  to 8000 RPM and 700 Nm together if the file is absent or invalid.
 * The page subscribes to [BMW CDS](https://bimmergestalt.github.io/BMWConnectedAnalysis/cds/) change events at its
   first visit, three seconds after the start at the earliest: 200 ms for the fast fields, one second for the
   temperatures. The framework stores a subscription's handler before the request leaves, so the reply always finds

@@ -11,7 +11,7 @@
 namespace sport_page {
 class Boost : public Screen {
 public:
-    Boost() : units_(units::metric_units()) { scales_.select(8000, 600); }
+    Boost() : units_(units::metric_units()) { scales_.select(8000, 700); }
     unsigned first() const { return Models::start; }
     bool dmeFallback() const { return true; }
     unsigned count() const { return sizeof(Models().ids) / sizeof(unsigned); }
@@ -36,8 +36,8 @@ private:
             if (n > 0 && n == st.st_size && sport_config::parse(text, size_t(n), rpm, nm) && scales_.select(rpm, nm))
                 return;
         }
-        note("invalid or absent scales.cfg, using 8000 rpm 600 Nm");
-        scales_.select(8000, 600);
+        note("invalid or absent scales.cfg, using 8000 rpm 700 Nm");
+        scales_.select(8000, 700);
     }
     Scales scales_;
     units::Choice units_;

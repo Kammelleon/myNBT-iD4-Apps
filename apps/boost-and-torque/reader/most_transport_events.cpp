@@ -34,7 +34,7 @@ void Transport::registry(uint32_t id, const uint8_t* p, uint32_t len, void* self
         if (most::rdLe16(entry + 2) != kKey) continue;
         const unsigned candidate = most::rdLe16(entry);
         if (!candidate) continue;
-        if (address && candidate != address) ambiguous = true;
+        if (candidate == 0xFFFF || (address && candidate != address)) ambiguous = true;
         address = candidate;
     }
     Transport& t = *static_cast<Transport*>(self);
@@ -57,7 +57,9 @@ void Transport::receive(const most::View& m, void* self) {
     uint8_t bytes[32];
     {
         Guard guard(t.lock_);
-        if (!t.flight_.active()) return;
+        // a reply to another client of the tunnel is not ours, as in the Sport reader
+        const unsigned device = t.most_.deviceId();
+        if (!t.flight_.active() || (device && m.dst && m.dst != device)) return;
         if (t.frame_log_) {
             trace = m;
             const size_t count = m.len < sizeof bytes ? m.len : sizeof bytes;

@@ -48,7 +48,7 @@ struct Stats {
     }
 
     void print(unsigned long long skipped, unsigned period_ms) const {
-        fprintf(stderr,
+        if (logRoom()) fprintf(stderr,
                 "nbt_boost: requests=%u replies=%u min/avg/max_ms=%lld/%lld/%lld skipped_slots=%llu period=%u\n",
                 requests, replies, min_ms, replies ? sum_ms / replies : 0, max_ms, skipped, period_ms);
     }

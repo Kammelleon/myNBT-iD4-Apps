@@ -2,7 +2,6 @@
 // HMI delegates and reader records for the offline page flow
 #ifndef APPS_FAULT_CODES_PAGE_TEST_PAGE_FRAMEWORK_HPP
 #define APPS_FAULT_CODES_PAGE_TEST_PAGE_FRAMEWORK_HPP
-
 // no other app shares the notice in the fixture
 #define RAM3_APPS_NOTICE "missing/notice"
 #define FAULTS_LIBRARY "fault-library.test"
@@ -13,7 +12,7 @@
 #include <string>
 
 namespace fixture {
-static unsigned reads, clears, polls;
+static unsigned reads, clears, polls, revokes;
 static const char* result_text;
 static const char* progress_text;
 static faults::ReaderEvent next_event;
@@ -50,6 +49,7 @@ void PluginApp::triggerEvent(unsigned) {}
 void PluginApp::triggerEvent(unsigned, const Parcel&) {}
 
 bool PluginApp::updateModel(unsigned model, const char* text) {
+    duringModel();
     models[model] = text;
     return true;
 }
@@ -103,17 +103,18 @@ static void send(unsigned id, const char* text) {
 namespace faults {
 Reader::Reader(uint64_t) : operation(), result(), child_(0), started_(0), expired_(false) {}
 
-bool Reader::start(Kind kind, Unit unit, uint64_t now) {
-    assert(!running());
+bool Reader::start(Kind kind, Unit unit, uint64_t now, uint64_t until) {
+    assert(!running() && (kind == read_memory || (until > now && until <= now + 2000)));
     ++(kind == read_memory ? fixture::reads : fixture::clears);
-    ++operation.id;
-    operation.kind = kind;
-    operation.unit = unit;
+    const Operation next = {operation.id + 1, kind, unit, until};
+    operation = next;
     started_ = now;
     child_ = 1;
     return true;
 }
-
+void Reader::revoke(uint64_t now) {
+    fixture::revokes += running() && operation.kind == clear_memory && now <= operation.until + 50;
+}
 static FILE* record(const char* text) {
     FILE* file = tmpfile();
     assert(file && fputs(text, file) >= 0);

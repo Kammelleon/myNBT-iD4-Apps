@@ -62,6 +62,8 @@ bool Page::receive(void* object, const bmw::BasicString<unsigned short>& value) 
     const Sample sample = decodeSample(source && !source[used] ? text : 0, route.id, stamp);
     pthread_mutex_lock(&page.lock_);
     if (!page.closing_) page.permission_.sample(route.id, sample);
+    // engine running, car moving or a reading lost: a clear still waiting is not sent
+    if (sample.value != 0) page.reader_.revoke(stamp);
     pthread_mutex_unlock(&page.lock_);
     return true;
 }
@@ -71,7 +73,9 @@ void Page::close() {
     pthread_mutex_lock(&lock_);
     closing_ = true;
     permission_.leave();
+    reader_.revoke(page_runtime::now_ms());
     focused_ = 0;
+    ++visit_;
     pthread_mutex_unlock(&lock_);
     pthread_mutex_unlock(&cds_lock_);
     registration_clock_.close();

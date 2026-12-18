@@ -57,7 +57,7 @@ struct Models : sport_page::ImageSet<32, 82> {
         at(70) = 56042 + tank;
         const int mean = economy(v.consumption10.value, v.consumption10.unit, consumption_unit(u));
         decimal(46, 55024, 2, mean > 999 ? 999 : mean, v.consumption10.stamp);
-        number(49, 55024, 3, (average_speed(v.kmh10.value, v.kmh10.unit, u.miles)+5)/10, v.kmh10.stamp);
+        number(49, 55024, 3, average_whole(v.kmh10.value, v.kmh10.unit, u.miles), v.kmh10.stamp);
         const int km = v.distance.km();
         number(52, 55024, 6, u.miles ? miles(km) : km, v.distance.known());
         const bool cold = v.exterior10.stamp && v.exterior10.value <= 30;

@@ -32,7 +32,9 @@ static void add(struct lines* lines, const char* text, size_t size) {
     const long there = size_of(lines->page_log);
     lines->last_ms = now_ms();
     old_name(old, sizeof old, lines);
-    if (there > memory_bytes && !rename(lines->page_log, old)) {
+    if (there > memory_bytes) {
+        /* a log that cannot be moved aside takes no more lines */
+        if (rename(lines->page_log, old)) return;
         lines->old_saved = lines->saved < there ? lines->saved : -1;
         lines->saved = 0;
     }

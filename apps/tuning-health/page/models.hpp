@@ -66,6 +66,8 @@ struct Models : ImageSet<31, 90> {
         at(model+5) = 55167 + marker;
         at(87+index) = 55436 + marker;
         if (!r.paired || r.actual_status != HEALTH_FRESH || r.target_status != HEALTH_FRESH) return 0;
+        // a target at the top of its range is only a floor: boost under it misses, anything else is unknown
+        if (r.saturated) return bad && r.difference < 0 ? 2 : 0;
         return bad ? 2 : 1;
     }
 

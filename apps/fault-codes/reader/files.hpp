@@ -13,7 +13,9 @@ enum { kLockWaitMs = 25000, kLockRetryMs = 500, kLogBytes = 64 * 1024 };
 struct Operation {
     std::string id, action, target;
     unsigned unit;
-    Operation() : unit(0) {}
+    // a clear: the page's monotonic deadline for sending it, from the press and the stationary readings
+    Millis until_ms;
+    Operation() : unit(0), until_ms(-1) {}
     bool clear() const { return action == "clear"; }
     std::string header() const;
 };

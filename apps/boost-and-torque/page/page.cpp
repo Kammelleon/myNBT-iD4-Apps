@@ -3,6 +3,8 @@
 #include "apps/boost-and-torque/page/page.hpp"
 #include "apps/boost-and-torque/page/ram_records.hpp"
 #include "apps/boost-and-torque/page/page_runtime.hpp"
+#include <new>
+#include <stdlib.h>
 
 namespace boost_and_torque {
 namespace {
@@ -30,12 +32,6 @@ Page::Page(bmw::IDispatcher& dispatcher, const char* name, const bmw::Bundle& pa
     bmw::FocusHandler handler = {this, focus};
     addHandler(10, 1, handler);
     configureUnits();
-}
-
-Page::~Page() {
-    pthread_mutex_destroy(&subscription_lock_);
-    pthread_mutex_destroy(&want_lock_);
-    pthread_mutex_destroy(&lock_);
 }
 
 void Page::close() {
@@ -113,8 +109,9 @@ bmw::PluginApp* create(bmw::IDispatcher& dispatcher, const char* name,
     const bool resume = page_runtime::stopped();
     if (!page_runtime::allow()) return 0;
     session_log::open(page_runtime::log_paths);
-    Page* page = new Page(dispatcher, name, params, cfg);
-    if (!page->start()) {
+    void* memory = malloc(sizeof(Page));  // operator new would end iDrive when memory runs out; never freed
+    Page* page = memory ? new (memory) Page(dispatcher, name, params, cfg) : 0;
+    if (!page || !page->start()) {
         // kept, not deleted: after a refused start the dispatcher may still reach the object
         page_runtime::log("start failed");
         session_log::keep(page_runtime::log_paths);

@@ -43,7 +43,7 @@ static void staleDetail() {
     bmw::press(read_again_action);
     bmw::focus(detail);
     assert(detailText() == "Fault unavailable");
-    fixture::result_text = "fault-codes 1\nop 7 read all\nunit 12 ok 0 -\nunit 63 ok 2 -\n"
+    fixture::result_text = "fault-codes 1\nop 7 read all\nunit 12 ok 0 -\nunit 63 ok 2 7A\n"
                            "fault 63 B70003 08 A\nfault 63 B70004 01 B\nend done\n";
     fixture::tick();
     assert(detailText() == "Fault unavailable");
@@ -59,10 +59,18 @@ static void clearHead() {
     bmw::focus(confirm_base + head);
     bmw::press(clear_action + head);
     bmw::focus(result_base + head);
-    assert(fixture::clears == 2);
+    assert(fixture::clears == 2 && !fixture::revokes);
+    // the engine starting while the clear waits stops the reader before it sends
+    bmw::send(0, "{\"RPMSpeed\":800}");
+    assert(fixture::revokes == 1);
+    // after the clear's last moment the reader is left to report what the unit answered
+    fixture::advanceTo(fixture::elapsed() + 2100);
+    bmw::send(0, "{\"RPMSpeed\":800}");
+    assert(fixture::revokes == 1);
     fixture::result_text = "fault-codes 1\nop 8 clear 63\nclear 63 cleared\nunit 63 ok 0 -\nend done\n";
     fixture::tick();
-    assert(text(result_base + head, 0) == "Fault memory cleared." && text(result_base + head, 1) == "no faults");
+    assert(text(result_base + head, 0) == "Fault memory cleared.");
+    assert(text(result_base + head, 1) == "no pending or confirmed faults");
     bmw::focus(result_base + head, false);
     bmw::focus(result_base + head);
     assert(fixture::clears == 2);
@@ -100,6 +108,24 @@ static void sharedDetails() {
             assert(bmw::lists[model(origin, list_row)] == rows);
         }
     }
+}
+
+static void focusHead() {
+    bmw::focus(unitState(engine), false);
+    bmw::focus(unitState(head));
+}
+
+// a split change can blur a screen while its list goes to iDrive: the lock is free then, and the new screen is drawn
+static void blurDuringList() {
+    bmw::focus(home);
+    bmw::focus(home, false);
+    bmw::lists.clear();
+    bmw::inside_model = focusHead;
+    bmw::focus(unitState(engine));
+    assert(!bmw::inside_model);
+    assert(bmw::lists[model(unitState(head), list_row)].size() == unsigned(fault_limit));
+    assert(bmw::models[model(unitState(head), heading_row)] == "64 faults");
+    bmw::focus(unitState(head), false);
 }
 
 #endif

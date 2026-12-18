@@ -27,6 +27,13 @@ namespace bmw {
 static std::map<unsigned, std::vector<std::string> > lists;
 static std::map<const DataTableBase*, std::map<unsigned, Variant> > cells;
 static int pressed_row;
+// runs once inside the next model call, as a focus change iDrive delivers while the call is under way
+static void (*inside_model)();
+static void duringModel() {
+    void (*hook)() = inside_model;
+    inside_model = 0;
+    if (hook) hook();
+}
 
 Parcel::Parcel(bool value) : storage_() { storage_[0] = value; }
 bool Parcel::readBool(bool& value) const { value = storage_[0] != 0; return true; }
@@ -56,6 +63,7 @@ static std::string cellText(const Variant& cell) {
 }
 
 bool PluginApp::updateModel(unsigned model, const DataTableBase& table) {
+    duringModel();
     std::vector<std::string>& rows = lists[model];
     rows.clear();
     std::map<unsigned, Variant>& stored = cells[&table];

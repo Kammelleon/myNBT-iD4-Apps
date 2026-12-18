@@ -25,6 +25,11 @@ public:
         copy(empty, ids);
     }
     void units(const units::Choice& choice) { acceleration_units(&runs_, choice.miles); }
+    // a run the driver left the page during is not timed on: the samples of the time away are missing
+    void enter() {
+        if (runs_.seen) acceleration_sample(&runs_, runs_.sample_ms, 0, 0);
+    }
+    const AccelerationState& state() const { return runs_; }
     void speed(uint64_t stamp_ms, int kmh, bool valid) { acceleration_sample(&runs_, stamp_ms, kmh, valid); }
     void expire(uint64_t now_ms) { acceleration_expire(&runs_, now_ms); }
     unsigned readings() const { return SPORT_KMH; }

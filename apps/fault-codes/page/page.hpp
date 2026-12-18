@@ -52,11 +52,13 @@ private:
     void apply(ReaderEvent event);
 
     void draw();
-    void drawHome(unsigned state);
-    void drawUnit(unsigned state);
-    void drawDetail(unsigned state);
-    void drawResult(unsigned state);
-    void row(unsigned state, unsigned index, const char* text, bool hide_empty = false);
+    bool drawHome(unsigned state);
+    bool drawUnit(unsigned state);
+    bool drawDetail(unsigned state);
+    bool drawResult(unsigned state);
+    bool row(unsigned state, unsigned index, const char* text, bool hide_empty = false);
+    template<class Value> bool send(unsigned id, const Value& value, bool& ok);
+    bool property(unsigned id, unsigned key, const bmw::Parcel& value);
     void forgetLists();
 
     enum { registration_delay_ms = 3000, proof_delay_ms = 120000 };
@@ -73,6 +75,9 @@ private:
     unsigned timer_, queued_, live_, proof_posts_, registration_posts_;
     bool proof_done_;
     bool closing_, subscribed_, pending_, show_units_;
+    // one thread draws at a time with the lock let go around each iDrive call; a visit ends on any focus change
+    unsigned visit_, lists_;
+    bool drawing_, again_;
     UnitResult units_[all];
     char read_line_[160], clear_line_[all][160];
     // a list and the detail text go to iDrive only when they changed or their screen came back

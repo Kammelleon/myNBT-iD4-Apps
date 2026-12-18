@@ -15,8 +15,8 @@ struct Labels {
 inline Labels unit_labels(const units::Choice& choice) {
     static const char* const bar[] = {"Boost (bar)", "0", "0.5", "1", "1.5", "2"};
     static const char* const psi[] = {"Boost (psi)", "0", "7.3", "14.5", "21.8", "29"};
-    static const char* const nm[] = {"Torque (Nm)", "0", "160", "320", "480", "640"};
-    static const char* const lbft[] = {"Torque (lb-ft)", "0", "118", "236", "354", "472"};
+    static const char* const nm[] = {"Torque (Nm)", "0", "200", "400", "600", "800"};
+    static const char* const lbft[] = {"Torque (lb-ft)", "0", "148", "295", "443", "590"};
     Labels labels;
     const char* const* boost = choice.psi ? psi : bar;
     const char* const* torque = choice.pound_feet ? lbft : nm;

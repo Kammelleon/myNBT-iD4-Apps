@@ -68,14 +68,22 @@ function frame(control, payload) {
   return Buffer.concat([header, payload]);
 }
 
-function resetThroughGateway(gateway, localAddress, log, timeout = 5000) {
+// each answer may extend the wait for the next one, but never past a fixed limit from the start
+function resetThroughGateway(gateway, localAddress, log, timeout = 5000, limit = 30000) {
   const request = frame(0x0001, Buffer.from([TESTER, HEAD_UNIT, 0x11, HARD_RESET]));
   return new Promise((resolve, reject) => {
     const socket = net.connect({ host: gateway, port: HSFZ_PORT, localAddress });
     let buffer = Buffer.alloc(0);
     let retries = 0;
     let timer;
-    const done = error => { clearTimeout(timer); socket.destroy(); error ? reject(error) : resolve(); };
+    const deadline = setTimeout(() => done(new InstallError('The gateway did not confirm the reset within ' +
+      limit / 1000 + ' seconds. Check whether the head unit restarted before you try again.')), limit);
+    const done = error => {
+      clearTimeout(timer);
+      clearTimeout(deadline);
+      socket.destroy();
+      error ? reject(error) : resolve();
+    };
     const wait = () => { clearTimeout(timer); timer = setTimeout(() => done(new InstallError('No answer from the gateway.')), timeout); };
     socket.on('error', error => done(new InstallError('Cannot reach the gateway ' + gateway + ': ' + error.message)));
     socket.on('connect', () => { socket.write(request); wait(); });
@@ -131,4 +139,4 @@ async function restartHeadUnit(session, localAddress, log) {
   log('The head unit is restarting.');
 }
 
-module.exports = { restartHeadUnit, RESET_COMMAND };
+module.exports = { restartHeadUnit, resetThroughGateway, RESET_COMMAND };

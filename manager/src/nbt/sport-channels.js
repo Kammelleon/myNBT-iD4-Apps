@@ -63,12 +63,16 @@ function sportChannels(values, builtin) {
     // a unit left on '' reads its built-in values, or none
     const table = ecu => chosen[ecu] === NONE ? '' : chosen[ecu] || builtin[ecu];
     const lines = values.map(name => line(name, table(VALUES[name].ecu)));
-    if (lines.every(text => text === '-')) throw new InstallError('The chosen tables have none of the app\'s values.');
+    // Not available for every unit is a choice too: the page shows no engine values instead of the N55 ones
+    const unavailable = units.every(ecu => chosen[ecu] === NONE);
+    if (!unavailable && lines.every(text => text === '-')) {
+      throw new InstallError('The chosen tables have none of the app\'s values.');
+    }
     return Buffer.from(lines.join('\n') + '\n');
   }
 
   // each detected control unit on its own: its table, or Not available when the table has none of the app's
-  // values; a unit that did not answer is left out
+  // values; a unit that did not answer is left out, and units that all answered without values say so
   function fromProfile(profiles) {
     const settings = {};
     const found = units.filter(ecu => profiles?.[ecu]?.table);
@@ -77,7 +81,7 @@ function sportChannels(values, builtin) {
       const offered = settingsFields.find(field => field.key === ecu).options.some(o => o.value === table);
       settings[ecu] = offered ? table : NONE;
     }
-    if (found.every(ecu => settings[ecu] === NONE)) return null;
+    if (!found.length) return null;
     const list = key => found.map(ecu => profiles[ecu][key]).join(', ');
     return { table: list('table'), name: list('name'), settings };
   }

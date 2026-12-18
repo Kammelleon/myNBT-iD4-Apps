@@ -14,14 +14,21 @@ namespace {
 
 const Paths paths = {RAM3_FAULTS_RESULT, RAM3_FAULTS_PROGRESS, RAM3_FAULTS_READER_LOG, RAM3_FAULTS_LOCK};
 
+bool decimal(const char* text) {
+    return *text && strspn(text, "0123456789") == strlen(text) && strlen(text) < 19;
+}
+
+// read: <folder> read <id>; clear: <folder> clear <unit> <until_ms> <id>
 bool parse(int argc, char** argv, Operation& op) {
-    const bool clear = argc == 5 && !strcmp(argv[2], "clear");
+    const bool clear = argc == 6 && !strcmp(argv[2], "clear");
     if (!clear && (argc != 4 || strcmp(argv[2], "read"))) return false;
     op.id = argv[argc - 1];
     if (op.id.empty() || op.id.find_first_not_of("0123456789") != std::string::npos) return false;
     op.action = argv[2];
     op.target = clear ? argv[3] : "all";
     if (clear) {
+        if (!decimal(argv[4])) return false;
+        op.until_ms = strtoll(argv[4], NULL, 10);
         if (op.target.size() == 2 && op.target.find_first_not_of("0123456789abcdefABCDEF") == std::string::npos)
             op.unit = strtoul(argv[3], NULL, 16);
         else op.target = "-";
@@ -87,7 +94,9 @@ int main(int argc, char** argv) {
         _exit(1);
     }
     const Millis deadline_ms = watchdog.start_ms + (op.clear() ? kClearMs : kReadMs);
-    const std::string record = scan(paths, op, argv[1], started_ms, deadline_ms);
+    // a clear goes out only before the page's deadline, and never later than the reader's own limit
+    const Millis until_ms = std::min(op.clear() ? op.until_ms : started_ms + kClearSendMs, started_ms + kClearSendMs);
+    const std::string record = scan(paths, op, argv[1], until_ms - kClearSendMs, deadline_ms);
     pthread_mutex_lock(&watchdog.lock);
     if (watchdog.published) _exit(1);
     const bool published = publish(paths.result, record);

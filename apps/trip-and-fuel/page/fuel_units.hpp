@@ -36,6 +36,12 @@ inline int volume(int litres, const units::Choice& choice) {
 }
 
 // an average speed in tenths from iDrive's unit (1 km/h, 2 mph) to the shown one
+// in whole units, rounded once from the tenths the car sends
+inline int average_whole(int tenths, int from, bool miles) {
+    if (from == (miles ? 2 : 1)) return (tenths + 5) / 10;
+    return miles ? units::scaled(tenths, 15625, 251460) : units::scaled(tenths, 25146, 156250);
+}
+
 inline int average_speed(int tenths, int from, bool miles) {
     if (from == (miles ? 2 : 1)) return tenths;
     return miles ? units::scaled(tenths, 15625, 25146) : units::scaled(tenths, 25146, 15625);

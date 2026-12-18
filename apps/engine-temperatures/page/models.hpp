@@ -51,12 +51,14 @@ struct ThermalPanel : ImageSet<200, 235> {
         at(230) = 55212 + magnitude % 10;
     }
 
-    State engine(const SportData& data) {
+    // warm-up ends when both readings are past warming, even while one of them is too hot
+    State engine(const SportData& data, State* warm_up = 0) {
         at(200) = fahrenheit ? 55352 : 55000;
         at(235) = fahrenheit ? 55353 : 55228;
         const State water = row(0, data.coolant, data.valid & SPORT_COOLANT, 118);
         const State oilState = row(1, data.oil, data.valid & SPORT_OIL, 151);
         const State state = water == hot || oilState == hot ? hot : water < oilState ? water : oilState;
+        if (warm_up) *warm_up = water < oilState ? water : oilState;
         at(220) = 55041 + state;
         return state;
     }

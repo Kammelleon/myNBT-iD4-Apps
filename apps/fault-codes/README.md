@@ -10,7 +10,8 @@ The app has no gateway route, discovery, broadcasts or other targets.
 Select a unit to see its faults, and select a fault to see the description and status bits. Lists show up to
 15 faults per screen and up to 64 per unit. The **Fault memory** detail screen shows the unit below the
 fault code. Press **Back** to return to the same list page. The app reports an incomplete reply and any
-faults omitted by the reader. Only an OK reply with zero faults is reported as **no faults**.
+faults omitted by the reader. Only an OK reply with zero faults is reported as **no pending or confirmed
+faults**: the list asks for those statuses, while a clear removes every stored record, as the confirmation says.
 
 ## Clearing fault memory
 
@@ -18,12 +19,14 @@ Clearing affects the selected unit and erases stored faults and freeze-frame dat
 A fault still present can come back on the next read. Cancel is the first choice on the confirmation screen.
 
 **Clear now** requires a confirmation visit less than 60 seconds old and an explicit button press on that
-visit. The permission is used at most once. The selected unit needs an OK read from this page process
-that started less than five minutes ago. Engine and vehicle speed must both be zero in CDS samples at
+visit. The permission is used at most once. The selected unit needs an OK read of the identified unit from
+this page process that started less than five minutes ago. Engine and vehicle speed must both be zero in CDS samples at
 most five seconds old, with no nonzero sample in the last ten seconds. The reader must be idle, at least
 30 seconds must have passed since startup, and at least 60 seconds since any clear was started.
 An unavailable speed or RPM blocks clearing. Focusing a restored result screen without a new button press
-cannot launch a clear. The reader reports the clear outcome and reads the selected unit again.
+cannot launch a clear. The reader sends the clear only within two seconds of the press and while both
+readings are still fresh; the page stops it at once when the engine runs, the car moves, a reading is lost or
+the page closes. The reader reports the clear outcome and reads the selected unit again.
 
 The page stops waiting for a result at 120 seconds. It keeps the reader slot occupied until the child exits
 so another operation cannot overlap it. Read and clear output is published through the versioned RAM
