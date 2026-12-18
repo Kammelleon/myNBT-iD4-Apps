@@ -52,8 +52,7 @@
       "docs/images/g-force.png",
       "docs/images/engine-temperatures.png",
       "docs/images/tuning-health.png",
-      "docs/images/fault-codes.png",
-      "docs/images/xdrive.png"
+      "docs/images/fault-codes.png"
     ],
     "extraResources": [
       { "from": "build/payload", "to": "payload" },

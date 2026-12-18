@@ -56,7 +56,7 @@ async function check(ids, directory) {
 
 async function run(id) {
   const ids = ['boost-sport', 'acceleration-timer', 'trip-and-fuel', 'g-force', 'engine-temperatures',
-    'tuning-health', 'xdrive'];
+    'tuning-health'];
   if (id !== 'both' && !ids.includes(id)) throw new Error('usage: sport_package.js <app-id>|both');
   const folder = join(root, 'build', id === 'both' ? ids[0] : id);
   await fs.mkdir(folder, { recursive: true });

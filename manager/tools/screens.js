@@ -91,7 +91,7 @@ async function screenshots() {
     await save('start');
     window.setContentSize(1040, 680);
     await delay(200);
-    for (const id of ['boost-sport', 'xdrive']) {
+    for (const id of ['boost-sport']) {
       await evaluate(`document.querySelector('.app-card[data-id=${id}]').click()`);
       await until("!document.querySelector('#app').hidden && document.querySelector('#app-image').naturalWidth > 0");
       await save(id);
