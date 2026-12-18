@@ -35,8 +35,16 @@ private:
         uint64_t received_ms, heard_ms;
         bool logged, silent;
     };
+    struct Button {
+        Page* page;
+        unsigned index;
+    };
     static bool focus(void*, const bmw::Parcel&);
     static bool refresh(void*, const bmw::Parcel&);
+    static bool press(void*, const bmw::Parcel&);
+    static bool point(void*, const bmw::Parcel&);
+    bool touch(unsigned, bool);
+    void addButtons();
     static bool receive(void*, const bmw::BasicString<unsigned short>&);
     void configure();
     void reportSilence();
@@ -66,6 +74,7 @@ private:
     const Install install_;
     pthread_mutex_t lock_, cds_lock_;
     Subscription routes_[capacity];
+    Button buttons_[max_buttons];
     unsigned routeCount_;
     Permission permission_;
     Sample samples_[5];

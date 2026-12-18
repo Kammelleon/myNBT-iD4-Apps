@@ -1,8 +1,39 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// keep accepted model selections across focus changes
+// keep accepted model selections across focus changes and pass the knob's toolbar buttons to the screen
 #include "platform/sport-page/page.hpp"
 
 namespace sport_page {
+// a screen with one button has the flag of action 21 alone and follows no cursor
+void Page::addButtons() {
+    for (unsigned i = 0; screen_.buttons() > 1 && i < screen_.buttons() && i < max_buttons; ++i) {
+        buttons_[i].page = this;
+        buttons_[i].index = i;
+        bmw::FocusHandler pressed = {&buttons_[i], press}, pointed = {&buttons_[i], point};
+        if (i) addHandler(21 + i, pressed);
+        addHandler(101 + i, 1, pointed);
+    }
+}
+
+bool Page::press(void* object, const bmw::Parcel&) {
+    const Button& b = *static_cast<Button*>(object);
+    return b.page->touch(b.index, true);
+}
+
+bool Page::point(void* object, const bmw::Parcel& parcel) {
+    const Button& b = *static_cast<Button*>(object);
+    bool active = false;
+    return parcel.readBool(active) && (!active || b.page->touch(b.index, false));
+}
+
+bool Page::touch(unsigned button, bool pressed) {
+    pthread_mutex_lock(&lock_);
+    const bool live = shown_ && !closing_ && !failed_;
+    if (live && pressed) screen_.press(button);
+    if (live && !pressed) screen_.point(button);
+    pthread_mutex_unlock(&lock_);
+    return live;
+}
+
 void Page::fail(const char* reason) {
     reportSilence();
     failed_ = true;

@@ -18,7 +18,11 @@ Return a contiguous model range with `first()` and `count()`. Fill every slot of
 `expire(now_ms)` then `select(data, ids)`. Check `data.valid` before using a reading.
 `readings()` returns a mask of `SPORT_RPM`, `SPORT_KMH`, `SPORT_NM`, `SPORT_COOLANT` and `SPORT_OIL`
 (default `SPORT_ALL`, zero for none). Either temperature selects one shared property.
-`speed(stamp_ms, kmh, valid)` gets individual speed samples. Reserve `timing() == true` for timers
+`speed(stamp_ms, kmh, valid)` gets individual speed samples.
+A screen with more than one toolbar button returns their number from `buttons()` (at most four). Button `i` is
+component `101 + i` with action `21 + i`. The page calls `point(i)` when the knob moves the cursor onto a button
+(that button's focus event) and `press(i)` when it is pressed. A screen with one button gets `press(0)` from action
+21 and no `point()`. Reserve `timing() == true` for timers
 (300 ms quiet speed polling and extended blank retries).
 
 Return the path of a short program from `program()` to have the page start it once per visit, after the first panel.

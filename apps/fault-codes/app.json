@@ -1,0 +1,15 @@
+{
+  "name": "Fault codes",
+  "description": "Stored fault codes of the car's control units, read-only.",
+  "image": "docs/images/fault-codes.png",
+  "order": 8,
+  "license": "GPL-3.0-only",
+  "installer": "installer/descriptor.js",
+  "authors": [
+    {
+      "name": "Kammelleon",
+      "github": "Kammelleon"
+    }
+  ],
+  "project": "https://github.com/Kammelleon/myNBT-iD4-Apps/tree/main/apps/fault-codes"
+}

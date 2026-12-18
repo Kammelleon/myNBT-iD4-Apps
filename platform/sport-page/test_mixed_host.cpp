@@ -18,7 +18,7 @@ using namespace sport_page;
 using bmw::properties;
 
 struct Mixed : Screen {
-    unsigned received;
+    unsigned received, presses, pointed;
     unsigned first() const { return 32; }
     unsigned count() const { return 1; }
     unsigned readings() const { return SPORT_COOLANT | SPORT_OIL; }
@@ -32,6 +32,9 @@ struct Mixed : Screen {
         return specs + i;
     }
     void deliver(unsigned i, const char*, uint64_t) { received |= 1u << i; }
+    unsigned buttons() const { return 3; }
+    void press(unsigned b) { presses = presses * 10 + b + 1; }
+    void point(unsigned b) { pointed = pointed * 10 + b + 1; }
     void select(const SportData& d, unsigned* ids) {
         if (d.valid) assert(d.valid == readings() && d.coolant == 95 && d.oil == 105);
         ids[0] = d.valid ? 2 : 1;
@@ -63,6 +66,11 @@ int main() {
     assert(properties[0].interval_ms == 1000 && properties[0].gets == 1);
     for (unsigned i = 0; i < 9; ++i) send(i);
     assert(screen.received == 255);
+    assert(bmw::refresh.function(bmw::refresh.object, bmw::Parcel()) && screen.presses == 1);
+    assert(bmw::actions[2].function(bmw::actions[2].object, bmw::Parcel()) && screen.presses == 13);
+    assert(!bmw::actions[3].function && !bmw::pointers[3].function);
+    assert(bmw::pointers[1].function(bmw::pointers[1].object, bmw::Parcel(true)) && screen.pointed == 2);
+    assert(bmw::pointers[0].function(bmw::pointers[0].object, bmw::Parcel(false)) && screen.pointed == 2);
     page_runtime::simulated_ms += 2300;
     bmw::dispatch();
     assert(!readers && programs == 1 && properties[0].gets == 1 && bmw::models[32] == 2);
@@ -79,6 +87,8 @@ int main() {
     bmw::setFocus(false);
     page_runtime::simulated_ms += 1000;
     if (bmw::queue.load()) bmw::dispatch();
+    assert(!bmw::refresh.function(bmw::refresh.object, bmw::Parcel()) && screen.presses == 13);
+    assert(!bmw::pointers[2].function(bmw::pointers[2].object, bmw::Parcel(true)) && screen.pointed == 2);
     bmw::setFocus(true);
     bmw::dispatch();
     assert(programs == 2);

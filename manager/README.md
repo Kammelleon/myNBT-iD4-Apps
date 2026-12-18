@@ -40,6 +40,7 @@ the iDrive controller like any stock page and filled with live data from the car
 | [**Acceleration Timer**](#acceleration-timer) | **Vehicle information > Acceleration** | 0–100, 100–200 and 80–120 km/h times with last and best results | Road speed from CDS |
 | [**Trip and Fuel**](../apps/trip-and-fuel/README.md) | **Vehicle information > Trip and Fuel** | Consumption, range, tank, trip averages, odometer, temperatures and battery charge | CDS |
 | [**G-Force**](../apps/g-force/README.md) | **Vehicle information > G-Force** | Lateral and longitudinal g with peaks, throttle, steering and brake | CDS |
+| [**Fault codes**](../apps/fault-codes/README.md) | **Vehicle information > Fault codes** | Stored fault codes of the DME, transmission and DSC, read-only | Diagnostic tunnel (UDS `19 02`) |
 
 ### Boost and Torque
 

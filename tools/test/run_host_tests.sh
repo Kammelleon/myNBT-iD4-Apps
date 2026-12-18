@@ -17,6 +17,24 @@ for t in test_dial_values_host test_shown_dials_host test_startup_guard_host tes
     g++ -std=c++03 $F -pthread "$P/page/$t.cpp" -o "$t"
     run "$t"
 done
+g++ -std=c++11 $F -pthread "$ROOT/apps/fault-codes/page/test_screen_host.cpp" -o test_fault_screen_host
+run test_fault_screen_host
+g++ -std=c++11 $F -pthread "$ROOT/apps/fault-codes/page/test_view_host.cpp" -o test_fault_view_host
+run test_fault_view_host
+g++ -std=c++03 $F "$ROOT/apps/fault-codes/page/test_record_host.cpp" -o test_fault_record_host
+run test_fault_record_host
+g++ -std=c++03 $F "$ROOT/apps/fault-codes/page/test_faults_host.cpp" -o test_faults_host
+run test_faults_host
+g++ -std=c++03 $F "$ROOT/apps/fault-codes/page/test_texts_host.cpp" -o test_fault_texts_host
+run test_fault_texts_host
+for t in test_flight_host test_sweep_host; do
+    g++ -std=c++11 $F "$ROOT/apps/fault-codes/reader/$t.cpp" -o "$t"
+    run "$t"
+done
+g++ -std=c++11 $F -I"$ROOT/platform/most-dsi" -pthread -fsyntax-only "$ROOT/apps/fault-codes/reader/tunnel.cpp"
+g++ -std=c++11 $F -I"$ROOT/platform/most-dsi" -pthread -fsyntax-only "$ROOT/apps/fault-codes/reader/nbt_faults.cpp"
+g++ -std=c++11 $F "$ROOT/apps/fault-codes/reader/test_fault_codes_host.cpp" -o test_fault_codes_host
+run test_fault_codes_host
 for t in test_pending_request_host test_read_schedule_host test_engine_profile_host; do
     g++ -std=c++11 $F "$P/reader/$t.cpp" -o "$t"
     run "$t"
