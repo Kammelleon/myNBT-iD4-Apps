@@ -4,6 +4,8 @@
   const RULES = [
     [/^Restart not confirmed\. (.*)/, (_, reason) => ['Restart not confirmed', reason]],
     [/^Another Manager holds the lock\. (.*)/, (_, advice) => ['Another Manager holds the lock', advice]],
+    [/^xDrive is off\. (.*)/, (_, advice) => ['xDrive is off', advice]],
+    [/^xDrive not read: (.*)/, (_, reason) => ['Can\'t tell whether xDrive is on', reason]],
     [/^(Only QNX .*|Remove NbtAad .*)/, (_, reason) => ['Phone installation blocked', reason]],
     [/^Login failed/, () => ['Wrong password', 'The head unit didn\'t accept this user and password.']],
     [/^No connection to (\S+?):(\d+)/, (_, host, port) => ['Can\'t reach the head unit',

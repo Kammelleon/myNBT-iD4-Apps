@@ -11,6 +11,7 @@ const { elf } = require('#tools/fake-payload');
 const { helper, logger, zip } = require('#tools/fake-sport');
 const app = require('../descriptor');
 const { DIRECTORY, LIBRARY, LOGS, MANIFEST, PAYLOAD, managedPath } = require('../paths');
+const { COMMAND } = require('../removal');
 const { stage } = require('../stage');
 const quiet = () => {};
 const xml = '<pluginApps><pluginApp text="xDrive"><imageIdModel id="200" imageId="55000"/>' +
@@ -135,4 +136,36 @@ test('the units chosen at install stay on the NBT and a change made there is wha
   await assert.rejects(install('furlongs'), /Unknown units/);
   await app.uninstall(remote, quiet);
   await assert.rejects(fs.stat(directory), { code: 'ENOENT' });
+});
+
+test('xDrive stays installed while it is off, and an answer that is missing holds the removal back once', async t => {
+  const { directory, unit, remote, install } = await setup(t);
+  const execute = unit.execute.bind(unit);
+  const lines = [];
+  let answer;
+  unit.execute = (command, options) => command === COMMAND ? answer : execute(command, options);
+  const remove = () => app.beforeRemoval(remote, line => lines.push(line));
+  const record = (raw, refused = 0) => ({ code: 0, stdout: Buffer.from(`S3 ${refused} 0 0 0 0 0 0 ${refused ? 0 : 900} ${raw} 0 0\n`) });
+  // nothing to ask before the switching program is there
+  await remove();
+  assert.deepEqual(lines, []);
+  await install();
+  answer = record(1);
+  await remove();
+  answer = record(0, 8);
+  await remove();
+  answer = record(0);
+  for (let i = 0; i < 2; ++i) await assert.rejects(remove(), /xDrive is off\. Switch it on in Vehicle information > xDrive/);
+  answer = { code: 7, stdout: Buffer.alloc(0), stderr: Buffer.from('nbt_sport reader lock_failed\n') };
+  for (let i = 0; i < 2; ++i) await assert.rejects(remove(), /Close it in iDrive/);
+  for (const silent of [{ code: 8, stdout: Buffer.alloc(0) }, record(2), { code: 0, stdout: Buffer.from('S3 0 1 1\n') }]) {
+    answer = silent;
+    if (silent.code === 8) await assert.rejects(remove(), /Turn the ignition on and uninstall again/);
+    await remove();
+  }
+  // Off still counts after an answer was missing
+  answer = record(0);
+  await assert.rejects(remove(), /xDrive is off/);
+  assert.ok(lines.includes('nbt_sport: nbt_sport reader lock_failed'));
+  await fs.access(join(directory, MANIFEST));
 });

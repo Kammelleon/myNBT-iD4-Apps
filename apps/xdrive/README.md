@@ -41,8 +41,11 @@ and reads DSC and the transfer case once. When they do not show the new state, t
 confirmed.** until its own readings do. Look at the state before trying again.
 
 BMW describes the function as valid for the **current ignition cycle**, so xDrive should be on again after the
-ignition was off. This has not been confirmed on a car. The state on the page tells. Switch xDrive on before
-uninstalling the app.
+ignition was off. This has not been confirmed on a car. The state on the page tells.
+
+The Manager reads the function before it uninstalls the app and refuses while xDrive is off, because the page is what
+switches it on again. When the car gives no answer, for example with the ignition off, it says so, and the next
+**Uninstall** goes ahead.
 
 ## Supported cars
 

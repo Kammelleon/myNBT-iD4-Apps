@@ -88,7 +88,11 @@ function removal(app, nbt, log) {
 
   function write(operation, action) {
     return exclusive(session, async () => {
-      if (operation === 'uninstall') return disable();
+      if (operation === 'uninstall') {
+        // an app can have a reason to stay for now, and says it in the error
+        await app.beforeRemoval?.(nbt, log);
+        return disable();
+      }
       if (await exists(session, pending)) throw new InstallError(REQUIRED);
       return action();
     }, log);

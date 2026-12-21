@@ -46,6 +46,12 @@ for (const [id, app] of pages) {
     assert.deepEqual(await manager.operate(id, 'check-update'), { current: true });
   };
 
+  // an app that asks the car first gets no answer here, says so once and goes with the next try
+  const uninstall = async () => {
+    if (app.beforeRemoval) await assert.rejects(manager.operate(id, 'uninstall'), /the car gave no answer/);
+    return manager.operate(id, 'uninstall');
+  };
+
   test(app.name + ': install, reinstall, check for updates and logs', async () => {
     await installed();
     const list = (await manager.shell(`ls -l '${folderOf(app)}'`)).split('\n');
@@ -95,7 +101,7 @@ for (const [id, app] of pages) {
   });
 
   test(app.name + ': uninstall, restart, gone, and installed again', async () => {
-    assert.equal((await manager.operate(id, 'uninstall')).restartRequired, true);
+    assert.equal((await uninstall()).restartRequired, true);
     assert.equal((await manager.connect())[id].restartRequired, true);
     await assert.rejects(manager.operate(id, 'install'), /Restart required/);
     await manager.restart();
@@ -108,7 +114,7 @@ for (const [id, app] of pages) {
 
   test(app.name + ': a file that is not ours stops the removal and is named', async () => {
     await manager.shell(`touch '${folderOf(app)}/notes'`);
-    await manager.operate(id, 'uninstall');
+    await uninstall();
     await manager.restart();
     assert.match((await manager.connect())[id].error, /Unknown files left in .*: notes$/);
     await manager.shell(`rm '${folderOf(app)}/notes'`);
@@ -119,7 +125,7 @@ for (const [id, app] of pages) {
     const manifest = paths.managedPath(paths.MANIFEST);
     await installed();
     const text = await manager.shell(`cat '${manifest}'`);
-    await manager.operate(id, 'uninstall');
+    await uninstall();
     await manager.shell(`cat > '${manifest}'`, text);
     const state = (await manager.connect())[id];
     assert.ok(state.installed && !state.restartRequired, JSON.stringify(state));
