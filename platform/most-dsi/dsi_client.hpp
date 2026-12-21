@@ -36,6 +36,12 @@ public:
     // library's own setNotification). Taken to be a registration / update id: NOT verified (CAR-INPUT(am-registration),
     // the CarPlay-only call mode). requestType 0x100 = request (as sendRequest), 0x101 = notification (as
     // setNotification).
+    // NBT-Project addition (2026-12-22): asked right before each stream leaves; when it says no, nothing is sent, the
+    // call returns false and withheld() is true. Null lets everything through.
+    typedef bool (*Gate)();
+    void setGate(Gate gate) { gate_ = gate; }
+    bool passes() { withheld_ = gate_ && !gate_(); return !withheld_; }
+    bool withheld() const { return withheld_; }
     bool sendStream(uint32_t requestType, uint32_t id, const std::vector<uint8_t>& payload, uint32_t updateId);
 
     // payload helpers (DSI stream encodings: 4-byte aligned from payload start)
@@ -63,6 +69,8 @@ private:
     DataCb dataCb_;
     DetachedCb detachedCb_;
     void* user_;
+    Gate gate_;
+    bool withheld_;
 };
 
 } // namespace nbt

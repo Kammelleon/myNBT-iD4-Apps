@@ -75,6 +75,8 @@ public:
     // NBT-Project addition (2026-11-07): send one MOST message through DSYSMOSTServer request 0x2 (processMessage:
     // u32 clientId, MessageType). Only after the link is up. The src field is filled with our device id when 0.
     bool send(const Msg& m);
+    void setGate(DsiClient::Gate gate) { dsi_.setGate(gate); }   // see DsiClient; for messages sent with send()
+    bool withheld() const { return dsi_.withheld(); }
     unsigned deviceId() const;
     bool setInfoTap(InfoTapCb cb, void* user);
     void setRawLog(bool on);                  // log every raw DSI event (very noisy)

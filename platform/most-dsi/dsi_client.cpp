@@ -72,7 +72,7 @@ void* need(void* lib, const char* name) {
 
 DsiClient::DsiClient()
     : lib_(NULL), conn_(NULL), cli_(NULL), attached_(false), quiet_(false),
-      attachedCb_(NULL), dataCb_(NULL), detachedCb_(NULL), user_(NULL) {}
+      attachedCb_(NULL), dataCb_(NULL), detachedCb_(NULL), user_(NULL), gate_(NULL), withheld_(false) {}
 
 void DsiClient::setCallbacks(AttachedCb a, DataCb d, void* user) {
     attachedCb_ = a; dataCb_ = d; user_ = user;
@@ -254,6 +254,10 @@ bool DsiClient::sendStream(uint32_t requestType, uint32_t requestId, const std::
             memcpy(&w, &payload[i], payload.size() - i < 4 ? payload.size() - i : 4);
             g_s.streamWriteInt(stream, &w);
         }
+    }
+    if (!passes()) {
+        g_s.streamDtor(stream);
+        return false;
     }
     int rc = g_s.streamSend(stream, -1);
     g_s.streamDtor(stream);
