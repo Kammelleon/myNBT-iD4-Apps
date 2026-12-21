@@ -19,6 +19,10 @@ The page's own iDrive library subscribes to CDS `engine.torque` three seconds af
 interval. It keeps the latest valid torque sample in memory and unsubscribes on close. The RAM files the page
 and the boost reader share are named in `apps/boost-and-torque/ram_files.h`.
 
+`page/build.py --design bars --fw ../../local/hmi-libs` builds the [blade bars](bars) and reader together in
+`build/boost-and-torque/page-bars`. Stage that folder with its own `payload/nbt_boost` and `payload/nbt_log`.
+The default build keeps the factory dials. Both designs use the same records, units and scales up to 2 bar and 800 Nm.
+
 ## Page
 
 The page reads the boost record and the latest CDS torque sample every tick while it has focus, every 150 ms. The page

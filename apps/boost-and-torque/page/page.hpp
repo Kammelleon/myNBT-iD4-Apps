@@ -12,6 +12,9 @@
 #include "platform/idrive/wakeup.hpp"
 #include "platform/idrive/notice.hpp"
 #include "platform/sport-page/units.hpp"
+#ifdef DESIGN_BARS
+#include "apps/boost-and-torque/bars/bars.hpp"
+#endif
 #include <pthread.h>
 
 namespace boost_and_torque {
@@ -82,6 +85,10 @@ private:
     void rearm(unsigned period_ms, unsigned token);
     void summarize();
 
+#ifdef DESIGN_BARS
+    bars::Row painted_[page_values::dial_count];
+    bool paint(unsigned row, const bars::Row& wanted, unsigned from, unsigned end);
+#endif
     Tick tick_;
     Proof proof_;
     TorqueSubscription torque_subscription_;

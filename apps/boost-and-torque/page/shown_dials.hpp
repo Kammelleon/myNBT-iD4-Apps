@@ -83,8 +83,13 @@ public:
 
     // an image sent to the full and split dials that did not reach both may show anything, so it is sent again
     void forget(const Changes& changed, const Changes& delivered) {
-        for (unsigned i = 0; i < dial_count; ++i)
+        for (unsigned i = 0; i < dial_count; ++i) {
             if (changed.images[i] && !delivered.images[i]) valid_.images[i] = false;
+#ifdef DESIGN_BARS
+            // a number uses several glyphs and its unit, any of which may have changed
+            if (changed.texts[i] && !delivered.texts[i]) valid_.texts[i] = false;
+#endif
+        }
     }
 
     const char* text(DialId dial) const { return valid_.texts[dial] ? display_.dials[dial].text : "?"; }
