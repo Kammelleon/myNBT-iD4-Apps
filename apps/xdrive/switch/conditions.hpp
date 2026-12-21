@@ -10,10 +10,10 @@ enum { fresh_ms = 2000, idle_from_rpm = 400, idle_to_rpm = 2000 };
 
 // the answers one switch is decided on, all asked after the vehicle was recognised
 struct Findings {
+    uint64_t asked_ms;  // before the first question, so no measurement is older
     Answer function, request, service, drive_ready, rpm, park, speed;
 
-    // the function is asked first, so no answer that decides about the write is older
-    uint64_t oldest() const { return function.at_ms; }
+    Findings() : asked_ms(0) {}
 };
 
 // DA27 is the selector's position on the display: P is 1, then R, N and D

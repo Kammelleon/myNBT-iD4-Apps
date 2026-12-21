@@ -10,10 +10,10 @@ buttons are iDrive's own, in its own font; the page brings only the blue light.
 ![The light for all-wheel drive, without the car render and texts of the head unit](../../docs/images/xdrive.png)
 
 > [!WARNING]
-> With xDrive off, only the rear wheels are driven and stability control may be reduced. Owners of similar cars report
-> a stability warning in the instrument cluster and the stored DSC fault `480684` (emergency controller active or
-> transfer case inactive). Nobody has shown which DSC functions stay available or what long drives with xDrive off do to the
-> drivetrain. Drive accordingly, and switch xDrive on again when the road is wet or cold.
+> With xDrive off, only the rear wheels are driven and stability control may be reduced. Owners of similar cars
+> report a stability warning in the instrument cluster and the stored DSC fault `480684` (emergency controller active
+> or transfer case inactive). Nobody has shown which DSC functions stay available or what long drives with xDrive off
+> do to the drivetrain. Drive accordingly, and switch xDrive on again when the road is wet or cold.
 
 ## Switching
 
@@ -22,8 +22,9 @@ buttons are iDrive's own, in its own font; the page brings only the blue light.
    **On:** press **On** once.
 3. Wait for the state below the buttons. It always comes from new readings of the car, never from the command.
 
-The program `nbt_xdrive` sends the change once and never repeats it. Before that it asks the control units itself, each
-question once. One failed check or missing answer means that nothing is sent:
+The program `nbt_xdrive` sends the change once and never repeats it. Before that it asks the control units itself,
+each question once, or again when the head unit's tunnel did not pass it on. One failed check or missing answer means
+that nothing is sent:
 
 | Check | Off | On |
 | --- | --- | --- |
@@ -40,8 +41,9 @@ left cannot be called back. Unless DSC refuses it, the program then reads DSC an
 3 seconds. When they do not agree on the new state, the page says **The change is not confirmed.** Look at the state
 before trying again.
 
-BMW describes the function as valid for the **current ignition cycle**, so xDrive should be on again after the ignition
-was off. This has not been confirmed on a car. The state on the page tells. Switch xDrive on before uninstalling the app.
+BMW describes the function as valid for the **current ignition cycle**, so xDrive should be on again after the
+ignition was off. This has not been confirmed on a car. The state on the page tells. Switch xDrive on before
+uninstalling the app.
 
 ## Supported cars
 
@@ -68,10 +70,10 @@ based models and cars with a different transfer case.
 
 ## The car render
 
-The render is image `59414` in the head unit's own `images-vehicle.db`. The page names it and iDrive shows it
-from there, so neither this repository nor the package holds it. The preview above therefore shows only the
-light, the one image the page brings. The same render appears for every vehicle. Software with another image under that number
-would show that image instead.
+The render is image `59414` in the head unit's own `images-vehicle.db`. The page names it and iDrive shows it from
+there, so neither this repository nor the package holds it. The preview above therefore shows only the light, the one
+image the page brings. The same render appears for every vehicle. Software with another image under that number would
+show that image instead.
 
 ## Reading the display
 
@@ -81,7 +83,7 @@ would show that image instead.
 | **Rear-wheel drive.** | `00` | `28` open the clutch quickly, `70` rear-wheel drive, `E8` | rear axle and shaft |
 | **Start the engine.** | any | `E0` standby, or `60` to `62` with the engine off | none |
 | **Transfer case fallback.** | any | `60` to `62` emergency controller | none |
-| **State not confirmed.** | anything else | | none |
+| **State not confirmed.** | anything else, also `E0` with the engine running | | none |
 
 BMW's table does not name `E8`; an F11's transfer case reports it with the function off. The ticks show `DBE1` alone.
 The page does not use the torque on the front axle: it is often zero while all-wheel drive is on. No reading proves
@@ -98,9 +100,9 @@ For a change the page ends its reader, which first waits for the answer it still
 that every diagnostic reader uses. The program leaves one line,
 `<id> <outcome>`, in `/fs/ram3/xdrive-outcome`, and the page starts its reader again when the program has ended.
 
-**Save logs** in the Manager collects the page log and the reader log. The reader log holds every question
-of a change with its time and the first 32 bytes of the answer, and afterwards the torque, service and actuator state of the transfer case and the
-fault memories of DSC and transfer case. No VIN is read.
+**Save logs** in the Manager collects the page log and the reader log. The reader log holds every question of a
+change with its time and the first 32 bytes of the answer, and afterwards the torque, service and actuator state of
+the transfer case and the fault memories of DSC and transfer case. No VIN is read.
 
 ## Build and check
 
@@ -123,4 +125,5 @@ tunnel, the presses and the texts. The Manager's QNX suite checks installation a
   `LMV_FUNKTION` in the DSC tables, `STATUS_SOLLMOMENT` and `STATUS_KUPPLUNGSSTATUS` in LMV_01,
   `WAEHLHEBEL_ANZEIGE_STELLUNG` in the gearbox tables.
 - [NBTxDrive](https://github.com/SFGtoha/NBTxDrive) by SFGtoha showed that the function can be switched from the head
-  unit, and collected the owners' reports and logs this page relies on. The code here is written anew and contains none of it.
+  unit, and collected the owners' reports and logs this page relies on. The code here is written anew and contains
+  none of it.

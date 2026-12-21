@@ -79,6 +79,7 @@ std::string Operation::recognise() {
 // speed comes last, so the measurement that matters most is the newest at the write
 Findings Operation::find() {
     Findings f;
+    f.asked_ms = now_ms();
     f.function = read(Question::data(stability, function_id));
     // the way back to all-wheel drive does not wait for the transfer case
     if (!on_ || f.function.byte(3) == 1) f.request = read(Question::data(transfer_case, request_id));
@@ -110,7 +111,7 @@ std::string Operation::run() {
     if (!outcome.empty()) return outcome;
     if (const char* reason = obstacle(on_, hybrid_, findings))
         return std::string(reason) == "already" ? "already" : std::string("blocked-") + reason;
-    const uint64_t stale_ms = findings.oldest() + fresh_ms;
+    const uint64_t stale_ms = findings.asked_ms + fresh_ms;
     write_until_ms = stale_ms < until_ms_ ? stale_ms : until_ms_;
     // the answer may come after the last moment for sending
     const Answer answer = ask(Question::set(stability, function_id, on_), now_ms() + Tunnel::pending_ms, &mayWrite);

@@ -49,7 +49,10 @@ public:
     }
     const char* const* task(uint64_t) { return control_.task(switch_program); }
     void speed(uint64_t, int kmh, bool valid) {
-        if (valid && kmh > 0) control_.cancel();
+        if (!valid || kmh <= 0) return;
+        moving_ = true;
+        control_.disarm();
+        control_.cancel();
     }
     bool cancelTask() const { return control_.cancelled(); }
     void taskEnded(uint64_t ms, bool ran) {

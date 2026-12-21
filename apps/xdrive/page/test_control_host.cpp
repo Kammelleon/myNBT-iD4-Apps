@@ -55,11 +55,11 @@ static void disarmed() {
     read(page, 51000, 1, 0x20);
     expect(page, 51000, Awd, "", On, Both);
     page.press(1, 51100);
-    live.valid = SPORT_KMH;
-    live.kmh = 1;
-    expect(page, 51200, Awd, "", On, Both);
+    // the car rolls between two passes of the page
+    page.speed(52190, 1, true);
     page.press(1, 52200);
     assert(!page.task(52200));
+    read(page, 52205, 1, 0x20);
     expect(page, 52210, Awd, "Stop the car first.", On, Both);
     live = SportData();
     expect(page, 60000, "No xDrive data.", "Stop the car first.", Neither, Dark);
