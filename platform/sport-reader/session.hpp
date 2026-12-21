@@ -20,6 +20,9 @@ public:
         return phase_ == kReady && status_ == kOk && due_ms_ > now_ms ? due_ms_ - now_ms : 0;
     }
 
+    // a request is out and its answer has not come yet
+    bool waiting() const { return phase_ == kReading && status_ == kOk && (sending_ || !received_); }
+
     const Event& event() const { return event_; }
 
     void fail(Status status, const char* error) {

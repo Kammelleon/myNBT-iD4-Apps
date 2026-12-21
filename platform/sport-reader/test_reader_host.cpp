@@ -116,8 +116,11 @@ void testStops() {
     failed.receive(negative, sizeof negative, 1060);
     assert(failed.status() == kLink && !failed.queue(kAll, 5000));
     s.restrictTo(kIdle);
+    // a reader that is to end waits for the answer to a request that is out
     s.sent(true, 1020);
+    assert(s.waiting() && !failed.waiting() && !timeout.waiting());
     s.receive(rpm, sizeof rpm, 1111);
+    assert(!s.waiting());
     assert(!s.take(out, 1150) && !out.time_ms[kRpm] && s.status() == kOk);
     assert(s.queue(kAll, 1500));
     s.restrictTo(kIdle);

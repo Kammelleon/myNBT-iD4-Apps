@@ -70,6 +70,16 @@ long long Transport::idleMs() {
     return session_.idleMs(nowMs());
 }
 
+void Transport::settle() {
+    for (;;) {
+        {
+            Guard guard(lock_);
+            if (!session_.check(nowMs()) || !session_.waiting()) return;
+        }
+        usleep(10000);
+    }
+}
+
 Status Transport::settled(Event& event) {
     Guard guard(lock_);
     if (session_.status() == kOk && (most_.state() != most::kUp || most_.deviceId() != device_))

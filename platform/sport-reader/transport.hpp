@@ -25,6 +25,8 @@ public:
     Status settled(Event& event);
     // the wait before the next read may go, or 0 while one is in flight
     long long idleMs();
+    // the last request is answered or given up; the tunnel cannot tell a late answer from the next program's
+    void settle();
 
 private:
     static void link(nbt::most::LinkState state, void* self);
