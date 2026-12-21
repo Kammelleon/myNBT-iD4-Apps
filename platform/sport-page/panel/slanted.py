@@ -29,6 +29,11 @@ def m_color(t):
     return RED
 
 
+# light blue to blue only, where a high value is no warning
+def cool(t):
+    return mix(LIGHT, BLUE, t)
+
+
 def text_width(text, size, weight="Medium", spacing=0):
     face = font(size * FINE, weight)
     return (sum(face.getlength(char) + spacing * FINE for char in text) - spacing * FINE) / FINE
