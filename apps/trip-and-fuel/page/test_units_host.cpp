@@ -77,6 +77,18 @@ static void scales() {
     }
 }
 
+// less than a litre an hour keeps its digit after the point
+static void idling() {
+    Values v = Values();
+    v.counter.push("{\"consumption\":0}", 1000);
+    v.counter.push("{\"consumption\":222}", 2000);
+    v.counter.push("{\"consumption\":444}", 3000);
+    SportData d = {0, 0, 0, 0, 0, SPORT_KMH};
+    Models m(v, d, units::metric_units());
+    assert(v.counter.tenths(d) == 8 && m.at(47) == 55120);
+    assert(m.at(52) == 55179 && m.at(53) == 55199);
+}
+
 static void conversions() {
     assert(economy(0, per_100km, mpg_us) == max_tenths && economy(0, mpg_us, per_100km) == 0);
     assert(economy(0, mpg_us, mpg_uk) == 0 && economy(0, km_per_litre, mpg_us) == 0);
@@ -108,6 +120,7 @@ static void tankWarning() {
 int main() {
     tankWarning();
     scales();
+    idling();
     american();
     reportedInOtherUnits();
     conversions();

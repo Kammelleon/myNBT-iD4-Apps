@@ -38,7 +38,7 @@ struct Models : Readings {
         at(47) = moving ? 55116 + u.consumption : 55120 + (gallons(u) ? int(u.consumption) : 0);
         at(48) = compare ? 55124 + level(mean, 200, dial::count) : 55123;
         const int value = moving ? economy(rate, per_100km, unit) : volume(rate, u);
-        centered(51, 55179, 4, value < 10 ? 10 : value, rate >= 0);
+        centered(51, 55179, 4, value < 10 ? 10 + value : value, rate >= 0);  // the 1 becomes a 0
         if (rate < 0) return;
         if (value < 10) at(52) = 55179;
         at(value < 100 ? 53 : value < 1000 ? 57 : 54) += 12;
