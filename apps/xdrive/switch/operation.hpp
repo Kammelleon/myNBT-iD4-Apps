@@ -7,7 +7,7 @@
 #include <string>
 
 namespace xdrive {
-enum { gap_ms = 50, read_back_ms = 3000 };
+enum { gap_ms = 50, settle_ms = 700 };
 
 // the page gave this up: the car moves or the page was left; it counts until the write leaves
 extern volatile int cancelled;

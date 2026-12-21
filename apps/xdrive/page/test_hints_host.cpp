@@ -32,6 +32,25 @@ static void already() {
     expect(page, 101500, Rwd, "", Off, Rear);
 }
 
+// the page's own readings settle a change the program could not confirm
+static void unconfirmed() {
+    XDrive page;
+    page.enter();
+    page.expire(140000);
+    identify(page, 140001);
+    read(page, 141000, 0, 0x28);
+    expect(page, 141000, Rwd, "", Off, Rear);
+    page.press(0, 141100);
+    assert(page.task(141100));
+    outcome("141100", "unconfirmed");
+    page.taskEnded(142000, true);
+    identify(page, 142100);
+    read(page, 142500, 1, 0xE0);
+    expect(page, 142500, "Start the engine.", "The change is not confirmed.", On, Dark);
+    read(page, 143000, 1, 0x20);
+    expect(page, 143000, Awd, "", On, Both);
+}
+
 // a press the page cannot act on yet, or at all, is answered in both layouts
 static void tooEarly() {
     XDrive page;
@@ -40,6 +59,15 @@ static void tooEarly() {
     page.press(0, 110100);
     expect(page, 110200, "Checking...", "Wait for the check to finish.", Neither, Dark);
     assert(!strcmp(page.text(2), "Not now") && !page.task(110200));
+    identify(page, 110300);
+    read(page, 110700, 1, 0x20);
+    expect(page, 110700, Awd, "", On, Both);
+    assert(!strcmp(page.text(2), "AWD"));
+    page.enter();
+    page.expire(115000);
+    page.didRefused(Lmv);
+    page.press(0, 115100);
+    expect(page, 115200, "Checking...", "A control unit did not answer.", Neither, Dark);
     page.enter();
     page.expire(120000);
     identify(page, 120001, 0x0F2100);
@@ -60,6 +88,7 @@ static void tooEarly() {
 
 int main() {
     already();
+    unconfirmed();
     tooEarly();
     unlink(RAM3_XDRIVE_OUTCOME);
     puts("xDrive hints passed");

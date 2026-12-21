@@ -120,6 +120,7 @@ S="$XDRIVE/switch"
 g++ -std=c++11 $F -I"$ROOT/platform/most-dsi" "$S/test_conditions_host.cpp" "$S/exchange.cpp" -o test_conditions
 run test_conditions
 g++ -std=c++11 $F -I"$ROOT/platform/most-dsi" -pthread "$S/test_operation_host.cpp" "$S/operation.cpp" \
-    "$S/tunnel.cpp" "$S/tunnel_events.cpp" "$S/exchange.cpp" -o test_operation
-run test_operation 2> operation.log || { cat operation.log; exit 1; }
+    "$S/tunnel.cpp" "$S/tunnel_events.cpp" "$S/exchange.cpp" "$ROOT/platform/most-dsi/most/client.cpp" -o test_operation
+run test_operation > operation.log 2>&1 || { cat operation.log; exit 1; }
+tail -1 operation.log
 echo "all host tests passed"

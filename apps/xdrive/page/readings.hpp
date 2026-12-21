@@ -17,6 +17,7 @@ struct Readings {
 
     bool has(unsigned i) const { return (present & (1u << i)) != 0; }
     bool identified() const { return (present & identities) == identities; }
+    bool unidentifiable() const { return (refused & identities) != 0; }
     bool supported() const { return identified() && xdrive::supported(value[Dsc], value[Lmv], value[Egs]); }
 
     unsigned wanted() const {
@@ -34,7 +35,9 @@ struct Readings {
 
     void accept(unsigned i, unsigned raw, uint64_t ms) {
         if (i >= Count || !ms || ms <= stamp[i] || !(wanted() & (1u << i))) return;
-        if (i < Function && (!raw || raw > 0xFFFFFF)) return reject(i);
+        // a fourth byte after an index does not belong to it
+        if (i < Function && raw > 0xFFFFFF) raw >>= 8;
+        if (i < Function && !raw) return reject(i);
         value[i] = raw;
         stamp[i] = ms;
         present |= 1u << i;

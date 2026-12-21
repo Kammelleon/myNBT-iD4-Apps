@@ -87,13 +87,13 @@ bool findTunnel(const uint8_t* p, size_t size, unsigned& target) {
     return true;
 }
 
-// three bytes, which some units send with leading zeros
+// three bytes; some units put zeros in front or another byte behind them
 unsigned softwareIndex(const Answer& answer) {
     const size_t size = answer.uds.size();
     if (answer.state != answered || size < 6 || size > 10) return 0;
-    for (size_t i = 3; i + 3 < size; ++i)
-        if (answer.uds[i]) return 0;
-    const unsigned index = (answer.byte(size - 3) << 16) | (answer.byte(size - 2) << 8) | answer.byte(size - 1);
+    size_t first = 3;
+    while (first + 3 < size && !answer.uds[first]) ++first;
+    const unsigned index = (answer.byte(first) << 16) | (answer.byte(first + 1) << 8) | answer.byte(first + 2);
     return index == 0xFFFFFF ? 0 : index;
 }
 }

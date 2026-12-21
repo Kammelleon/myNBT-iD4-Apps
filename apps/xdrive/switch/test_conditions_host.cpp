@@ -114,8 +114,10 @@ static void answers() {
     assert(refusal.state == refused && refusal.code == 0x22 && decode(q, no, sizeof no).state == stray);
     const uint8_t later[] = {0xF0, 0x63, 0x7F, 0x31, 0x78}, busy[] = {0xF0, 0x63, 0x7F, 0x31, 0x21};
     assert(decode(q, later, 5).state == pending && decode(q, busy, 5).state == tunnel_refused);
-    const uint8_t index[] = {0x62, 0xF1, 0x50, 0x0F, 0x1B, 0xD0}, wide[] = {0x62, 0xF1, 0x50, 1, 0x0F, 0x1B, 0xD0};
-    assert(softwareIndex(good(index)) == 0x0F1BD0 && !softwareIndex(good(wide)) && !softwareIndex(Answer()));
+    const uint8_t index[] = {0x62, 0xF1, 0x50, 0x0F, 0x1B, 0xD0}, wide[] = {0x62, 0xF1, 0x50, 0, 0x0F, 0x1B, 0xD0};
+    const uint8_t longer[] = {0x62, 0xF1, 0x50, 0x0F, 0x1B, 0xD0, 7};
+    assert(softwareIndex(good(index)) == 0x0F1BD0 && softwareIndex(good(wide)) == 0x0F1BD0 &&
+           softwareIndex(good(longer)) == 0x0F1BD0 && !softwareIndex(Answer()));
     const nbt::most::Msg m = frame(Question::set(stability, 0xDBE1, 0), 0x1004);
     const uint8_t sent[] = {0x63, 0xF0, 0x31, 1, 0x0F, 0x0B, 0x29, 0, 4, 0x2E, 0xDB, 0xE1, 0};
     assert(m.data == Bytes(sent, sent + sizeof sent) && m.dst == 0x1004 && m.fblock == 6 && m.inst == 0xF0);

@@ -42,55 +42,56 @@ static std::vector<uint8_t> reply(uint8_t unit, const uint8_t* q) {
     return r;
 }
 
-namespace nbt {
-DsiClient::DsiClient() : gate_(NULL), withheld_(false) {}
-namespace most {
-static Handler handler;
-static void* handled;
-Client::Client() {}
-bool Client::setInfoTap(InfoTapCb cb, void* user) { infoTap_ = cb; infoTapUser_ = user; return true; }
-bool Client::addLinkListener(LinkCb cb, void* user) { listeners_[0].cb = cb; listeners_[0].user = user; return true; }
 static bool lose_route;
-bool Client::addDevCtrl(uint16_t key) { return key == 0x06F0; }
-bool Client::addRoute(uint8_t, int, int, int, Handler h, void* user) { handler = h; handled = user; return true; }
-unsigned Client::deviceId() const { return 0x2063; }
-LinkState Client::state() const { return kUp; }
-bool Client::start(const char*) {
-    const uint8_t registry[] = {1, 0, 0, 0, 4, 0x10, 0xF0, 6};
-    infoTap_(kAttrRegistry, registry, sizeof registry, infoTapUser_);
-    listeners_[0].cb(kUp, listeners_[0].user);
+
+// the head unit's MOST server in place of the DSI library, so the real client registers and sends
+namespace nbt {
+using namespace most;
+DsiClient::DsiClient()
+    : attached_(false), attachedCb_(NULL), dataCb_(NULL), user_(NULL), gate_(NULL), withheld_(false) {}
+void DsiClient::putString(std::vector<uint8_t>&, const char*) {}
+bool DsiClient::setNotification(uint32_t) { return passes(); }
+void DsiClient::setCallbacks(AttachedCb a, DataCb d, void* user) {
+    attachedCb_ = a;
+    dataCb_ = d;
+    user_ = user;
+}
+bool DsiClient::open(const char*, const char*, int, int) {
+    attachedCb_(this, user_);
     return true;
 }
-bool Client::send(const Msg& m) {
-    // the driver changes their mind after the program looked, as the message is about to leave
-    if (m.data[9] == 0x2E && car.cancel_in_send) cancelled = 1;
-    if (m.data[9] == 0x2E && lose_route) {
-        const uint8_t moved[] = {1, 0, 0, 0, 5, 0x10, 0xF0, 6};
-        infoTap_(kAttrRegistry, moved, sizeof moved, infoTapUser_);
-    }
-    if (!dsi_.passes()) return false;
+bool DsiClient::sendRequest(uint32_t id, const std::vector<uint8_t>& p) {
+    const uint8_t client[] = {7, 0, 0, 0, 0x63, 0x20}, tunnel[] = {1, 0, 0, 0, 4, 0x10, 0xF0, 6};
+    const uint8_t moved[] = {1, 0, 0, 0, 5, 0x10, 0xF0, 6};
+    Msg m;
+    const bool asked = id == kReqProcessMessage && parseMessage(&p[4], p.size() - 4, m);
+    const bool write = asked && m.data[9] == 0x2E;
+    // the driver changes their mind, or the tunnel its address, as the message is about to leave
+    if (write && car.cancel_in_send) cancelled = 1;
+    if (write && lose_route) dataCb_(this, 0, kAttrRegistry, 0, moved, sizeof moved, user_);
+    if (!passes()) return false;
+    if (id == kReqRegisterClient) dataCb_(this, 0, kInfoClientResponse, 0, client, sizeof client, user_);
+    if (id == kReqRegisterDevCtrls) dataCb_(this, 0, kAttrRegistry, 0, tunnel, sizeof tunnel, user_);
+    if (!asked) return true;
     if (car.delay_ms) usleep(car.delay_ms * 1000);
     const std::vector<uint8_t> uds = reply(m.data[6], &m.data[9]);
-    const unsigned id = m.data[9] == 0x22 ? (m.data[10] << 8) | m.data[11] : 0;
-    if ((m.data[9] == 0x2E && car.mute_write) || (id && id == car.mute)) return true;
-    if (id == 0xDBE1 && car.mute_after && car.writes) return true;
-    if (id && id == car.pending) {
-        const uint8_t later[] = {0xF0, 0x63, 0x7F, 0x31, 0x78};
-        const View wait = {0, 1, 0, 0x2063, 0x1004, 6, 0xF0, 0x050, 0xC, 0, later, sizeof later, 0};
-        handler(wait, handled);
-        return true;
-    }
+    const unsigned did = m.data[9] == 0x22 ? (m.data[10] << 8) | m.data[11] : 0;
+    if ((write && car.mute_write) || (did && did == car.mute)) return true;
+    if (did == 0xDBE1 && car.mute_after && car.writes) return true;
+    const uint8_t later[] = {0xF0, 0x63, 0x7F, 0x31, 0x78};
     const uint8_t routine[] = {0xF0, 0x63, 0x71, 1, 0x0F, 0x0B, m.data[6], 0, uint8_t(uds.size())};
-    std::vector<uint8_t> all(routine, routine + sizeof routine);
-    all.insert(all.end(), uds.begin(), uds.end());
-    View view = {0, 1, 0, 0x2063, 0x1004, 6, 0xF0, 0x050, 0xC, 0, &all[0], all.size(), 0};
+    m.data.assign(routine, routine + sizeof routine);
+    m.data.insert(m.data.end(), uds.begin(), uds.end());
+    if (did && did == car.pending) m.data.assign(later, later + sizeof later);
+    m.varTag = 2;
+    m.src = 0x1004;
+    m.opType = kOpStatus;
     // an answer for someone else, then the one that belongs to the question
-    view.dst = 0x2064;
-    handler(view, handled);
-    view.dst = 0x2063;
-    handler(view, handled);
+    for (m.dst = 0x2064; m.dst >= 0x2063; --m.dst) {
+        const std::vector<uint8_t> message = buildMessage(m);
+        dataCb_(this, 0, kInfoMessage, 0, &message[0], message.size(), user_);
+    }
     return true;
-}
 }
 }
 #endif

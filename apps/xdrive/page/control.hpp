@@ -12,13 +12,13 @@ public:
     enum { deadline_ms = 5000, confirm_from_ms = 1000, confirm_to_ms = 10000, hint_ms = 15000 };
 
     Control() : armed_(0), hinted_(0), hint_(""), wanted_(false), start_(false), busy_(false),
-                cancelled_(false), refused_(false), id_(), until_(), args_(), claimed_(unclear) {}
+                cancelled_(false), kind_(none), id_(), until_(), args_(), claimed_(unclear) {}
 
     bool busy() const { return start_ || busy_; }
     bool armed() const { return armed_ != 0; }
     const char* hint() const { return hint_; }
     // the hint says why nothing changed, not that nothing had to
-    bool refused() const { return refused_; }
+    bool refused() const { return kind_ == refusal || kind_ == waiting; }
 
     void reset() { *this = Control(); }
 
@@ -38,15 +38,16 @@ public:
         const uint64_t armed = expired(now) ? 0 : armed_;
         armed_ = 0;
         if (!car.supported()) {
-            // the headline says that the car is not supported; beside the split screen there is only the short word
-            say(car.identified() ? "" : "Wait for the check to finish.", now);
-            refused_ = true;
+            // the headline already tells that a car is not supported; the short word beside the split screen does not
+            const bool ended = car.identified() || car.unidentifiable();
+            say(car.identified() ? "" : ended ? "A control unit did not answer." : "Wait for the check to finish.", now,
+                ended ? refusal : waiting);
             return "not supported";
         }
-        if (moving) return say("Stop the car first.", now), "car moves";
+        if (moving) return say("Stop the car first.", now, refusal), "car moves";
         if (car.drive() == (on ? all_wheels : rear_wheels)) {
             claimed_ = car.drive();
-            say(outcomeText("already", on), now, false);
+            say(outcomeText("already", on), now, claim);
             return "already";
         }
         if (!on && (!armed || now - armed < confirm_from_ms)) {
@@ -69,10 +70,12 @@ public:
 
     // a state that changes under the driver's hand asks for a new decision
     void disarm() { armed_ = 0; }
-    // "already" holds only while the readings do not say otherwise; settled: they had the time to come
+    // A hint goes when the readings overtake it. settled: they had the time to come.
     void check(const Readings& car, bool settled) {
-        if (refused_ || !*hint_) return;
-        if (car.complete() ? car.drive() != claimed_ : settled) say("", 0);
+        const bool fits = car.drive() == claimed_;
+        if ((kind_ == waiting && (car.identified() || car.unidentifiable())) ||
+            (kind_ == claim && (car.complete() ? !fits : settled)) || (kind_ == doubt && car.complete() && fits))
+            say("", 0);
     }
 
     // the arguments of the run a press asked for, once
@@ -95,22 +98,27 @@ public:
         else strcpy(outcome, cancelled_ ? "cancelled" : "busy");
         busy_ = cancelled_ = false;
         claimed_ = wanted_ ? all_wheels : rear_wheels;
-        say(outcomeText(outcome, wanted_), now, strcmp(outcome, "already") != 0);
+        const char* text = outcomeText(outcome, wanted_);
+        const bool written = !strcmp(outcome, "unconfirmed") || !strcmp(outcome, "none");
+        say(text, now, !*text ? none : !strcmp(outcome, "already") ? claim : written ? doubt : refusal);
         return outcome;
     }
 
 private:
     bool expired(uint64_t now) const { return armed_ && now - armed_ > confirm_to_ms; }
 
-    void say(const char* text, uint64_t now, bool refused = true) {
-        refused_ = refused && *text;
+    enum Kind { none, claim, doubt, refusal, waiting };
+
+    void say(const char* text, uint64_t now, Kind kind = none) {
+        kind_ = kind;
         hint_ = text;
         hinted_ = now;
     }
 
     uint64_t armed_, hinted_;
     const char* hint_;
-    bool wanted_, start_, busy_, cancelled_, refused_;
+    bool wanted_, start_, busy_, cancelled_;
+    Kind kind_;
     char id_[24], until_[24];
     const char* args_[5];
     Drive claimed_;

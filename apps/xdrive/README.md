@@ -36,9 +36,9 @@ each question once. One failed check or missing answer means that nothing is sen
 | Less than 5 seconds since the press | yes | yes |
 
 Leaving the page, a fault of the page, a road speed above zero or, for Off, a press on **On** cancels a change that
-has not left yet; one that has left cannot be called back. Unless DSC refuses it, the program then reads DSC and the
-transfer case for up to 3 seconds. When they do not agree on the new state, or one does not answer, the page says
-**The change is not confirmed.** Look at the state before trying again.
+has not left yet; one that has left cannot be called back. Unless DSC refuses it, the program then waits 0.7 seconds
+and reads DSC and the transfer case once. When they do not show the new state, the page says **The change is not
+confirmed.** until its own readings do. Look at the state before trying again.
 
 BMW describes the function as valid for the **current ignition cycle**, so xDrive should be on again after the
 ignition was off. This has not been confirmed on a car. The state on the page tells. Switch xDrive on before

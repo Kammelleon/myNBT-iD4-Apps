@@ -37,7 +37,6 @@ bool Tunnel::mayLeave() {
 
 bool Tunnel::open(uint64_t until_ms) {
     only = this;
-    client_.setGate(&mayLeave);
     pthread_t thread;
     if (!client_.setInfoTap(&registry, this) || !client_.addLinkListener(&link, this) ||
         !client_.addDevCtrl((tunnel_block << 8) | tunnel_instance) ||
@@ -98,7 +97,10 @@ bool Tunnel::send() {
         }
         phase_ = sending;
     }
+    // only for this message: the client's own registration goes through the same way
+    client_.setGate(&mayLeave);
     const bool ok = client_.send(message);
+    client_.setGate(NULL);
     Guard guard(lock_);
     if (!ok && client_.withheld() && phase_ == sending) settle(Answer(withheld));
     else if (!ok) broken_ = true;
