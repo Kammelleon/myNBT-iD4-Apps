@@ -2,6 +2,7 @@
 // the driver's presses and the one program of a screen that takes the diagnostic tunnel over from the reader
 #include "platform/sport-page/page.hpp"
 #include "platform/sport-page/launch.hpp"
+#include "platform/sport-page/cds.hpp"
 
 namespace sport_page {
 namespace {
@@ -59,9 +60,18 @@ bool Page::runTask(uint64_t now) {
     return true;
 }
 
-// also right after a new speed, because the program may be about to send
 void Page::checkTask() {
     if (taskPhase_ == task_runs && screen_.cancelTask()) end(task_);
+}
+
+// The first reply after a timeout or a new visit is not shown, because nobody knows which question it answers. That the
+// car rolls still counts, and at once, because the program may be about to send.
+void Page::watchMotion(const char* text, uint64_t now) {
+    Sample heard[5] = {};
+    cds::accept(speed, text, heard, now);
+    if (!heard[speed].stamp || heard[speed].value <= 0) return;
+    screen_.moves(now);
+    checkTask();
 }
 
 // the reader starts again at once and may ask everything again

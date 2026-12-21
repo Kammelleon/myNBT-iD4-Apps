@@ -22,7 +22,7 @@ using page_runtime::simulated_ms;
 static const char* const args[] = {"program", "off", 0};
 
 struct Panel : Screen {
-    unsigned pressed, results, unrun;
+    unsigned pressed, results, unrun, rolls;
     bool wants, cancels;
     unsigned readings() const { return SPORT_KMH; }
     unsigned first() const { return 32; }
@@ -35,6 +35,7 @@ struct Panel : Screen {
     void press(unsigned i, uint64_t) { pressed = i + 1; wants = true; }
     const char* const* task(uint64_t) { const bool now = wants; wants = false; return now ? args : 0; }
     bool cancelTask() const { return cancels; }
+    void moves(uint64_t) { ++rolls; }
     void taskEnded(uint64_t, bool ran) { ++results; unrun += !ran; }
 };
 
@@ -64,6 +65,10 @@ static void visits(const Panel& panel) {
     const unsigned before = ended;
     bmw::setFocus(false);
     assert(ended == before + 1);
+    // the first report of a new visit is not shown, but a rolling car counts
+    const unsigned rolls = panel.rolls;
+    bmw::sample(4, true);
+    assert(panel.rolls == rolls + 1);
     step();
     bmw::setFocus(true);
     step();
@@ -129,7 +134,9 @@ int main() {
     // a new speed stops the program at once, without waiting for the next pass
     panel.cancels = true;
     bmw::sample(3, true);
-    assert(ended == 2);
+    assert(ended == 2 && panel.rolls == 1);
+    bmw::sample(0, true);
+    assert(panel.rolls == 1);
     panel.cancels = taskRunning = false;
     step();
     assert(panel.results == 1);

@@ -33,6 +33,8 @@ public:
     // a short program in the app's folder that the page starts once per visit, after the first panel
     virtual const char* program() const { return 0; }
     virtual void speed(uint64_t, int, bool) {}
+    // any report of a rolling car, also one that comes too late to be shown as the speed
+    virtual void moves(uint64_t) {}
     virtual void expire(uint64_t) {}
     // a screen that times a run asks CDS for a steady speed more often
     virtual bool timing() const { return false; }
