@@ -69,9 +69,7 @@ private:
     void askUnits(uint64_t now_ms);
     void unsubscribeUnits();
     void tickUnits();
-    void updateLabels(const units::Choice& choice);
     void setVisible(bool visible);
-    template<class Value> bool update(unsigned model, const Value& value);
     void sample();
     page_values::Changes updateDials(const page_values::Display& display, const page_values::Changes& changed);
     void recordDials(const page_values::Display& display, const page_values::Changes& changed,
@@ -108,8 +106,7 @@ private:
     UnitChoice unit_choices_[units::modes];
     units::Mode unit_mode_;
     units::Car car_;
-    units::Choice units_, labels_;
-    bool labeled_;
+    units::Choice units_;
 };
 }
 #endif

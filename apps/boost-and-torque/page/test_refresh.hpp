@@ -100,18 +100,17 @@ static void testRefresh() {
     assert(subscriptions == 2 && page_guard::absent("attempt") && !page_guard::absent("proven"));
     focusPage(true);
     dispatch();
-    // two dials of three models each, then the two captions and ten scale numbers once
-    assert(updates == 18 && page_reader::starts == 1);
+    assert(updates == 47 && page_reader::starts == 1);
     assert(unlink("want") == 0);
     dispatch();
-    assert(!page_guard::absent("want"));
+    assert(!page_guard::absent("want") && updates == 47);
     focusPage(false);
     assert(page_guard::absent("drawing") && page_guard::absent("want"));
     usleep(250000);
     assert(!nextTask());
     focusPage(true);
     dispatch();
-    assert(updates == 24);
+    assert(updates == 94);
     assert(mkdir("stop", 0700) == 0);
     dispatch();
     assert(page_guard::absent("want"));

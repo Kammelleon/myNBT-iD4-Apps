@@ -11,10 +11,10 @@ static void hotWater() {
     d.coolant = 118;
     d.oil = 76;
     v.show(160000, d);
-    assert(v.ids[20] == 55044 && v.ids[21] == 55209);
+    assert(v.ids[45] == 55171 && v.ids[46] == 55182);
     d.oil = 79;
     v.show(161000, d);
-    assert(v.ids[21] == 55200);
+    assert(v.ids[46] == 55173);
 }
 
 #endif

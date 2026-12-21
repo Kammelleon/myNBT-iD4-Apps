@@ -69,7 +69,7 @@ class Temperatures : public Screen {
 public:
     Temperatures() : fahrenheit(false) { enter(); }
     unsigned first() const { return ThermalPanel::start; }
-    unsigned count() const { return 36; }
+    unsigned count() const { return 57; }
     unsigned readings() const { return SPORT_COOLANT | SPORT_OIL; }
 
     void enter() {

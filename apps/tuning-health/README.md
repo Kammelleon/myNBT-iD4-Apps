@@ -7,19 +7,21 @@ Open **Vehicle information > Health** on Classic iDrive. The DIDs and scales com
 **Detect control units** finds in the Apps Manager, or that you choose there. Values the table lacks show as
 unavailable. Without a channels file the page uses the N55B30 MEVD17.2 values.
 
-![Health with all three comparisons on target](../../docs/images/tuning-health.png)
+![Health with sample readings](../../docs/images/tuning-health.png)
 
-The white marker shows the target. The 30 segments show the actual value. Both clip at the scale ends.
-The digits keep the full decoded range, from 10 up without decimals. A red bar and red difference flag a difference above the working
-tolerance in either direction. The thresholds are 0.15 bar for boost, 15 bar for rail pressure and 0.05 for
-lambda. **ON TARGET** requires all three comparisons within tolerance. **OUT OF TOLERANCE** requires all
-three available and at least one outside tolerance. The status stays blank while a comparison is incomplete.
+Each dial shows the actual value in the center and the target below it. A white leading blade shows the
+reading on a 36-blade scale. A red triangle on the rim marks the target. Both stop at the scale ends.
+Boost spans 0–2 bar (0–29 psi), rail pressure 0–200 bar and lambda 0.60–1.40. The numbers keep their
+decoded values beyond the scale. Boost and lambda use hundredths below 10 and whole units from 10 up.
 
-Temperature bars have 32 segments. They turn red at 60 °C for charge air, 150 °C for oil and 117 °C for
-coolant. These working thresholds do not establish safe operating limits.
+The actual number and signed difference turn red when the pair differs by more than 0.15 bar for boost,
+15 bar for rail pressure or 0.05 for lambda. Each comparison has its own warning, including in split screen.
+Split screen hides the differences and temperatures.
 
-With iDrive's split screen on, the three comparisons and the status stay. The differences and the temperatures are
-hidden.
+The temperature bars have 36 blades. The midpoint marks 40 °C for charge air and 90 °C for oil and coolant.
+The bar and number turn red at 60 °C for charge air, 150 °C for oil and 117 °C for coolant. These working
+thresholds do not establish safe operating limits. The page can show Fahrenheit and psi independently.
+The scales and thresholds use the original metric readings.
 
 ## Signals and precision
 
@@ -36,7 +38,7 @@ hidden.
 Boost subtracts cached ambient pressure and displays gauge pressure to 0.01 bar. Boost difference subtracts
 the two absolute pressures directly. For example, 1000 hPa ambient, 2200 hPa actual and 2250 hPa target display
 as 1.20 bar, 1.25 bar and −0.05 bar. All differences are calculated before rounding, so they can differ from
-subtraction of the display digits. At `4AB0` raw 65535, **max** marks the 2559.96 hPa absolute encoding ceiling.
+subtraction of the display digits. At `4AB0` raw 65535, **MAX** marks the 2559.96 hPa absolute encoding ceiling.
 The difference then compares actual with that ceiling. The true request may be higher.
 
 The displayed precision describes rounding. Signal accuracy depends on the DME, sensors, calibration and filtering.

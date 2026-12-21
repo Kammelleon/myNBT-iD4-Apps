@@ -12,72 +12,59 @@ using namespace page_test;
 void changes() {
     const Display before = display(boost_sample, torque_sample);
     const Display after = display("2 50000 19712 50000 25600\n", "3 50000 387\n");
-    expect(after.dials[boost], 55011, "0.54");
+    expect(after.dials[boost], 13, 54);
     Shown shown;
     Changes changed = shown.compare(before);
-    assert(changed.images[boost] && changed.texts[boost]);
-    assert(changed.images[torque] && changed.texts[torque]);
-    shown.accept(before, changed);
+    for (unsigned i = 0; i < Display::count; ++i) assert(changed.images[i]);
+    shown.record(before, changed, changed);
+    assert(shown.complete(before));
     changed = shown.compare(after);
-    assert(!changed.images[boost] && changed.texts[boost]);
-    assert(!changed.images[torque] && !changed.texts[torque]);
+    for (unsigned i = 0; i < Display::count; ++i) assert(changed.images[i] == (i == 26));
     const Display stale = display(boost_sample, "2 47999 387\n");
-    expect(stale.dials[torque], 55000, "--");
     changed = shown.compare(stale);
-    assert(!changed.images[boost] && !changed.texts[boost]);
-    assert(changed.images[torque] && changed.texts[torque]);
-    changed.texts[torque] = false;
-    shown.accept(stale, changed);
-    assert(strcmp(shown.text(torque), "387") == 0);
+    assert(changed.images[10] && changed.images[22] && !changed.images[2] && !changed.images[26]);
+    Changes delivered = changed;
+    delivered.images[22] = false;
+    shown.record(stale, changed, delivered);
+    assert(!shown.complete(stale) && shown.compare(before).images[22]);
     changed = shown.compare(stale);
-    assert(!changed.images[torque] && changed.texts[torque]);
-    shown.accept(stale, changed);
-    assert(strcmp(shown.text(torque), "--") == 0);
-    changed = shown.compare(stale);
-    assert(!changed.images[torque] && !changed.texts[torque]);
-    changed = shown.compare(before);
-    assert(!changed.images[boost] && !changed.texts[boost]);
-    assert(changed.images[torque] && changed.texts[torque]);
-    const Display boost_stale = display("1 47999 19584 50000 25600\n", torque_sample);
-    shown.accept(before, changed);
-    changed = shown.compare(boost_stale);
-    assert(changed.images[boost] && changed.texts[boost]);
-    assert(!changed.images[torque] && !changed.texts[torque]);
-    // a torque image that reached one view only is sent again even when the value comes back
-    shown.forget(shown.compare(stale), Changes());
-    assert(shown.compare(before).images[torque]);
+    for (unsigned i = 0; i < Display::count; ++i) assert(changed.images[i] == (i == 22));
+    shown.record(stale, changed, changed);
+    assert(shown.complete(stale));
+    const Display empty = display("", "");
+    assert(empty.ids[23] == 55078 && empty.ids[25] == 55078);
+    for (unsigned i = 26; i < Display::count; ++i) assert(empty.ids[i] == 55079);
 }
 
 void retries() {
     const Display live = display(boost_sample, torque_sample);
-    const Display stale = display("1 47999 19584 50000 25600\n", torque_sample);
+    const Display stale = display("", torque_sample);
     Retries retries;
     Shown shown;
-    shown.accept(live, shown.compare(live));
-    Changes delivered = Changes();
+    shown.record(live, shown.compare(live), shown.compare(live));
     unsigned unconfirmed = 0;
     for (unsigned tick = 0; tick < 9; ++tick) {
         const Changes due = retries.due(stale, shown.compare(stale));
-        assert(due.images[boost] && due.texts[boost]);
+        assert(due.images[2] && due.images[26]);
+        Changes delivered = due;
+        delivered.images[2] = delivered.images[26] = false;
         retries.record(due, delivered, unconfirmed);
-        shown.accept(stale, delivered);
+        shown.record(stale, due, delivered);
     }
-    assert(unconfirmed == 2 && strcmp(shown.text(boost), "--") != 0);
+    assert(unconfirmed == 2 && !shown.complete(stale));
     for (unsigned tick = 0; tick < 8; ++tick) {
         const Changes due = retries.due(stale, shown.compare(stale));
-        assert(!due.images[boost] && !due.texts[boost]);
-        retries.record(due, delivered, unconfirmed);
+        assert(!due.images[2] && !due.images[26]);
+        retries.record(due, Changes(), unconfirmed);
     }
-    Changes due = retries.due(stale, shown.compare(stale));
-    assert(due.images[boost] && due.texts[boost]);
-    delivered.texts[boost] = true;
+    const Changes due = retries.due(stale, shown.compare(stale));
+    assert(due.images[2] && due.images[26]);
+    Changes delivered = due;
+    delivered.images[2] = false;
     retries.record(due, delivered, unconfirmed);
-    shown.accept(stale, delivered);
-    assert(strcmp(shown.text(boost), "--") == 0 && unconfirmed == 3);
-    assert(!retries.due(stale, shown.compare(stale)).images[boost]);
-    const Display other = display("2 50000 23040 50000 25600\n", torque_sample);
-    due = retries.due(other, shown.compare(other));
-    assert(due.images[boost] && due.texts[boost]);
+    shown.record(stale, due, delivered);
+    assert(unconfirmed == 3 && !retries.due(stale, shown.compare(stale)).images[2]);
+    assert(retries.due(live, shown.compare(live)).images[2]);
 }
 
 void first_display() {
