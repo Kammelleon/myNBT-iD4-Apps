@@ -66,6 +66,8 @@ for t in page/test_timer_host page/test_page_host; do
     echo "$t"
     run timer_test
 done
+g++ -std=c++11 $F -pthread "$TIMER/bars/test_bars_host.cpp" acceleration.o view.o finish.o -o timer_bars
+run timer_bars
 g++ -std=c++11 $F -pthread "$ROOT/apps/trip-and-fuel/page/test_trip_host.cpp" -o trip_test
 run trip_test
 g++ -std=c++11 $F -pthread "$ROOT/apps/trip-and-fuel/page/test_units_host.cpp" -o trip_units_test

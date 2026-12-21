@@ -15,6 +15,11 @@ The PC build renders Saira Condensed Bold and Medium under the
 
 ## What the page shows
 
+The optional [bar design](bars) builds with `build.py --design bars`. Both layouts follow the foreground run and
+show its time and current speed above a thin, 48-blade speed bar. The interval and scale change together. The
+full screen also shows all three last and best times, with best times in light blue. The speed trace, status
+messages and split-screen results described below belong to the default design.
+
 The large digits show elapsed seconds for the foreground run and hold the finished time. Road speed is the latest
 valid whole-km/h reading. The right column keeps the last and quickest completed times for each interval. The
 segmented strip shows progress through the displayed speed interval. The chart plots the sampled speed against
