@@ -10,14 +10,14 @@
 
 namespace sport_page {
 struct Timer : ImageSet<200, 251> {
-    void elapsed(unsigned ms, bool blank) {
+    void elapsed(unsigned ms, bool dash) {
         unsigned tenths = (ms + 50) / 100;
         if (tenths > 999) tenths = 999;
         const bool two = tenths >= 100;
-        at(221) = blank ? 55761 : 55750 + (two ? tenths / 100 : tenths / 10);
-        at(222) = blank || !two ? 55761 : 55750 + tenths / 10 % 10;
-        at(223) = blank || two ? 55772 : 55762 + tenths % 10;
-        at(224) = blank || !two ? 55772 : 55762 + tenths % 10;
+        at(221) = dash ? 55760 : 55750 + (two ? tenths / 100 : tenths / 10);
+        at(222) = dash || !two ? 55761 : 55750 + tenths / 10 % 10;
+        at(223) = dash || two ? 55772 : 55762 + tenths % 10;
+        at(224) = dash || !two ? 55772 : 55762 + tenths % 10;
     }
 
     void result(unsigned model, unsigned base, unsigned ms) {
@@ -49,7 +49,8 @@ struct Timer : ImageSet<200, 251> {
         at(203) = 55610 + scale;
         at(204) = 55616 + scale;
         const AccelerationRun& run = state.runs[index];
-        elapsed(state.armed ? 0 : run.elapsed_ms, !state.armed && run.phase == ACC_ABORTED);
+        const bool dash = !state.armed && (run.phase == ACC_WAITING || run.phase == ACC_ABORTED);
+        elapsed(state.armed ? 0 : run.elapsed_ms, dash);
         speed(state, data, lower, upper);
         for (unsigned i = 0; i < ACC_INTERVALS; ++i) {
             result(228+8*i, 55785, state.runs[i].last_ms);

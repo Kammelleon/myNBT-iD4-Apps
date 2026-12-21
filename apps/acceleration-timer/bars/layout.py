@@ -54,7 +54,7 @@ class Panel(SportPanel):
         self.place(202, 55604, 110, 0)
         self.place(203, 55610, 4, 299)
         self.bar(205, 55622, FULL)
-        for i, (image, column) in enumerate(((55750, 0), (55761, 1), (55762, 1), (55772, 2))):
+        for i, (image, column) in enumerate(((55760, 0), (55761, 1), (55772, 1), (55772, 2))):
             self.glyph(221+i, image, 8 + column*cell(ELAPSED), 206)
         for i in range(3):
             self.glyph(225+i, 55784 if i else 55783, 540-(i+1)*cell(SPEED), 206)

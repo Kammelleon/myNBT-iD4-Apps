@@ -24,7 +24,7 @@ The oldest active run gets the large timer. A completed run can hold it for one 
 run takes over.
 
 Use a closed course for performance runs. Hold zero speed for at least one sampled second to arm a launch.
-The timer shows 0.0 s when armed. The distance setting determines which intervals are timed.
+The large dash changes to 0.0 s when armed. The distance setting determines which intervals are timed.
 Switching between km/h and mph clears the results.
 
 * In km/h the page times 0–100, 100–200 and 80–120. Rolling runs start when speed crosses the lower limit.

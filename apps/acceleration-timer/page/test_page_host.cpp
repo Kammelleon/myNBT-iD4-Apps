@@ -41,7 +41,7 @@ static void timedRun() {
         advance(200);
     }
     bmw::dispatch();
-    assert(screen.state().armed && bmw::models[206] == 55763 && bmw::calls == 1);
+    assert(screen.state().armed && bmw::models[206] == 55763 && bmw::calls == 3);
     bmw::sample(10, true);
     bmw::dispatch();
     assert(bmw::models[204] == 55754 && bmw::models[209] == 55617);
@@ -56,15 +56,15 @@ static void timedRun() {
     advance(451);
     bmw::dispatch();
     assert(bmw::models[202] == 55750 && bmw::models[204] == 55762);
-    bmw::rejectModel = 202;
+    bmw::rejectModel = 207;
     bmw::rejected = 1;
-    bmw::sample(40, true);
+    bmw::sample(41, true);
     bmw::dispatch();
     assert(bmw::models[206] == 55773 && bmw::models[210] == 55620);
     for (unsigned i = 0; i < 2; ++i) bmw::dispatch();
     bmw::rejectModel = 0;
     bmw::dispatch();
-    assert(bmw::models[202] == 55740);
+    assert(bmw::models[202] == 55750 && bmw::models[207] == 55774);
     page.close();
 }
 

@@ -26,7 +26,7 @@ static void bars(Timer t, unsigned scale, unsigned lit) {
 static Timer drive() {
     AccelerationState state = AccelerationState();
     for (unsigned ms = 0; ms <= 1000; ms += 200) acceleration_sample(&state, ms, 0, true);
-    assert(state.armed && shown(state, 0).at(223) == 55762);
+    assert(state.armed && shown(state, 0).at(221) == 55750 && shown(state, 0).at(223) == 55762);
     for (unsigned n = 1; n <= 25; ++n) acceleration_sample(&state, 1000+200*n, 4*n, true);
     bars(shown(state, 100), 0, 48);
     for (unsigned n = 1; n <= 50; ++n) {
@@ -44,7 +44,7 @@ static Timer drive() {
     acceleration_sample(&state, 16400, 93, true);
     acceleration_expire(&state, 17051);
     Timer aborted = shown(state, 93);
-    assert(aborted.at(221) == 55761 && aborted.at(222) == 55761 && aborted.at(223) == 55772);
+    assert(aborted.at(221) == 55760 && aborted.at(222) == 55761 && aborted.at(223) == 55772);
     assert(aborted.at(224) == 55772 && aborted.at(244) == 55788 && aborted.at(248) == 55811);
     return t;
 }
@@ -68,6 +68,7 @@ int main() {
     Timer t;
     t.select(AccelerationState(), SportData());
     bars(t, 0, 0);
+    assert(t.at(221) == 55760 && t.at(222) == 55761 && t.at(223) == 55772 && t.at(224) == 55772);
     assert(t.at(225) == 55783 && t.at(231) == 55807 && t.at(235) == 55830);
     assert(shown(AccelerationState(), 351).at(225) == 55783);
     t.elapsed(9949, false);

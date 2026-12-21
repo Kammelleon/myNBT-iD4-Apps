@@ -10,14 +10,14 @@
 
 namespace sport_page {
 struct Timer : ImageSet<200, 248> {
-    void elapsed(unsigned ms, bool aborted) {
+    void elapsed(unsigned ms, bool dash) {
         unsigned tenths = (ms + 50) / 100;
         if (tenths > 999) tenths = 999;
         const bool two = tenths >= 100;
-        at(202) = aborted ? 55750 : 55740 + (two ? tenths / 100 : tenths / 10);
-        at(203) = aborted || !two ? 55751 : 55740 + tenths / 10 % 10;
-        at(204) = aborted || two ? 55762 : 55752 + tenths % 10;
-        at(205) = aborted || !two ? 55762 : 55752 + tenths % 10;
+        at(202) = dash ? 55750 : 55740 + (two ? tenths / 100 : tenths / 10);
+        at(203) = dash || !two ? 55751 : 55740 + tenths / 10 % 10;
+        at(204) = dash || two ? 55762 : 55752 + tenths % 10;
+        at(205) = dash || !two ? 55762 : 55752 + tenths % 10;
     }
 
     void result(unsigned model, unsigned base, unsigned ms) {
@@ -32,7 +32,8 @@ struct Timer : ImageSet<200, 248> {
         const AccelerationRun& run = state.runs[index];
         at(200) = 55600 + 3*state.imperial + index;
         at(201) = at(200) + 6;
-        elapsed(state.armed ? 0 : run.elapsed_ms, !state.armed && run.phase == ACC_ABORTED);
+        const bool dash = !state.armed && (run.phase == ACC_WAITING || run.phase == ACC_ABORTED);
+        elapsed(state.armed ? 0 : run.elapsed_ms, dash);
         const bool valid = (data.valid & SPORT_KMH) && data.kmh >= 0 && data.kmh <= ACC_MAX_KMH;
         const int speed = valid ? int(acceleration_speed(&state, data.kmh)) : 0;
         // the digits round once from km/h; the tenths of the bar would round a second time

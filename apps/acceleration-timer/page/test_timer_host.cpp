@@ -10,10 +10,11 @@ static void drive() {
     SportData d = SportData();
     AccelerationState state = AccelerationState();
     t.select(state, d);
-    assert(t.at(202) == 55740 && t.at(206) == 55773 && t.at(225) == 55785 && t.at(228) == 55797);
+    assert(t.at(202) == 55750 && t.at(204) == 55762);
+    assert(t.at(206) == 55773 && t.at(225) == 55785 && t.at(228) == 55797);
     for (unsigned ms = 0; ms <= 1000; ms += 200) acceleration_sample(&state, ms, 0, true);
     t.select(state, d);
-    assert(state.armed && t.at(204) == 55752 && t.at(209) == 55612);
+    assert(state.armed && t.at(202) == 55740 && t.at(204) == 55752 && t.at(209) == 55612);
     for (unsigned n = 1; n <= 25; ++n) acceleration_sample(&state, 1000+200*n, 4*n, true);
     t.select(state, d);
     assert(t.at(200) == 55600 && t.at(201) == 55606 && t.at(225) == 55780 && t.at(229) == 55803);

@@ -78,8 +78,8 @@ class Panel(SportPanel):
         for i in range(2):
             left = 8+i*cell(TIME)-MARGIN
             top = 210-self.images[55740].height
-            self.place(202+i, 55751 if i else 55740, left, top)
-            self.place(204+i, 55762 if i else 55752, left+cell(TIME), top)
+            self.place(202+i, 55751 if i else 55750, left, top)
+            self.place(204+i, 55762, left+cell(TIME), top)
         for i in range(3):
             self.place(206+i, 55774 if i else 55773, 534-(i+1)*cell(SPEED), 210-self.images[55763].height)
             for j, right in enumerate((880, 986)):

@@ -14,7 +14,7 @@ from layout_check import check_places, position
 from band import Band
 from slanted import LIGHT, m_color
 
-EMPTY = {200: 55600, 201: 55606, 202: 55740, 203: 55751, 204: 55752, 205: 55762, 206: 55773, 207: 55774, 208: 55774}
+EMPTY = {200: 55600, 201: 55606, 202: 55750, 203: 55751, 204: 55762, 205: 55762, 206: 55773, 207: 55774, 208: 55774}
 EMPTY.update({209+i: 55612+8*i for i in range(16)})
 for row in range(3):
     for column, base in enumerate((55775, 55798)):
