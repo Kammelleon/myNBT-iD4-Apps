@@ -25,13 +25,13 @@ function parseFunction(text) {
 const unread = new WeakSet();
 
 async function beforeRemoval(nbt, log) {
+  // the permission counts for one attempt, however it ends
+  const asked = unread.delete(nbt.transport);
   // without its switching program the app never switched anything off
   if (!await nbt.exists(paths.managedPath(SWITCH), '-f') || !await nbt.exists(paths.managedPath(paths.READER), '-f')) return;
   log('Reading whether xDrive is on ...');
   const { code, stdout, stderr } = await nbt.transport.execute(COMMAND, NO_INPUT);
   for (const line of stderr?.toString('latin1').split('\n').filter(Boolean).slice(-20) ?? []) log('nbt_sport: ' + line.trim());
-  // the permission counts for one attempt
-  const asked = unread.delete(nbt.transport);
   const state = code === 0 ? parseFunction(stdout.toString('latin1')) : null;
   if (state === 'on') return log('xDrive is on.');
   if (state === 'off') {

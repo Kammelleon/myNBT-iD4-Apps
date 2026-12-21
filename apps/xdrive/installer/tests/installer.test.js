@@ -143,7 +143,8 @@ test('xDrive stays installed while it is off, and an answer that is missing hold
   const execute = unit.execute.bind(unit);
   const lines = [];
   let answer;
-  unit.execute = (command, options) => command === COMMAND ? answer : execute(command, options);
+  unit.execute = (command, options) => command === COMMAND ?
+    typeof answer === 'function' ? answer() : answer : execute(command, options);
   const remove = () => app.beforeRemoval(remote, line => lines.push(line));
   const record = (raw, refused = 0) => ({ code: 0, stdout: Buffer.from(`S3 ${refused} 0 0 0 0 0 0 ${refused ? 0 : 900} ${raw} 0 0\n`) });
   // nothing to ask before the switching program is there
@@ -166,6 +167,11 @@ test('xDrive stays installed while it is off, and an answer that is missing hold
   await assert.rejects(remove(), /Turn the ignition on/);
   answer = record(0);
   await assert.rejects(remove(), /xDrive is off/);
+  answer = record(0, 8);
+  await assert.rejects(remove(), /Turn the ignition on/);
+  // so does an attempt that broke off
+  answer = async () => { throw new Error('Timeout'); };
+  await assert.rejects(remove(), /Timeout/);
   answer = record(0, 8);
   await assert.rejects(remove(), /Turn the ignition on/);
   assert.ok(lines.includes('nbt_sport: nbt_sport reader lock_failed'));
