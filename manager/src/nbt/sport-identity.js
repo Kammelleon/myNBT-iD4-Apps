@@ -64,14 +64,15 @@ function validDescription(data, menu) {
     for (const [key, id] of Object.entries(attrs)) {
       if (key === 'model' || key.endsWith('Model')) {
         const kind = tag === 'image' || key === 'imageModel' ? 'imageIdModel' :
-          tag === 'popupHmiState' ? 'raDataModel' :
+          // the page writes the title of a popup or takes it from its texts
+          tag === 'popupHmiState' ? ['raDataModel', 'textIdModel'] :
           tag === 'entryButton' || key === 'textModel' ? 'textIdModel' : key === 'targetModel' ? 'raIntModel' : null;
         references.push([id, kind]);
       }
     }
   }
   return app && !stack.length && models.size <= 240 &&
-    references.every(([id, kind]) => models.has(id) && (!kind || models.get(id) === kind));
+    references.every(([id, kind]) => models.has(id) && (!kind || [kind].flat().includes(models.get(id))));
 }
 
 // label: the app's name with its article, for errors; etch: its connector id; page: marks of its description;
