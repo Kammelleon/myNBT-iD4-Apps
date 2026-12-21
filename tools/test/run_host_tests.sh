@@ -114,7 +114,4 @@ XDRIVE="$ROOT/apps/xdrive"
 g++ -std=c++11 $F -pthread $DIDS -DSPORT_PAGE_RAW_LIMIT=0xFFFFFFFFu "$XDRIVE/page/test_status_host.cpp" \
     "$XDRIVE/reader/files.cpp" -o test_xdrive
 run test_xdrive
-g++ -std=c++11 $F -pthread $DIDS -DSPORT_PAGE_RAW_LIMIT=0xFFFFFFFFu "$XDRIVE/page/test_pound_feet_host.cpp" \
-    "$XDRIVE/reader/files.cpp" -o test_pound_feet
-run test_pound_feet
 echo "all host tests passed"

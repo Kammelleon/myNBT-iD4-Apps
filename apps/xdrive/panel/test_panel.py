@@ -18,59 +18,58 @@ PAYLOAD = ROOT / "build/xdrive/page/payload"
 
 def check():
     archive = PAYLOAD / "XDrive_ALL_Images.zip"
-    assert archive.stat().st_size < 300000
+    assert archive.stat().st_size < 100000
     with ZipFile(archive) as db:
-        assert len(db.namelist()) == 25 and db.testzip() is None
+        assert len(db.namelist()) == 3 and db.testzip() is None
         images = {int(Path(n).stem): Image.open(io.BytesIO(db.read(n))).convert("RGBA") for n in db.namelist()}
-    assert set(images) == set(range(55000, 55025))
-    for start, end, size in ((0, 2, (226, 340)), (2, 6, (420, 48)), (6, 10, (226, 48)), (10, 13, (554, 312)),
-                             (13, 25, (34, 64))):
-        assert {images[55000+i].size for i in range(start, end)} == {size}
-        assert len({images[55000+i].tobytes() for i in range(start, end)}) == end-start
-    assert images[55010].getbbox() is None and images[55024].getbbox() is None
+    assert set(images) == {55000, 55001, 55002} and {i.size for i in images.values()} == {(554, 312)}
+    assert images[55000].getbbox() is None
     # the front light adds to the rear one
-    rear, both = (images[i].getchannel("A") for i in (55011, 55012))
-    assert rear.getbbox() and both.getbbox() and both.histogram() != rear.histogram() and ImageChops.subtract(rear, both).getbbox() is None
+    rear, both = (images[i].getchannel("A") for i in (55001, 55002))
+    assert rear.getbbox() and both.histogram() != rear.histogram() and ImageChops.subtract(rear, both).getbbox() is None
     tree = ET.parse(PAYLOAD / "XDrive.xml")
     nodes = tree.findall(".//*[@id]")
     ids = [node.get("id") for node in nodes if node.tag != "property"]
     assert len(ids) == len(set(ids))
     models = {int(m.get("id")): int(m.get("imageId")) for m in tree.findall(".//imageIdModel")}
-    assert models.pop(30) == 56892
+    assert models.pop(30) == 56892 and models.pop(240) == 59414 and models == {200: 55000}
     # the car comes from the head unit, so it is the one model looked up outside the page's images
-    native = tree.find(".//imageIdModel[@id='240']")
-    assert models.pop(240) == 59414 and native.get("preinst") == "true"
     assert [m.get("id") for m in tree.findall(".//imageIdModel[@preinst='true']")] == ["30", "240"]
-    assert [models[i] for i in range(200, 210)] == [55000, 55002, 55006, 55008, 55010] + [55024]*2 + [55023]*3
     images[59414] = Image.new("RGBA", (554, 312))
-    models[240] = 59414
-    assert check_places(tree, models, images) == {240, *range(200, 210)}
+    assert check_places(tree, {200: 55000, 240: 59414}, images) == {200, 240}
     order = [int(node.get("model")) for node in tree.findall(".//image")]
-    assert order.index(240) < order.index(204)
+    assert order == [240, 200]
+    components = tree.find(".//toolbarHmiState/components")
+    native = [(c.tag, c.get("model")) for c in components if c.tag != "image"]
+    # xDrive over iDrive's own separator with On and Off on top, the drive below in grey
+    assert native == [("label", "250"), ("separator", None), ("radiobutton", "230"), ("radiobutton", "231"),
+                      ("label", "220")]
+    assert {m.get("id") for m in tree.findall(".//raDataModel")} >= {"220"}
+    assert {m.get("id") for m in tree.findall(".//raBoolModel")} >= {"230", "231"}
+    texts = {m.get("id"): m.get("textId") for m in tree.findall(".//textIdModel")}
+    assert [texts[str(250 + i)] for i in range(3)] == ["3", "4", "5"]
+    for node in components:
+        if node.tag != "image":
+            props = {p.get("id"): p.get("value") for p in node.find("properties").findall("property")}
+            assert props["1"] == str(node.get("model") != "220").lower() and props["10"] in ("2", "50")
+            assert props["2"] == "false" and props["3"] == "true"
+            assert position(node, "9", "0") == 400 and position(node, "9", "1") == 340
+            for layout, right in (("0", 1024), ("1", split_screen.WIDTH)):
+                assert 4 <= position(node, "20", layout) <= right + 4 - position(node, "9", layout)
     assert [b.get("action") for b in tree.findall(".//toolbarComponents/button")] == ["21"]
     return tree, images
 
 
-# the page's own images only: the car itself is not part of this repository
-def preview(tree, images, selected, split=False):
+# the page's own light only: the car and the texts come from the head unit
+def preview(images, light, split=False):
     screen = Image.new("RGBA", (split_screen.WIDTH if split else 1024, 374), "#070b10")
-    for node in tree.findall(".//image"):
-        model = int(node.get("model"))
-        x, y = (position(node, key, str(int(split))) for key in ("20", "21"))
-        if model != 240 and x != split_screen.HIDDEN:
-            screen.alpha_composite(images[selected[model-200]], (x-4, y-8))
+    screen.alpha_composite(images[light], (136 if split else 450, 31))
     return screen.convert("RGB")
-
-
-def number(text):
-    return [55013 + "0123456789- ".index(x) for x in text.rjust(5)]
 
 
 if __name__ == "__main__":
     tree, images = check()
     if "--preview" in sys.argv:
-        full = preview(tree, images, [55000, 55003, 55007, 55008, 55012] + number("986"))
-        full.save(ROOT / "docs/images/xdrive.png")
-        split = preview(tree, images, [55000, 55004, 55006, 55009, 55011] + number("0"), True)
-        split.save(ROOT / "build/xdrive/split.png")
-    print("xDrive full and split layouts and 25 installed images verified")
+        preview(images, 55002).save(ROOT / "docs/images/xdrive.png")
+        preview(images, 55001, True).save(ROOT / "build/xdrive/split.png")
+    print("xDrive full and split layouts, native controls and 3 installed images verified")

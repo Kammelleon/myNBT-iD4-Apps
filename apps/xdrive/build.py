@@ -16,7 +16,7 @@ NAME = "XDrive"
 sys.path.insert(0, str(ROOT / "tools/build"))
 sys.path.insert(0, str(ROOT / "platform/sport-page/panel"))
 sys.path.insert(0, str(HERE / "panel"))
-from layout import Panel
+from layout import Panel, TEXTS
 import qnx_toolchain as qnx
 from idrive_page import write_texts, build_images, build_library, write_symbols
 from session_log import build_session_log
@@ -35,7 +35,7 @@ def page(args, stage):
     write_symbols(library, nm, providers, stage / "symbols.txt")
     build_images(stage / f"{NAME}_ALL_Images.zip", Panel().generate(stage / f"{NAME}.xml"))
     shutil.copyfile(HERE / f"page/{NAME}.manifest", stage / f"{NAME}.manifest")
-    write_texts(stage / f"{NAME}_ALL_Texts.zip", ("xDrive", "xDrive"), stage / f"{NAME}.xml")
+    write_texts(stage / f"{NAME}_ALL_Texts.zip", ("xDrive", "xDrive", *TEXTS), stage / f"{NAME}.xml")
 
 
 def package(stage, folder):

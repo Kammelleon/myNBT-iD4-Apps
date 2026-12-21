@@ -1,52 +1,29 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# the NBT's own F11 render with the driven axles lit, the xDrive function and front axle torque
+# the NBT's own F11 render with the driven axles lit, beside iDrive's own label and radio buttons
 from pathlib import Path
+import xml.etree.ElementTree as ET
 
-from PIL import Image, ImageDraw
+from PIL import Image
 
-from draw import font, label, WHITE, GRAY, LIGHT
 from driveline import SIZE, lights
+import split_screen
 from sport_panel import Panel as SportPanel
 
 RENDER = 59414  # F11 Touring x-ray render in the head unit's images-vehicle.db, shown from there
-DIM = "#6f7883"
-HEADLINES = ("No xDrive data.", "All-wheel drive.", "Rear-wheel drive.", "Not supported in this car.")
-COLUMN = 226  # beside the car in split screen
+# texts after the menu entry and title; the units settings start at 90
+TEXTS = ("xDrive", "On", "Off")
+# label or radio button, its model, its fixed text, whether it stands out, and its full and split screen spot;
+# the drive below is a disabled label, which iDrive draws grey
+NATIVE = (("label", 250, "xDrive", True, (24, 16), (0, 16)),
+          ("separator", 260, None, True, (24, 62), (0, 62)),
+          ("radiobutton", 230, "On", True, (24, 70), (0, 70)),
+          ("radiobutton", 231, "Off", True, (24, 120), (0, 120)),
+          ("label", 220, None, False, (24, 196), (0, 176)))
+WIDTH, HEIGHT = (400, 340), 50
 
 
-def column(unit):
-    image = Image.new("RGBA", (COLUMN, 340))
-    label(image, "XDRIVE", 0, 96, 20, 2, GRAY)
-    label(image, "FRONT AXLE TORQUE", 0, 246, 20, 2, GRAY)
-    label(image, unit, 178, 318, 30 if unit == "Nm" else 26, 0, LIGHT)
-    return image
-
-
-def headlines():
-    face = font(36)
-    for text in HEADLINES:
-        image = Image.new("RGBA", (420, 48))
-        assert face.getlength(text) < 420
-        ImageDraw.Draw(image).text((0, 38), text, WHITE, font=face, anchor="ls")
-        yield image
-
-
-def row(text, chosen):
-    image = Image.new("RGBA", (COLUMN, 48))
-    draw = ImageDraw.Draw(image)
-    draw.ellipse((2, 13, 24, 35), outline=WHITE if chosen else DIM, width=2)
-    if chosen:
-        draw.ellipse((8, 19, 18, 29), LIGHT)
-    draw.text((40, 36), text, WHITE if chosen else DIM, font=font(32), anchor="ls")
-    return image
-
-
-def digits():
-    face = font(64, "Bold")
-    for char in "0123456789− ":
-        image = Image.new("RGBA", (34, 64))
-        ImageDraw.Draw(image).text((17, 60), char, WHITE, font=face, anchor="ms")
-        yield image
+def element(parent, tag, **attrs):
+    return ET.SubElement(parent, tag, {key: str(value) for key, value in attrs.items()})
 
 
 class Panel(SportPanel):
@@ -63,23 +40,39 @@ class Panel(SportPanel):
         del self.images[image]
         self.tree.find(f".//imageIdModel[@id='{model}']").set("preinst", "true")
 
+    # iDrive draws these in its own font; nothing on them can be selected, the knob stays on the toolbar
+    def controls(self):
+        models = self.tree.find(".//models")
+        for i, text in enumerate(TEXTS):
+            element(models, "textIdModel", id=250 + i, textId=3 + i, preinst="false")
+        for tag, model, text, bright, full, split in NATIVE:
+            if tag == "separator":
+                widget = element(self.items, tag, id=model + 300)
+            else:
+                if text is None:
+                    element(models, "raDataModel", id=model)
+                elif tag == "radiobutton":
+                    element(models, "raBoolModel", id=model)
+                attrs = {"textModel": 250 + TEXTS.index(text), "text": text} if tag == "radiobutton" else {"text": text or ""}
+                widget = element(self.items, tag, id=model + 300, model=model, **attrs)
+            props = element(widget, "properties")
+            height = 2 if tag == "separator" else HEIGHT
+            for key, value in ((1, str(bright).lower()), (2, "false"), (3, "true"), (10, height)):
+                element(props, "property", id=key, value=value)
+            split_screen.position(props, 9, *WIDTH)
+            split_screen.position(props, 20, full[0] + 4, split[0] + 4)
+            split_screen.position(props, 21, full[1] + 8, split[1] + 8)
+
     def generate(self, target):
-        self.add(55000, [column("Nm"), column("lb-ft")])
-        self.add(55002, headlines())
-        self.add(55006, [row("On", False), row("On", True), row("Off", False), row("Off", True)])
-        self.add(55010, lights())
-        self.add(55013, digits())
-        # full layout first, then split screen; the render first so the light lies over it
-        for self.split, left, car in ((False, 40, 450), (True, 10, 136)):
-            if not self.split:
-                self.native(240, RENDER, ((car, 31), (136, 31)))
-            self.place(200, 55000, left, 20)
-            self.place(201, 55002, left, 20)
-            self.place(202, 55006, left, 128)
-            self.place(203, 55008, left, 180)
-            self.place(204, 55010, car, 31)
-            # dashes until the first reading, as the page draws them
-            for i in range(5):
-                self.place(205+i, 55024 if i < 2 else 55023, left + i*34, 278)
+        self.add(55000, lights())
+        # the render first so the light lies over it
+        self.native(240, RENDER, ((450, 31), (136, 31)))
+        self.place(200, 55000, 450, 31)
+        self.split = True
+        self.place(200, 55000, 136, 31)
         self.split = False
         return self.save(target)
+
+    def widgets(self):
+        super().widgets()
+        self.controls()

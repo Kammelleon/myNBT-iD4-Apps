@@ -1,34 +1,35 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
-<!-- the driven axles over the head unit's own car render, the xDrive function and front axle torque -->
+<!-- the driven axles over the head unit's own car render, the xDrive function and the drive -->
 
 # xDrive
 
 Select **xDrive** in Apps Manager and open **Vehicle information > xDrive** in iDrive.
 The page shows the head unit's own x-ray render of the F11 Touring with the driven axles lit in blue,
-the transfer case function in DSC and the front axle torque reported by LMV.
+xDrive On or Off for the transfer case function in DSC and, in grey below, whether all four or only the rear
+wheels are driven. The texts, the separator under xDrive and the On and Off radio buttons are iDrive's own, in
+its own font; the page only fills them.
 It cannot switch the drive mode or clear faults.
 
-![xDrive with all-wheel drive, without the car render](../../docs/images/xdrive.png)
+![The light for all-wheel drive, without the car render and texts of the head unit](../../docs/images/xdrive.png)
 
 ## The car render
 
 The render is image `59414` in the head unit's own `images-vehicle.db`. The page names it and iDrive shows it
-from there, so neither this repository nor the package holds it. The preview above therefore shows the light
-without the car. The same render appears for every vehicle. Software with another image under that number
+from there, so neither this repository nor the package holds it. The preview above therefore shows only the
+light, the one image the page brings. The same render appears for every vehicle. Software with another image under that number
 would show that image instead.
 
 ## Reading the display
 
 | Field | Source | Meaning |
 | --- | --- | --- |
-| Headline and light | LMV `4003` | **All-wheel drive.** lights both axles, the shafts and the transfer case when LMV estimates at least 10 Nm on the front axle in either direction. **Rear-wheel drive.** lights the rear axle and shaft below that. |
-| XDRIVE On / Off | DSC `DBE1` | `01` marks On and `00` marks Off for the transfer case function in DSC. Other values mark neither. |
-| Front axle torque | LMV `4003`, bytes 1 to 3 | LMV's estimate in Nm or lb-ft. The unsigned big-endian value has a 2500 Nm offset. |
+| Drive and light | LMV `4003` | **All-wheel drive.** lights both axles, the shafts and the transfer case when LMV estimates at least 10 Nm on the front axle in either direction. **Rear-wheel drive.** lights the rear axle and shaft below that. |
+| xDrive On / Off | DSC `DBE1` | `01` ticks On and `00` ticks Off for the transfer case function in DSC. Other values tick neither. |
 
-Byte numbers start at one after the diagnostic response header. Only torque of valid permanent (`01`, `02`) or
-temporary (`09`, `0A`) quality counts. Otherwise the headline reads **No xDrive data.**, no axle is lit and the
-torque shows dashes, as it does outside the display range of −2500 to 9999 Nm. Zero is a valid reading.
-**Not supported in this car.** appears when the control units do not match.
+Byte numbers start at one after the diagnostic response header. LMV's front axle estimate is an unsigned
+big-endian value in Nm with a 2500 Nm offset, followed by its quality. Only valid permanent (`01`, `02`) or
+temporary (`09`, `0A`) quality counts, up to 9999 Nm. Otherwise the drive reads **No xDrive data.** and no
+axle is lit. **Not supported in this car.** appears when the control units do not match.
 
 The light follows the estimate of the moment. At steady speed LMV may send little torque forward, so the page
 can read **Rear-wheel drive.** with xDrive On. Off applies only to the transfer case function and does not by
@@ -63,8 +64,8 @@ node tools/test/sport_package.js xdrive
 npm test
 ```
 
-The host suite checks identification, channel widths, independent expiry, refusals, quality, signed Nm
-and page re-entry. The Manager's QNX suite checks installation and removal.
+The host suite checks identification, channel widths, independent expiry, refusals, quality, the drive,
+the ticks and page re-entry. The Manager's QNX suite checks installation and removal.
 
 ## References
 

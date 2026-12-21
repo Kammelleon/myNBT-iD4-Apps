@@ -1,6 +1,6 @@
 {
   "name": "xDrive",
-  "description": "Read-only DSC function, transfer case request and front axle torque reported by LMV.",
+  "description": "Read-only: the driven axles lit on the head unit's own car render, the DSC xDrive function and the drive.",
   "image": "docs/images/xdrive.png",
   "order": 10,
   "license": "GPL-3.0-only",
