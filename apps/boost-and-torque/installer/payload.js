@@ -1,5 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-only
-const { loadPayload } = require('#nbt/page-payload');
+// check the installed dial images alongside the page library
+const { loadPayload: loadPage } = require('#nbt/page-payload');
+const { validateIdentity } = require('./identity');
 const paths = require('./paths');
 
-module.exports = { loadPayload: loadPayload.bind(null, paths) };
+async function loadPayload(directory, install = false) {
+  const payload = await loadPage(paths, directory, install);
+  if (install) validateIdentity(payload.files);
+  return payload;
+}
+
+module.exports = { loadPayload };

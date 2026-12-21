@@ -1,16 +1,20 @@
 # SPDX-License-Identifier: GPL-3.0-only
+# build the standalone Boost and Torque page and its installed image models
 from pathlib import Path
 import sys
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parents[2] / "tools" / "build"))
+ROOT = HERE.parents[2]
+sys.path[:0] = [str(HERE.parent / "panel"), str(ROOT / "platform/sport-page/panel"), str(ROOT / "tools/build")]
 from idrive_page import build
-from dial_images import draw_frame
-from page_layout import SPLIT_SIZE, TEXTS
+from layout import Panel
 
 
 if __name__ == "__main__":
-    frames = [(55000 + step, draw_frame(step)) for step in range(41)]
-    frames += [(55100 + step, draw_frame(step, SPLIT_SIZE)) for step in range(41)]
     sources = ["page.cpp", "dial_refresh.cpp", "torque_subscription.cpp", "reports.cpp", "unit_settings.cpp"]
-    build(HERE, "BoostAndTorque", sources, TEXTS, frames)
+    images = []
+
+    def layout(target):
+        images.extend(Panel().generate(target))
+
+    build(HERE, "BoostAndTorque", sources, ["Boost", "Boost and Torque"], images, layout)
