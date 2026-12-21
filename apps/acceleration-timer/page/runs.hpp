@@ -2,7 +2,11 @@
 // the Acceleration screen: times every run in the speed samples and shows the foreground one
 #ifndef APPS_ACCELERATION_TIMER_PAGE_RUNS_HPP
 #define APPS_ACCELERATION_TIMER_PAGE_RUNS_HPP
+#ifdef DESIGN_BARS
+#include "apps/acceleration-timer/bars/bars.hpp"
+#else
 #include "apps/acceleration-timer/page/timer.hpp"
+#endif
 #include "platform/sport-page/sport-page.hpp"
 
 namespace sport_page {

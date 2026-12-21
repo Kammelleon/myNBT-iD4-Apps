@@ -12,6 +12,8 @@ The PC build renders Saira Condensed Bold and Medium under the
 
 ## What the page shows
 
+Both designs of the page show the same readings; `build.py --design bars` builds the [second one](bars).
+
 The large digits show elapsed seconds for the foreground run and hold the finished time, up to 99.9 seconds.
 The right column keeps the last and quickest completed times up to 120.0 seconds. Best times are light blue.
 An aborted run shows a dash and leaves the table unchanged. A missing speed also appears as a dash.
