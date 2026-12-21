@@ -58,7 +58,6 @@ public:
             return armed ? "too soon" : "asks again";
         }
         wanted_ = on;
-        doubt_ = unclear;
         start_ = true;
         cancelled_ = false;
         snprintf(id_, sizeof id_, "%llu", static_cast<unsigned long long>(now));
@@ -76,7 +75,7 @@ public:
     // A hint goes when the readings overtake it. settled: they had the time to come.
     void check(const Readings& car, bool settled) {
         if (car.complete() && car.drive() == doubt_) doubt_ = unclear;
-        if ((kind_ == waiting && (car.identified() || car.unidentifiable())) ||
+        if ((kind_ == waiting && (car.identified() || car.ruledOut() || car.unidentifiable())) ||
             (kind_ == claim && (car.complete() ? car.drive() != claimed_ : settled))) say("", 0);
     }
 
@@ -104,6 +103,8 @@ public:
         if (!strcmp(outcome, "unconfirmed") || !strcmp(outcome, "none")) {
             doubt_ = claimed_;
             text = "";
+        } else if (!strcmp(outcome, "done")) {
+            doubt_ = unclear;
         }
         say(text, now, !*text ? none : !strcmp(outcome, "already") ? claim : refusal);
         return outcome;

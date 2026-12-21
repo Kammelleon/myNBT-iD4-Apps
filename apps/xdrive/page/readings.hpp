@@ -36,7 +36,9 @@ struct Readings {
     }
 
     void accept(unsigned i, unsigned raw, uint64_t ms) {
-        if (i >= Count || !ms || ms <= stamp[i] || !(wanted() & (1u << i))) return;
+        // an index that comes together with another unit's refusal can still rule the car out
+        const unsigned open = i < Function ? identities & ~(present | refused) : wanted();
+        if (i >= Count || !ms || ms <= stamp[i] || !(open & (1u << i))) return;
         // a fourth byte after an index does not belong to it
         if (i < Function && raw > 0xFFFFFF) raw >>= 8;
         if (i < Function && !raw) return reject(i);

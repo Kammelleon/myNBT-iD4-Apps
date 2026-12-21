@@ -56,8 +56,16 @@ static void unconfirmed() {
     read(page, 163900, 0, 0x28);
     expect(page, 163900, Rwd, "xDrive is already off.", Off, Rear);
     expect(page, 178500, "No xDrive data.", "The change is not confirmed.", Neither, Dark);
-    read(page, 179000, 1, 0x20);
-    expect(page, 179000, Awd, "", On, Both);
+    // nor does a second try that sends nothing
+    page.press(0, 178600);
+    assert(page.task(178600));
+    outcome("178600", "blocked-not-in-park");
+    page.taskEnded(178700, true);
+    expect(page, 178700, "Checking...", "Select P first.", Neither, Dark);
+    identify(page, 178710);
+    expect(page, 194000, "No xDrive data.", "The change is not confirmed.", Neither, Dark);
+    read(page, 195000, 1, 0x20);
+    expect(page, 195000, Awd, "", On, Both);
 }
 
 // a press the page cannot act on yet, or at all, is answered in both layouts
@@ -91,8 +99,10 @@ static void tooEarly() {
     // one unit that does not fit rules the car out, whatever the others say
     page.enter();
     page.expire(125000);
-    page.didReply(Lmv, 0x0F2190, 125100);
+    page.press(0, 125050);
     page.didRefused(Egs);
+    page.didReply(Lmv, 0x0F2190, 125100);
+    assert(!page.wantedDids(125100));
     expect(page, 125200, "Not supported in this car.", "", Neither, Dark);
     // Off that was armed for a state the page has lost meanwhile asks again
     page.enter();
