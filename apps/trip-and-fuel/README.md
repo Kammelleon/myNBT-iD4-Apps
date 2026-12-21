@@ -12,6 +12,11 @@ The trip distance is not in CDS, so a second program, `nbt_trip`, asks the instr
 
 ## Readings
 
+The optional [bar design](bars) builds with `build.py --design bars`. Range and tank sit above current consumption.
+The low end of the tank scale turns the fuel number red at 10 L or less. A white mark below the consumption bar
+shows the trip average when the fill passes it in full screen. The bottom row keeps average consumption, average
+speed and trip distance even in split screen. The segment colours and counts below describe the default design.
+
 A dash means missing, invalid or expired data. Each visit starts empty. Road speed expires at 2.2 seconds, the latest
 counter sample at 1.5 seconds. The other fields expire at 5 seconds. Both averages use the second trip computer
 value and require unit 1. **DISTANCE** is the distance since the trip computer was reset, the one these averages
