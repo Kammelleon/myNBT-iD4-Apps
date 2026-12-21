@@ -8,7 +8,11 @@ namespace {
 
 enum { kOnceMs = 15000, kDrainMs = 2000 };
 
-void hold(long long ms) { usleep(useconds_t(ms * 1000)); }
+// a signal does not shorten it
+void hold(long long ms) {
+    const long long until_ms = nowMs() + ms;
+    for (long long now_ms = nowMs(); now_ms >= 0 && now_ms < until_ms; now_ms = nowMs()) usleep(10000);
+}
 
 bool emit(int out, const Samples& samples) {
     char line[recordBytes];
@@ -29,12 +33,9 @@ Status failed(Status status, const Event& event) {
     return status;
 }
 
-}
-
-Status readOnce(Transport& tunnel, unsigned mask, int out, const volatile sig_atomic_t* stop) {
+Status exchange(Transport& tunnel, unsigned mask, int out, const volatile sig_atomic_t* stop) {
     const long long start_ms = nowMs();
     if (start_ms < 0) return kLocal;
-    if (!tunnel.start(stop, mask)) return kLink;
     Samples samples;
     Diagnostics diagnostics;
     while (!*stop) {
@@ -57,12 +58,22 @@ Status readOnce(Transport& tunnel, unsigned mask, int out, const volatile sig_at
         }
         const long long now_ms = nowMs();
         if (now_ms < 0 || now_ms - start_ms >= kOnceMs) {
-            hold(kDrainMs);
+            hold(tunnel.unanswered() ? int(kPendingMs) : int(kDrainMs));
             return kSilent;
         }
         usleep(10000);
     }
     return kLocal;
+}
+
+}
+
+Status readOnce(Transport& tunnel, unsigned mask, int out, const volatile sig_atomic_t* stop) {
+    if (!tunnel.start(stop, mask)) return kLink;
+    const Status status = exchange(tunnel, mask, out, stop);
+    // a silent unit had its time above; after any other end the answer to the last request can still be on its way
+    if (status != kOk && status != kSilent && tunnel.unanswered()) hold(kPendingMs);
+    return status;
 }
 
 }
