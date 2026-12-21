@@ -6,7 +6,7 @@
 namespace sport {
 namespace {
 
-enum { kOnceMs = 15000, kDrainMs = 2000 };
+enum { kOnceMs = 15000 };
 
 // a signal does not shorten it
 void hold(long long ms) {
@@ -23,7 +23,7 @@ bool emit(int out, const Samples& samples) {
 // a reply that never came may still arrive: keep the lock so it cannot reach the next reader
 Status failed(Status status, const Event& event) {
     if (event.error && !strcmp(event.error, "timeout")) {
-        hold(kDrainMs);
+        hold(kPendingMs);
         return kSilent;
     }
     if (event.error && !strcmp(event.error, "hu-nrc")) {
@@ -58,7 +58,7 @@ Status exchange(Transport& tunnel, unsigned mask, int out, const volatile sig_at
         }
         const long long now_ms = nowMs();
         if (now_ms < 0 || now_ms - start_ms >= kOnceMs) {
-            hold(tunnel.unanswered() ? int(kPendingMs) : int(kDrainMs));
+            hold(kPendingMs);
             return kSilent;
         }
         usleep(10000);
