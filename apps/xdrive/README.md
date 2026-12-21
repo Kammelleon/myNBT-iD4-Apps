@@ -36,10 +36,10 @@ that nothing is sent:
 | Every measurement at most 2 seconds old, speed read last | yes | yes |
 | Less than 5 seconds since the press | yes | yes |
 
-Leaving the page, a fault of the page or a road speed above zero cancels a change that has not left yet; one that has
-left cannot be called back. Unless DSC refuses it, the program then reads DSC and the transfer case for up to
-3 seconds. When they do not agree on the new state, the page says **The change is not confirmed.** Look at the state
-before trying again.
+Leaving the page, a fault of the page, a road speed above zero or, for Off, a press on **On** cancels a change that
+has not left yet; one that has left cannot be called back. Unless DSC refuses it, the program then reads DSC and the
+transfer case for up to 3 seconds. When they do not agree on the new state, the page says **The change is not
+confirmed.** Look at the state before trying again.
 
 BMW describes the function as valid for the **current ignition cycle**, so xDrive should be on again after the
 ignition was off. This has not been confirmed on a car. The state on the page tells. Switch xDrive on before
@@ -98,10 +98,11 @@ While the page is visible, its [Sport reader](../../platform/sport-reader/README
 [fixed channels](reader/files.cpp): the three software indices first, then `DBE1` and `4002` in turn. It cannot write.
 `DBE1` and `4002` expire after 1800 ms.
 
-For a change the page ends its reader, which first waits for the answer it still expects, and then starts
-`nbt_xdrive on|off <until_ms> <id>`. When the reader needs longer than 1.5 seconds, nothing is sent. Both take the lock
-that every diagnostic reader uses. The program leaves one line,
-`<id> <outcome>`, in `/fs/ram3/xdrive-outcome`, and the page starts its reader again when the program has ended.
+For a change the page ends its reader, which first waits for the answer it still expects, and then starts `nbt_xdrive
+on|off <until_ms> <id>`. When the reader needs longer than 1.5 seconds, nothing is sent. Both take the lock that
+every diagnostic reader uses. When a question got no answer, the program keeps the lock five seconds longer, as the
+reader does. It leaves one line, `<id> <outcome>`, in `/fs/ram3/xdrive-outcome`, and the page starts its reader again
+when the program has ended.
 
 **Save logs** in the Manager collects the page log and the reader log. The reader log holds every question of a
 change with its time and the first 32 bytes of the answer, and afterwards the torque, service and actuator state of

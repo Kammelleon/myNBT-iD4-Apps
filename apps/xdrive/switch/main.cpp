@@ -76,5 +76,7 @@ int main(int argc, char** argv) {
     xdrive::Operation operation(tunnel, on, until);
     const int code = finish(argv[3], operation.run());
     operation.inspect();
+    // the lock is kept while a late answer could reach the next program
+    while (now_ms() < tunnel.quietFrom()) usleep(50000);
     _exit(code);
 }

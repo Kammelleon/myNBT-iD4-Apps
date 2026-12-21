@@ -16,6 +16,7 @@ static void presses() {
     expect(page, 21000, Awd, "", On, Both);
     page.press(0, 21100);
     expect(page, 21110, Awd, "xDrive is already on.", On, Both);
+    assert(!strcmp(page.text(2), "AWD"));
     page.press(1, 21200);
     expect(page, 21210, "Press Off again.", "", On, Both);
     assert(!strcmp(page.text(2), "Press again"));
@@ -29,20 +30,19 @@ static void presses() {
     assert(args && !strcmp(args[1], "off") && !strcmp(args[2], "27500") && !strcmp(args[3], "22500") && !args[4]);
     assert(!page.task(22600) && !page.cancelTask());
     // the car moved for a moment only
-    page.speed(22650, 3, true);
-    page.speed(22660, 0, true);
+    page.moves(22650);
     expect(page, 22700, "Switching...", "Stay in P.", On, Both);
     assert(page.cancelTask());
     outcome("22500", "cancelled");
     page.taskEnded(23000, true);
     assert(!page.cancelTask());
-    expect(page, 23000, "Checking...", "Cancelled. The car must stay in P.", Neither, Dark);
+    expect(page, 23000, "Checking...", "Cancelled.", Neither, Dark);
     // an outcome of another run says nothing about this one
-    identify(page, 24000);
-    read(page, 24100, 0, 0x28);
-    expect(page, 24100, Rwd, "Cancelled. The car must stay in P.", Off, Rear);
-    page.press(0, 24200);
-    assert(page.task(24200) && page.wantedDids(24200));
+    identify(page, 24600);
+    read(page, 24700, 0, 0x28);
+    expect(page, 24700, Rwd, "Cancelled.", Off, Rear);
+    page.press(0, 24800);
+    assert(page.task(24800) && page.wantedDids(24800));
     page.taskEnded(25000, true);
     expect(page, 25000, "Checking...", "The change is not confirmed.", Neither, Dark);
     expect(page, 41000, "No xDrive data.", "", Neither, Dark);
@@ -57,7 +57,7 @@ static void disarmed() {
     expect(page, 51000, Awd, "", On, Both);
     page.press(1, 51100);
     // the car rolls between two passes of the page
-    page.speed(52190, 1, true);
+    page.moves(52190);
     page.press(1, 52200);
     assert(!page.task(52200));
     read(page, 52205, 1, 0x20);
@@ -74,9 +74,37 @@ static void disarmed() {
     expect(page, 72000, "Checking...", "Diagnosis is busy. Try again.", Neither, Dark);
 }
 
+// On takes back an Off that is on its way, and a second Off changes nothing
+static void secondThoughts() {
+    XDrive page;
+    page.enter();
+    page.expire(80000);
+    identify(page, 80001);
+    read(page, 81000, 1, 0x20);
+    expect(page, 81000, Awd, "", On, Both);
+    page.press(1, 81100);
+    page.press(1, 82200);
+    assert(page.task(82200) && !page.cancelTask());
+    page.press(1, 82300);
+    assert(!page.cancelTask());
+    page.press(0, 82400);
+    assert(page.cancelTask() && !page.task(82400));
+    page.taskEnded(82500, false);
+    expect(page, 82500, "Checking...", "Cancelled.", Neither, Dark);
+    assert(!strcmp(page.text(2), "Not now"));
+    // Off does not stop the way back to all-wheel drive
+    identify(page, 83000);
+    read(page, 83100, 0, 0xE8);
+    expect(page, 83100, Rwd, "Cancelled.", Off, Rear);
+    page.press(0, 83200);
+    page.press(1, 83300);
+    assert(page.task(83300) && !page.cancelTask());
+}
+
 int main() {
     presses();
     disarmed();
+    secondThoughts();
     unlink(RAM3_XDRIVE_OUTCOME);
     puts("xDrive presses and outcomes passed");
 }

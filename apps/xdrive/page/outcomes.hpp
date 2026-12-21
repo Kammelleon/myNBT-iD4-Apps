@@ -25,7 +25,7 @@ inline void readOutcome(const char* path, const char* id, char* outcome, size_t 
 inline const char* outcomeText(const char* outcome, bool on) {
     static const char* const texts[][2] = {
         {"done", ""},
-        {"cancelled", "Cancelled. The car must stay in P."},
+        {"cancelled", "Cancelled."},
         {"late", "The car answered too slowly. Try again."},
         {"busy", "Diagnosis is busy. Try again."},
         {"no-link", "No diagnostic link. Try again."},

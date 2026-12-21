@@ -19,6 +19,9 @@ public:
     // withheld: it was not sent; silent and broken: it may have been
     Answer ask(const Question& question, uint64_t until_ms, Permit permit = NULL);
 
+    // when a late answer to any question can no longer come; zero when all were answered
+    uint64_t quietFrom() const { return quiet_ms_; }
+
 private:
     static void* sender(void* self);
     static void registry(uint32_t id, const uint8_t* bytes, uint32_t size, void* self);
@@ -37,7 +40,7 @@ private:
     Question question_;
     Permit permit_;
     Answer answer_;
-    uint64_t due_ms_, started_ms_, until_ms_;
+    uint64_t due_ms_, started_ms_, until_ms_, quiet_ms_;
 };
 }
 #endif

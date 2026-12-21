@@ -18,7 +18,7 @@ struct Guard {
 }
 
 Tunnel::Tunnel() : target_(0), device_(0), up_(false), broken_(false), phase_(idle), question_(), permit_(NULL),
-                   due_ms_(0), started_ms_(0), until_ms_(0) {
+                   due_ms_(0), started_ms_(0), until_ms_(0), quiet_ms_(0) {
     pthread_condattr_t clock;
     pthread_condattr_init(&clock);
     pthread_condattr_setclock(&clock, CLOCK_MONOTONIC);
@@ -61,6 +61,7 @@ Answer Tunnel::ask(const Question& question, uint64_t until_ms, Permit permit) {
     // a send that still blocks would mix the next question with this one
     if (phase_ == sending) broken_ = true;
     if (phase_ != settled) answer_ = Answer(!left ? withheld : broken_ ? broken : silent);
+    if (answer_.state == silent || answer_.state == broken) quiet_ms_ = now_ms() + pending_ms;
     phase_ = idle;
     return answer_;
 }

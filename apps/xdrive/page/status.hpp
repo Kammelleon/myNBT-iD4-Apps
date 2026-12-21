@@ -13,7 +13,7 @@ extern const char* const switch_program;
 
 class XDrive : public Screen {
 public:
-    XDrive() : now_(0), entered_(0), moving_(false), text_(), tick_() {}
+    XDrive() : now_(0), entered_(0), moved_(0), moving_(false), text_(), tick_() {}
     unsigned first() const { return 200; }
     unsigned count() const { return 1; }
     unsigned firstText() const { return 220; }
@@ -26,7 +26,7 @@ public:
     void enter() {
         data_ = previous_ = xdrive::Readings();
         control_.reset();
-        entered_ = 0;
+        entered_ = moved_ = 0;
         moving_ = false;
     }
     void expire(uint64_t ms) {
@@ -42,14 +42,11 @@ public:
     unsigned firstPress() const { return 40; }
     unsigned presses() const { return 2; }
     void press(unsigned i, uint64_t ms) {
-        const bool armed = control_.armed();
-        control_.press(i == 0, data_, moving_, ms);
-        reportSwitch(i == 0 ? "press on" : "press off", control_.busy() ? "accepted" :
-                     control_.armed() ? (armed ? "too soon" : "asks again") : control_.hint());
+        reportSwitch(i == 0 ? "press on" : "press off", control_.press(i == 0, data_, moving_, ms));
     }
     const char* const* task(uint64_t) { return control_.task(switch_program); }
-    void speed(uint64_t, int kmh, bool valid) {
-        if (!valid || kmh <= 0) return;
+    void moves(uint64_t ms) {
+        moved_ = ms;
         moving_ = true;
         control_.disarm();
         control_.cancel();
@@ -63,7 +60,7 @@ public:
     }
 
     void select(const SportData& live, unsigned* ids) {
-        moving_ = (live.valid & SPORT_KMH) && live.kmh > 0;
+        moving_ = ((live.valid & SPORT_KMH) && live.kmh > 0) || (moved_ && now_ - moved_ < rolls_ms);
         if (previous_.drive() != data_.drive() || moving_) control_.disarm();
         draw(live, ids);
         if (previous_.present != data_.present || previous_.refused != data_.refused ||
@@ -79,7 +76,7 @@ public:
     }
 
 private:
-    enum { checking_ms = 6000 };
+    enum { checking_ms = 6000, rolls_ms = 2000 };
 
     const char* headline(const SportData& live) const {
         using namespace xdrive;
@@ -101,7 +98,7 @@ private:
     const char* brief(xdrive::Drive drive) const {
         if (control_.busy()) return "Switching";
         if (control_.armed()) return "Press again";
-        if (*control_.hint()) return "Not now";
+        if (control_.refused()) return "Not now";
         return drive == xdrive::all_wheels ? "AWD" : drive == xdrive::rear_wheels ? "RWD" : "";
     }
 
@@ -117,7 +114,7 @@ private:
 
     xdrive::Readings data_, previous_;
     xdrive::Control control_;
-    uint64_t now_, entered_;
+    uint64_t now_, entered_, moved_;
     bool moving_;
     const char* text_[3];
     bool tick_[2];

@@ -12,11 +12,13 @@ public:
     enum { deadline_ms = 5000, confirm_from_ms = 1000, confirm_to_ms = 10000, hint_ms = 15000 };
 
     Control() : armed_(0), hinted_(0), hint_(""), wanted_(false), start_(false), busy_(false),
-                cancelled_(false), id_(), until_(), args_() {}
+                cancelled_(false), refused_(false), id_(), until_(), args_() {}
 
     bool busy() const { return start_ || busy_; }
     bool armed() const { return armed_ != 0; }
     const char* hint() const { return hint_; }
+    // the hint says why nothing changed, not that nothing had to
+    bool refused() const { return refused_; }
 
     void reset() { *this = Control(); }
 
@@ -26,16 +28,25 @@ public:
     }
 
     // moving: a road speed above zero; a second press on Off counts only after a moment, so one press is never two
-    void press(bool on, const Readings& car, bool moving, uint64_t now) {
-        if (busy()) return;
+    // returns what came of it, for the log
+    const char* press(bool on, const Readings& car, bool moving, uint64_t now) {
+        if (busy()) {
+            // On takes back an Off that has not left yet
+            if (on && !wanted_) cancel();
+            return on && !wanted_ ? "cancels off" : "ignored";
+        }
         const uint64_t armed = expired(now) ? 0 : armed_;
         armed_ = 0;
-        if (!car.supported()) return;
-        if (moving) return say("Stop the car first.", now);
-        if (car.drive() == (on ? all_wheels : rear_wheels)) return say(outcomeText("already", on), now);
+        if (!car.supported()) return "not supported";
+        if (moving) return say("Stop the car first.", now), "car moves";
+        if (car.drive() == (on ? all_wheels : rear_wheels)) {
+            say(outcomeText("already", on), now, false);
+            return "already";
+        }
         if (!on && (!armed || now - armed < confirm_from_ms)) {
             armed_ = armed ? armed : now;
-            return say("", 0);
+            say("", 0);
+            return armed ? "too soon" : "asks again";
         }
         wanted_ = on;
         start_ = true;
@@ -43,9 +54,10 @@ public:
         snprintf(id_, sizeof id_, "%llu", static_cast<unsigned long long>(now));
         snprintf(until_, sizeof until_, "%llu", static_cast<unsigned long long>(now + deadline_ms));
         say("", 0);
+        return "accepted";
     }
 
-    // the car moves: it holds for this change, also when the car stands again
+    // the car moves or the driver changed their mind; it holds for this change, also when the car stands again
     void cancel() { cancelled_ = cancelled_ || busy(); }
     bool cancelled() const { return cancelled_; }
 
@@ -78,14 +90,15 @@ public:
 private:
     bool expired(uint64_t now) const { return armed_ && now - armed_ > confirm_to_ms; }
 
-    void say(const char* text, uint64_t now) {
+    void say(const char* text, uint64_t now, bool refused = true) {
+        refused_ = refused && *text;
         hint_ = text;
         hinted_ = now;
     }
 
     uint64_t armed_, hinted_;
     const char* hint_;
-    bool wanted_, start_, busy_, cancelled_;
+    bool wanted_, start_, busy_, cancelled_, refused_;
     char id_[24], until_[24];
     const char* args_[5];
 };
