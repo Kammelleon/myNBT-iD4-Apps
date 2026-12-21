@@ -1,37 +1,43 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
-<!-- DSC, transfer case requests and reported front axle torque in Classic iDrive -->
+<!-- the driven axles over the head unit's own car render, the xDrive function and front axle torque -->
 
 # xDrive
 
 Select **xDrive** in Apps Manager and open **Vehicle information > xDrive** in iDrive.
-The page reads the transfer case function in DSC, the LMV request and the front axle torque reported by LMV.
-It cannot switch the drive mode or clear faults. The axle drawing is a fixed illustration.
+The page shows the head unit's own x-ray render of the F11 Touring with the driven axles lit in blue,
+the transfer case function in DSC and the front axle torque reported by LMV.
+It cannot switch the drive mode or clear faults.
 
-![xDrive with three independent readbacks](../../docs/images/xdrive.png)
+![xDrive with all-wheel drive, without the car render](../../docs/images/xdrive.png)
+
+## The car render
+
+The render is image `59414` in the head unit's own `images-vehicle.db`. The page names it and iDrive shows it
+from there, so neither this repository nor the package holds it. The preview above therefore shows the light
+without the car. The same render appears for every vehicle. Software with another image under that number
+would show that image instead.
 
 ## Reading the display
 
 | Field | Source | Meaning |
 | --- | --- | --- |
-| DSC / LMV function | DSC `DBE1` | `01` ON or `00` OFF for the transfer case function in DSC. Other values show Unknown. |
-| LMV request | LMV `4002`, byte 3 | Requested operation. `20` means apply the target. `E8` remains Unknown. |
-| Source ECU status | LMV `4002`, byte 4 | `01` normal, `0F` invalid. Other codes retain their hex value. |
-| Front torque | LMV `4003`, bytes 1 and 2 | LMV's estimate in Nm. The unsigned big-endian value has a 2500 Nm offset. |
-| Torque quality | LMV `4003`, byte 3 | Only valid permanent (`01`, `02`) or temporary (`09`, `0A`) values show a number. |
+| Headline and light | LMV `4003` | **All-wheel drive.** lights both axles, the shafts and the transfer case when LMV estimates at least 10 Nm on the front axle in either direction. **Rear-wheel drive.** lights the rear axle and shaft below that. |
+| XDRIVE On / Off | DSC `DBE1` | `01` marks On and `00` marks Off for the transfer case function in DSC. Other values mark neither. |
+| Front axle torque | LMV `4003`, bytes 1 to 3 | LMV's estimate in Nm or lb-ft. The unsigned big-endian value has a 2500 Nm offset. |
 
-Byte numbers start at one after the diagnostic response header. The source ECU status belongs to the torque
-request. The actual torque estimate has its own quality field. A source status of `0F` therefore leaves a
-separate valid estimate visible. Dashes mean unavailable, including calibration values and readings outside
-the display range of −2500 to 9999 Nm. Zero is a valid reading.
+Byte numbers start at one after the diagnostic response header. Only torque of valid permanent (`01`, `02`) or
+temporary (`09`, `0A`) quality counts. Otherwise the headline reads **No xDrive data.**, no axle is lit and the
+torque shows dashes, as it does outside the display range of −2500 to 9999 Nm. Zero is a valid reading.
+**Not supported in this car.** appears when the control units do not match.
 
-Other LMV requests include `28` open, `70` rear target, `60` through `62` fallback, `80` initialization,
-`E0` standby and `FF` invalid. A request does not establish clutch position. OFF applies only to the transfer
-case function. Neither OFF nor a reading of zero confirms rear-wheel drive or the state of stability control.
+The light follows the estimate of the moment. At steady speed LMV may send little torque forward, so the page
+can read **Rear-wheel drive.** with xDrive On. Off applies only to the transfer case function and does not by
+itself confirm rear-wheel drive or the state of stability control.
 
 ## Data path
 
 The page checks the three diagnostic indices on each visit. Live readings require DSC `0F1BD0`, LMV
-`0F1480` and EGS `0F14B0`. Other combinations show Unsupported. Missing or refused identification
+`0F1480` and EGS `0F14B0`. Other combinations show **Not supported in this car.** Missing or refused identification
 prevents live requests.
 
 The [Sport reader](../../platform/sport-reader/README.md) polls the [fixed channels](reader/files.cpp)

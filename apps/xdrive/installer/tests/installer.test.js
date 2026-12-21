@@ -33,7 +33,7 @@ async function setup(t) {
   const library = Buffer.concat([elf(['pluginAppInfo'], ['app_export', 'core_export']),
     Buffer.from('XDrive\0xdrive-want\0_ZN3bmw9PluginApp11updateModelEjRKNS_7ImageIDE\0')]);
   const images = {};
-  for (let id = 55000; id <= 55053; ++id) images[id + '.png'] = Buffer.from('89504e470d0a1a0a', 'hex');
+  for (let id = 55000; id <= 55024; ++id) images[id + '.png'] = Buffer.from('89504e470d0a1a0a', 'hex');
   await fs.copyFile(join(__dirname, '../../page', MANIFEST), join(root, MANIFEST));
   await fs.writeFile(join(root, 'XDrive.xml'), xml);
   await fs.writeFile(join(root, 'XDrive_ALL_Texts.zip'), zip({ 'de.txt': '100000=de\n1=xDrive\n2=xDrive\n' }));

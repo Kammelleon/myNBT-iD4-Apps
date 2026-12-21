@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// replay diagnostic data through the page, including different validity for target and actual torque
+// replay diagnostic data through the page: headline, function, axle light and front axle torque
 #include "apps/xdrive/page/status.hpp"
 #include "platform/sport-page/diagnostics.hpp"
 #include <assert.h>
@@ -21,20 +21,21 @@ static void identify(XDrive& page, unsigned egs = 0x0F14B0) {
     page.didReply(Egs, egs, 1000);
 }
 
-static void expect(XDrive& page, uint64_t ms, unsigned dsc, unsigned lmv, unsigned source,
-                   unsigned quality, const char* number) {
+enum { NoData = 55002, Awd, Rwd, Unsupported };
+enum { Neither, On, Off };
+enum { Dark = 55010, Rear, Both };
+
+static void expect(XDrive& page, uint64_t ms, unsigned headline, unsigned function, unsigned light,
+                   const char* number) {
     page.expire(ms);
-    unsigned ids[38] = {};
+    unsigned ids[11] = {};
     page.select(SportData(), ids);
-    assert(page.count() == 37 && ids[0] == 55000 && ids[1] == 55001 && !ids[37]);
-    assert(ids[2] == dsc && ids[3] == lmv && ids[4] == source && ids[5] == quality);
+    assert(page.count() == 10 && ids[0] == 55000 && !ids[10]);
+    assert(ids[1] == headline && ids[4] == light);
+    assert(ids[2] == (function == On ? 55007u : 55006u) && ids[3] == (function == Off ? 55009u : 55008u));
     const char* glyphs = "0123456789- ";
     assert(strlen(number) == 5);
-    for (unsigned i = 0; i < 5; ++i) {
-        assert(ids[6+i] >= 55041 && ids[6+i] <= 55052);
-        assert(glyphs[ids[6+i]-55041] == number[i]);
-    }
-    for (unsigned i = 11; i < 37; ++i) assert(ids[i] >= 55024 && ids[i] <= 55040);
+    for (unsigned i = 0; i < 5; ++i) assert(ids[5+i] - 55013u < 12 && glyphs[ids[5+i]-55013] == number[i]);
 }
 
 static void independent() {
@@ -44,24 +45,24 @@ static void independent() {
     page.didReply(Function, 1, 1200);
     page.didReply(Target, 0x0D9B200Fu, 1500);
     page.didReply(Actual, 0x0D9E02, 1800);
-    expect(page, 1800, 55003, 55008, 55018, 55021, "  986");
-    expect(page, 3001, 55002, 55008, 55018, 55021, "  986");
+    expect(page, 1800, Awd, On, Both, "  986");
+    expect(page, 3001, Awd, Neither, Both, "  986");
     page.didReply(Function, 0, 3100);
-    expect(page, 3301, 55004, 55007, 55016, 55021, "  986");
+    expect(page, 3301, Awd, Off, Both, "  986");
     page.didReply(Target, 0x09C4E80F, 3400);
-    expect(page, 3601, 55004, 55014, 55018, 55020, "  ---");
+    expect(page, 3601, NoData, Off, Dark, "  ---");
     page.didReply(Actual, 0x09C402, 3700);
-    expect(page, 3800, 55004, 55014, 55018, 55021, "    0");
+    expect(page, 3800, Rwd, Off, Rear, "    0");
     page.didReply(Target, 0x09C4E00F, 3900);
     page.didReply(Actual, 0x09C40C, 4000);
-    expect(page, 4000, 55004, 55012, 55018, 55023, "  ---");
+    expect(page, 4000, NoData, Off, Dark, "  ---");
     page.didRefused(Target);
     assert(page.wantedDids(4000) == 40);
     page.didReply(Actual, 0x09C302, 4050);
     page.didReply(Actual, 0x09C402, 4010);
-    expect(page, 4100, 55004, 55007, 55016, 55021, "   -1");
+    expect(page, 4100, Rwd, Off, Rear, "   -1");
     page.didRefused(Actual);
-    expect(page, 4200, 55004, 55007, 55016, 55020, "  ---");
+    expect(page, 4200, NoData, Off, Dark, "  ---");
     assert(page.wantedDids(4200) == 8);
 }
 
@@ -69,21 +70,21 @@ static void limits() {
     XDrive page;
     identify(page, 0x0F14B1);
     assert(!page.wantedDids(1500));
-    expect(page, 15000, 55006, 55007, 55016, 55020, "  ---");
+    expect(page, 15000, Unsupported, Neither, Dark, "  ---");
     identify(page);
     page.didReply(Function, 2, 1200);
     page.didReply(Target, 0x09C46001, 1300);
     page.didReply(Actual, 0x000001, 1400);
-    expect(page, 1400, 55005, 55011, 55017, 55021, "-2500");
+    expect(page, 1400, Awd, Neither, Both, "-2500");
     page.didReply(Actual, 0xFFFF02, 1500);
-    expect(page, 1500, 55005, 55011, 55017, 55023, "  ---");
+    expect(page, 1500, NoData, Neither, Dark, "  ---");
     page.didReply(Actual, 0x09C40A, 1600);
-    expect(page, 1600, 55005, 55011, 55017, 55022, "    0");
+    expect(page, 1600, Rwd, Neither, Rear, "    0");
     page.didReply(Actual, 0x0109C402, 1700);
     assert(page.wantedDids(1700) == 24);
-    expect(page, 1700, 55005, 55011, 55017, 55020, "  ---");
+    expect(page, 1700, NoData, Neither, Dark, "  ---");
     page.enter();
-    expect(page, 1800, 55002, 55007, 55016, 55020, "  ---");
+    expect(page, 1800, NoData, Neither, Dark, "  ---");
     page.didReply(Dsc, 0x010F1BD0u, 1900);
     assert(!page.wantedDids(1900));
 }
@@ -113,19 +114,18 @@ static void record() {
         visit.collect(page, sample, visit.wanted, 1900, 100);
     }
     changes = 0;
-    expect(page, 1900, 55004, 55014, 55018, 55021, "    0");
-    unsigned ids[37];
-    page.select(SportData(), ids);
-    assert(changes == 1 && ids[13] == 55038 && ids[14] == 55032 && ids[16] == 55039 && ids[18] == 55026);
+    expect(page, 1900, Rwd, Off, Rear, "    0");
+    assert(changes == 1);
+    unsigned ids[10];
     page.blank(ids);
-    for (unsigned i = 11; i < 37; ++i) assert(ids[i] == 55040);
+    assert(ids[1] == NoData && ids[2] == 55006 && ids[3] == 55008 && ids[4] == Dark && ids[7] == 55023);
 }
 
 // torque alone logs at most every two seconds, a status change at once
 static void torqueLog() {
     XDrive page;
     identify(page);
-    unsigned ids[37];
+    unsigned ids[10];
     const unsigned torque[] = {0x09C502, 0x09C602, 0x09C702, 0x09C802};
     const uint64_t at[] = {1100, 1600, 3200, 3300};
     changes = 0;
