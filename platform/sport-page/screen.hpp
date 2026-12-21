@@ -7,7 +7,7 @@
 #include <stdint.h>
 
 namespace sport_page {
-enum { max_images = 60, max_feeds = 8, max_texts = 4, max_presses = 4, text_size = 48 };
+enum { max_images = 60, max_feeds = 8, max_texts = 8, max_presses = 6, max_popups = 3, text_size = 48 };
 
 struct Feed {
     const char* property;
@@ -53,6 +53,14 @@ public:
     virtual unsigned firstPress() const { return 0; }
     virtual unsigned presses() const { return 0; }
     virtual void press(unsigned, uint64_t) {}
+    // popupEvents from firstPopup() on, then as many states of theirs; popup() is the one to show, counted from 1
+    virtual unsigned firstPopup() const { return 0; }
+    virtual unsigned popups() const { return 0; }
+    virtual unsigned popup() const { return 0; }
+    // the focusEvent of a popup's first button, sent once it is open
+    virtual unsigned firstButton(unsigned) const { return 0; }
+    // the driver or iDrive closed it
+    virtual void popupClosed(unsigned) {}
     // the path and arguments, once, of a program that takes the tunnel over from the reader until it ends;
     // ran is false when it was cancelled before or the reader did not let go
     virtual const char* const* task(uint64_t) { return 0; }

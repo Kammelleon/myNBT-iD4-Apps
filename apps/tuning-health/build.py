@@ -26,7 +26,7 @@ PROGRAMS = ("nbt_sport", "nbt_log")
 
 def page(args, stage):
     shared = ROOT / "platform/sport-page"
-    files = ("page.cpp", "visit.cpp", "subscriptions.cpp", "reports.cpp", "tick.cpp", "task.cpp", "settings.cpp")
+    files = ("page.cpp", "visit.cpp", "subscriptions.cpp", "reports.cpp", "tick.cpp", "task.cpp", "popup.cpp", "settings.cpp")
     sources = [HERE / "page/entry.cpp", *(shared / f for f in files)]
     sources += [HERE / "health/health.c", HERE / "health/reading.c"]
     sources += ["-DSPORT_PAGE_CHANNELS=sport::channelCount", HERE / "reader/files.cpp"]

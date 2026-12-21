@@ -20,7 +20,7 @@ void Page::leave() {
     clearRequests();
     if (!failed_) reportSilence();
     for (unsigned i = 0; i < routeCount_; ++i) routes_[i].poll.blur();
-    visitPending_ = started_ = false;
+    shown_ = visitPending_ = started_ = popup_.covered = false;
     dropTask();
     finishDrawing();
 }

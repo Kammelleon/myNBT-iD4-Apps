@@ -1,0 +1,78 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// a screen's own popups: iDrive takes the focus from the page below one, and the visit goes on all the same
+#include "platform/sport-page/page.hpp"
+
+namespace sport_page {
+namespace {
+// the page and its popup hand the focus over in two events; an opening popup takes no other one yet
+const unsigned refocus_ms = 700, open_ms = 400;
+}
+
+void Page::configurePopups() {
+    for (unsigned i = 0; i < screen_.popups() && i < max_popups; ++i) {
+        popup_.states[i].page = this;
+        popup_.states[i].index = i;
+        const bmw::FocusHandler state = {&popup_.states[i], popupFocus};
+        addHandler(screen_.firstPopup() + screen_.popups() + i, 1, state);
+    }
+}
+
+// under the page lock; true when a focus event of the page only tells of its popup
+bool Page::covers(bool focused) {
+    if (focused == !popup_.covered || (!focused && (!popup_.open || !focused_))) return false;
+    popup_.covered = !focused;
+    popup_.since = page_runtime::now_ms();
+    return true;
+}
+
+bool Page::popupFocus(void* object, const bmw::Parcel& parcel) {
+    const Press& state = *static_cast<Press*>(object);
+    Page& p = *state.page;
+    bool shown = false;
+    if (!parcel.readBool(shown)) return false;
+    pthread_mutex_lock(&p.lock_);
+    char text[32];
+    snprintf(text, sizeof text, "popup %u %s", state.index + 1, shown ? "shown" : "gone");
+    note(text);
+    // one that the page closed by itself is no longer the open one
+    if (p.popup_.open == state.index + 1) {
+        if (!shown && p.popup_.shown) {
+            p.popup_.open = 0;
+            p.screen_.popupClosed(state.index);
+        }
+        p.popup_.shown = shown;
+        p.popup_.since = page_runtime::now_ms();
+    }
+    pthread_mutex_unlock(&p.lock_);
+    return true;
+}
+
+// Under the page lock, after the texts were sent. iDrive can answer with a focus event during the call, so the lock is
+// let go. A page that does not get the focus back after its popup was left with it.
+void Page::syncPopup() {
+    if (popup_.covered && !popup_.shown && !recent(page_runtime::now_ms(), popup_.since, refocus_ms)) {
+        popup_.covered = focused_ = false;
+        leave();
+        reportFocus(false, true);
+    }
+    const unsigned want = shown_ && started_ ? screen_.popup() : 0, old = popup_.open;
+    if (want == old) return focusPopup();
+    popup_.open = want;
+    popup_.shown = popup_.focused = false;
+    popup_.since = page_runtime::now_ms();
+    pthread_mutex_unlock(&lock_);
+    if (old) triggerEvent(screen_.firstPopup() + old - 1, bmw::Parcel(false));
+    if (want) triggerEvent(screen_.firstPopup() + want - 1);
+    pthread_mutex_lock(&lock_);
+}
+
+// iDrive remembers where the knob was the last time
+void Page::focusPopup() {
+    const unsigned button = popup_.open ? screen_.firstButton(popup_.open - 1) : 0;
+    if (!button || popup_.focused || !popup_.shown || recent(page_runtime::now_ms(), popup_.since, open_ms)) return;
+    popup_.focused = true;
+    pthread_mutex_unlock(&lock_);
+    triggerEvent(button);
+    pthread_mutex_lock(&lock_);
+}
+}

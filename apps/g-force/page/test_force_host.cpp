@@ -14,6 +14,7 @@ static uint64_t testTime() { return simulated_ms; }
 #include "platform/sport-page/reports.cpp"
 #include "platform/sport-page/tick.cpp"
 #include "platform/sport-page/task.cpp"
+#include "platform/sport-page/popup.cpp"
 #include "platform/sport-page/settings.cpp"
 #undef now_ms
 
@@ -122,8 +123,7 @@ static void evidence() {
 
 static void lifecycle() {
     Force screen;
-    bmw::IDispatcher dispatcher;
-    bmw::Bundle bundle;
+    bmw::IDispatcher dispatcher; bmw::Bundle bundle;
     library("force");
     Page page(dispatcher, "test", bundle, bundle, screen);
     simulated_ms += 3100;

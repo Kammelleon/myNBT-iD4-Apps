@@ -126,8 +126,9 @@ bool PluginApp::updateModel(unsigned model, bool value) {
     if (model < 1024) ticks[model] = value;
     return true;
 }
-void PluginApp::triggerEvent(unsigned) {}
-void PluginApp::triggerEvent(unsigned, const Parcel&) {}
+static unsigned opened, openedEvent, closed, closedEvent;
+void PluginApp::triggerEvent(unsigned event) { ++opened, openedEvent = event; }
+void PluginApp::triggerEvent(unsigned event, const Parcel&) { ++closed, closedEvent = event; }
 static inline void sample(int value, bool speed = false) {
     char text[64];
     unsigned short payload[64] = {};

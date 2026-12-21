@@ -14,6 +14,7 @@ static uint64_t testTime() { return simulated_ms ? simulated_ms : now_ms(); }
 #include "platform/sport-page/reports.cpp"
 #include "platform/sport-page/tick.cpp"
 #include "platform/sport-page/task.cpp"
+#include "platform/sport-page/popup.cpp"
 #include "platform/sport-page/settings.cpp"
 
 #undef now_ms
@@ -29,8 +30,7 @@ static void start() {
 static void faultsAreBounded() {
     start();
     page_runtime::simulated_ms = 1000;
-    bmw::IDispatcher dispatcher;
-    bmw::Bundle bundle;
+    bmw::IDispatcher dispatcher; bmw::Bundle bundle;
     Boost screen;
     Page page(dispatcher, "test", bundle, bundle, screen);
     page_runtime::simulated_ms += 3100;

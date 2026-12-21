@@ -14,6 +14,7 @@ static uint64_t testTime() { return simulated_ms ? simulated_ms : now_ms(); }
 #include "platform/sport-page/reports.cpp"
 #include "platform/sport-page/tick.cpp"
 #include "platform/sport-page/task.cpp"
+#include "platform/sport-page/popup.cpp"
 #include "platform/sport-page/settings.cpp"
 #undef now_ms
 #include "apps/acceleration-timer/page/runs.hpp"

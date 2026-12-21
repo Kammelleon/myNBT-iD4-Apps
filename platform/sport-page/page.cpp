@@ -99,19 +99,16 @@ bool Page::focus(void* object, const bmw::Parcel& parcel) {
     bool active = false;
     const bool ok = parcel.readBool(active);
     pthread_mutex_lock(&p.lock_);
-    const bool focused = ok && active && !p.closing_;
-    const bool enter = focused && !p.focused_, leave = !focused && p.focused_;
-    p.focused_ = focused;
+    const bool focused = ok && active && !p.closing_, below = ok && !p.closing_ && p.covers(active);
+    const bool enter = focused && !p.focused_, leave = !focused && !below && p.focused_;
+    if (!below) p.focused_ = focused;
     if (enter) {
         if (p.faults_ < max_faults) p.failed_ = false;
         p.shown_ = !p.failed_;
         p.guardTries_ = 0;
         p.visitPending_ = true;
     }
-    if (!focused) {
-        p.shown_ = false;
-        p.leave();
-    }
+    if (!focused && !below) p.leave();
     const bool queue = enter && (!p.pending_ || (p.blankTries_ && !p.live_));
     if (queue) p.pending_ = true;
     const unsigned ticket = queue ? ++p.timer_ : 0;

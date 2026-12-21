@@ -46,7 +46,20 @@ private:
         Page* page;
         units::Mode mode;
     };
+    // the popup asked for, from 1, whether iDrive shows it and whether the page lost the focus to it
+    struct PopupState {
+        PopupState() : states(), open(0), shown(false), covered(false), focused(false), since(0) {}
+        Press states[max_popups];
+        unsigned open;
+        bool shown, covered, focused;
+        uint64_t since;  // the last change of the first two
+    };
     static bool focus(void*, const bmw::Parcel&);
+    static bool popupFocus(void*, const bmw::Parcel&);
+    void configurePopups();
+    bool covers(bool focused);
+    void syncPopup();
+    void focusPopup();
     static bool chooseUnits(void*, const bmw::Parcel&);
     static bool pressed(void*, const bmw::Parcel&);
     void configurePresses();
@@ -100,6 +113,7 @@ private:
     unsigned routeCount_, unitRoute_;
     UnitChoice unitChoices_[units::modes];
     Press presses_[max_presses];
+    PopupState popup_;
     units::Mode unitMode_;
     units::Car car_;
     units::Choice units_;

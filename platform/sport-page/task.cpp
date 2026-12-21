@@ -17,6 +17,7 @@ void Page::configurePresses() {
         const bmw::FocusHandler press = {&presses_[i], pressed};
         addHandler(screen_.firstPress() + i, press);
     }
+    configurePopups();
 }
 
 // iDrive ticks a pressed radio button by itself, so the page's own ticks are sent again

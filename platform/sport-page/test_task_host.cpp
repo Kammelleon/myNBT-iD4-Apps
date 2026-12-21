@@ -12,6 +12,7 @@ static uint64_t testTime() { return simulated_ms; }
 #include "platform/sport-page/reports.cpp"
 #include "platform/sport-page/tick.cpp"
 #include "platform/sport-page/task.cpp"
+#include "platform/sport-page/popup.cpp"
 #include "platform/sport-page/settings.cpp"
 #undef now_ms
 
@@ -136,8 +137,7 @@ int main() {
     // so does a press that takes the last one back
     press(40);
     assert(ended == 3);
-    panel.wants = false;
-    panel.cancels = taskRunning = false;
+    panel.wants = panel.cancels = taskRunning = false;
     step();
     assert(panel.results == 1);
     step();

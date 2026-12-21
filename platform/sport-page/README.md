@@ -3,7 +3,8 @@
 # Sport page
 
 Use `apps/acceleration-timer` as a small example. Build `page/entry.cpp` with this folder's
-`page.cpp`, `visit.cpp`, `subscriptions.cpp`, `reports.cpp` and `tick.cpp`, and put `nbt_log` next to the library with
+`page.cpp`, `visit.cpp`, `subscriptions.cpp`, `reports.cpp`, `tick.cpp`, `task.cpp`, `popup.cpp` and `settings.cpp`, and
+put `nbt_log` next to the library with
 `build_session_log` from `tools/build/session_log.py`. Export `pluginAppInfo` with
 `sport_page::create<YourScreen>` and `sport_page::destroy`. Give the app its own manifest, connector id,
 library, install directory, `page/template.xml` and text and image archives. Keep state 10, focus event 20
@@ -35,6 +36,11 @@ then ends the reader, starts the program when the reader is gone and calls `task
 does the reader start again. `taskEnded()` gets false when the program did not run: `cancelTask()` said so before, or the
 reader kept the tunnel for more than 1.5 s. A running program gets SIGTERM when `cancelTask()` says so, the visit ends or
 the page fails.
+
+A screen with popups of its own names their popupEvents and states with `firstPopup()` and `popups()`; `popup()`
+returns the one to show. iDrive takes the focus from the page while a popup is open, so the page keeps the visit
+going until 0.7 seconds after the popup went without the page coming back. `popupClosed()` tells that the driver or
+iDrive closed it, and `firstButton()` names a focusEvent that puts the knob on a button each time.
 
 Return pointers to stable `Feed` entries from `feed(i)`, starting at zero and ending at null or eight entries.
 Use distinct additional property names. For example, `{"sensors.fuel", 700, 900, true}` requests 700 ms

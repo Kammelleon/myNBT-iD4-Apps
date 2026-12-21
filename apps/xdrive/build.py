@@ -28,7 +28,7 @@ PROGRAMS = ("nbt_sport", "nbt_xdrive", "nbt_log")
 
 def page(args, stage):
     shared = ROOT / "platform/sport-page"
-    units = ("page.cpp", "visit.cpp", "subscriptions.cpp", "reports.cpp", "tick.cpp", "task.cpp", "settings.cpp")
+    units = ("page.cpp", "visit.cpp", "subscriptions.cpp", "reports.cpp", "tick.cpp", "task.cpp", "popup.cpp", "settings.cpp")
     sources = [HERE / "page/entry.cpp", *(shared / f for f in units)]
     sources += ["-DSPORT_PAGE_CHANNELS=sport::channelCount", "-DSPORT_PAGE_RAW_LIMIT=0xFFFFFFFFu"]
     sources.append(HERE / "reader/files.cpp")

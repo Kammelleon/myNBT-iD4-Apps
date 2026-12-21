@@ -26,7 +26,7 @@ PROGRAMS = ("nbt_sport", "nbt_log")
 
 def page(args, stage):
     shared = ROOT / "platform/sport-page"
-    units = ("page.cpp", "visit.cpp", "subscriptions.cpp", "reports.cpp", "tick.cpp", "task.cpp", "settings.cpp")
+    units = ("page.cpp", "visit.cpp", "subscriptions.cpp", "reports.cpp", "tick.cpp", "task.cpp", "popup.cpp", "settings.cpp")
     sources = [HERE / "page/entry.cpp", *(shared / f for f in units)]
     library = stage / f"lib{NAME}.so"
     nm, providers = build_library(args, library, sources)

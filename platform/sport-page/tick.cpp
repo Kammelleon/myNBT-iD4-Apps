@@ -59,6 +59,7 @@ bool Page::update(uint64_t now) {
     unsigned target[max_images];
     screen_.select(data, target);
     if (!apply(target)) return false;
+    syncPopup();
     if (!started_ || !shown_) return true;
     now = page_runtime::now_ms();
     if (!now) return false;
