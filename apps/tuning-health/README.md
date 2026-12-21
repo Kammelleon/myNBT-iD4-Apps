@@ -21,6 +21,11 @@ coolant. These working thresholds do not establish safe operating limits.
 With iDrive's split screen on, the three comparisons and the status stay. The differences and the temperatures are
 hidden.
 
+`build.py --design bars` builds the [blade bars](bars) in `page-bars`. Each white blade shows the actual value
+and a red line marks the target. The signed difference above each bar turns red outside tolerance. The three
+temperatures use light blue, white and red digits for the same ranges. Split screen keeps the comparisons.
+The default build keeps the original panel.
+
 ## Signals and precision
 
 | Reading | Source | Decoding and display |

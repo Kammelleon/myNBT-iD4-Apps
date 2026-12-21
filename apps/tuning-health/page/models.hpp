@@ -2,17 +2,12 @@
 // select Health digits, comparison tracks and target markers
 #ifndef APPS_TUNING_HEALTH_PAGE_MODELS_HPP
 #define APPS_TUNING_HEALTH_PAGE_MODELS_HPP
-#include "apps/tuning-health/health/health.h"
-#include "platform/sport-page/convert.hpp"
-#include "platform/sport-page/images.hpp"
-#include "platform/sport-page/units.hpp"
+#include "apps/tuning-health/readings.hpp"
 
 namespace sport_page {
 // boost in psi and temperatures in Fahrenheit are shown values only: bars, markers and warnings stay metric;
 // rail pressure stays in bar, as psi would need a fourth digit
-struct Models : ImageSet<31, 90> {
-    units::Choice unit;
-
+struct Models : Readings<90> {
     struct Scale {
         HealthChannel channel;
         int low, working, limit;
@@ -21,34 +16,6 @@ struct Models : ImageSet<31, 90> {
             return v <= working ? level(v-low, working-low, 16) : 16 + level(v-working, limit-working, 16);
         }
     };
-
-    void digits(unsigned model, unsigned base, unsigned cells, int value, HealthStatus status, bool decimal,
-                bool sign = false) {
-        for (unsigned i = 0; i < cells; ++i) at(model+i) = base+11;
-        if (status == HEALTH_REFUSED) {
-            for (unsigned i = 0; i < 3; ++i) at(model+i) = base+15-i;
-        } else if (status != HEALTH_FRESH) {
-            at(model) = base+10;
-        } else {
-            unsigned n = value < 0 ? -value : value;
-            unsigned i = 0;
-            if (decimal && n >= 1000) {
-                n = (n+50) / 100;  // from 10 up there is room for whole numbers only
-                decimal = false;
-            }
-            do {
-                at(model+i) = base + (decimal && i == 2 ? 16 : 0) + n%10;
-                n /= 10;
-                ++i;
-            } while (n || (decimal && i < 3));
-            if (sign || value < 0) at(model+i) = base + (value < 0 ? 10 : 12);
-        }
-    }
-
-    // hundredths of a bar in hundredths of a psi
-    int shown(unsigned index, int value) const {
-        return index == 0 && unit.psi ? units::scaled(value, 145038, 10000) : value;
-    }
 
     int row(unsigned index, unsigned model, unsigned cells, HealthComparison r, int low, int span) {
         const bool decimal = index != 1;
