@@ -43,10 +43,10 @@ bool Page::runTask(uint64_t now) {
         if (alive(reader_)) end(reader_);
     }
     if (taskPhase_ == handing_over) {
-        const bool reading = alive(reader_), wait = reading && recent(now, taskSince_, handover_ms);
-        if (wait && !screen_.cancelTask()) return true;
-        if (reading || screen_.cancelTask())
-            return endTask(now, reading ? "task given up, reader busy" : "task cancelled", false);
+        const bool late = !recent(now, taskSince_, handover_ms);
+        if (screen_.cancelTask()) return endTask(now, "task cancelled", false);
+        if (late) return endTask(now, "task given up, reader busy", false);
+        if (alive(reader_)) return true;
         watch_.call("task start", 0);
         task_ = launch(taskArgs_);
         watch_.returned();
@@ -55,8 +55,13 @@ bool Page::runTask(uint64_t now) {
         taskPhase_ = task_runs;
     }
     if (!alive(task_)) return endTask(now, "task ended", true);
-    if (screen_.cancelTask()) end(task_);
+    checkTask();
     return true;
+}
+
+// also right after a new speed, because the program may be about to send
+void Page::checkTask() {
+    if (taskPhase_ == task_runs && screen_.cancelTask()) end(task_);
 }
 
 // the reader starts again at once and may ask everything again

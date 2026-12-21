@@ -24,7 +24,7 @@ static const char* const args[] = {"program", "off", 0};
 struct Panel : Screen {
     unsigned pressed, results, unrun;
     bool wants, cancels;
-    unsigned readings() const { return 0; }
+    unsigned readings() const { return SPORT_KMH; }
     unsigned first() const { return 32; }
     unsigned count() const { return 1; }
     void select(const SportData&, unsigned* ids) { ids[0] = 2; }
@@ -82,11 +82,19 @@ static void refusals(Panel& panel) {
     assert(tasks == before && panel.unrun == 0);
     for (unsigned i = 0; i < 3; ++i) step();
     assert(tasks == before && panel.unrun == 1);
+    // one that lets go too late gets no program either
+    press(40);
+    for (unsigned i = 0; i < 9; ++i) step();
+    running = false;
+    step(300);
+    assert(tasks == before && panel.unrun == 2);
+    step();
+    running = true;
     press(40);
     step();
     panel.cancels = true;
     step();
-    assert(panel.unrun == 2);
+    assert(panel.unrun == 3);
     panel.cancels = keepsReading = running = false;
     step();
     assert(tasks == before && !access(files.want, F_OK));
@@ -96,7 +104,7 @@ int main() {
     char dir[] = "task-XXXXXX";
     assert(mkdtemp(dir) && !chdir(dir));
     library("task");
-    bmw::expected = 1;
+    bmw::expected = 2;
     bmw::IDispatcher dispatcher;
     bmw::Bundle bundle;
     Panel panel = Panel();
@@ -118,8 +126,9 @@ int main() {
     assert(tasks == 1 && taskArgs == args && ended == 1);
     step();
     assert(readers == 1 && !panel.results);
+    // a new speed stops the program at once, without waiting for the next pass
     panel.cancels = true;
-    step();
+    bmw::sample(3, true);
     assert(ended == 2);
     panel.cancels = taskRunning = false;
     step();

@@ -111,6 +111,7 @@ bool Page::receive(void* object, const bmw::BasicString<unsigned short>& value) 
         cds::accept(Field(route.index), complete ? text : 0, p.samples_, now);
         if (route.index == speed)
             p.screen_.speed(now, p.samples_[speed].value, p.samples_[speed].stamp != 0);
+        p.checkTask();
         notify = display(p.samples_, now).valid & p.readings_ & ~p.seen_;
         if (route.index == rpm && p.samples_[rpm].stamp && p.samples_[rpm].value > 0) notify |= 32 & ~p.seen_;
         p.seen_ |= notify;

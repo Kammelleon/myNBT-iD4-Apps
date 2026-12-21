@@ -70,11 +70,12 @@ long long Transport::idleMs() {
     return session_.idleMs(nowMs());
 }
 
-void Transport::settle() {
+bool Transport::settle() {
     for (;;) {
         {
             Guard guard(lock_);
-            if (!session_.check(nowMs()) || !session_.waiting()) return;
+            if (!session_.check(nowMs())) return false;
+            if (!session_.waiting()) return true;
         }
         usleep(10000);
     }

@@ -53,6 +53,7 @@ private:
     bool runTask(uint64_t);
     bool endTask(uint64_t, const char* why, bool ran);
     void dropTask();
+    void checkTask();
     static bool settingsFocus(void*, const bmw::Parcel&);
     void configureUnits();
     void receiveUnits(const char*);

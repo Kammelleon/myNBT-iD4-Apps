@@ -65,7 +65,8 @@ Status run(Transport& tunnel) {
         const long long idle = want && started ? tunnel.idleMs() : 0;
         usleep(!want ? 25000 : idle > 50 ? 50000 : idle > 10 ? useconds_t(idle * 1000) : 10000);
     }
-    if (started) tunnel.settle();
+    // the tunnel cannot tell a late answer from the next program's, so the lock is kept while one may come
+    if (started && !tunnel.settle()) usleep(kPendingMs * 1000);
     return kOk;
 }
 
