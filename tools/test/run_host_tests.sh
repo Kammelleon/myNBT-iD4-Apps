@@ -53,6 +53,8 @@ for t in page/test_scales_host page/test_lifecycle_host page/test_faults_host \
     echo "$t"
     run sport_test
 done
+g++ -std=c++11 $F "$SPORT/bars/test_bars_host.cpp" -o sport_bars
+run sport_bars
 TIMER="$ROOT/apps/acceleration-timer"
 gcc -std=c99 $F -c "$TIMER/acceleration/acceleration.c" "$TIMER/acceleration/view.c" "$TIMER/acceleration/finish.c"
 gcc -std=c99 $F "$TIMER/acceleration/test_logic.c" acceleration.o view.o finish.o -o test_acceleration

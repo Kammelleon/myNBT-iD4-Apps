@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// select installed glyphs, tracks and labels for the Classic image models
+// select installed glyphs, blades and numbers for the design with two dials
 #ifndef APPS_BOOST_SPORT_PAGE_MODELS_HPP
 #define APPS_BOOST_SPORT_PAGE_MODELS_HPP
+#include "apps/boost-sport/ranges.hpp"
 #include "platform/sport-page/convert.hpp"
 #include "platform/sport-page/dial.hpp"
 #include "platform/sport-page/images.hpp"
@@ -9,27 +10,9 @@
 #include "platform/sport-reader/sport-reader.h"
 
 namespace sport_page {
-struct Scales {
-    unsigned rpm, nm, rpmLabel, nmLabel;  // the numbers on each dial; those in lb-ft come 8 ids after Nm
-
-    bool select(unsigned r, unsigned t) {
-        const unsigned limits[] = {500, 600, 640, 700, 750, 800, 900, 1000};
-        if (r < 6000 || r > 9000 || r % 1000) return false;
-        for (unsigned i = 0; i < 8; ++i) {
-            if (limits[i] != t) continue;
-            rpm = r;
-            nm = t;
-            rpmLabel = 55100 + (r - 6000) / 1000;
-            nmLabel = 55104 + i;
-            return true;
-        }
-        return false;
-    }
-};
-
 // backdrops for each mix of speed and temperature units; the torque unit has its own caption and numbers
 struct Models : ImageSet<31, 85> {
-    enum { coolant_red = 117, oil_red = 150, red_glyphs = 15 };
+    enum { red_glyphs = 15 };
 
     // the same sector images serve both dials
     void ring(unsigned model, unsigned lit) {

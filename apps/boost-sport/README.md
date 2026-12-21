@@ -19,6 +19,9 @@ Engine speed stands in the left dial and torque in the right one, with the road 
 them. A white blade marks the reading on each ring. With iDrive's split screen on, both dials stay as large as they
 are, the temperatures move into the open bottom of the dials and the road speed between them.
 
+The app has two designs with the same readings, units and scales. `build.py` builds the one with two dials, and
+`build.py --design bars` the one with a thin bar under each number and the road speed beside them ([bars](bars)).
+
 ## What appears on the main page
 
 | Reading | BMW CDS property | DME fallback (N55 only, off) | Display |
