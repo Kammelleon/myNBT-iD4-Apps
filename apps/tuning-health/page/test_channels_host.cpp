@@ -43,7 +43,7 @@ static void profile() {
     assert(partial.wantedDids(1) == 255u - 12u);
     partial.expire(1);
     partial.select(SportData(), ids);
-    assert(model(46) == 55016 && model(47) == 55015 && model(49) == 55042);
+    assert(model(58) == 55112 && model(66) == 55264 && model(72) == 55264);
 }
 
 // an intake sensor's raw zero on a profile with the Kelvin offset is no reading, not 273 degrees
