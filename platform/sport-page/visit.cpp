@@ -128,8 +128,10 @@ bool Page::applyNative(bool clearing, bool accepted) {
     for (unsigned i = 0; i < screen_.ticks() && i < max_texts; ++i) {
         const bool on = screen_.tick(i);
         if (ticks_[i] == (on ? 2 : 1)) continue;
+        const unsigned presses = pressesSeen_;
         const bool ok = native(screen_.firstTick() + i, on, "tick");
-        ticks_[i] = ok ? (on ? 2 : 1) : 0;
+        // a press during the call ticked the button again
+        ticks_[i] = ok && presses == pressesSeen_ ? (on ? 2 : 1) : 0;
         if (!next(ok, clearing, accepted, result)) return result;
     }
     return accepted;

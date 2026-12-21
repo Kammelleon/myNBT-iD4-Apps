@@ -117,6 +117,7 @@ private:
     char texts_[max_texts][text_size];
     bool sent_[max_texts];
     unsigned char ticks_[max_texts];
+    unsigned pressesSeen_;
     unsigned seen_, timer_, queued_, live_, blankTries_, guardTries_;
     unsigned faults_, readerStarts_, proofTries_, proofAsks_;
     unsigned visits_, valid_, changes_, asks_, timeouts_;

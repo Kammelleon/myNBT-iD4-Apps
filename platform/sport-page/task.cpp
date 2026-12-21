@@ -27,6 +27,8 @@ bool Page::pressed(void* object, const bmw::Parcel&) {
     const uint64_t now = page_runtime::now_ms();
     const bool live = now && p.shown_ && p.started_ && !p.closing_ && !p.failed_;
     if (live) p.screen_.press(press.index, now);
+    p.checkTask();
+    ++p.pressesSeen_;
     for (unsigned i = 0; i < max_texts; ++i) p.ticks_[i] = 0;
     pthread_mutex_unlock(&p.lock_);
     return live;

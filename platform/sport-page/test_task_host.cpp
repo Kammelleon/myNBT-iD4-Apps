@@ -32,21 +32,18 @@ struct Panel : Screen {
     unsigned wantedDids(uint64_t) const { return 1; }
     unsigned firstPress() const { return 40; }
     unsigned presses() const { return 2; }
-    void press(unsigned i, uint64_t) { pressed = i + 1; wants = true; }
+    void press(unsigned i, uint64_t) { pressed = i + 1, wants = true; }
     const char* const* task(uint64_t) { const bool now = wants; wants = false; return now ? args : 0; }
     bool cancelTask() const { return cancels; }
     void moves(uint64_t) { ++rolls; }
     void taskEnded(uint64_t, bool ran) { ++results; unrun += !ran; }
 };
 
-static void step(unsigned ms = 150) {
-    simulated_ms += ms;
-    bmw::dispatch();
+static void step(unsigned ms = 150, unsigned times = 1) {
+    for (; times; --times) simulated_ms += ms, bmw::dispatch();
 }
 
-static bool press(unsigned action) {
-    return bmw::actions[action].function(bmw::actions[action].object, bmw::Parcel(true));
-}
+static bool press(unsigned i) { return bmw::actions[i].function(bmw::actions[i].object, bmw::Parcel(true)); }
 
 // a visit that ends before the start leaves nothing behind, one that ends later stops the program
 static void visits(const Panel& panel) {
@@ -60,7 +57,7 @@ static void visits(const Panel& panel) {
     step();
     assert(tasks == 1 && panel.results == 1);
     press(40);
-    for (unsigned i = 0; i < 3; ++i) step();
+    step(150, 3);
     assert(tasks == 2 && taskRunning);
     const unsigned before = ended;
     bmw::setFocus(false);
@@ -83,13 +80,13 @@ static void refusals(Panel& panel) {
     const unsigned before = tasks;
     keepsReading = running = true;
     press(40);
-    for (unsigned i = 0; i < 9; ++i) step();
+    step(150, 9);
     assert(tasks == before && panel.unrun == 0);
-    for (unsigned i = 0; i < 3; ++i) step();
+    step(150, 3);
     assert(tasks == before && panel.unrun == 1);
     // one that lets go too late gets no program either
     press(40);
-    for (unsigned i = 0; i < 9; ++i) step();
+    step(150, 9);
     running = false;
     step(300);
     assert(tasks == before && panel.unrun == 2);
@@ -110,8 +107,7 @@ int main() {
     assert(mkdtemp(dir) && !chdir(dir));
     library("task");
     bmw::expected = 2;
-    bmw::IDispatcher dispatcher;
-    bmw::Bundle bundle;
+    bmw::IDispatcher dispatcher; bmw::Bundle bundle;
     Panel panel = Panel();
     Page page(dispatcher, "test", bundle, bundle, panel);
     assert(!press(41) && !panel.pressed);
@@ -124,7 +120,7 @@ int main() {
     // the reader loses its demand and is asked to end; the program starts when it is gone
     keepsReading = true;
     assert(press(41) && panel.pressed == 2);
-    for (unsigned i = 0; i < 4; ++i) step();
+    step(150, 4);
     assert(access(files.want, F_OK) && ended == 1 && !tasks);
     running = false;
     step();
@@ -137,6 +133,10 @@ int main() {
     assert(ended == 2 && panel.rolls == 1);
     bmw::sample(0, true);
     assert(panel.rolls == 1);
+    // so does a press that takes the last one back
+    press(40);
+    assert(ended == 3);
+    panel.wants = false;
     panel.cancels = taskRunning = false;
     step();
     assert(panel.results == 1);
