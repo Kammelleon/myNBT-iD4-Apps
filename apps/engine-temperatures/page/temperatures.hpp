@@ -3,17 +3,19 @@
 #ifndef APPS_ENGINE_TEMPERATURES_TEMPERATURES_HPP
 #define APPS_ENGINE_TEMPERATURES_TEMPERATURES_HPP
 #include "platform/sport-page/sport-page.hpp"
+#ifdef DESIGN_BARS
+#include "apps/engine-temperatures/bars/bars.hpp"
+#else
 #include "apps/engine-temperatures/page/models.hpp"
+#endif
 #include "apps/engine-temperatures/page/channels.hpp"
 #include "apps/engine-temperatures/home.h"
-
 namespace sport_page {
 class Temperatures : public Screen {
     struct Reply {
         uint64_t stamp, logged_ms;
         int logged_c;
         bool rejected, seen_rejection;
-
         void record(unsigned did, unsigned raw, uint64_t ms, int degrees, bool valid) {
             const bool first = !stamp || (!valid && !seen_rejection);
             stamp = ms;
@@ -38,7 +40,6 @@ class Temperatures : public Screen {
     uint64_t now_ms, cold_ms;
     int warm_seconds, rate;
     bool fahrenheit;
-
     void gearboxRate(const Sample& current) {
         if (!current.stamp || !baseline.stamp) {
             baseline = current;
@@ -52,7 +53,6 @@ class Temperatures : public Screen {
         rate = (change + (change < 0 ? -half : half)) / int(elapsed_ms);
         baseline = current;
     }
-
     void warmUp(ThermalPanel::State state) {
         if (state == ThermalPanel::missing) {
             cold_ms = 0;
@@ -69,7 +69,7 @@ class Temperatures : public Screen {
 public:
     Temperatures() : fahrenheit(false) { enter(); }
     unsigned first() const { return ThermalPanel::start; }
-    unsigned count() const { return 36; }
+    unsigned count() const { return ThermalPanel::count; }
     unsigned readings() const { return SPORT_COOLANT | SPORT_OIL; }
 
     void enter() {

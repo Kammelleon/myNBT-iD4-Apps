@@ -32,6 +32,11 @@ successive sample windows of at least 30 seconds and hides rates outside ±99.9 
 With iDrive's split screen on, the three bars share one scale and charge air and ENGINE stand below them. WARM AFTER
 and the gearbox rate are hidden.
 
+`build.py --design bars` builds the [blade bars](bars) in `page-bars`. The three rows use 36 blades each and
+charge air uses 30. Light blue digits mean warming and red digits warn of heat. The warm-up time sits beside ENGINE
+and the gearbox rate above its bar. Split screen shows the three main rows only. The default build keeps the
+original layout. Both designs support Celsius and Fahrenheit.
+
 ## Data and verification
 
 Coolant and oil use the built-in CDS feed on any engine and expire at five seconds. They work even if the
