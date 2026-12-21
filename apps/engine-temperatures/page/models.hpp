@@ -1,40 +1,66 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// temperature digits, bar levels and warm-up indicators
+// temperature digits, blade levels and warm-up indicators
 #ifndef APPS_ENGINE_TEMPERATURES_MODELS_HPP
 #define APPS_ENGINE_TEMPERATURES_MODELS_HPP
 #include "apps/engine-temperatures/thermal.hpp"
+#include "platform/sport-page/dial.hpp"
 
 namespace sport_page {
-struct ThermalPanel : Thermal<235> {
-    explicit ThermalPanel(bool f) : Thermal<235>(f) {}
+struct ThermalPanel : Thermal<256> {
+    explicit ThermalPanel(bool f) : Thermal<256>(f) {}
 
     State row(unsigned index, int degrees, bool valid, int red) {
-        const unsigned model = 201 + index * 5;
         const State state = status(degrees, valid, red);
-        number(model, 55001, 3, shown(degrees), valid);
-        at(model+3) = 55037 + state;
-        const unsigned lit = valid ? level(degrees-40, 120, 40) : 0;
-        at(model+4) = 55045 + 41 * index + lit;
-        at(232+index) = 55229 + 41 * index + lit;
+        centered(220 + index * 5, state == hot ? 55096 : state == warming ? 55108 : 55084, 3, shown(degrees), valid);
+        const unsigned lit = valid ? level(degrees-40, 120, 6 * dial::blades) : 0;
+        for (unsigned i = 0; i < 6; ++i) at(202 + index * 6 + i) = dial::image(55004, i, lit);
         return state;
+    }
+
+    void clockDigits(int seconds) {
+        number(246, 55172, 5, 0, false);
+        if (seconds < 0 || seconds >= 6000) return;
+        at(246) = 55172 + seconds % 10;
+        at(247) = 55172 + seconds / 10 % 6;
+        at(248) = 55184;
+        at(249) = 55172 + seconds / 60 % 10;
+        if (seconds >= 600) at(250) = 55172 + seconds / 600;
+    }
+
+    void trend(int celsius_tenths) {
+        const int tenths = fahrenheit && celsius_tenths != 1000 ? units::fahrenheit_change(celsius_tenths)
+                                                                : celsius_tenths;
+        const bool show = tenths >= -999 && tenths <= 999;
+        const unsigned magnitude = tenths < 0 ? -tenths : tenths;
+        for (unsigned i = 251; i <= 255; ++i) at(i) = 55196;
+        at(256) = !show ? 55201 : fahrenheit ? 55200 : 55199;
+        if (!show) return;
+        if (magnitude >= 100) at(252) = 55185 + magnitude / 100;
+        at(magnitude >= 100 ? 251 : 252) = tenths < 0 ? 55195 : 55197;
+        at(253) = 55185 + magnitude / 10 % 10;
+        at(254) = 55198;
+        at(255) = 55185 + magnitude % 10;
     }
 
     // warm-up ends when both readings are past warming, even while one of them is too hot
     State engine(const SportData& data, State* warm_up = 0) {
-        at(200) = fahrenheit ? 55352 : 55000;
-        at(235) = fahrenheit ? 55353 : 55228;
+        at(200) = 55000 + fahrenheit;
+        at(201) = 55002 + fahrenheit;
         const State water = row(0, data.coolant, data.valid & SPORT_COOLANT, coolant_hot);
         const State oilState = row(1, data.oil, data.valid & SPORT_OIL, oil_hot);
         const State state = water == hot || oilState == hot ? hot : water < oilState ? water : oilState;
         if (warm_up) *warm_up = water < oilState ? water : oilState;
-        at(220) = 55041 + state;
+        at(245) = 55168 + state;
         return state;
     }
 
     void diagnostics(const Sample& air, const Sample& gearbox) {
         row(2, gearbox.value, gearbox.stamp != 0, gearbox_hot);
-        number(216, air.stamp && air.value >= air_hot ? 55025 : 55013, 3, shown(air.value), air.stamp != 0);
-        at(219) = 55168 + (air.stamp ? level(air.value, 90, 30) : 0);
+        const bool red = air.stamp && air.value >= air_hot;
+        number(239, red ? 55132 : 55120, 3, shown(air.value), air.stamp != 0);
+        number(242, red ? 55156 : 55144, 3, shown(air.value), air.stamp != 0);
+        const unsigned lit = air.stamp ? level(air.value, 90, 4 * dial::blades) : 0;
+        for (unsigned i = 0; i < 4; ++i) at(235+i) = dial::image(55052, i, lit);
     }
 };
 }

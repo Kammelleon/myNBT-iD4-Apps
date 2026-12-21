@@ -5,6 +5,7 @@
 #include "apps/boost-and-torque/page/reader_process.hpp"
 #include "apps/boost-and-torque/page/page_runtime.hpp"
 namespace boost_and_torque {
+
 void Page::setVisible(bool visible) {
     // take the want lock first so a tick cannot republish after blur or close
     pthread_mutex_lock(&want_lock_);
@@ -30,6 +31,7 @@ void Page::setVisible(bool visible) {
     if (changed && visible) page_files::publish_want(now_ms, period_ms_);
     if (changed && !visible) page_files::clear_want();
     pthread_mutex_unlock(&want_lock_);
+
     if (changed) {
         char text[48] = "focus=1";
         if (visible) {
@@ -46,34 +48,18 @@ void Page::setVisible(bool visible) {
     if (start_tick) postTick(now_ms);
 }
 
-template<class Value> bool Page::update(unsigned model, const Value& value) {
-    watch_.call("model", model);
-    const bool accepted = updateModel(model, value);
-    watch_.updated(accepted);
-    return accepted;
-}
-#ifdef DESIGN_BARS
-template bool Page::update<bmw::ImageID>(unsigned, const bmw::ImageID&);
-#else
-namespace {
-const unsigned image_models[page_values::dial_count] = {31, 33};
-const unsigned split_models[page_values::dial_count] = {35, 36};  // smaller, with their frames from 55100
-const unsigned text_models[page_values::dial_count] = {32, 34};
-}
-// the unit captions in unit_settings.cpp
-template bool Page::update<const char*>(unsigned, const char* const&);
-
 page_values::Changes Page::updateDials(const page_values::Display& display, const page_values::Changes& changed) {
-    page_values::Changes delivered;
-    for (unsigned i = 0; i < page_values::dial_count; ++i) {
-        const page_values::Dial& dial = display.dials[i];
-        delivered.images[i] = changed.images[i] && update(image_models[i], bmw::ImageID(dial.image)) &&
-                              update(split_models[i], bmw::ImageID(dial.image + 100));
-        delivered.texts[i] = changed.texts[i] && update(text_models[i], dial.text);
+    page_values::Changes delivered = page_values::Changes();
+    for (unsigned i = 0; i < page_values::Display::count; ++i) {
+        if (!changed.images[i]) continue;
+        const unsigned model = page_values::Display::start+i;
+        watch_.call("model", model);
+        delivered.images[i] = updateModel(model, bmw::ImageID(display.ids[i]));
+        watch_.updated(delivered.images[i]);
     }
     return delivered;
 }
-#endif
+
 // false when the page is not shown or may not draw; called under the page's lock
 bool Page::begin(uint64_t run) {
     pending_ = false;
@@ -100,36 +86,34 @@ void Page::sample() {
     }
     const unsigned period_ms = period_ms_, token = generation_;
     const units::Choice shown_units = units_;
-    const bool relabel = !labeled_ || labels_ != shown_units;
     pthread_mutex_unlock(&lock_);
+
     page_values::Line boost_line, torque_line;
     page_files::read_line(page_files::boost_path, boost_line);
     torque_sample_.line(torque_line);
     const uint64_t now_ms = page_runtime::now_ms();
     const page_values::Display display = page_values::select(boost_line, torque_line, now_ms, shown_units);
     page_files::publish_want(now_ms, period_ms);
+
     pthread_mutex_lock(&lock_);
-#ifdef DESIGN_BARS
-    if (refresh_) painted_[0] = painted_[1] = bars::Row();
-    if (labels_ != shown_units) refresh_ = true;
-#endif
     if (refresh_) {
         shown_ = page_values::Shown();
         retries_ = page_values::Retries();
     }
     const page_values::Changes changed = retries_.due(display, shown_.compare(display));
     refresh_ = false;
-    const bool start_reader = reader_.due(strcmp(display.dials[page_values::boost].text, "--") != 0, now_ms);
+    const bool start_reader = reader_.due(display.dials[page_values::boost].valid, now_ms);
     pthread_mutex_unlock(&lock_);
     pthread_mutex_unlock(&want_lock_);
+
     if (start_reader) {
         watch_.call("reader start", 0);
         page_runtime::log(page_reader::start() ? "reader: started" : "reader: not started");
         watch_.returned();
     }
     reportReadings(display);
-    if (relabel) updateLabels(shown_units);
-    recordDials(display, changed, updateDials(display, changed));
+    const page_values::Changes delivered = updateDials(display, changed);
+    recordDials(display, changed, delivered);
     // outside want_lock_: close() takes subscription_lock_ before it
     askTorque(page_runtime::now_ms());
     rearm(period_ms, token);

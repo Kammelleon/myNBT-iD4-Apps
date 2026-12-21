@@ -12,9 +12,6 @@
 #include "platform/idrive/wakeup.hpp"
 #include "platform/idrive/notice.hpp"
 #include "platform/sport-page/units.hpp"
-#ifdef DESIGN_BARS
-#include "apps/boost-and-torque/bars/bars.hpp"
-#endif
 #include <pthread.h>
 
 namespace boost_and_torque {
@@ -72,9 +69,7 @@ private:
     void askUnits(uint64_t now_ms);
     void unsubscribeUnits();
     void tickUnits();
-    void updateLabels(const units::Choice& choice);
     void setVisible(bool visible);
-    template<class Value> bool update(unsigned model, const Value& value);
     void sample();
     page_values::Changes updateDials(const page_values::Display& display, const page_values::Changes& changed);
     void recordDials(const page_values::Display& display, const page_values::Changes& changed,
@@ -85,10 +80,6 @@ private:
     void rearm(unsigned period_ms, unsigned token);
     void summarize();
 
-#ifdef DESIGN_BARS
-    bars::Row painted_[page_values::dial_count];
-    bool paint(unsigned row, const bars::Row& wanted, unsigned from, unsigned end);
-#endif
     Tick tick_;
     Proof proof_;
     TorqueSubscription torque_subscription_;
@@ -115,8 +106,7 @@ private:
     UnitChoice unit_choices_[units::modes];
     units::Mode unit_mode_;
     units::Car car_;
-    units::Choice units_, labels_;
-    bool labeled_;
+    units::Choice units_;
 };
 }
 #endif

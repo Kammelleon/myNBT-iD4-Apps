@@ -5,11 +5,11 @@
 
 Open **Vehicle information → Temperatures**. The flag requests fresh CDS readings. Back returns to Vehicle information.
 
-![Temperatures with simulated readings in QEMU](../../docs/images/engine-temperatures.png)
+![Temperatures with sample readings](../../docs/images/engine-temperatures.png)
 
 The [Sport page](../../platform/sport-page/README.md) updates changed images every 150 ms while focused.
-Each reading has its own validity check. A dash and an unlit bar indicate missing, invalid or expired data.
-Numbers remain visible outside the bar scale if they pass the range check. All temperatures are in °C.
+Each reading has its own validity check. A dash and an unlit gauge indicate missing, invalid or expired data.
+Numbers remain visible outside the scale if they pass the range check. iDrive selects °C or °F.
 
 | Reading | Source | Accepted °C | Scale °C | Red from °C |
 |---|---|---|---|---|
@@ -18,24 +18,19 @@ Numbers remain visible outside the bar scale if they pass the range check. All t
 | Gearbox oil | ECU 0x18, DID DA12, signed big-endian word − 48 | −40 to 180 | 40–160 | 121 |
 | Charge air | ECU 0x12, DID 580F, byte × 0.75 − 48 | −40 to 143 | 0–90 | 65 |
 
-The left bars have 40 segments each. Blue marks the part below 79 °C. READY starts at 79 °C and TOO HOT
-starts at each row's red threshold. Charge air has 30 segments and its digits turn red at 65 °C. Each bar
-rounds to the nearest three-degree step. The segment color follows its starting temperature.
+Coolant, oil and gearbox oil each have a 36-blade dial. The number is light blue below 79 °C, white when
+ready and red at the threshold in the table. Charge air has a thin 24-blade bar and turns red at 65 °C.
+The blades round to the nearest step on the Celsius scale, including when the page shows Fahrenheit.
 
 ENGINE combines coolant and oil. Either red reading takes precedence. Otherwise both readings must be present
-and both must reach 79 °C for READY. WARM AFTER measures minutes and seconds from the first observed warming
+and both must reach 79 °C for READY. WARM-UP measures minutes and seconds from the first observed warming
 pair to the end of warming on this visit. A missing pair resets it. Opening the page already warm leaves a
 dash, as does a duration over 99:59. This measurement starts with the observed samples, independent of ignition.
-While the gearbox is warming, a signed °C/min rate appears after 30 seconds of continuous readings. It uses
-successive sample windows of at least 30 seconds and hides rates outside ±99.9 °C/min.
+While the gearbox is warming, a signed rate in °C/min or °F/min appears after 30 seconds of continuous readings. It uses
+successive sample windows of at least 30 seconds and hides rates outside ±99.9 displayed degrees per minute.
 
-With iDrive's split screen on, the three bars share one scale and charge air and ENGINE stand below them. WARM AFTER
-and the gearbox rate are hidden.
-
-`build.py --design bars` builds the [blade bars](bars) in `page-bars`. The three rows use 36 blades each and
-charge air uses 30. Light blue digits mean warming and red digits warn of heat. The warm-up time sits beside ENGINE
-and the gearbox rate above its bar. Split screen shows the three main rows only. The default build keeps the
-original layout. Both designs support Celsius and Fahrenheit.
+In split screen the charge air number and ENGINE sit below the three dials. The charge air bar,
+warm-up time and gearbox rate are hidden.
 
 ## Data and verification
 
@@ -59,6 +54,9 @@ monotonic milliseconds, raw unsigned payload, converted °C and acceptance. Comp
 The reader log `/fs/ram3/temperatures-reader.log` records the first response per channel, width, ECU, timing
 and diagnostic errors. QEMU simulates CDS and S3 records without MOST.
 
+The default build uses `--design dials`. With `--design bars`, the same readings appear on thin blade bars.
+The second package goes to `page-bars`. Run `python -B -W error bars/test_panel.py` from this app's folder.
+
 ## Build and installation
 
 Use QNX SDP 6.5 for x86, the Classic libraries in `local/hmi-libs`, Python with Pillow and Node.
@@ -72,7 +70,7 @@ npm test
 sh tools/test/run_host_tests.sh
 ```
 
-[Apps Manager](../../manager/README.md) stages six files from `build/payload/engine-temperatures` into
+[Apps Manager](../../manager/README.md) stages seven files from `build/payload/engine-temperatures` into
 `/var/opt/hmi/data/rw/Plugins/Temperatures`. The plugin uses Etch 225, menu weight 207 and the shared startup
 and first-display guards. The USB marker `disable_aacp.txt` blocks loading. See [LICENSE.md](LICENSE.md)
 for the reader's noncommercial terms and the Saira Condensed license.

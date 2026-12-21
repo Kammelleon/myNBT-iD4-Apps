@@ -19,7 +19,7 @@ for t in test_dial_values_host test_shown_dials_host test_startup_guard_host tes
 done
 g++ -std=c++03 $F "$P/bars/test_bars_host.cpp" -o boost_bars
 run boost_bars
-g++ -std=c++03 $F "$P/page/test_bar_records_host.cpp" -o boost_bar_records
+g++ -std=c++03 $F -DDESIGN_BARS "$P/page/test_bar_records_host.cpp" -o boost_bar_records
 run boost_bar_records
 for t in test_pending_request_host test_read_schedule_host test_engine_profile_host; do
     g++ -std=c++11 $F "$P/reader/$t.cpp" -o "$t"
@@ -70,10 +70,14 @@ for t in page/test_timer_host page/test_page_host; do
     echo "$t"
     run timer_test
 done
+g++ -std=c++11 $F -pthread "$TIMER/bars/test_bars_host.cpp" acceleration.o view.o finish.o -o timer_bars
+run timer_bars
 g++ -std=c++11 $F -pthread "$ROOT/apps/trip-and-fuel/page/test_trip_host.cpp" -o trip_test
 run trip_test
 g++ -std=c++11 $F -pthread "$ROOT/apps/trip-and-fuel/page/test_units_host.cpp" -o trip_units_test
 run trip_units_test
+g++ -std=c++11 $F -pthread "$ROOT/apps/trip-and-fuel/bars/test_bars_host.cpp" -o trip_bars
+run trip_bars
 g++ -std=c++11 $F "$ROOT/apps/trip-and-fuel/page/test_distance_host.cpp" -o distance_test
 run distance_test
 g++ -std=c++11 $F -pthread "$ROOT/apps/trip-and-fuel/page/test_window_host.cpp" -o window_test

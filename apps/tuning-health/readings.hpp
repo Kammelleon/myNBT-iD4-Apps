@@ -5,34 +5,43 @@
 #include "apps/tuning-health/health/health.h"
 #include "platform/sport-page/convert.hpp"
 #include "platform/sport-page/images.hpp"
+#include "platform/sport-page/dial.hpp"
 #include "platform/sport-page/units.hpp"
 
 namespace sport_page {
 template<unsigned last> struct Readings : ImageSet<31, last> {
     using ImageSet<31, last>::at;
+    enum { sectors = 6, blades = sectors * dial::blades };
     units::Choice unit;
 
-    void digits(unsigned model, unsigned base, unsigned cells, int value, HealthStatus status, bool decimal,
-                bool sign = false) {
-        for (unsigned i = 0; i < cells; ++i) at(model+i) = base+11;
-        if (status == HEALTH_REFUSED) {
-            for (unsigned i = 0; i < 3; ++i) at(model+i) = base+15-i;
-        } else if (status != HEALTH_FRESH) {
-            at(model) = base+10;
-        } else {
-            unsigned n = value < 0 ? -value : value;
-            unsigned i = 0;
-            if (decimal && n >= 1000) {
-                n = (n+50) / 100;  // from 10 up there is room for whole numbers only
-                decimal = false;
-            }
-            do {
-                at(model+i) = base + (decimal && i == 2 ? 16 : 0) + n%10;
-                n /= 10;
-                ++i;
-            } while (n || (decimal && i < 3));
-            if (sign || value < 0) at(model+i) = base + (value < 0 ? 10 : 12);
+    struct Scale {
+        HealthChannel channel;
+        int low, working, limit;
+
+        unsigned fill(int v) const {
+            if (v >= limit) return blades+1;
+            if (v <= working) return ImageSet<31, last>::level(v-low, working-low, blades/2);
+            return blades/2 + ImageSet<31, last>::level(v-working, limit-working, blades/2);
         }
+    };
+
+    // boost and lambda switch from hundredths to whole units at ten
+    struct Reading {
+        unsigned n;
+        bool negative, decimal;
+        Reading(int value, bool fraction) : n(value < 0 ? -value : value), negative(value < 0),
+                                            decimal(fraction && n < 1000) {
+            if (fraction && !decimal) n = (n+50)/100;
+        }
+    };
+
+    static const Scale& scale(unsigned i) {
+        static const Scale scales[] = {
+#define SCALE(channel, label, low, working, limit) {channel, low, working, limit},
+#include "apps/tuning-health/scales.inc"
+#undef SCALE
+        };
+        return scales[i];
     }
 
     // hundredths of a bar in hundredths of a psi

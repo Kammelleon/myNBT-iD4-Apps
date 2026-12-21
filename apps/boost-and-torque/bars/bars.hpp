@@ -1,44 +1,37 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// images for one reading, shared across the full and split layouts
+// select the blade sectors, digits and units for both widths of the Boost page
 #ifndef APPS_BOOST_AND_TORQUE_BARS_HPP
 #define APPS_BOOST_AND_TORQUE_BARS_HPP
-#include "platform/sport-page/dial.hpp"
-#include "platform/sport-page/images.hpp"
+#include "apps/boost-and-torque/readings.hpp"
 
-namespace bars {
-inline unsigned backdrop(bool split, bool psi, bool pound_feet) {
-    return 55000 + 4*split + psi + 2*pound_feet;
-}
-
-struct Row : sport_page::ImageSet<0, 20> {
-    enum { sectors = sport_page::dial::sectors, digits = 2*sectors, count = digits+5 };
-
-    Row() : sport_page::ImageSet<0, 20>() {}
-
-    static unsigned first(unsigned row) { return 202 + row*count; }
-
-    void track(unsigned step) {
-        const unsigned lit = level(step, 40, sport_page::dial::count);
-        for (unsigned i = 0; i < sectors; ++i) {
-            ids[i] = sport_page::dial::image(55010, i, lit);
-            ids[sectors+i] = sport_page::dial::image(55074, i, lit);
+namespace page_values {
+struct Display : Readings<31, 74> {
+    void pressure(const Dial& reading, bool psi) {
+        const bool negative = reading.value < 0;
+        unsigned n = negative ? -reading.value : reading.value;
+        const unsigned cells = reading.valid ? pressureCells(n, psi) + negative : 1;
+        for (unsigned i = 0; i < 4; ++i) {
+            const unsigned point = psi ? 1 : 2;
+            const unsigned base = i < point ? 55162 : i == point ? 55152 : 55140;
+            const bool minus = !reading.valid || (negative && i+1 == cells);
+            at(49 + (i < cells ? cells-1-i : i)) = i >= cells ? 55151 : minus ? 55150 : base + n%10;
+            n /= 10;
         }
+        at(53) = 55172 + 4*psi + cells-1;
     }
 
-    void value(const char* text, bool torque, bool imperial) {
-        unsigned used = 0;
-        bool fraction = false;
-        if (text[0] == '-' && text[1] == '-') text = "-";
-        for (; *text && used < 4; ++text) {
-            if (*text == '.') {
-                fraction = true;
-                continue;
+    void render(const units::Choice& shown) {
+        at(31) = 55000 + shown.psi + 2*shown.pound_feet;
+        at(32) = at(31) + 4;
+        for (unsigned row = 0; row < dial_count; ++row) {
+            for (unsigned j = 0; j < sport_page::dial::sectors; ++j) {
+                at(33+21*row+j) = sport_page::dial::image(55010, j, dials[row].lit);
+                at(41+21*row+j) = sport_page::dial::image(55074, j, dials[row].lit);
             }
-            const unsigned base = fraction ? 55162 : text[1] == '.' ? 55152 : 55140;
-            ids[digits+used++] = *text == '-' ? 55150 : base + (*text-'0');
         }
-        for (unsigned i = used; i < 4; ++i) ids[digits+i] = 55151;
-        ids[count-1] = 55172 + 8*torque + 4*imperial + used-1;
+        pressure(dials[boost], shown.psi);
+        number(70, 55140, 4, dials[torque].value, dials[torque].valid, 74);
+        at(74) += 55180 + 4*shown.pound_feet - 55152;
     }
 };
 }

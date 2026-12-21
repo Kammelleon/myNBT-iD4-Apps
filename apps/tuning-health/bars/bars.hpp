@@ -6,6 +6,27 @@
 
 namespace sport_page {
 struct Models : Readings<80> {
+    void digits(unsigned model, unsigned base, unsigned cells, int value, HealthStatus status, bool decimal,
+                bool sign = false) {
+        for (unsigned i = 0; i < cells; ++i) at(model+i) = base+11;
+        if (status == HEALTH_REFUSED) {
+            for (unsigned i = 0; i < 3; ++i) at(model+i) = base+15-i;
+        } else if (status != HEALTH_FRESH) {
+            at(model) = base+10;
+        } else {
+            const Reading r(value, decimal);
+            unsigned n = r.n;
+            unsigned i = 0;
+            decimal = r.decimal;
+            do {
+                at(model+i) = base + (decimal && i == 2 ? 16 : 0) + n%10;
+                n /= 10;
+                ++i;
+            } while (n || (decimal && i < 3));
+            if (sign || value < 0) at(model+i) = base + (value < 0 ? 10 : 12);
+        }
+    }
+
     void row(unsigned index, unsigned model, unsigned cells, HealthComparison r, int low, int span) {
         const bool decimal = index != 1;
         const bool refused = r.actual_status == HEALTH_REFUSED || r.target_status == HEALTH_REFUSED;
@@ -33,9 +54,10 @@ struct Models : Readings<80> {
         row(0, 33, 4, boost, 0, 200);
         row(1, 47, 3, health_compare(&state, HEALTH_RAIL), 0, 200);
         row(2, 59, 3, health_compare(&state, HEALTH_LAMBDA), 60, 80);
-        temperature(state, 71, HEALTH_CHARGE, 40, 60);
-        temperature(state, 74, HEALTH_OIL, 90, 150);
-        temperature(state, 77, HEALTH_COOLANT, 90, 117);
+        for (unsigned i = 0; i < 3; ++i) {
+            const Scale& t = scale(i);
+            temperature(state, 71+3*i, t.channel, t.working, t.limit);
+        }
         at(80) = 55312 + (boost.saturated && boost.target_status == HEALTH_FRESH);
     }
 };

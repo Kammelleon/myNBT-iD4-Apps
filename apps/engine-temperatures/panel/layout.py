@@ -1,134 +1,112 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# the Temperatures backdrop, status labels, segmented tracks and digit positions
+# the temperature dials, charge air band and warm-up readings
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+from PIL import Image
 
-from draw import frame, font, glyphs, label, split_frame, spread, track, WHITE, LIGHT, RED
+from band import Band
+from dial import BLADES, Dial
+from draw import WHITE
+from slanted import LIGHT, MARGIN, RED, caption, cell, flat, hairline, numerals, stripes, write
 from sport_panel import Panel as SportPanel
 
-ROWS = (("COOLANT", 118), ("OIL", 151), ("GEARBOX", 121))
-STATES = (("", WHITE), ("WARMING", WHITE), ("READY", LIGHT), ("TOO HOT", RED))
-# axis labels of the temperature bars and the charge air bar
-SCALES = {"°C": (["40", "70", "100", "130", "160"], ["0", "30", "60", "90"]),
-          "°F": (["104", "158", "212", "266", "320"], ["32", "86", "140", "194"])}
+DIALS = (("COOLANT", 118), ("OIL", 151), ("GEARBOX", 121))
+RING = Dial(230, sectors=6)
+AIR = Band(250, 13, red=17, sectors=4)
+STATES = BLADES + 2
 
 
-def backdrop(unit="°C"):
-    bars, air = SCALES[unit]
-    image = frame()
-    label(image, "ENGINE AND GEARBOX", 142, 17, 20, 3)
-    for i, (name, _) in enumerate(ROWS):
-        y = 66 + 111*i
-        label(image, name, 18, y, 20, 3)
-        label(image, unit, 674, y, 20)
-        spread(image, bars, 18, 694, y+52, 15, 1)
-    label(image, "WARM AFTER", 763, 73, 18, 3)
-    label(image, "MIN", 989, 73, 20)
-    label(image, "CHARGE AIR", 763, 189, 18, 3)
-    label(image, unit, 1003, 189, 20)
-    spread(image, air, 763, 1020, 237, 15, 1)
-    label(image, "ENGINE", 763, 283, 18, 3)
-    return image
-
-
-def split_backdrop(unit="°C"):
-    image = split_frame()
-    label(image, "ENGINE AND GEARBOX", 142, 17, 20, 3)
-    for i, (name, _) in enumerate(ROWS):
-        label(image, name, 18, 74+90*i, 20, 3)
-        label(image, unit, 640, 74+90*i, 20)
-    spread(image, SCALES[unit][0], 18, 662, 308, 15, 1)
-    label(image, "CHARGE AIR", 18, 360, 18, 3)
-    label(image, unit, 256, 360, 20)
-    label(image, "ENGINE", 340, 360, 18, 3)
-    return image
-
-
-def caption(text, color, large=False):
-    image = Image.new("RGBA", (256, 50) if large else (110, 24))
-    if large:
-        ImageDraw.Draw(image).text((0, 44), text or "−", color, font=font(44, "Bold"), anchor="ls")
+def backdrop(width, pitch, unit):
+    image = Image.new("RGBA", (width, 374))
+    stripes(image, 8, 10)
+    labels = (40, 80, 120, 160) if unit == "°C" else (104, 176, 248, 320)
+    for i, (name, red) in enumerate(DIALS):
+        dial = Dial(230, red=round((red - 40) * RING.count / 120), sectors=6)
+        left = i * pitch
+        image.alpha_composite(dial.ring(), (left, 64))
+        image.alpha_composite(dial.numbers([(str(n), k/3) for k, n in enumerate(labels)], 16), (left, 64))
+        caption(image, unit, left+115, 224, 18, "m")
+        caption(image, name, left+115, 302, 22, "m")
+    if width == 690:
+        caption(image, "CHARGE AIR", 16, 354, 20)
+        write(image, unit, 219, 354, 22)
+        caption(image, "ENGINE", 348, 354, 20)
     else:
-        label(image, text, 0, 20, 17, 2, color)
-    return image
+        hairline(image, 742, 20, 720, 350, 90)
+        caption(image, "CHARGE AIR", 764, 74, 22)
+        write(image, unit, 940, 140, 24)
+        image.alpha_composite(AIR.track(), (756, 162))
+        air = (0, 30, 60, 90) if unit == "°C" else (32, 86, 140, 194)
+        image.alpha_composite(AIR.numbers([(str(n), i/3) for i, n in enumerate(air)], 16), (756, 179))
+        caption(image, "ENGINE", 764, 262, 22)
+        caption(image, "WARM-UP", 764, 356, 18)
+    return flat(image, 128)
 
 
-def symbols(chars, width, size, color=WHITE):
-    for char in chars:
-        image = Image.new("RGBA", (width, size))
-        ImageDraw.Draw(image).text((width//2, size-4), char, color, font=font(size, "Bold"), anchor="ms")
-        yield image
+def symbol(text, width, size, color=WHITE):
+    image = Image.new("RGBA", (width, size))
+    write(image, text, 2, size-4, size, color, "Bold")
+    return flat(image)
 
 
-def digits(panel, model, base, right, y, width, count=3):
-    for i in range(count):
-        panel.place(model+i, base+(11 if i else 10), right-(i+1)*width, y)
-
-
-def segments(red):
-    return ["#2f8ae0" if c < 79 else WHITE if c < red else RED for c in range(40, 160, 3)]
-
-
-def rows(panel):
-    for i, (_, red) in enumerate(ROWS):
-        y = 66 + 111*i
-        model, base = 201+5*i, 55045+41*i
-        digits(panel, model, 55001, 669, y-60, 30)
-        panel.place(model+3, 55037, (131, 76, 133)[i], y-20)
-        colors = segments(red)
-        panel.add(base, track(colors, 682, 22, 6, 3, colors.index(RED)))
-        panel.place(model+4, base, 15, y+13)
-
-
-def details(panel):
-    panel.add(55199, symbols("0123456789− :", 22, 46))
-    digits(panel, 221, 55199, 983, 31, 22, 5)
-    panel.add(55212, symbols("0123456789− +.", 10, 19))
-    panel.add(55226, (caption(t, WHITE) for t in ("°C/MIN", "")))
-    for i in range(5):
-        panel.place(226+i, 55223, 229+i*10, 273)
-    panel.place(231, 55227, 286, 268)
-
-
-# the warm-up time and the oil trend have no room there
-def beside_split_screen(panel):
-    panel.split = True
-    panel.add(55228, [split_backdrop()])
-    panel.place(235, 55228, 0, 0)
-    for i, (_, red) in enumerate(ROWS):
-        panel.move(range(201+5*i, 204+5*i), -35, 8-21*i)
-        panel.move([204+5*i], 0, 8-21*i)
-        panel.add(55229+41*i, track(segments(red), 650, 22, 6, 3, segments(red).index(RED)))
-        panel.place(232+i, 55229+41*i, 15, 83+90*i)
-    panel.move(range(216, 219), -748, 171)
-    panel.move([220], -330, 28)
-
-
-# the same page in Fahrenheit: backdrops with Fahrenheit scales and the trend unit
-def fahrenheit(panel):
-    panel.add(55352, [backdrop("°F"), split_backdrop("°F")])
-    panel.add(55354, [caption("°F/MIN", WHITE)])
+def symbols(size, extra):
+    yield from numerals(size)
+    for char in extra:
+        image = Image.new("RGBA", (cell(size) + 2*MARGIN, round(size * .82)))
+        write(image, char, image.width/2-1, image.height-4, size, WHITE, "Bold", anchor="m")
+        yield flat(image)
 
 
 class Panel(SportPanel):
     def __init__(self):
         super().__init__(Path(__file__).resolve().parents[1] / "page/template.xml")
 
+    def sectors(self, model, base, shape, x, y):
+        for i in range(shape.sectors):
+            left, top, _, _ = shape.box(i)
+            self.place(model+i, base+i*STATES, x+left, y+top)
+
+    def digits(self, model, base, size, right, baseline, count=3):
+        for i in range(count):
+            left = right - cell(size)*(i+1) - MARGIN
+            self.place(model+i, base+(11 if i else 10), left, baseline-self.images[base].height+4)
+
+    def dials(self, pitch):
+        for i in range(3):
+            self.sectors(202+6*i, 55004, RING, i*pitch, 64)
+            for row, count in enumerate((3, 2)):
+                for j in range(count):
+                    left = round(115 + i*pitch + (j-count/2)*cell(60)) - MARGIN
+                    glyph = 55094 if not row and j == 1 else 55095
+                    self.place(220+5*i+3*row+j, glyph, left, 200-self.images[55084].height)
+
     def generate(self, target):
-        self.add(55000, [backdrop()])
+        for base, width, pitch in ((55000, 1024, 240), (55002, 690, 230)):
+            self.add(base, (backdrop(width, pitch, unit) for unit in ("°C", "°F")))
+        self.add(55004, RING.states())
+        self.add(55052, AIR.states())
+        for base, size in ((55084, 60), (55120, 76), (55144, 38)):
+            self.add(base, numerals(size))
+            self.add(base+12, numerals(size, RED))
+        self.add(55108, numerals(60, LIGHT))
+        self.add(55168, (symbol(t, 232, 52, RED if t == "TOO HOT" else WHITE)
+                         for t in ("−", "WARMING", "READY", "TOO HOT")))
+        self.add(55172, symbols(30, ":"))
+        self.add(55185, symbols(24, "+."))
+        self.add(55199, (symbol(unit, 90, 24) for unit in ("°C/MIN", "°F/MIN", "")))
         self.place(200, 55000, 0, 0)
-        self.add(55001, glyphs(30, 64))
-        self.add(55013, glyphs(28, 60))
-        self.add(55025, symbols("0123456789− ", 28, 60, RED))
-        self.add(55037, (caption(t, c) for t, c in STATES))
-        self.add(55041, (caption(t, WHITE if t == "READY" else c, True) for t, c in STATES))
-        rows(self)
-        digits(self, 216, 55013, 998, 133, 28)
-        self.add(55168, track([WHITE]*22+[RED]*8, 257, 16, 4, 3, 22))
-        self.place(219, 55168, 763, 204)
-        self.place(220, 55041, 763, 288)
-        details(self)
-        beside_split_screen(self)
-        fahrenheit(self)
+        self.split = True
+        self.place(201, 55002, 0, 0)
+        self.dials(230)
+        self.digits(242, 55144, 38, 210, 354)
+        self.place(245, 55168, 440, 306)
+        self.split = False
+        self.dials(240)
+        self.sectors(235, 55052, AIR, 756, 162)
+        self.digits(239, 55120, 76, 930, 140)
+        self.place(245, 55168, 762, 270)
+        self.digits(246, 55172, 30, 991, 356, 5)
+        for i in range(5):
+            self.place(251+i, 55196, 523+i*cell(24), 343-self.images[55185].height)
+        self.place(256, 55201, 535+5*cell(24), 319)
         return self.save(target)

@@ -26,9 +26,8 @@ inline Display display(const char* pressure, const char* moment, uint64_t fake_m
     return select(line(pressure), line(moment), fake_ms);
 }
 
-inline void expect(const Dial& dial, unsigned image, const char* text) {
-    assert(dial.image == image);
-    assert(strcmp(dial.text, text) == 0);
+inline void expect(const Dial& dial, unsigned blades, int value = 0, bool valid = true) {
+    assert(dial.lit == blades && dial.value == value && dial.valid == valid);
 }
 
 }

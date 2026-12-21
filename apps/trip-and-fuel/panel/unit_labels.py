@@ -1,73 +1,84 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# Trip and Fuel's unit captions and scale numbers, one image for each unit (page/models.hpp picks them)
-from PIL import Image
+# Trip and Fuel scales, captions and the average consumption marker
+from PIL import Image, ImageDraw
 
-from draw import font, label, spread, SCALE
+from band import Band
+from dial import DARK, DARK_RED, START, SWEEP, Dial
+from slanted import LIGHT, RED, caption, cell, flat, hairline, m_color, stripes, write
 
-# first image, its texts in page/models.hpp order, the image width
-CAPTIONS = ((57000, ("L", "GAL"), 44), (57002, ("KM", "MI"), 30), (57004, ("L/100 KM", "MPG", "MPG", "KM/L"), 90),
-            (57008, ("KM/H", "MPH"), 52), (57010, ("°C", "°F"), 21))
-# the consumption bar runs from 0 to 20 l/100 km and the tank bar from 0 to 80 litres
-ECONOMY = {282.481: "UK", 235.215: "US", 100: "KM/L"}
-GALLON = (4.54609, 3.785411784)
-
-
-def caption(text, width):
-    image = Image.new("RGBA", (width, 25))
-    assert font(20).getlength(text) <= width
-    label(image, text, 0, 21, 20)
-    return image
+DIAL = Dial(320)
+TANK = Band(320, 24, sectors=6, color=lambda t: RED if t < .125 else m_color(t))
+ECONOMY = ("L/100 KM", "MPG UK", "MPG US", "KM/L")
+GALLONS = (4.54609, 3.785411784)
 
 
-def even(texts, width):
-    image = Image.new("RGBA", (width, 22))
-    spread(image, texts, 0, width, 17, 15, 1, False)
-    return image
+def backdrop(miles):
+    image = Image.new("RGBA", (690, 374))
+    image.alpha_composite(DIAL.ring(), (2, 26))
+    track = TANK.drawn((i, DARK_RED if i < 5 else DARK) for i in range(TANK.count))
+    image.alpha_composite(track, (352, 176))
+    stripes(image, 356, 18)
+    caption(image, "RANGE", 356, 62, 22)
+    for x, name in ((356, "AVERAGE"), (466, "SPEED"), (552, "TRIP")):
+        caption(image, name, x, 276, 18)
+    caption(image, "MPH" if miles else "KM/H", 466, 352, 16)
+    caption(image, "MI" if miles else "KM", 552, 352, 16)
+    return flat(image, 128)
 
 
-# numbers under the bar where their values fall, the ends kept inside it
-def marks(pairs, width):
-    image = Image.new("RGBA", (width, 22))
-    face = font(15)
-    for fraction, text in pairs:
-        size = face.getlength(text) + len(text) - 1
-        label(image, text, min(max(0, fraction*width - size/2), width - size), 17, 15, 1, SCALE)
-    return image
+def climate(unit):
+    image = Image.new("RGBA", (324, 374))
+    hairline(image, 42, 20, 20, 350)
+    for i, name in enumerate(("OUTSIDE", "BATTERY", "CABIN")):
+        y = 96+100*i
+        caption(image, name, 56, y, 22)
+        write(image, "%" if i == 1 else unit, 276, y, 26)
+        if i < 2:
+            hairline(image, 52, y+36, 306, y+36, 60)
+    return flat(image, 128)
 
 
-def economy_scales(width):
-    yield even(["0", "5", "10", "15", "20+"], width)
-    for factor in ECONOMY:
-        yield marks([(l100/20, f"{factor/l100:.1f}".rstrip("0").rstrip(".") if factor == 100 else
-                      str(round(factor/l100))) for l100 in (5, 10, 15, 20)], width)
+def scales():
+    for index, name in enumerate((*ECONOMY, "L/H", "GAL UK/H", "GAL US/H")):
+        marks = [(str(i), i/20) for i in range(0, 21, 5)]
+        if 1 <= index <= 3:
+            factor = (282.481, 235.215, 100)[index-1]
+            marks = [(f"{factor/i:.1f}".removesuffix(".0"), i/20) for i in range(5, 21, 5)]
+        elif index >= 5:
+            marks = [(str(i), i*GALLONS[index-5]/20) for i in range(5)]
+        image = DIAL.numbers(marks)
+        caption(image, name+" NOW", 160, 212, 19, "m")
+        yield flat(image, 48)
 
 
-def tank_scales(width):
-    yield even(["0", "20", "40", "60", "80 L"], width)
-    for gallon in GALLON:
-        top = int(80 / gallon) // 5 * 5
-        yield marks([(g*gallon/80, f"{g} GAL" if g == top else str(g)) for g in range(0, top+1, 5)], width)
+def markers():
+    yield DIAL.reduced(DIAL.large())
+    for i in range(DIAL.count+1):
+        angle = START - SWEEP * i / DIAL.count
+        image = DIAL.large()
+        points = [DIAL.at(159, angle+d) for d in (-2.5, 2.5)] + [DIAL.at(149, angle)]
+        ImageDraw.Draw(image).polygon(points, LIGHT)
+        yield flat(DIAL.reduced(image))
 
 
-def add(panel):
-    for first, texts, width in CAPTIONS:
-        panel.add(first, (caption(text, width) for text in texts))
-    panel.add(57012, economy_scales(683))
-    panel.add(57016, economy_scales(644))
-    panel.add(57020, tank_scales(683))
-    panel.add(57023, tank_scales(644))
-    for model, image, x, baseline in ((72, 57000, 150, 187), (73, 57002, 676, 187), (74, 57004, 105, 346),
-                                      (75, 57008, 340, 346), (76, 57002, 659, 346), (77, 57010, 1003, 78),
-                                      (78, 57010, 1003, 310)):
-        panel.place(model, image, x, baseline-21)
-    panel.place(79, 57012, 18, 116)
-    panel.place(80, 57020, 18, 225)
+def fuel_labels():
+    for name, capacity in zip(ECONOMY, ("80 L", "17.6 GAL UK", "21.1 GAL US", "80 L")):
+        image = Image.new("RGBA", (160, 150))
+        caption(image, "TANK "+capacity, 4, 20, 18)
+        caption(image, name, 4, 146, 16)
+        yield flat(image)
 
 
-def add_split(panel):
-    panel.place(81, 57016, 18, 116)
-    panel.place(82, 57023, 18, 233)
-    panel.move([72], 0, 8)
-    panel.move([73], -42, 8)
-    panel.move([74], 101, -6)
-    panel.move([76], -25, -6)
+def range_units():
+    for name in ("KM", "MI"):
+        for digits in range(1, 5):
+            image = Image.new("RGBA", (316, 32))
+            caption(image, name, digits*cell(112)+16, 26, 28)
+            yield flat(image)
+
+
+def reserve():
+    for name in ("", "RESERVE"):
+        image = Image.new("RGBA", (100, 25))
+        caption(image, name, 4, 20, 18, color=RED)
+        yield flat(image)

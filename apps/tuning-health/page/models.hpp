@@ -1,68 +1,78 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// select Health digits, comparison tracks and target markers
+// select Health numbers, blade sectors and target markers
 #ifndef APPS_TUNING_HEALTH_PAGE_MODELS_HPP
 #define APPS_TUNING_HEALTH_PAGE_MODELS_HPP
 #include "apps/tuning-health/readings.hpp"
 
 namespace sport_page {
-// boost in psi and temperatures in Fahrenheit are shown values only: bars, markers and warnings stay metric;
-// rail pressure stays in bar, as psi would need a fourth digit
-struct Models : Readings<90> {
-    struct Scale {
-        HealthChannel channel;
-        int low, working, limit;
-
-        unsigned fill(int v) const {
-            return v <= working ? level(v-low, working-low, 16) : 16 + level(v-working, limit-working, 16);
+struct Models : Readings<87> {
+    void actual(unsigned model, unsigned base, Reading r, HealthStatus status) {
+        const unsigned n = r.n;
+        at(model) = at(model+2) = base+11;
+        at(model+1) = base + (status == HEALTH_REFUSED ? 12 : 10);
+        if (status != HEALTH_FRESH || n > 999) return;
+        if (r.decimal || n >= 100) {
+            at(model+2) = base + (r.decimal ? (r.negative ? 23 : 13) : 0) + n/100;
+            const unsigned start = base + (r.negative ? 43 : 0);
+            at(model+1) = start + n/10%10;
+            at(model) = start + n%10;
+        } else if (n >= 10) {
+            if (r.negative) at(model+2) = base+10;
+            const unsigned start = base + (r.negative ? 0 : 33);
+            at(model+1) = start + n/10;
+            at(model) = start + n%10;
+        } else {
+            at(model+1) = base + n;
         }
-    };
+    }
 
-    int row(unsigned index, unsigned model, unsigned cells, HealthComparison r, int low, int span) {
-        const bool decimal = index != 1;
-        const bool bad = r.outside_tolerance;
+    void pair(unsigned model, unsigned base, Reading r, HealthStatus status, bool difference) {
+        const unsigned n = r.n;
+        at(model) = base+10;
+        at(model+1) = base + (status == HEALTH_REFUSED ? 64 : 63);
+        if (status != HEALTH_FRESH || n > 999) return;
+        if (r.decimal || n >= 100) {
+            const unsigned prefix = r.negative ? 23 : difference ? 13 : 0;
+            at(model) = base + (r.decimal ? (prefix ? prefix+30 : 33) : prefix) + n/100;
+        } else if (difference || r.negative) {
+            at(model) = base + (r.negative ? 12 : 11);
+        }
+        at(model+1) = base + (n < 10 && !r.decimal ? 65 : 75) + n%100;
+    }
+
+    void comparison(unsigned i, HealthComparison r, int low, int span) {
+        const bool decimal = i != 1;
         const bool refused = r.actual_status == HEALTH_REFUSED || r.target_status == HEALTH_REFUSED;
         const HealthStatus diff = r.paired ? HEALTH_FRESH : refused ? HEALTH_REFUSED : HEALTH_STALE;
-        digits(model, 55001, cells, shown(index, r.actual), r.actual_status, decimal);
-        digits(model+cells, 55027, cells, shown(index, r.target), r.target_status, decimal);
-        model += 2*cells;
-        digits(model, bad ? 55053 : 55027, 4, shown(index, r.difference), diff, decimal, true);
-        const unsigned lit = r.actual_status == HEALTH_FRESH ? level(r.actual-low, span, 30) : 0;
-        at(model+4) = (bad ? 55136 : 55105) + lit;
-        at(84+index) = (bad ? 55405 : 55374) + lit;
-        const unsigned marker = r.target_status == HEALTH_FRESH ? 1 + level(r.target-low, span, 100) : 0;
-        at(model+5) = 55167 + marker;
-        at(87+index) = 55436 + marker;
-        if (!r.paired || r.actual_status != HEALTH_FRESH || r.target_status != HEALTH_FRESH) return 0;
-        // a target at the top of its range is only a floor: boost under it misses, anything else is unknown
-        if (r.saturated) return bad && r.difference < 0 ? 2 : 0;
-        return bad ? 2 : 1;
+        const bool bad = r.outside_tolerance;
+        actual(54+3*i, bad ? 55700 : 55100, Reading(shown(i, r.actual), decimal), r.actual_status);
+        pair(63+2*i, 55200, Reading(shown(i, r.target), decimal), r.target_status, false);
+        pair(69+2*i, bad ? 55400 : 55200, Reading(shown(i, r.difference), decimal), diff, true);
+        const unsigned lit = r.actual_status == HEALTH_FRESH ? level(r.actual-low, span, blades) : 0;
+        for (unsigned j = 0; j < sectors; ++j) at(33+i*sectors+j) = dial::image(55006, j, lit);
+        at(51+i) = r.target_status == HEALTH_FRESH ? 55055 + level(r.target-low, span, blades) : 55054;
     }
 
     void temperature(const HealthState& state, unsigned model, const Scale& scale) {
         const HealthStatus status = health_status(&state, scale.channel);
         const int v = health_temperature(&state, scale.channel);
-        digits(model, 55079, 3, unit.fahrenheit ? units::fahrenheit(v) : v, status, false);
-        const unsigned base = v >= scale.limit ? 55335 : v >= scale.working ? 55302 : 55269;
-        at(model+3) = status == HEALTH_FRESH ? base + scale.fill(v) : 55269;
+        const bool valid = status == HEALTH_FRESH;
+        number(model, valid && v >= scale.limit ? 55655 : 55640, 3, unit.fahrenheit ? units::fahrenheit(v) : v, valid);
+        if (status == HEALTH_REFUSED)
+            for (unsigned j = 0; j < 3; ++j) at(model+j) = 55654-j;
+        at(model+3) = valid ? 55600 + scale.fill(v) : 55600;
     }
 
     void select(const HealthState& state, const units::Choice& shown_units) {
         unit = shown_units;
-        const unsigned look = unit.psi + 2 * unit.fahrenheit;
-        at(31) = look ? 55599 + look : 55000;
-        at(90) = unit.psi ? 55603 : 55373;
+        at(31) = 55000 + unit.psi + 2 * unit.fahrenheit;
+        at(32) = 55004 + unit.psi;
         const HealthComparison boost = health_compare(&state, HEALTH_BOOST);
-        const int b = row(0, 32, 4, boost, 0, 200);
-        const int r = row(1, 46, 3, health_compare(&state, HEALTH_RAIL), 0, 200);
-        const int l = row(2, 58, 3, health_compare(&state, HEALTH_LAMBDA), 60, 80);
-        static const Scale scales[] = {
-#define SCALE(channel, label, low, working, limit) {channel, low, working, limit},
-#include "apps/tuning-health/page/scales.inc"
-#undef SCALE
-        };
-        for (unsigned i = 0; i < 3; ++i) temperature(state, 70+4*i, scales[i]);
-        at(82) = !b || !r || !l ? 55368 : b+r+l == 3 ? 55369 : 55370;
-        at(83) = boost.saturated && boost.target_status == HEALTH_FRESH ? 55372 : 55371;
+        comparison(0, boost, 0, 200);
+        comparison(1, health_compare(&state, HEALTH_RAIL), 0, 200);
+        comparison(2, health_compare(&state, HEALTH_LAMBDA), 60, 80);
+        for (unsigned i = 0; i < 3; ++i) temperature(state, 75+4*i, scale(i));
+        at(87) = boost.saturated && boost.target_status == HEALTH_FRESH ? 55093 : 55092;
     }
 };
 }

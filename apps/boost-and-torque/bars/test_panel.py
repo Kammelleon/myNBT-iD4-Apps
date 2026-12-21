@@ -15,9 +15,9 @@ from art import BARS
 
 BUILD = ROOT / "build/boost-and-torque"
 PAYLOAD = BUILD / "page-bars/payload"
-EMPTY = {200: 55000, 201: 55004}
-SPLIT = {201}
-for start, unit in ((202, 55172), (223, 55180)):
+EMPTY = {31: 55000, 32: 55004}
+SPLIT = {32}
+for start, unit in ((33, 55172), (54, 55180)):
     EMPTY.update({start+i: 55010+8*i for i in range(16)})
     EMPTY.update(zip(range(start+16, start+21), (55150, 55151, 55151, 55151, unit)))
     SPLIT.update(range(start+8, start+21))
@@ -68,13 +68,13 @@ def main():
     assert models == EMPTY and len(models) < 58
     assert check_places(tree, models, images) == SPLIT
     nodes = tree.findall(".//image")
-    assert [int(node.get("model")) for node in nodes[:2]] == [200, 201]
+    assert [int(node.get("model")) for node in nodes[:2]] == [31, 32]
     check_bar(images, BARS[0], 55010)
     check_bar(images, BARS[1], 55074)
     for first in (55000, 55004):
         assert len({images[first+i].tobytes() for i in range(4)}) == 4
     shown = EMPTY.copy()
-    for model, glyphs in ((202, (55153, 55164, 55170, 55151, 55174)), (223, (55145, 55142, 55140, 55151, 55182))):
+    for model, glyphs in ((33, (55153, 55164, 55170, 55151, 55174)), (54, (55145, 55142, 55140, 55151, 55182))):
         for i in range(16):
             shown[model+i] += min(max(31-6*(i % 8), 0), 7)
         shown.update(zip(range(model+16, model+21), glyphs))

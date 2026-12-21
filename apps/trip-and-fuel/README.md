@@ -3,30 +3,34 @@
 
 # Trip and Fuel for NBT Classic
 
-Open **Vehicle information > Trip and Fuel**. Press the flag to request fresh readings or Back to return to Vehicle information.
+Open **Vehicle information > Trip and Fuel**. Press the flag to request fresh readings or Back to return.
 The page uses CDS on any engine. When CDS gives no road speed, its copy of the standard reader asks the engine
 control unit, with the tables chosen in Apps Manager.
 The trip distance is not in CDS, so a second program, `nbt_trip`, asks the instrument cluster for it.
 
-![Trip and Fuel with simulated CDS readings in QEMU](../../docs/images/trip-and-fuel.png)
-
 ## Readings
+
+The optional [bar design](bars) builds with `build.py --design bars`. Range and tank sit above current consumption.
+The low end of the tank scale turns the fuel number red at 10 L or less. A white mark below the consumption bar
+shows the trip average when the fill passes it in full screen. The bottom row keeps average consumption, average
+speed and trip distance even in split screen. The segment colours and counts below describe the default design.
 
 A dash means missing, invalid or expired data. Each visit starts empty. Road speed expires at 2.2 seconds, the latest
 counter sample at 1.5 seconds. The other fields expire at 5 seconds. Both averages use the second trip computer
-value and require unit 1. **DISTANCE** is the distance since the trip computer was reset, the one these averages
-cover. Opening the page does not reset it.
+value. **TRIP** shows the distance since that computer was reset. Opening the page does not reset it.
 
-With iDrive's split screen on, consumption, tank, range, average consumption and distance stay. The consumption bar
-has one color there.
+With split screen on, only outside temperature, battery charge and cabin temperature disappear.
+Automatic units follow iDrive's separate distance, fuel and temperature settings. The page converts the averages
+from the units reported by the car. Fuel economy can be in L/100 km, UK or US mpg, or km/L. With mpg the tank
+and hourly flow also use the corresponding gallons. Average consumption stops at 99.9 in the selected unit.
 
 | CDS property | Accepted values and display |
 | --- | --- |
-| engine.consumption | Whole counts from 0 to 65535. Rates up to 999.9, with the bar full at 20. |
+| engine.consumption | Whole counts from 0 to 65535. Rates up to 999.9, with the dial full at 20 L/h or 20 L/100 km. |
 | driving.speedActual | 0 to 400 km/h. The rate needs fresh speed even at a stop. |
 | sensors.fuel | Range 0 to 3000 km, level 0 to 99 L, reserve flag 0 or 1. |
-| driving.averageConsumption | averageConsumption2 from 0 to 99.9 L/100 km. |
-| driving.averageSpeed | averageSpeed2 from 0 to 400 km/h, rounded to whole km/h. |
+| driving.averageConsumption | averageConsumption2 from 0 to 99.9 in its reported unit. |
+| driving.averageSpeed | averageSpeed2 from 0 to 400 in its reported unit, rounded to whole speed units. |
 | driving.odometer | 0 to 999999 whole km. Not shown: it moves the trip distance on during a visit. |
 | sensors.temperatureExterior | -60 to 70 degrees Celsius. Light blue at or below 3 degrees. |
 | sensors.battery | 0 to 100 percent starter battery charge. 255 means unavailable. |
@@ -36,8 +40,9 @@ The counter requests one sample per second. The calculation follows the phone tr
 fuel scale. Across the latest six samples, each increase wraps modulo 65536. After at least two seconds,
 the sum divided by elapsed seconds and multiplied by 0.0036 gives L/h, assuming one microlitre per count.
 From 5 km/h the page divides L/h by speed and multiplies by 100 for L/100 km. A bad sample, a gap of more
-than 1.5 seconds, a step above 150 L/h (with 300 ms allowed for delivery jitter) or above 60000 counts starts the window again. The consumption bar lights one segment per 0.5 unit. When the units match,
-the part up to the trip average lights blue and any excess lights white.
+than 1.5 seconds, a step above 150 L/h (allowing 300 ms of jitter) or a step over 60000 counts restarts the window.
+The dial follows litres consumed, so the mpg and km/L marks decrease clockwise. The white blade shows
+the current rate and a light blue triangle marks the average while moving with both readings available.
 
 ## Trip distance
 
@@ -51,8 +56,8 @@ FFFE and FFFF count as missing. The program leaves `T1 <monotonic_ms> <km>` in `
 The page accepts only a record written since the visit began and then adds the kilometres the odometer gains.
 Without an answer the distance stays a dash. The result or the reason goes to `/fs/ram3/trip-and-fuel-reader.log`.
 
-The tank bar has a fixed 0 to 80 L scale, labelled in litres, because the tank capacity is unknown.
-The first five segments are red. The reserve flag adds **RESERVE** next to the litres.
+The tank bar has a fixed 0 to 80 L scale, because the tank capacity is unknown.
+The first five segments are red. The reserve flag adds **RESERVE** next to the level.
 Range comes directly from CDS.
 
 ## Verification
@@ -61,8 +66,8 @@ The odometer and cabin temperature have no vehicle samples yet. Kilometres and d
 Compare the distance with iDrive's trip computer page.
 Check the counter scale against measured consumption and confirm the average speed unit, battery percentage,
 reserve flag, ranges and update intervals. The page log at `/fs/ram3/trip-and-fuel-page.log` records the first
-complete text for each additional property per load except the odometer, including the average unit codes, plus speed availability,
-GET timeouts and silent properties after a visit of at least ten seconds. Compare these readings with the
+complete text for each additional property per load except the odometer, including the average unit codes, plus speed
+availability, GET timeouts and silent properties after a visit of at least ten seconds. Compare these readings with the
 instruments. A single counter value cannot establish the fuel scale.
 
 The [Sport page](../../platform/sport-page/README.md) provides the 150 ms refresh, startup guard and first
@@ -83,4 +88,4 @@ npm test
 ```
 
 In Classic QEMU, simulate driving, a stop, reserve and missing values through the CDS callbacks.
-Check the digits and both bars against the installed images, then leave with Back and reopen the page.
+Check the digits and the dial and tank bar against the installed images, then leave with Back and reopen the page.

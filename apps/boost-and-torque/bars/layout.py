@@ -10,18 +10,18 @@ import split_screen
 
 class Panel(ImagePanel):
     def __init__(self):
-        super().__init__(Path(__file__).with_name("template.xml"))
+        super().__init__(Path(__file__).resolve().parents[1] / "page/template.xml")
 
     def generate(self, target):
         for i, (width, bar) in enumerate(zip((1024, split_screen.WIDTH), BARS)):
             self.add(55000+4*i, (backdrop(width, bar, p, t) for t in (False, True) for p in (False, True)))
             self.add(55010+64*i, bar.states())
             self.split = bool(i)
-            self.place(200+i, 55000+4*i, 0, 0)
+            self.place(31+i, 55000+4*i, 0, 0)
         self.add(55140, digits())
         self.add(55172, units())
         for row in range(2):
-            first = 202+21*row
+            first = 33+21*row
             y = 188*row
             for i, bar in enumerate(BARS):
                 self.split = bool(i)

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// load the Boost page and its reader for installation
+// check the installed dial images alongside the page library
 const { loadPayload: loadPage } = require('#nbt/page-payload');
 const { validateIdentity } = require('./identity');
 const paths = require('./paths');

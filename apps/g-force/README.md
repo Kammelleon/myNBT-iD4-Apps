@@ -5,15 +5,14 @@
 
 Open **Vehicle information → G-Force**. The flag asks for fresh readings. Back returns to Vehicle information.
 
-![G-Force in QEMU with simulated CDS readings](../../docs/images/g-force.png)
-
-The cross shows lateral motion on the horizontal axis and braking above acceleration on the vertical axis.
-Each arm has 20 segments up to 1.20 g. The last four are red. The rings mark 0.5 and 1.0 g.
-The digits show magnitude in g, with a direction label outside a ±0.02 g neutral band.
-**Peak this drive** keeps the highest accepted magnitude in each direction while the plugin stays loaded.
+The dot moves right with positive lateral force and up under braking. Acceleration moves it down.
+The rings mark 0.5 and 1.0 g. Beyond 1.20 g the dot stays at the edge and the digits keep counting.
+A white blade and seven colored blades on either side point along the force outside the ±0.02 g neutral band.
+Both axes must be present for the dot and blades. The digits show each magnitude independently.
+**Peak** keeps the highest accepted magnitude to the left (L), right (R), under acceleration (A) and braking (B).
 Peaks at or above 1 g appear in red. Leaving the page stops sampling and preserves the peaks.
 Reopening clears live readings. Each direction shows a dash until it has a peak.
-With iDrive's split screen on, the cross, both readings and the peaks stay. Throttle, steering and brake are hidden.
+With iDrive's split screen on, the dial, both readings and the peaks stay. Throttle, steering and brake are hidden.
 
 The [Sport page](../../platform/sport-page/README.md) subscribes on a focused tick after its three-second
 startup delay. G-Force requests 100 ms changes and polls after 500 ms of silence on the shared 150 ms tick.
@@ -63,6 +62,6 @@ npm test
 ```
 
 The host suite in `tools/test/run_host_tests.sh` checks parsing, ranges, expiry, peaks, image selection and
-reader isolation. The panel test inspects every bar level and the installed description.
+reader isolation. The panel test inspects the blade and dot images and the installed description.
 Use [Apps Manager](../../manager/README.md) with `build/payload/g-force`.
 See [LICENSE.md](LICENSE.md) for the font license and the noncommercial restriction on the packaged reader.

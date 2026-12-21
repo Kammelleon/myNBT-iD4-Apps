@@ -2,13 +2,14 @@
 // OPTION > Settings: the units the dials show, kept in the app's folder, and the units set in iDrive
 #include "apps/boost-and-torque/page/page.hpp"
 #include "apps/boost-and-torque/page/page_runtime.hpp"
-#include "apps/boost-and-torque/page/unit_labels.hpp"
+
 namespace boost_and_torque {
 namespace {
 const char units_name[] = "vehicle.units";
 // how often the car sends its units, and how often a visible page asks while they are not known
 const unsigned units_interval_ms = 10000, units_retry_ms = 10000;
 }
+
 void Page::configureUnits() {
     for (int mode = 0; mode < units::modes; ++mode) {
         unit_choices_[mode].page = this;
@@ -131,20 +132,4 @@ bool Page::chooseUnits(void* object, const bmw::Parcel&) {
     p.tickUnits();
     return true;
 }
-
-#ifndef DESIGN_BARS
-// the captions and scale numbers; remembered only once every one was taken
-void Page::updateLabels(const units::Choice& choice) {
-    const page_values::Labels labels = page_values::unit_labels(choice);
-    bool all = true;
-    for (unsigned i = 0; i < page_values::label_count; ++i) {
-        all = update(page_values::first_label + i, labels.text[i]) && all;
-    }
-    // a refused label is sent again with all the others on the next refresh
-    pthread_mutex_lock(&lock_);
-    labels_ = choice;
-    labeled_ = all;
-    pthread_mutex_unlock(&lock_);
-}
-#endif
 }

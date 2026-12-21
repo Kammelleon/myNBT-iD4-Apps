@@ -15,7 +15,7 @@ OUT = ROOT / "build/engine-temperatures"
 NAME = "Temperatures"
 sys.path.insert(0, str(ROOT / "tools/build"))
 sys.path.insert(0, str(ROOT / "platform/sport-page/panel"))
-DESIGNS = {"classic": "panel", "bars": "bars"}
+DESIGNS = {"dials": "panel", "bars": "bars"}
 import qnx_toolchain as qnx
 from idrive_page import write_texts, build_images, build_library, write_symbols
 from session_log import build_session_log
@@ -58,12 +58,12 @@ def main():
     source = parser.add_mutually_exclusive_group()
     source.add_argument("--hu", type=Path, help="root of the extracted NBT filesystem")
     source.add_argument("--fw", type=Path, default=ROOT / "local/hmi-libs", help="two Classic framework libraries")
-    parser.add_argument("--design", choices=DESIGNS, default="classic")
+    parser.add_argument("--design", choices=DESIGNS, default="dials")
     args = parser.parse_args()
     args.sdp = qnx.sdp_root()
     args.fw = (args.hu / "opt/hmi/lib" if args.hu else args.fw).resolve()
     qnx.use_toolchain()
-    folder = OUT / ("page" if args.design == "classic" else "page-bars")
+    folder = OUT / ("page" if args.design == "dials" else "page-bars")
     folder.mkdir(exist_ok=True, parents=True)
     os.environ["TMP"] = os.environ["TEMP"] = str(folder)
     reader = [ROOT / "platform/sport-reader/build.py", "--files", HERE / "reader/files.cpp", "--out", OUT / "reader"]

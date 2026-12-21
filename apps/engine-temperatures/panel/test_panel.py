@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# verify the built Temperatures layout, its single flag action and every installed image
+# verify installed images, default models and both Classic layouts
 import io
 from pathlib import Path
 import sys
@@ -10,62 +10,91 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path[:0] = [str(ROOT / "platform/sport-page/panel"), str(ROOT / "tools/build")]
-from layout_check import check_places
+from dial import BLADES, Dial
+from layout_check import check_places, position
+from slanted import FINE
+from band import Band
 
 PAYLOAD = ROOT / "build/engine-temperatures/page/payload"
+NAME = "Temperatures"
+FULL_ONLY = {200, *range(235, 242), *range(246, 257)}
+EMPTY = {200: 55000, 201: 55002, 245: 55168, 256: 55201}
+for first in (202, 208, 214):
+    EMPTY.update({first+i: 55004+i*8 for i in range(6)})
+for first in (220, 225, 230):
+    EMPTY.update({first+i: 55094 if i == 1 else 55095 for i in range(5)})
+EMPTY.update({235+i: 55052+i*8 for i in range(4)})
+for first, base, cells in ((239, 55120, 3), (242, 55144, 3), (246, 55172, 5)):
+    EMPTY.update({first+i: base+(11 if i else 10) for i in range(cells)})
+EMPTY.update({251+i: 55196 for i in range(5)})
 
 
 def check_layout(images):
-    tree = ET.parse(PAYLOAD / "Temperatures.xml")
-    nodes = tree.findall(".//*[@id]")
-    ids = [node.get("id") for node in nodes if node.tag != "property"]
+    tree = ET.parse(PAYLOAD / (NAME + ".xml"))
+    ids = [node.get("id") for node in tree.findall(".//*[@id]") if node.tag != "property"]
     assert len(set(ids)) == len(ids)
     models = {int(m.get("id")): int(m.get("imageId")) for m in tree.findall(".//imageIdModel")}
     assert models.pop(30) == 56892
     states = tree.findall(".//toolbarHmiState")
-    assert [len(s.findall("components/image")) for s in states] == [36]
+    assert [len(s.findall("components/image")) for s in states] == [len(EMPTY)]
     assert [b.get("action") for b in states[0].findall("toolbarComponents/button")] == ["21"]
     assert states[0].find(".//button[@action='21']").get("imageModel") == "30"
-    assert set(models) == set(range(200, 236))
-    assert check_places(tree, models, images) == set(models) - {200, 205, 210, 215, 219, *range(221, 232)}
+    assert models == EMPTY
+    assert check_places(tree, models, images) == set(models) - FULL_ONLY
+    nodes = {int(node.get("model")): node for node in tree.findall(".//image")}
+    assert list(nodes)[:2] == list(EMPTY)[:2]
+    return nodes
 
 
-def check_images(images):
-    assert set(images) == set(range(55000, 55355))
-    for base, count, tilt, red in ((55045, 40, 6, 26), (55086, 40, 6, 37),
-                                   (55127, 40, 6, 27), (55168, 30, 4, 22),
-                                   (55229, 40, 6, 26), (55270, 40, 6, 37), (55311, 40, 6, 27)):
-        strip = images[base]
-        pitch = (strip.width - tilt + 3) / count
-        for level in range(count+1):
-            for i in range(count):
-                x = int((i+.5)*pitch + (tilt-3)/2)
-                color = "3a1216" if i >= red else "1a1f27"
-                if i < level:
-                    color = "e7222e" if i >= red else "2f8ae0" if count == 40 and i < 13 else "f2f4f7"
-                expected = (*bytes.fromhex(color), 255)
-                assert images[base+level].getpixel((x, strip.height//2)) == expected, (base, level, i)
-    for base, size in ((55001, 12), (55013, 12), (55025, 12), (55199, 13), (55212, 14)):
-        assert len({images[base+i].tobytes() for i in range(size)}) == size
+def check_blades(images, shape, base):
+    for sector in range(shape.sectors):
+        left, top, right, bottom = shape.box(sector)
+        for state in range(BLADES+2):
+            tile = images[base + sector*(BLADES+2) + state]
+            assert tile.size == (right-left, bottom-top)
+            assert bool(tile.getbbox()) == bool(state)
+            for i in range(BLADES):
+                index = sector*BLADES+i
+                x, y = (round(sum(axis) / (4*FINE)) for axis in zip(*shape.blade(index)))
+                r, g, b, a = tile.getpixel((x-left, y-top))
+                if i == state-1:
+                    assert min(r, g, b, a) > 225
+                elif i < state:
+                    color = shape.color(index / (shape.count-1))
+                    assert a > 230 and max(abs(p-q) for p, q in zip((r, g, b), color)) < 48
+                else:
+                    assert a < 160
+
+
+def check_images(nodes, images):
+    assert set(images) == set(range(55000, 55202))
+    dial = Dial(230, sectors=6)
+    check_blades(images, dial, 55004)
+    check_blades(images, Band(250, 13, sectors=4), 55052)
+    for layout, pitch, base, width in (("0", 240, 55000, 1024), ("1", 230, 55002, 690)):
+        for i in range(18):
+            node = nodes[202+i]
+            left, top, _, _ = dial.box(i%6)
+            assert position(node, "20", layout) == 4 + pitch*(i//6) + left
+            assert position(node, "21", layout) == 72 + top
+        assert images[base].size == images[base+1].size == (width, 374)
+        assert images[base].tobytes() != images[base+1].tobytes()
+    for base in (*range(55084, 55168, 12), 55172, 55185):
+        assert len({images[base+i].tobytes() for i in range(12)}) == 12
         assert not images[base+11].getbbox()
-    assert not images[55037].getbbox() and not images[55227].getbbox()
-    assert all(images[i].getbbox() for i in range(55038, 55045))
-    for metric, imperial in ((55000, 55352), (55228, 55353), (55226, 55354)):
-        assert images[metric].size == images[imperial].size
-        assert images[metric].tobytes() != images[imperial].tobytes()
-    alpha = images[55000].getchannel("A")
-    assert images[55000].size == (1024, 374) and alpha.histogram()[0] > 0.95 * 1024 * 374
-    assert not any(alpha.crop(box).getbbox() for box in ((0, 0, 1024, 4), (0, 370, 1024, 374), (0, 0, 4, 374)))
+    assert all(images[i].getbbox() for i in (*range(55168, 55172), 55184, *range(55197, 55201)))
+    assert not images[55201].getbbox()
 
 
 def main():
-    archive = PAYLOAD / "Temperatures_ALL_Images.zip"
+    archive = PAYLOAD / (NAME + "_ALL_Images.zip")
     assert archive.stat().st_size < 900000
     with ZipFile(archive) as db:
-        assert len(db.namelist()) == 355 and db.testzip() is None
-        images = {int(Path(n).stem): Image.open(io.BytesIO(db.read(n))).convert("RGBA") for n in db.namelist()}
-    check_layout(images)
-    check_images(images)
+        assert db.testzip() is None
+        images = {int(Path(n).stem): Image.open(io.BytesIO(db.read(n))) for n in db.namelist()}
+        assert len(images) == len(db.namelist()) and all(im.mode == "RGBA" for im in images.values())
+    nodes = check_layout(images)
+    check_images(nodes, images)
     print(len(images), "installed images verified")
 
 
