@@ -30,9 +30,10 @@ async function setup(t) {
   await fs.writeFile(join(root, TEXTS), zip({ 'de.txt': '100000=de\n1=Trip and Fuel\n2=Trip and Fuel\n' }));
   await fs.copyFile(join(__dirname, '../../page', MANIFEST), join(root, MANIFEST));
   await fs.writeFile(join(root, XML), '<pluginApps><pluginApp text="Trip and Fuel">' +
-    '<imageIdModel id="31" imageId="55000"/><image id="131" model="31"></image></pluginApp></pluginApps>');
+    '<imageIdModel id="31" imageId="55000"/><image id="131" model="31"></image>' +
+    '<imageIdModel id="33" imageId="55004"/></pluginApp></pluginApps>');
   const images = {};
-  for (const [first, last] of [[55000, 55998], [56000, 56082], [57000, 57028]]) {
+  for (const [first, last] of [[55000, 55298]]) {
     for (let id = first; id <= last; ++id) images[id + '.png'] = Buffer.from('89504e470d0a1a0a', 'hex');
   }
   await fs.writeFile(join(root, IMAGES), zip(images));
@@ -73,6 +74,7 @@ test('Performance files and another app\'s reader are refused before any command
   const wrong = [
     [LIBRARY, Buffer.from(good[LIBRARY].toString('latin1').replace('trip-and-fuel', 'boost-sport'), 'latin1')],
     edited(MANIFEST, '<id>223</id>', '<id>216</id>'),
+    edited(XML, 'imageId="55004"', 'imageId="0"'),
     edited(XML, 'text="Trip and Fuel"', 'text="Performance"'),
     [TEXTS, zip({ 'de.txt': '100000=de\n1=Performance\n2=Boost\n' })],
     [IMAGES, zip({ '55000.png': '' })],

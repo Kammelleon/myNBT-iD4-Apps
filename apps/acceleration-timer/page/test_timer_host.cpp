@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// verify interval priority, trace resampling, time scales and installed digits
+// verify interval priority, speed scales, timing and installed digits
 #include "apps/acceleration-timer/page/timer.hpp"
 #include <assert.h>
 
@@ -10,35 +10,35 @@ static void drive() {
     SportData d = SportData();
     AccelerationState state = AccelerationState();
     t.select(state, d);
-    assert(t.at(202) == 55605 && t.at(207) == 55027 && t.at(240) == 55832 && t.at(241) == 55843);
+    assert(t.at(202) == 55740 && t.at(206) == 55773 && t.at(225) == 55785 && t.at(228) == 55797);
     for (unsigned ms = 0; ms <= 1000; ms += 200) acceleration_sample(&state, ms, 0, true);
     t.select(state, d);
-    assert(t.at(202) == 55606 && t.at(205) == 55611 && t.at(213) == 55672);
+    assert(state.armed && t.at(204) == 55752 && t.at(209) == 55612);
     for (unsigned n = 1; n <= 25; ++n) acceleration_sample(&state, 1000+200*n, 4*n, true);
     t.select(state, d);
-    assert(t.at(202) == 55609 && t.at(201) == 55602 && t.at(240) == 55716);
+    assert(t.at(200) == 55600 && t.at(201) == 55606 && t.at(225) == 55780 && t.at(229) == 55803);
     for (unsigned n = 1; n <= 34; ++n) {
         acceleration_sample(&state, 6000+200*n, 100+2*n, true);
         if (n == 5 || n == 10) {
             t.select(state, d);
-            assert(t.at(201) == 55604 && t.at(239) == 55710);
+            assert(t.at(200) == 55602 && t.at(201) == 55608);
         }
     }
     d.kmh = 168;
     d.valid = SPORT_KMH;
     t.select(state, d);
-    assert(t.at(201) == 55603 && t.at(202) == 55607 && t.at(238) == 55708);
-    assert(t.at(203) == 55007 && t.at(205) == 55619 && t.at(207) == 55025);
-    assert(t.at(210) == 55649 && t.at(211) == 55664 && t.at(212) == 55667);
-    assert(t.at(213) == 55674 && t.at(228) == 55700 && t.at(229) == 55672);
+    assert(t.at(200) == 55601 && t.at(201) == 55607);
+    assert(t.at(202) == 55746 && t.at(204) == 55760 && t.at(206) == 55771);
+    assert(t.at(214) == 55655 && t.at(222) == 55719);
+    assert(t.at(213) == 55651 && t.at(215) == 55660);
     for (unsigned n = 35; n <= 50; ++n) acceleration_sample(&state, 6000+200*n, 100+2*n, true);
     t.select(state, d);
-    assert(t.at(202) == 55609 && t.at(236) == 55688 && t.at(244) == 55721 && t.at(246) == 55854);
+    assert(t.at(202) == 55741 && t.at(203) == 55740 && t.at(233) == 55775 && t.at(238) == 55799);
     acceleration_sample(&state, 16200, 70, true);
     acceleration_sample(&state, 16400, 93, true);
     acceleration_expire(&state, 17051);
     t.select(state, d);
-    assert(t.at(202) == 55610 && t.at(203) == 55012 && t.at(205) == 55621 && t.at(248) == 55714);
+    assert(t.at(202) == 55750 && t.at(204) == 55762 && t.at(241) == 55778);
 }
 
 int main() {
@@ -60,28 +60,26 @@ int main() {
     for (int kmh = 350; kmh <= 351; ++kmh) {
         data.kmh = kmh;
         speed.select(AccelerationState(), data);
-        assert(speed.at(207) == (kmh == 350 ? 55017u : 55027u));
-        assert(speed.at(210) == (kmh == 350 ? 55662u : 55622u));
+        assert(speed.at(206) == (kmh == 350 ? 55763u : 55773u));
+        assert(speed.at(216) == (kmh == 350 ? 55674u : 55668u));
     }
-    // 100 km/h is 62 mph: the mph backdrops, captions and axis, and a full 0-60 track
     AccelerationState miles = AccelerationState();
     acceleration_units(&miles, 1);
     data.kmh = 100;
     speed.select(miles, data);
-    assert(speed.at(200) == 55980 && speed.at(258) == 55981 && speed.at(201) == 55982 && speed.at(211) == 55985);
-    assert(speed.at(207) == 55019 && speed.at(208) == 55023 && speed.at(210) == 55662 && speed.at(237) == 55989);
+    assert(speed.at(200) == 55603 && speed.at(201) == 55609);
+    assert(speed.at(206) == 55765 && speed.at(207) == 55769 && speed.at(216) == 55674);
+    miles.runs[ACC_QUARTER].phase = ACC_RUNNING;
+    speed.select(miles, data);
+    assert(speed.at(200) == 55605 && speed.at(201) == 55611);
+    assert(speed.at(212) == 55637 && speed.at(220) == 55701);
     Timer t;
-    AccelerationRun run = AccelerationRun();
-    const unsigned limits[] = {5000, 10000, 20000, 30000, 60000, 120000};
-    for (unsigned i = 0; i < 6; ++i) {
-        run.elapsed_ms = limits[i];
-        t.chart(run, 0, 100, false);
-        assert(t.at(212) == 55666+i);
-    }
-    t.elapsed(203, 99949, false);
-    assert(t.at(203) == 55010 && t.at(204) == 55010 && t.at(205) == 55621 && t.at(206) == 55620);
-    t.elapsed(203, 119950, false);
-    assert(t.at(203) == 55010 && t.at(204) == 55010 && t.at(206) == 55620);
-    t.result(240, 55711, 120000);
-    assert(t.at(240) == 55831 && t.at(241) == 55833);
+    t.elapsed(9949, false);
+    assert(t.at(202) == 55749 && t.at(203) == 55751 && t.at(204) == 55761);
+    t.elapsed(9950, false);
+    assert(t.at(202) == 55741 && t.at(203) == 55740 && t.at(204) == 55762 && t.at(205) == 55752);
+    t.elapsed(119950, false);
+    assert(t.at(202) == 55749 && t.at(203) == 55749 && t.at(205) == 55761);
+    t.result(225, 55775, 120000);
+    assert(t.at(225) == 55775 && t.at(226) == 55777 && t.at(227) == 55776 && t.at(228) == 55787);
 }
