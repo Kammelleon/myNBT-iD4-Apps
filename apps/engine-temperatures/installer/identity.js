@@ -4,8 +4,8 @@ const { sportIdentity } = require('#nbt/sport-identity');
 const paths = require('./paths');
 
 const page = ['<pluginApps>', 'text="Temperatures"', '<imageIdModel id="200" imageId="55000"',
-  '<image id="300" model="200">', '</pluginApps>'];
-const ranges = () => [[55000, 55354]];
+  '<image id="300" model="200">', '<imageIdModel id="202" imageId="55004"', '</pluginApps>'];
+const ranges = () => [[55000, 55201]];
 
 const label = 'a Temperatures';
 const validateIdentity = sportIdentity(paths, { label, etch: '225', page, menu: 'Temperatures', ranges });
