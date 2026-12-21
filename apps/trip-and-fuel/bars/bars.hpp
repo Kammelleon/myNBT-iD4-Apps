@@ -2,18 +2,10 @@
 // select Trip and Fuel digits, scale labels and lit blades
 #ifndef APPS_TRIP_AND_FUEL_BARS_BARS_HPP
 #define APPS_TRIP_AND_FUEL_BARS_BARS_HPP
-#include "apps/trip-and-fuel/page/page.hpp"
-#include "platform/sport-page/dial.hpp"
-#include "platform/sport-page/images.hpp"
+#include "apps/trip-and-fuel/readings.hpp"
 
 namespace trip {
-struct Models : sport_page::ImageSet<31, 87> {
-    enum { size = 87 - start + 1 };
-
-    void bar(unsigned model, unsigned base, unsigned sectors, unsigned lit) {
-        for (unsigned i = 0; i < sectors; ++i) at(model+i) = sport_page::dial::image(base, i, lit);
-    }
-
+struct Models : Readings {
     void left(unsigned model, unsigned base, unsigned cells, int value, bool valid, unsigned unit) {
         number(model, base, cells, value, valid, model+cells);
         at(model+cells) += unit - (base+12);
@@ -32,7 +24,7 @@ struct Models : sport_page::ImageSet<31, 87> {
         decimal(48, 55170, shown, rate >= 0);
         at(52) = moving ? 55193 + u.consumption : 55197 + (gallons(u) ? u.consumption : 0);
         const unsigned lit = level(rate, 200, sport_page::dial::count);
-        bar(53, 55060, sport_page::dial::sectors, lit);
+        blades(53, 55060, sport_page::dial::sectors, lit);
         const int mean = economy(v.consumption10.value, v.consumption10.unit, per_100km);
         const unsigned mark = level(mean, 200, sport_page::dial::count);
         at(87) = moving && v.consumption10.stamp && mark < lit ? 55307 + mark : 55306;
@@ -61,17 +53,15 @@ struct Models : sport_page::ImageSet<31, 87> {
         at(31) = 55000;
         at(32) = 55001 + u.fahrenheit;
         left(33, 55130, 4, distance_units(v.range.value, u.miles), v.range.stamp, 55142 + 4*u.miles);
-        const bool low = v.tank.stamp && v.tank.value <= 10;
-        number(38, low ? 55356 : 55150, 2, volume(v.tank.value, u), v.tank.stamp);
+        tank(v.tank, u, 38, 55150, 55356, 42, 55010);
         at(40) = 55162 + (gallons(u) ? u.consumption : 0);
         at(41) = 55165 + (v.reserve.stamp && v.reserve.value);
-        bar(42, 55010, 6, level(v.tank.value, 80, 6*sport_page::dial::blades));
         now(v, data, u);
         averages(v, u);
         const int km = v.distance.km();
         left(69, 55200, 6, distance_units(km, u.miles), v.distance.known(), 55248 + 6*u.miles);
-        const bool cold = v.exterior10.stamp && v.exterior10.value <= 30;
-        decimal(76, cold ? 55283 : 55260, temperature(v.exterior10.value, u.fahrenheit), v.exterior10.stamp);
+        decimal(76, cold(v.exterior10) ? 55283 : 55260,
+                temperature(v.exterior10.value, u.fahrenheit), v.exterior10.stamp);
         number(80, 55260, 3, v.percent.value, v.percent.stamp);
         decimal(83, 55260, temperature(v.interior10.value, u.fahrenheit), v.interior10.stamp);
     }

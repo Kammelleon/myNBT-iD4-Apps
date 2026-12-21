@@ -86,7 +86,27 @@ static void conversions() {
     assert(average_whole(635, 1, false) == 64);
 }
 
+static void tankWarning() {
+    Values v = Values();
+    units::Choice u = units::metric_units();
+    Models missing(v, SportData(), u);
+    assert(missing.at(63) == 55231 && missing.at(64) == 55232);
+    v.tank.stamp = 1;
+    Models empty(v, SportData(), u);
+    assert(empty.at(63) == 55299 && empty.at(64) == 55310);
+    v.tank.value = 10;
+    Models low(v, SportData(), u);
+    assert(low.at(63) == 55299 && low.at(64) == 55300);
+    u.consumption = units::mpg_us;
+    Models red(v, SportData(), u);
+    assert(red.at(63) == 55302 && red.at(64) == 55310);
+    v.tank.value = 11;
+    Models white(v, SportData(), u);
+    assert(white.at(63) == 55224 && white.at(64) == 55232);
+}
+
 int main() {
+    tankWarning();
     scales();
     american();
     reportedInOtherUnits();

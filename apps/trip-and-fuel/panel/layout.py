@@ -5,7 +5,7 @@ from pathlib import Path
 from PIL import Image
 
 from draw import WHITE
-from slanted import LIGHT, MARGIN, cell, flat, numerals, write
+from slanted import LIGHT, MARGIN, RED, cell, flat, numerals, write
 from sport_panel import Panel as SportPanel
 from unit_labels import DIAL, TANK, backdrop, climate, fuel_labels, markers, range_units, reserve, scales
 
@@ -42,6 +42,7 @@ class Panel(SportPanel):
         self.add(55233, decimals(40))
         self.add(55255, decimals(56))
         self.add(55277, decimals(56, LIGHT))
+        self.add(55299, numerals(30, RED))
         self.place(31, 55000, 0, 0)
         self.place(32, 55002, 700, 0)
         for dial, model, base, x, y in ((DIAL, 33, 55004, 2, 26), (TANK, 41, 55068, 352, 176)):

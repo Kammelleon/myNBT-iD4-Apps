@@ -108,7 +108,7 @@ static void images() {
     screen.deliver(outside, "{\"temperatureExterior\":-0.5}", 3100);
     d.kmh = 30;
     screen.select(d, ids);
-    assert(ids[9] == 55066 && ids[32] == 55227 && ids[33] == 55232);
+    assert(ids[9] == 55066 && ids[32] == 55305 && ids[33] == 55310);
     assert(ids[19] == 55178 && ids[27] == 55211 && ids[10] == 55071);
     assert(ids[46] == 55277 && ids[47] == 55287);
     d.kmh = 0;

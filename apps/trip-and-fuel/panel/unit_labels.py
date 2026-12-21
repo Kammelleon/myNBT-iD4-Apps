@@ -3,11 +3,11 @@
 from PIL import Image, ImageDraw
 
 from band import Band
-from dial import DARK, DARK_RED, START, SWEEP, Dial
-from slanted import LIGHT, RED, caption, cell, flat, hairline, m_color, stripes, write
+from dial import START, SWEEP, Dial
+from slanted import LIGHT, RED, caption, cell, flat, hairline, stripes, write
 
 DIAL = Dial(320)
-TANK = Band(320, 24, sectors=6, color=lambda t: RED if t < .125 else m_color(t))
+TANK = Band(320, 24, sectors=6)
 ECONOMY = ("L/100 KM", "MPG UK", "MPG US", "KM/L")
 GALLONS = (4.54609, 3.785411784)
 
@@ -15,8 +15,7 @@ GALLONS = (4.54609, 3.785411784)
 def backdrop(miles):
     image = Image.new("RGBA", (690, 374))
     image.alpha_composite(DIAL.ring(), (2, 26))
-    track = TANK.drawn((i, DARK_RED if i < 5 else DARK) for i in range(TANK.count))
-    image.alpha_composite(track, (352, 176))
+    image.alpha_composite(TANK.track(), (352, 176))
     stripes(image, 356, 18)
     caption(image, "RANGE", 356, 62, 22)
     for x, name in ((356, "AVERAGE"), (466, "SPEED"), (552, "TRIP")):
