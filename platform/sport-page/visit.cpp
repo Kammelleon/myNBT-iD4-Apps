@@ -9,6 +9,8 @@ void Page::fail(const char* reason) {
     shown_ = false;
     ++faults_;
     dropTask();
+    // the page stands still now, so a focus that comes back starts a new visit
+    if (popup_.covered) popup_.covered = focused_ = false;
     watch_.leave();
     char text[96];
     snprintf(text, sizeof text, "page stopped, fault %u: %s", faults_, reason);

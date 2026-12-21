@@ -12,19 +12,21 @@ enum Popup { no_popup, ask_popup, wait_popup, reason_popup };
 
 class Control {
 public:
-    enum { deadline_ms = 5000, question_ms = 120000, read_ms = 1000, reason_ms = 15000 };
+    enum { deadline_ms = 5000, question_ms = 120000, ready_ms = 500, reason_ms = 15000 };
 
-    Control() : asked_(0), answered_(0), answer_(""), wanted_(false), start_(false), busy_(false), settling_(false),
-                cancelled_(false), hidden_(false), id_(), until_(), args_(), doubt_(unclear) {}
+    Control() : asked_(0), ready_(0), answered_(0), answer_(""), wanted_(false), start_(false), busy_(false),
+                settling_(false), cancelled_(false), hidden_(false), unsettled_(false), id_(), until_(), args_(),
+                doubt_(unclear) {}
 
     // from the decision until the readings show what became of it
     bool waiting() const { return start_ || busy_ || settling_; }
-    // the driver sent the wait away; the change goes on
+    // the wait went away before its end
     bool hidden() const { return hidden_; }
     bool wanted() const { return wanted_; }
     const char* answer() const { return answer_; }
-    // a change nobody could confirm stays in doubt until the readings settle it
+    // a change nobody could confirm stays in doubt until the readings settle it; unsettled: the answer says so
     bool doubt() const { return doubt_ != unclear; }
+    bool unsettled() const { return unsettled_; }
     Popup popup() const {
         if (waiting()) return hidden_ ? no_popup : wait_popup;
         return asked_ ? ask_popup : *answer_ ? reason_popup : no_popup;
@@ -40,11 +42,7 @@ public:
     // moving: a road speed above zero; settled: the readings had the time to come
     // returns what came of the press, for the log
     const char* press(bool on, const Readings& car, bool moving, bool settled, uint64_t now) {
-        if (waiting()) {
-            // On takes back an Off that has not left yet
-            if (on && !wanted_) cancel();
-            return on && !wanted_ ? "cancels off" : "ignored";
-        }
+        if (waiting()) return "ignored";
         asked_ = 0;
         if (!car.supported()) {
             const bool ended = car.ruledOut() || car.unidentifiable();
@@ -57,14 +55,15 @@ public:
         answer_ = "";
         if (on) return start(true, now);
         asked_ = now;
+        ready_ = 0;
         return "asks";
     }
 
     const char* confirm(uint64_t now) {
         tick(now);
         if (!asked_) return "no question open";
-        // one press on Off that iDrive reports twice, or a knob pressed twice at once, answers nothing
-        if (now - asked_ < read_ms) return "too soon";
+        // until the knob stands on Cancel a press can meet the place it had the last time
+        if (!ready_ || now - ready_ < ready_ms) return "too soon";
         asked_ = 0;
         return start(false, now);
     }
@@ -72,19 +71,22 @@ public:
     // the driver's No, a car that moves or a state that needs no question any more
     void withdraw() { asked_ = 0; }
     void dismiss() { answer_ = ""; }
+    void ready(Popup popup, uint64_t now) { if (popup == ask_popup) ready_ = now; }
     void closed(Popup popup) {
         if (popup == ask_popup) withdraw();
         else if (popup == reason_popup) dismiss();
-        else hidden_ = waiting();
+        // with the menu key the page goes next, so nothing may be sent any more
+        else hidden_ = waiting(), cancel();
     }
 
-    // the car moves or the driver changed their mind; it holds for this change, also when the car stands again
+    // the car moves or the wait was closed; it holds for this change, also when the car stands again
     void cancel() { cancelled_ = cancelled_ || start_ || busy_; }
     bool cancelled() const { return cancelled_; }
 
     // settled: the readings had the time to come
     void check(const Readings& car, bool settled) {
         if (car.complete() && car.drive() == doubt_) doubt_ = unclear;
+        if (unsettled_ && !doubt()) dismiss();
         if (car.drive() == rear_wheels) withdraw();
         if (car.complete() || settled) settling_ = false;
     }
@@ -108,14 +110,15 @@ public:
         if (path) readOutcome(path, id_, outcome, sizeof outcome);
         else strcpy(outcome, cancelled_ ? "cancelled" : "busy");
         busy_ = cancelled_ = false;
-        settling_ = !strcmp(outcome, "done") || !strcmp(outcome, "already");
+        settling_ = succeeded(outcome);
         if (settling_) {
             doubt_ = unclear;
             return outcome;
         }
         hidden_ = false;
-        if (!strcmp(outcome, "unconfirmed") || !strcmp(outcome, "none")) doubt_ = wanted_ ? all_wheels : rear_wheels;
         say(outcomeText(outcome), now);
+        unsettled_ = unclearEnd(outcome);
+        if (unsettled_) doubt_ = wanted_ ? all_wheels : rear_wheels;
         return outcome;
     }
 
@@ -132,11 +135,12 @@ private:
     void say(const char* text, uint64_t now) {
         answer_ = text;
         answered_ = now;
+        unsettled_ = false;
     }
 
-    uint64_t asked_, answered_;
+    uint64_t asked_, ready_, answered_;
     const char* answer_;
-    bool wanted_, start_, busy_, settling_, cancelled_, hidden_;
+    bool wanted_, start_, busy_, settling_, cancelled_, hidden_, unsettled_;
     char id_[24], until_[24];
     const char* args_[5];
     Drive doubt_;

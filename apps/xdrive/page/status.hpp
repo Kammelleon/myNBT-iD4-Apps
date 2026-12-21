@@ -58,6 +58,7 @@ public:
     unsigned popup() const { return control_.popup(); }
     // the question starts on Cancel
     unsigned firstButton(unsigned i) const { return i == 0 ? 56 : 0; }
+    void popupReady(unsigned i, uint64_t ms) { control_.ready(static_cast<xdrive::Popup>(i + 1), ms); }
     void popupClosed(unsigned i) { control_.closed(static_cast<xdrive::Popup>(i + 1)); }
     const char* const* task(uint64_t) { return control_.task(switch_program); }
     void moves(uint64_t ms) {
@@ -119,7 +120,7 @@ private:
     void draw(const SportData& live, unsigned* ids) {
         using namespace xdrive;
         text_[3] = control_.wanted() ? "Switching xDrive on..." : "Switching xDrive off...";
-        text_[4] = control_.doubt() ? "xDrive" : "xDrive not changed";
+        text_[4] = control_.unsettled() ? "xDrive" : "xDrive not changed";
         text_[5] = control_.answer();
         ids[0] = light_;
         // behind the wait the page stays as it was

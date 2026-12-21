@@ -21,18 +21,21 @@ using namespace sport_page;
 using page_runtime::simulated_ms;
 
 struct Panel : Screen {
-    unsigned want, closed, visits;
+    unsigned want, closed, visits, ready;
     unsigned readings() const { return 0; }
     unsigned first() const { return 32; }
     unsigned count() const { return 1; }
-    void select(const SportData&, unsigned* ids) { ids[0] = 2; }
+    unsigned image;
+    void select(const SportData&, unsigned* ids) { ids[0] = image; }
     void blank(unsigned* ids) { ids[0] = 1; }
     void enter() { ++visits; }
     unsigned firstPopup() const { return 50; }
     unsigned popups() const { return 2; }
     unsigned popup() const { return want; }
     unsigned firstButton(unsigned i) const { return i ? 0 : 57; }
-    void popupClosed(unsigned i) { closed = i + 1, want = 0; }
+    void popupReady(unsigned i, uint64_t) { ready = i + 1; }
+    void popupClosed(unsigned i) { closed = i + 1, want = next; }
+    unsigned next;
 };
 
 static void step(unsigned times = 1) {
@@ -65,7 +68,7 @@ static void covered(Panel& panel) {
         open(panel, 1, order);
         assert(bmw::openedEvent == 50);
         step(20);
-        assert(bmw::openedEvent == 57);
+        assert(bmw::openedEvent == 57 && panel.ready == 1);
         panel.want = 2;
         step();
         assert(bmw::closedEvent == 50 && bmw::openedEvent == 51);
@@ -82,14 +85,53 @@ static void covered(Panel& panel) {
     }
 }
 
+// the page does not come back after its popup, or fails below it
+static void lost(Panel& panel) {
+    // the menu key: the popup goes and the page does not come back, and no other popup opens meanwhile
+    open(panel, 1, false);
+    panel.next = 2;
+    const unsigned sofar = bmw::opened;
+    popup(52, false);
+    step(5);
+    panel.want = panel.next = 0;
+    assert(bmw::opened == sofar);
+    assert(idle());
+    bmw::setFocus(true);
+    step();
+    assert(panel.visits == 2);
+    // a popup that iDrive never shows does not keep a page alive that was left
+    panel.want = 1;
+    step();
+    bmw::setFocus(false);
+    const unsigned before = bmw::closed;
+    step(5);
+    assert(bmw::closed == before + 1 && idle());
+    // a page that fails below its popup closes it, and coming back starts a new visit
+    panel.want = 0;
+    bmw::setFocus(true);
+    step();
+    open(panel, 1, false);
+    panel.image = 3;
+    bmw::rejectModel = 32;
+    const unsigned visits = panel.visits, shut = bmw::closed;
+    step();
+    assert(bmw::closed == shut + 1);
+    popup(52, false);
+    panel.want = 0;
+    bmw::rejectModel = 0;
+    bmw::setFocus(true);
+    step(3);
+    assert(panel.visits == visits + 1);
+}
+
 int main() {
     char dir[] = "popup-XXXXXX";
     assert(mkdtemp(dir) && !chdir(dir));
     library("popup");
     bmw::expected = 1;
-    bmw::IDispatcher dispatcher;
-    bmw::Bundle bundle;
+    bmw::IDispatcher dispatcher; bmw::Bundle bundle;
     Panel panel = Panel();
+    panel.image = 2;
     Page page(dispatcher, "test", bundle, bundle, panel);
     simulated_ms = 4100;
     bmw::setFocus(true);
@@ -102,21 +144,7 @@ int main() {
     bmw::setFocus(true);
     step(10);
     assert(panel.visits == 1);
-    // the menu key: the popup goes and the page does not come back
-    open(panel, 1, false);
-    popup(52, false);
-    step(5);
-    assert(idle());
-    bmw::setFocus(true);
-    step();
-    assert(panel.visits == 2);
-    // a popup that iDrive never shows does not keep a page alive that was left
-    panel.want = 1;
-    step();
-    bmw::setFocus(false);
-    const unsigned before = bmw::closed;
-    step(5);
-    assert(bmw::closed == before + 1 && idle());
+    lost(panel);
     page.close();
     puts("popups of a page passed");
 }

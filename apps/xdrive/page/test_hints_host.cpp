@@ -26,10 +26,10 @@ static void unconfirmed() {
     page.taskEnded(142000, true);
     expect(page, 142000, "Checking...", Doubt, Neither, Dark);
     assert(page.popup() == reason_popup && !strcmp(page.text(4), "xDrive") && !strcmp(page.text(5), Doubt));
-    page.press(OkButton, 142050);
     identify(page, 142100);
     read(page, 142500, 1, 0xE0);
     expect(page, 142500, "Start the engine.", Doubt, On, Dark);
+    assert(page.popup() == reason_popup);
     expect(page, 163000, "No xDrive data.", Doubt, Neither, Dark);
     // a second try that sends nothing does not take the doubt away
     read(page, 163100, 0, 0x28);
@@ -43,6 +43,20 @@ static void unconfirmed() {
     identify(page, 163400);
     read(page, 164000, 1, 0x20);
     expect(page, 164000, Awd, "", On, Both);
+    // why the second try sent nothing still stands; a doubt that is settled takes its own answer along
+    assert(page.popup() == reason_popup && !strcmp(page.text(4), "xDrive not changed"));
+    page.press(OkButton, 164050);
+    page.press(OffButton, 164100);
+    page.popupReady(ask_popup - 1, 164500);
+    page.press(SwitchButton, 165100);
+    assert(page.task(165100));
+    outcome("165100", "unconfirmed");
+    page.taskEnded(165500, true);
+    assert(page.popup() == reason_popup);
+    identify(page, 165600);
+    read(page, 166000, 0, 0xE8);
+    expect(page, 166000, Rwd, "", Off, Rear);
+    assert(page.popup() == no_popup);
 }
 
 // a press the page cannot act on yet, or at all

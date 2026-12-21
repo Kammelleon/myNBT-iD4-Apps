@@ -39,6 +39,7 @@ bool Page::popupFocus(void* object, const bmw::Parcel& parcel) {
         if (!shown && p.popup_.shown) {
             p.popup_.open = 0;
             p.screen_.popupClosed(state.index);
+            p.checkTask();
         }
         p.popup_.shown = shown;
         p.popup_.since = page_runtime::now_ms();
@@ -55,7 +56,9 @@ void Page::syncPopup() {
         leave();
         reportFocus(false, true);
     }
-    const unsigned want = shown_ && started_ ? screen_.popup() : 0, old = popup_.open;
+    const unsigned old = popup_.open;
+    // after one that was closed from outside, the next waits until the page has the focus again
+    const unsigned want = shown_ && started_ && (old || !popup_.covered) ? screen_.popup() : 0;
     if (want == old) return focusPopup();
     popup_.open = want;
     popup_.shown = popup_.focused = false;
@@ -68,11 +71,15 @@ void Page::syncPopup() {
 
 // iDrive remembers where the knob was the last time
 void Page::focusPopup() {
-    const unsigned button = popup_.open ? screen_.firstButton(popup_.open - 1) : 0;
-    if (!button || popup_.focused || !popup_.shown || recent(page_runtime::now_ms(), popup_.since, open_ms)) return;
+    const unsigned open = popup_.open;
+    if (!open || popup_.focused || !popup_.shown || recent(page_runtime::now_ms(), popup_.since, open_ms)) return;
     popup_.focused = true;
-    pthread_mutex_unlock(&lock_);
-    triggerEvent(button);
-    pthread_mutex_lock(&lock_);
+    const unsigned button = screen_.firstButton(open - 1);
+    if (button) {
+        pthread_mutex_unlock(&lock_);
+        triggerEvent(button);
+        pthread_mutex_lock(&lock_);
+    }
+    if (popup_.open == open) screen_.popupReady(open - 1, page_runtime::now_ms());
 }
 }

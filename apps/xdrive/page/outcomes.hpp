@@ -22,6 +22,9 @@ inline void readOutcome(const char* path, const char* id, char* outcome, size_t 
     strcpy(outcome, line + length + 1);
 }
 
+inline bool succeeded(const char* outcome) { return !strcmp(outcome, "done") || !strcmp(outcome, "already"); }
+inline bool unclearEnd(const char* outcome) { return !strcmp(outcome, "unconfirmed") || !strcmp(outcome, "none"); }
+
 // a line of a popup beside the split screen holds about 27 characters
 inline const char* outcomeText(const char* outcome) {
     static const char* const texts[][2] = {

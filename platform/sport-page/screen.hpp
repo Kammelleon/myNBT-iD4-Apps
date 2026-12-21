@@ -59,6 +59,8 @@ public:
     virtual unsigned popup() const { return 0; }
     // the focusEvent of a popup's first button, sent once it is open
     virtual unsigned firstButton(unsigned) const { return 0; }
+    // it is open and the knob stands where it should
+    virtual void popupReady(unsigned, uint64_t) {}
     // the driver or iDrive closed it
     virtual void popupClosed(unsigned) {}
     // the path and arguments, once, of a program that takes the tunnel over from the reader until it ends;

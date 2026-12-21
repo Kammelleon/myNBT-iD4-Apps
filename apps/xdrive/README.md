@@ -38,10 +38,10 @@ each question once. One failed check or missing answer means that nothing is sen
 | Every measurement at most 2 seconds old, speed read last | yes | yes |
 | Less than 5 seconds since the last press | yes | yes |
 
-Leaving the page, a fault of the page, a road speed above zero or, for Off, a press on **On** behind the wait cancels
-a change that has not left yet; one that has left cannot be called back. Unless DSC refuses it, the program then
-waits 0.7 seconds and reads DSC and the transfer case once. When they do not show the new state, the page says
-**Change not confirmed.** until its own readings do. Look at the state before trying again.
+Leaving the page, closing the wait, a fault of the page or a road speed above zero cancels a change that has not left
+yet; one that has left cannot be called back. Unless DSC refuses it, the program then waits 0.7 seconds and reads DSC
+and the transfer case once. When they do not show the new state, the page says **Change not confirmed.** until its
+own readings do. Look at the state before trying again.
 
 BMW describes the function as valid for the **current ignition cycle**, so xDrive should be on again after the
 ignition was off. This has not been confirmed on a car. The state on the page tells.

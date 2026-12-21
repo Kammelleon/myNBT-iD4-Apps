@@ -19,9 +19,11 @@ static void off() {
     assert(page.popup() == no_popup && !page.task(21100));
     page.press(OffButton, 21200);
     assert(page.popup() == ask_popup && !page.task(21200));
-    // a knob pressed twice at once does not answer the question
+    // a press before the knob stands on Cancel can meet its last place and answers nothing
     page.press(SwitchButton, 21900);
-    assert(page.popup() == ask_popup && !page.task(21900));
+    page.popupReady(ask_popup - 1, 21950);
+    page.press(SwitchButton, 22000);
+    assert(page.popup() == ask_popup && !page.task(22000));
     page.press(SwitchButton, 22500);
     expect(page, 22500, Awd, "", On, Both);
     assert(page.popup() == wait_popup && !strcmp(page.text(3), "Switching xDrive off..."));
@@ -89,11 +91,12 @@ static void unanswered() {
     assert(page.popup() == no_popup);
 }
 
-// the car moves for a moment only, or On takes back an Off that is on its way behind a wait the driver sent away
+// the car moves for a moment only, or the wait is closed before its end
 static void cancelled() {
     XDrive page;
     begin(page, 200000);
     page.press(OffButton, 201100);
+    page.popupReady(ask_popup - 1, 201500);
     page.press(SwitchButton, 202200);
     assert(page.task(202200) && !page.cancelTask());
     page.moves(202300);
@@ -105,12 +108,13 @@ static void cancelled() {
     assert(!strcmp(page.text(5), "Cancelled."));
     begin(page, 210000);
     page.press(OffButton, 211100);
+    page.popupReady(ask_popup - 1, 211500);
     page.press(SwitchButton, 212200);
+    assert(page.task(212200) && !page.cancelTask());
     page.popupClosed(wait_popup - 1);
-    assert(page.popup() == no_popup && page.task(212200) && !page.cancelTask());
+    assert(page.popup() == no_popup && page.cancelTask());
     expect(page, 212250, "Switching...", "", On, Both);
     page.press(OffButton, 212300);
-    assert(!page.cancelTask());
     page.press(OnButton, 212400);
     assert(page.cancelTask() && !page.task(212400));
     // the program did not even start; the reason shows although the wait was sent away
