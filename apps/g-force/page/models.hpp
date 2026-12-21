@@ -2,6 +2,7 @@
 // map the signed axes, directional peaks and controls to installed images
 #ifndef APPS_G_FORCE_PAGE_MODELS_HPP
 #define APPS_G_FORCE_PAGE_MODELS_HPP
+#include "apps/g-force/page/compass.hpp"
 #include "platform/sport-page/images.hpp"
 #include "platform/sport-page/samples.hpp"
 #include "platform/sport-page/screen.hpp"
@@ -20,44 +21,44 @@ struct Peaks {
     int mg[4];  // left, right, acceleration, braking
 };
 
-struct Meter : ImageSet<200, 240> {
+struct Meter : ImageSet<200, 256> {
     void decimal(unsigned model, unsigned base, int mg, bool valid) {
-        const unsigned digits = (mg+5)/10;
-        at(model) = base + (valid ? digits/100 : 11);
-        at(model+1) = base + (valid ? 12 : 11);
-        at(model+2) = base + (valid ? digits/10%10 : 11);
-        at(model+3) = base + (valid ? digits%10 : 10);
+        const unsigned digits = (abs(mg)+5)/10;
+        at(model) = base + (valid ? 12 + digits/100 : 15);
+        at(model+1) = base + (valid ? digits/10%10 : 10);
+        at(model+2) = base + (valid ? digits%10 : 11);
     }
 
-    void axis(unsigned i, const Sample& sample) {
-        const int mg = sample.stamp ? sample.value : 0;
-        const unsigned model = 207+5*i;
-        decimal(model, 55159, abs(mg), sample.stamp != 0);
-        at(model+4) = 55198+4*i + (!sample.stamp ? 0 : mg < -20 ? 1 : mg > 20 ? 2 : 3);
-        const int toward_first = i ? mg : -mg;
-        at(201+2*i) = 55001+42*i + level(toward_first, 1200, 20);
-        at(202+2*i) = 55022+42*i + level(-toward_first, 1200, 20);
+    void motion(const Sample& lateral, const Sample& forward) {
+        decimal(229, 55606, lateral.value, lateral.stamp != 0);
+        decimal(232, 55606, forward.value, forward.stamp != 0);
+        const bool valid = lateral.stamp && forward.stamp;
+        const int x = lateral.value, y = -forward.value;
+        const bool neutral = abs(x) <= 20 && abs(y) <= 20;
+        const int blade = valid && !neutral ? compass::direction(x, y) : -1;
+        for (int i = 0; i < 6; ++i) at(202+i) = compass::arc(i, blade);
+        compass::dot(&at(208), x, y, valid);
     }
 
     void draw(const Inputs& live, const Peaks& peaks, unsigned* ids) {
         at(200) = 55000;
-        axis(0, live.values[0]);
-        axis(1, live.values[1]);
+        at(201) = 55001;
+        motion(live.values[0], live.values[1]);
         for (unsigned i = 0; i < 4; ++i) {
             const int mg = peaks.mg[i];
-            decimal(217+4*i, mg >= 1000 ? 55185 : 55172, mg, mg > 0);
+            decimal(235+3*i, mg >= 1000 ? 55638 : 55622, mg, mg > 0);
         }
         const Sample& pedal = live.values[2];
         const Sample& wheel = live.values[3];
         const Sample& brake = live.values[4];
-        number(233, 55147, 3, pedal.value, pedal.stamp != 0);
-        at(205) = 55085 + level(pedal.stamp ? pedal.value : 0, 100, 30);
+        number(247, 55654, 3, pedal.value, pedal.stamp != 0);
+        at(253) = 55666 + level(pedal.stamp ? pedal.value : 0, 100, 30);
         const int angle = wheel.stamp ? wheel.value : 0;
-        number(236, 55147, 3, (abs(angle)+500)/1000, wheel.stamp != 0);
-        at(239) = 55206 + (angle < 0 ? 1 : angle > 0 ? 2 : 0);
+        number(250, 55654, 3, (abs(angle)+500)/1000, wheel.stamp != 0);
+        at(256) = 55731 + (angle < 0 ? 1 : angle > 0 ? 2 : 0);
         const int steps = level(abs(angle), 180000, 15);
-        at(206) = 55131 + (angle < 0 ? -steps : steps);
-        at(240) = 55209 + (brake.stamp ? brake.value+1 : 0);
+        at(254) = 55712 + (angle < 0 ? -steps : steps);
+        at(255) = 55728 + (brake.stamp ? brake.value+1 : 0);
         copy(*this, ids);
     }
 };
