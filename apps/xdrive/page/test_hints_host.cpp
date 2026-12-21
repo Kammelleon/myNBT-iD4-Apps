@@ -47,8 +47,9 @@ static void unconfirmed() {
     identify(page, 142100);
     read(page, 142500, 1, 0xE0);
     expect(page, 142500, "Start the engine.", "The change is not confirmed.", On, Dark);
-    read(page, 143000, 1, 0x20);
-    expect(page, 143000, Awd, "", On, Both);
+    expect(page, 163000, "No xDrive data.", "The change is not confirmed.", Neither, Dark);
+    read(page, 164000, 1, 0x20);
+    expect(page, 164000, Awd, "", On, Both);
 }
 
 // a press the page cannot act on yet, or at all, is answered in both layouts
@@ -63,6 +64,11 @@ static void tooEarly() {
     read(page, 110700, 1, 0x20);
     expect(page, 110700, Awd, "", On, Both);
     assert(!strcmp(page.text(2), "AWD"));
+    // units that stay silent are no reason to wait longer
+    page.enter();
+    page.expire(112000);
+    page.press(0, 118500);
+    expect(page, 118500, "No xDrive data.", "A control unit did not answer.", Neither, Dark);
     page.enter();
     page.expire(115000);
     page.didRefused(Lmv);

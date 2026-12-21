@@ -24,12 +24,13 @@ public:
 
     void tick(uint64_t now) {
         if (expired(now)) armed_ = 0;
-        if (hinted_ && now - hinted_ > hint_ms) say("", 0);
+        // a change nobody could confirm stays in doubt until the readings settle it
+        if (hinted_ && kind_ != doubt && now - hinted_ > hint_ms) say("", 0);
     }
 
     // moving: a road speed above zero; a second press on Off counts only after a moment, so one press is never two
-    // returns what came of it, for the log
-    const char* press(bool on, const Readings& car, bool moving, uint64_t now) {
+    // settled: the readings had the time to come; returns what came of the press, for the log
+    const char* press(bool on, const Readings& car, bool moving, bool settled, uint64_t now) {
         if (busy()) {
             // On takes back an Off that has not left yet
             if (on && !wanted_) cancel();
@@ -40,8 +41,8 @@ public:
         if (!car.supported()) {
             // the headline already tells that a car is not supported; the short word beside the split screen does not
             const bool ended = car.identified() || car.unidentifiable();
-            say(car.identified() ? "" : ended ? "A control unit did not answer." : "Wait for the check to finish.", now,
-                ended ? refusal : waiting);
+            say(car.identified() ? "" : ended || settled ? "A control unit did not answer." :
+                "Wait for the check to finish.", now, ended ? refusal : waiting);
             return "not supported";
         }
         if (moving) return say("Stop the car first.", now, refusal), "car moves";

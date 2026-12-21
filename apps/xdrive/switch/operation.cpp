@@ -91,7 +91,8 @@ Findings Operation::find() {
 // One look after the transfer case had its time. A late or doubled reply to it could answer a second one, and the page
 // goes on reading anyway.
 bool Operation::readBack() {
-    usleep(settle_ms * 1000);
+    // a signal ends a sleep early
+    for (const uint64_t from = now_ms(); now_ms() - from < settle_ms;) usleep(20000);
     const Answer function = ask(Question::data(stability, function_id), now_ms() + Tunnel::answer_ms);
     const Answer request = ask(Question::data(transfer_case, request_id), now_ms() + Tunnel::answer_ms);
     return function.ok(4) && request.ok(7) && function.byte(3) == unsigned(on_) &&

@@ -44,7 +44,7 @@ public:
     void press(unsigned i, uint64_t ms) {
         data_.expire(ms);
         if (data_.drive() != previous_.drive()) control_.disarm();
-        reportSwitch(i == 0 ? "press on" : "press off", control_.press(i == 0, data_, moving_, ms));
+        reportSwitch(i == 0 ? "press on" : "press off", control_.press(i == 0, data_, moving_, settled(ms), ms));
     }
     const char* const* task(uint64_t) { return control_.task(switch_program); }
     void moves(uint64_t ms) {
@@ -64,7 +64,7 @@ public:
     void select(const SportData& live, unsigned* ids) {
         moving_ = ((live.valid & SPORT_KMH) && live.kmh > 0) || (moved_ && now_ - moved_ < rolls_ms);
         if (previous_.drive() != data_.drive() || moving_) control_.disarm();
-        control_.check(data_, now_ - entered_ >= checking_ms);
+        control_.check(data_, settled(now_));
         draw(live, ids);
         if (previous_.present != data_.present || previous_.refused != data_.refused ||
             previous_.value[xdrive::Function] != data_.value[xdrive::Function] ||
@@ -81,13 +81,15 @@ public:
 private:
     enum { checking_ms = 6000, rolls_ms = 2000 };
 
+    bool settled(uint64_t ms) const { return ms - entered_ >= checking_ms; }
+
     const char* headline(const SportData& live) const {
         using namespace xdrive;
         const bool rpm = (live.valid & SPORT_RPM) != 0;
         if (control_.busy()) return "Switching...";
         if (control_.armed()) return "Press Off again.";
         if (data_.identified() && !data_.supported()) return "Not supported in this car.";
-        if (!data_.complete()) return now_ - entered_ < checking_ms ? "Checking..." : "No xDrive data.";
+        if (!data_.complete()) return settled(now_) ? "No xDrive data." : "Checking...";
         switch (data_.drive()) {
             case all_wheels: return "All-wheel drive.";
             case rear_wheels: return "Rear-wheel drive.";

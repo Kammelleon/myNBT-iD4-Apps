@@ -40,7 +40,7 @@ static void presses() {
     assert(page.task(24800) && page.wantedDids(24800));
     page.taskEnded(25000, true);
     expect(page, 25000, "Checking...", "The change is not confirmed.", Neither, Dark);
-    expect(page, 41000, "No xDrive data.", "", Neither, Dark);
+    expect(page, 41000, "No xDrive data.", "The change is not confirmed.", Neither, Dark);
 }
 
 static void disarmed() {
