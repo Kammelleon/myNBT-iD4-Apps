@@ -90,13 +90,17 @@ Findings Operation::find() {
 
 bool Operation::readBack() {
     const uint64_t until = now_ms() + read_back_ms;
+    // the head unit can deliver a reply twice, so one pair that fits is not enough
+    unsigned fitting = 0;
     while (now_ms() < until) {
         const Answer function = ask(Question::data(stability, function_id), until);
         const Answer request = ask(Question::data(transfer_case, request_id), until);
         // an open question could be answered late, as the next one of its kind
         if (function.state != answered || request.state != answered) return false;
-        if (function.ok(4) && request.ok(7) && function.byte(3) == unsigned(on_) &&
-            drive(function.byte(3), request.byte(5)) == (on_ ? all_wheels : rear_wheels)) return true;
+        const bool fits = function.ok(4) && request.ok(7) && function.byte(3) == unsigned(on_) &&
+                          drive(function.byte(3), request.byte(5)) == (on_ ? all_wheels : rear_wheels);
+        fitting = fits ? fitting + 1 : 0;
+        if (fitting == 2) return true;
     }
     return false;
 }

@@ -12,7 +12,7 @@ public:
     enum { deadline_ms = 5000, confirm_from_ms = 1000, confirm_to_ms = 10000, hint_ms = 15000 };
 
     Control() : armed_(0), hinted_(0), hint_(""), wanted_(false), start_(false), busy_(false),
-                cancelled_(false), refused_(false), id_(), until_(), args_() {}
+                cancelled_(false), refused_(false), id_(), until_(), args_(), claimed_(unclear) {}
 
     bool busy() const { return start_ || busy_; }
     bool armed() const { return armed_ != 0; }
@@ -37,9 +37,15 @@ public:
         }
         const uint64_t armed = expired(now) ? 0 : armed_;
         armed_ = 0;
-        if (!car.supported()) return "not supported";
+        if (!car.supported()) {
+            // the headline says that the car is not supported; beside the split screen there is only the short word
+            say(car.identified() ? "" : "Wait for the check to finish.", now);
+            refused_ = true;
+            return "not supported";
+        }
         if (moving) return say("Stop the car first.", now), "car moves";
         if (car.drive() == (on ? all_wheels : rear_wheels)) {
+            claimed_ = car.drive();
             say(outcomeText("already", on), now, false);
             return "already";
         }
@@ -63,8 +69,11 @@ public:
 
     // a state that changes under the driver's hand asks for a new decision
     void disarm() { armed_ = 0; }
-    // "already" holds only as long as the state it speaks of
-    void forgetAlready() { if (!refused_) say("", 0); }
+    // "already" holds only while the readings do not say otherwise; settled: they had the time to come
+    void check(const Readings& car, bool settled) {
+        if (refused_ || !*hint_) return;
+        if (car.complete() ? car.drive() != claimed_ : settled) say("", 0);
+    }
 
     // the arguments of the run a press asked for, once
     const char* const* task(const char* program) {
@@ -85,6 +94,7 @@ public:
         if (path) readOutcome(path, id_, outcome, sizeof outcome);
         else strcpy(outcome, cancelled_ ? "cancelled" : "busy");
         busy_ = cancelled_ = false;
+        claimed_ = wanted_ ? all_wheels : rear_wheels;
         say(outcomeText(outcome, wanted_), now, strcmp(outcome, "already") != 0);
         return outcome;
     }
@@ -103,6 +113,7 @@ private:
     bool wanted_, start_, busy_, cancelled_, refused_;
     char id_[24], until_[24];
     const char* args_[5];
+    Drive claimed_;
 };
 }
 #endif

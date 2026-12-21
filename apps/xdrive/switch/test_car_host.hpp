@@ -50,6 +50,7 @@ static void* handled;
 Client::Client() {}
 bool Client::setInfoTap(InfoTapCb cb, void* user) { infoTap_ = cb; infoTapUser_ = user; return true; }
 bool Client::addLinkListener(LinkCb cb, void* user) { listeners_[0].cb = cb; listeners_[0].user = user; return true; }
+static bool lose_route;
 bool Client::addDevCtrl(uint16_t key) { return key == 0x06F0; }
 bool Client::addRoute(uint8_t, int, int, int, Handler h, void* user) { handler = h; handled = user; return true; }
 unsigned Client::deviceId() const { return 0x2063; }
@@ -63,6 +64,10 @@ bool Client::start(const char*) {
 bool Client::send(const Msg& m) {
     // the driver changes their mind after the program looked, as the message is about to leave
     if (m.data[9] == 0x2E && car.cancel_in_send) cancelled = 1;
+    if (m.data[9] == 0x2E && lose_route) {
+        const uint8_t moved[] = {1, 0, 0, 0, 5, 0x10, 0xF0, 6};
+        infoTap_(kAttrRegistry, moved, sizeof moved, infoTapUser_);
+    }
     if (!dsi_.passes()) return false;
     if (car.delay_ms) usleep(car.delay_ms * 1000);
     const std::vector<uint8_t> uds = reply(m.data[6], &m.data[9]);

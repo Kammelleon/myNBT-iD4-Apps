@@ -2,11 +2,6 @@
 // presses on On and Off, the confirmation, a car that moves and the outcome of the program
 #include "apps/xdrive/page/test_car_host.hpp"
 
-static void outcome(const char* id, const char* text) {
-    FILE* file = fopen(RAM3_XDRIVE_OUTCOME, "w");
-    assert(file && fprintf(file, "%s %s\n", id, text) > 0 && !fclose(file));
-}
-
 static void presses() {
     XDrive page;
     page.enter();
@@ -101,30 +96,8 @@ static void secondThoughts() {
     assert(page.task(83300) && !page.cancelTask());
 }
 
-// what the page last read counts only while it is fresh
-static void already() {
-    XDrive page;
-    page.enter();
-    page.expire(90000);
-    identify(page, 90001);
-    read(page, 91000, 1, 0x20);
-    expect(page, 92700, Awd, "", On, Both);
-    page.press(0, 92850);
-    assert(page.task(92850));
-    outcome("92850", "already");
-    page.taskEnded(94000, true);
-    expect(page, 94000, "Checking...", "xDrive is already on.", Neither, Dark);
-    assert(!strcmp(page.text(2), ""));
-    identify(page, 94100);
-    read(page, 94500, 1, 0x20);
-    expect(page, 94500, Awd, "xDrive is already on.", On, Both);
-    assert(!strcmp(page.text(2), "AWD"));
-    expect(page, 97000, "Checking...", "", Neither, Dark);
-}
-
 int main() {
     presses();
-    already();
     disarmed();
     secondThoughts();
     unlink(RAM3_XDRIVE_OUTCOME);

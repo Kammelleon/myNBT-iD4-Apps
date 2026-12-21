@@ -7,8 +7,14 @@
 #include <pthread.h>
 
 namespace xdrive {
-// asked in the sending thread, the last time right before the message leaves
-typedef nbt::DsiClient::Gate Permit;
+// asked in the sending thread under the tunnel's lock, the last time right before the message leaves
+typedef bool (*Permit)();
+
+struct Guard {
+    pthread_mutex_t& lock;
+    explicit Guard(pthread_mutex_t& m) : lock(m) { pthread_mutex_lock(&lock); }
+    ~Guard() { pthread_mutex_unlock(&lock); }
+};
 
 class Tunnel {
 public:
@@ -24,6 +30,7 @@ public:
 
 private:
     static void* sender(void* self);
+    static bool mayLeave();
     static void registry(uint32_t id, const uint8_t* bytes, uint32_t size, void* self);
     static void link(nbt::most::LinkState state, void* self);
     static void receive(const nbt::most::View& message, void* self);

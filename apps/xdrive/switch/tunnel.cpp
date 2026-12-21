@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// registration, the sending thread and the matching of answers
+// registration, the questions and the thread that sends them
 #include "apps/xdrive/switch/tunnel.hpp"
 #include "platform/idrive/page_runtime.hpp"
 #include <algorithm>
@@ -10,11 +10,8 @@ namespace most = nbt::most;
 using page_runtime::now_ms;
 
 namespace {
-struct Guard {
-    pthread_mutex_t& lock;
-    explicit Guard(pthread_mutex_t& m) : lock(m) { pthread_mutex_lock(&lock); }
-    ~Guard() { pthread_mutex_unlock(&lock); }
-};
+// the client's gate has no argument; the program has one tunnel
+Tunnel* only;
 }
 
 Tunnel::Tunnel() : target_(0), device_(0), up_(false), broken_(false), phase_(idle), question_(), permit_(NULL),
@@ -32,7 +29,15 @@ bool Tunnel::wait(uint64_t until_ms) {
     return pthread_cond_timedwait(&changed_, &lock_, &end) != ETIMEDOUT && now_ms() < until_ms;
 }
 
+// the last look: the question is still wanted, the way to the tunnel still holds and the permission stands
+bool Tunnel::mayLeave() {
+    Guard guard(only->lock_);
+    return only->phase_ == sending && !only->broken_ && (!only->permit_ || only->permit_());
+}
+
 bool Tunnel::open(uint64_t until_ms) {
+    only = this;
+    client_.setGate(&mayLeave);
     pthread_t thread;
     if (!client_.setInfoTap(&registry, this) || !client_.addLinkListener(&link, this) ||
         !client_.addDevCtrl((tunnel_block << 8) | tunnel_instance) ||
@@ -92,11 +97,10 @@ bool Tunnel::send() {
             return !broken_;
         }
         phase_ = sending;
-        client_.setGate(permit_);
     }
     const bool ok = client_.send(message);
     Guard guard(lock_);
-    if (!ok && client_.withheld()) settle(Answer(withheld));
+    if (!ok && client_.withheld() && phase_ == sending) settle(Answer(withheld));
     else if (!ok) broken_ = true;
     // the answer can come before the send returns
     if (phase_ == sending) phase_ = answer_.state == silent ? sent : settled;
@@ -110,36 +114,5 @@ void Tunnel::settle(const Answer& answer) {
     answer_.at_ms = now_ms();
     if (phase_ != sending) phase_ = settled;
     pthread_cond_broadcast(&changed_);
-}
-
-void Tunnel::registry(uint32_t id, const uint8_t* bytes, uint32_t size, void* self) {
-    if (id != most::kAttrRegistry) return;
-    Tunnel& t = *static_cast<Tunnel*>(self);
-    Guard guard(t.lock_);
-    if (!findTunnel(bytes, size, t.target_)) t.broken_ = true;
-    pthread_cond_broadcast(&t.changed_);
-}
-
-void Tunnel::link(most::LinkState state, void* self) {
-    Tunnel& t = *static_cast<Tunnel*>(self);
-    Guard guard(t.lock_);
-    if (state == most::kRegistering && !t.up_) return;
-    if (state != most::kUp || t.up_) t.broken_ = true;
-    else t.device_ = t.client_.deviceId();
-    t.up_ = t.device_ != 0;
-    if (!t.up_) t.broken_ = true;
-    pthread_cond_broadcast(&t.changed_);
-}
-
-void Tunnel::receive(const most::View& message, void* self) {
-    Tunnel& t = *static_cast<Tunnel*>(self);
-    Guard guard(t.lock_);
-    if ((t.phase_ != sending && t.phase_ != sent) || t.answer_.state != silent || now_ms() >= t.due_ms_ ||
-        !fromTunnel(message, t.target_, t.device_)) return;
-    const Answer answer = decode(t.question_, message.data, message.len);
-    if (answer.state == stray) return;
-    // the unit asks for more time: it has the question, so nothing is sent again
-    if (answer.state == pending) t.due_ms_ = std::min(t.until_ms_, t.started_ms_ + pending_ms);
-    else t.settle(answer);
 }
 }

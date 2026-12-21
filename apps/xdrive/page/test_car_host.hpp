@@ -43,4 +43,9 @@ static void read(XDrive& page, uint64_t at, unsigned function, unsigned request)
 }
 
 static const char *const Awd = "All-wheel drive.", *const Rwd = "Rear-wheel drive.";
+
+static inline void outcome(const char* id, const char* text) {
+    FILE* file = fopen(RAM3_XDRIVE_OUTCOME, "w");
+    assert(file && fprintf(file, "%s %s\n", id, text) > 0 && !fclose(file));
+}
 #endif

@@ -12,7 +12,9 @@ static bool run(const char* expected, bool on, unsigned writes, unsigned time_ms
     assert(tunnel->open(now_ms() + 1000));
     Operation operation(*tunnel, on, now_ms() + time_ms);
     const std::string outcome = operation.run();
-    if (outcome != expected || car.writes != writes) {
+    // a way lost while sending is noticed by either thread, and nothing has left in both cases
+    const bool lost = nbt::most::lose_route && !car.writes && (outcome == "no-link" || outcome == "unconfirmed");
+    if ((outcome != expected && !lost) || car.writes != writes) {
         printf("expected %s, found %s after %u writes\n", expected, outcome.c_str(), car.writes);
         assert(false);
     }
@@ -43,6 +45,11 @@ static void unclearOutcomes() {
     park(1, 0x20);
     car.cancel_in_send = true;
     run("cancelled", false, 0);
+    // the tunnel moves to another address while the message is made
+    park(1, 0x20);
+    nbt::most::lose_route = true;
+    run("no-link", false, 0);
+    nbt::most::lose_route = false;
     // a read-back without an answer ends there, because a late one could pass for the next
     park(1, 0x20);
     car.mute_after = true;

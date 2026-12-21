@@ -7,7 +7,7 @@ import qnx_toolchain as qnx
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
-SOURCES = ("main.cpp", "operation.cpp", "tunnel.cpp", "exchange.cpp")
+SOURCES = ("main.cpp", "operation.cpp", "tunnel.cpp", "tunnel_events.cpp", "exchange.cpp")
 
 
 def build_switch(binary):
