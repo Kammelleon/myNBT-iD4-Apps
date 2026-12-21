@@ -15,6 +15,10 @@ static void states() {
     read(page, 2000, 0, 0xE8);
     expect(page, 2000, Rwd, "", Off, Rear);
     assert(!strcmp(page.text(2), "RWD"));
+    // a value nobody knows is no refusal: the next one counts again
+    read(page, 2050, 2, 0x20);
+    expect(page, 2050, "State not confirmed.", "", Neither, Dark);
+    assert(page.wantedDids(2050) == signals);
     page.didReply(Target, 0x09C4280F, 3500);
     expect(page, 3900, "Checking...", "", Neither, Dark);
     read(page, 4000, 1, 0xE0);

@@ -63,6 +63,8 @@ public:
 
     // a state that changes under the driver's hand asks for a new decision
     void disarm() { armed_ = 0; }
+    // "already" holds only as long as the state it speaks of
+    void forgetAlready() { if (!refused_) say("", 0); }
 
     // the arguments of the run a press asked for, once
     const char* const* task(const char* program) {
@@ -83,7 +85,7 @@ public:
         if (path) readOutcome(path, id_, outcome, sizeof outcome);
         else strcpy(outcome, cancelled_ ? "cancelled" : "busy");
         busy_ = cancelled_ = false;
-        say(outcomeText(outcome, wanted_), now);
+        say(outcomeText(outcome, wanted_), now, strcmp(outcome, "already") != 0);
         return outcome;
     }
 

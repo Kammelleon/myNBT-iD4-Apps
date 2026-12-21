@@ -7,8 +7,8 @@
 #include <pthread.h>
 
 namespace xdrive {
-// asked in the sending thread right before a message leaves
-typedef bool (*Permit)(uint64_t now_ms);
+// asked in the sending thread, the last time right before the message leaves
+typedef nbt::DsiClient::Gate Permit;
 
 class Tunnel {
 public:

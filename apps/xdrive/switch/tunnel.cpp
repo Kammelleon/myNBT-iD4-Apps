@@ -87,15 +87,17 @@ bool Tunnel::send() {
         message = frame(question_, target_);
         const bool linked = client_.state() == most::kUp && client_.deviceId() == device_;
         if (!linked) broken_ = true;
-        if (!linked || now_ms() >= due_ms_ || (permit_ && !permit_(now_ms()))) {
+        if (!linked || now_ms() >= due_ms_ || (permit_ && !permit_())) {
             settle(Answer(withheld));
             return !broken_;
         }
         phase_ = sending;
+        client_.setGate(permit_);
     }
     const bool ok = client_.send(message);
     Guard guard(lock_);
-    if (!ok) broken_ = true;
+    if (!ok && client_.withheld()) settle(Answer(withheld));
+    else if (!ok) broken_ = true;
     // the answer can come before the send returns
     if (phase_ == sending) phase_ = answer_.state == silent ? sent : settled;
     pthread_cond_broadcast(&changed_);

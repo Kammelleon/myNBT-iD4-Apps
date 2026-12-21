@@ -42,6 +42,7 @@ public:
     unsigned firstPress() const { return 40; }
     unsigned presses() const { return 2; }
     void press(unsigned i, uint64_t ms) {
+        data_.expire(ms);
         reportSwitch(i == 0 ? "press on" : "press off", control_.press(i == 0, data_, moving_, ms));
     }
     const char* const* task(uint64_t) { return control_.task(switch_program); }
@@ -61,7 +62,10 @@ public:
 
     void select(const SportData& live, unsigned* ids) {
         moving_ = ((live.valid & SPORT_KMH) && live.kmh > 0) || (moved_ && now_ - moved_ < rolls_ms);
-        if (previous_.drive() != data_.drive() || moving_) control_.disarm();
+        const bool changed = previous_.drive() != data_.drive();
+        if (changed || moving_) control_.disarm();
+        // after a run the first readings only fill in what the outcome already says
+        if (changed && previous_.complete()) control_.forgetAlready();
         draw(live, ids);
         if (previous_.present != data_.present || previous_.refused != data_.refused ||
             previous_.value[xdrive::Function] != data_.value[xdrive::Function] ||

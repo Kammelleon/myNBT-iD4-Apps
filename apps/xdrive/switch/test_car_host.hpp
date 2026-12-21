@@ -11,7 +11,7 @@ using namespace xdrive;
 static struct Car {
     uint8_t function, request, off_request, gear, speed, refusal;
     unsigned writes, dsc, delay_ms;
-    bool keeps, mute_write, cancel_at_speed;
+    bool keeps, mute_write, cancel_at_speed, cancel_in_send, mute_after;
     unsigned mute, pending;  // a DID that gets no answer, and one whose unit only asks for more time
 } car;
 
@@ -43,7 +43,7 @@ static std::vector<uint8_t> reply(uint8_t unit, const uint8_t* q) {
 }
 
 namespace nbt {
-DsiClient::DsiClient() {}
+DsiClient::DsiClient() : gate_(NULL), withheld_(false) {}
 namespace most {
 static Handler handler;
 static void* handled;
@@ -61,10 +61,14 @@ bool Client::start(const char*) {
     return true;
 }
 bool Client::send(const Msg& m) {
+    // the driver changes their mind after the program looked, as the message is about to leave
+    if (m.data[9] == 0x2E && car.cancel_in_send) cancelled = 1;
+    if (!dsi_.passes()) return false;
     if (car.delay_ms) usleep(car.delay_ms * 1000);
     const std::vector<uint8_t> uds = reply(m.data[6], &m.data[9]);
     const unsigned id = m.data[9] == 0x22 ? (m.data[10] << 8) | m.data[11] : 0;
     if ((m.data[9] == 0x2E && car.mute_write) || (id && id == car.mute)) return true;
+    if (id == 0xDBE1 && car.mute_after && car.writes) return true;
     if (id && id == car.pending) {
         const uint8_t later[] = {0xF0, 0x63, 0x7F, 0x31, 0x78};
         const View wait = {0, 1, 0, 0x2063, 0x1004, 6, 0xF0, 0x050, 0xC, 0, later, sizeof later, 0};

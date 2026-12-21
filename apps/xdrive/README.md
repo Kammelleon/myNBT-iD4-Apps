@@ -23,8 +23,7 @@ buttons are iDrive's own, in its own font; the page brings only the blue light.
 3. Wait for the state below the buttons. It always comes from new readings of the car, never from the command.
 
 The program `nbt_xdrive` sends the change once and never repeats it. Before that it asks the control units itself,
-each question once, or again when the head unit's tunnel did not pass it on. One failed check or missing answer means
-that nothing is sent:
+each question once. One failed check or missing answer means that nothing is sent:
 
 | Check | Off | On |
 | --- | --- | --- |
@@ -38,8 +37,8 @@ that nothing is sent:
 
 Leaving the page, a fault of the page, a road speed above zero or, for Off, a press on **On** cancels a change that
 has not left yet; one that has left cannot be called back. Unless DSC refuses it, the program then reads DSC and the
-transfer case for up to 3 seconds. When they do not agree on the new state, the page says **The change is not
-confirmed.** Look at the state before trying again.
+transfer case for up to 3 seconds. When they do not agree on the new state, or one does not answer, the page says
+**The change is not confirmed.** Look at the state before trying again.
 
 BMW describes the function as valid for the **current ignition cycle**, so xDrive should be on again after the
 ignition was off. This has not been confirmed on a car. The state on the page tells. Switch xDrive on before

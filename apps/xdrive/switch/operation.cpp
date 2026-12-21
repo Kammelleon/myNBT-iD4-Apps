@@ -16,7 +16,7 @@ enum { shown_bytes = 32 };
 // the last moment the measurements still count; only the sending thread reads it, set before the question
 uint64_t write_until_ms;
 
-bool mayWrite(uint64_t now) { return !cancelled && now < write_until_ms; }
+bool mayWrite() { return !cancelled && now_ms() < write_until_ms; }
 
 const char* name(State state) {
     static const char* const names[] = {"silent", "answered", "refused", "tunnel-refused", "pending", "stray",
@@ -51,12 +51,9 @@ Answer Operation::ask(const Question& question, uint64_t until_ms, Permit permit
     return answer;
 }
 
-// Asked again only when the tunnel did not pass it on. After a silence the late answer to the first question would
-// look like a new measurement.
+// Asked once: a late answer to the first question would look like a new measurement.
 Answer Operation::read(const Question& question) {
-    if (cancelled) return Answer(withheld);
-    const Answer answer = ask(question, until_ms_);
-    return answer.state == tunnel_refused ? ask(question, until_ms_) : answer;
+    return cancelled ? Answer(withheld) : ask(question, until_ms_);
 }
 
 std::string Operation::givenUp() const {
@@ -96,7 +93,8 @@ bool Operation::readBack() {
     while (now_ms() < until) {
         const Answer function = ask(Question::data(stability, function_id), until);
         const Answer request = ask(Question::data(transfer_case, request_id), until);
-        if (function.state == broken || request.state == broken) return false;
+        // an open question could be answered late, as the next one of its kind
+        if (function.state != answered || request.state != answered) return false;
         if (function.ok(4) && request.ok(7) && function.byte(3) == unsigned(on_) &&
             drive(function.byte(3), request.byte(5)) == (on_ ? all_wheels : rear_wheels)) return true;
     }

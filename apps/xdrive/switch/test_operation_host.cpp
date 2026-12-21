@@ -29,6 +29,33 @@ static void park(uint8_t function, uint8_t request) {
     car.dsc = 0x0F1BD0;
 }
 
+static void unclearOutcomes() {
+    // no acknowledgement: what the car reports decides, and nothing is written again
+    park(1, 0x20);
+    car.mute_write = true;
+    run("done", false, 1);
+    park(1, 0x20);
+    car.keeps = true;
+    run("unconfirmed", false, 1);
+    park(1, 0x20);
+    car.cancel_at_speed = true;
+    run("cancelled", false, 0);
+    park(1, 0x20);
+    car.cancel_in_send = true;
+    run("cancelled", false, 0);
+    // a read-back without an answer ends there, because a late one could pass for the next
+    park(1, 0x20);
+    car.mute_after = true;
+    const uint64_t written = now_ms();
+    assert(!run("unconfirmed", false, 1) && now_ms() - written < 2500);
+    park(1, 0x20);
+    run("late", false, 0, 300);
+    // answers that take too long are stale before the write could leave
+    park(1, 0x20);
+    car.delay_ms = 400;
+    run("late", false, 0, 9000);
+}
+
 int main() {
     alarm(60);
     park(1, 0x20);
@@ -44,22 +71,7 @@ int main() {
     car.refusal = 0x22;
     car.keeps = true;
     run("refused-22", false, 1);
-    // no acknowledgement: what the car reports decides, and nothing is written again
-    park(1, 0x20);
-    car.mute_write = true;
-    run("done", false, 1);
-    park(1, 0x20);
-    car.keeps = true;
-    run("unconfirmed", false, 1);
-    park(1, 0x20);
-    car.cancel_at_speed = true;
-    run("cancelled", false, 0);
-    park(1, 0x20);
-    run("late", false, 0, 300);
-    // answers that take too long are stale before the write could leave
-    park(1, 0x20);
-    car.delay_ms = 400;
-    run("late", false, 0, 9000);
+    unclearOutcomes();
     // a silent selector is not asked again: its late P could belong to the time before the lever moved
     park(1, 0x20);
     car.mute = 0xDA27;
