@@ -1,0 +1,93 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// the driver's presses on On and Off, the one run of nbt_xdrive they lead to and what the page says about it
+#ifndef APPS_XDRIVE_PAGE_CONTROL_HPP
+#define APPS_XDRIVE_PAGE_CONTROL_HPP
+#include "apps/xdrive/page/outcomes.hpp"
+#include "apps/xdrive/page/readings.hpp"
+#include <stdio.h>
+
+namespace xdrive {
+class Control {
+public:
+    enum { deadline_ms = 5000, confirm_from_ms = 1000, confirm_to_ms = 10000, hint_ms = 15000 };
+
+    Control() : armed_(0), hinted_(0), hint_(""), wanted_(false), start_(false), busy_(false),
+                cancelled_(false), id_(), until_(), args_() {}
+
+    bool busy() const { return start_ || busy_; }
+    bool armed() const { return armed_ != 0; }
+    const char* hint() const { return hint_; }
+
+    void reset() { *this = Control(); }
+
+    void tick(uint64_t now) {
+        if (expired(now)) armed_ = 0;
+        if (hinted_ && now - hinted_ > hint_ms) say("", 0);
+    }
+
+    // moving: a road speed above zero; a second press on Off counts only after a moment, so one press is never two
+    void press(bool on, const Readings& car, bool moving, uint64_t now) {
+        if (busy()) return;
+        const uint64_t armed = expired(now) ? 0 : armed_;
+        armed_ = 0;
+        if (!car.supported()) return;
+        if (moving) return say("Stop the car first.", now);
+        if (car.drive() == (on ? all_wheels : rear_wheels)) return say(outcomeText("already", on), now);
+        if (!on && (!armed || now - armed < confirm_from_ms)) {
+            armed_ = armed ? armed : now;
+            return say("", 0);
+        }
+        wanted_ = on;
+        start_ = true;
+        cancelled_ = false;
+        snprintf(id_, sizeof id_, "%llu", static_cast<unsigned long long>(now));
+        snprintf(until_, sizeof until_, "%llu", static_cast<unsigned long long>(now + deadline_ms));
+        say("", 0);
+    }
+
+    // the car moves: it holds for this change, also when the car stands again
+    void cancel() { cancelled_ = cancelled_ || busy(); }
+    bool cancelled() const { return cancelled_; }
+
+    // a state that changes under the driver's hand asks for a new decision
+    void disarm() { armed_ = 0; }
+
+    // the arguments of the run a press asked for, once
+    const char* const* task(const char* program) {
+        if (!start_) return 0;
+        start_ = false;
+        busy_ = true;
+        args_[0] = program;
+        args_[1] = wanted_ ? "on" : "off";
+        args_[2] = until_;
+        args_[3] = id_;
+        args_[4] = 0;
+        return args_;
+    }
+
+    // path: where the outcome is, or null when the program did not run
+    const char* ended(const char* path, uint64_t now) {
+        static char outcome[40];
+        if (path) readOutcome(path, id_, outcome, sizeof outcome);
+        else strcpy(outcome, cancelled_ ? "cancelled" : "busy");
+        busy_ = cancelled_ = false;
+        say(outcomeText(outcome, wanted_), now);
+        return outcome;
+    }
+
+private:
+    bool expired(uint64_t now) const { return armed_ && now - armed_ > confirm_to_ms; }
+
+    void say(const char* text, uint64_t now) {
+        hint_ = text;
+        hinted_ = now;
+    }
+
+    uint64_t armed_, hinted_;
+    const char* hint_;
+    bool wanted_, start_, busy_, cancelled_;
+    char id_[24], until_[24];
+    const char* args_[5];
+};
+}
+#endif

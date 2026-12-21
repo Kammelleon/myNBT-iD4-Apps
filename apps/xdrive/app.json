@@ -1,6 +1,6 @@
 {
   "name": "xDrive",
-  "description": "Read-only: the driven axles lit on the head unit's own car render, the DSC xDrive function and the drive.",
+  "description": "Switches xDrive on and off while parked, and lights the driven axles on the head unit's own car render.",
   "image": "docs/images/xdrive.png",
   "order": 10,
   "license": "GPL-3.0-only",

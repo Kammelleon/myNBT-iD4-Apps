@@ -16,11 +16,11 @@ const quiet = () => {};
 const xml = '<pluginApps><pluginApp text="xDrive"><imageIdModel id="200" imageId="55000"/>' +
   '<image id="300" model="200"></image></pluginApp></pluginApps>';
 
-test('Apps Manager lists xDrive as a separate read-only app and packages the preview', () => {
+test('Apps Manager lists xDrive as an app of its own and packages the preview', () => {
   const root = join(__dirname, '../../../..');
   const entry = discoverApps(root).get('xdrive');
   assert.equal(entry.name, 'xDrive');
-  assert.match(entry.description, /read-only/i);
+  assert.match(entry.description, /on and off/i);
   assert.equal(entry.remote, app.remote);
   assert.ok(require(join(root, 'package.json')).build.files.includes(require('../../app.json').image));
 });
@@ -40,6 +40,7 @@ async function setup(t) {
   await fs.writeFile(join(root, 'XDrive_ALL_Images.zip'), zip(images));
   await fs.writeFile(join(root, 'nbt_sport'), helper('xdrive'));
   await fs.writeFile(join(root, 'nbt_log'), logger());
+  await fs.writeFile(join(root, 'nbt_xdrive'), helper('', '/fs/ram3/xdrive-outcome\0'));
   await fs.writeFile(join(root, LIBRARY), library);
   await fs.writeFile(join(root, 'symbols.txt'), 'libAppFramework.A.so app_export\nlibCoreFramework.A.so core_export\n');
   const target = join(root, 'staged');
@@ -51,10 +52,10 @@ async function setup(t) {
   return { root, directory: unit.path(DIRECTORY), unit, remote, install, files, providers };
 }
 
-test('xDrive installs only its own page, reader and logger, with no diagnostic commands', async t => {
+test('xDrive installs only its own page and programs, and runs none of them', async t => {
   const { directory, unit, install, files, remote } = await setup(t);
   assert.equal(DIRECTORY, '/var/opt/hmi/data/rw/Plugins/XDrive');
-  assert.equal(app.fileCount, 7);
+  assert.equal(app.fileCount, 8);
   assert.deepEqual(app.settingsFields.map(field => field.key), ['units']);
   assert.equal((await app.status(remote, quiet)).installed, false);
   assert.ok(unit.sent.length && unit.sent.every(command => command.startsWith('test ')));
@@ -63,7 +64,7 @@ test('xDrive installs only its own page, reader and logger, with no diagnostic c
   assert.deepEqual((await fs.readdir(directory)).sort(), [...PAYLOAD, 'armed'].sort());
   for (const name of PAYLOAD) assert.deepEqual(await fs.readFile(join(directory, name)), files[name]);
   assert.ok(unit.sent.some(c => c.startsWith("chmod 0755 '" + managedPath('nbt_sport') + ".tmp'")));
-  assert.ok(unit.sent.every(c => !/--once|LD_LIBRARY_PATH|NbtXDrive|BoostSport/.test(c)));
+  assert.ok(unit.sent.every(c => !/--once|LD_LIBRARY_PATH|NbtXDrive|BoostSport|nbt_xdrive o/.test(c)));
   await assert.rejects(remote.run("rm -f '/var/opt/hmi/data/rw/Plugins/NbtXDrive/armed'"), /outside/);
   await app.uninstall(remote, quiet);
   await assert.rejects(fs.stat(directory), { code: 'ENOENT' });
@@ -87,6 +88,9 @@ test('a damaged page, extra executable or another reader stops installation befo
   files.nbt_sport = helper('g-force');
   await assert.rejects(install(), /Invalid nbt_sport: wrong helper/);
   files.nbt_sport = good.nbt_sport;
+  files.nbt_xdrive = helper('', 'something else\0');
+  await assert.rejects(install(), /Invalid nbt_xdrive: wrong helper/);
+  files.nbt_xdrive = good.nbt_xdrive;
   files.extra = helper('xdrive');
   await assert.rejects(install(), /Unexpected Sport payload files/);
   assert.deepEqual(unit.sent, []);

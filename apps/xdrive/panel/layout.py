@@ -12,14 +12,19 @@ from sport_panel import Panel as SportPanel
 RENDER = 59414  # F11 Touring x-ray render in the head unit's images-vehicle.db, shown from there
 # texts after the menu entry and title; the units settings start at 90
 TEXTS = ("xDrive", "On", "Off")
-# label or radio button, its model, its fixed text, whether it stands out, and its full and split screen spot;
-# the drive below is a disabled label, which iDrive draws grey
-NATIVE = (("label", 250, "xDrive", True, (24, 16), (0, 16)),
-          ("separator", 260, None, True, (24, 62), (0, 62)),
-          ("radiobutton", 230, "On", True, (24, 70), (0, 70)),
-          ("radiobutton", 231, "Off", True, (24, 120), (0, 120)),
-          ("label", 220, None, False, (24, 196), (0, 176)))
-WIDTH, HEIGHT = (400, 340), 50
+COLUMN, LINE = (400, 200), (800, 580)
+# in full and in split screen, where the car leaves room for the drive only beside the title
+CAR = (420, 31), (20, 50)
+# tag, model, fixed text, whether it stands out, its full and split screen spot and width;
+# the drive and the line at the bottom are disabled labels, which iDrive draws grey
+NATIVE = (("label", 250, "xDrive", True, (24, 16), (0, 16), COLUMN),
+          ("separator", 260, None, True, (24, 62), (0, 62), COLUMN),
+          ("radiobutton", 230, "On", True, (24, 70), (0, 70), COLUMN),
+          ("radiobutton", 231, "Off", True, (24, 120), (0, 120), COLUMN),
+          ("label", 220, None, False, (24, 196), (160, 16), (400, 420)),
+          ("label", 221, None, False, (24, 316), (0, 316), LINE))
+# the page's handlers for a press on each radio button
+PRESSES, HEIGHT = {230: 40, 231: 41}, 50
 
 
 def element(parent, tag, **attrs):
@@ -40,12 +45,15 @@ class Panel(SportPanel):
         del self.images[image]
         self.tree.find(f".//imageIdModel[@id='{model}']").set("preinst", "true")
 
-    # iDrive draws these in its own font; nothing on them can be selected, the knob stays on the toolbar
+    # iDrive draws these in its own font; the knob moves between the two radio buttons, as in its own menus
     def controls(self):
         models = self.tree.find(".//models")
         for i, text in enumerate(TEXTS):
             element(models, "textIdModel", id=250 + i, textId=3 + i, preinst="false")
-        for tag, model, text, bright, full, split in NATIVE:
+        actions = self.tree.find(".//actions")
+        for action in PRESSES.values():
+            element(actions, "raAction", id=action)
+        for tag, model, text, bright, full, split, width in NATIVE:
             if tag == "separator":
                 widget = element(self.items, tag, id=model + 300)
             else:
@@ -53,23 +61,26 @@ class Panel(SportPanel):
                     element(models, "raDataModel", id=model)
                 elif tag == "radiobutton":
                     element(models, "raBoolModel", id=model)
-                attrs = {"textModel": 250 + TEXTS.index(text), "text": text} if tag == "radiobutton" else {"text": text or ""}
+                attrs = {"text": text or ""}
+                if model in PRESSES:
+                    attrs = {"action": PRESSES[model], "textModel": 250 + TEXTS.index(text), "text": text}
                 widget = element(self.items, tag, id=model + 300, model=model, **attrs)
             props = element(widget, "properties")
             height = 2 if tag == "separator" else HEIGHT
-            for key, value in ((1, str(bright).lower()), (2, "false"), (3, "true"), (10, height)):
+            pressable = str(model in PRESSES).lower()
+            for key, value in ((1, str(bright).lower()), (2, pressable), (3, "true"), (10, height)):
                 element(props, "property", id=key, value=value)
-            split_screen.position(props, 9, *WIDTH)
+            split_screen.position(props, 9, *width)
             split_screen.position(props, 20, full[0] + 4, split[0] + 4)
             split_screen.position(props, 21, full[1] + 8, split[1] + 8)
 
     def generate(self, target):
         self.add(55000, lights())
         # the render first so the light lies over it
-        self.native(240, RENDER, ((450, 31), (136, 31)))
-        self.place(200, 55000, 450, 31)
+        self.native(240, RENDER, CAR)
+        self.place(200, 55000, *CAR[0])
         self.split = True
-        self.place(200, 55000, 136, 31)
+        self.place(200, 55000, *CAR[1])
         self.split = False
         return self.save(target)
 

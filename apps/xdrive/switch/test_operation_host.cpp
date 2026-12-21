@@ -1,0 +1,77 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// whole runs against a pretend car behind the MOST client: one write at most, and none that comes too late
+#include "apps/xdrive/switch/test_car_host.hpp"
+#include "platform/idrive/page_runtime.hpp"
+#include <assert.h>
+
+using page_runtime::now_ms;
+
+static void run(const char* expected, bool on, unsigned writes, unsigned time_ms = 5000) {
+    Tunnel* tunnel = new Tunnel;
+    assert(tunnel->open(now_ms() + 1000));
+    Operation operation(*tunnel, on, now_ms() + time_ms);
+    const std::string outcome = operation.run();
+    if (outcome != expected || car.writes != writes) {
+        printf("expected %s, found %s after %u writes\n", expected, outcome.c_str(), car.writes);
+        assert(false);
+    }
+    cancelled = 0;
+}
+
+static void park(uint8_t function, uint8_t request) {
+    car = Car();
+    car.function = function;
+    car.request = request;
+    car.off_request = 0xE8;
+    car.gear = 1;
+    car.dsc = 0x0F1BD0;
+}
+
+int main() {
+    alarm(60);
+    park(1, 0x20);
+    run("done", false, 1);
+    run("already", false, 1);
+    run("done", true, 2);
+    park(1, 0x20);
+    car.gear = 4;
+    run("blocked-not-in-park", false, 0);
+    park(1, 0x20);
+    car.dsc = 0x0F2100;
+    run("unsupported", false, 0);
+    park(1, 0x20);
+    car.refusal = 0x22;
+    car.keeps = true;
+    run("refused-22", false, 1);
+    // no acknowledgement: what the car reports decides, and nothing is written again
+    park(1, 0x20);
+    car.mute_write = true;
+    run("done", false, 1);
+    park(1, 0x20);
+    car.keeps = true;
+    run("unconfirmed", false, 1);
+    park(1, 0x20);
+    car.cancel_at_speed = true;
+    run("cancelled", false, 0);
+    park(1, 0x20);
+    run("late", false, 0, 300);
+    // answers that take too long are stale before the write could leave
+    park(1, 0x20);
+    car.delay_ms = 400;
+    run("late", false, 0, 9000);
+    // a silent selector is not asked again: its late P could belong to the time before the lever moved
+    park(1, 0x20);
+    car.mute = 0xDA27;
+    run("blocked-selector-unknown", false, 0);
+    park(0, 0xE8);
+    car.mute = 0x4004;
+    run("done", true, 1);
+    park(1, 0x20);
+    car.pending = 0x4004;
+    const uint64_t from = now_ms();
+    run("late", false, 0, 2000);
+    assert(now_ms() - from < 2500);
+    puts("switching runs passed");
+    fflush(stdout);
+    _exit(0);
+}

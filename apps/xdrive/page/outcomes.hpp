@@ -1,0 +1,57 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// the outcome nbt_xdrive leaves for the page and the words for it
+#ifndef APPS_XDRIVE_PAGE_OUTCOMES_HPP
+#define APPS_XDRIVE_PAGE_OUTCOMES_HPP
+#include <fcntl.h>
+#include <string.h>
+#include <unistd.h>
+
+namespace xdrive {
+// "<id> <outcome>\n"; a record of another run counts as none
+inline void readOutcome(const char* path, const char* id, char* outcome, size_t size) {
+    char line[96];
+    strcpy(outcome, "none");
+    const int fd = open(path, O_RDONLY | O_NONBLOCK);
+    if (fd < 0) return;
+    const ssize_t used = read(fd, line, sizeof line - 1);
+    close(fd);
+    const size_t length = strlen(id);
+    if (used <= 0 || line[used - 1] != '\n') return;
+    line[used - 1] = 0;
+    if (strncmp(line, id, length) || line[length] != ' ' || strlen(line + length + 1) >= size) return;
+    strcpy(outcome, line + length + 1);
+}
+
+inline const char* outcomeText(const char* outcome, bool on) {
+    static const char* const texts[][2] = {
+        {"done", ""},
+        {"cancelled", "Cancelled. The car must stay in P."},
+        {"late", "The car answered too slowly. Try again."},
+        {"busy", "Diagnosis is busy. Try again."},
+        {"no-link", "No diagnostic link. Try again."},
+        {"no-start", "No diagnostic link. Try again."},
+        {"no-answer", "A control unit did not answer."},
+        {"unsupported", "Not supported in this car."},
+        {"blocked-moving", "Stop the car first."},
+        {"blocked-speed-unknown", "No vehicle speed."},
+        {"blocked-not-in-park", "Select P first."},
+        {"blocked-selector-unknown", "Selector position unknown."},
+        {"blocked-engine-off", "Start the engine first."},
+        {"blocked-engine-fast", "Let the engine idle first."},
+        {"blocked-engine-unknown", "No engine speed."},
+        {"blocked-not-ready", "Set the car to READY first."},
+        {"blocked-ready-unknown", "READY state unknown."},
+        {"blocked-function-unknown", "DSC state unknown."},
+        {"blocked-transfer-case-unknown", "Transfer case state unknown."},
+        {"blocked-transfer-case-busy", "Transfer case is not in normal mode."},
+        {"blocked-transfer-case-protected", "Transfer case is protecting itself."},
+        {"blocked-disagree", "DSC and transfer case disagree."},
+    };
+    if (!strcmp(outcome, "already")) return on ? "xDrive is already on." : "xDrive is already off.";
+    if (!strncmp(outcome, "refused-", 8)) return "DSC refused the change.";
+    for (unsigned i = 0; i < sizeof texts / sizeof texts[0]; ++i)
+        if (!strcmp(outcome, texts[i][0])) return texts[i][1];
+    return "The change is not confirmed.";
+}
+}
+#endif

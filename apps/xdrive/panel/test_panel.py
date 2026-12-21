@@ -13,6 +13,9 @@ sys.path[:0] = [str(ROOT / "platform/sport-page/panel"), str(ROOT / "tools/build
 from layout_check import check_places, position
 import split_screen
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from layout import CAR
+
 PAYLOAD = ROOT / "build/xdrive/page/payload"
 
 
@@ -32,38 +35,41 @@ def check():
     ids = [node.get("id") for node in nodes if node.tag != "property"]
     assert len(ids) == len(set(ids))
     models = {int(m.get("id")): int(m.get("imageId")) for m in tree.findall(".//imageIdModel")}
-    assert models.pop(30) == 56892 and models.pop(240) == 59414 and models == {200: 55000}
+    assert models.pop(240) == 59414 and models == {200: 55000}
     # the car comes from the head unit, so it is the one model looked up outside the page's images
-    assert [m.get("id") for m in tree.findall(".//imageIdModel[@preinst='true']")] == ["30", "240"]
+    assert [m.get("id") for m in tree.findall(".//imageIdModel[@preinst='true']")] == ["240"]
     images[59414] = Image.new("RGBA", (554, 312))
     assert check_places(tree, {200: 55000, 240: 59414}, images) == {200, 240}
     order = [int(node.get("model")) for node in tree.findall(".//image")]
     assert order == [240, 200]
-    components = tree.find(".//toolbarHmiState/components")
+    components = tree.find(".//hmiState[@id='10']/components")
     native = [(c.tag, c.get("model")) for c in components if c.tag != "image"]
     # xDrive over iDrive's own separator with On and Off on top, the drive below in grey
     assert native == [("label", "250"), ("separator", None), ("radiobutton", "230"), ("radiobutton", "231"),
-                      ("label", "220")]
-    assert {m.get("id") for m in tree.findall(".//raDataModel")} >= {"220"}
+                      ("label", "220"), ("label", "221")]
+    assert {m.get("id") for m in tree.findall(".//raDataModel")} >= {"220", "221"}
     assert {m.get("id") for m in tree.findall(".//raBoolModel")} >= {"230", "231"}
     texts = {m.get("id"): m.get("textId") for m in tree.findall(".//textIdModel")}
     assert [texts[str(250 + i)] for i in range(3)] == ["3", "4", "5"]
     for node in components:
         if node.tag != "image":
             props = {p.get("id"): p.get("value") for p in node.find("properties").findall("property")}
-            assert props["1"] == str(node.get("model") != "220").lower() and props["10"] in ("2", "50")
-            assert props["2"] == "false" and props["3"] == "true"
-            assert position(node, "9", "0") == 400 and position(node, "9", "1") == 340
+            assert props["1"] == str(node.get("model") not in ("220", "221")).lower() and props["10"] in ("2", "50")
+            assert props["2"] == str(node.tag == "radiobutton").lower() and props["3"] == "true"
             for layout, right in (("0", 1024), ("1", split_screen.WIDTH)):
                 assert 4 <= position(node, "20", layout) <= right + 4 - position(node, "9", layout)
-    assert [b.get("action") for b in tree.findall(".//toolbarComponents/button")] == ["21"]
+    # a state with a toolbar would keep the knob away from the buttons
+    assert not tree.findall(".//toolbarHmiState")
+    # On and Off reach the page, each through its own action
+    pressed = [r.get("action") for r in components.findall("radiobutton")]
+    assert pressed == ["40", "41"] and {a.get("id") for a in tree.findall(".//raAction")} >= set(pressed)
     return tree, images
 
 
 # the page's own light only: the car and the texts come from the head unit
 def preview(images, light, split=False):
     screen = Image.new("RGBA", (split_screen.WIDTH if split else 1024, 374), "#070b10")
-    screen.alpha_composite(images[light], (136 if split else 450, 31))
+    screen.alpha_composite(images[light], CAR[split])
     return screen.convert("RGB")
 
 

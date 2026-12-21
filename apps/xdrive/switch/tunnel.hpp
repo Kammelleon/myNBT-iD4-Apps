@@ -1,0 +1,43 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// one question at a time through the MOST tunnel; a thread of its own sends, because a DSI send can block
+#ifndef APPS_XDRIVE_SWITCH_TUNNEL_HPP
+#define APPS_XDRIVE_SWITCH_TUNNEL_HPP
+#include "apps/xdrive/switch/exchange.hpp"
+#include "platform/most-dsi/most/client.hpp"
+#include <pthread.h>
+
+namespace xdrive {
+// asked in the sending thread right before a message leaves
+typedef bool (*Permit)(uint64_t now_ms);
+
+class Tunnel {
+public:
+    enum { answer_ms = 1000, write_answer_ms = 2000, pending_ms = 5000 };
+
+    Tunnel();
+    bool open(uint64_t until_ms);
+    // withheld: it was not sent; silent and broken: it may have been
+    Answer ask(const Question& question, uint64_t until_ms, Permit permit = NULL);
+
+private:
+    static void* sender(void* self);
+    static void registry(uint32_t id, const uint8_t* bytes, uint32_t size, void* self);
+    static void link(nbt::most::LinkState state, void* self);
+    static void receive(const nbt::most::View& message, void* self);
+    bool send();
+    void settle(const Answer& answer);
+    bool wait(uint64_t until_ms);
+
+    nbt::most::Client client_;
+    pthread_mutex_t lock_;
+    pthread_cond_t changed_;
+    unsigned target_, device_;
+    bool up_, broken_;
+    enum { idle, queued, sending, sent, settled } phase_;
+    Question question_;
+    Permit permit_;
+    Answer answer_;
+    uint64_t due_ms_, started_ms_, until_ms_;
+};
+}
+#endif

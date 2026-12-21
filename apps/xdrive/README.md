@@ -1,16 +1,70 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
-<!-- the driven axles over the head unit's own car render, the xDrive function and the drive -->
+<!-- switching xDrive on and off while parked, over the head unit's own car render -->
 
 # xDrive
 
-Select **xDrive** in Apps Manager and open **Vehicle information > xDrive** in iDrive.
-The page shows the head unit's own x-ray render of the F11 Touring with the driven axles lit in blue,
-xDrive On or Off for the transfer case function in DSC and, in grey below, whether all four or only the rear
-wheels are driven. The texts, the separator under xDrive and the On and Off radio buttons are iDrive's own, in
-its own font; the page only fills them.
-It cannot switch the drive mode or clear faults.
+**Vehicle information > xDrive** switches the transfer case function in DSC on and off and shows the axles that are
+driven. The car is the head unit's own x-ray render of the F11 Touring. The texts, the separator and the On and Off
+buttons are iDrive's own, in its own font; the page brings only the blue light.
 
 ![The light for all-wheel drive, without the car render and texts of the head unit](../../docs/images/xdrive.png)
+
+> [!WARNING]
+> With xDrive off, only the rear wheels are driven and stability control may be reduced. Owners of similar cars report
+> a stability warning in the instrument cluster and the stored DSC fault `480684` (emergency controller active or
+> transfer case inactive). Nobody has shown which DSC functions stay available or what long drives with xDrive off do to the
+> drivetrain. Drive accordingly, and switch xDrive on again when the road is wet or cold.
+
+## Switching
+
+1. Stop, select **P** and leave the engine idling. A plug-in hybrid has to show READY instead.
+2. **Off:** press **Off**, then press it again 1 to 10 seconds later. The page asks again because of the warning above.
+   **On:** press **On** once.
+3. Wait for the state below the buttons. It always comes from new readings of the car, never from the command.
+
+The program `nbt_xdrive` sends the change once and never repeats it. Before that it asks the control units itself, each
+question once. One failed check or missing answer means that nothing is sent:
+
+| Check | Off | On |
+| --- | --- | --- |
+| Known DSC, transfer case and gearbox (below) | yes | yes |
+| Selector in P, 0 km/h | yes | yes |
+| Engine between 400 and 2000 rpm, or READY in the plug-in hybrid | yes | yes |
+| DSC reports the function as on (Off) or off (On) | yes | yes |
+| Transfer case follows DSC, without emergency controller or protection | yes | not asked |
+| Every measurement at most 2 seconds old, speed read last | yes | yes |
+| Less than 5 seconds since the press | yes | yes |
+
+Leaving the page, a fault of the page or a road speed above zero cancels a change that has not left yet; one that has
+left cannot be called back. Unless DSC refuses it, the program then reads DSC and the transfer case for up to
+3 seconds. When they do not agree on the new state, the page says **The change is not confirmed.** Look at the state
+before trying again.
+
+BMW describes the function as valid for the **current ignition cycle**, so xDrive should be on again after the ignition
+was off. This has not been confirmed on a car. The state on the page tells. Switch xDrive on before uninstalling the app.
+
+## Supported cars
+
+The app accepts the control units for which BMW describes the same function in the same way, whatever the model.
+They are recognised by their software index (DID `F150`). A shared description is no proof that switching works in
+every combination.
+
+| Unit | Index | BMW table |
+| --- | --- | --- |
+| DSC | `0F1060` | DSC_01 |
+| DSC | `0F1620`, `0F1860`, `0F18F0`, `0F1F30` | DSC_25, DSC_20 |
+| DSC | `0F1BD0` | DSC_10 |
+| DSC | `0F1970`, `0F1C50`, `0F1CE0` | DSC_I1 |
+| Transfer case | `0F1480` | LMV_01 |
+| Gearbox | `0F1270`, `0F14B0`, `0F14B8`, `0F1890`, `0F1F20` | GS100A, GSB231, GKEB23TU, GKEHY23, GKEG3HY |
+| Plug-in hybrid | `0F1DE0`, only with gearbox `0F1F20` | EME_F18 |
+
+Owners report switching both ways with DSC `0F1BD0`, `0F1860` and `0F1620` and gearbox `0F14B0`, `0F14B8` and
+`0F1F20`: F10, F11, F15, F25, F32 and F34. The other indices rest on BMW's description alone. For `0F18F0`, `0F1F30`,
+`0F1970`, `0F1C50`, `0F1CE0`, `0F14B8` and `0F1F20` the table name comes from NBTxDrive's list.
+
+A manual or double-clutch gearbox cannot report P, so those cars show **Not supported in this car.** So do front-wheel
+based models and cars with a different transfer case.
 
 ## The car render
 
@@ -21,36 +75,32 @@ would show that image instead.
 
 ## Reading the display
 
-| Field | Source | Meaning |
-| --- | --- | --- |
-| Drive and light | LMV `4003` | **All-wheel drive.** lights both axles, the shafts and the transfer case when LMV estimates at least 10 Nm on the front axle in either direction. **Rear-wheel drive.** lights the rear axle and shaft below that. |
-| xDrive On / Off | DSC `DBE1` | `01` ticks On and `00` ticks Off for the transfer case function in DSC. Other values tick neither. |
+| Text | DSC `DBE1` | Request qualifier in LMV `4002` | Light |
+| --- | --- | --- | --- |
+| **All-wheel drive.** | `01` | `20` carry out the request | both axles, the shafts and the transfer case |
+| **Rear-wheel drive.** | `00` | `28` open the clutch quickly, `70` rear-wheel drive, `E8` | rear axle and shaft |
+| **Start the engine.** | any | `E0` standby, or `60` to `62` with the engine off | none |
+| **Transfer case fallback.** | any | `60` to `62` emergency controller | none |
+| **State not confirmed.** | anything else | | none |
 
-Byte numbers start at one after the diagnostic response header. LMV's front axle estimate is an unsigned
-big-endian value in Nm with a 2500 Nm offset, followed by its quality. Only valid permanent (`01`, `02`) or
-temporary (`09`, `0A`) quality counts, up to 9999 Nm. Otherwise the drive reads **No xDrive data.** and no
-axle is lit. **Not supported in this car.** appears when the control units do not match.
-
-The light follows the estimate of the moment. At steady speed LMV may send little torque forward, so the page
-can read **Rear-wheel drive.** with xDrive On. Off applies only to the transfer case function and does not by
-itself confirm rear-wheel drive or the state of stability control.
+BMW's table does not name `E8`; an F11's transfer case reports it with the function off. The ticks show `DBE1` alone.
+The page does not use the torque on the front axle: it is often zero while all-wheel drive is on. No reading proves
+that the clutch is mechanically open.
 
 ## Data path
 
-The page checks the three diagnostic indices on each visit. Live readings require DSC `0F1BD0`, LMV
-`0F1480` and EGS `0F14B0`. Other combinations show **Not supported in this car.** Missing or refused identification
-prevents live requests.
+While the page is visible, its [Sport reader](../../platform/sport-reader/README.md) reads the
+[fixed channels](reader/files.cpp): the three software indices first, then `DBE1` and `4002` in turn. It cannot write.
+`DBE1` and `4002` expire after 1800 ms.
 
-The [Sport reader](../../platform/sport-reader/README.md) polls the [fixed channels](reader/files.cpp)
-in turn. It shares the other pages' lock. Samples arrive at different times. Each live field expires
-independently after 1800 ms. A refusal stops polling that field for the visit. Re-entry clears the screen.
-The [startup and display guards](../../platform/sport-page/README.md) apply to this page.
+For a change the page ends its reader, which first waits for the answer it still expects, and then starts
+`nbt_xdrive on|off <until_ms> <id>`. When the reader needs longer than 1.5 seconds, nothing is sent. Both take the lock
+that every diagnostic reader uses. The program leaves one line,
+`<id> <outcome>`, in `/fs/ram3/xdrive-outcome`, and the page starts its reader again when the program has ended.
 
-**Save logs** in the Manager collects the diagnostic reader log and page log. The six low bits of
-`fresh` mark the DSC, LMV and EGS indices, DSC function, LMV request and LMV actual torque, in that order.
-An unset bit means the logged raw value is unavailable or expired. Timestamps use monotonic milliseconds.
-The page logs changes to status and reported torque. It does not record every requested torque variation
-or request a VIN.
+**Save logs** in the Manager collects the page log and the reader log. The reader log holds every question
+of a change with its time and the first 32 bytes of the answer, and afterwards the torque, service and actuator state of the transfer case and the
+fault memories of DSC and transfer case. No VIN is read.
 
 ## Build and check
 
@@ -64,12 +114,13 @@ node tools/test/sport_package.js xdrive
 npm test
 ```
 
-The host suite checks identification, channel widths, independent expiry, refusals, quality, the drive,
-the ticks and page re-entry. The Manager's QNX suite checks installation and removal.
+The host suite checks the supported cars, every condition, whole changes against a pretend car, the handover of the
+tunnel, the presses and the texts. The Manager's QNX suite checks installation and removal.
 
 ## References
 
-The [LMV_01 tables](https://github.com/emdzej/ediabasx-docs-sgbd/blob/b644de8fbfbb4b207f57794e3c7894dc1dc58627/docs/sgbd/lmv_01.md)
-define separate qualifiers for the request, its source ECU and actual torque. They do not define `E8`.
-The [NBTxDrive compatibility table](https://github.com/SFGtoha/NBTxDrive/blob/7786a73a76b6005d507289051fd15ffe06c772f0/COMPATIBILITY.md)
-lists the same combination of controller indices.
+- BMW's diagnostic tables, exported by [ediabasx-docs-sgbd](https://github.com/emdzej/ediabasx-docs-sgbd):
+  `LMV_FUNKTION` in the DSC tables, `STATUS_SOLLMOMENT` and `STATUS_KUPPLUNGSSTATUS` in LMV_01,
+  `WAEHLHEBEL_ANZEIGE_STELLUNG` in the gearbox tables.
+- [NBTxDrive](https://github.com/SFGtoha/NBTxDrive) by SFGtoha showed that the function can be switched from the head
+  unit, and collected the owners' reports and logs this page relies on. The code here is written anew and contains none of it.

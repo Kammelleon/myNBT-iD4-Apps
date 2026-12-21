@@ -1,0 +1,81 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// presses on On and Off, the confirmation, a car that moves and the outcome of the program
+#include "apps/xdrive/page/test_car_host.hpp"
+
+static void outcome(const char* id, const char* text) {
+    FILE* file = fopen(RAM3_XDRIVE_OUTCOME, "w");
+    assert(file && fprintf(file, "%s %s\n", id, text) > 0 && !fclose(file));
+}
+
+static void presses() {
+    XDrive page;
+    page.enter();
+    page.expire(20000);
+    identify(page, 20001);
+    read(page, 21000, 1, 0x20);
+    expect(page, 21000, Awd, "", On, Both);
+    page.press(0, 21100);
+    expect(page, 21110, Awd, "xDrive is already on.", On, Both);
+    page.press(1, 21200);
+    expect(page, 21210, "Press Off again.", Reduced, On, Both);
+    // one press that iDrive reports twice confirms nothing
+    page.press(1, 21300);
+    assert(!page.task(21300));
+    read(page, 22000, 1, 0x20);
+    page.press(1, 22500);
+    expect(page, 22500, "Switching...", "Stay in P.", On, Both);
+    const char* const* args = page.task(22500);
+    assert(args && !strcmp(args[1], "off") && !strcmp(args[2], "27500") && !strcmp(args[3], "22500") && !args[4]);
+    assert(!page.task(22600) && !page.cancelTask());
+    // the car moved for a moment only
+    page.speed(22650, 3, true);
+    page.speed(22660, 0, true);
+    expect(page, 22700, "Switching...", "Stay in P.", On, Both);
+    assert(page.cancelTask());
+    outcome("22500", "cancelled");
+    page.taskEnded(23000, true);
+    assert(!page.cancelTask());
+    expect(page, 23000, "Checking...", "Cancelled. The car must stay in P.", Neither, Dark);
+    // an outcome of another run says nothing about this one
+    identify(page, 24000);
+    read(page, 24100, 0, 0x28);
+    expect(page, 24100, Rwd, "Cancelled. The car must stay in P.", Off, Rear);
+    page.press(0, 24200);
+    assert(page.task(24200) && page.wantedDids(24200));
+    page.taskEnded(25000, true);
+    expect(page, 25000, "Checking...", "The change is not confirmed.", Neither, Dark);
+    expect(page, 41000, "No xDrive data.", "", Neither, Dark);
+}
+
+static void disarmed() {
+    XDrive page;
+    page.enter();
+    page.expire(50000);
+    identify(page, 50001);
+    read(page, 51000, 1, 0x20);
+    expect(page, 51000, Awd, "", On, Both);
+    page.press(1, 51100);
+    live.valid = SPORT_KMH;
+    live.kmh = 1;
+    expect(page, 51200, Awd, "", On, Both);
+    page.press(1, 52200);
+    assert(!page.task(52200));
+    expect(page, 52210, Awd, "Stop the car first.", On, Both);
+    live = SportData();
+    expect(page, 60000, "No xDrive data.", "Stop the car first.", Neither, Dark);
+    // a decision older than ten seconds is asked for again
+    page.press(1, 60100);
+    page.press(1, 70150);
+    assert(!page.task(70150));
+    page.press(1, 71200);
+    assert(page.task(71200));
+    page.taskEnded(72000, false);
+    expect(page, 72000, "Checking...", "Diagnosis is busy. Try again.", Neither, Dark);
+}
+
+int main() {
+    presses();
+    disarmed();
+    unlink(RAM3_XDRIVE_OUTCOME);
+    puts("xDrive presses and outcomes passed");
+}

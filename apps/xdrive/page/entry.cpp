@@ -11,13 +11,19 @@ const sport_page::Files sport_page::files = SPORT_PAGE_FILES(XDRIVE_HOME, "libXD
 
 void sport_page::reportXDrive(const xdrive::Readings& data) {
     using namespace xdrive;
-    char line[220];
-    snprintf(line, sizeof line, "xDrive fresh=%02X refused=%02X ids=%06X/%06X/%06X "
-             "DBE1=%02X at_ms=%llu 4002=%08X at_ms=%llu 4003=%06X at_ms=%llu",
-             data.present, data.refused, data.value[Dsc], data.value[Lmv], data.value[Egs],
+    char line[200];
+    snprintf(line, sizeof line, "xDrive fresh=%02X refused=%02X ids=%06X/%06X/%06X DBE1=%02X at_ms=%llu "
+             "4002=%08X at_ms=%llu", data.present, data.refused, data.value[Dsc], data.value[Lmv], data.value[Egs],
              data.value[Function], (unsigned long long)data.stamp[Function],
-             data.value[Target], (unsigned long long)data.stamp[Target],
-             data.value[Actual], (unsigned long long)data.stamp[Actual]);
+             data.value[Target], (unsigned long long)data.stamp[Target]);
+    note(line);
+}
+
+const char* const sport_page::switch_program = XDRIVE_HOME "/nbt_xdrive";
+
+void sport_page::reportSwitch(const char* event, const char* detail) {
+    char line[120];
+    snprintf(line, sizeof line, "xDrive switch %s: %s", event, *detail ? detail : "nothing to say");
     note(line);
 }
 

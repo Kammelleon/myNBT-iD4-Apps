@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// controller identity and independent DSC and transfer case readings for one page visit
+// controller identity and the function and transfer case readings of one page visit
 #ifndef APPS_XDRIVE_PAGE_READINGS_HPP
 #define APPS_XDRIVE_PAGE_READINGS_HPP
+#include "apps/xdrive/vehicle.hpp"
 #include <stdint.h>
 
 namespace xdrive {
-enum Field { Dsc, Lmv, Egs, Function, Target, Actual, Count };
-enum { identities = 7, signals = 56, lifetime_ms = 1800 };
+enum Field { Dsc, Lmv, Egs, Function, Target, Count };
+enum { identities = 7, signals = 24, lifetime_ms = 1800 };
 
 struct Readings {
     unsigned value[Count], present, refused;
@@ -15,15 +16,12 @@ struct Readings {
     Readings() : value(), present(0), refused(0), stamp() {}
 
     bool has(unsigned i) const { return (present & (1u << i)) != 0; }
-
-    bool supported() const {
-        return (present & identities) == identities &&
-               value[Dsc] == 0x0F1BD0 && value[Lmv] == 0x0F1480 && value[Egs] == 0x0F14B0;
-    }
+    bool identified() const { return (present & identities) == identities; }
+    bool supported() const { return identified() && xdrive::supported(value[Dsc], value[Lmv], value[Egs]); }
 
     unsigned wanted() const {
         if (refused & identities) return 0;
-        if ((present & identities) != identities) return identities & ~present;
+        if (!identified()) return identities & ~present;
         return supported() ? signals & ~refused : 0;
     }
 
@@ -36,8 +34,7 @@ struct Readings {
 
     void accept(unsigned i, unsigned raw, uint64_t ms) {
         if (i >= Count || !ms || ms <= stamp[i] || !(wanted() & (1u << i))) return;
-        if ((i < Function && (!raw || raw > 0xFFFFFF)) || (i == Function && raw > 255) ||
-            (i == Actual && raw > 0xFFFFFF)) {
+        if ((i < Function && (!raw || raw > 0xFFFFFF)) || (i == Function && raw > 1)) {
             reject(i);
             return;
         }
@@ -51,17 +48,11 @@ struct Readings {
             if (ms < stamp[i] || ms - stamp[i] > lifetime_ms) present &= ~(1u << i);
     }
 
+    // LMV 4002: two bytes of torque, the qualifier of the request, the state of the unit that asks
     unsigned request() const { return (value[Target] >> 8) & 255; }
     unsigned source() const { return value[Target] & 255; }
-    unsigned quality() const { return value[Actual] & 255; }
-
-    // LMV reports unsigned big-endian Nm with a 2500 Nm offset, then its own quality byte
-    int torqueNm() const { return int(value[Actual] >> 8) - 2500; }
-
-    bool validTorque() const {
-        const unsigned q = quality();
-        return has(Actual) && (q == 1 || q == 2 || q == 9 || q == 10) && torqueNm() <= 9999;
-    }
+    bool complete() const { return has(Function) && has(Target); }
+    Drive drive() const { return complete() ? xdrive::drive(value[Function], request()) : unclear; }
 };
 }
 #endif

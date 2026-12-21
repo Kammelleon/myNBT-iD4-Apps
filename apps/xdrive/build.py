@@ -16,12 +16,14 @@ NAME = "XDrive"
 sys.path.insert(0, str(ROOT / "tools/build"))
 sys.path.insert(0, str(ROOT / "platform/sport-page/panel"))
 sys.path.insert(0, str(HERE / "panel"))
+sys.path.insert(0, str(HERE / "switch"))
 from layout import Panel, TEXTS
 import qnx_toolchain as qnx
 from idrive_page import write_texts, build_images, build_library, write_symbols
 from session_log import build_session_log
+from build_switch import build_switch
 
-PROGRAMS = ("nbt_sport", "nbt_log")
+PROGRAMS = ("nbt_sport", "nbt_xdrive", "nbt_log")
 
 
 def page(args, stage):
@@ -70,6 +72,7 @@ def main():
         page(args, stage)
         shutil.copyfile(OUT / "reader/nbt_sport", stage / "nbt_sport")
         build_session_log(stage / "nbt_log")
+        build_switch(stage / "nbt_xdrive")
         package(stage, folder)
     print(folder / f"{NAME}.zip")
 

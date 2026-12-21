@@ -5,6 +5,7 @@
 #define RAM3_XDRIVE_WANT "/fs/ram3/xdrive-want"
 #define RAM3_XDRIVE_DID "/fs/ram3/xdrive-did"
 #define RAM3_XDRIVE_LOCK "/fs/ram3/boost-and-torque-reader.lock"
+#define RAM3_XDRIVE_OUTCOME "/fs/ram3/xdrive-outcome"
 #define RAM3_XDRIVE_PAGE_LOG "/fs/ram3/xdrive-page.log"
 #define RAM3_XDRIVE_READER_LOG "/fs/ram3/xdrive-reader.log"
 #define RAM3_XDRIVE_LOADED "/fs/ram3/xdrive-loaded"

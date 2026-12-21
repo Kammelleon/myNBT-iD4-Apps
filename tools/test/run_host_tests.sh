@@ -111,7 +111,15 @@ for test in test_page_host test_page_review_host; do
 done
 sh "$ROOT/apps/fault-codes/reader/test_host.sh"
 XDRIVE="$ROOT/apps/xdrive"
-g++ -std=c++11 $F -pthread $DIDS -DSPORT_PAGE_RAW_LIMIT=0xFFFFFFFFu "$XDRIVE/page/test_status_host.cpp" \
-    "$XDRIVE/reader/files.cpp" -o test_xdrive
-run test_xdrive
+sed 's|/fs/ram3/||' "$XDRIVE/ram_files.h" > xdrive_ram_files.h
+for t in test_status_host test_control_host; do
+    g++ -std=c++11 $F -pthread -include xdrive_ram_files.h "$XDRIVE/page/$t.cpp" -o "$t"
+    run "$t"
+done
+S="$XDRIVE/switch"
+g++ -std=c++11 $F -I"$ROOT/platform/most-dsi" "$S/test_conditions_host.cpp" "$S/exchange.cpp" -o test_conditions
+run test_conditions
+g++ -std=c++11 $F -I"$ROOT/platform/most-dsi" -pthread "$S/test_operation_host.cpp" "$S/operation.cpp" \
+    "$S/tunnel.cpp" "$S/exchange.cpp" -o test_operation
+run test_operation 2> operation.log || { cat operation.log; exit 1; }
 echo "all host tests passed"
