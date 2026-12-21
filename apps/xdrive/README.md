@@ -130,3 +130,5 @@ tunnel, the presses and the texts. The Manager's QNX suite checks installation a
 - [NBTxDrive](https://github.com/SFGtoha/NBTxDrive) by SFGtoha showed that the function can be switched from the head
   unit, and collected the owners' reports and logs this page relies on. The code here is written anew and contains
   none of it.
+- [NBT Tool](https://github.com/mmsa-tech/nbt-tool) by MMSA TECH switches the same function on an X3 F25 from iDrive.
+  Its simulated car gave the idea for the test with replies in parts.

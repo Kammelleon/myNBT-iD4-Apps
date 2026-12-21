@@ -68,6 +68,13 @@ int main() {
     park(1, 0x20);
     assert(run("done", false, 1) && run("already", false, 1));
     run("done", true, 2);
+    // the control units of an X3 F25, with replies in parts
+    park(1, 0x20);
+    car.dsc = 0x0F1620;
+    car.off_request = 0x28;
+    car.split = true;
+    run("done", false, 1);
+    run("done", true, 2);
     park(1, 0x20);
     car.gear = 4;
     run("blocked-not-in-park", false, 0);

@@ -38,11 +38,12 @@ inline const char* driveFault(bool hybrid, const Findings& f) {
     return raw > idle_to_rpm * 4 ? "engine-fast" : NULL;
 }
 
-// LMV 4004: 0200 is service available with no emergency controller, unknown position or protection
+// LMV 4004: 02 is service available; 80 emergency controller, 40 position unknown and 20 protection must not be set.
+// The four lowest bits grade how warm clutch and actuator are, which a normal drive raises.
 inline const char* transferCaseFault(const Findings& f) {
     if (!f.request.ok(7) || !f.service.ok(5)) return "transfer-case-unknown";
     if (drive(1, f.request.byte(5)) != all_wheels) return "transfer-case-busy";
-    return f.service.byte(3) == 0x02 && !f.service.byte(4) ? NULL : "transfer-case-protected";
+    return f.service.byte(3) == 0x02 && !(f.service.byte(4) & 0xF0) ? NULL : "transfer-case-protected";
 }
 
 // null when the function may be set; "already" when there is nothing to change

@@ -81,6 +81,13 @@ static void obstacles() {
     }
     // only Off needs the transfer case to be well
     Findings f = idling(1, 0x20);
+    f.service.uds[4] = 0x0F;
+    is(NULL, false, f);
+    for (unsigned bit = 0x10; bit < 0x100; bit <<= 1) {
+        f.service.uds[4] = uint8_t(bit);
+        is("transfer-case-protected", false, f);
+    }
+    f.service.uds[4] = 0;
     f.service.uds[3] = 0x0B;
     is("transfer-case-protected", false, f);
     f.service = Answer();

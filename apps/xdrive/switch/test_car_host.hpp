@@ -11,7 +11,7 @@ using namespace xdrive;
 static struct Car {
     uint8_t function, request, off_request, gear, speed, refusal;
     unsigned writes, dsc, delay_ms;
-    bool keeps, mute_write, cancel_at_speed, cancel_in_send, mute_after;
+    bool keeps, mute_write, cancel_at_speed, cancel_in_send, mute_after, split;
     unsigned mute, pending;  // a DID that gets no answer, and one whose unit only asks for more time
 } car;
 
@@ -88,8 +88,17 @@ bool DsiClient::sendRequest(uint32_t id, const std::vector<uint8_t>& p) {
     m.opType = kOpStatus;
     // an answer for someone else, then the one that belongs to the question
     for (m.dst = 0x2064; m.dst >= 0x2063; --m.dst) {
-        const std::vector<uint8_t> message = buildMessage(m);
-        dataCb_(this, 0, kInfoMessage, 0, &message[0], message.size(), user_);
+        const std::vector<uint8_t> all = m.data;
+        // the head unit passes a longer reply on in parts: the first is 19, the last 21
+        for (unsigned part = car.split ? 0 : 2; part < 3; part += 2) {
+            const size_t half = car.split ? all.size() / 2 : 0;
+            m.txType = car.split;
+            m.varVal = car.split ? 19 + part : 0;
+            m.data.assign(all.begin() + (part ? half : 0), part ? all.end() : all.begin() + half);
+            const std::vector<uint8_t> message = buildMessage(m);
+            dataCb_(this, 0, kInfoMessage, 0, &message[0], message.size(), user_);
+        }
+        m.data = all;
     }
     return true;
 }
