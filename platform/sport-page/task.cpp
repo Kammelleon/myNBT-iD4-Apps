@@ -23,8 +23,9 @@ void Page::configurePresses() {
 bool Page::pressed(void* object, const bmw::Parcel&) {
     const Press& press = *static_cast<Press*>(object);
     Page& p = *press.page;
-    pthread_mutex_lock(&p.lock_);
+    // the moment of the press, not the one the lock comes free
     const uint64_t now = page_runtime::now_ms();
+    pthread_mutex_lock(&p.lock_);
     const bool live = now && p.shown_ && p.started_ && !p.closing_ && !p.failed_;
     if (live) p.screen_.press(press.index, now);
     p.checkTask();

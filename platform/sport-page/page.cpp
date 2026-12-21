@@ -71,8 +71,7 @@ void Page::schedule() {
 void Page::proofDue(void* context, unsigned) {
     Page& p = *static_cast<Page*>(context);
     pthread_mutex_lock(&p.lock_);
-    const bool ask = !p.closing_ && !p.proofDone_ && p.proofAsks_ < proof_asks;
-    if (ask) ++p.proofAsks_;
+    const bool ask = !p.closing_ && !p.proofDone_ && p.proofAsks_++ < proof_asks;
     pthread_mutex_unlock(&p.lock_);
     if (!ask) return;
     p.post(&p.proof_, 0);
@@ -83,7 +82,7 @@ void Page::prove() {
     pthread_mutex_lock(&lock_);
     const uint64_t age = page_runtime::now_ms() - created_;
     const bool open = !closing_ && !proofDone_;
-    if (open && age >= proof_ms) {
+    if (open && age >= proof_ms && taskPhase_ == no_task) {
         // a write that failed is tried again when the clock asks next
         watch_.call("startup proof", 0);
         const bool proven = proveStart(install_);
@@ -132,14 +131,15 @@ bool Page::refresh(void* object, const bmw::Parcel&) {
     return live;
 }
 
-// The CDS handlers stay registered: removing one could meet a delivery that is looking it up.
+// The CDS handlers stay registered: removing one could meet a delivery that is looking it up. A running task is stopped
+// before the wait for a CDS call that is still out.
 void Page::close() {
-    pthread_mutex_lock(&cds_lock_);
     pthread_mutex_lock(&lock_);
     closing_ = true;
     focused_ = shown_ = false;
     leave();
     pthread_mutex_unlock(&lock_);
+    pthread_mutex_lock(&cds_lock_);
     pthread_mutex_unlock(&cds_lock_);
     proofClock_.close();
     notice_.close();

@@ -70,7 +70,8 @@ bool Page::update(uint64_t now) {
         if (screen_.program() && launch(screen_.program()) < 1) noteError("app program unavailable");
         watch_.returned();
     }
-    if (trial_ && firstShown_ && now - firstShown_ >= SPORT_DRAW_PROOF_MS) {
+    // the disk can keep the lock for a while, and a press or a rolling car must not wait then
+    if (trial_ && taskPhase_ == no_task && firstShown_ && now - firstShown_ >= SPORT_DRAW_PROOF_MS) {
         trial_ = false;
         watch_.call("display proof", 0);
         drawn_ = endDrawing(install_, true);
