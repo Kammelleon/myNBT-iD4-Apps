@@ -331,6 +331,12 @@ async function operate(operation, slot, version) {
     if ((operation === 'install' && ['copy', 'guard'].includes(progress)) || ['uninstall', 'select-slot', 'remove-slot', 'status'].includes(operation)) {
       updateState(descriptor, { error: error.message });
     }
+    // an app can refuse to go: what the head unit has now decides which buttons stay
+    if (operation === 'uninstall') {
+      try {
+        updateState(descriptor, await api.operate({ id: descriptor.id, operation: 'status' }));
+      } catch { /* the error of the uninstall says more */ }
+    }
     byId('progress').hidden = true;
     message(error.message, 'error');
   } finally {
