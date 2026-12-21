@@ -119,8 +119,9 @@ void testStops() {
     // a reader that is to end waits for the answer to a request that is out
     s.sent(true, 1020);
     assert(s.waiting() && !failed.waiting() && !timeout.waiting());
+    assert(timeout.unanswered() && s.unanswered());
     s.receive(rpm, sizeof rpm, 1111);
-    assert(!s.waiting());
+    assert(!s.waiting() && !s.unanswered());
     assert(!s.take(out, 1150) && !out.time_ms[kRpm] && s.status() == kOk);
     assert(s.queue(kAll, 1500));
     s.restrictTo(kIdle);

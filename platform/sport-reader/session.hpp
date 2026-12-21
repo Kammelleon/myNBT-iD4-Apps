@@ -23,6 +23,9 @@ public:
     // a request is out and its answer has not come yet
     bool waiting() const { return phase_ == kReading && status_ == kOk && (sending_ || !received_); }
 
+    // the same after a failure, whatever it was: the answer can still turn up
+    bool unanswered() const { return phase_ == kReading && !received_; }
+
     const Event& event() const { return event_; }
 
     void fail(Status status, const char* error) {

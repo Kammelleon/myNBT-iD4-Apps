@@ -27,6 +27,7 @@ public:
     long long idleMs();
     // waits for the answer to the last request; false when it did not come and can still turn up
     bool settle();
+    bool unanswered();
 
 private:
     static void link(nbt::most::LinkState state, void* self);

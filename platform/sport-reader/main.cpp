@@ -27,12 +27,19 @@ bool setup(bool once) {
     return ok;
 }
 
-Status run(Transport& tunnel) {
+// The tunnel cannot tell a late answer from the next program's, so the lock is kept while one may come.
+// A signal does not shorten it.
+void outlastAnswer() {
+    const long long until_ms = nowMs() + kPendingMs;
+    for (long long now_ms = nowMs(); now_ms >= 0 && now_ms < until_ms; now_ms = nowMs()) usleep(50000);
+}
+
+Status run(Transport& tunnel, bool& started) {
     long long wanted_ms = nowMs();
     if (wanted_ms < 0) return kLocal;
     Samples samples;
     Diagnostics diagnostics;
-    bool started = false, active = false;
+    bool active = false;
     while (!stopping) {
         const Demand state = demand();
         const long long now_ms = nowMs();
@@ -65,9 +72,7 @@ Status run(Transport& tunnel) {
         const long long idle = want && started ? tunnel.idleMs() : 0;
         usleep(!want ? 25000 : idle > 50 ? 50000 : idle > 10 ? useconds_t(idle * 1000) : 10000);
     }
-    // the tunnel cannot tell a late answer from the next program's, so the lock is kept while one may come
-    if (started && !tunnel.settle()) usleep(kPendingMs * 1000);
-    return kOk;
+    return started && !tunnel.settle() ? kExchange : kOk;
 }
 
 }
@@ -89,8 +94,12 @@ int main(int argc, char** argv) {
     const char* source = installed ? "installed" : files.table ? "builtin" : "fixed";
     fprintf(stderr, "nbt_sport reader channels source=%s\n", source);
     Status status = kLocal;
-    if (validTable() && clearSamples()) status = once ? readOnce(tunnel, once, record, &stopping) : run(tunnel);
+    bool started = false;  // the tunnel's lock exists only after its start
+    if (validTable() && clearSamples())
+        status = once ? readOnce(tunnel, once, record, &stopping) : run(tunnel, started);
+    // before the look at the last request, because the sender may still have one queued
     stopping = 1;
+    if (!once && started && (status == kExchange || tunnel.unanswered())) outlastAnswer();
     if (!clearSamples()) status = kLocal;
     fprintf(stderr, "nbt_sport reader exit mode=%s code=%d reason=%s\n", once ? "once" : "page", int(status),
             statusName(status));

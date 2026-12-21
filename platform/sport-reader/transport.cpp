@@ -81,6 +81,11 @@ bool Transport::settle() {
     }
 }
 
+bool Transport::unanswered() {
+    Guard guard(lock_);
+    return session_.unanswered();
+}
+
 Status Transport::settled(Event& event) {
     Guard guard(lock_);
     if (session_.status() == kOk && (most_.state() != most::kUp || most_.deviceId() != device_))
