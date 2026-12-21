@@ -1,65 +1,51 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// comparison bars with independent target markers, signed differences and thermal warnings
+// left-aligned readings with warning colours and independent target markers
 #ifndef APPS_TUNING_HEALTH_BARS_HPP
 #define APPS_TUNING_HEALTH_BARS_HPP
 #include "apps/tuning-health/readings.hpp"
 
 namespace sport_page {
-struct Models : Readings<80> {
-    void digits(unsigned model, unsigned base, unsigned cells, int value, HealthStatus status, bool decimal,
-                bool sign = false) {
+struct Bars : Readings<68> {
+    enum { ceiling = 68, max_label = 55312 };
+
+    void digits(unsigned model, unsigned base, unsigned cells, Reading r, HealthStatus status, bool left) {
         for (unsigned i = 0; i < cells; ++i) at(model+i) = base+11;
         if (status == HEALTH_REFUSED) {
-            for (unsigned i = 0; i < 3; ++i) at(model+i) = base+15-i;
-        } else if (status != HEALTH_FRESH) {
+            for (unsigned i = 0; i < 3; ++i) at(model+i) = base + (left ? 12+i : 14-i);
+            return;
+        }
+        unsigned count = r.decimal || r.n >= 100 ? 3 : r.n >= 10 ? 2 : 1;
+        if (status != HEALTH_FRESH || r.n > 999 || count+r.negative > cells) {
             at(model) = base+10;
-        } else {
-            const Reading r(value, decimal);
-            unsigned n = r.n;
-            unsigned i = 0;
-            decimal = r.decimal;
-            do {
-                at(model+i) = base + (decimal && i == 2 ? 16 : 0) + n%10;
-                n /= 10;
-                ++i;
-            } while (n || (decimal && i < 3));
-            if (sign || value < 0) at(model+i) = base + (value < 0 ? 10 : 12);
+            return;
+        }
+        if (r.negative) at(model + (left ? 0 : count)) = base+10;
+        for (unsigned i = 0; i < count; ++i, r.n /= 10) {
+            const unsigned shift = !r.decimal ? 0 : i == 2 ? 15 : left ? 25 : 0;
+            at(model + (left ? count+r.negative-1-i : i)) = base + shift + r.n%10;
         }
     }
 
-    void row(unsigned index, unsigned model, unsigned cells, HealthComparison r, int low, int span) {
-        const bool decimal = index != 1;
-        const bool refused = r.actual_status == HEALTH_REFUSED || r.target_status == HEALTH_REFUSED;
-        const HealthStatus diff = r.paired ? HEALTH_FRESH : refused ? HEALTH_REFUSED : HEALTH_STALE;
-        digits(model, 55010, cells, shown(index, r.actual), r.actual_status, decimal);
-        digits(model+cells, 55036, cells, shown(index, r.target), r.target_status, decimal);
-        model += 2*cells;
-        digits(model, r.outside_tolerance ? 55062 : 55036, 4, shown(index, r.difference), diff, decimal, true);
-        at(model+4) = 55170 + (r.actual_status == HEALTH_FRESH ? level(r.actual-low, span, 36) : 0);
-        at(model+5) = 55210 + (r.target_status == HEALTH_FRESH ? 1 + level(r.target-low, span, 100) : 0);
+    void comparison(unsigned i, HealthComparison r, int low, int span) {
+        const unsigned model = i == 0 ? 33 : i == 1 ? 43 : 51;
+        const unsigned cells = i == 0 ? 4 : 3;
+        const unsigned base = r.outside_tolerance && r.actual_status == HEALTH_FRESH ? 55045 : 55010;
+        digits(model, base, cells, Reading(shown(i, r.actual), i != 1), r.actual_status, true);
+        digits(model+cells, 55080, cells, Reading(shown(i, r.target), i != 1), r.target_status, false);
+        const unsigned bar = model + 2*cells;
+        at(bar) = 55170 + (r.actual_status == HEALTH_FRESH ? level(r.actual-low, span, blades) : 0);
+        at(bar+1) = 55210 + (r.target_status == HEALTH_FRESH ? 1 + level(r.target-low, span, 100) : 0);
     }
 
-    void temperature(const HealthState& state, unsigned model, HealthChannel channel, int working, int limit) {
-        const HealthStatus status = health_status(&state, channel);
-        const int c = health_temperature(&state, channel);
-        const unsigned glyphs = status != HEALTH_FRESH ? 55088 : c >= limit ? 55140 : c < working ? 55114 : 55088;
-        digits(model, glyphs, 3, unit.fahrenheit ? units::fahrenheit(c) : c, status, false);
-    }
-
-    void select(const HealthState& state, const units::Choice& choice) {
-        unit = choice;
-        at(31) = 55000 + unit.psi + 2*unit.fahrenheit;
-        at(32) = 55004 + unit.psi;
-        const HealthComparison boost = health_compare(&state, HEALTH_BOOST);
-        row(0, 33, 4, boost, 0, 200);
-        row(1, 47, 3, health_compare(&state, HEALTH_RAIL), 0, 200);
-        row(2, 59, 3, health_compare(&state, HEALTH_LAMBDA), 60, 80);
-        for (unsigned i = 0; i < 3; ++i) {
-            const Scale& t = scale(i);
-            temperature(state, 71+3*i, t.channel, t.working, t.limit);
-        }
-        at(80) = 55312 + (boost.saturated && boost.target_status == HEALTH_FRESH);
+    void temperature(const HealthState& state, unsigned i, const Scale& scale) {
+        const HealthStatus status = health_status(&state, scale.channel);
+        const int c = health_temperature(&state, scale.channel);
+        const unsigned base = status != HEALTH_FRESH ? 55105 : c >= scale.limit ? 55132 :
+                              c < scale.working ? 55120 : 55105;
+        const Reading value(unit.fahrenheit ? units::fahrenheit(c) : c, false);
+        digits(59+3*i, base, 3, value, status, false);
     }
 };
+typedef HealthModels<Bars> Models;
 }
 #endif

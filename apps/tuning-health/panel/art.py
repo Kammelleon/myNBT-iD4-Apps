@@ -53,8 +53,6 @@ def backdrop(width, pitch, psi, fahrenheit=False):
         image.alpha_composite(RING.numbers([(s, k/2) for k, s in enumerate(labels)], 16), (left, 60))
         caption(image, "TARGET", left+115, 250, 16, "m")
         caption(image, name, left+115, 322, 22, "m")
-        if width == 1024:
-            caption(image, "DIFF", left+63, 354, 16)
     if width == 1024:
         hairline(image, 742, 20, 720, 350, 90)
         temperatures(image, fahrenheit)

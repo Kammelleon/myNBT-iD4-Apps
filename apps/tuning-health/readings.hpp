@@ -49,5 +49,19 @@ template<unsigned last> struct Readings : ImageSet<31, last> {
         return index == 0 && unit.psi ? units::scaled(value, 145038, 10000) : value;
     }
 };
+
+template<class Layout> struct HealthModels : Layout {
+    void select(const HealthState& state, const units::Choice& choice) {
+        this->unit = choice;
+        this->at(31) = 55000 + choice.psi + 2*choice.fahrenheit;
+        this->at(32) = 55004 + choice.psi;
+        const HealthComparison boost = health_compare(&state, HEALTH_BOOST);
+        this->comparison(0, boost, 0, 200);
+        this->comparison(1, health_compare(&state, HEALTH_RAIL), 0, 200);
+        this->comparison(2, health_compare(&state, HEALTH_LAMBDA), 60, 80);
+        for (unsigned i = 0; i < 3; ++i) this->temperature(state, i, this->scale(i));
+        this->at(Layout::ceiling) = Layout::max_label + (boost.saturated && boost.target_status == HEALTH_FRESH);
+    }
+};
 }
 #endif

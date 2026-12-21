@@ -15,15 +15,15 @@ from art import BAR
 
 BUILD = ROOT / "build/tuning-health"
 PAYLOAD = BUILD / "page-bars/payload"
-SPLIT = {32, 80, *range(33, 71)}
-EMPTY = {31: 55000, 32: 55004, 80: 55312}
-for start, cells in ((33, 4), (47, 3), (59, 3)):
+SPLIT = {32, 68, *range(33, 59)}
+EMPTY = {31: 55000, 32: 55004, 68: 55312}
+for start, cells in ((33, 4), (43, 3), (51, 3)):
     end = start+2*cells
-    EMPTY.update({end+4: 55170, end+5: 55210})
-    for first, base, count in ((start, 55010, cells), (start+cells, 55036, cells), (end, 55036, 4)):
-        EMPTY.update({first+i: base+(11 if i else 10) for i in range(count)})
-for start in (71, 74, 77):
-    EMPTY.update({start: 55098, start+1: 55099, start+2: 55099})
+    EMPTY.update({end: 55170, end+1: 55210})
+    for first, base in ((start, 55010), (start+cells, 55080)):
+        EMPTY.update({first+i: base+(11 if i else 10) for i in range(cells)})
+for start in (59, 62, 65):
+    EMPTY.update({start: 55115, start+1: 55116, start+2: 55116})
 
 
 def check_track(images):
@@ -48,12 +48,12 @@ def check_track(images):
 
 def check_decimals(nodes, images):
     x = {int(n.get("model")): position(n, "20", "0") for n in nodes}
-    for model, base in ((35, 55010), (39, 55036), (43, 55062)):
-        gap = x[model-1] - x[model]
-        masks = [images[base+i].getchannel("A").point(lambda a: 255 if a > 125 else 0) for i in range(26)]
-        for dot in masks[16:]:
+    assert x[33] == x[43] == x[51]
+    for base, gap, shift in ((55010, x[34]-x[33], 25), (55045, x[34]-x[33], 25), (55080, x[38]-x[39], 0)):
+        masks = [images[base+i].getchannel("A").point(lambda a: 255 if a > 125 else 0) for i in range(35 if shift else 25)]
+        for dot in masks[15:25]:
             right = dot.crop((gap, 0, dot.width, dot.height))
-            for digit in masks[:10]:
+            for digit in masks[shift:shift+10]:
                 assert not ImageChops.multiply(right, digit).getbbox()
 
 
@@ -88,10 +88,10 @@ def main():
     check_decimals(nodes, images)
     shown = dict(enumerate((
         55000, 55004,
-        55011, 55012, 55027, 55021, 55041, 55038, 55053, 55047, 55040, 55036, 55052, 55046, 55192, 55274,
-        55011, 55018, 55011, 55036, 55045, 55037, 55045, 55046, 55047, 55047, 55203, 55306,
-        55014, 55018, 55026, 55039, 55044, 55052, 55037, 55036, 55052, 55048, 55181, 55240,
-        55090, 55092, 55099, 55096, 55088, 55089, 55094, 55097, 55099, 55312
+        55026, 55037, 55036, 55021, 55085, 55082, 55096, 55091, 55192, 55274,
+        55011, 55018, 55011, 55080, 55089, 55081, 55203, 55306,
+        55025, 55043, 55039, 55083, 55088, 55095, 55181, 55240,
+        55107, 55109, 55116, 55113, 55105, 55106, 55111, 55114, 55116, 55312
     ), 31))
     preview(nodes, images, "0", shown).save(BUILD / "bars-full.png")
     preview(nodes, images, "1", shown).save(BUILD / "bars-split.png")

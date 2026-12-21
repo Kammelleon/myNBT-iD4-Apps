@@ -8,10 +8,10 @@ const page = ['<pluginApps>', 'text="Health"', '<imageIdModel id="31" imageId="5
   '<image id="131" model="31">', '</pluginApps>'];
 const ranges = description => {
   if (description.includes('<imageIdModel id="33" imageId="55006"'))
-    return [[55000, 55093], [55100, 55152], [55200, 55374],
-      [55400, 55574], [55600, 55637], [55640, 55669], [55700, 55752]];
+    return [[55000, 55093], [55100, 55152], [55200, 55353],
+      [55600, 55637], [55640, 55669], [55700, 55752]];
   if (description.includes('<imageIdModel id="33" imageId="55020"'))
-    return [[55000, 55005], [55010, 55165], [55170, 55206], [55210, 55313]];
+    return [[55000, 55005], [55010, 55143], [55170, 55206], [55210, 55313]];
   throw new InstallError(paths.NAME + ' description is not a Tuning Health file');
 };
 

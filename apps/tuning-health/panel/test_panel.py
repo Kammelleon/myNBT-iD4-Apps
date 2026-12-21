@@ -10,6 +10,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path[:0] = [str(ROOT / "platform/sport-page/panel"), str(ROOT / "tools/build")]
+from panel_preview import blades, previews
 from dial import BLADES, Dial
 from layout_check import check_places, position
 from slanted import FINE
@@ -18,16 +19,16 @@ from slanted import RED, cool
 
 PAYLOAD = ROOT / "build/tuning-health/page/payload"
 NAME = "TuningHealth"
-FULL_ONLY = {31, *range(69, 87)}
-EMPTY = {31: 55000, 32: 55004, 87: 55092}
+FULL_ONLY = {31, *range(69, 81)}
+EMPTY = {31: 55000, 32: 55004, 81: 55092}
 for first in (33, 39, 45):
     EMPTY.update({first+i: 55006+i*8 for i in range(6)})
 for i in range(3):
     EMPTY[51+i] = 55054
     EMPTY.update(enumerate((55111, 55110, 55111), 54+3*i))
-    EMPTY.update(enumerate((55650, 55651, 55651, 55600), 75+4*i))
-for i in range(6):
-    EMPTY.update(enumerate((55210, 55263), 63+2*i))
+    EMPTY.update(enumerate((55650, 55651, 55651, 55600), 69+4*i))
+for i in range(3):
+    EMPTY.update(enumerate((55210, 55242), 63+2*i))
 
 
 def check_layout(images):
@@ -68,7 +69,7 @@ def check_blades(images, shape, base):
 
 
 def check_images(nodes, images):
-    ranges = [(55000, 94), (55100, 53), (55200, 175), (55400, 175), (55600, 38), (55640, 30), (55700, 53)]
+    ranges = [(55000, 94), (55100, 53), (55200, 154), (55600, 38), (55640, 30), (55700, 53)]
     assert set(images) == {base+i for base, count in ranges for i in range(count)}
     dial = Dial(230, sectors=6, color=cool)
     check_blades(images, dial, 55006)
@@ -110,6 +111,13 @@ def main():
         assert len(images) == len(db.namelist()) and all(im.mode == "RGBA" for im in images.values())
     nodes = check_layout(images)
     check_images(nodes, images)
+    shown = EMPTY | {51: 55078, 52: 55089, 53: 55065}
+    for model, lit in ((33, 22), (39, 33), (45, 11)):
+        blades(shown, model, 55006, 6, lit)
+    shown.update(enumerate((55101, 55102, 55114, 55101, 55108, 55101, 55104, 55108, 55113), 54))
+    shown.update(enumerate((55223, 55279, 55201, 55344, 55222, 55337), 63))
+    shown.update(enumerate((55642, 55644, 55651, 55620, 55648, 55640, 55641, 55623, 55646, 55649, 55651, 55622), 69))
+    previews(PAYLOAD.parents[1], nodes, images, shown)
     print(len(images), "installed images verified")
 
 

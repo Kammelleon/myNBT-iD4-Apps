@@ -38,15 +38,22 @@ def backdrop(width, psi, fahrenheit):
 
 def glyphs(size, color=WHITE):
     pitch = cell(size)
-    for i, char in enumerate("0123456789− +n/a0123456789"):
+    chars = "0123456789− "
+    if size != TEMP or color == WHITE:
+        chars += "n/a"
+    if size != TEMP:
+        chars += "0123456789"
+    if size == ACTUAL:
+        chars += "0123456789"
+    for i, char in enumerate(chars):
         image = Image.new("RGBA", (pitch+2*MARGIN+pitch//3, size))
-        write(image, char, MARGIN+pitch/2-size*.055, size-6, size, color, "Bold", anchor="m")
-        if i >= 16:
+        shift = pitch//3 if i >= 25 else 0
+        write(image, char, MARGIN+pitch/2-size*.055+shift, size-6, size, color, "Bold", anchor="m")
+        if 15 <= i < 25:
             write(image, ".", MARGIN+pitch+pitch/6, size-6, size, color, "Bold", anchor="m")
         yield flat(image, 24)
 
 
-# one model per bar leaves room for all three signed differences
 def levels():
     states = list(BAR.states())
     for lit in range(BAR.count+1):

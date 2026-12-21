@@ -10,15 +10,17 @@ unavailable. Without a channels file the page uses the N55B30 MEVD17.2 values.
 ![Health with sample readings](../../docs/images/tuning-health.png)
 
 Each dial shows the actual value in the center and the target below it. A white leading blade shows the
-reading on a 36-blade scale. A red triangle on the rim marks the target. Both stop at the scale ends.
+reading on a 36-blade scale. A red triangle on the rim marks the target. The bar design uses a slanted
+red line. Both markers stop at the scale ends.
 Boost spans 0–2 bar (0–29 psi), rail pressure 0–200 bar and lambda 0.60–1.40. The numbers keep their
 decoded values beyond the scale. Boost and lambda use hundredths below 10 and whole units from 10 up.
 
-The actual number and signed difference turn red when the pair differs by more than 0.15 bar for boost,
+The actual number turns red when the pair differs by more than 0.15 bar for boost,
 15 bar for rail pressure or 0.05 for lambda. Each comparison has its own warning, including in split screen.
-Split screen hides the differences and temperatures.
+Split screen hides the three temperatures.
 
-The temperature bars have 36 blades. The midpoint marks 40 °C for charge air and 90 °C for oil and coolant.
+In the dial design the temperature bars have 36 blades. The midpoint marks 40 °C for charge air and
+90 °C for oil and coolant.
 The bar and number turn red at 60 °C for charge air, 150 °C for oil and 117 °C for coolant. These working
 thresholds do not establish safe operating limits. The page can show Fahrenheit and psi independently.
 The scales and thresholds use the original metric readings.
@@ -35,11 +37,9 @@ The scales and thresholds use the original metric readings.
 | Charge air | DME `580F` | U8 × 0.75 − 48 °C, rounded to 1 °C |
 | Oil and coolant | Page `SportData` | Independent CDS validity bits and whole °C, accepted from −40 to 200 °C |
 
-Boost subtracts cached ambient pressure and displays gauge pressure to 0.01 bar. Boost difference subtracts
-the two absolute pressures directly. For example, 1000 hPa ambient, 2200 hPa actual and 2250 hPa target display
-as 1.20 bar, 1.25 bar and −0.05 bar. All differences are calculated before rounding, so they can differ from
-subtraction of the display digits. At `4AB0` raw 65535, **MAX** marks the 2559.96 hPa absolute encoding ceiling.
-The difference then compares actual with that ceiling. The true request may be higher.
+Boost subtracts cached ambient pressure and displays gauge pressure to 0.01 bar. Warnings use the unrounded
+pressure, rail and lambda readings. At `4AB0` raw 65535, **MAX** marks the 2559.96 hPa absolute encoding ceiling.
+The warning then compares the actual pressure with that ceiling. The true request may be higher.
 
 The displayed precision describes rounding. Signal accuracy depends on the DME, sensors, calibration and filtering.
 The slow diagnostic link gives a sustained-load and thermal view. A drive with a passenger observing and a faster
@@ -55,9 +55,8 @@ charge air after 3 s and ambient after 10 s. Actual intervals include reader rot
 
 A dash means missing, invalid or expired. Boost actual and target expire after 5 and 7.5 s respectively,
 ambient after 30 s, rail after 3.75 and 5 s, lambda after 3.75 and 7.5 s and charge air after 10 s.
-A difference requires fresh replies at most 600 ms apart. Boost difference can remain available without
-ambient pressure. A refused DID shows **n/a** for the visit. A reader still running on re-entry retains
-its refusals. Positive samples start afresh on each visit.
+Warnings require fresh replies at most 600 ms apart. A refused DID shows **n/a** for the visit.
+A reader still running on re-entry retains its refusals. Positive samples start afresh on each visit.
 
 Oil and coolant use the page's CDS temperature parser and validity flags. The screen subscribes once via
 the timestamped feed for `engine.temperature` so it can expire each reading after 3 s. The default page

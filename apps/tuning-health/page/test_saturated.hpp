@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// the ceiling indicator and difference against a boost target at the top of the DME's range
+// the ceiling indicator and warning for a boost target at the top of the DME's range
 #ifndef APPS_TUNING_HEALTH_PAGE_TEST_SATURATED_HPP
 #define APPS_TUNING_HEALTH_PAGE_TEST_SATURATED_HPP
 
@@ -13,11 +13,11 @@ static void saturated() {
     }
     Models m;
     m.select(state, units::metric_units());
-    assert(m.at(87) == 55093 && m.at(54) < 55700);
+    assert(m.at(81) == 55093 && m.at(54) < 55700);
     const unsigned char under[] = {78, 32};
     assert(health_reply(&state, 0x4205, under, 2, 110));
     m.select(state, units::metric_units());
-    assert(m.at(87) == 55093 && m.at(54) >= 55700 && m.at(69) >= 55400);
+    assert(m.at(81) == 55093 && m.at(54) >= 55700);
 }
 
 #endif

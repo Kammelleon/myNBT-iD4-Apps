@@ -18,16 +18,16 @@ static void examples(void)
     reply(&state, 0x4205, 28160, 381);
     reply(&state, 0x4ab0, 57600, 702);
     HealthComparison boost = health_compare(&state, HEALTH_BOOST);
-    assert(boost.actual == 120 && boost.target == 125 && boost.difference == -5 && boost.paired);
+    assert(boost.actual == 120 && boost.target == 125 && boost.paired);
     assert(state.values[HEALTH_BOOST].units == 56320 && !boost.saturated);
     reply(&state, 0x58ef, 36000, 1003);
     reply(&state, 0x4ac4, 38000, 1310);
     HealthComparison rail = health_compare(&state, HEALTH_RAIL);
-    assert(rail.actual == 180 && rail.target == 190 && rail.difference == -10 && rail.paired);
+    assert(rail.actual == 180 && rail.target == 190 && rail.paired);
     reply(&state, 0x582c, 3441, 1661);
     reply(&state, 0x5816, 3400, 2059);
     HealthComparison lambda = health_compare(&state, HEALTH_LAMBDA);
-    assert(lambda.actual == 84 && lambda.target == 83 && lambda.difference == 1 && lambda.paired);
+    assert(lambda.actual == 84 && lambda.target == 83 && lambda.paired);
     assert(health_reply(&state, 0x580f, (unsigned char[]){120}, 1, 2374));
     assert(health_temperature(&state, HEALTH_CHARGE) == 42);
     assert(health_reply(&state, 0x580f, (unsigned char[]){0}, 1, 2670));
@@ -78,7 +78,7 @@ static void gaps(void)
     reply(&state, 0x4205, 28160, 72);
     reply(&state, 0x4ab0, 65535, 672);
     HealthComparison boost = health_compare(&state, HEALTH_BOOST);
-    assert(boost.actual_status == HEALTH_STALE && boost.paired && boost.saturated && boost.difference == -36);
+    assert(boost.actual_status == HEALTH_STALE && boost.paired && boost.saturated && boost.outside_tolerance);
     reply(&state, 0x4ab0, 65535, 673);
     assert(!health_compare(&state, HEALTH_BOOST).paired);
     health_sample(&state, 0, 3060);
@@ -94,7 +94,7 @@ static void gaps(void)
     reply(&state, 0x4ab0, 65535, 4051);
     reply(&state, 0x4201, 25600, 4213);
     boost = health_compare(&state, HEALTH_BOOST);
-    assert(boost.actual == 412 && boost.target == 156 && boost.difference == 256);
+    assert(boost.actual == 412 && boost.target == 156);
     health_sample(&state, 0, 8905);
     assert(health_compare(&state, HEALTH_BOOST).paired);
     health_sample(&state, 0, 8906);

@@ -16,7 +16,7 @@ class Panel(SportPanel):
 
     def pair(self, model, x, baseline):
         self.place(model, 55210, x-45, baseline-24)
-        self.place(model+1, 55263, x-19, baseline-24)
+        self.place(model+1, 55242, x-19, baseline-24)
 
     def comparison(self, i, left):
         for sector in range(RING.sectors):
@@ -26,8 +26,6 @@ class Panel(SportPanel):
         for j in range(3):
             self.place(54+3*i+j, 55110 if j == 1 else 55111, left+69+(1-j)*cell(54), 148)
         self.pair(63+2*i, left+115, 280)
-        if not self.split:
-            self.pair(69+2*i, left+137, 356)
 
     def generate(self, target):
         self.add(55000, (backdrop(1024, 240, i%2, i//2) for i in range(4)))
@@ -38,7 +36,6 @@ class Panel(SportPanel):
         self.add(55100, actual(WHITE))
         self.add(55700, actual(RED))
         self.add(55200, small(WHITE))
-        self.add(55400, small(RED))
         self.add(55600, bars())
         self.add(55640, degrees(WHITE))
         self.add(55655, degrees(RED))
@@ -48,12 +45,12 @@ class Panel(SportPanel):
         for self.split, pitch in ((False, 240), (True, 230)):
             for i in range(3):
                 self.comparison(i, i*pitch)
-            self.place(87, 55092, 149, 261)
+            self.place(81, 55092, 149, 261)
         self.split = False
         for i in range(3):
             y = 84+108*i
             for j in range(3):
                 x = 966-(j+1)*cell(54)-MARGIN
-                self.place(75+4*i+j, 55651 if j else 55650, x, y+4-self.images[55640].height)
-            self.place(78+4*i, 55600, 756, y+14)
+                self.place(69+4*i+j, 55651 if j else 55650, x, y+4-self.images[55640].height)
+            self.place(72+4*i, 55600, 756, y+14)
         return self.save(target)

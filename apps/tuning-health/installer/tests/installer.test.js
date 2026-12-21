@@ -32,8 +32,8 @@ async function setup(t) {
     '<imageIdModel id="31" imageId="55000"/>' +
     '<imageIdModel id="33" imageId="55006"/><image id="131" model="31"></image></pluginApp></pluginApps>');
   const images = {};
-  for (const [first, last] of [[55000, 55093], [55100, 55152], [55200, 55374],
-    [55400, 55574], [55600, 55637], [55640, 55669], [55700, 55752]]) {
+  for (const [first, last] of [[55000, 55093], [55100, 55152], [55200, 55353],
+    [55600, 55637], [55640, 55669], [55700, 55752]]) {
     for (let id = first; id <= last; ++id) images[id + '.png'] = Buffer.from('89504e470d0a1a0a', 'hex');
   }
   await fs.writeFile(join(root, IMAGES), zip(images));

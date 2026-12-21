@@ -23,9 +23,9 @@ def actual(color):
 
 # two models share a baseline: the signed prefix ends where the final pair begins
 def small(color):
-    for text in "0123456789 +−":
+    for text in "0123456789 −":
         yield glyph(28, text, 38, color, (58, 28))
-    for pattern in ("+{}", "−{}", "{}.", "+{}.", "−{}."):
+    for pattern in ("−{}", "{}.", "−{}."):
         for digit in range(10):
             yield glyph(28, pattern.format(digit), 38, color, (58, 28))
     for text in ("−", "n/a"):
