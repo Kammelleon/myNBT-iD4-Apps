@@ -4,7 +4,7 @@
 # xDrive
 
 **Vehicle information > xDrive** switches the transfer case function in DSC on and off and shows the axles that are
-driven. The car is the head unit's own x-ray render of the F11 Touring. The texts, the separator and the On and Off
+driven. The car is the head unit's own x-ray render of the F10 saloon. The texts, the separator and the On and Off
 buttons are iDrive's own, in its own font; the page brings only the blue light.
 
 ![The light for all-wheel drive, without the car render and texts of the head unit](../../docs/images/xdrive.png)
@@ -70,7 +70,7 @@ based models and cars with a different transfer case.
 
 ## The car render
 
-The render is image `59414` in the head unit's own `images-vehicle.db`. The page names it and iDrive shows it from
+The render is image `58876` in the head unit's own `images-vehicle.db`. The page names it and iDrive shows it from
 there, so neither this repository nor the package holds it. The preview above therefore shows only the light, the one
 image the page brings. The same render appears for every vehicle. Software with another image under that number would
 show that image instead.
@@ -84,6 +84,9 @@ show that image instead.
 | **Start the engine.** | any | `E0` standby, or `60` to `62` with the engine off | none |
 | **Transfer case fallback.** | any | `60` to `62` emergency controller | none |
 | **State not confirmed.** | anything else, also `E0` with the engine running | | none |
+
+Beside the split screen only a short word fits next to the title: **AWD**, **RWD**, **Press again**, **Switching**, or
+**Not now** when a press led to nothing; the reason is in the full layout.
 
 BMW's table does not name `E8`; an F11's transfer case reports it with the function off. The ticks show `DBE1` alone.
 The page does not use the torque on the front axle: it is often zero while all-wheel drive is on. No reading proves

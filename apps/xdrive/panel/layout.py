@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# the NBT's own F11 render with the driven axles lit, beside iDrive's own label and radio buttons
+# the NBT's own F10 render with the driven axles lit, beside iDrive's own label and radio buttons
 from pathlib import Path
 import xml.etree.ElementTree as ET
 
@@ -9,20 +9,23 @@ from driveline import SIZE, lights
 import split_screen
 from sport_panel import Panel as SportPanel
 
-RENDER = 59414  # F11 Touring x-ray render in the head unit's images-vehicle.db, shown from there
+RENDER = 58876  # F10 saloon x-ray render in the head unit's images-vehicle.db, shown from there
 # texts after the menu entry and title; the units settings start at 90
 TEXTS = ("xDrive", "On", "Off")
 COLUMN, LINE = (400, 200), (800, 580)
-# in full and in split screen, where the car leaves room for the drive only beside the title
+# in full and in split screen
 CAR = (420, 31), (20, 50)
+AWAY = (split_screen.HIDDEN, 16)
 # tag, model, fixed text, whether it stands out, its full and split screen spot and width;
-# the drive and the line at the bottom are disabled labels, which iDrive draws grey
+# the drive and the line at the bottom are disabled labels, which iDrive draws grey. Beside the split screen a short
+# word next to the title takes their place, clear of the car
 NATIVE = (("label", 250, "xDrive", True, (24, 16), (0, 16), COLUMN),
           ("separator", 260, None, True, (24, 62), (0, 62), COLUMN),
           ("radiobutton", 230, "On", True, (24, 70), (0, 70), COLUMN),
           ("radiobutton", 231, "Off", True, (24, 120), (0, 120), COLUMN),
-          ("label", 220, None, False, (24, 196), (160, 16), (400, 420)),
-          ("label", 221, None, False, (24, 316), (0, 316), LINE))
+          ("label", 220, None, False, (24, 196), AWAY, COLUMN),
+          ("label", 221, None, False, (24, 316), AWAY, LINE),
+          ("label", 222, None, True, AWAY, (130, 16), (240, 240)))
 # the page's handlers for a press on each radio button
 PRESSES, HEIGHT = {230: 40, 231: 41}, 50
 

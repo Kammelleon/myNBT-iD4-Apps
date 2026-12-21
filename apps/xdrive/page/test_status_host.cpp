@@ -11,8 +11,10 @@ static void states() {
     // no torque at the front wheels is still all-wheel drive
     read(page, 1000, 1, 0x20);
     expect(page, 1000, Awd, "", On, Both);
+    assert(!strcmp(page.text(2), "AWD"));
     read(page, 2000, 0, 0xE8);
-    expect(page, 2000, Rwd, Reduced, Off, Rear);
+    expect(page, 2000, Rwd, "", Off, Rear);
+    assert(!strcmp(page.text(2), "RWD"));
     page.didReply(Target, 0x09C4280F, 3500);
     expect(page, 3900, "Checking...", "", Neither, Dark);
     read(page, 4000, 1, 0xE0);

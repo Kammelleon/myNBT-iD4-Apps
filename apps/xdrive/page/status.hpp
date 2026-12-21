@@ -17,8 +17,8 @@ public:
     unsigned first() const { return 200; }
     unsigned count() const { return 1; }
     unsigned firstText() const { return 220; }
-    unsigned texts() const { return 2; }
-    const char* text(unsigned i) const { return text_[i % 2]; }
+    unsigned texts() const { return 3; }
+    const char* text(unsigned i) const { return text_[i % 3]; }
     unsigned firstTick() const { return 230; }
     unsigned ticks() const { return 2; }
     bool tick(unsigned i) const { return tick_[i % 2]; }
@@ -74,7 +74,7 @@ public:
     void blank(unsigned* ids) {
         ids[0] = 55000;
         text_[0] = "No xDrive data.";
-        text_[1] = "";
+        text_[1] = text_[2] = "";
         tick_[0] = tick_[1] = false;
     }
 
@@ -97,14 +97,21 @@ private:
         }
     }
 
+    // beside the split screen, where only a short word fits
+    const char* brief(xdrive::Drive drive) const {
+        if (control_.busy()) return "Switching";
+        if (control_.armed()) return "Press again";
+        if (*control_.hint()) return "Not now";
+        return drive == xdrive::all_wheels ? "AWD" : drive == xdrive::rear_wheels ? "RWD" : "";
+    }
+
     void draw(const SportData& live, unsigned* ids) {
         using namespace xdrive;
         const Drive drive = data_.drive();
         ids[0] = drive == all_wheels ? 55002 : drive == rear_wheels ? 55001 : 55000;
         text_[0] = headline(live);
-        const bool reduced = control_.armed() || drive == rear_wheels;
-        text_[1] = control_.busy() ? "Stay in P." : *control_.hint() ? control_.hint() :
-                   reduced ? "Stability control may be reduced." : "";
+        text_[1] = control_.busy() ? "Stay in P." : control_.hint();
+        text_[2] = brief(drive);
         for (unsigned i = 0; i < 2; ++i) tick_[i] = data_.has(Function) && data_.value[Function] == 1 - i;
     }
 
@@ -112,7 +119,7 @@ private:
     xdrive::Control control_;
     uint64_t now_, entered_;
     bool moving_;
-    const char* text_[2];
+    const char* text_[3];
     bool tick_[2];
 };
 }

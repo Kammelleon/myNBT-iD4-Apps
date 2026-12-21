@@ -17,7 +17,8 @@ static void presses() {
     page.press(0, 21100);
     expect(page, 21110, Awd, "xDrive is already on.", On, Both);
     page.press(1, 21200);
-    expect(page, 21210, "Press Off again.", Reduced, On, Both);
+    expect(page, 21210, "Press Off again.", "", On, Both);
+    assert(!strcmp(page.text(2), "Press again"));
     // one press that iDrive reports twice confirms nothing
     page.press(1, 21300);
     assert(!page.task(21300));

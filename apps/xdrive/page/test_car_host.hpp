@@ -25,7 +25,7 @@ static void expect(XDrive& page, uint64_t ms, const char* headline, const char* 
         printf("%llu: %s | %s\n", static_cast<unsigned long long>(ms), page.text(0), page.text(1));
         abort();
     }
-    assert(page.count() == 1 && ids[0] == light && !ids[1] && page.texts() == 2);
+    assert(page.count() == 1 && ids[0] == light && !ids[1] && page.texts() == 3);
     assert(page.tick(0) == (function == On) && page.tick(1) == (function == Off));
 }
 
@@ -42,6 +42,5 @@ static void read(XDrive& page, uint64_t at, unsigned function, unsigned request)
     page.didReply(Target, 0x09C4000F | (request << 8), at);
 }
 
-static const char *const Awd = "All-wheel drive.", *const Rwd = "Rear-wheel drive.",
-                  *const Reduced = "Stability control may be reduced.";
+static const char *const Awd = "All-wheel drive.", *const Rwd = "Rear-wheel drive.";
 #endif

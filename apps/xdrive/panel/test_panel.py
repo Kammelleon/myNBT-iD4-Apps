@@ -35,19 +35,19 @@ def check():
     ids = [node.get("id") for node in nodes if node.tag != "property"]
     assert len(ids) == len(set(ids))
     models = {int(m.get("id")): int(m.get("imageId")) for m in tree.findall(".//imageIdModel")}
-    assert models.pop(240) == 59414 and models == {200: 55000}
+    assert models.pop(240) == 58876 and models == {200: 55000}
     # the car comes from the head unit, so it is the one model looked up outside the page's images
     assert [m.get("id") for m in tree.findall(".//imageIdModel[@preinst='true']")] == ["240"]
-    images[59414] = Image.new("RGBA", (554, 312))
-    assert check_places(tree, {200: 55000, 240: 59414}, images) == {200, 240}
+    images[58876] = Image.new("RGBA", (554, 312))
+    assert check_places(tree, {200: 55000, 240: 58876}, images) == {200, 240}
     order = [int(node.get("model")) for node in tree.findall(".//image")]
     assert order == [240, 200]
     components = tree.find(".//hmiState[@id='10']/components")
     native = [(c.tag, c.get("model")) for c in components if c.tag != "image"]
     # xDrive over iDrive's own separator with On and Off on top, the drive below in grey
     assert native == [("label", "250"), ("separator", None), ("radiobutton", "230"), ("radiobutton", "231"),
-                      ("label", "220"), ("label", "221")]
-    assert {m.get("id") for m in tree.findall(".//raDataModel")} >= {"220", "221"}
+                      ("label", "220"), ("label", "221"), ("label", "222")]
+    assert {m.get("id") for m in tree.findall(".//raDataModel")} >= {"220", "221", "222"}
     assert {m.get("id") for m in tree.findall(".//raBoolModel")} >= {"230", "231"}
     texts = {m.get("id"): m.get("textId") for m in tree.findall(".//textIdModel")}
     assert [texts[str(250 + i)] for i in range(3)] == ["3", "4", "5"]
@@ -56,7 +56,13 @@ def check():
             props = {p.get("id"): p.get("value") for p in node.find("properties").findall("property")}
             assert props["1"] == str(node.get("model") not in ("220", "221")).lower() and props["10"] in ("2", "50")
             assert props["2"] == str(node.tag == "radiobutton").lower() and props["3"] == "true"
+            # the two grey labels show only in the full layout, the short word only beside the split screen
+            places = [position(node, "20", layout) - 4 for layout in "01"]
+            away = [i == ("0" if node.get("model") == "222" else "1") for i in "01"] if node.tag == "label" else []
+            assert [x == split_screen.HIDDEN for x in places] == (away if node.get("model") != "250" and away else [False] * 2)
             for layout, right in (("0", 1024), ("1", split_screen.WIDTH)):
+                if places[int(layout)] == split_screen.HIDDEN:
+                    continue
                 assert 4 <= position(node, "20", layout) <= right + 4 - position(node, "9", layout)
     # a state with a toolbar would keep the knob away from the buttons
     assert not tree.findall(".//toolbarHmiState")
