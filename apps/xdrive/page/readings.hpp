@@ -18,6 +18,8 @@ struct Readings {
     bool has(unsigned i) const { return (present & (1u << i)) != 0; }
     bool identified() const { return (present & identities) == identities; }
     bool unidentifiable() const { return (refused & identities) != 0; }
+    unsigned index(unsigned i) const { return has(i) ? value[i] : 0; }
+    bool ruledOut() const { return xdrive::ruledOut(index(Dsc), index(Lmv), index(Egs)); }
     bool supported() const { return identified() && xdrive::supported(value[Dsc], value[Lmv], value[Egs]); }
 
     unsigned wanted() const {

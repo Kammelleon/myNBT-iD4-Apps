@@ -13,12 +13,16 @@ template<size_t size> bool listed(const unsigned (&units)[size], unsigned index)
 
 // DID F150 names the table BMW describes a unit with. Each of these has the same definition of what is used here:
 // DBE1 in DSC_01, DSC_20, DSC_25, DSC_10 and DSC_I1, 4002 and 4004 in LMV_01, DA27 in the five gearbox tables.
-inline bool supported(unsigned dsc, unsigned lmv, unsigned egs) {
+inline bool fits(unsigned dsc, unsigned lmv, unsigned egs, bool unread) {
     static const unsigned brakes[] = {0x0F1060, 0x0F1620, 0x0F1860, 0x0F18F0, 0x0F1970, 0x0F1BD0, 0x0F1C50,
                                       0x0F1CE0, 0x0F1F30};
     static const unsigned gearboxes[] = {0x0F1270, 0x0F14B0, 0x0F14B8, 0x0F1890, 0x0F1F20};
-    return listed(brakes, dsc) && lmv == 0x0F1480 && listed(gearboxes, egs);
+    return ((unread && !dsc) || listed(brakes, dsc)) && ((unread && !lmv) || lmv == 0x0F1480) &&
+           ((unread && !egs) || listed(gearboxes, egs));
 }
+inline bool supported(unsigned dsc, unsigned lmv, unsigned egs) { return fits(dsc, lmv, egs, false); }
+// one unit is enough to rule a car out; zero stands for a unit that has not answered
+inline bool ruledOut(unsigned dsc, unsigned lmv, unsigned egs) { return !fits(dsc, lmv, egs, true); }
 
 // a plug-in hybrid's gearbox: the car can be ready to drive with its engine off, which EME_F18 reports in DE00
 inline bool plugIn(unsigned egs) { return egs == 0x0F1F20; }

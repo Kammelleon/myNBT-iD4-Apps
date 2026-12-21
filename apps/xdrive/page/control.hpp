@@ -12,11 +12,13 @@ public:
     enum { deadline_ms = 5000, confirm_from_ms = 1000, confirm_to_ms = 10000, hint_ms = 15000 };
 
     Control() : armed_(0), hinted_(0), hint_(""), wanted_(false), start_(false), busy_(false),
-                cancelled_(false), kind_(none), id_(), until_(), args_(), claimed_(unclear) {}
+                cancelled_(false), kind_(none), id_(), until_(), args_(), claimed_(unclear),
+                doubt_(unclear) {}
 
     bool busy() const { return start_ || busy_; }
     bool armed() const { return armed_ != 0; }
-    const char* hint() const { return hint_; }
+    // a change nobody could confirm stays in doubt below any answer to a later press, until the readings settle it
+    const char* hint() const { return *hint_ || doubt_ == unclear ? hint_ : outcomeText("unconfirmed", true); }
     // the hint says why nothing changed, not that nothing had to
     bool refused() const { return kind_ == refusal || kind_ == waiting; }
 
@@ -24,8 +26,7 @@ public:
 
     void tick(uint64_t now) {
         if (expired(now)) armed_ = 0;
-        // a change nobody could confirm stays in doubt until the readings settle it
-        if (hinted_ && kind_ != doubt && now - hinted_ > hint_ms) say("", 0);
+        if (hinted_ && now - hinted_ > hint_ms) say("", 0);
     }
 
     // moving: a road speed above zero; a second press on Off counts only after a moment, so one press is never two
@@ -40,8 +41,8 @@ public:
         armed_ = 0;
         if (!car.supported()) {
             // the headline already tells that a car is not supported; the short word beside the split screen does not
-            const bool ended = car.identified() || car.unidentifiable();
-            say(car.identified() ? "" : ended || settled ? "A control unit did not answer." :
+            const bool ended = car.ruledOut() || car.unidentifiable();
+            say(car.ruledOut() ? "" : ended || settled ? "A control unit did not answer." :
                 "Wait for the check to finish.", now, ended ? refusal : waiting);
             return "not supported";
         }
@@ -57,6 +58,7 @@ public:
             return armed ? "too soon" : "asks again";
         }
         wanted_ = on;
+        doubt_ = unclear;
         start_ = true;
         cancelled_ = false;
         snprintf(id_, sizeof id_, "%llu", static_cast<unsigned long long>(now));
@@ -73,10 +75,9 @@ public:
     void disarm() { armed_ = 0; }
     // A hint goes when the readings overtake it. settled: they had the time to come.
     void check(const Readings& car, bool settled) {
-        const bool fits = car.drive() == claimed_;
+        if (car.complete() && car.drive() == doubt_) doubt_ = unclear;
         if ((kind_ == waiting && (car.identified() || car.unidentifiable())) ||
-            (kind_ == claim && (car.complete() ? !fits : settled)) || (kind_ == doubt && car.complete() && fits))
-            say("", 0);
+            (kind_ == claim && (car.complete() ? car.drive() != claimed_ : settled))) say("", 0);
     }
 
     // the arguments of the run a press asked for, once
@@ -100,15 +101,18 @@ public:
         busy_ = cancelled_ = false;
         claimed_ = wanted_ ? all_wheels : rear_wheels;
         const char* text = outcomeText(outcome, wanted_);
-        const bool written = !strcmp(outcome, "unconfirmed") || !strcmp(outcome, "none");
-        say(text, now, !*text ? none : !strcmp(outcome, "already") ? claim : written ? doubt : refusal);
+        if (!strcmp(outcome, "unconfirmed") || !strcmp(outcome, "none")) {
+            doubt_ = claimed_;
+            text = "";
+        }
+        say(text, now, !*text ? none : !strcmp(outcome, "already") ? claim : refusal);
         return outcome;
     }
 
 private:
     bool expired(uint64_t now) const { return armed_ && now - armed_ > confirm_to_ms; }
 
-    enum Kind { none, claim, doubt, refusal, waiting };
+    enum Kind { none, claim, refusal, waiting };
 
     void say(const char* text, uint64_t now, Kind kind = none) {
         kind_ = kind;
@@ -122,7 +126,7 @@ private:
     Kind kind_;
     char id_[24], until_[24];
     const char* args_[5];
-    Drive claimed_;
+    Drive claimed_, doubt_;
 };
 }
 #endif

@@ -88,7 +88,7 @@ private:
         const bool rpm = (live.valid & SPORT_RPM) != 0;
         if (control_.busy()) return "Switching...";
         if (control_.armed()) return "Press Off again.";
-        if (data_.identified() && !data_.supported()) return "Not supported in this car.";
+        if (data_.ruledOut()) return "Not supported in this car.";
         if (!data_.complete()) return settled(now_) ? "No xDrive data." : "Checking...";
         switch (data_.drive()) {
             case all_wheels: return "All-wheel drive.";
