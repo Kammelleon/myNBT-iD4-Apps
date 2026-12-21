@@ -8,6 +8,8 @@ namespace sport_page {
 namespace {
 // a reader that still waits for an answer ends after it; one that takes longer keeps the tunnel
 const unsigned handover_ms = 1500;
+// how long a start waits for iDrive to show the popup that tells of it
+const unsigned popup_ms = 1000;
 }
 
 void Page::configurePresses() {
@@ -44,6 +46,8 @@ bool Page::runTask(uint64_t now) {
     if (taskPhase_ == no_task) {
         // one that outlived the last visit has to go first
         if (alive(task_)) return true;
+        // a popup that does not show can mean that the page was left a moment ago
+        if (popup_.open && !popup_.shown && recent(now, popup_.since, popup_ms)) return false;
         taskArgs_ = screen_.task(now);
         if (!taskArgs_) return false;
         taskPhase_ = handing_over;

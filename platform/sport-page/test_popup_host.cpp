@@ -15,28 +15,11 @@ static uint64_t testTime() { return simulated_ms; }
 #include "platform/sport-page/popup.cpp"
 #include "platform/sport-page/settings.cpp"
 #undef now_ms
+#include "platform/sport-page/test_popup_panel_host.hpp"
 
 TEST_SPORT_FILES("popup.so", "test-popup");
 using namespace sport_page;
 using page_runtime::simulated_ms;
-
-struct Panel : Screen {
-    unsigned want, closed, visits, ready;
-    unsigned readings() const { return 0; }
-    unsigned first() const { return 32; }
-    unsigned count() const { return 1; }
-    unsigned image;
-    void select(const SportData&, unsigned* ids) { ids[0] = image; }
-    void blank(unsigned* ids) { ids[0] = 1; }
-    void enter() { ++visits; }
-    unsigned firstPopup() const { return 50; }
-    unsigned popups() const { return 2; }
-    unsigned popup() const { return want; }
-    unsigned firstButton(unsigned i) const { return i ? 0 : 57; }
-    void popupReady(unsigned i, uint64_t) { ready = i + 1; }
-    void popupClosed(unsigned i) { closed = i + 1, want = next; }
-    unsigned next;
-};
 
 static void step(unsigned times = 1) {
     for (; times; --times) simulated_ms += 150, bmw::dispatch();
@@ -137,6 +120,19 @@ int main() {
     bmw::setFocus(true);
     bmw::dispatch();
     covered(panel);
+    // a program starts only once the popup shows
+    panel.go = true;
+    panel.want = 1;
+    step(3);
+    assert(!tasks);
+    popup(52, true);
+    bmw::setFocus(false);
+    step();
+    assert(tasks == 1);
+    taskRunning = false;
+    popup(52, false);
+    bmw::setFocus(true);
+    step(2);
     // Back in the popup
     open(panel, 1, false);
     popup(52, false);
