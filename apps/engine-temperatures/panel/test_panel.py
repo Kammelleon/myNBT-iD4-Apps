@@ -14,19 +14,19 @@ from dial import BLADES, Dial
 from layout_check import check_places, position
 from slanted import FINE
 from band import Band
+from panel_preview import blades, previews
 
 PAYLOAD = ROOT / "build/engine-temperatures/page/payload"
 NAME = "Temperatures"
-FULL_ONLY = {200, *range(235, 242), *range(246, 257)}
-EMPTY = {200: 55000, 201: 55002, 245: 55168, 256: 55201}
+FULL_ONLY = {200, *range(235, 242)}
+EMPTY = {200: 55000, 201: 55002, 245: 55168}
 for first in (202, 208, 214):
     EMPTY.update({first+i: 55004+i*8 for i in range(6)})
 for first in (220, 225, 230):
     EMPTY.update({first+i: 55094 if i == 1 else 55095 for i in range(5)})
 EMPTY.update({235+i: 55052+i*8 for i in range(4)})
-for first, base, cells in ((239, 55120, 3), (242, 55144, 3), (246, 55172, 5)):
+for first, base, cells in ((239, 55120, 3), (242, 55144, 3)):
     EMPTY.update({first+i: base+(11 if i else 10) for i in range(cells)})
-EMPTY.update({251+i: 55196 for i in range(5)})
 
 
 def check_layout(images):
@@ -67,7 +67,7 @@ def check_blades(images, shape, base):
 
 
 def check_images(nodes, images):
-    assert set(images) == set(range(55000, 55202))
+    assert set(images) == set(range(55000, 55172))
     dial = Dial(230, sectors=6)
     check_blades(images, dial, 55004)
     check_blades(images, Band(250, 13, sectors=4), 55052)
@@ -79,11 +79,10 @@ def check_images(nodes, images):
             assert position(node, "21", layout) == 72 + top
         assert images[base].size == images[base+1].size == (width, 374)
         assert images[base].tobytes() != images[base+1].tobytes()
-    for base in (*range(55084, 55168, 12), 55172, 55185):
+    for base in range(55084, 55168, 12):
         assert len({images[base+i].tobytes() for i in range(12)}) == 12
         assert not images[base+11].getbbox()
-    assert all(images[i].getbbox() for i in (*range(55168, 55172), 55184, *range(55197, 55201)))
-    assert not images[55201].getbbox()
+    assert all(images[i].getbbox() for i in range(55168, 55172))
 
 
 def main():
@@ -95,6 +94,12 @@ def main():
         assert len(images) == len(db.namelist()) and all(im.mode == "RGBA" for im in images.values())
     nodes = check_layout(images)
     check_images(nodes, images)
+    shown = EMPTY | {221: 55095, 223: 55093, 224: 55090, 225: 55085, 226: 55084, 227: 55092,
+                     231: 55095, 233: 55092, 234: 55088, 239: 55128, 240: 55123, 242: 55152, 243: 55147, 245: 55170}
+    for model, lit in ((202, 17), (208, 20), (214, 13)):
+        blades(shown, model, 55004, 6, lit)
+    blades(shown, 235, 55052, 4, 10)
+    previews(PAYLOAD.parents[1], nodes, images, shown)
     print(len(images), "installed images verified")
 
 

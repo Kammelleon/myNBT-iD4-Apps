@@ -2,7 +2,7 @@
 # installed temperature images and their positions on the two screens
 from pathlib import Path
 
-from art import AIR, BARS, backdrop, label, states, units
+from art import AIR, BARS, backdrop, states, units
 from slanted import LIGHT, MARGIN, RED, cell, numerals
 from sport_panel import Panel as SportPanel
 import split_screen
@@ -19,16 +19,6 @@ class Panel(SportPanel):
     def digits(self, model, base, left, baseline, step):
         for i in range(3):
             self.place(model+i, base+(11 if i else 10), left+i*step-MARGIN, baseline-self.images[base].height+4)
-
-    def details(self):
-        self.add(55199, (label(c, 24, 32, 3) for c in "0123456789− :"))
-        self.add(55212, (label(c, 18, 22, 2) for c in "0123456789− +."))
-        self.add(55226, (label(c, 80, 22) for c in ("°C/min", "")))
-        self.add(55354, [label("°F/min", 80, 22)])
-        for i in range(5):
-            self.place(221+i, 55210 if i else 55209, 980-19*i, 240)
-            self.place(226+i, 55223, 542+13*i, 258)
-        self.place(231, 55227, 610, 258)
 
     def generate(self, target):
         self.add(55000, (backdrop(w, f) for w in (1024, split_screen.WIDTH) for f in (False, True)))
@@ -47,12 +37,11 @@ class Panel(SportPanel):
         self.split = False
         for i, bar in enumerate(BARS):
             self.band(bar, 202+6*i, 55010, 188, 42+122*i)
-            self.digits(232+4*i, 55100, 10, 92+122*i, cell(66))
-            self.place(235+4*i, 55136, 10+cell(66), 68+122*i)
+            self.digits(221+4*i, 55100, 10, 92+122*i, cell(66))
+            self.place(224+4*i, 55136, 10+cell(66), 68+122*i)
         self.move(range(202, 220), 0, 0)
-        self.move(range(232, 244), 0, 0)
+        self.move(range(221, 233), 0, 0)
         self.place(220, 55174, 764, 268)
-        self.digits(244, 55150, 930-cell(80), 104, -cell(80))
-        self.band(AIR, 247, 55058, 752, 126)
-        self.details()
+        self.digits(233, 55150, 930-cell(80), 104, -cell(80))
+        self.band(AIR, 236, 55058, 752, 126)
         return self.save(target)

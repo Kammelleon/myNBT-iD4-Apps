@@ -8,9 +8,9 @@ const page = ['<pluginApps>', 'text="Temperatures"', '<imageIdModel id="200" ima
   '<image id="300" model="200">', '</pluginApps>'];
 const ranges = description => {
   if (description.includes('<imageIdModel id="202" imageId="55004"'))
-    return [[55000, 55201]];
+    return [[55000, 55171]];
   if (description.includes('<imageIdModel id="202" imageId="55010"'))
-    return [[55000, 55003], [55010, 55097], [55100, 55141], [55150, 55177], [55199, 55227], [55354, 55354]];
+    return [[55000, 55003], [55010, 55097], [55100, 55141], [55150, 55177]];
   throw new InstallError(paths.NAME + ' description is not a Temperatures file');
 };
 

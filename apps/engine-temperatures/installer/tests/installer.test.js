@@ -32,7 +32,7 @@ async function setup(t) {
     '<imageIdModel id="200" imageId="55000"/>' +
     '<imageIdModel id="202" imageId="55004"/><image id="300" model="200"></image></pluginApp></pluginApps>');
   const images = {};
-  for (const [first, last] of [[55000, 55201]]) {
+  for (const [first, last] of [[55000, 55171]]) {
     for (let id = first; id <= last; ++id) images[id + '.png'] = Buffer.from('89504e470d0a1a0a', 'hex');
   }
   await fs.writeFile(join(root, IMAGES), zip(images));

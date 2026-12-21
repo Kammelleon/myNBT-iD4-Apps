@@ -28,11 +28,8 @@ int main() {
     choice.fahrenheit = true;
     v.units(choice);
     SportData d = {0, 0, 0, 96, 108, SPORT_COOLANT | SPORT_OIL};
-    for (unsigned i = 0; i <= 10; ++i) {
-        v.didReply(1, i == 10 ? 100 : 98, 1000+3000*i);
-        v.show(1000+3000*i, d);
-    }
-    assert(v.ids[0] == 55001 && v.ids[1] == 55003 && v.ids[56] == 55200 && v.ids[52] == 55197);
+    v.show(1000, d);
+    assert(v.ids[0] == 55001 && v.ids[1] == 55003);
     assert(v.ids[20] == 55086 && v.ids[21] == 55084 && v.ids[22] == 55089 && v.ids[4] == 55025);
     assert(v.ids[25] == 55086 && v.ids[26] == 55086 && v.ids[27] == 55090 && v.ids[45] == 55170);
     d.coolant = -40;
@@ -40,6 +37,6 @@ int main() {
     assert(v.ids[20] == 55118 && v.ids[21] == 55112 && v.ids[22] == 55108);
     v.units(units::metric_units());
     v.show(32000, d);
-    assert(v.ids[0] == 55000 && v.ids[1] == 55002 && v.ids[56] == 55199);
+    assert(v.ids[0] == 55000 && v.ids[1] == 55002);
     puts("Temperatures in Fahrenheit passed");
 }

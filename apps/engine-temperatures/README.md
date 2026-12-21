@@ -18,19 +18,15 @@ Numbers remain visible outside the scale if they pass the range check. iDrive se
 | Gearbox oil | ECU 0x18, DID DA12, signed big-endian word − 48 | −40 to 180 | 40–160 | 121 |
 | Charge air | ECU 0x12, DID 580F, byte × 0.75 − 48 | −40 to 143 | 0–90 | 65 |
 
-Coolant, oil and gearbox oil each have a 36-blade dial. The number is light blue below 79 °C, white when
-ready and red at the threshold in the table. Charge air has a thin 24-blade bar and turns red at 65 °C.
+Coolant, oil and gearbox oil each have a 36-blade dial or bar. The number is light blue below 79 °C, white when
+ready and red at the threshold in the table. Charge air has a thin bar and turns red at 65 °C.
 The blades round to the nearest step on the Celsius scale, including when the page shows Fahrenheit.
 
 ENGINE combines coolant and oil. Either red reading takes precedence. Otherwise both readings must be present
-and both must reach 79 °C for READY. WARM-UP measures minutes and seconds from the first observed warming
-pair to the end of warming on this visit. A missing pair resets it. Opening the page already warm leaves a
-dash, as does a duration over 99:59. This measurement starts with the observed samples, independent of ignition.
-While the gearbox is warming, a signed rate in °C/min or °F/min appears after 30 seconds of continuous readings. It uses
-successive sample windows of at least 30 seconds and hides rates outside ±99.9 displayed degrees per minute.
+and both must reach 79 °C for READY.
 
-In split screen the charge air number and ENGINE sit below the three dials. The charge air bar,
-warm-up time and gearbox rate are hidden.
+In split screen the dial layout keeps charge air and ENGINE below the dials. The bar layout shows the three
+main temperatures only.
 
 ## Data and verification
 

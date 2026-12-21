@@ -10,12 +10,14 @@
 #endif
 #include "apps/engine-temperatures/page/channels.hpp"
 #include "apps/engine-temperatures/home.h"
+
 namespace sport_page {
 class Temperatures : public Screen {
     struct Reply {
         uint64_t stamp, logged_ms;
         int logged_c;
         bool rejected, seen_rejection;
+
         void record(unsigned did, unsigned raw, uint64_t ms, int degrees, bool valid) {
             const bool first = !stamp || (!valid && !seen_rejection);
             stamp = ms;
@@ -35,36 +37,9 @@ class Temperatures : public Screen {
     enum { rejectedRetryMs = 8000 };
     Reply replies[2];
     TempChannels channels;
-    Sample samples[2], baseline;
+    Sample samples[2];
     unsigned refused;
-    uint64_t now_ms, cold_ms;
-    int warm_seconds, rate;
     bool fahrenheit;
-    void gearboxRate(const Sample& current) {
-        if (!current.stamp || !baseline.stamp) {
-            baseline = current;
-            rate = 1000;
-            return;
-        }
-        const uint64_t elapsed_ms = current.stamp - baseline.stamp;
-        if (elapsed_ms < 30000) return;
-        const int change = (current.value - baseline.value) * 600000;
-        const int half = int(elapsed_ms / 2);
-        rate = (change + (change < 0 ? -half : half)) / int(elapsed_ms);
-        baseline = current;
-    }
-    void warmUp(ThermalPanel::State state) {
-        if (state == ThermalPanel::missing) {
-            cold_ms = 0;
-            warm_seconds = -1;
-        } else if (state == ThermalPanel::warming) {
-            if (!cold_ms) cold_ms = now_ms;
-            warm_seconds = -1;
-        } else if (cold_ms) {
-            warm_seconds = int((now_ms - cold_ms) / 1000);
-            cold_ms = 0;
-        }
-    }
 
 public:
     Temperatures() : fahrenheit(false) { enter(); }
@@ -77,9 +52,6 @@ public:
         refused = channels.absent();
         replies[0] = replies[1] = Reply();
         samples[0] = samples[1] = Sample();
-        gearboxRate(Sample());
-        now_ms = cold_ms = 0;
-        warm_seconds = -1;
     }
 
     void units(const units::Choice& choice) { fahrenheit = choice.fahrenheit; }
@@ -101,7 +73,6 @@ public:
         if (i > 1) return;
         refused |= 1u << i;
         samples[i] = Sample();
-        if (i) gearboxRate(Sample());
         char message[32];
         snprintf(message, sizeof message, "%04X refused", channels.did(i));
         note(message);
@@ -114,35 +85,25 @@ public:
         const bool valid = stamp && fits && degrees >= -40 && degrees <= (i ? 180 : 143);
         replies[i].record(channels.did(i), raw, stamp, degrees, valid);
         Sample value = {stamp, degrees};
-        if (i && !recent(stamp, samples[i].stamp, 6001)) gearboxRate(Sample());
         samples[i] = valid ? value : Sample();
-        if (i) gearboxRate(samples[i]);
     }
 
     void expire(uint64_t now) {
-        now_ms = now;
         for (unsigned i = 0; i < 2; ++i)
             if (!recent(now, samples[i].stamp, 6001)) samples[i] = Sample();
-        if (!samples[1].stamp) gearboxRate(Sample());
     }
 
     void select(const SportData& data, unsigned* ids) {
         ThermalPanel panel(fahrenheit);
-        ThermalPanel::State warm_up = ThermalPanel::missing;
-        panel.engine(data, &warm_up);
-        warmUp((data.valid & readings()) == readings() ? warm_up : ThermalPanel::missing);
-        panel.clockDigits(warm_seconds);
+        panel.engine(data);
         panel.diagnostics(samples[0], samples[1]);
-        panel.trend(samples[1].value < 79 ? rate : 1000);
         copy(panel, ids);
     }
 
     void blank(unsigned* ids) {
         ThermalPanel panel(fahrenheit);
         panel.engine(SportData());
-        panel.clockDigits(-1);
         panel.diagnostics(Sample(), Sample());
-        panel.trend(1000);
         copy(panel, ids);
     }
 };

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# the temperature dials, charge air band and warm-up readings
+# the temperature dials, charge air band and engine state
 from pathlib import Path
 
 from PIL import Image
@@ -39,7 +39,6 @@ def backdrop(width, pitch, unit):
         air = (0, 30, 60, 90) if unit == "°C" else (32, 86, 140, 194)
         image.alpha_composite(AIR.numbers([(str(n), i/3) for i, n in enumerate(air)], 16), (756, 179))
         caption(image, "ENGINE", 764, 262, 22)
-        caption(image, "WARM-UP", 764, 356, 18)
     return flat(image, 128)
 
 
@@ -47,14 +46,6 @@ def symbol(text, width, size, color=WHITE):
     image = Image.new("RGBA", (width, size))
     write(image, text, 2, size-4, size, color, "Bold")
     return flat(image)
-
-
-def symbols(size, extra):
-    yield from numerals(size)
-    for char in extra:
-        image = Image.new("RGBA", (cell(size) + 2*MARGIN, round(size * .82)))
-        write(image, char, image.width/2-1, image.height-4, size, WHITE, "Bold", anchor="m")
-        yield flat(image)
 
 
 class Panel(SportPanel):
@@ -66,8 +57,8 @@ class Panel(SportPanel):
             left, top, _, _ = shape.box(i)
             self.place(model+i, base+i*STATES, x+left, y+top)
 
-    def digits(self, model, base, size, right, baseline, count=3):
-        for i in range(count):
+    def digits(self, model, base, size, right, baseline):
+        for i in range(3):
             left = right - cell(size)*(i+1) - MARGIN
             self.place(model+i, base+(11 if i else 10), left, baseline-self.images[base].height+4)
 
@@ -91,9 +82,6 @@ class Panel(SportPanel):
         self.add(55108, numerals(60, LIGHT))
         self.add(55168, (symbol(t, 232, 52, RED if t == "TOO HOT" else WHITE)
                          for t in ("−", "WARMING", "READY", "TOO HOT")))
-        self.add(55172, symbols(30, ":"))
-        self.add(55185, symbols(24, "+."))
-        self.add(55199, (symbol(unit, 90, 24) for unit in ("°C/MIN", "°F/MIN", "")))
         self.place(200, 55000, 0, 0)
         self.split = True
         self.place(201, 55002, 0, 0)
@@ -105,8 +93,4 @@ class Panel(SportPanel):
         self.sectors(235, 55052, AIR, 756, 162)
         self.digits(239, 55120, 76, 930, 140)
         self.place(245, 55168, 762, 270)
-        self.digits(246, 55172, 30, 991, 356, 5)
-        for i in range(5):
-            self.place(251+i, 55196, 523+i*cell(24), 343-self.images[55185].height)
-        self.place(256, 55201, 535+5*cell(24), 319)
         return self.save(target)

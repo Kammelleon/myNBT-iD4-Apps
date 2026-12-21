@@ -24,12 +24,12 @@ struct View : Temperatures {
 static void engineFeed() {
     Sample fields[5] = {};
     View v;
-    assert(v.first() == 200 && v.count() == 57 && v.readings() == (SPORT_COOLANT | SPORT_OIL));
+    assert(v.first() == 200 && v.count() == 46 && v.readings() == (SPORT_COOLANT | SPORT_OIL));
     assert(cds::accept(coolant, "{\"temperature\":{\"engine\":96,\"oil\":108}}", fields, 1000));
     v.show(5999, display(fields, 5999));
     assert(v.ids[23] == 55093 && v.ids[24] == 55090 && v.ids[4] == 55025 && v.ids[5] == 55028);
     assert(v.ids[25] == 55085 && v.ids[26] == 55084 && v.ids[27] == 55092 && v.ids[11] == 55030);
-    assert(v.ids[45] == 55170 && v.ids[46] == 55182);
+    assert(v.ids[45] == 55170);
     v.show(6000, display(fields, 6000));
     v.empty();
     assert(cds::accept(coolant, "{\"temperature\":{\"oil\":200,\"engine\":-40}}", fields, 6001));
@@ -102,37 +102,26 @@ static void ranges() {
     assert(v.wantedDids(10000) == 3);
 }
 
-static void warmUp() {
+static void warnings() {
     View v;
     SportData d = {0, 0, 0, 78, 79, SPORT_COOLANT | SPORT_OIL};
-    for (unsigned i = 0; i <= 10; ++i) {
-        v.didReply(1, i == 10 ? 100 : 98, 1000+3000*i);
-        v.show(1000+3000*i, d);
-    }
-    assert(v.ids[45] == 55169 && v.ids[52] == 55197 && v.ids[53] == 55189 && v.ids[56] == 55199);
+    v.show(1000, d);
+    assert(v.ids[45] == 55169);
     d.coolant = 79;
-    v.show(32000, d);
-    assert(v.ids[46] == 55173 && v.ids[47] == 55175 && v.ids[48] == 55184 && v.ids[49] == 55172);
+    v.show(2000, d);
+    assert(v.ids[45] == 55170);
     d.coolant = 118;
     d.oil = 151;
-    v.didReply(1, 169, 33000);
-    v.show(33000, d);
+    v.didReply(1, 169, 3000);
+    v.show(3000, d);
     assert(v.ids[20] == 55097 && v.ids[25] == 55097 && v.ids[30] == 55097 && v.ids[45] == 55171);
-    assert(v.ids[56] == 55201);
-    v.enter();
-    d.coolant = 78;
-    d.oil = 79;
-    v.show(34000, d);
-    d.coolant = 118;
+    d.oil = 76;
+    v.show(4000, d);
+    assert(v.ids[45] == 55171);
     d.valid = SPORT_COOLANT;
-    v.show(95000, d);
-    assert(v.ids[45] == 55171 && v.ids[46] == 55182);
-    d.valid |= SPORT_OIL;
-    v.show(96000, d);
-    assert(v.ids[46] == 55182);
+    v.show(5000, d);
+    assert(v.ids[45] == 55171);
 }
-
-#include "apps/engine-temperatures/page/test_hot_water.hpp"
 
 int main() {
     assert(sport::channelCount == 2);
@@ -142,7 +131,6 @@ int main() {
     engineFeed();
     diagnostics();
     ranges();
-    warmUp();
-    hotWater();
+    warnings();
     puts("Temperatures screen passed");
 }
