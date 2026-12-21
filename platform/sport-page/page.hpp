@@ -38,12 +38,21 @@ private:
         unsigned heard;  // since the last summary
         bool logged, silent, quiet;
     };
+    struct Press {
+        Page* page;
+        unsigned index;
+    };
     struct UnitChoice {
         Page* page;
         units::Mode mode;
     };
     static bool focus(void*, const bmw::Parcel&);
     static bool chooseUnits(void*, const bmw::Parcel&);
+    static bool pressed(void*, const bmw::Parcel&);
+    void configurePresses();
+    bool runTask(uint64_t);
+    bool endTask(uint64_t, const char* why, bool ran);
+    void dropTask();
     static bool settingsFocus(void*, const bmw::Parcel&);
     void configureUnits();
     void receiveUnits(const char*);
@@ -88,6 +97,7 @@ private:
     Subscription routes_[capacity];
     unsigned routeCount_, unitRoute_;
     UnitChoice unitChoices_[units::modes];
+    Press presses_[max_presses];
     units::Mode unitMode_;
     units::Car car_;
     units::Choice units_;
@@ -110,6 +120,11 @@ private:
     unsigned visits_, valid_, changes_, asks_, timeouts_;
     uint64_t created_, entered_, firstQuery_, firstShown_, readerAsked_, focusedSince_;
     pid_t reader_;
+    // the screen's program: waiting for the reader to finish, then running
+    enum { no_task, handing_over, task_runs } taskPhase_;
+    const char* const* taskArgs_;
+    uint64_t taskSince_;
+    pid_t task_;
 };
 }
 #endif

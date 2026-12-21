@@ -7,7 +7,7 @@
 #include <stdint.h>
 
 namespace sport_page {
-enum { max_images = 60, max_feeds = 8, max_texts = 4, text_size = 48 };
+enum { max_images = 60, max_feeds = 8, max_texts = 4, max_presses = 4, text_size = 48 };
 
 struct Feed {
     const char* property;
@@ -47,6 +47,15 @@ public:
     virtual unsigned firstTick() const { return 0; }
     virtual unsigned ticks() const { return 0; }
     virtual bool tick(unsigned) const { return false; }
+    // the raActions of buttons the driver can press, from firstPress() on
+    virtual unsigned firstPress() const { return 0; }
+    virtual unsigned presses() const { return 0; }
+    virtual void press(unsigned, uint64_t) {}
+    // the path and arguments, once, of a program that takes the tunnel over from the reader until it ends;
+    // ran is false when it was cancelled before or the reader did not let go
+    virtual const char* const* task(uint64_t) { return 0; }
+    virtual bool cancelTask() const { return false; }
+    virtual void taskEnded(uint64_t, bool ran) { (void)ran; }
 
 protected:
     ~Screen() {}

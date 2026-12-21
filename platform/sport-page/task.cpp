@@ -1,0 +1,80 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// the driver's presses and the one program of a screen that takes the diagnostic tunnel over from the reader
+#include "platform/sport-page/page.hpp"
+#include "platform/sport-page/launch.hpp"
+
+namespace sport_page {
+namespace {
+// a reader that still waits for an answer ends after it; one that takes longer keeps the tunnel
+const unsigned handover_ms = 1500;
+}
+
+void Page::configurePresses() {
+    for (unsigned i = 0; i < screen_.presses() && i < max_presses; ++i) {
+        presses_[i].page = this;
+        presses_[i].index = i;
+        const bmw::FocusHandler press = {&presses_[i], pressed};
+        addHandler(screen_.firstPress() + i, press);
+    }
+}
+
+// iDrive ticks a pressed radio button by itself, so the page's own ticks are sent again
+bool Page::pressed(void* object, const bmw::Parcel&) {
+    const Press& press = *static_cast<Press*>(object);
+    Page& p = *press.page;
+    pthread_mutex_lock(&p.lock_);
+    const uint64_t now = page_runtime::now_ms();
+    const bool live = now && p.shown_ && p.started_ && !p.closing_ && !p.failed_;
+    if (live) p.screen_.press(press.index, now);
+    for (unsigned i = 0; i < max_texts; ++i) p.ticks_[i] = 0;
+    pthread_mutex_unlock(&p.lock_);
+    return live;
+}
+
+// under the page lock; true while the reader must stay quiet
+bool Page::runTask(uint64_t now) {
+    if (taskPhase_ == no_task) {
+        // one that outlived the last visit has to go first
+        if (alive(task_)) return true;
+        taskArgs_ = screen_.task(now);
+        if (!taskArgs_) return false;
+        taskPhase_ = handing_over;
+        taskSince_ = now;
+        if (alive(reader_)) end(reader_);
+    }
+    if (taskPhase_ == handing_over) {
+        const bool reading = alive(reader_), wait = reading && recent(now, taskSince_, handover_ms);
+        if (wait && !screen_.cancelTask()) return true;
+        if (reading || screen_.cancelTask())
+            return endTask(now, reading ? "task given up, reader busy" : "task cancelled", false);
+        watch_.call("task start", 0);
+        task_ = launch(taskArgs_);
+        watch_.returned();
+        if (task_ < 1) return endTask(now, "task not started", false);
+        note("task started");
+        taskPhase_ = task_runs;
+    }
+    if (!alive(task_)) return endTask(now, "task ended", true);
+    if (screen_.cancelTask()) end(task_);
+    return true;
+}
+
+// the reader starts again at once and may ask everything again
+bool Page::endTask(uint64_t now, const char* why, bool ran) {
+    taskPhase_ = no_task;
+    task_ = 0;
+    readerStarts_ = 0;
+    readerAsked_ = 0;
+    didVisit_ = DidVisit();
+    entered_ = now;
+    note(why);
+    screen_.taskEnded(now, ran);
+    return true;
+}
+
+// the visit is over: a program that has not started never does, and a running one is asked to stop
+void Page::dropTask() {
+    if (taskPhase_ == task_runs) end(task_);
+    taskPhase_ = no_task;
+}
+}

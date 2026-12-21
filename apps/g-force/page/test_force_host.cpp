@@ -13,6 +13,7 @@ static uint64_t testTime() { return simulated_ms; }
 #include "platform/sport-page/subscriptions.cpp"
 #include "platform/sport-page/reports.cpp"
 #include "platform/sport-page/tick.cpp"
+#include "platform/sport-page/task.cpp"
 #include "platform/sport-page/settings.cpp"
 #undef now_ms
 
@@ -138,7 +139,6 @@ static void lifecycle() {
     assert(!readers && !bmw::calls && !present(files.want));
     page.close();
 }
-
 int main() {
     char dir[] = "force-XXXXXX";
     assert(mkdtemp(dir) && !chdir(dir));

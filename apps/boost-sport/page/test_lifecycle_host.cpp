@@ -7,6 +7,7 @@
 #include "platform/sport-page/subscriptions.cpp"
 #include "platform/sport-page/reports.cpp"
 #include "platform/sport-page/tick.cpp"
+#include "platform/sport-page/task.cpp"
 #include "platform/sport-page/settings.cpp"
 
 using namespace sport_page;

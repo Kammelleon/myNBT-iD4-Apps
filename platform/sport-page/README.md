@@ -29,6 +29,13 @@ Return a contiguous model range with `first()` and `count()`. Fill every slot of
 Return the path of a short program from `program()` to have the page start it once per visit, after the first panel.
 Its messages go to the reader log. Name it under `programs` in `sportPaths`, so Apps Manager checks and installs it.
 
+A screen with buttons names their raActions with `firstPress()` and `presses()` and gets each press in `press()`. When a
+press needs a program that uses the diagnostic tunnel itself, `task()` returns its path and arguments once. The page
+then ends the reader, starts the program when the reader is gone and calls `taskEnded()` when the program is; only then
+does the reader start again. `taskEnded()` gets false when the program did not run: `cancelTask()` said so before, or the
+reader kept the tunnel for more than 1.5 s. A running program gets SIGTERM when `cancelTask()` says so, the visit ends or
+the page fails.
+
 Return pointers to stable `Feed` entries from `feed(i)`, starting at zero and ending at null or eight entries.
 Use distinct additional property names. For example, `{"sensors.fuel", 700, 900, true}` requests 700 ms
 notifications, a GET after 900 ms of quiet and first-text logging. Subscriptions start on a live tick at least

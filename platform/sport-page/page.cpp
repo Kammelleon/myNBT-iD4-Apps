@@ -14,7 +14,7 @@ Page::Page(bmw::IDispatcher& d, const char* name, const bmw::Bundle& params, con
       wakeup_(wake, this), proofClock_(proofDue, this), notice_(*this, note),
       watch_(note, &page_runtime::now_ms),
       install_(installed()),
-      routes_(), routeCount_(builtins), unitRoute_(capacity), unitChoices_(),
+      routes_(), routeCount_(builtins), unitRoute_(capacity), unitChoices_(), presses_(),
       unitMode_(units::automatic), car_(), units_(units::metric_units()), permission_(), didVisit_(), samples_(),
       focused_(false), shown_(false), pending_(false), closing_(false), started_(false), failed_(false),
       hasImage_(false),
@@ -25,7 +25,8 @@ Page::Page(bmw::IDispatcher& d, const char* name, const bmw::Bundle& params, con
       faults_(0), readerStarts_(0), proofTries_(0), proofAsks_(0),
       visits_(0), valid_(0), changes_(0), asks_(0), timeouts_(0),
       created_(page_runtime::now_ms()), entered_(0),
-      firstQuery_(0), firstShown_(0), readerAsked_(0), focusedSince_(0), reader_(0) {
+      firstQuery_(0), firstShown_(0), readerAsked_(0), focusedSince_(0), reader_(0),
+      taskPhase_(no_task), taskArgs_(0), taskSince_(0), task_(0) {
     screen_.blank(images_);
     pthread_mutex_init(&lock_, 0);
     pthread_mutex_init(&cds_lock_, 0);
@@ -33,6 +34,7 @@ Page::Page(bmw::IDispatcher& d, const char* name, const bmw::Bundle& params, con
     bmw::FocusHandler state = {this, focus}, flag = {this, refresh};
     addHandler(10, 1, state);
     addHandler(21, flag);
+    configurePresses();
     configureUnits();
 }
 

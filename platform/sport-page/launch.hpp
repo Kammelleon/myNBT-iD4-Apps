@@ -7,13 +7,19 @@
 
 namespace sport_page {
 // nbt_log takes the lines out of the reader's log and keeps it small
-inline pid_t launch(const char* program) {
-    const char* const args[] = {program, 0};
+inline pid_t launch(const char* const* args) {
     const int fd = open(files.reader_log, O_WRONLY | O_CREAT | O_APPEND, 0600);
     if (fd < 0) return -1;
     const pid_t pid = page_runtime::run_program(args, fd);
     close(fd);
     return pid;
+}
+inline pid_t launch(const char* program) {
+    const char* const args[] = {program, 0};
+    return launch(args);
+}
+inline void end(pid_t pid) {
+    if (pid > 1) kill(pid, SIGTERM);
 }
 inline bool alive(pid_t pid) {
     return pid > 1 && kill(pid, 0) == 0;

@@ -82,7 +82,7 @@ bool Page::update(uint64_t now) {
     const unsigned wanted = (readings_ & (SPORT_RPM | SPORT_KMH)) | ((readings_ & (SPORT_COOLANT | SPORT_OIL)) >> 1);
     didVisit_.wanted = screen_.wantedDids(now) & 0xFFFFu;
     didVisit_.notify(screen_);
-    requestReader(now, didVisit_.wanted | (mask & wanted));
+    requestReader(now, runTask(now) ? 0 : didVisit_.wanted | (mask & wanted));
     return true;
 }
 

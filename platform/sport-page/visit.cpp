@@ -8,6 +8,7 @@ void Page::fail(const char* reason) {
     failed_ = true;
     shown_ = false;
     ++faults_;
+    dropTask();
     watch_.leave();
     char text[96];
     snprintf(text, sizeof text, "page stopped, fault %u: %s", faults_, reason);
@@ -20,6 +21,7 @@ void Page::leave() {
     if (!failed_) reportSilence();
     for (unsigned i = 0; i < routeCount_; ++i) routes_[i].poll.blur();
     visitPending_ = started_ = false;
+    dropTask();
     finishDrawing();
 }
 
