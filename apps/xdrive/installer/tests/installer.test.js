@@ -158,12 +158,16 @@ test('xDrive stays installed while it is off, and an answer that is missing hold
   for (let i = 0; i < 2; ++i) await assert.rejects(remove(), /Close it in iDrive/);
   for (const silent of [record(0, 8), { code: 8, stdout: Buffer.alloc(0) }, record(2), { code: 0, stdout: Buffer.from('S3 0 1 1\n') }]) {
     answer = silent;
-    if (!lines.includes('The state of xDrive is still unknown. Uninstalling as asked.')) await assert.rejects(remove(), /Turn the ignition on and uninstall again/);
+    await assert.rejects(remove(), /Turn the ignition on and uninstall again/);
     await remove();
   }
-  // Off still counts after an answer was missing
+  // Off takes back what a missing answer allowed
+  answer = { code: 8, stdout: Buffer.alloc(0) };
+  await assert.rejects(remove(), /Turn the ignition on/);
   answer = record(0);
   await assert.rejects(remove(), /xDrive is off/);
+  answer = record(0, 8);
+  await assert.rejects(remove(), /Turn the ignition on/);
   assert.ok(lines.includes('nbt_sport: nbt_sport reader lock_failed'));
   await fs.access(join(directory, MANIFEST));
 });

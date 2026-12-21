@@ -30,6 +30,8 @@ async function beforeRemoval(nbt, log) {
   log('Reading whether xDrive is on ...');
   const { code, stdout, stderr } = await nbt.transport.execute(COMMAND, NO_INPUT);
   for (const line of stderr?.toString('latin1').split('\n').filter(Boolean).slice(-20) ?? []) log('nbt_sport: ' + line.trim());
+  // the permission counts for one attempt
+  const asked = unread.delete(nbt.transport);
   const state = code === 0 ? parseFunction(stdout.toString('latin1')) : null;
   if (state === 'on') return log('xDrive is on.');
   if (state === 'off') {
@@ -38,7 +40,7 @@ async function beforeRemoval(nbt, log) {
   if (code === LOCKED) {
     throw new InstallError('xDrive not read: a page is reading the car right now. Close it in iDrive and uninstall again.');
   }
-  if (unread.has(nbt.transport)) return log('The state of xDrive is still unknown. Uninstalling as asked.');
+  if (asked) return log('The state of xDrive is still unknown. Uninstalling as asked.');
   unread.add(nbt.transport);
   throw new InstallError('xDrive not read: the car gave no clear answer. Turn the ignition on and uninstall again. ' +
     'The next Uninstall removes the app even without an answer.');
