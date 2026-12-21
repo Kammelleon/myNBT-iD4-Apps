@@ -3,14 +3,14 @@
 #ifndef APPS_BOOST_SPORT_PAGE_MODELS_HPP
 #define APPS_BOOST_SPORT_PAGE_MODELS_HPP
 #include "platform/sport-page/convert.hpp"
+#include "platform/sport-page/dial.hpp"
 #include "platform/sport-page/images.hpp"
 #include "platform/sport-page/units.hpp"
 #include "platform/sport-reader/sport-reader.h"
 
 namespace sport_page {
 struct Scales {
-    unsigned rpm, nm, rpmLabel, nmLabel;  // labels in the full layout, 313 ids before those in split screen
-    unsigned nmIndex;
+    unsigned rpm, nm, rpmLabel, nmLabel;  // the numbers on each dial; those in lb-ft come 8 ids after Nm
 
     bool select(unsigned r, unsigned t) {
         const unsigned limits[] = {500, 600, 640, 700, 750, 800, 900, 1000};
@@ -19,45 +19,45 @@ struct Scales {
             if (limits[i] != t) continue;
             rpm = r;
             nm = t;
-            rpmLabel = 55160 + (r - 6000) / 1000;
-            nmLabel = 55164 + i;
-            nmIndex = i;
+            rpmLabel = 55100 + (r - 6000) / 1000;
+            nmLabel = 55104 + i;
             return true;
         }
         return false;
     }
 };
 
-// backdrops for each mix of speed and temperature units; the torque unit has its own captions and scales
-struct Models : ImageSet<31, 61> {
-    static unsigned temperature(int value, bool valid, int red) {
-        if (!valid || value <= 40) return 55200;
-        const unsigned band = value >= red ? 2 : value >= 80 ? 1 : 0;
-        return 55200 + 33 * band + level(value - 40, 120, 32);
+// backdrops for each mix of speed and temperature units; the torque unit has its own caption and numbers
+struct Models : ImageSet<31, 85> {
+    enum { coolant_red = 117, oil_red = 150, red_glyphs = 15 };
+
+    // the same sector images serve both dials
+    void ring(unsigned model, unsigned lit) {
+        for (unsigned i = 0; i < dial::sectors; ++i) at(model + i) = dial::image(55010, i, lit);
+    }
+
+    void temperature(unsigned model, int celsius, bool valid, int red, bool fahrenheit) {
+        const unsigned base = 55175 + (valid && celsius >= red ? red_glyphs : 0);
+        centered(model, base, 3, fahrenheit ? units::fahrenheit(celsius) : celsius, valid);
     }
 
     void select(const SportData& d, const Scales& scales, const units::Choice& unit) {
         const unsigned look = unit.miles + 2 * unit.fahrenheit;
-        at(31) = look ? 55499 + look : 55000;
-        at(61) = look ? 55502 + look : 55400;
-        number(32, 55001, 4, d.rpm, d.valid & SPORT_RPM, 49);
-        number(36, 55017, 3, unit.miles ? units::mph(d.kmh) : d.kmh, d.valid & SPORT_KMH);
-        number(39, 55029, 4, unit.pound_feet ? units::pound_feet(d.nm) : d.nm, d.valid & SPORT_NM, 50);
-        if (unit.pound_feet) at(50) += 55506 - 55041;
-        const bool f = unit.fahrenheit;
-        number(43, 55045, 3, f ? units::fahrenheit(d.coolant) : d.coolant, d.valid & SPORT_COOLANT);
-        number(46, 55045, 3, f ? units::fahrenheit(d.oil) : d.oil, d.valid & SPORT_OIL);
-        at(51) = 55100 + level(d.valid & SPORT_RPM ? d.rpm : 0, scales.rpm, 40);
-        at(52) = 55300 + level(d.valid & SPORT_NM ? d.nm : 0, scales.nm, 30);
-        at(53) = temperature(d.coolant, d.valid & SPORT_COOLANT, 117);
-        at(54) = temperature(d.oil, d.valid & SPORT_OIL, 150);
-        at(55) = scales.rpmLabel;
-        at(56) = unit.pound_feet ? 55510 + scales.nmIndex : scales.nmLabel;
-        // the shorter tracks and scales beside the split screen
-        at(57) = at(51) + 301;
-        at(58) = at(52) + 142;
-        at(59) = scales.rpmLabel + 313;
-        at(60) = unit.pound_feet ? 55518 + scales.nmIndex : scales.nmLabel + 313;
+        const bool rpm = d.valid & SPORT_RPM, nm = d.valid & SPORT_NM, kmh = d.valid & SPORT_KMH;
+        at(31) = 55000 + look;
+        at(32) = 55004 + look;
+        ring(33, level(rpm ? d.rpm : 0, scales.rpm, dial::count));
+        ring(41, level(nm ? d.nm : 0, scales.nm, dial::count));
+        at(49) = scales.rpmLabel;
+        at(50) = scales.nmLabel + 8 * unit.pound_feet;
+        at(51) = 55120 + unit.pound_feet;
+        centered(52, 55130, 4, d.rpm, rpm);
+        centered(59, 55130, 4, unit.pound_feet ? units::pound_feet(d.nm) : d.nm, nm);
+        const int speed = unit.miles ? units::mph(d.kmh) : d.kmh;
+        centered(66, 55145, 3, speed, kmh);
+        centered(71, 55160, 3, speed, kmh);
+        temperature(76, d.coolant, d.valid & SPORT_COOLANT, coolant_red, unit.fahrenheit);
+        temperature(81, d.oil, d.valid & SPORT_OIL, oil_red, unit.fahrenheit);
     }
 };
 }

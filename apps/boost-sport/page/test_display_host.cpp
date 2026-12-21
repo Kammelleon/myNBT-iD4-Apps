@@ -1,62 +1,91 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// exercise glyph positions, missing data, scale selection and saturated bars
+// exercise centered numbers, missing data, scale selection, units and the sectors of both dials
 #include "apps/boost-sport/page/models.hpp"
 #include <assert.h>
 
-// the same readings in mph, lb-ft and Fahrenheit; bars and warnings keep their metric limits
-static void imperial(sport_page::Models& m, sport_page::Scales& scales) {
+using sport_page::Models;
+using sport_page::Scales;
+
+// the glyphs of one number in both of its rows, 11 for a blank and 10 for a minus sign
+static void shows(Models& m, unsigned model, unsigned base, unsigned cells, const char* wide, const char* narrow) {
+    for (unsigned i = 0; i < 2*cells - 1; ++i) {
+        const char c = i < cells ? wide[i] : narrow[i-cells];
+        assert(m.at(model+i) == base + (c == ' ' ? 11 : c == '-' ? 10 : unsigned(c - '0')));
+    }
+}
+
+// every sector before the leading blade is all lit, every one after it dark
+static void ring(Models& m, unsigned model, unsigned lit) {
+    for (unsigned i = 0; i < 8; ++i) {
+        const unsigned state = m.at(model+i) - 55010 - 8*i;
+        assert(state == (lit > 6*i + 6 ? 7 : lit > 6*i ? lit - 6*i : 0));
+    }
+}
+
+static void imperial(Models& m, Scales& scales) {
     SportData d = {4500, 120, 520, 95, 105, SPORT_ALL};
     assert(scales.select(8000, 600));
     units::Choice unit = {true, true, true, true, units::mpg_us};
     m.select(d, scales, unit);
-    assert(m.at(31) == 55502 && m.at(61) == 55505 && m.at(56) == 55511 && m.at(60) == 55519);
-    assert(m.at(36) == 55022 && m.at(37) == 55024 && m.at(38) == 55028);
-    assert(m.at(39) == 55032 && m.at(40) == 55037 && m.at(41) == 55033 && m.at(50) == 55508);
-    assert(m.at(43) == 55048 && m.at(44) == 55045 && m.at(45) == 55047);
-    assert(m.at(52) == 55326 && m.at(53) == 55248 && m.at(54) == 55250);
+    assert(m.at(31) == 55003 && m.at(32) == 55007 && m.at(50) == 55113 && m.at(51) == 55121);
+    shows(m, 66, 55145, 3, "   ", "75");
+    shows(m, 59, 55130, 4, "    ", "384");
+    shows(m, 76, 55175, 3, "203", "  ");
+    ring(m, 41, 42);
     // miles with Celsius and Nm, as a British car is set
     unit = units::metric_units();
     unit.miles = true;
     m.select(d, scales, unit);
-    assert(m.at(31) == 55500 && m.at(61) == 55503 && m.at(56) == 55165 && m.at(50) == 55043);
+    assert(m.at(31) == 55001 && m.at(32) == 55005 && m.at(50) == 55105 && m.at(51) == 55120);
 }
 
 int main() {
-    sport_page::Models m;
-    sport_page::Scales scales;
+    Models m;
+    Scales scales;
     const unsigned limits[] = {500, 600, 640, 700, 750, 800, 900, 1000};
     for (unsigned r = 0; r < 4; ++r) {
         for (unsigned t = 0; t < 8; ++t) {
             assert(scales.select(6000+r*1000, limits[t]));
             m.select(SportData(), scales, units::metric_units());
-            assert(m.at(55) == 55160+r && m.at(56) == 55164+t);
-            assert(m.at(59) == 55473+r && m.at(60) == 55477+t);
-            assert(m.at(32) == 55011 && m.at(33) == 55012 && m.at(43) == 55055);
-            assert(m.at(53) == 55200 && m.at(54) == 55200);
+            assert(m.at(49) == 55100+r && m.at(50) == 55104+t);
+            shows(m, 52, 55130, 4, "    ", " - ");
+            shows(m, 66, 55145, 3, " - ", "  ");
+            ring(m, 33, 0);
+            ring(m, 41, 0);
         }
     }
     assert(scales.select(8000, 600) && !scales.select(9000, 650) && scales.rpm == 8000);
     SportData d = {4500, 120, 520, 95, 105, SPORT_ALL};
     m.select(d, scales, units::metric_units());
-    assert(m.at(51) == 55123 && m.at(52) == 55326 && m.at(57) == 55424 && m.at(58) == 55468);
-    assert(m.at(53) == 55248 && m.at(54) == 55250);
-    assert(m.at(49) == 55016 && m.at(50) == 55043);
-    d.rpm = 7600;
-    d.nm = 610;
+    assert(m.at(31) == 55000 && m.at(32) == 55004);
+    shows(m, 52, 55130, 4, "4500", "   ");
+    shows(m, 59, 55130, 4, "    ", "520");
+    shows(m, 66, 55145, 3, "120", "  ");
+    shows(m, 71, 55160, 3, "120", "  ");
+    shows(m, 76, 55175, 3, "   ", "95");
+    shows(m, 81, 55175, 3, "105", "  ");
+    ring(m, 33, 27);
+    ring(m, 41, 42);
+    d.rpm = 850;
+    d.kmh = 7;
+    d.nm = -999;
     d.coolant = 117;
+    d.oil = 149;
+    m.select(d, scales, units::metric_units());
+    shows(m, 52, 55130, 4, "    ", "850");
+    shows(m, 59, 55130, 4, "-999", "   ");
+    shows(m, 66, 55145, 3, " 7 ", "  ");
+    shows(m, 76, 55190, 3, "117", "  ");
+    shows(m, 81, 55175, 3, "149", "  ");
+    ring(m, 41, 0);
+    d.nm = 45;
+    d.rpm = 9000;
+    d.coolant = -5;
     d.oil = 150;
     m.select(d, scales, units::metric_units());
-    assert(m.at(51) == 55138 && m.at(52) == 55330 && m.at(41) == 55029);
-    assert(m.at(53) == 55287 && m.at(54) == 55295);
-    d.nm = -999;
-    d.coolant = -5;
-    d.oil = 200;
-    m.select(d, scales, units::metric_units());
-    assert(m.at(39) == 55039 && m.at(42) == 55038 && m.at(52) == 55300);
-    assert(m.at(44) == 55055 && m.at(43) == 55050 && m.at(45) == 55056);
-    assert(m.at(53) == 55200 && m.at(54) == 55298);
-    assert(m.temperature(79, true, 117) == 55210 && m.temperature(80, true, 117) == 55244);
-    assert(m.temperature(149, true, 150) == 55262);
-    assert(m.at(31) == 55000 && m.at(61) == 55400);
+    shows(m, 59, 55130, 4, " 45 ", "   ");
+    shows(m, 76, 55175, 3, "   ", "-5");
+    shows(m, 81, 55190, 3, "150", "  ");
+    ring(m, 33, 48);
     imperial(m, scales);
 }

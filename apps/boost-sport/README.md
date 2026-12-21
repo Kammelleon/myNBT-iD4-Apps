@@ -15,20 +15,21 @@ header and toolbar outside this area. The PC build renders Saira Condensed Bold 
 for captions and scales under the [SIL Open Font License 1.1](../../platform/sport-page/panel/fonts/OFL.txt).
 The deployable app contains no recorded values, generated telemetry, video source or emulator adapter.
 
-With iDrive's split screen on, the page shows all readings in its left part: engine and road speed on top,
-torque below, then both temperatures without their scales.
+Engine speed stands in the left dial and torque in the right one, with the road speed and both temperatures between
+them. A white blade marks the reading on each ring. With iDrive's split screen on, both dials stay as large as they
+are, the temperatures move into the open bottom of the dials and the road speed between them.
 
 ## What appears on the main page
 
 | Reading | BMW CDS property | DME fallback (N55 only, off) | Display |
 |---|---|---|---|
-| Engine speed | `engine.RPMSpeed` | `4807` | RPM, scale to 8000 |
+| Engine speed | `engine.RPMSpeed` | `4807` | RPM, dial to 8000 |
 | Road speed | `driving.speedActual` | `4AB1` | km/h |
-| Engine torque | `engine.torque` | None | Signed Nm, bar to 600 |
-| Coolant | `engine.temperature.engine` | `4300` | °C, scale to 160 |
-| Oil | `engine.temperature.oil` | `4402` | °C, scale to 160 |
+| Engine torque | `engine.torque` | None | Signed Nm, dial to 700 |
+| Coolant | `engine.temperature.engine` | `4300` | °C, red from 117 |
+| Oil | `engine.temperature.oil` | `4402` | °C, red from 150 |
 
-The signed numerical reading remains visible beyond the bar end. A dash means unavailable. Zero is a valid sample.
+The signed numerical reading remains visible beyond the end of its dial. A dash means unavailable. Zero is a valid sample.
 
 The page shows CDS values only. The DME fallback reads MEVD17.2 DIDs, known for the N55 only, so it is built in
 but turned off (`SPORT_DME_FALLBACK` in [measurements.hpp](../../platform/sport-page/measurements.hpp)).
@@ -40,18 +41,18 @@ This page is experimental and provides no independent overtemperature alarm.
 Edit [scales.cfg](scales.cfg) before building. Use two lines, `rpm=8000` and `nm=700`, with a final newline.
 Supported RPM scales are 6000, 7000, 8000 and 9000. Torque scales are 500, 600, 640, 700, 750, 800, 900 and 1000.
 To adjust just the staged copy, edit `build/payload/boost-sport/scales.cfg` and reinstall with the local Manager.
-A rebuild replaces the staged copy. These settings affect only the bars and labels.
+A rebuild replaces the staged copy. These settings affect only the rings and their numbers.
 
 ## Lifecycle and isolation
 
 * `libBoostSport.so` loads as one Etch 216 plugin with one toolbar state.
   Classic loads `BoostSport_ALL_Images.zip` at startup.
-  The PC build generates the captions, glyphs, scale labels and tracks. No image fills the panel, so
+  The PC build generates the captions, numerals, dial numbers and ring sectors. No image fills the panel, so
   iDrive's own background shows between them. Image ID 56892 is the factory flag. The app creates no WAL window and changes no camera or system routing.
 * The dispatcher selects installed image IDs at intervals of at least 150 ms. It sends only changed models.
-  RPM and torque round to the nearest whole segment out of 40 and 30 respectively. RPM segments 29 through 34
-  light up blue and the final six light up red. Each temperature bar has 32 segments from 40 to 160 °C.
-  Lit segments turn light blue at 80 °C and red at the marked threshold. Missing fields leave their bars empty.
+  RPM and torque round to the nearest of 48 blades. Each ring is cut into eight sectors of six blades that change on
+  their own, and both dials use the same sector images ([dial.py](../../platform/sport-page/panel/dial.py)). The last
+  eighth of the engine speed is the red zone. A temperature turns red at its threshold. Missing fields leave their ring dark.
   The page reads both scales on entry and falls back
   to 8000 RPM and 700 Nm together if the file is absent or invalid.
 * The page subscribes to [BMW CDS](https://bimmergestalt.github.io/BMWConnectedAnalysis/cds/) change events at its
@@ -121,7 +122,7 @@ so the new library proves itself. A page that keeps running from the replaced li
 with the one it was loaded from and leaves these markers alone. When that lookup fails, the page writes no proof
 and tries again, and skips live updates for that visit.
 
-A failed model update, clock or timer ends that visit. The dispatcher tries to restore dashes and empty bars
+A failed model update, clock or timer ends that visit. The dispatcher tries to restore dashes and dark rings
 up to three times while focused. The next visit retries. After three faults live updates stop until restart.
 
 Verify on a parked vehicle. Check startup in Manager, open the page and compare RPM, signed torque and both

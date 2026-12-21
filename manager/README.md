@@ -51,10 +51,10 @@ times a second while the page is on screen. Details: [apps/boost-and-torque](../
 
 ### Performance
 
-<img src="../docs/images/performance-boost.png" width="760" alt="Performance Dashboard page in iDrive with coolant and oil on the right">
+<img src="../docs/images/performance-boost.png" width="760" alt="Performance Dashboard page in iDrive with engine speed and torque on two dials">
 
 The preview illustrates the instruments. iDrive supplies the page background, header and flag toolbar.
-The default scales cover 8000 RPM and 600 Nm. See the [app guide](../apps/boost-sport/README.md)
+The default scales cover 8000 RPM and 700 Nm. See the [app guide](../apps/boost-sport/README.md)
 for scale settings, startup protection and unverified hardware behavior.
 
 ### Acceleration Timer
