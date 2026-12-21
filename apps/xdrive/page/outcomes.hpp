@@ -22,15 +22,15 @@ inline void readOutcome(const char* path, const char* id, char* outcome, size_t 
     strcpy(outcome, line + length + 1);
 }
 
-inline const char* outcomeText(const char* outcome, bool on) {
+// a line of a popup beside the split screen holds about 27 characters
+inline const char* outcomeText(const char* outcome) {
     static const char* const texts[][2] = {
-        {"done", ""},
         {"cancelled", "Cancelled."},
-        {"late", "The car answered too slowly. Try again."},
-        {"busy", "Diagnosis is busy. Try again."},
-        {"no-link", "No diagnostic link. Try again."},
-        {"no-start", "No diagnostic link. Try again."},
-        {"no-answer", "A control unit did not answer."},
+        {"late", "The car was too slow."},
+        {"busy", "Diagnosis is busy."},
+        {"no-link", "No diagnostic link."},
+        {"no-start", "No diagnostic link."},
+        {"no-answer", "No answer from the car."},
         {"unsupported", "Not supported in this car."},
         {"blocked-moving", "Stop the car first."},
         {"blocked-speed-unknown", "No vehicle speed."},
@@ -42,17 +42,16 @@ inline const char* outcomeText(const char* outcome, bool on) {
         {"blocked-not-ready", "Set the car to READY first."},
         {"blocked-ready-unknown", "READY state unknown."},
         {"blocked-function-unknown", "DSC state unknown."},
-        {"blocked-transfer-case-unknown", "Transfer case state unknown."},
-        {"blocked-transfer-case-busy", "Transfer case is not in normal mode."},
-        {"blocked-transfer-case-protected", "Transfer case is protecting itself."},
-        {"blocked-manager", "Locked by the Apps Manager."},
-        {"blocked-disagree", "DSC and transfer case disagree."},
+        {"blocked-transfer-case-unknown", "Transfer case unknown."},
+        {"blocked-transfer-case-busy", "Transfer case not ready."},
+        {"blocked-transfer-case-protected", "Transfer case protected."},
+        {"blocked-manager", "Locked by Apps Manager."},
+        {"blocked-disagree", "Control units disagree."},
     };
-    if (!strcmp(outcome, "already")) return on ? "xDrive is already on." : "xDrive is already off.";
     if (!strncmp(outcome, "refused-", 8)) return "DSC refused the change.";
     for (unsigned i = 0; i < sizeof texts / sizeof texts[0]; ++i)
         if (!strcmp(outcome, texts[i][0])) return texts[i][1];
-    return "The change is not confirmed.";
+    return "Change not confirmed.";
 }
 }
 #endif

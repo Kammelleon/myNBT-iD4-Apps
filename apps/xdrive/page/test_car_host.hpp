@@ -15,6 +15,7 @@ const char* const sport_page::switch_program = "nbt_xdrive";
 
 enum { Neither, On, Off };
 enum { Dark = 55000, Rear, Both };
+enum { OnButton, OffButton, CancelButton, SwitchButton, OkButton };
 static SportData live;
 
 static void expect(XDrive& page, uint64_t ms, const char* headline, const char* below, int function, unsigned light) {
@@ -25,7 +26,7 @@ static void expect(XDrive& page, uint64_t ms, const char* headline, const char* 
         printf("%llu: %s | %s\n", static_cast<unsigned long long>(ms), page.text(0), page.text(1));
         abort();
     }
-    assert(page.count() == 1 && ids[0] == light && !ids[1] && page.texts() == 3);
+    assert(page.count() == 1 && ids[0] == light && !ids[1] && page.texts() == 6);
     assert(page.tick(0) == (function == On) && page.tick(1) == (function == Off));
 }
 
@@ -43,6 +44,7 @@ static void read(XDrive& page, uint64_t at, unsigned function, unsigned request)
 }
 
 static const char *const Awd = "All-wheel drive.", *const Rwd = "Rear-wheel drive.";
+static const char *const Doubt = "Change not confirmed.";
 
 static inline void outcome(const char* id, const char* text) {
     FILE* file = fopen(RAM3_XDRIVE_OUTCOME, "w");

@@ -6,12 +6,13 @@ import xml.etree.ElementTree as ET
 from PIL import Image
 
 from driveline import SIZE, lights
+import popups
 import split_screen
 from sport_panel import Panel as SportPanel
 
 RENDER = 58876  # F10 saloon x-ray render in the head unit's images-vehicle.db, shown from there
 # texts after the menu entry and title; the units settings start at 90
-TEXTS = ("xDrive", "On", "Off")
+TEXTS = ("xDrive", "On", "Off", *popups.TEXTS)
 COLUMN, LINE = (400, 200), (800, 580)
 # in full and in split screen
 CAR = (420, 31), (20, 50)
@@ -90,3 +91,4 @@ class Panel(SportPanel):
     def widgets(self):
         super().widgets()
         self.controls()
+        popups.add_popups(self.tree, lambda text: 250 + TEXTS.index(text))

@@ -14,7 +14,8 @@ from layout_check import check_places, position
 import split_screen
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from layout import CAR
+from layout import CAR, TEXTS
+import popups
 
 PAYLOAD = ROOT / "build/xdrive/page/payload"
 
@@ -69,7 +70,28 @@ def check():
     # On and Off reach the page, each through its own action
     pressed = [r.get("action") for r in components.findall("radiobutton")]
     assert pressed == ["40", "41"] and {a.get("id") for a in tree.findall(".//raAction")} >= set(pressed)
+    check_popups(tree, texts)
     return tree, images
+
+
+# the question, the wait and the reason: grey lines, then the buttons, and the knob on Cancel first
+def check_popups(tree, texts):
+    text = {str(250 + i): TEXTS[int(texts[str(250 + i)]) - 3] for i in range(len(TEXTS))}
+    states = tree.findall(".//popupHmiState")[:3]
+    assert [s.get("id") for s in states] == ["53", "54", "55"]
+    assert [(e.get("id"), e.get("target")) for e in tree.findall(".//popupEvent")][:3] == [
+        ("50", "53"), ("51", "54"), ("52", "55")]
+    shown = [[text.get(c.get("model"), c.get("model")) for c in s.find("components")] for s in states]
+    assert shown == [["Stability control may be", "reduced and a warning", "may appear.", "Cancel", "Switch off"],
+                     ["Please wait."], ["225", "OK"]]
+    assert [text.get(s.get("textModel"), s.get("textModel")) for s in states] == ["Switch xDrive off?", "223", "224"]
+    for label in (c for s in states for c in s.find("components") if c.tag == "label"):
+        assert {p.get("id"): p.get("value") for p in label.iter("property")} == {"1": "false", "2": "false"}
+    buttons = [(c.get("action"), c.get("id")) for s in states for c in s.find("components") if c.tag == "button"]
+    assert [action for action, _ in buttons] == ["42", "43", "44"]
+    assert tree.find(".//focusEvent[@id='56']").get("target") == buttons[0][1]
+    # a longer line is cut beside the split screen
+    assert all(len(line) <= 27 for line in popups.TEXTS)
 
 
 # the page's own light only: the car and the texts come from the head unit

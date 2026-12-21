@@ -36,7 +36,7 @@ static void states() {
     identify(page, 10001, 0x0F2100);
     assert(!page.wantedDids(10010));
     expect(page, 10010, "Not supported in this car.", "", Neither, Dark);
-    page.press(1, 10020);
+    page.press(OffButton, 10020);
     assert(!page.task(10020));
 }
 

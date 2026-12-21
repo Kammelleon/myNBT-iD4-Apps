@@ -1,105 +1,129 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// presses on On and Off, the confirmation, a car that moves and the outcome of the program
+// presses on On and Off, the question before Off, a car that moves and the outcome of the program
 #include "apps/xdrive/page/test_car_host.hpp"
 
-static void presses() {
-    XDrive page;
+static void begin(XDrive& page, uint64_t at, unsigned function = 1, unsigned request = 0x20) {
     page.enter();
-    page.expire(20000);
-    identify(page, 20001);
-    read(page, 21000, 1, 0x20);
-    expect(page, 21000, Awd, "", On, Both);
-    page.press(0, 21100);
-    expect(page, 21110, Awd, "xDrive is already on.", On, Both);
-    assert(!strcmp(page.text(2), "AWD"));
-    page.press(1, 21200);
-    expect(page, 21210, "Press Off again.", "", On, Both);
-    assert(!strcmp(page.text(2), "Press again"));
-    // one press that iDrive reports twice confirms nothing
-    page.press(1, 21300);
-    assert(!page.task(21300));
-    read(page, 22000, 1, 0x20);
-    page.press(1, 22500);
-    expect(page, 22500, "Switching...", "Stay in P.", On, Both);
+    page.expire(at);
+    identify(page, at + 1);
+    read(page, at + 1000, function, request);
+    expect(page, at + 1000, function ? Awd : Rwd, "", function ? On : Off, function ? Both : Rear);
+    assert(page.popup() == no_popup);
+}
+
+static void off() {
+    XDrive page;
+    begin(page, 20000);
+    // what is chosen already needs nothing
+    page.press(OnButton, 21100);
+    assert(page.popup() == no_popup && !page.task(21100));
+    page.press(OffButton, 21200);
+    assert(page.popup() == ask_popup && !page.task(21200));
+    // a knob pressed twice at once does not answer the question
+    page.press(SwitchButton, 21900);
+    assert(page.popup() == ask_popup && !page.task(21900));
+    page.press(SwitchButton, 22500);
+    expect(page, 22500, Awd, "", On, Both);
+    assert(page.popup() == wait_popup && !strcmp(page.text(3), "Switching xDrive off..."));
     const char* const* args = page.task(22500);
     assert(args && !strcmp(args[1], "off") && !strcmp(args[2], "27500") && !strcmp(args[3], "22500") && !args[4]);
     assert(!page.task(22600) && !page.cancelTask());
-    // the car moved for a moment only
-    page.moves(22650);
-    expect(page, 22700, "Switching...", "Stay in P.", On, Both);
-    assert(page.cancelTask());
-    outcome("22500", "cancelled");
+    outcome("22500", "done");
     page.taskEnded(23000, true);
-    assert(!page.cancelTask());
-    expect(page, 23000, "Checking...", "Cancelled.", Neither, Dark);
-    // an outcome of another run says nothing about this one
-    identify(page, 24600);
-    read(page, 24700, 0, 0x28);
-    expect(page, 24700, Rwd, "Cancelled.", Off, Rear);
-    page.press(0, 24800);
-    assert(page.task(24800) && page.wantedDids(24800));
-    page.taskEnded(25000, true);
-    expect(page, 25000, "Checking...", "The change is not confirmed.", Neither, Dark);
-    expect(page, 41000, "No xDrive data.", "The change is not confirmed.", Neither, Dark);
+    // the wait lasts until the page has read the car again, and the page below stays as it was
+    expect(page, 23000, Awd, "", On, Both);
+    identify(page, 23100);
+    expect(page, 23200, Awd, "", On, Both);
+    assert(page.popup() == wait_popup);
+    read(page, 23500, 0, 0xE8);
+    expect(page, 23500, Rwd, "", Off, Rear);
+    assert(page.popup() == no_popup && !strcmp(page.text(2), "RWD"));
+    // On asks nothing, and a car that no longer answers does not hold the wait open
+    page.press(OnButton, 23600);
+    assert(page.popup() == wait_popup && page.task(23600));
+    expect(page, 23650, Rwd, "", Off, Rear);
+    assert(!strcmp(page.text(3), "Switching xDrive on..."));
+    outcome("23600", "already");
+    page.taskEnded(24000, true);
+    expect(page, 29900, Rwd, "", Off, Rear);
+    assert(page.popup() == wait_popup);
+    expect(page, 30000, "No xDrive data.", "", Neither, Dark);
+    assert(page.popup() == no_popup);
 }
 
-static void disarmed() {
+// the question goes with a No, a Back, a car that rolls, two minutes and a state that is off by itself
+static void unanswered() {
     XDrive page;
-    page.enter();
-    page.expire(50000);
-    identify(page, 50001);
-    read(page, 51000, 1, 0x20);
-    expect(page, 51000, Awd, "", On, Both);
-    page.press(1, 51100);
-    // the car rolls between two passes of the page
-    page.moves(52190);
-    page.press(1, 52200);
-    assert(!page.task(52200));
-    read(page, 52205, 1, 0x20);
-    expect(page, 52210, Awd, "Stop the car first.", On, Both);
-    live = SportData();
-    expect(page, 60000, "No xDrive data.", "Stop the car first.", Neither, Dark);
-    // a decision older than ten seconds is asked for again
-    page.press(1, 60100);
-    page.press(1, 70150);
-    assert(!page.task(70150));
-    page.press(1, 71200);
-    assert(page.task(71200));
-    page.taskEnded(72000, false);
-    expect(page, 72000, "Checking...", "Diagnosis is busy. Try again.", Neither, Dark);
+    begin(page, 50000);
+    page.press(OffButton, 51100);
+    page.press(CancelButton, 51200);
+    assert(page.popup() == no_popup);
+    page.press(OffButton, 51300);
+    page.popupClosed(ask_popup - 1);
+    assert(page.popup() == no_popup);
+    page.press(SwitchButton, 51400);
+    assert(!page.task(51400));
+    page.press(OffButton, 51500);
+    page.moves(51600);
+    assert(page.popup() == no_popup);
+    page.press(SwitchButton, 51700);
+    assert(!page.task(51700));
+    read(page, 51750, 1, 0x20);
+    expect(page, 51800, Awd, "", On, Both);
+    page.press(OffButton, 51900);
+    assert(page.popup() == reason_popup && (page.expire(51900), true));
+    expect(page, 51950, Awd, "", On, Both);
+    assert(!strcmp(page.text(4), "xDrive not changed") && !strcmp(page.text(5), "Stop the car first."));
+    page.press(OkButton, 52000);
+    assert(page.popup() == no_popup);
+    begin(page, 60000);
+    page.press(OffButton, 61100);
+    page.expire(181099);
+    assert(page.popup() == ask_popup);
+    page.press(SwitchButton, 181100);
+    assert(page.popup() == no_popup && !page.task(181100));
+    begin(page, 190000);
+    page.press(OffButton, 191100);
+    read(page, 191200, 0, 0xE8);
+    expect(page, 191200, Rwd, "", Off, Rear);
+    assert(page.popup() == no_popup);
 }
 
-// On takes back an Off that is on its way, and a second Off changes nothing
-static void secondThoughts() {
+// the car moves for a moment only, or On takes back an Off that is on its way behind a wait the driver sent away
+static void cancelled() {
     XDrive page;
-    page.enter();
-    page.expire(80000);
-    identify(page, 80001);
-    read(page, 81000, 1, 0x20);
-    expect(page, 81000, Awd, "", On, Both);
-    page.press(1, 81100);
-    page.press(1, 82200);
-    assert(page.task(82200) && !page.cancelTask());
-    page.press(1, 82300);
+    begin(page, 200000);
+    page.press(OffButton, 201100);
+    page.press(SwitchButton, 202200);
+    assert(page.task(202200) && !page.cancelTask());
+    page.moves(202300);
+    assert(page.cancelTask());
+    outcome("202200", "cancelled");
+    page.taskEnded(202500, true);
+    assert(!page.cancelTask() && page.popup() == reason_popup);
+    expect(page, 202500, "Checking...", "", Neither, Dark);
+    assert(!strcmp(page.text(5), "Cancelled."));
+    begin(page, 210000);
+    page.press(OffButton, 211100);
+    page.press(SwitchButton, 212200);
+    page.popupClosed(wait_popup - 1);
+    assert(page.popup() == no_popup && page.task(212200) && !page.cancelTask());
+    expect(page, 212250, "Switching...", "", On, Both);
+    page.press(OffButton, 212300);
     assert(!page.cancelTask());
-    page.press(0, 82400);
-    assert(page.cancelTask() && !page.task(82400));
-    page.taskEnded(82500, false);
-    expect(page, 82500, "Checking...", "Cancelled.", Neither, Dark);
-    assert(!strcmp(page.text(2), "Not now"));
-    // Off does not stop the way back to all-wheel drive
-    identify(page, 83000);
-    read(page, 83100, 0, 0xE8);
-    expect(page, 83100, Rwd, "Cancelled.", Off, Rear);
-    page.press(0, 83200);
-    page.press(1, 83300);
-    assert(page.task(83300) && !page.cancelTask());
+    page.press(OnButton, 212400);
+    assert(page.cancelTask() && !page.task(212400));
+    // the program did not even start; the reason shows although the wait was sent away
+    page.taskEnded(212500, false);
+    assert(page.popup() == reason_popup);
+    page.expire(227501);
+    assert(page.popup() == no_popup);
 }
 
 int main() {
-    presses();
-    disarmed();
-    secondThoughts();
+    off();
+    unanswered();
+    cancelled();
     unlink(RAM3_XDRIVE_OUTCOME);
     puts("xDrive presses and outcomes passed");
 }
