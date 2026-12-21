@@ -45,6 +45,7 @@ inline const char* outcomeText(const char* outcome, bool on) {
         {"blocked-transfer-case-unknown", "Transfer case state unknown."},
         {"blocked-transfer-case-busy", "Transfer case is not in normal mode."},
         {"blocked-transfer-case-protected", "Transfer case is protecting itself."},
+        {"blocked-manager", "Locked by the Apps Manager."},
         {"blocked-disagree", "DSC and transfer case disagree."},
     };
     if (!strcmp(outcome, "already")) return on ? "xDrive is already on." : "xDrive is already off.";

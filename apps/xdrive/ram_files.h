@@ -9,4 +9,6 @@
 #define RAM3_XDRIVE_PAGE_LOG "/fs/ram3/xdrive-page.log"
 #define RAM3_XDRIVE_READER_LOG "/fs/ram3/xdrive-reader.log"
 #define RAM3_XDRIVE_LOADED "/fs/ram3/xdrive-loaded"
+// the Apps Manager holds it during every change it makes
+#define RAM3_XDRIVE_MANAGER "/fs/ram3/mynbt-manager.lock"
 #endif

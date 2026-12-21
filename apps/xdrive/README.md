@@ -45,7 +45,8 @@ ignition was off. This has not been confirmed on a car. The state on the page te
 
 The Manager reads the function before it uninstalls the app and refuses while xDrive is off, because the page is what
 switches it on again. When the car gives no answer, for example with the ignition off, it says so, and the next
-**Uninstall** goes ahead.
+**Uninstall** goes ahead. From then on the page refuses **Off** until the restart that ends the removal; **On** keeps
+working.
 
 ## Supported cars
 

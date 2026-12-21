@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // nbt_xdrive on|off <until_ms> <id>: change the transfer case function once and write what became of it for the page
+#include "apps/xdrive/home.h"
 #include "apps/xdrive/ram_files.h"
 #include "apps/xdrive/switch/operation.hpp"
 #include "platform/idrive/page_runtime.hpp"
@@ -33,6 +34,10 @@ bool lockTunnel() {
     }
     return true;
 }
+
+// The page stays loaded until the restart that ends a removal, and nothing would switch xDrive on after it. The
+// Manager reads the function under the tunnel's lock, so this is looked at once that lock is held here.
+bool managerAtWork() { return !access(RAM3_XDRIVE_MANAGER, F_OK) || access(XDRIVE_ARMED, F_OK); }
 
 bool publish(const char* id, const char* outcome) {
     char line[96];
@@ -69,6 +74,7 @@ int main(int argc, char** argv) {
     const bool on = !strcmp(argv[1], "on");
     if (!setup()) return finish(argv[3], "no-start");
     if (!lockTunnel()) return finish(argv[3], xdrive::cancelled ? "cancelled" : "busy");
+    if (!on && managerAtWork()) return finish(argv[3], "blocked-manager");
     static xdrive::Tunnel tunnel;
     const uint64_t link_until = now_ms() + link_ms;
     // from here on DSI callbacks and the sending thread use the tunnel until the process is gone

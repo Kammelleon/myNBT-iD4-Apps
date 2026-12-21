@@ -11,6 +11,8 @@ const OUTCOME = RAM + '/xdrive-outcome';
 const LIBRARIES = 'LD_LIBRARY_PATH=/opt/sys/lib:/lib:/usr/lib:/boot/lib';
 const run = args => `${LIBRARIES} ${PROGRAM} ${args}`;
 const LATER = '99999999999';
+const HOME = '/var/opt/hmi/data/rw/Plugins/XDrive';
+const LOCK = RAM + '/mynbt-manager.lock';
 let manager;
 
 before(async () => {
@@ -19,6 +21,7 @@ before(async () => {
     const file = ROOT + '/build/payload/xdrive' + path.slice(RAM.length);
     await manager.shell(`cat > ${path} && chmod 755 ${path}`, await fs.readFile(file));
   }
+  await manager.shell(`mkdir -p ${HOME} && touch ${HOME}/armed`);
 });
 after(() => manager?.stop());
 
@@ -44,4 +47,14 @@ test('it waits its turn: busy while the reader has the tunnel, and free once the
 
 test('a moment that has passed sends nothing', async () => {
   assert.match(await manager.shell(`${run('on 1 44')} 2>&1; cat ${OUTCOME}`), /44 no-link\n$/);
+});
+
+test('Off is refused while the Manager works and once the app is on its way out, On is not', async () => {
+  const outcome = async (args, id) => (await manager.shell(`${run(`${args} ${LATER} ${id}`)} 2>/dev/null; cat ${OUTCOME}`)).trim();
+  await manager.shell(`mkdir ${LOCK}`);
+  assert.equal(await outcome('off', 45), '45 blocked-manager');
+  assert.equal(await outcome('on', 46), '46 no-link');
+  await manager.shell(`rm -r ${LOCK} && rm -f ${HOME}/armed`);
+  assert.equal(await outcome('off', 47), '47 blocked-manager');
+  assert.equal(await outcome('on', 48), '48 no-link');
 });

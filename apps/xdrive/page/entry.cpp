@@ -2,9 +2,9 @@
 // the xDrive plugin: the Sport page with the xDrive screen and its files
 #include "apps/xdrive/page/status.hpp"
 #include "platform/sport-page/sport-page.hpp"
+#include "apps/xdrive/home.h"
 #include "apps/xdrive/ram_files.h"
 
-#define XDRIVE_HOME "/var/opt/hmi/data/rw/Plugins/XDrive"
 
 const sport_page::Files sport_page::files = SPORT_PAGE_FILES(XDRIVE_HOME, "libXDrive.so", RAM3_XDRIVE_WANT,
     RAM3_XDRIVE_DID, RAM3_XDRIVE_LOADED, RAM3_XDRIVE_PAGE_LOG, RAM3_XDRIVE_READER_LOG, "xdrive");

@@ -13,12 +13,11 @@ const COMMAND = `${LIBRARIES}'${paths.managedPath(paths.READER)}' --once ${1 << 
 const LOCKED = 7;
 const NO_INPUT = { stdin: Buffer.alloc(0), timeout: 30, check: false, maxOutput: 4096 };
 
-// "S3 <refused> <time> <raw> ..." with one pair per channel: on, off, refused or null
+// "S3 <refused> <time> <raw> ..." with one pair per channel: on, off or null; a refusal can also be a busy DSC
 function parseFunction(text) {
   const parts = text.trim().split(/\s+/);
   if (parts[0] !== 'S3' || parts.length !== 2 + 2 * CHANNELS || !parts.slice(1).every(part => /^\d+$/.test(part))) return null;
-  if (Number(parts[1]) & (1 << CHANNEL)) return 'refused';
-  if (parts[2 + 2 * CHANNEL] === '0') return null;
+  if (Number(parts[1]) & (1 << CHANNEL) || parts[2 + 2 * CHANNEL] === '0') return null;
   return { 0: 'off', 1: 'on' }[parts[3 + 2 * CHANNEL]] ?? null;
 }
 
@@ -32,8 +31,7 @@ async function beforeRemoval(nbt, log) {
   const { code, stdout, stderr } = await nbt.transport.execute(COMMAND, NO_INPUT);
   for (const line of stderr?.toString('latin1').split('\n').filter(Boolean).slice(-20) ?? []) log('nbt_sport: ' + line.trim());
   const state = code === 0 ? parseFunction(stdout.toString('latin1')) : null;
-  // a DSC that does not know the function was never told to turn it off
-  if (state === 'on' || state === 'refused') return log(state === 'on' ? 'xDrive is on.' : 'This car has no such function.');
+  if (state === 'on') return log('xDrive is on.');
   if (state === 'off') {
     throw new InstallError('xDrive is off. Switch it on in Vehicle information > xDrive, then uninstall. Nothing was removed.');
   }
@@ -42,7 +40,7 @@ async function beforeRemoval(nbt, log) {
   }
   if (unread.has(nbt.transport)) return log('The state of xDrive is still unknown. Uninstalling as asked.');
   unread.add(nbt.transport);
-  throw new InstallError('xDrive not read: the car gave no answer. Turn the ignition on and uninstall again. ' +
+  throw new InstallError('xDrive not read: the car gave no clear answer. Turn the ignition on and uninstall again. ' +
     'The next Uninstall removes the app even without an answer.');
 }
 

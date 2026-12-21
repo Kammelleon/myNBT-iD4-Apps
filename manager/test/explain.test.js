@@ -29,7 +29,7 @@ test('known errors get a plain title', () => {
     'Install BoostAndTorque before running the boost reader': 'Install the app first',
     'Boost and torque log unavailable': 'No log yet',
     'xDrive is off. Switch it on.': 'xDrive is off',
-    'xDrive not read: the car gave no answer.': 'Can\'t tell whether xDrive is on',
+    'xDrive not read: the car gave no clear answer.': 'Can\'t tell whether xDrive is on',
     'Command failed (1): rm /x\nno such file': 'The head unit refused a command',
     'Another operation is in progress.': 'Still busy',
   };

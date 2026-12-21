@@ -152,15 +152,13 @@ test('xDrive stays installed while it is off, and an answer that is missing hold
   await install();
   answer = record(1);
   await remove();
-  answer = record(0, 8);
-  await remove();
   answer = record(0);
   for (let i = 0; i < 2; ++i) await assert.rejects(remove(), /xDrive is off\. Switch it on in Vehicle information > xDrive/);
   answer = { code: 7, stdout: Buffer.alloc(0), stderr: Buffer.from('nbt_sport reader lock_failed\n') };
   for (let i = 0; i < 2; ++i) await assert.rejects(remove(), /Close it in iDrive/);
-  for (const silent of [{ code: 8, stdout: Buffer.alloc(0) }, record(2), { code: 0, stdout: Buffer.from('S3 0 1 1\n') }]) {
+  for (const silent of [record(0, 8), { code: 8, stdout: Buffer.alloc(0) }, record(2), { code: 0, stdout: Buffer.from('S3 0 1 1\n') }]) {
     answer = silent;
-    if (silent.code === 8) await assert.rejects(remove(), /Turn the ignition on and uninstall again/);
+    if (!lines.includes('The state of xDrive is still unknown. Uninstalling as asked.')) await assert.rejects(remove(), /Turn the ignition on and uninstall again/);
     await remove();
   }
   // Off still counts after an answer was missing

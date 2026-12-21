@@ -48,7 +48,7 @@ for (const [id, app] of pages) {
 
   // an app that asks the car first gets no answer here, says so once and goes with the next try
   const uninstall = async () => {
-    if (app.beforeRemoval) await assert.rejects(manager.operate(id, 'uninstall'), /the car gave no answer/);
+    if (app.beforeRemoval) await assert.rejects(manager.operate(id, 'uninstall'), /the car gave no clear answer/);
     return manager.operate(id, 'uninstall');
   };
 
