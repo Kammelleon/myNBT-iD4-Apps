@@ -63,7 +63,7 @@ public:
         tick(now);
         if (!asked_) return "no question open";
         // until the knob stands on Cancel a press can meet the place it had the last time
-        if (!ready_ || now - ready_ < ready_ms) return "too soon";
+        if (!ready_ || now < ready_ + ready_ms) return "too soon";
         asked_ = 0;
         return start(false, now);
     }
@@ -73,10 +73,11 @@ public:
     void dismiss() { answer_ = ""; }
     void ready(Popup popup, uint64_t now) { if (popup == ask_popup) ready_ = now; }
     void closed(Popup popup) {
-        if (popup == ask_popup) withdraw();
-        else if (popup == reason_popup) dismiss();
-        // with the menu key the page goes next, so nothing may be sent any more
-        else hidden_ = waiting(), cancel();
+        if (popup == reason_popup) return dismiss();
+        withdraw();
+        // With the menu key the page goes next, so nothing may be sent any more. The question can still be open then.
+        hidden_ = waiting();
+        cancel();
     }
 
     // the car moves or the wait was closed; it holds for this change, also when the car stands again

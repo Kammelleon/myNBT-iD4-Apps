@@ -22,6 +22,9 @@ static void off() {
     // a press before the knob stands on Cancel can meet its last place and answers nothing
     page.press(SwitchButton, 21900);
     page.popupReady(ask_popup - 1, 21950);
+    // this one was pressed before that and only waited for the page
+    page.press(SwitchButton, 21940);
+    assert(page.popup() == ask_popup);
     page.press(SwitchButton, 22000);
     assert(page.popup() == ask_popup && !page.task(22000));
     page.press(SwitchButton, 22500);
@@ -122,6 +125,13 @@ static void cancelled() {
     assert(page.popup() == reason_popup);
     page.expire(227501);
     assert(page.popup() == no_popup);
+    // Menu right after the answer finds the question still open
+    begin(page, 230000);
+    page.press(OffButton, 231100);
+    page.popupReady(ask_popup - 1, 231500);
+    page.press(SwitchButton, 232200);
+    page.popupClosed(ask_popup - 1);
+    assert(page.popup() == no_popup && page.cancelTask());
 }
 
 int main() {

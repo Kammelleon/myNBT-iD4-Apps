@@ -109,7 +109,6 @@ void Page::dispatch(unsigned slot) {
         now = page_runtime::now_ms();
     }
     if (shown_ && started_ && (!now || !update(now))) fail(now ? "image refused or clock failed" : "no clock");
-    if (failed_ && popup_.open) syncPopup();
     if (started_ && failed_ && hasImage_) blank();
     const bool retry = started_ && failed_ && hasImage_ && (timing_ || blankTries_ < 3);
     const unsigned delay_ms = retry && timing_ ? 150u << blankTries_ : 150;
@@ -123,6 +122,7 @@ void Page::dispatch(unsigned slot) {
         fail("refresh timer failed");
         if (hasImage_) blank();
     }
+    if (failed_ && popup_.open) syncPopup();
     if (!shown_ && (!retry || !pending_)) finishDrawing();
     const bool query = shown_ && pending_ && started_ && !recent(now, created_, 3000);
     if (query && !firstQuery_) firstQuery_ = now;
