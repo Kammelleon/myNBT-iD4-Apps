@@ -6,6 +6,8 @@
 #include "apps/boost-and-torque/gauges/gauges.hpp"
 #elif defined STYLE_BARS
 #include "apps/boost-and-torque/bars/bars.hpp"
+#elif defined STYLE_CLASSIC
+#include "apps/boost-and-torque/classic/classic.hpp"
 #else
 #include "apps/boost-and-torque/basic/basic.hpp"
 #endif

@@ -26,8 +26,11 @@ class ClassicPage(Panel):
     def __init__(self, template):
         super().__init__(template)
         state = self.tree.find(".//toolbarHmiState")
-        state.tag = "hmiState"
-        state.remove(state.find("toolbarComponents"))
+        if state is None:
+            state = self.tree.find(".//hmiState")
+        else:
+            state.tag = "hmiState"
+            state.remove(state.find("toolbarComponents"))
         state.find("properties/property[@id='24']").set("value", WIDE)
         self.words = []
 
