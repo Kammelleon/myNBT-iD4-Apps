@@ -3,24 +3,13 @@
 #ifndef APPS_ENGINE_TEMPERATURES_TEMPERATURES_HPP
 #define APPS_ENGINE_TEMPERATURES_TEMPERATURES_HPP
 #include "platform/sport-page/sport-page.hpp"
-#if defined STYLE_CLASSIC
 #include "platform/sport-page/styled_screen.hpp"
-#endif
 #include "apps/engine-temperatures/style.hpp"
 #include "apps/engine-temperatures/page/channels.hpp"
 #include "apps/engine-temperatures/home.h"
 
 namespace sport_page {
-#if defined STYLE_CLASSIC
 class Temperatures : public StyledScreen<ThermalPanel> {
-#else
-class Temperatures : public Screen {
-    static void show(const ThermalPanel& panel, unsigned* ids) { copy(panel, ids); }
-public:
-    unsigned first() const { return ThermalPanel::start; }
-    unsigned count() const { return ThermalPanel::count; }
-private:
-#endif
     struct Reply {
         uint64_t stamp, logged_ms;
         int logged_c;

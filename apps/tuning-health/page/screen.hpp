@@ -4,25 +4,15 @@
 #define APPS_TUNING_HEALTH_PAGE_SCREEN_HPP
 #include "apps/tuning-health/style.hpp"
 #include "platform/sport-page/sport-page.hpp"
-#if defined STYLE_CLASSIC
 #include "platform/sport-page/styled_screen.hpp"
-#endif
 #include "platform/sport-page/cds.hpp"
 #include "apps/tuning-health/home.h"
 #include "platform/sport-channels/sport-channels.hpp"
 
 namespace sport_page {
-#if defined STYLE_CLASSIC
 class Health : public StyledScreen<Models> {
-#else
-class Health : public Screen {
-#endif
 public:
     Health() : state_(), ranges_(), loaded_(false), units_(units::metric_units()) {}
-#if !defined STYLE_CLASSIC
-    unsigned first() const { return Models::start; }
-    unsigned count() const { return sizeof(Models().ids) / sizeof(unsigned); }
-#endif
     const HealthState& state() const { return state_; }
     void enter() {
         state_ = HealthState();
@@ -116,19 +106,11 @@ private:
         return health_reply(&state_, health_did(i), bytes+2-width, width, ms);
     }
 
-#if defined STYLE_CLASSIC
     void render(const HealthState& state, const units::Choice& shown, unsigned* ids) {
         Models target;
         target.select(state, shown);
         show(target, ids);
     }
-#else
-    static void render(const HealthState& state, const units::Choice& shown, unsigned* ids) {
-        Models target;
-        target.select(state, shown);
-        copy(target, ids);
-    }
-#endif
     HealthState state_;
     struct Range {
         uint64_t logged_ms;
