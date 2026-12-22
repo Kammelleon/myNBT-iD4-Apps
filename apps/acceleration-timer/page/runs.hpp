@@ -4,9 +4,17 @@
 #define APPS_ACCELERATION_TIMER_PAGE_RUNS_HPP
 #include "apps/acceleration-timer/style.hpp"
 #include "platform/sport-page/sport-page.hpp"
+#if defined STYLE_CLASSIC
+#include "platform/sport-page/styled_screen.hpp"
+#endif
 
 namespace sport_page {
+#if defined STYLE_CLASSIC
+class Runs : public StyledScreen<Timer> {
+    void copy(const Timer& set, unsigned* ids) { show(set, ids); }
+#else
 class Runs : public Screen {
+#endif
 public:
     Runs() : runs_() {}
     unsigned first() const { return Timer::start; }

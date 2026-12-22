@@ -6,6 +6,8 @@
 #include "apps/acceleration-timer/gauges/gauges.hpp"
 #elif defined STYLE_BARS
 #include "apps/acceleration-timer/bars/bars.hpp"
+#elif defined STYLE_CLASSIC
+#include "apps/acceleration-timer/classic/classic.hpp"
 #else
 #include "apps/acceleration-timer/basic/basic.hpp"
 #endif
