@@ -161,6 +161,15 @@ Authors.
 The font files use the [SIL Open Font License 1.1](platform/sport-page/panel/fonts/OFL.txt).
 Saira is a reserved font name. The installed images contain rasterized glyphs.
 
+## SSH access over ENET
+
+The SSH unlock over ENET diagnostics (the HSFZ transport, the UDS sequence and the NBT security-access key)
+follows the public specification and reference tool `nbt-tool` by mmsa-tech
+(<https://github.com/mmsa-tech/nbt-tool>, GPL-3.0). The code here is an independent reimplementation; the embedded
+NBT key pair and the UDS constants are taken from that specification.
+
+Required Notice: Copyright (c) 2026 mmsa-tech, nbt-tool contributors
+
 ## Manager
 
 The Apps Manager bundles Electron and ssh2 (MIT License). Their licenses ship inside the packaged app.

@@ -42,8 +42,20 @@ button, input, select { font: inherit; color: inherit; }
   border-right: 1px solid var(--line);
   overflow-y: auto;
 }
-.sidebar h2 { margin-bottom: 12px; font-size: 15px; }
+.connection-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+.connection-heading h2 { font-size: 15px; }
+#connection-notice { overflow-wrap: anywhere; }
 form { display: grid; gap: 12px; }
+.choices { display: grid; gap: 8px; }
+.choice { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 0 10px; align-items: center; height: auto; padding: 10px 12px; text-align: left; }
+.choice svg { grid-row: span 2; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+.choice strong { font-weight: 600; }
+.choice span { font-size: 13px; font-weight: 400; line-height: 1.35; color: var(--muted); }
+.choice.primary span { color: inherit; opacity: .75; }
+.ssh-closed { display: grid; gap: 4px; padding: 10px 14px 12px; border-radius: 6px; background: var(--info-bg); box-shadow: inset 3px 0 0 var(--accent); font-size: 13px; }
+.ssh-closed strong { color: var(--info); font-weight: 600; }
+.ssh-closed button { margin: 6px 0 2px; }
+.ssh-closed small { font-size: 13px; color: var(--muted); }
 form label { display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
 .row { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 8px; }
 
@@ -80,9 +92,9 @@ button.primary:not(:disabled):hover { background: #3b3b38; }
 button.quiet { border-color: transparent; background: transparent; color: var(--muted); }
 button.quiet:not(:disabled):hover { background: transparent; color: var(--bad); }
 button:disabled { opacity: .4; cursor: default; }
-form .primary { margin-top: 4px; }
+form > .primary { margin-top: 4px; }
 
-.connection-state { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 13px; color: var(--muted); white-space: nowrap; }
+.connection-state { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
 .connection-state::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: #b9b9b3; }
 .connection-state[data-state="working"]::before { background: var(--accent); }
 .connection-state[data-state="connected"] { color: var(--good); }
@@ -266,17 +278,16 @@ main { overflow-y: auto; padding: 24px 32px 32px; }
 }
 
 /* messages: a bold title, one line of advice, and for errors a link to the log */
-.message, .notice { display: grid; gap: 2px; font-size: 13px; }
-.message { margin-top: 12px; }
-.message strong, .notice strong { font-weight: 600; }
-.message span, .notice span { color: var(--muted); }
+.message { display: grid; gap: 2px; margin-top: 12px; font-size: 13px; }
+.message strong { font-weight: 600; }
+.message span { color: var(--muted); }
 .message span:empty { display: none; }
 .message[data-tone="good"] strong { color: var(--good); }
 .message[data-tone="good"] strong::before { content: "\2713  "; }
 .message[data-tone="good"] span { color: var(--text); }
 .message[data-tone="info"] strong { color: var(--info); }
 .message[data-tone="info"] span { color: var(--text); }
-.message[data-tone="good"], .message[data-tone="info"], .message[data-tone="error"], .notice {
+.message[data-tone="good"], .message[data-tone="info"], .message[data-tone="error"] {
   position: relative;
   padding: 10px 34px 10px 14px;
   background: var(--bad-bg);
@@ -289,8 +300,7 @@ main { overflow-y: auto; padding: 24px 32px 32px; }
 .message[data-tone="info"] .close { color: var(--info); }
 .message[data-tone="info"] .close:not(:disabled):hover { background: rgb(26 58 122 / 10%); }
 .message[data-tone="info"] { background: var(--info-bg); box-shadow: inset 3px 0 0 var(--info); }
-.message[data-tone="error"] strong, .notice strong { color: var(--bad); }
-.notice { margin-top: 12px; }
+.message[data-tone="error"] strong { color: var(--bad); }
 button.link {
   justify-self: start;
   height: auto;
@@ -329,7 +339,8 @@ fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
 fieldset:disabled { opacity: .4; }
 
 .drawer { border-top: 1px solid var(--line); padding-top: 12px; }
-#log-panel { min-width: 0; margin-top: 16px; }
+#units-drawer, #log-panel { margin-top: 12px; }
+#log-panel { min-width: 0; }
 #log { max-height: 320px; font-size: 11px; overflow-wrap: anywhere; }
 summary { width: fit-content; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer; }
 summary:hover { color: var(--text); }
@@ -373,6 +384,8 @@ form label { position: relative; }
 }
 .hint::before { content: "?"; }
 .hint:hover, .hint:focus-visible { border-color: var(--text); color: var(--text); }
+/* a .hint's tooltip anchors to its enclosing label (form label is already positioned); a bare button needs its own */
+button[data-tip] { position: relative; }
 [data-tip]::after {
   content: attr(data-tip);
   position: absolute;
@@ -427,7 +440,7 @@ form label { position: relative; }
   border-radius: 50%;
   animation: spin 900ms linear infinite;
 }
-.found { margin-top: -6px; font-size: 13px; font-weight: 600; color: var(--good); }
+.found { font-size: 13px; font-weight: 600; color: var(--good); }
 .version { align-self: baseline; margin-left: 8px; font-size: 14px; font-weight: 400; color: var(--muted); }
 .found::before { content: "\2713  "; }
 
@@ -473,8 +486,10 @@ form select:disabled, .profile-choice select:disabled { color: var(--muted); bac
 /* the remove button is red; every button of the row lets the pointer through when dimmed, so the row can explain why */
 button.danger { color: var(--bad); border-color: #e7b4b0; }
 button.danger:not(:disabled):hover { background: var(--bad-bg); border-color: var(--bad); }
-#restart { background: #fff; border-color: var(--bad); }
-#restart:not(:disabled):hover { background: var(--bad-bg); }
+button.info { color: var(--accent); border-color: #a9c7ec; }
+button.info:not(:disabled):hover { background: var(--info-bg); border-color: var(--accent); }
+#restart, #ssh-restore { background: #fff; border-color: var(--bad); display: block; width: 100%; }
+#restart:not(:disabled):hover, #ssh-restore:not(:disabled):hover { background: var(--bad-bg); }
 .restarted { margin-top: 10px; font-weight: 400; }
 .units { margin: 10px 0 0; padding: 0; list-style: none; font-size: 13px; }
 .units li { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; }

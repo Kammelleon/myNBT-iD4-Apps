@@ -12,6 +12,21 @@ require.cache[require.resolve('electron')] = { loaded: true, exports: {
   ipcMain: { handle: (channel, run) => handlers.set(channel, run) }, shell: { openPath: async path => shown.push(path) } } };
 const { registerHandlers } = require('#main/ipc');
 const { sessionLog } = require('#main/session-log');
+const { SYSTEM, HMI_DIRECTORY } = require('#nbt/access');
+
+function logTestLogin(remote) {
+  return async ({ verifyHostKey }) => {
+    await verifyHostKey({ fingerprint: 'SHA256:' + 'A'.repeat(43), type: 'test' }, new AbortController().signal);
+    return {
+      ...remote,
+      async execute(command, how) {
+        if (command !== SYSTEM && command !== HMI_DIRECTORY) return remote.execute(command, how);
+        const stdout = Buffer.from(command === SYSTEM ? 'QNX\nx86pc\n6.5.0\n' : '');
+        return { code: 0, stdout, stderr: Buffer.alloc(0) };
+      },
+    };
+  };
+}
 
 const now = () => new Date(2026, 0, 2, 3, 4, 5, 6);
 const folder = async t => {
@@ -45,7 +60,8 @@ test('commands, failures and answers are written without the password, file cont
     return { code: 1, stdout: Buffer.from('contents'), stderr: Buffer.from('no such file') };
   }, close() {} };
   registerHandlers({ root: resolve(__dirname, '../..'), payload: '', userData: root, downloads: {}, journal, adapters: () => [],
-    connectHeadUnit: async () => session, manage: (app, nbt) => ({ status: () => app.status(nbt) }),
+    hostPrompt: () => true, connectHeadUnit: logTestLogin(session),
+    manage: (app, nbt) => ({ status: () => app.status(nbt) }),
     apps: new Map([['one', { id: 'one', name: 'One', remote: session => session, async status(nbt) {
       await nbt.execute('cat file', { stdin: Buffer.from('secret') });
       await nbt.execute('bad', {});
@@ -72,8 +88,9 @@ test('one click saves the logs of all installed apps apart from the Manager\'s o
       await fs.writeFile(join(output, id + '.log'), text);
     } }];
   const apps = new Map([app('one', true, 'of one'), app('gone', false, 'not read'), app('empty', true, null)]);
-  registerHandlers({ root: resolve(__dirname, '../..'), payload: '', userData: root, downloads: {}, journal, adapters: () => [], apps,
-    connectHeadUnit: async () => ({ execute() {}, close() {} }), manage: () => ({ status: async () => ({}) }) });
+  registerHandlers({ root: resolve(__dirname, '../..'), payload: '', userData: join(root, 'installer'), downloads: {},
+    journal, adapters: () => [], apps, hostPrompt: () => true, connectHeadUnit: logTestLogin({ execute() {}, close() {} }),
+    manage: () => ({ status: async () => ({}) }) });
   const frame = {};
   const event = { senderFrame: frame, sender: { mainFrame: frame, isDestroyed: () => false, send() {} } };
   const call = (channel, args) => handlers.get('installer:' + channel)(event, args);

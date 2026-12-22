@@ -15,49 +15,78 @@
   <script defer src="slots.js"></script>
   <script defer src="styles.js"></script>
   <script defer src="manager-update.js"></script>
+  <script defer src="connection.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
   <aside class="sidebar">
     <section aria-labelledby="head-unit-title">
-      <h2 id="head-unit-title">Head unit</h2>
+      <div class="connection-heading">
+        <h2 id="head-unit-title">Head unit</h2>
+      </div>
+      <p class="connection-state" id="connection-state" data-state="offline" role="status">Not connected</p>
       <form id="connection">
-        <label>
+        <button type="button" class="link" id="back-to-start" hidden>← Back</button>
+        <label id="adapter-field">
           <span class="label">Network adapter <span class="hint" tabindex="0" aria-label="About the network adapter" data-tip="The PC's network port the ENET cable is plugged into. Automatic uses the one with a 169.254 address. Pick one yourself if the PC has several."></span></span>
-          <select id="adapter" name="localAddress"><option value="">Automatic</option></select>
+          <select id="adapter"><option value="">Automatic</option></select>
         </label>
-        <label>
-          <span class="label">Address <span class="hint" tabindex="0" aria-label="About the address" data-tip="The head unit's IP address on the ENET cable. An NBT is usually at 169.254.199.99. The magnifier finds it for you."></span></span>
+        <div class="choices" id="choices">
+          <button type="button" class="primary choice" id="auto-connect">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3 5 14h6l-1 7 8-11h-6z"/></svg>
+            <strong>Auto-connect</strong>
+            <span>Finds the address and checks the unit</span>
+          </button>
+          <button type="button" class="choice" id="manual">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13 7 4 4"/></svg>
+            <strong>Manual</strong>
+            <span>Enter the address and details yourself</span>
+          </button>
+        </div>
+        <label id="address-field" hidden>
+          <span class="label">Address <span class="hint" tabindex="0" aria-label="About the address" data-tip="The NBT's IP address is usually 169.254.199.99. Search finds the unit on the ENET cable, or any SSH server there. Verify its fingerprint before you sign in."></span></span>
           <span class="field">
-            <input id="host" name="host" value="169.254.199.99" required spellcheck="false">
-            <button type="button" class="search" id="search" aria-label="Find the head unit" data-tip="Search the ENET network (169.254.x.x) for the head unit"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg></button>
+            <input id="host" required spellcheck="false">
+            <button type="button" class="search" id="search" aria-label="Find the head unit"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg></button>
           </span>
         </label>
-        <div class="found" id="found" role="status" hidden>Head unit found</div>
-        <div class="row">
+        <button type="button" id="ssh-check" hidden>Check SSH</button>
+        <div class="row" id="endpoint-fields" hidden>
           <label>
             <span class="label">Port <span class="hint" tabindex="0" aria-label="About the port" data-tip="The head unit's SSH port. Usually 22, on some units 31."></span></span>
-            <input id="port" name="port" type="number" min="1" max="65535" value="22" required>
+            <input id="port" type="number" min="1" max="65535" value="22" required>
           </label>
           <label>
-            <span class="label">User <span class="hint" tabindex="0" aria-label="About the user" data-tip="Leave it on root: no head unit uses another user by default."></span></span>
-            <input name="user" value="root" required spellcheck="false">
+            <span class="label">User <span class="hint" tabindex="0" aria-label="About the user" data-tip="The account you use to sign in to your NBT over SSH."></span></span>
+            <input id="user" value="root" required spellcheck="false">
           </label>
         </div>
-        <label>
-          <span class="label">Password <span class="hint" tabindex="0" aria-label="About the password" data-tip="The password of the root user on your NBT, the one you log in with over SSH."></span></span>
-          <input name="password" type="password" autocomplete="off">
+        <div class="ssh-closed" id="ssh-closed" hidden>
+          <strong>SSH is closed</strong>
+          <span>Open SSH on the unit before you can connect.</span>
+          <button type="button" class="info" id="ssh-unlock">Open SSH</button>
+        </div>
+        <label id="password-field" hidden>
+          <span class="label">SSH password <span class="hint" tabindex="0" aria-label="About the password" data-tip="Your SSH password. The Manager clears it after each login attempt and when you change the address, port, user or adapter."></span></span>
+          <input id="password" name="password" type="password" autocomplete="off">
         </label>
-        <button class="primary" id="connect" type="submit">Connect</button>
+        <button class="primary" id="connect" type="submit" hidden>Connect</button>
         <button type="button" id="detect" hidden data-tip="Reads which engine, gearbox and chassis control units the car has">Detect control units</button>
         <button type="button" id="download-logs" data-tip="Save the logs of all installed apps from the head unit and open the folder" hidden>Download NBT logs</button>
         <button type="button" class="danger" id="restart" hidden>Restart NBT</button>
+        <details class="drawer" id="additional-options" hidden>
+          <summary>Additional options</summary>
+          <button type="button" class="danger" id="ssh-restore" data-tip="Closes SSH on the head unit and restores it to locked. Not the same as Disconnect, which only ends this app's connection.">Close SSH</button>
+        </details>
       </form>
-      <p class="connection-state" id="connection-state" data-state="offline" role="status">Not connected</p>
-      <ul class="units" id="units" aria-label="Control units" hidden></ul>
+      <details class="drawer" id="units-drawer" hidden>
+        <summary>Control units</summary>
+        <ul class="units" id="units"></ul>
+      </details>
       <p class="found restarted" id="restarted" role="status" hidden>Restart sent. Connect again once the head unit is back.</p>
-      <div class="notice" id="connection-notice" role="alert" hidden>
+      <div class="message" id="connection-notice" role="status" hidden>
         <strong></strong><span></span>
+        <button type="button" class="link" id="forget-key" hidden>Forget this key</button>
         <button type="button" class="close" aria-label="Dismiss">×</button>
       </div>
       <details class="drawer" id="log-panel">
@@ -228,12 +257,32 @@
       <button type="button" class="danger" id="uninstall-confirm-button">Uninstall</button>
     </div>
   </dialog>
+  <dialog class="disclaimer ssh-note" id="ssh-unlock-confirm" aria-labelledby="ssh-unlock-title">
+    <h2 id="ssh-unlock-title">Open SSH on the head unit?</h2>
+    <p>This opens the head unit's SSH service over the ENET diagnostic port, so you can sign in as root. It turns
+      off the check that normally keeps SSH closed.</p>
+    <p class="ssh-note-warning">The car must be parked with the ignition on and the ENET cable connected.</p>
+    <div class="disclaimer-buttons">
+      <button type="button" id="ssh-unlock-cancel">Cancel</button>
+      <button type="button" class="danger" id="ssh-unlock-confirm-button">Open SSH</button>
+    </div>
+  </dialog>
+  <dialog class="disclaimer ssh-note" id="ssh-restore-confirm" aria-labelledby="ssh-restore-title">
+    <h2 id="ssh-restore-title">Close SSH on the head unit?</h2>
+    <p>The Manager disconnects, then closes the head unit's SSH service over the ENET diagnostic port and restores the
+      saved original state. To connect again you have to open SSH first.</p>
+    <p class="ssh-note-warning">The car must be parked with the ignition on and the ENET cable connected.</p>
+    <div class="disclaimer-buttons">
+      <button type="button" id="ssh-restore-cancel">Cancel</button>
+      <button type="button" class="danger" id="ssh-restore-confirm-button">Close SSH</button>
+    </div>
+  </dialog>
   <dialog class="disclaimer ssh-note" id="ssh-note" aria-labelledby="ssh-note-title">
-    <h2 id="ssh-note-title">Make sure your head unit is unlocked</h2>
-    <p>The Manager connects to the head unit over SSH as root. Check that your NBT is unlocked and that you can
-      log in to it over SSH. If you can't, the Manager won't connect and can't install anything.</p>
-    <p class="ssh-note-warning"><strong>The Manager doesn't unlock the head unit.</strong>
-      Unlock it with another tool before you use the Manager.</p>
+    <h2 id="ssh-note-title">Check your SSH access</h2>
+    <p>The Manager signs in to your NBT over SSH. <strong>Auto-connect</strong> finds the unit and checks whether SSH is
+      open. The check changes nothing on the head unit.</p>
+    <p class="ssh-note-warning"><strong>Verify the SSH fingerprint before you sign in.</strong>
+      Compare it with a trusted record for this head unit. If you are unsure, cancel the connection.</p>
     <p>REMOTE_HMI and TERMINAL_UI also have to be on in the HU_NBT coding. Without them the apps install but don't show
       up in iDrive.</p>
     <div class="disclaimer-buttons">

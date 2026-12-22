@@ -81,11 +81,12 @@ new one makes trouble. Details: [apps/android-auto-and-carplay](../apps/android-
 A small Windows app that installs, updates and removes the apps on the head unit over the ENET cable. It runs without
 installing.
 
-- **Finds the head unit:** the magnifier in the address field searches the ENET network (169.254.x.x) on SSH ports
-  22 and 31. With several network ports on the PC, pick the one the cable is in, or leave it on **Automatic**.
+- **Auto-connect** finds the head unit over ENET, reads its address and checks whether SSH is open. An unlocked unit
+  needs only the password; a locked one can be opened first with **Open SSH**.
+- **Manual** takes the address, port, user and password by hand, with a search and the same SSH check.
 - **Shows each app** with a picture of its page, whether it is installed, and **Install**, **Update** or **Uninstall**.
 - **Checks before it writes:** it makes sure the head unit has everything the app needs, copies the files, reads them
-  back and arms the [startup guard](#features). Nothing is written until you tick the two boxes of the note.
+  back and arms the [startup guard](#features). A new installation requires your confirmation.
 - **Says what went wrong** in plain words, with the full details in the log.
 - **Keeps logs:** its own, one per start, in `mynbt/logs/installer` next to the program, and what **Download NBT logs**
   fetches from the head unit in `mynbt/logs/nbt`. [What the head unit keeps](../platform/session-log/README.md).
@@ -125,14 +126,38 @@ working and the notice links to the releases page.
 - [ ] **An ENET cable** from the laptop to the OBD port, with the ignition on. The NBT is normally at `169.254.199.99`.
 - [ ] **A Windows PC** for **myNBT Apps Manager**, the installer app.
 
+### Checking SSH access
+
+Checking and searching only read. They don't open SSH, change the firewall or restart the head unit.
+
+**Auto-connect** asks the car over the ENET diagnostic port which head unit is on the cable:
+
+- **Unit unlocked:** enter the root password and choose **Connect**.
+- **Unit locked:** **Open SSH** opens the SSH service after a confirmation and saves the unit's original state on this
+  PC first. The password field appears once SSH answers.
+- **No answer or an unclear state:** nothing is changed. Check the cable, the ignition and the network adapter.
+
+**Manual** shows the full form. The magnifier asks over ENET first and, if nothing answers, searches ports 22 and 31 for
+an SSH server. **Check SSH** does the same check as Auto-connect and never replaces an address you typed.
+
+On the first login to an address and port, compare the complete SHA-256 fingerprint with an independently trusted
+record for this unit. Cancel if you cannot verify it. The SSH client waits for approval before sending the password.
+The Manager saves the fingerprint on this PC only after the login and the system checks succeed, never the password. A
+different key blocks login: check the adapter, car and address first. Once you have confirmed that the change is
+legitimate, **Forget this key** in that error removes the saved one, and the next login asks about the new one.
+
+Connecting can finish a removal you requested before the last restart.
+
+**Close SSH** appears while connected, if the check found an original state saved by this Manager. After a
+confirmation it disconnects, closes SSH and restores that state. After a manual connection without **Check SSH** the
+button is not shown.
+
 ### Steps
 
 1. **Download** `myNBT-Apps-Manager-<version>.exe` from the [releases](../../../releases) page, or build it as in
    [Building](#building). It runs without installing.
-2. **Connect:** enter the root password and select **Connect**. If the address is not the usual `169.254.199.99`, the
-   magnifier in the address field searches the ENET network for the head unit on ports 22 and 31. If the PC has
-   several network ports, pick the one the ENET cable is in under **Network adapter**; **Automatic** uses the one with a
-   169.254 address.
+2. Choose **Auto-connect**, enter the root password and select **Connect**. If it does not find the unit, use
+   **Manual**. [How the SSH check works](#checking-ssh-access).
 3. **Select the app** in the list, read the note, tick both boxes and select **Install** (**Update** when it is
    already there). The app checks first that
    your head unit has everything the page needs, then copies the files and arms the startup guard.
@@ -236,7 +261,7 @@ run, and the restart through the car's gateway is not sent.
 
 `npm run demo` opens the Apps Manager with a pretend head unit, so every screen can be tried without a car. Nothing is
 sent over the network. The **Demo** menu switches what the pretend head unit does: which apps it has installed, what
-the search finds, whether Connect works, whether install and uninstall succeed or fail, which network adapters the PC
+the search finds, whether SSH is open or locked, whether Connect works, whether install and uninstall succeed or fail, which network adapters the PC
 has, whether a newer Apps Manager is out, and a slow speed to watch each install step. A red **DEMO** badge stays in
 the corner.
 

@@ -2,6 +2,7 @@
 // the Detect control units button and its list in the sidebar
 (function () {
   const button = document.getElementById('detect');
+  const drawer = document.getElementById('units-drawer');
   const list = document.getElementById('units');
   const view = { generation: 0, units: null, suggestions: null };
   const changed = () => document.dispatchEvent(new CustomEvent('control-units'));
@@ -34,13 +35,13 @@
       item.textContent = error;
       list.append(item);
     }
-    list.hidden = !list.children.length;
+    drawer.hidden = !list.children.length;
   }
 
   // a result from before a disconnect or a newer run is dropped
   view.clear = () => {
     view.generation += 1;
-    if (!view.units && !view.suggestions && list.hidden) return;
+    if (!view.units && !view.suggestions && drawer.hidden) return;
     view.units = view.suggestions = null;
     show(null);
     changed();
@@ -50,6 +51,7 @@
   view.run = async () => {
     view.clear();
     const generation = view.generation;
+    drawer.open = true;
     button.setAttribute('aria-busy', 'true');
     try {
       const result = await window.installer.identify();

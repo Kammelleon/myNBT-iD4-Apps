@@ -10,10 +10,21 @@ test('known errors get a plain title', () => {
     'Another Manager holds the lock. Wait.': 'Another Manager holds the lock',
     'Remove NbtAad before installing the phone package.': 'Phone installation blocked',
     'Only QNX 6.5 x86 is supported. Found QNX arm 6.5.': 'Phone installation blocked',
+    'SSH host key changed for the selected address.': 'SSH host key changed',
+    'SSH host key not confirmed.': 'SSH host key not confirmed',
+    'SSH login succeeded, but the system could not be verified as QNX 6.5 x86.': 'System check failed',
+    'SSH login succeeded, but the HMI data directory is unavailable.': 'HMI folder unavailable',
     'Login failed: wrong user or password.': 'Wrong password',
     'No connection to 169.254.199.99:22 (connect ETIMEDOUT)': "Can't reach the head unit",
     'No ENET link: this PC has no 169.254 address, so the subnet was not searched.': 'No ENET connection',
-    'No head unit found': 'No head unit found',
+    'No SSH server found': 'No SSH server found',
+    'Could not read the network adapters.': 'Could not read the network adapters',
+    'No ENET gateway (DIAGADR 10) answered. Cable connected and ignition on?': 'No head unit found',
+    'More than one ENET gateway answered (a, b). Connect only the intended vehicle.': 'More than one car answered',
+    'The open sequence failed after it began, so SSH may now be open on x.': 'Opening SSH did not finish',
+    'The unit accepted the open sequence but SSH was not confirmed on x; it may still be coming up.': 'SSH is not confirmed yet',
+    'The close attempt could not be verified, so SSH may still be open on x.': 'SSH may still be open',
+    'A previous close of this unit was never confirmed, so SSH may still be open; x': 'SSH may still be open',
     'SSH error: Connection lost.': 'Lost connection to the head unit',
     'Timeout: cat /x': 'No answer from the head unit',
     'Missing framework symbols: a, b': "This head unit isn't supported",
@@ -39,6 +50,8 @@ test('known errors get a plain title', () => {
 test('details that matter stay in the advice', () => {
   assert.match(explainError('No connection to 169.254.1.2:31 (x)').advice, /169\.254\.1\.2:31/);
   assert.match(explainError('Missing framework symbols: core_export').advice, /core_export/);
+  assert.match(explainError('SSH host key changed.').advice, /fingerprint.*trusted record/);
+  assert.match(explainError('SSH host key not confirmed.').advice, /fingerprint.*trusted source/);
 });
 
 test('unknown errors keep their first line', () => {

@@ -4,6 +4,8 @@ const { execFileSync } = require('node:child_process');
 const { generateKeyPairSync } = require('node:crypto');
 const fs = require('node:fs');
 const { join } = require('node:path');
+const { utils } = require('ssh2');
+const { fingerprintOf } = require('#nbt/ssh');
 
 const SDP = process.env.NBT_QNX650 ?? 'C:/QNX650';
 const TARGET = SDP + '/target/qnx6';
@@ -23,13 +25,13 @@ function program(name) {
   return `${TARGET}/x86/${folder}/${name}`;
 }
 
-function buildFile(folder) {
+function buildFile(folder, hostKey) {
   const files = {
     '/etc/passwd': 'root::0:0:root:/:/bin/sh\nsshd:x:15:6:sshd:/:/bin/false\n',
     '/etc/group': 'root:x:0:root\nsshd:x:6:\n',
     '/etc/ssh/sshd_config': 'PermitRootLogin yes\nPermitEmptyPasswords yes\nUsePrivilegeSeparation no\n' +
       'HostKey /etc/ssh/key\nMaxStartups 100\n',
-    '/etc/ssh/key': generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey.export({ type: 'pkcs1', format: 'pem' }),
+    '/etc/ssh/key': hostKey,
   };
   const lines = Object.entries(files).map(([path, text], index) => {
     const source = join(folder, 'file-' + index).replaceAll('\\', '/');
@@ -58,11 +60,14 @@ function multiboot(elf) {
 function buildImage(folder) {
   fs.mkdirSync(folder, { recursive: true });
   const [description, elf, image] = ['image.build', 'image.elf', 'image.bin'].map(name => join(folder, name));
-  fs.writeFileSync(description, buildFile(folder));
+  const { privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
+  const hostKey = privateKey.export({ type: 'pkcs1', format: 'pem' });
+  const fingerprint = fingerprintOf(utils.parseKey(hostKey).getPublicSSH());
+  fs.writeFileSync(description, buildFile(folder, hostKey));
   execFileSync(SDP + '/host/win32/x86/usr/bin/mkifs.exe', [description, elf],
     { env: { ...process.env, QNX_HOST: SDP + '/host/win32/x86', QNX_TARGET: TARGET }, stdio: 'inherit' });
   fs.writeFileSync(image, multiboot(fs.readFileSync(elf)));
-  return image;
+  return { image, fingerprint };
 }
 
 module.exports = { buildImage, commands };

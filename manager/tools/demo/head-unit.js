@@ -16,7 +16,8 @@ function lose() {
 }
 
 function adapters() {
-  return { one: [ENET], two: [ENET, WIFI], none: [WIFI] }[settings.adapters];
+  if (settings.adapters === 'unreadable') throw new InstallError('The adapter list cannot be read (demo).');
+  return { one: [ENET], two: [ENET, WIFI], none: [WIFI], moved: [{ ...ENET, address: '169.254.10.21' }] }[settings.adapters];
 }
 
 async function copyFiles(id, count, log, progress) {
@@ -103,11 +104,12 @@ async function search({ signal, onProgress, log, localAddress }) {
   if (settings.search === 'nolink' || settings.adapters === 'none') {
     throw new InstallError('No ENET link: this PC has no 169.254 address, so the subnet was not searched.');
   }
-  log('[demo] searching from ' + (localAddress || ENET.address));
+  const from = localAddress || adapters().find(entry => entry.linkLocal).address;
+  log('[demo] searching from ' + from);
   if (settings.search !== 'none') {
     await wait(900);
     const [host, port] = settings.search === 'found' ? ['169.254.199.99', 22] : ['169.254.12.34', 31];
-    return { host, port, localAddress: ENET.address };
+    return { host, port, localAddress: from };
   }
   const total = 254 * 254;
   for (let step = 1; step <= 10 && !signal?.aborted; step += 1) {
@@ -143,14 +145,24 @@ async function restart(_session, _localAddress, log) {
   log('The head unit is restarting.');
 }
 
-async function connect({ host, port, user }, log, onClose) {
+async function connect({ host, port, user, verifyHostKey }, log, onClose) {
   await wait(700);
+  const key = { type: 'demo', fingerprint: 'SHA256:' + (settings.connect === 'key' ? 'B' : 'A').repeat(43) };
+  await verifyHostKey(key, new AbortController().signal);
   if (settings.connect === 'password') throw new InstallError('Login failed for ' + user + ' (demo).');
   if (settings.connect === 'unreachable') throw new InstallError('No connection to ' + host + ':' + port + ' (demo)');
   log('SSH ' + user + '@' + host + ':' + port + '  demo head unit, nothing is sent');
   const timer = settings.connect === 'drops' ? setTimeout(onClose, 15000) : null;
   dropSession = onClose;
-  return { close: () => { clearTimeout(timer); dropSession = () => {}; } };
+  return {
+    close: () => { clearTimeout(timer); dropSession = () => {}; },
+    async execute(command) {
+      const { SYSTEM, HMI_DIRECTORY } = require('#nbt/access');
+      if (![SYSTEM, HMI_DIRECTORY].includes(command)) throw new Error('Unsupported demo check.');
+      const stdout = Buffer.from(command === SYSTEM ? 'QNX\nx86pc\n6.5.0\n' : '');
+      return { code: 0, stdout, stderr: Buffer.alloc(0) };
+    },
+  };
 }
 
-module.exports = { adapters, connect, demoApp, identifyUnits, restart, search };
+module.exports = { adapters, connect, demoApp, endSession: () => dropSession(), identifyUnits, restart, search };

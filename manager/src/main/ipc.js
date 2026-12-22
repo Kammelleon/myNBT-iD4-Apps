@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-const { mkdir } = require('node:fs/promises');
+const { mkdir, readdir, readFile } = require('node:fs/promises');
 const { ipcMain, net, shell } = require('electron');
 const { join } = require('node:path');
 const { DEFAULT_HOST, connect } = require('#nbt/ssh');
@@ -17,23 +17,76 @@ const { releaseStore } = require('./releases');
 const { silent } = require('./session-log');
 const { downloadLogs } = require('./download-logs');
 const { RELEASES_PAGE } = require('./updater');
+const { hostKeys } = require('./host-keys');
+const { askHostKey } = require('./host-key-dialog');
+const { checkAccess } = require('#nbt/access');
+const { sshState, unlockSsh, restoreSsh } = require('#nbt/enet/index');
+const { validRecord } = require('#nbt/enet/state');
+const { scrub } = require('#nbt/phone/privacy');
+
+// the same redaction the saved log uses, so an SSH error shown in the window never exposes a VIN the on-disk
+// log would strip
+const clean = text => scrub(Buffer.from(String(text), 'utf8')).data.toString('utf8');
+
+// a result with its VIN shortened to the last seven characters for the window; the full value stays in the
+// main process, where record matching needs it
+const maskVin = result => (result && typeof result.vin === 'string'
+  ? { ...result, vin: '…' + result.vin.slice(-7) } : result);
+
+const RECORD_NAME = /^\d{8}T\d{6}Z_[0-9a-f]{32}\.json$/;   // a state record file: 20261221T230818Z_<32 hex>.json
+const sameIdentity = (a, b) => Array.isArray(a) && Array.isArray(b) && a.length === b.length &&
+  a.every((item, index) => item === b[index]);
+
+// the engine writes created_utc as new Date(...).toISOString() (YYYY-MM-DDTHH:MM:SS.sssZ). A value counts only
+// if it round-trips to that exact string, or to its whole-second form; this rejects a local (Z-less) time, an
+// explicit offset, a date only, a rolled-over impossible date (Feb 29 of a common year) and a truncated fraction
+const createdTime = value => {
+  if (typeof value !== 'string') return null;
+  const time = Date.parse(value);
+  if (Number.isNaN(time)) return null;
+  const canonical = new Date(time).toISOString();
+  const wholeSecond = canonical.endsWith('.000Z') ? canonical.slice(0, -5) + 'Z' : null;
+  return value === canonical || value === wholeSecond ? time : null;
+};
+
+// a saved record read for selection: null if it is absent, not valid json, or ineligible; a real I/O error
+// (a locked or unreadable file) is surfaced so it is never mistaken for "no record"
+async function readRecord(path) {
+  let text;
+  try {
+    text = await readFile(path, 'utf8');
+  } catch (error) {
+    if (error.code === 'ENOENT') return null;   // vanished during the scan; the other records still stand
+    throw new InstallError('Could not read a saved SSH state record; run Check SSH again in a moment.');
+  }
+  try {
+    const record = JSON.parse(text);
+    return validRecord(record) ? record : null;
+  } catch {
+    return null;   // junk or an ineligible record is not a candidate
+  }
+}
 
 const pick = (object, keys) => Object.fromEntries(keys.map(key => [key, object[key]]));
 
 function registerHandlers({ root, payload, userData, apps = discoverApps(root), connectHeadUnit = connect,
   findHeadUnit = discover, adapters = listAdapters, restart = restartHeadUnit, lock = exclusive, manage = removal,
-  identifyUnits = identify,
+  identifyUnits = identify, hostPrompt = askHostKey, probeSshState = sshState, openSsh = unlockSsh, closeSsh = restoreSsh,
   downloads = releaseStore({ folder: join(userData, 'packages'), fetch: (url, options) => net.fetch(url, options) }),
   updates = null, quit = () => {}, journal = silent }) {
   const consent = consentStore(userData);
+  const keys = hostKeys(userData, hostPrompt);
   const logs = journal.folder ?? join(userData, 'logs');
+  const sshStateDir = join(userData, 'ssh-state');
   let transport;
   let transportFrom;
   let busy = false;
   let handingOver = false;
   let search;
 
-  function handle(channel, action, exclusive = false) {
+  // scrubError redacts a VIN from this channel's error before it reaches the window; only the SSH channels
+  // carry one, and scrubbing every channel would also strip the host:port a connection error needs
+  function handle(channel, action, exclusive = false, scrubError = false) {
     ipcMain.handle(channel, async (event, args) => {
       if (event.senderFrame !== event.sender.mainFrame) return { error: 'Invalid installer request.' };
       if (exclusive && busy) return { error: 'Another operation is in progress.' };
@@ -46,16 +99,19 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
         send('installer:log', line);
       };
       const started = Date.now();
-      const { password, ...shown } = args !== null && typeof args === 'object' ? args : { value: args };
-      journal.write(`> ${channel.replace('installer:', '')} ${JSON.stringify(shown)}`);
       try {
+        const { password, ...rest } = args !== null && typeof args === 'object' ? args : { value: args };
+        const shown = ['installer:connect', 'installer:check-access', 'installer:forget-host-key'].includes(channel)
+          ? connectionLog(rest) : rest;
+        journal.write(`> ${channel.replace('installer:', '')} ${JSON.stringify(shown)}`);
         const value = await action(args, { log, send, event });
         journal.write(`< ${channel.replace('installer:', '')} done in ${Date.now() - started} ms`);
         return { value };
       } catch (error) {
         journal.failure(`< ${channel.replace('installer:', '')} failed after ${Date.now() - started} ms`, error);
-        send('installer:log', 'Error: ' + error.message);
-        return { error: error.message };
+        const message = scrubError ? clean(error.message) : error.message;
+        send('installer:log', 'Error: ' + message);
+        return { error: message };
       } finally {
         if (exclusive) busy = false;
       }
@@ -230,7 +286,16 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
     await consent.accept();
   });
 
-  handle('installer:connect', async ({ host, port, user, password, localAddress }, { log, send }) => {
+  function connectionLog(options) {
+    const shown = {};
+    for (const name of ['host', 'port', 'user', 'localAddress']) {
+      const value = options[name];
+      if (typeof value === 'string' || typeof value === 'number') shown[name] = value;
+    }
+    return shown;
+  }
+
+  function connectionOptions({ host, port, user, password, localAddress }) {
     if (typeof host !== 'string' || !host.trim() || !Number.isInteger(port) || port < 1 || port > 65535 ||
         typeof user !== 'string' || !user.trim() || typeof password !== 'string') {
       throw new InstallError('Fill in the address, the port (1 to 65535) and the user.');
@@ -238,17 +303,157 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
     // automatic: a head unit on the ENET link is reached from the PC's only 169.254 adapter, if there is just one
     let from = adapterAddress(localAddress);
     const linked = adapters().filter(adapter => adapter.linkLocal);
-    if (from === undefined && isLinkLocal(host.trim()) && linked.length === 1) from = linked[0].address;
-    transport?.close();
-    transport = null;
-    const session = journal.watch(await connectHeadUnit({ host: host.trim(), port, user: user.trim(), password, localAddress: from }, log, () => {
+    if (from === undefined && isLinkLocal(host.trim())) {
+      if (linked.length > 1) throw new InstallError('Choose the network adapter connected to the head unit.');
+      if (linked.length === 1) from = linked[0].address;
+    }
+    return { host: host.trim(), port, user: user.trim(), password, localAddress: from };
+  }
+
+  async function login(options, { log, event, send }, checking) {
+    const key = keys.login(options, event.sender);
+    let session;
+    let lost = false;
+    const close = () => {
+      lost = true;
       journal.write('The SSH connection is closed.');
-      if (session !== transport) return;
+      if (checking || !session || session !== transport) return;
       transport = null;
       send('installer:disconnected');
-    }));
-    transport = session;
-    transportFrom = from;
+    };
+    const remote = await connectHeadUnit({ ...options, verifyHostKey: key.verifyHostKey }, log, close);
+    try {
+      if (lost || event.sender.isDestroyed()) throw new InstallError('SSH error: Connection lost.');
+      const result = await checkAccess(remote);
+      if (!lost) await key.remember();
+      if (lost || event.sender.isDestroyed()) throw new InstallError('SSH error: Connection lost.');
+      if (checking) return result;
+      session = journal.watch(remote);
+      transport = session;
+      return session;
+    } finally {
+      if (!session) remote.close();
+    }
+  }
+
+  function requireOffline() {
+    if (transport) throw new InstallError('Disconnect from the head unit first.');
+  }
+
+  // offered by the window only after a login that was refused because the key changed; manage asks before forgetting
+  handle('installer:forget-host-key', async (args, { event }) => {
+    requireOffline();
+    return keys.manage(args, event.sender);
+  }, true);
+
+  handle('installer:check-access', async (args, context) => {
+    requireOffline();
+    return login(connectionOptions(args), context, true);
+  }, true);
+
+  // SSH over ENET: opening SSH is a step before an SSH login, so these run only while disconnected. State
+  // records are kept per unit under the user data folder; a close restores the record for the connected unit.
+  async function savedRecords() {
+    let entries;
+    try {
+      entries = await readdir(sshStateDir, { withFileTypes: true });
+    } catch (error) {
+      if (error.code === 'ENOENT') return [];   // nothing has been opened yet
+      throw error;
+    }
+    // only regular files the engine itself named, newest last; a stray folder or other .json is ignored
+    return entries.filter(entry => entry.isFile() && RECORD_NAME.test(entry.name)).map(entry => entry.name).sort();
+  }
+
+  // the newest saved record that matches the unit on all three bindings the engine checks (VIN, hardware
+  // identity, head-unit address), with its parsed record; shared by Check and Close so both resolve the same
+  // record. Returns { ambiguous } when matches exist but cannot be ordered (an unreadable or tied creation
+  // time), or null when none match. Order is by the record's own millisecond created_utc, not the file name.
+  async function newestMatch(names, { vin, huIp, identity }) {
+    const mine = [];
+    for (const name of names) {
+      const record = await readRecord(join(sshStateDir, name));   // a real read error stops here, not a false "none"
+      if (record && record.vin === vin && record.hu_ip === huIp && sameIdentity(record.identity, identity)) {
+        mine.push({ path: join(sshStateDir, name), record, created: createdTime(record.created_utc) });
+      }
+    }
+    if (!mine.length) return null;
+    // whether any matching record still needs closing; an ambiguous order never offers Close for an all-closed set
+    const anyOpen = mine.some(entry => entry.record.phase !== 'closed');
+    if (mine.some(entry => entry.created === null)) {
+      return { ambiguous: 'A saved SSH state record for this head unit has an unreadable creation time; ' +
+        'cannot tell which is newest. Resolve the records in the state folder before closing.', anyOpen };
+    }
+    mine.sort((a, b) => a.created - b.created);
+    if (mine.length > 1 && mine.at(-1).created === mine.at(-2).created) {
+      return { ambiguous: 'Two saved SSH state records for this head unit share a creation time; ' +
+        'cannot tell which is newest. Resolve the records in the state folder before closing.', anyOpen };
+    }
+    return mine.at(-1);
+  }
+
+  // the record to close for the unit on the cable: the only one saved, or the newest that matches it, so the
+  // engine will accept it. The engine still verifies independently on close.
+  async function recordToClose(localAddress, log) {
+    const names = await savedRecords();
+    if (!names.length) throw new InstallError('No saved SSH state to restore; open SSH first.');
+    if (names.length === 1) return join(sshStateDir, names[0]);
+    const chosen = await newestMatch(names, await probeSshState({ localAddress, log }));
+    if (!chosen) throw new InstallError('No saved SSH state for the connected head unit; open SSH on it first.');
+    if (chosen.ambiguous) throw new InstallError(chosen.ambiguous);
+    return chosen.path;
+  }
+
+  // whether a saved original state still waits to be restored for the unit on the cable; drives the Close button.
+  // It requires a valid record that matches this unit (VIN, identity and address) whatever the file count, so an
+  // unrelated or malformed record never enables Close. A record-read failure counts as no record, so a transient
+  // read error does not fail the read-only probe. An ambiguous match is offered so its diagnostic surfaces on the
+  // attempt.
+  async function unclosedRecordExists(state) {
+    try {
+      const names = await savedRecords();
+      if (!names.length) return false;
+      const chosen = await newestMatch(names, state);
+      if (!chosen) return false;
+      // a closed record never offers Close, whatever its timestamp; an ambiguous order offers it only while a
+      // matching record is still unclosed, so its diagnostic can surface on the attempt
+      if (chosen.ambiguous) return chosen.anyOpen;
+      return chosen.record.phase !== 'closed';
+    } catch {
+      return false;
+    }
+  }
+
+  handle('installer:ssh-state', async ({ localAddress } = {}, { log }) => {
+    requireOffline();
+    const state = await probeSshState({ localAddress: adapterAddress(localAddress), log });
+    // hasSavedRecord lets the window offer Close only when there is an original state to restore; the full
+    // VIN is used for matching before maskVin shortens it for the window
+    return { ...maskVin(state), hasSavedRecord: await unclosedRecordExists(state) };
+  }, true, true);
+
+  handle('installer:ssh-unlock', async ({ localAddress } = {}, { log }) => {
+    requireOffline();
+    const address = adapterAddress(localAddress);   // reject a gone adapter before creating the folder
+    await mkdir(sshStateDir, { recursive: true });
+    return maskVin(await openSsh({ localAddress: address, log, stateDir: sshStateDir }));
+  }, true, true);
+
+  handle('installer:ssh-restore', async ({ localAddress } = {}, { log }) => {
+    requireOffline();
+    const address = adapterAddress(localAddress);
+    const statePath = await recordToClose(address, log);
+    return maskVin(await closeSsh({ localAddress: address, log, statePath }));
+  }, true, true);
+
+  handle('installer:connect', async (args, context) => {
+    const { log } = context;
+    const options = connectionOptions(args);
+    transport?.close();
+    transport = null;
+    const session = await login(options, context, false);
+    if (session !== transport) throw new InstallError('SSH error: Connection lost.');
+    transportFrom = options.localAddress;
     const states = [];
     const packages = new Map();
     for (const [id, app] of apps) {

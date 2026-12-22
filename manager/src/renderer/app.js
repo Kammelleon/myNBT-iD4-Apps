@@ -27,8 +27,12 @@ let connected = false;
 let consent = false;
 let busy = false;
 let progress;
-let searching = false;
-let searchStopped = false;
+// a passing status over the one the connection screen derives: work under way, or a lost connection
+let passing = null;
+// the login refused for a changed key, while its notice is up
+let changedKey = null;
+let shownScreen;
+let shownAdapters;
 
 function appState() {
   return states.get(selected);
@@ -70,12 +74,7 @@ function render() {
       ['Restart required', 'Repair required', 'Turned off', 'Incomplete', 'Not started'].includes(status) ? 'bad' : '';
     card.disabled = busy;
   }
-  byId('connect').disabled = busy;
-  // the session's head unit stays fixed until Disconnect, so the form cannot point at another one
-  byId('search').disabled = (busy && !searching) || connected;
-  byId('search').setAttribute('aria-busy', String(searching));
-  byId('search').dataset.tip = searching ? 'Stop the search' : 'Search the ENET network (169.254.x.x) for the head unit';
-  byId('connect').textContent = connected ? 'Disconnect' : 'Connect';
+  renderConnection();
   byId('restart').hidden = byId('download-logs').hidden = byId('detect').hidden = !connected;
   if (!connected) window.controlUnits.clear();
   for (const input of byId('settings-fields').querySelectorAll('input, select')) input.disabled = busy;
@@ -83,8 +82,6 @@ function render() {
   if (descriptor?.settingsFields && !editedSettings.has(descriptor.id)) fillSettings(descriptor, savedSettings(descriptor));
   byId('settings-reset').disabled = busy;
   byId('restart').disabled = byId('download-logs').disabled = byId('detect').disabled = busy;
-  byId('connect').classList.toggle('primary', !connected);
-  for (const input of form.querySelectorAll('input, select')) input.disabled = busy || connected;
   byId('app').hidden = !descriptor;
   if (descriptor) styles.show(descriptor, connected ? state : undefined, { busy, choose: chooseStyle });
   byId('intro').hidden = Boolean(descriptor);
@@ -149,10 +146,66 @@ function showSshNote() {
   });
 }
 
-function connectionState(state, label) {
-  const element = byId('connection-state');
-  element.dataset.state = state;
-  element.textContent = label;
+// each screen shows only its own controls; the hidden inputs are disabled so they cannot block the form
+function renderConnection() {
+  const view = connection.view();
+  const [start, manual] = [view.screen === 'start', view.screen === 'manual'];
+  byId('adapter-field').hidden = !start && !manual;
+  byId('choices').hidden = !start;
+  byId('back-to-start').hidden = start || connected;
+  byId('address-field').hidden = byId('endpoint-fields').hidden = byId('ssh-check').hidden = !manual;
+  byId('ssh-closed').hidden = !view.askToOpen;
+  byId('password-field').hidden = !view.login;
+  byId('connect').hidden = !view.login && !connected;
+  byId('connect').textContent = connected ? 'Disconnect' : 'Connect';
+  byId('connect').classList.toggle('primary', !connected);
+  byId('additional-options').hidden = !view.close;
+
+  for (const id of ['auto-connect', 'manual', 'back-to-start', 'ssh-check', 'connect']) byId(id).disabled = busy;
+  byId('adapter').disabled = busy || connected;
+  for (const id of ['host', 'port', 'user']) byId(id).disabled = busy || !manual;
+  byId('password').disabled = busy || !view.login;
+  byId('ssh-unlock').disabled = !view.canOpen;
+  byId('ssh-restore').disabled = !view.canClose;
+  byId('search').disabled = busy && !view.searching;
+  byId('search').setAttribute('aria-busy', String(view.searching));
+  byId('search').setAttribute('aria-label', view.searching ? 'Stop the search' : 'Find the head unit');
+  byId('search').dataset.tip = view.searching ? 'Stop the search' : 'Find the head unit on ENET and clear the password';
+
+  if (byId('host').value !== view.target.host) byId('host').value = view.target.host;
+  if (byId('port').value !== view.target.port) byId('port').value = view.target.port;
+  renderAdapters(view);
+  const { state, text } = passing ?? view.status;
+  byId('connection-state').dataset.state = state;
+  byId('connection-state').textContent = text;
+  moveFocus(view);
+}
+
+// redrawn only when the list changed, since a redraw closes an open drop-down
+function renderAdapters({ adapters, adapter }) {
+  const drawn = JSON.stringify(adapters);
+  if (drawn !== shownAdapters) {
+    shownAdapters = drawn;
+    const linked = adapters.filter(entry => entry.linkLocal);
+    byId('adapter').replaceChildren(new Option(linked.length === 1 ? 'Automatic (' + linked[0].name + ')' : 'Automatic', ''),
+      ...adapters.map(entry => new Option(
+        entry.name + ' · ' + entry.address + (entry.linkLocal ? '' : ' (no ENET address)'), entry.address)));
+  }
+  if (byId('adapter').value !== adapter) byId('adapter').value = adapter;
+}
+
+// the pressed button disappears with its screen, so the focus goes to the next thing to do there
+function moveFocus({ screen, askToOpen }) {
+  if (busy) return;
+  const shown = askToOpen ? 'open' : screen;
+  const before = shownScreen;
+  shownScreen = shown;
+  if (!before || before === shown) return;
+  const next = { start: 'auto-connect', open: 'ssh-unlock', 'auto-unlocked': 'password',
+    manual: before === 'open' ? 'password' : 'host' }[shown];
+  const active = document.activeElement;
+  // a control still in use keeps the focus
+  if (next && (!active || active === document.body || active.disabled || !active.offsetParent)) byId(next).focus();
 }
 
 function fill(element, text, tone, detail = '') {
@@ -170,8 +223,12 @@ function message(text = '', tone = '', detail = '') {
   byId('show-log').hidden = tone !== 'error';
 }
 
-function notice(text = '') {
-  fill(byId('connection-notice'), text, 'error');
+function notice(text = '', tone = 'error', detail = '', key = null) {
+  changedKey = key;
+  byId('forget-key').hidden = !key;
+  const element = byId('connection-notice');
+  element.setAttribute('role', tone === 'error' ? 'alert' : 'status');
+  fill(element, text, tone, detail);
 }
 
 // person, calendar and link outlines for the line under the app's name
@@ -405,63 +462,125 @@ byId('release-download').addEventListener('click', async () => {
   }
 });
 
-form.addEventListener('submit', async event => {
-  event.preventDefault();
-  if (busy) return;
-  if (connected) {
-    busy = true;
-    render();
-    try {
-      await api.disconnect();
-    } catch (error) {
-      appendLog('Error: ' + error.message);
-    } finally {
-      busy = false;
-      connected = false;
-      states.clear();
-      updates.clear();
-      editedSettings.clear();
-      userKeys.clear();
-      byId('progress').hidden = true;
-      message();
-      connectionState('offline', 'Not connected');
-      render();
-    }
-    return;
-  }
-  const data = Object.fromEntries(new FormData(form));
+function clearPassword() {
   form.elements.password.value = '';
-  data.port = Number(data.port);
-  busy = true;
+}
+
+function clearNotices() {
+  passing = null;
+  byId('restarted').hidden = true;
+  notice();
+}
+
+const connection = createConnection({
+  api,
+  confirm: confirmed,
+  ui: {
+    isBusy: () => busy,
+    isConnected: () => connected,
+    begin(label) {
+      clearNotices();
+      busy = true;
+      passing = { state: 'working', text: label };
+      render();
+    },
+    progress(label) {
+      passing = { state: 'working', text: label };
+      renderConnection();
+    },
+    end() {
+      busy = false;
+      // a connection lost meanwhile stays on the status line
+      if (passing?.state === 'working') passing = null;
+      render();
+    },
+    notice, clearNotices, clearPassword, endSession: leaveSession,
+    changed: () => render(),
+  },
+});
+
+// whichever way a session ends, nothing read from that head unit stays
+function endSession() {
   connected = false;
+  states.clear();
+  updates.clear();
+  editedSettings.clear();
+  userKeys.clear();
+  connection.sessionEnded();
+}
+
+function leaveSession() {
+  endSession();
   byId('progress').hidden = true;
   message();
-  notice();
-  connectionState('working', 'Connecting…');
-  byId('found').hidden = true;
-  byId('restarted').hidden = true;
+}
+
+form.addEventListener('input', ({ target }) => {
+  if (busy || connected) return;
+  if (['host', 'port'].includes(target.id)) connection.edit(target.id, target.value);
+  else if (target.id === 'user') clearPassword();
+  if (['user', 'password'].includes(target.id)) notice();
+});
+
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  if (busy) return;
+  // Enter in another field goes on to the empty password instead of signing in without one
+  if (!connected && !byId('password').value && document.activeElement !== byId('connect')) {
+    byId('password').focus();
+    return;
+  }
+  connectOrDisconnect();
+});
+
+async function connectOrDisconnect() {
+  if (!connected) return login();
+  busy = true;
   render();
   try {
-    const result = await api.connect(data);
+    await api.disconnect();
+  } catch (error) {
+    appendLog('Error: ' + error.message);
+  } finally {
+    busy = false;
+    passing = null;
+    leaveSession();
+    render();
+  }
+}
+
+async function login() {
+  const options = connection.loginOptions({ user: byId('user').value, password: byId('password').value });
+  if (!options) return;
+  clearPassword();
+  clearNotices();
+  busy = true;
+  passing = { state: 'working', text: 'Connecting…' };
+  byId('progress').hidden = true;
+  message();
+  render();
+  try {
+    if (!await connection.confirmLogin()) return;
+    const result = await api.connect(options);
     states.clear();
     updates.clear();
     editedSettings.clear();
     userKeys.clear();
     for (const [id, state] of Object.entries(result)) states.set(id, state);
     connected = true;
-    connectionState('connected', 'Connected');
+    connection.sessionStarted(options.host);
     if (appState()?.error) message(appState().error, 'error');
   } catch (error) {
     states.clear();
     updates.clear();
-    connectionState('offline', 'Not connected');
-    notice(error.message);
+    connection.loginFailed(error.message, options);
   } finally {
-    data.password = '';
+    options.password = '';
     busy = false;
+    passing = null;
     render();
   }
-});
+}
 
 function confirmed(name) {
   const dialog = byId(name + '-confirm');
@@ -489,6 +608,22 @@ byId('detect').addEventListener('click', async () => {
     render();
   }
 });
+
+byId('forget-key').addEventListener('click', async () => {
+  await connection.forgetKey(changedKey);
+  if (byId('password').offsetParent) byId('password').focus();
+});
+byId('auto-connect').addEventListener('click', connection.autoConnect);
+byId('manual').addEventListener('click', connection.manual);
+byId('back-to-start').addEventListener('click', connection.back);
+byId('ssh-check').addEventListener('click', connection.check);
+byId('search').addEventListener('click', connection.search);
+byId('ssh-unlock').addEventListener('click', connection.open);
+byId('ssh-restore').addEventListener('click', connection.close);
+byId('adapter').addEventListener('change', event => connection.selectAdapter(event.target.value));
+// Windows gives a newly plugged ENET port its 169.254 address only after a while, so opening the list reads it again
+byId('adapter').addEventListener('pointerdown', connection.refreshAdapters);
+byId('adapter').addEventListener('focus', connection.refreshAdapters);
 
 async function removeSlot(slot) {
   const entries = appState().slots;
@@ -528,21 +663,15 @@ byId('restart').addEventListener('click', async () => {
   if (busy || !connected || !await confirmed('restart')) return;
   busy = true;
   notice();
-  connectionState('working', 'Restarting…');
+  passing = { state: 'working', text: 'Restarting…' };
   render();
   try {
     await api.restart();
-    connected = false;
-    states.clear();
-    updates.clear();
-    editedSettings.clear();
-    userKeys.clear();
-    byId('progress').hidden = true;
-    message();
-    connectionState('offline', 'Not connected');
-    showRestarted();
+    passing = null;
+    leaveSession();
+    byId('restarted').hidden = false;
   } catch (error) {
-    if (connected) connectionState('connected', 'Connected');
+    if (connected) passing = null;
     notice(!connected && !error.message.includes('not confirmed') ?
       'Restart not confirmed. Reconnect and check before trying again.' : error.message);
   } finally {
@@ -550,84 +679,6 @@ byId('restart').addEventListener('click', async () => {
     render();
   }
 });
-
-// the adapter list is read again whenever it is opened, since Windows gives a newly plugged ENET port its 169.254
-// address only after a while; a chosen adapter stays chosen as long as it still exists
-async function loadAdapters() {
-  const choice = byId('adapter');
-  const current = choice.value;
-  let adapters;
-  try {
-    adapters = await api.adapters();
-  } catch {
-    return;
-  }
-  const linked = adapters.filter(adapter => adapter.linkLocal);
-  const automatic = new Option(linked.length === 1 ? 'Automatic (' + linked[0].name + ')' : 'Automatic', '');
-  choice.replaceChildren(automatic, ...adapters.map(adapter => new Option(
-    adapter.name + ' · ' + adapter.address + (adapter.linkLocal ? '' : ' (no ENET address)'), adapter.address)));
-  choice.value = adapters.some(adapter => adapter.address === current) ? current : '';
-}
-
-byId('adapter').addEventListener('pointerdown', loadAdapters);
-byId('adapter').addEventListener('focus', loadAdapters);
-
-byId('search').addEventListener('click', async () => {
-  if (searching) {
-    searchStopped = true;
-    api.cancelSearch();
-    return;
-  }
-  if (busy) return;
-  busy = true;
-  searching = true;
-  searchStopped = false;
-  notice();
-  connectionState('working', 'Searching for the head unit…');
-  render();
-  let found;
-  try {
-    found = await api.search({ localAddress: byId('adapter').value });
-    // a stopped search may still return a unit that answered before Stop; it is dropped, so nothing connects
-    if (searchStopped) {
-      found = undefined;
-      connectionState('offline', 'Not connected');
-    } else if (found) {
-      byId('host').value = found.host;
-      byId('port').value = found.port;
-      await loadAdapters();
-      if (found.localAddress) byId('adapter').value = found.localAddress;
-      connectionState('offline', 'Not connected');
-      showFound();
-    } else {
-      connectionState('offline', 'Not connected');
-      notice('No head unit found');
-    }
-  } catch (error) {
-    connectionState('offline', 'Not connected');
-    notice(error.message);
-  } finally {
-    busy = false;
-    searching = false;
-    render();
-    // the address is already in the form; with a password typed the search goes straight on to Connect
-    if (found) {
-      if (form.elements.password.value) form.requestSubmit();
-      else form.elements.password.focus();
-    }
-  }
-});
-
-let foundTimer;
-function showRestarted() {
-  byId('restarted').hidden = false;
-}
-
-function showFound() {
-  clearTimeout(foundTimer);
-  byId('found').hidden = false;
-  foundTimer = setTimeout(() => { byId('found').hidden = true; }, 5000);
-}
 
 // the app picture at full size over a darkened window; a click anywhere or Esc closes it
 byId('app-image').addEventListener('click', () => {
@@ -664,16 +715,16 @@ buttons.addEventListener('pointerleave', () => {
 byId('download-logs').addEventListener('click', async () => {
   if (busy) return;
   busy = true;
-  render();
   notice();
-  connectionState('working', 'Downloading logs…');
+  passing = { state: 'working', text: 'Downloading logs…' };
+  render();
   try {
     await api.downloadLogs();
   } catch (error) {
     notice(error.message);
   } finally {
     busy = false;
-    if (connected) connectionState('connected', 'Connected');
+    if (connected) passing = null;
     render();
   }
 });
@@ -686,7 +737,9 @@ byId('show-log').addEventListener('click', () => {
 });
 
 api.onSearchProgress(({ checked, total }) => {
-  if (searching) connectionState('working', 'Searching… ' + Math.floor(checked * 100 / total) + '%');
+  if (!connection.view().searching) return;
+  passing = { state: 'working', text: 'Searching… ' + Math.floor(checked * 100 / total) + '%' };
+  renderConnection();
 });
 
 for (const action of actions) {
@@ -706,13 +759,11 @@ for (const action of actions) {
 api.onProgress(showProgress);
 api.onLog(appendLog);
 api.onDisconnect(() => {
-  connected = false;
-  for (const name of ['slot', 'uninstall', 'restart']) if (byId(name + '-confirm').open) byId(name + '-cancel').click();
-  states.clear();
-  updates.clear();
-  editedSettings.clear();
-  userKeys.clear();
-  connectionState('error', 'Connection lost');
+  for (const name of ['slot', 'uninstall', 'restart', 'ssh-restore']) {
+    if (byId(name + '-confirm').open) byId(name + '-cancel').click();
+  }
+  endSession();
+  passing = { state: 'error', text: 'Connection lost' };
   notice('SSH error: Connection lost.');
   render();
 });
@@ -885,8 +936,8 @@ api.initialize().then(async settings => {
   consent = settings.consent;
   document.title = 'myNBT Apps Manager ' + settings.version;
   byId('version').textContent = 'v' + settings.version;
-  byId('host').value = settings.host;
-  loadAdapters();
+  connection.setDefault(settings.host);
+  connection.refreshAdapters();
   apps = settings.apps;
   for (const app of apps) {
     const card = document.createElement('button');

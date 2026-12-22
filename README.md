@@ -113,8 +113,10 @@ To change the style, install the app again with another one.
    it. It is a portable app, so there is nothing to install on the laptop. Later versions come
    [from the Manager itself](manager/README.md#updates-of-the-manager).
 2. **Connect the laptop** with the ENET cable and turn the ignition on.
-3. **Connect to the head unit.** The magnifier in the address field searches the ENET network for it. Enter the root
-   password and click **Connect**.
+3. **Connect to the head unit.** **Auto-connect** finds it and checks whether SSH is open; **Manual** takes the
+   address and login by hand. Compare the SSH fingerprint with a trusted record for this unit before accepting a new
+   key, then enter the password and choose **Connect**.
+   [How the SSH check and saved keys work](manager/README.md#checking-ssh-access).
 4. **Pick an app** and click **Install**. **Check for updates** compares the copy on the head unit with the one in
    the Manager and offers **Update** when they differ; **Uninstall** removes the app.
 5. **Restart the head unit** with **Restart NBT** under Disconnect. After the restart the app shows up in iDrive,

@@ -12,7 +12,8 @@ const CHOICES = {
     ['none', 'Finds no head unit'], ['nolink', 'No ENET link']]],
   connect: ['Connect', [
     ['ok', 'Connects'], ['password', 'Wrong password'], ['unreachable', 'Head unit not reachable'],
-    ['drops', 'Connection drops after 15 s']]],
+    ['drops', 'Connection drops after 15 s'],
+    ['key', 'Another SSH key than before (connect normally once first)']]],
   operation: ['Install and uninstall', [
     ['ok', 'Succeed'], ['lost', 'Connection lost while copying'], ['unsupported', 'Head unit not supported'],
     ['mismatch', 'A file does not copy correctly']]],
@@ -30,7 +31,16 @@ const CHOICES = {
     ['updated', 'It was just updated'], ['none', 'This is the newest version']]],
   restart: ['Restart NBT', [['ok', 'The head unit restarts'], ['refused', 'The head unit refuses the restart']]],
   adapters: ['Network adapters', [
-    ['one', 'One ENET adapter'], ['two', 'ENET and Wi-Fi'], ['none', 'Wi-Fi only, no ENET']]],
+    ['one', 'One ENET adapter'], ['two', 'ENET and Wi-Fi'], ['none', 'Wi-Fi only, no ENET'],
+    ['moved', 'The ENET adapter gets another address'], ['unreadable', 'The adapter list cannot be read']]],
+  ssh: ['SSH over ENET (connection screen)', [
+    ['closed', 'Locked - Open SSH, connect, then Close SSH'],
+    ['opened', 'Unlocked by this Manager - connect, then Close SSH'],
+    ['unlocked', 'Unlocked some other way - connect, no Close SSH'],
+    ['already-open', 'Locked, but Open SSH finds it already open'], ['open-fails', 'Open SSH fails after it began'],
+    ['close-fails', 'Unlocked, but Close SSH cannot be confirmed'], ['unclear', 'Port 22 does not answer'],
+    ['no-gateway', 'No ENET answer - the search falls back to the scan'],
+    ['ambiguous', 'Two ENET gateways answer']]],
   speed: ['Speed', [['normal', 'Normal'], ['slow', 'Slow, to watch every step']]],
 };
 

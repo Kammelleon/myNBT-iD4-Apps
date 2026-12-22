@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // check head unit compatibility before copying the package
 const { InstallError } = require('#nbt/errors');
+const { SYSTEM, supported } = require('#nbt/access');
 const { HMI, RT, PLUGIN, quote } = require('./paths');
 const { ascii, strip, split } = require('./status');
 
@@ -24,11 +25,10 @@ async function refuseOldPackage(nbt) {
 }
 
 async function preflight(nbt, log) {
-  const { stdout, code } = await nbt.read('uname -s; uname -m; uname -r');
+  const { stdout, code } = await nbt.read(SYSTEM);
   const info = split(ascii(stdout));
   log('System: ' + info.join(' '));
-  if (code !== 0 || info.length !== 3 || info[0] !== 'QNX' ||
-      !/^x86(pc)?$/.test(info[1]) || !/^6\.5(\.\d+)?$/.test(info[2])) {
+  if (code !== 0 || !supported(info)) {
     throw new InstallError('Only QNX 6.5 x86 is supported. Found ' + info.join(' ') + '.');
   }
   for (const [kind, path, what, required] of checks) {

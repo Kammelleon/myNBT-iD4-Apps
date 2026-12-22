@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 const { InstallError } = require('./errors');
 
-function execute(client, command, { stdin, timeout, check, maxOutput = Infinity }) {
+function execute(client, command, { stdin, timeout, check, maxOutput = Infinity, strictLimit = false }) {
   return new Promise((resolve, reject) => {
     let channel;
     let settled = false;
@@ -36,11 +36,16 @@ function execute(client, command, { stdin, timeout, check, maxOutput = Infinity 
       const err = [];
       let size = 0;
       let code = -1;
-      stream.on('data', chunk => {
-        size += chunk.length;
-        if (size <= maxOutput) out.push(chunk);
-      });
-      stream.stderr.on('data', chunk => err.push(chunk));
+      const receive = (chunks, chunk) => {
+        if (settled) return;
+        if (strictLimit || chunks === out) size += chunk.length;
+        if (strictLimit && size > maxOutput) {
+          return finish(new InstallError('SSH response exceeded the size limit.'));
+        }
+        if (size <= maxOutput || chunks === err) chunks.push(chunk);
+      };
+      stream.on('data', chunk => receive(out, chunk));
+      stream.stderr.on('data', chunk => receive(err, chunk));
       stream.once('error', error => finish(new InstallError('SSH error: ' + error.message)));
       stream.once('exit', status => { if (typeof status === 'number') code = status; });
       stream.once('close', status => {
