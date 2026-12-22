@@ -122,7 +122,7 @@ void Page::dispatch(unsigned slot) {
         fail("refresh timer failed");
         if (hasImage_) blank();
     }
-    if (failed_ && popup_.open) syncPopup();
+    if (!shown_ && popup_.open) syncPopup();
     if (!shown_ && (!retry || !pending_)) finishDrawing();
     const bool query = shown_ && pending_ && started_ && !recent(now, created_, 3000);
     if (query && !firstQuery_) firstQuery_ = now;

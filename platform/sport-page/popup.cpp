@@ -19,9 +19,12 @@ void Page::configurePopups() {
 
 // under the page lock; true when a focus event of the page only tells of its popup
 bool Page::covers(bool focused) {
+    const uint64_t now = page_runtime::now_ms();
     if (focused == !popup_.covered || (!focused && (!popup_.open || !focused_))) return false;
+    // one that iDrive has not shown by now takes no focus, so the page was left
+    if (!focused && !popup_.shown && !recent(now, popup_.since, refocus_ms)) return false;
     popup_.covered = !focused;
-    popup_.since = page_runtime::now_ms();
+    popup_.since = now;
     return true;
 }
 

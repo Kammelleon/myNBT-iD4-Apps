@@ -89,6 +89,12 @@ static void lost(Panel& panel) {
     const unsigned before = bmw::closed;
     step(5);
     assert(bmw::closed == before + 1 && idle());
+    // nor does it delay the end of a visit once it is overdue
+    bmw::setFocus(true);
+    step();
+    panel.want = 1, step(6);
+    bmw::setFocus(false), step();
+    assert(bmw::closed == before + 2 && idle());
     // a page that fails below its popup closes it, and coming back starts a new visit
     panel.want = 0;
     bmw::setFocus(true);
@@ -121,8 +127,7 @@ int main() {
     bmw::dispatch();
     covered(panel);
     // a program starts only once the popup shows
-    panel.go = true;
-    panel.want = 1;
+    panel.go = true, panel.want = 1;
     step(3);
     assert(!tasks);
     popup(52, true);
@@ -131,8 +136,7 @@ int main() {
     assert(tasks == 1);
     taskRunning = false;
     popup(52, false);
-    bmw::setFocus(true);
-    step(2);
+    bmw::setFocus(true), step(2);
     // Back in the popup
     open(panel, 1, false);
     popup(52, false);
