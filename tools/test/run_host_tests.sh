@@ -67,25 +67,28 @@ gcc -std=c99 $F "$TIMER/acceleration/test_logic.c" acceleration.o view.o finish.
 run test_acceleration </dev/null
 gcc -std=c99 $F "$TIMER/acceleration/test_imperial.c" acceleration.o view.o finish.o -o test_imperial
 run test_imperial
-for t in page/test_timer_host page/test_page_host; do
+for t in page/test_page_host basic/test_basic_host gauges/test_gauges_host bars/test_bars_host; do
     g++ -std=c++11 $F -pthread "$TIMER/$t.cpp" acceleration.o view.o finish.o -o timer_test
     echo "$t"
     run timer_test
 done
-g++ -std=c++11 $F -pthread "$TIMER/bars/test_bars_host.cpp" acceleration.o view.o finish.o -o timer_bars
-run timer_bars
-g++ -std=c++11 $F -pthread "$ROOT/apps/trip-and-fuel/page/test_trip_host.cpp" -o trip_test
-run trip_test
-g++ -std=c++11 $F -pthread "$ROOT/apps/trip-and-fuel/page/test_units_host.cpp" -o trip_units_test
-run trip_units_test
-g++ -std=c++11 $F -pthread "$ROOT/apps/trip-and-fuel/bars/test_bars_host.cpp" -o trip_bars
-run trip_bars
-g++ -std=c++11 $F "$ROOT/apps/trip-and-fuel/page/test_distance_host.cpp" -o distance_test
-run distance_test
-g++ -std=c++11 $F -pthread "$ROOT/apps/trip-and-fuel/page/test_window_host.cpp" -o window_test
-run window_test
-g++ -std=c++11 $F -pthread "$ROOT/apps/g-force/page/test_force_host.cpp" -o test_force_host
-run test_force_host
+for style in BASIC GAUGES BARS; do
+    g++ -std=c++11 $F -pthread -DSTYLE_$style "$TIMER/page/test_units_host.cpp" \
+        acceleration.o view.o finish.o -o timer_units
+    run timer_units
+done
+TRIP="$ROOT/apps/trip-and-fuel"
+for t in page/test_trip_host page/test_distance_host page/test_window_host \
+         basic/test_basic_host gauges/test_gauges_host bars/test_bars_host; do
+    g++ -std=c++11 $F -pthread "$TRIP/$t.cpp" -o trip_test
+    echo "$t"
+    run trip_test
+done
+for t in page/test_force_host basic/test_basic_host gauges/test_gauges_host; do
+    g++ -std=c++11 $F -pthread "$ROOT/apps/g-force/$t.cpp" -o force_test
+    echo "$t"
+    run force_test
+done
 HEALTH="$ROOT/apps/tuning-health"
 gcc -std=c99 $F -c "$HEALTH/health/health.c" "$HEALTH/health/reading.c"
 gcc -std=c99 $F "$HEALTH/health/test_logic.c" health.o reading.o -o test_health

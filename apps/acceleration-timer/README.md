@@ -12,19 +12,24 @@ The PC build renders Saira Condensed Bold and Medium under the
 
 ## What the page shows
 
-Both designs of the page show the same readings; `build.py --design bars` builds the [second one](bars).
+Choose [Basic](basic) (the default), [M Gauges](gauges) or [M Bars](bars) in Apps Manager.
+Each style has its own package. To change styles, install the other package.
 
 The large digits show elapsed seconds for the foreground run and hold the finished time, up to 99.9 seconds.
 The right column keeps the last and quickest completed times up to 120.0 seconds. Best times are light blue.
-An aborted run shows a dash and leaves the table unchanged. A missing speed also appears as a dash.
+An aborted run leaves the table unchanged. A missing speed appears as a dash.
 
-The strip follows current speed across 48 blades. The white blade marks the current level.
+Basic shows the run status and plots speed against elapsed time. An aborted run keeps the partial trace
+and clears the timer. In split screen Basic keeps the launch interval in front and shows two rows of results.
+
+In M Gauges and M Bars a white blade marks current speed on a 48-blade strip. An aborted run shows a dash.
 With split screen on, the same interval, time, speed and strip stay visible. The table is hidden.
 The oldest active run gets the large timer. A completed run can hold it for one second before an overlapping
 run takes over.
 
 Use a closed course for performance runs. Hold zero speed for at least one sampled second to arm a launch.
-The large dash changes to 0.0 s when armed. The distance setting determines which intervals are timed.
+Basic shows **READY** when armed. M Gauges and M Bars replace the dash with 0.0 s.
+The distance setting determines which intervals are timed.
 Switching between km/h and mph clears the results.
 
 * In km/h the page times 0–100, 100–200 and 80–120. Rolling runs start when speed crosses the lower limit.
@@ -82,7 +87,11 @@ Use QNX SDP 6.5 for x86, Python with Pillow, Node and the two Classic framework 
 
 ```sh
 python -B apps/acceleration-timer/build.py
-python -B apps/acceleration-timer/panel/test_panel.py
+python -B apps/acceleration-timer/build.py --style gauges
+python -B apps/acceleration-timer/build.py --style bars
+python -B apps/acceleration-timer/basic/test_panel.py
+python -B apps/acceleration-timer/gauges/test_panel.py
+python -B apps/acceleration-timer/bars/test_panel.py
 node apps/acceleration-timer/installer/stage.js
 node tools/test/sport_package.js acceleration-timer
 node tools/test/sport_package.js both

@@ -2,7 +2,7 @@
 // signed motion and driver inputs from the four CDS subscriptions
 #ifndef APPS_G_FORCE_PAGE_FORCE_HPP
 #define APPS_G_FORCE_PAGE_FORCE_HPP
-#include "apps/g-force/page/models.hpp"
+#include "apps/g-force/style.hpp"
 #include "platform/sport-page/sport-page.hpp"
 #include "platform/sport-page/value.hpp"
 #include <limits.h>

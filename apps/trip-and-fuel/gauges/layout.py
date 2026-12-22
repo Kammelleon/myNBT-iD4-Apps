@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# Trip and Fuel image database and Classic component positions
+# image ids and positions for the full and split layouts
 from pathlib import Path
 
 from PIL import Image
@@ -7,7 +7,7 @@ from PIL import Image
 from draw import WHITE
 from slanted import LIGHT, MARGIN, RED, cell, flat, numerals, write
 from sport_panel import Panel as SportPanel
-from unit_labels import DIAL, TANK, backdrop, climate, fuel_labels, markers, range_units, reserve, scales
+from art import DIAL, TANK, backdrop, climate, fuel_labels, markers, range_units, reserve, scales
 
 
 def decimals(size, color=WHITE):

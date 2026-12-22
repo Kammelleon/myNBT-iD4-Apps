@@ -1,7 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// display boundaries for live motion, peak memory and control inputs
-#ifndef APPS_G_FORCE_PAGE_TEST_METER_HOST_HPP
-#define APPS_G_FORCE_PAGE_TEST_METER_HOST_HPP
+// motion, peaks and controls in every unit mode
+#define STYLE_GAUGES
+#include "apps/g-force/page/page.hpp"
+#include <assert.h>
+
+using namespace sport_page;
+const Files sport_page::files =
+    SPORT_PAGE_FILES(".", "force.so", "want", "did", "loaded", "page.log", "reader", "force");
 
 static void directions() {
     assert(compass::direction(0, 1000) == 18 && compass::direction(-1000, 0) == 36);
@@ -39,6 +44,12 @@ static void axes() {
     assert(view.at(219) == 55165 + 3*21 + 4);
     assert(view.at(229) == 55618 && view.at(230) == 55610 && view.at(231) == 55608);
     assert(view.at(240) == 55624 && view.at(246) == 55630);
+    const units::Car car = {2, 2, 1, 1, 1, true};
+    for (int mode = 0; mode < units::modes; ++mode) {
+        screen.units(units::resolve(units::Mode(mode), car));
+        const Meter same = shown(screen, 1600);
+        assert(!memcmp(view.ids, same.ids, sizeof view.ids));
+    }
     view = shown(screen, 1601);
     assert(view.at(230) == 55616 && view.at(233) == 55616);
     for (unsigned i = 202; i < 229; ++i) assert(view.at(i) == blank.at(i));
@@ -96,4 +107,8 @@ static void controls() {
     assert(shown(screen).at(255) == 55728);
 }
 
-#endif
+int main() {
+    directions();
+    axes();
+    controls();
+}

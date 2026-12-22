@@ -3,11 +3,7 @@
 #ifndef APPS_TRIP_AND_FUEL_PAGE_TRIP_HPP
 #define APPS_TRIP_AND_FUEL_PAGE_TRIP_HPP
 #include "apps/trip-and-fuel/home.h"
-#ifdef DESIGN_BARS
-#include "apps/trip-and-fuel/bars/bars.hpp"
-#else
-#include "apps/trip-and-fuel/page/models.hpp"
-#endif
+#include "apps/trip-and-fuel/style.hpp"
 #include "platform/sport-page/sport-page.hpp"
 
 namespace sport_page {

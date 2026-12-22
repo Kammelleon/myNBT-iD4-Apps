@@ -1,26 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // map the signed axes, directional peaks and controls to installed images
-#ifndef APPS_G_FORCE_PAGE_MODELS_HPP
-#define APPS_G_FORCE_PAGE_MODELS_HPP
-#include "apps/g-force/page/compass.hpp"
+#ifndef APPS_G_FORCE_GAUGES_GAUGES_HPP
+#define APPS_G_FORCE_GAUGES_GAUGES_HPP
+#include "apps/g-force/gauges/compass.hpp"
 #include "platform/sport-page/images.hpp"
-#include "platform/sport-page/samples.hpp"
+#include "apps/g-force/inputs.hpp"
 #include "platform/sport-page/screen.hpp"
 #include <stdlib.h>
 
 namespace sport_page {
-struct Inputs {
-    Sample values[5];
-    void set(unsigned i, int value, uint64_t ms) {
-        values[i].stamp = ms;
-        values[i].value = value;
-    }
-};
-
-struct Peaks {
-    int mg[4];  // left, right, acceleration, braking
-};
-
 struct Meter : ImageSet<200, 256> {
     void decimal(unsigned model, unsigned base, int mg, bool valid) {
         const unsigned digits = (abs(mg)+5)/10;

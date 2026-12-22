@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// Trip and Fuel in other units: metric CDS readings converted, iDrive's averages taken in the unit they come in
-#include "apps/trip-and-fuel/page/trip.hpp"
+// check unit conversions for metric CDS readings and averages reported in different units
+#include "apps/trip-and-fuel/gauges/gauges.hpp"
 #include <assert.h>
 
 using namespace trip;
@@ -16,7 +16,7 @@ static Values readings(const char* consumption, const char* speed) {
 }
 
 static void american() {
-    const units::Choice us = {true, true, true, true, units::mpg_us};
+    const units::Choice us = units::resolve(units::imperial, units::Car());
     const Values v = readings("{\"averageConsumption\":{\"averageConsumption2\":10.8,\"unit\":1}}",
                               "{\"averageSpeed\":{\"averageSpeed2\":63.5,\"unit\":1}}");
     Models m(v, SportData(), us);
@@ -35,13 +35,12 @@ static void american() {
 static void reportedInOtherUnits() {
     const Values v = readings("{\"averageConsumption\":{\"averageConsumption2\":27.4,\"unit\":3}}",
                               "{\"averageSpeed\":{\"averageSpeed2\":40,\"unit\":2}}");
-    Models metric(v, SportData(), units::metric_units());
+    const units::Car car = {2, 3, 1, 1, 1, true};
+    Models metric(v, SportData(), units::resolve(units::metric, car));
     // 27.4 mpg US is 8.6 l/100 km and 40 mph is 64 km/h
     assert(metric.at(65) == 55241 && metric.at(66) == 55251 && metric.at(49) == 55173);
     assert(metric.at(68) == 55239 && metric.at(69) == 55237 && metric.at(31) == 55000);
-    units::Choice same = units::metric_units();
-    same.miles = true;
-    same.consumption = units::mpg_us;
+    units::Choice same = units::resolve(units::automatic, car);
     Models shown(v, SportData(), same);
     assert(shown.at(65) == 55235 && shown.at(66) == 55240 && shown.at(67) == 55249);
     assert(shown.at(68) == 55237 && shown.at(69) == 55233 && shown.at(32) == 55002);
@@ -89,15 +88,6 @@ static void idling() {
     assert(m.at(52) == 55179 && m.at(53) == 55199);
 }
 
-static void conversions() {
-    assert(economy(0, per_100km, mpg_us) == max_tenths && economy(0, mpg_us, per_100km) == 0);
-    assert(economy(0, mpg_us, mpg_uk) == 0 && economy(0, km_per_litre, mpg_us) == 0);
-    assert(economy(100, per_100km, km_per_litre) == 100 && economy(-1, per_100km, mpg_uk) == -1);
-    assert(volume(46, units::metric_units()) == 46 && average_speed(1000, 1, true) == 621);
-    assert(average_whole(635, 1, true) == 39 && average_whole(395, 2, false) == 64);
-    assert(average_whole(635, 1, false) == 64);
-}
-
 static void tankWarning() {
     Values v = Values();
     units::Choice u = units::metric_units();
@@ -117,12 +107,37 @@ static void tankWarning() {
     assert(white.at(63) == 55224 && white.at(64) == 55232);
 }
 
+static void averageMarker() {
+    Values v = readings("{\"averageConsumption\":{\"averageConsumption2\":10.8,\"unit\":1}}",
+                        "{\"averageSpeed\":{\"averageSpeed2\":63.5,\"unit\":1}}");
+    const units::Choice metric = units::metric_units();
+    SportData data = {0, 100, 0, 0, 0, SPORT_KMH};
+    v.counter.push("{\"consumption\":3000}", 5000);
+    v.counter.push("{\"consumption\":6000}", 6000);
+    Models waiting(v, data, metric);
+    assert(waiting.at(56) == 55189 && waiting.at(48) == 55123);
+    v.counter.push("{\"consumption\":9000}", 7000);
+    Models current(v, data, metric);
+    assert(current.at(48) == 55150 && current.at(37) == 55038);
+    v.deliver(average, "{\"averageConsumption\":{\"averageConsumption2\":10.1,\"unit\":1}}", 7100);
+    Models changed(v, data, metric);
+    assert(changed.at(48) == 55148 && changed.at(37) == 55038);
+    v.deliver(fuel, "{\"fuel\":{\"reserve\":1,\"tanklevel\":6}}", 7200);
+    v.deliver(outside, "{\"temperatureExterior\":-0.5}", 7200);
+    data.kmh = 0;
+    Models idle(v, data, metric);
+    assert(idle.at(47) == 55120 && idle.at(48) == 55123);
+    assert(idle.at(50) == 55178 && idle.at(58) == 55211 && idle.at(41) == 55071);
+    assert(idle.at(63) == 55305 && idle.at(64) == 55310);
+    assert(idle.at(77) == 55277 && idle.at(78) == 55287);
+}
+
 int main() {
+    averageMarker();
     tankWarning();
     scales();
     idling();
     american();
     reportedInOtherUnits();
-    conversions();
     puts("Trip and Fuel units passed");
 }
