@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// minimal descriptions and image databases for the three Boost packages
+// minimal descriptions and image databases for the Boost packages
 const fs = require('node:fs/promises');
 const { join } = require('node:path');
 const { fakePayload } = require('#tools/fake-payload');
@@ -9,6 +9,7 @@ const panels = {
   basic: { models: [[33, 55000], [35, 55100], [36, 55100]], ranges: [[55000, 55040], [55100, 55140]] },
   gauges: { models: [[33, 55004], [61, 55120]], ranges: [[55000, 55111], [55120, 55231]] },
   bars: { models: [[33, 55010]], ranges: [[55000, 55007], [55010, 55137], [55140, 55187]] },
+  classic: { models: [[33, 55001], [49, 55100]], ranges: [[55000, 55065], [55100, 55165]] },
 };
 
 async function boostPayload(directory, style = 'basic') {
@@ -23,6 +24,7 @@ async function boostPayload(directory, style = 'basic') {
   const xml = '<pluginApps><pluginApp text="Boost"><imageIdModel id="31" imageId="55000"/>' +
     models.map(([id, value]) => `<imageIdModel id="${id}" imageId="${value}"/>`).join('') +
     (style === 'basic' ? '<raDataModel id="32"/>' : '') +
+    (style === 'classic' ? '<raDataModel id="67"/>' : '') +
     `<hmiState text="Boost and Torque"><image id="${image}" model="31"></image></hmiState></pluginApp></pluginApps>`;
   await fs.writeFile(join(directory, 'BoostAndTorque.xml'), xml);
 }

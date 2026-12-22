@@ -20,11 +20,14 @@ test('refuse incompatible dial files before installation', async t => {
   await assert.rejects(app.install(null, providers, { ...files, [xml]: old }), /not a Boost and Torque file/);
   const wrong = { ...files, [images]: zip({ '55000.png': '' }) };
   await assert.rejects(app.install(null, providers, wrong), /is damaged/);
-  for (const style of ['basic', 'bars']) {
+  for (const style of ['basic', 'bars', 'classic']) {
     await boostPayload(root, style);
     const other = await app.loadPayload(root, true);
+    assert.equal(other.style, style);
     const mixed = { ...files, [images]: other.files[images] };
     await assert.rejects(app.install(null, providers, mixed), /is damaged/);
+    const swapped = { ...other.files, [images]: files[images] };
+    await assert.rejects(app.install(null, providers, swapped), /is damaged/);
   }
   await fs.writeFile(join(root, xml), old);
   await assert.rejects(app.loadPayload(root, true), /not a Boost and Torque file/);
