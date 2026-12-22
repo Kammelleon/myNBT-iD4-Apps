@@ -118,6 +118,7 @@ every page's description and takes the ids 6 to 9 and 11 to 18.
 The page proves startup after 120 s (`proven`) and first display after 20 s of stable drawing (`displayed`).
 A clean early exit from the page clears the display attempt. Proofs belong to the installed library.
 
-Run `tools/test/run_host_tests.sh`, each app's `build.py --style`, `<style>/test_panel.py` and `installer/stage.js`,
+Run `tools/test/run_host_tests.sh`, each app's `build.py --style`, `<style>/test_panel.py` and `installer/stage.js`
+(an app with a single look has no `--style` and keeps its panel test in `panel/`),
 then `node tools/test/sport_package.js both`, `npm test`, `python -B tools/check/check_rules.py` and
 `python -B tools/check/check_rules.py platform/sport-page`. Verify simulated CDS updates in Classic QEMU.
