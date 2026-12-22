@@ -80,9 +80,10 @@ test('seven files in its own folder, its own reader copy and no reader launch', 
   const { directory, unit, install, files, remote } = await setup(t);
   assert.equal(app.fileCount, 7);
   assert.notEqual(DIRECTORY, PERFORMANCE);
-  // no table chosen: no channels file, so the page keeps its built-in values
+  // no table chosen: every value is off in the channels file, never a built-in table
   await install();
-  assert.deepEqual((await fs.readdir(directory)).sort(), [...PAYLOAD, 'armed'].sort());
+  assert.deepEqual((await fs.readdir(directory)).sort(), [...PAYLOAD, 'armed', 'channels'].sort());
+  assert.equal((await fs.readFile(join(directory, 'channels'))).toString(), '-\n-\n-\n-\n-\n-\n-\n-\n');
   // a chosen diesel table is written as the channels file, with '-' for what it lacks
   await install({ dids: { '12': 'D72N47A0' } });
   assert.deepEqual((await fs.readdir(directory)).sort(), [...PAYLOAD, 'armed', 'channels'].sort());

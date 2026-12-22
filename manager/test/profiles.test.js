@@ -48,6 +48,6 @@ test('the tables to choose by hand are the engine tables that give both pressure
 test('an engine that answers with an index no table names turns the Sport values off', () => {
   const { fallbackChannels } = require('#nbt/sport-channels');
   const engine = profilesFor([{ status: 'unknown', ecu: '12', unit: 'DME', index: '0F0000' }]);
-  assert.deepEqual(fallbackChannels().fromProfile(engine).settings, { 12: 'none' });
+  assert.deepEqual(fallbackChannels().fromProfile(engine).settings, { 12: '' });
   assert.equal(fromProfile(engine), null);
 });

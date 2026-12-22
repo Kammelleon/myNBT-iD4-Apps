@@ -6,8 +6,6 @@ const VALUES = require('../../../platform/ecu-profiles/values.json').values;
 const NAMES = require('../../../platform/ecu-identify/variants.json').variants;
 
 const CHANNELS = 'channels';
-// the choice for a control unit whose table has none of the app's values: they are never asked
-const NONE = 'none';
 const UNITS = { '12': 'Engine', '18': 'Gearbox' };
 
 function tableName(table) {
@@ -15,8 +13,8 @@ function tableName(table) {
 }
 
 // values: the logical value names in the order of the app's reader table
-// builtin: per control unit address, the table the reader's built-in values come from, or '' when they are not used
-// Every choice starts as Not selected; detection or the user picks a table.
+// builtin: per control unit address, non-empty when the reader has a built-in table that an install must override, '' when it has none
+// Every choice starts as Not selected; detection or the user picks a table, and Not selected reads nothing.
 function sportChannels(values, builtin) {
   const units = Object.keys(builtin);
   const defaults = Object.fromEntries(units.map(ecu => [ecu, '']));
@@ -34,7 +32,6 @@ function sportChannels(values, builtin) {
 
   const options = ecu => [
     { value: '', label: 'Not selected' },
-    { value: NONE, label: 'Not available in this car' },
     ...Object.entries(PROFILES).filter(([table, profile]) => profile.ecu === ecu &&
       values.some(name => VALUES[name].ecu === ecu && line(name, table) !== '-'))
       .map(([table]) => ({ value: table, label: tableName(table) + ' (' + table + ')' })),
@@ -45,8 +42,7 @@ function sportChannels(values, builtin) {
     tip: 'The diagnostic table the values are read with. Detect control units chooses it for your car.',
   }));
   const settingsTitle = 'Control unit tables';
-  const settingsNote = 'Detect control units picks them for your car. ' + (used ?
-    'Not selected uses the N55 values the app has built in.' : 'Not selected leaves the reading from the engine off.');
+  const settingsNote = 'Detect control units picks them for your car. Without a table the engine values are not read.';
 
   // the window sends the fields as settings.dids
   function prepare(settings = {}) {
@@ -54,18 +50,16 @@ function sportChannels(values, builtin) {
     const chosen = Object.fromEntries(units.map(ecu => [ecu, String(settings[ecu] ?? defaults[ecu])]));
     for (const ecu of units) {
       const known = Object.hasOwn(PROFILES, chosen[ecu]) && PROFILES[chosen[ecu]].ecu === ecu;
-      if (chosen[ecu] && chosen[ecu] !== NONE && !known) {
+      if (chosen[ecu] && !known) {
         throw new InstallError('Unknown ' + UNITS[ecu].toLowerCase() + ' control unit table: ' + chosen[ecu]);
       }
     }
-    // nothing chosen keeps the built-in table, or no reading at all, so no file is written
-    if (units.every(ecu => !chosen[ecu])) return null;
-    // a unit left on '' reads its built-in values, or none
-    const table = ecu => chosen[ecu] === NONE ? '' : chosen[ecu] || builtin[ecu];
-    const lines = values.map(name => line(name, table(VALUES[name].ecu)));
-    // Not available for every unit is a choice too: the page shows no engine values instead of the N55 ones
-    const unavailable = units.every(ecu => chosen[ecu] === NONE);
-    if (!unavailable && lines.every(text => text === '-')) {
+    // an app whose reader has no built-in table writes nothing when nothing is chosen, so the reader stays off
+    if (!used && units.every(ecu => !chosen[ecu])) return null;
+    // a unit left on Not selected reads none of its values; it never falls back to a built-in table
+    const lines = values.map(name => line(name, chosen[VALUES[name].ecu]));
+    // a chosen table that has none of the app's values is a mistake; all Not selected is the off state
+    if (units.some(ecu => chosen[ecu]) && lines.every(text => text === '-')) {
       throw new InstallError('The chosen tables have none of the app\'s values.');
     }
     return Buffer.from(lines.join('\n') + '\n');
@@ -79,7 +73,7 @@ function sportChannels(values, builtin) {
     for (const ecu of found) {
       const table = profiles[ecu].table;
       const offered = settingsFields.find(field => field.key === ecu).options.some(o => o.value === table);
-      settings[ecu] = offered ? table : NONE;
+      settings[ecu] = offered ? table : '';
     }
     if (!found.length) return null;
     const list = key => found.map(ecu => profiles[ecu][key]).join(', ');
