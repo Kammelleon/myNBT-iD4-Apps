@@ -7,7 +7,7 @@
 driven. The car is the head unit's own x-ray render of the F10 saloon. The texts, the separator and the On and Off
 buttons are iDrive's own, in its own font; the page brings only the blue light.
 
-![The light for all-wheel drive, without the car render and texts of the head unit](../../docs/images/xdrive.png)
+![The xDrive page on the head unit, all-wheel drive: the car render with the driven axles lit](../../docs/images/xdrive.png)
 
 > [!WARNING]
 > With xDrive off, only the rear wheels are driven and stability control may be reduced. Owners of similar cars
@@ -77,9 +77,9 @@ based models and cars with a different transfer case.
 ## The car render
 
 The render is image `58876` in the head unit's own `images-vehicle.db`. The page names it and iDrive shows it from
-there, so neither this repository nor the package holds it. The preview above therefore shows only the light, the one
-image the page brings. The same render appears for every vehicle. Software with another image under that number would
-show that image instead.
+there; the app itself never bundles it, so the installed package holds only the blue light. The preview above is a frame
+captured from the head unit, so it does show the render for illustration. The same render appears for every vehicle.
+Software with another image under that number would show that image instead.
 
 ## Reading the display
 
