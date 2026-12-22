@@ -3,19 +3,21 @@
 
 # Trip and Fuel for NBT Classic
 
-Open **Vehicle information > Trip and Fuel**. Press the flag to request fresh readings or Back to return.
+Open **Vehicle information > Trip and Fuel**. Press the flag (not in Classic) to request fresh readings or Back to return.
 The page uses CDS on any engine. When CDS gives no road speed, its copy of the standard reader asks the engine
 control unit, with the tables chosen in Apps Manager.
 The trip distance is not in CDS, so a second program, `nbt_trip`, asks the instrument cluster for it.
 
 ## Readings
 
-Choose [Basic](basic) (the default), [M Gauges](gauges) or [M Bars](bars) in Apps Manager.
+Choose [Basic](basic) (the default), [M Gauges](gauges), [M Bars](bars) or [Classic](classic) in Apps Manager.
 Each style has its own package. To change styles, install the other package.
 
 Basic shows consumption and tank level on two bars. In full screen the consumption bar lights blue
 up to the trip average and white above it when both readings are available while moving.
 M Gauges uses a consumption dial. M Bars puts range and tank above current consumption.
+Classic looks built in: factory-style gauges for consumption and fuel, with range, average and trip in iDrive's own font.
+It leaves out average speed, both temperatures and the battery. Its scales run evenly in the unit shown.
 In full screen a white mark below the consumption bar shows the trip average when the fill passes it.
 The bottom row keeps average consumption, average speed and trip distance even in split screen.
 
@@ -62,7 +64,7 @@ The page accepts only a record written since the visit began and then adds the k
 Without an answer the distance stays a dash. The result or the reason goes to `/fs/ram3/trip-and-fuel-reader.log`.
 
 The tank bar has a fixed 0 to 80 L scale, because the tank capacity is unknown.
-Basic marks the first five segments in red. In M Gauges and M Bars the fuel number turns red at 10 L
+Basic marks the first five segments in red. In M Gauges and M Bars the fuel number turns red, in Classic orange, at 10 L
 or less, even when the display uses gallons.
 The reserve flag adds **RESERVE** next to the level.
 Range comes directly from CDS.
@@ -90,9 +92,11 @@ Run the host suite in `tools/test/run_host_tests.sh` and these commands from the
 python -B apps/trip-and-fuel/build.py
 python -B apps/trip-and-fuel/build.py --style gauges
 python -B apps/trip-and-fuel/build.py --style bars
+python -B apps/trip-and-fuel/build.py --style classic
 python -B apps/trip-and-fuel/basic/test_panel.py
 python -B apps/trip-and-fuel/gauges/test_panel.py
 python -B apps/trip-and-fuel/bars/test_panel.py
+python -B apps/trip-and-fuel/classic/test_panel.py
 node apps/trip-and-fuel/installer/stage.js
 node tools/test/sport_package.js trip-and-fuel
 npm test

@@ -29,6 +29,8 @@ const artwork = {
     ranges: [[55000, 55310]] },
   bars: { model: 33, image: 55140,
     ranges: [[55000, 55002], [55010, 55057], [55060, 55123], [55130, 55166], [55170, 55367]] },
+  classic: { model: 33, image: 55001,
+    ranges: [[55000, 55065]] },
 };
 
 function imageArchive(style) {

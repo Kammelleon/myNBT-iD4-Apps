@@ -50,13 +50,13 @@ class ClassicPage(Panel):
         self.split = False
 
     # five numbers along the scale, the reading in the middle and its unit below
-    def readings(self, numbers, value, unit, spots):
+    def readings(self, numbers, value, unit, spots, below=60, width=100):
         for i in range(5):
             angle, radius = math.radians(START - SWEEP * i / 4), (63, 69, 72, 69, 63)[i]
             self.word(numbers + i, *((x + round(radius * math.cos(angle)), y - round(radius * math.sin(angle)))
                                      for x, y in spots), MIDDLE, 90, colour="grey")
         self.word(value, *spots, MIDDLE, 120)
-        self.word(unit, *((x, y + 60) for x, y in spots), MIDDLE, 100, colour="grey")
+        self.word(unit, *((x, y + below) for x, y in spots), MIDDLE, width, colour="grey")
 
     # one word: its middle line y and, by alignment, the left end, the middle or the right end of it, in full and beside
     # the split screen; None keeps it off that layout. colour: white, grey or orange

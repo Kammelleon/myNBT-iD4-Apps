@@ -6,6 +6,8 @@
 #include "apps/trip-and-fuel/gauges/gauges.hpp"
 #elif defined STYLE_BARS
 #include "apps/trip-and-fuel/bars/bars.hpp"
+#elif defined STYLE_CLASSIC
+#include "apps/trip-and-fuel/classic/classic.hpp"
 #else
 #include "apps/trip-and-fuel/basic/basic.hpp"
 #endif

@@ -85,12 +85,12 @@ for style in BASIC GAUGES BARS CLASSIC; do
 done
 TRIP="$ROOT/apps/trip-and-fuel"
 for t in page/test_trip_host page/test_distance_host page/test_window_host \
-         basic/test_basic_host gauges/test_gauges_host bars/test_bars_host; do
+         basic/test_basic_host gauges/test_gauges_host bars/test_bars_host classic/test_classic_host; do
     g++ -std=c++11 $F -pthread "$TRIP/$t.cpp" -o trip_test
     echo "$t"
     run trip_test
 done
-for t in page/test_force_host basic/test_basic_host gauges/test_gauges_host; do
+for t in page/test_force_host basic/test_basic_host gauges/test_gauges_host classic/test_classic_host; do
     g++ -std=c++11 $F -pthread "$ROOT/apps/g-force/$t.cpp" -o force_test
     echo "$t"
     run force_test

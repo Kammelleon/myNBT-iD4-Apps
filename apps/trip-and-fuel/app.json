@@ -5,7 +5,8 @@
   "styles": [
     { "id": "basic", "name": "Basic", "image": "docs/images/trip-and-fuel.png" },
     { "id": "gauges", "name": "M Gauges", "image": "docs/images/trip-and-fuel-gauges.png" },
-    { "id": "bars", "name": "M Bars", "image": "docs/images/trip-and-fuel-bars.png" }
+    { "id": "bars", "name": "M Bars", "image": "docs/images/trip-and-fuel-bars.png" },
+    { "id": "classic", "name": "Classic", "image": "docs/images/trip-and-fuel-classic.png" }
   ],
   "order": 6,
   "license": "GPL-3.0-only",

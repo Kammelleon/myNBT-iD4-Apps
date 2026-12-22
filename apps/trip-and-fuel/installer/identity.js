@@ -12,6 +12,8 @@ const styles = {
     ranges: [[55000, 55310]] },
   bars: { marks: ['<imageIdModel id="33" imageId="55140"'],
     ranges: [[55000, 55002], [55010, 55057], [55060, 55123], [55130, 55166], [55170, 55367]] },
+  classic: { marks: ['<imageIdModel id="33" imageId="55001"'],
+    ranges: [[55000, 55065]] },
 };
 
 const label = 'a Trip and Fuel';
