@@ -19,7 +19,8 @@ test('disarm requires the RAM stop marker and replacement clears first display p
   await fake.seed();
   await boostPayload(join(root, 'payload'));
   const { providers, files } = await app.loadPayload(join(root, 'payload'), true);
-  const install = () => app.install(nbt, providers, files, () => {});
+  const N55 = { ecu: '12', live: '4205', liveScale: '0.078125', ambient: '4201', ambientScale: '0.0390625' };
+  const install = () => app.install(nbt, providers, files, () => {}, undefined, { dids: N55 });
   const stop = fake.path(STOP);
   const file = name => fake.path(managedPath(name));
   const disarm = "rm -f '" + managedPath('armed') + "'";

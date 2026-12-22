@@ -12,6 +12,8 @@ const { openManager, ROOT } = require('../tools/qnx/window');
 // NBT_TEST_APPS=boost-sport,g-force: only these, so that several runs can share the work
 const only = process.env.NBT_TEST_APPS?.split(',');
 const pages = [...discoverApps(ROOT)].filter(([id, app]) => !app.releases && (!only || only.includes(id)));
+// an app whose engine values are required (Boost) must be given them; in the car Detect control units fills them
+const ENGINE = { 'boost-and-torque': { ecu: '12', live: '4205', liveScale: '0.078125', ambient: '4201', ambientScale: '0.0390625' } };
 let manager;
 
 // the car's framework libraries cannot be part of the project, so these export what the pages import
@@ -42,7 +44,7 @@ test('a head unit without any app', async () => {
 for (const [id, app] of pages) {
   const { paths } = app.remote({});
   const installed = async () => {
-    const state = await manager.operate(id, 'install');
+    const state = await manager.operate(id, 'install', ENGINE[id] && { settings: { dids: ENGINE[id] } });
     const now = await manager.operate(id, 'status');
     assert.ok(now.installed && now.flags.armed, JSON.stringify([state, now]));
     assert.deepEqual(await manager.operate(id, 'check-update'), { current: true });
@@ -76,7 +78,7 @@ for (const [id, app] of pages) {
     test(app.name + ': the units chosen at install, then changed on the NBT, are read back and kept', async () => {
       const values = Object.fromEntries(app.settingsFields.map(({ key, value }) => [key, value]));
       const units = paths.managedPath('units');
-      await manager.operate(id, 'install', { settings: { dids: { ...values, units: 'imperial' } } });
+      await manager.operate(id, 'install', { settings: { dids: { ...values, ...ENGINE[id], units: 'imperial' } } });
       assert.equal(await manager.shell(`cat '${units}'`), 'imperial\n');
       assert.equal((await manager.operate(id, 'status')).dids.units, 'imperial');
       await manager.shell(`echo metric > '${units}'`);
@@ -91,7 +93,7 @@ for (const [id, app] of pages) {
     test(app.name + ': every style installs over the one before it and is read back', async () => {
       const word = paths.managedPath('style');
       for (const { id: style } of [...app.styles, app.styles[0]]) {
-        await manager.operate(id, 'install', { style });
+        await manager.operate(id, 'install', { style, ...(ENGINE[id] && { settings: { dids: ENGINE[id] } }) });
         const state = (await manager.connect())[id];
         assert.ok(state.installed && !state.error, JSON.stringify(state));
         assert.equal(state.style, style);
@@ -153,7 +155,7 @@ for (const [id, app] of pages) {
   test(app.name + ': a file that arrives damaged is not put in place', async () => {
     const target = paths.managedPath(paths.LIBRARY);
     manager.hooks.before = command => command === `cat '${target}.tmp'` && manager.shell(`echo damaged > '${target}.tmp'`);
-    await assert.rejects(manager.operate(id, 'install'), /Read-back mismatch/);
+    await assert.rejects(manager.operate(id, 'install', ENGINE[id] && { settings: { dids: ENGINE[id] } }), /Read-back mismatch/);
     delete manager.hooks.before;
     assert.equal(await present(target + '.tmp'), false);
     await installed();
@@ -164,7 +166,7 @@ for (const [id, app] of pages) {
     manager.hooks.before = command => {
       if (command.startsWith('cat > ') && (writes += 1) === 3) manager.drop();
     };
-    await assert.rejects(manager.operate(id, 'install'));
+    await assert.rejects(manager.operate(id, 'install', ENGINE[id] && { settings: { dids: ENGINE[id] } }));
     delete manager.hooks.before;
     await manager.restart();
     const state = (await manager.connect())[id];

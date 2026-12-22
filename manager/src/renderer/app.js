@@ -127,6 +127,10 @@ function render() {
   byId('uninstall').textContent = state?.slots ? 'Uninstall completely' : 'Uninstall';
   byId('install').textContent = older ? 'Update' : restyle ? 'Change style' : reinstall ? 'Reinstall' : 'Install';
   if (descriptor.releases && !releases.chosen(descriptor)) byId('install').disabled = update.disabled = true;
+  // required engine values must be filled, by Detect control units or by hand, before an install
+  const incomplete = descriptor.settingsFields?.some(f => f.required && !settingValues(descriptor)[f.key]);
+  if (incomplete) byId('install').disabled = true;
+  byId('install').title = incomplete ? 'Detect control units or enter the engine values first' : '';
 }
 
 // an update that was found belongs to the style it was looked for

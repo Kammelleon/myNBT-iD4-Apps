@@ -1,18 +1,18 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// the engine control unit values nbt_boost reads, kept in the plugin's dids file; the defaults are the N55's MEVD17.2
+// the engine control unit values nbt_boost reads, kept in the plugin's dids file; empty until detection or the user fills them
 const { InstallError } = require('#nbt/errors');
 
 const DIDS = 'dids';
 const FIELDS = [
-  { key: 'ecu', label: 'Control unit address', value: '12', max: 0xFF,
+  { key: 'ecu', label: 'Control unit address', value: '', max: 0xFF, required: true,
     tip: 'Diagnostic address of the engine control unit, in hex. 12 for BMW petrol and diesel engines.' },
-  { key: 'live', label: 'Boost pressure DID', value: '4205', max: 0xFFFF,
+  { key: 'live', label: 'Boost pressure DID', value: '', max: 0xFFFF, required: true,
     tip: 'DID with the absolute pressure before the throttle (boost pressure), in hex.' },
-  { key: 'liveScale', label: 'Boost hPa per unit', value: '0.078125',
+  { key: 'liveScale', label: 'Boost hPa per unit', value: '', required: true,
     tip: 'What one raw unit of the boost DID is worth in hPa (mbar). The reply must be two bytes.' },
-  { key: 'ambient', label: 'Ambient pressure DID', value: '4201', max: 0xFFFF,
+  { key: 'ambient', label: 'Ambient pressure DID', value: '', max: 0xFFFF, required: true,
     tip: 'DID with the outside air pressure, in hex. Boost is the boost pressure minus this one.' },
-  { key: 'ambientScale', label: 'Ambient hPa per unit', value: '0.0390625',
+  { key: 'ambientScale', label: 'Ambient hPa per unit', value: '', required: true,
     tip: 'What one raw unit of the ambient DID is worth in hPa (mbar). The reply must be two bytes.' },
 ];
 const DEFAULTS = Object.fromEntries(FIELDS.map(({ key, value }) => [key, value]));

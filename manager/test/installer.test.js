@@ -12,6 +12,7 @@ const { DIRECTORY, FILES, FRAMEWORK, LIBRARY, LOG, LOGS, MANIFEST, PROOFS, READE
 const app = require('#boost/descriptor');
 const { FakeHeadUnit } = require('#tools/fake-head-unit');
 const { elf, fakePayload } = require('#tools/fake-payload');
+const N55 = { ecu: '12', live: '4205', liveScale: '0.078125', ambient: '4201', ambientScale: '0.0390625' };
 
 async function setup(t) {
   const root = await fs.mkdtemp(join(__dirname, 'head-unit-'));
@@ -24,7 +25,7 @@ async function setup(t) {
   const { providers, files } = await app.loadPayload(payload, true);
   const lines = [];
   const log = line => lines.push(line);
-  const install = () => app.install(nbt, providers, files, log);
+  const install = () => app.install(nbt, providers, files, log, undefined, { dids: N55 });
   const output = join(root, 'logs');
   return { fake, nbt, providers, files, lines, log, install, output };
 }
@@ -82,7 +83,7 @@ test('invalid control unit values leave the installed app untouched', async t =>
   const { fake, nbt, providers, files, log, install } = await setup(t);
   await install();
   const sent = fake.sent.length;
-  await assert.rejects(app.install(nbt, providers, files, log, () => {}, { dids: { liveScale: '0,08' } }), /not valid/);
+  await assert.rejects(app.install(nbt, providers, files, log, () => {}, { dids: { ...N55, liveScale: '0,08' } }), /not valid/);
   assert.equal(fake.sent.length, sent);
   assert.deepEqual((await fs.readdir(fake.path(DIRECTORY))).sort(), [...FILES, READER, LOGGER, 'dids', 'armed'].sort());
 });
