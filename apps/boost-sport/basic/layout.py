@@ -41,7 +41,7 @@ class Panel(SportPanel):
         self.add(55160, (scale_labels(limit, True) for limit in RPM_LIMITS))
         self.add(55164, (scale_labels(limit, False) for limit in NM_STEPS))
         self.place(55, 55162, 18, 177)
-        self.place(56, 55165, 18, 331)
+        self.place(56, 55167, 18, 331)  # 700 Nm, as in scales.cfg
         self.beside_split_screen()
         self.imperial()
         return self.save(target)
@@ -72,4 +72,4 @@ class Panel(SportPanel):
         self.place(57, 55401, 14, 124)
         self.place(58, 55442, 210, 214)
         self.place(59, 55475, 18, 156)
-        self.place(60, 55478, 214, 241)
+        self.place(60, 55480, 214, 241)
