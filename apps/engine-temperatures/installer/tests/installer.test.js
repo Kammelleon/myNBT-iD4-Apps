@@ -22,6 +22,7 @@ const library = (imports = ['app_export', 'core_export']) => Buffer.concat([elf(
   Buffer.from('Temperatures\0/fs/ram3/temperatures-want\0_ZN3bmw9PluginApp11updateModelEjRKNS_7ImageIDE\0')]);
 
 const styles = {
+  classic: { image: 55001, ranges: [[55000, 55065]] },
   basic: { image: 55012, ranges: [[55000, 55354]] },
   gauges: { image: 55004, ranges: [[55000, 55171]] },
   bars: { image: 55010, ranges: [[55000, 55003], [55010, 55097], [55100, 55141], [55150, 55177]] },
@@ -35,10 +36,13 @@ async function setup(t, style = 'gauges') {
   await unit.seed();
   await fs.writeFile(join(root, TEXTS), zip({ 'de.txt': '100000=de\n1=Temperatures\n2=Temperatures\n' }));
   await fs.copyFile(join(__dirname, '../../page', MANIFEST), join(root, MANIFEST));
+  const classic = style === 'classic';
+  const base = classic ? 31 : 200;
   await fs.writeFile(join(root, XML), '<pluginApps><pluginApp text="Temperatures">' +
-    '<imageIdModel id="200" imageId="55000"/>' +
-    '<imageIdModel id="202" imageId="' + image + '"/>' +
-    '<image id="300" model="200"></image></pluginApp></pluginApps>');
+    (classic ? '<hmiState id="10"/>' : '') +
+    `<imageIdModel id="${base}" imageId="55000"/>` +
+    `<imageIdModel id="${classic ? 34 : 202}" imageId="${image}"/>` +
+    `<image id="${base + 100}" model="${base}"></image></pluginApp></pluginApps>`);
   const images = {};
   for (const [first, last] of ranges) {
     for (let id = first; id <= last; ++id) images[id + '.png'] = Buffer.from('89504e470d0a1a0a', 'hex');
@@ -64,7 +68,8 @@ for (const style of Object.keys(styles)) {
     const xml = files[XML];
     const other = styles[style === 'basic' ? 'bars' : 'basic'];
     files[XML] = Buffer.from(xml.toString().replace(styles[style].image, other.image));
-    await assert.rejects(install({ style }), /is damaged/);
+    const error = style === 'classic' ? /is not a Temperatures file/ : /is damaged/;
+    await assert.rejects(install({ style }), error);
     assert.deepEqual(unit.sent, []);
     files[XML] = xml;
     await install({ style });
