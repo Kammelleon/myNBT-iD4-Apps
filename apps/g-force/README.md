@@ -3,11 +3,13 @@
 
 # G-Force for NBT Classic
 
-Open **Vehicle information → G-Force**. The flag asks for fresh readings. Back returns to Vehicle information.
+Open **Vehicle information → G-Force**. The flag (not in Classic) asks for fresh readings. Back returns to Vehicle information.
 
-Choose [Basic](basic) (the default) or [M Gauges](gauges) in Apps Manager. Each style has its own package.
+Choose [Basic](basic) (the default), [M Gauges](gauges) or [Classic](classic) in Apps Manager. Each style has its own package.
 Basic shows the two axes on four segmented bars and names the direction beside each reading.
-Both styles use g, percent and degrees in every unit mode.
+Classic looks built in: a glowing ring with the strongest pull at each of its sides, orange from 1 g on, and
+both axes, throttle and steering in iDrive's own font. It has no brake contact.
+All styles use g, percent and degrees in every unit mode.
 
 In M Gauges the dot moves right with positive lateral force and up under braking. Acceleration moves it down.
 The rings mark 0.5 and 1.0 g. Beyond 1.20 g the dot stays at the edge and the digits keep counting.
@@ -60,14 +62,16 @@ From the repository root with QNX SDP 6.5, the Classic libraries in `local/hmi-l
 ```sh
 python -B apps/g-force/build.py
 python -B apps/g-force/build.py --style gauges
+python -B apps/g-force/build.py --style classic
 python -B apps/g-force/basic/test_panel.py
 python -B apps/g-force/gauges/test_panel.py
+python -B apps/g-force/classic/test_panel.py
 node apps/g-force/installer/stage.js
 node tools/test/sport_package.js g-force
 npm test
 ```
 
 The host suite in `tools/test/run_host_tests.sh` checks parsing, ranges, expiry, peaks, image selection and
-reader isolation. The panel tests check the installed descriptions and images for both styles.
+reader isolation. The panel tests check the installed descriptions and images for every style.
 Use [Apps Manager](../../manager/README.md) with `build/payload/g-force`.
 See [LICENSE.md](LICENSE.md) for the font license and the noncommercial restriction on the packaged reader.

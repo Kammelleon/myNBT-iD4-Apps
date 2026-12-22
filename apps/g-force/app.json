@@ -4,7 +4,8 @@
   "image": "docs/images/g-force.png",
   "styles": [
     { "id": "basic", "name": "Basic", "image": "docs/images/g-force.png" },
-    { "id": "gauges", "name": "M Gauges", "image": "docs/images/g-force-gauges.png" }
+    { "id": "gauges", "name": "M Gauges", "image": "docs/images/g-force-gauges.png" },
+    { "id": "classic", "name": "Classic", "image": "docs/images/g-force-classic.png" }
   ],
   "order": 7,
   "license": "GPL-3.0-only",

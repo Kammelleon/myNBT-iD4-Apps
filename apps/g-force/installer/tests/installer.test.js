@@ -26,6 +26,8 @@ const artwork = {
     ranges: [[55000, 55212]] },
   gauges: { model: 202, image: 55002,
     ranges: [[55000, 55733]] },
+  classic: { model: 33, image: 55021, first: 31,
+    ranges: [[55000, 55411]] },
 };
 
 function imageArchive(style) {
@@ -37,7 +39,7 @@ function imageArchive(style) {
 }
 
 async function setup(t, expected = 'basic') {
-  const { model, image } = artwork[expected];
+  const { model, image, first = 200 } = artwork[expected];
   const root = await fs.mkdtemp(join(tmpdir(), 'g-force-'));
   t.after(() => fs.rm(root, { force: true, recursive: true }));
   const unit = new FakeHeadUnit(join(root, 'unit'));
@@ -45,7 +47,7 @@ async function setup(t, expected = 'basic') {
   await fs.writeFile(join(root, TEXTS), zip({ 'de.txt': '100000=de\n1=G-Force\n2=G-Force\n' }));
   await fs.copyFile(join(__dirname, '../../page', MANIFEST), join(root, MANIFEST));
   await fs.writeFile(join(root, XML), '<pluginApps><pluginApp text="G-Force">' +
-    '<imageIdModel id="200" imageId="55000"/><image id="300" model="200"></image>' +
+    `<imageIdModel id="${first}" imageId="55000"/><image id="${first + 100}" model="${first}"></image>` +
     `<imageIdModel id="${model}" imageId="${image}"/></pluginApp></pluginApps>`);
   await fs.writeFile(join(root, IMAGES), imageArchive(expected));
   await fs.writeFile(join(root, 'nbt_sport'), helper('g-force'));

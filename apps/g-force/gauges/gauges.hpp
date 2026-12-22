@@ -28,7 +28,7 @@ struct Meter : ImageSet<200, 256> {
         compass::dot(&at(208), x, y, valid);
     }
 
-    void draw(const Inputs& live, const Peaks& peaks, unsigned* ids) {
+    void draw(const Inputs& live, const Peaks& peaks) {
         at(200) = 55000;
         at(201) = 55001;
         motion(live.values[0], live.values[1]);
@@ -47,7 +47,6 @@ struct Meter : ImageSet<200, 256> {
         const int steps = level(abs(angle), 180000, 15);
         at(254) = 55712 + (angle < 0 ? -steps : steps);
         at(255) = 55728 + (brake.stamp ? brake.value+1 : 0);
-        copy(*this, ids);
     }
 };
 }

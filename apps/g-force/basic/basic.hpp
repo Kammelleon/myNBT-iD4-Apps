@@ -27,7 +27,7 @@ struct Meter : ImageSet<200, 240> {
         at(202+2*i) = 55022+42*i + level(-toward_first, 1200, 20);
     }
 
-    void draw(const Inputs& live, const Peaks& peaks, unsigned* ids) {
+    void draw(const Inputs& live, const Peaks& peaks) {
         at(200) = 55000;
         axis(0, live.values[0]);
         axis(1, live.values[1]);
@@ -46,7 +46,6 @@ struct Meter : ImageSet<200, 240> {
         const int steps = level(abs(angle), 180000, 15);
         at(206) = 55131 + (angle < 0 ? -steps : steps);
         at(240) = 55209 + (brake.stamp ? brake.value+1 : 0);
-        copy(*this, ids);
     }
 };
 }
