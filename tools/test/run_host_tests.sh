@@ -67,13 +67,16 @@ gcc -std=c99 $F "$TIMER/acceleration/test_logic.c" acceleration.o view.o finish.
 run test_acceleration </dev/null
 gcc -std=c99 $F "$TIMER/acceleration/test_imperial.c" acceleration.o view.o finish.o -o test_imperial
 run test_imperial
-for t in page/test_timer_host page/test_page_host; do
+for t in page/test_page_host basic/test_basic_host gauges/test_gauges_host bars/test_bars_host; do
     g++ -std=c++11 $F -pthread "$TIMER/$t.cpp" acceleration.o view.o finish.o -o timer_test
     echo "$t"
     run timer_test
 done
-g++ -std=c++11 $F -pthread "$TIMER/bars/test_bars_host.cpp" acceleration.o view.o finish.o -o timer_bars
-run timer_bars
+for style in BASIC GAUGES BARS; do
+    g++ -std=c++11 $F -pthread -DSTYLE_$style "$TIMER/page/test_units_host.cpp" \
+        acceleration.o view.o finish.o -o timer_units
+    run timer_units
+done
 g++ -std=c++11 $F -pthread "$ROOT/apps/trip-and-fuel/page/test_trip_host.cpp" -o trip_test
 run trip_test
 g++ -std=c++11 $F -pthread "$ROOT/apps/trip-and-fuel/page/test_units_host.cpp" -o trip_units_test

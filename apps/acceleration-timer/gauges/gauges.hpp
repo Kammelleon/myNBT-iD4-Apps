@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // elapsed time and live speed for the foreground run, with last and best times for all intervals
-#ifndef APPS_ACCELERATION_TIMER_PAGE_TIMER_HPP
-#define APPS_ACCELERATION_TIMER_PAGE_TIMER_HPP
+#ifndef APPS_ACCELERATION_TIMER_GAUGES_GAUGES_HPP
+#define APPS_ACCELERATION_TIMER_GAUGES_GAUGES_HPP
 #include "apps/acceleration-timer/acceleration/acceleration.h"
 #include "platform/sport-page/convert.hpp"
 #include "platform/sport-page/dial.hpp"

@@ -19,9 +19,28 @@ const IMAGES = 'AccelerationTimer_ALL_Images.zip';
 const TEXTS = 'AccelerationTimer_ALL_Texts.zip';
 const XML = 'AccelerationTimer.xml';
 const library = (imports = ['app_export', 'core_export']) => Buffer.concat([elf(['pluginAppInfo'], imports),
-  Buffer.from('AccelerationTimer\0/fs/ram3/acceleration-timer-want\0_ZN3bmw9PluginApp11updateModelEjRKNS_7ImageIDE\0')]);
+  Buffer.from('AccelerationTimer\0/fs/ram3/acceleration-timer-want\0' +
+    '_ZN3bmw9PluginApp11updateModelEjRKNS_7ImageIDE\0')]);
 
-async function setup(t) {
+const artwork = {
+  basic: { model: 201, image: 55602,
+    ranges: [[55001, 55012], [55017, 55028], [55100, 55141], [55600, 55600], [55602, 55976], [55980, 55993]] },
+  gauges: { model: 209, image: 55612,
+    ranges: [[55600, 55820]] },
+  bars: { model: 202, image: 55604,
+    ranges: [[55600, 55830]] },
+};
+
+function imageArchive(style) {
+  const images = {};
+  for (const [first, last] of artwork[style].ranges) {
+    for (let id = first; id <= last; ++id) images[id + '.png'] = Buffer.from('89504e470d0a1a0a', 'hex');
+  }
+  return zip(images);
+}
+
+async function setup(t, expected = 'basic') {
+  const { model, image } = artwork[expected];
   const root = await fs.mkdtemp(join(tmpdir(), 'acceleration-timer-'));
   t.after(() => fs.rm(root, { force: true, recursive: true }));
   const unit = new FakeHeadUnit(join(root, 'unit'));
@@ -30,12 +49,8 @@ async function setup(t) {
   await fs.copyFile(join(__dirname, '../../page', MANIFEST), join(root, MANIFEST));
   await fs.writeFile(join(root, XML), '<pluginApps><pluginApp text="Acceleration">' +
     '<imageIdModel id="200" imageId="55600"/><image id="300" model="200"></image>' +
-    '<imageIdModel id="209" imageId="55612"/></pluginApp></pluginApps>');
-  const images = {};
-  for (const [first, last] of [[55600, 55820]]) {
-    for (let id = first; id <= last; ++id) images[id + '.png'] = Buffer.from('89504e470d0a1a0a', 'hex');
-  }
-  await fs.writeFile(join(root, IMAGES), zip(images));
+    `<imageIdModel id="${model}" imageId="${image}"/></pluginApp></pluginApps>`);
+  await fs.writeFile(join(root, IMAGES), imageArchive(expected));
   await fs.writeFile(join(root, 'nbt_sport'), helper('acceleration-timer'));
   await fs.writeFile(join(root, 'nbt_log'), logger());
   await fs.writeFile(join(root, LIBRARY), library());
@@ -43,10 +58,23 @@ async function setup(t) {
   const target = join(root, 'staged');
   await stage(root, target);
   assert.deepEqual((await fs.readdir(target)).sort(), [...PAYLOAD, 'symbols.txt'].sort());
-  const { providers, files } = await app.loadPayload(target, true);
+  const { providers, files, style } = await app.loadPayload(target, true);
+  assert.equal(style, expected);
   const remote = app.remote(unit);
   const install = () => app.install(remote, providers, files, quiet);
   return { root, directory: unit.path(DIRECTORY), unit, remote, install, files };
+}
+
+for (const { id } of require('../../app.json').styles) {
+  test(`stage and install ${id} with matching artwork`, async t => {
+    const { install, files, unit } = await setup(t, id);
+    const original = files[IMAGES];
+    files[IMAGES] = imageArchive(id === 'basic' ? 'gauges' : 'basic');
+    await assert.rejects(install(), /is damaged/);
+    assert.deepEqual(unit.sent, []);
+    files[IMAGES] = original;
+    await install();
+  });
 }
 
 test('seven files in its own folder, its own reader copy and no reader launch', async t => {
@@ -70,7 +98,7 @@ test('Performance files and another app\'s reader are refused before any command
   const wrong = [
     [LIBRARY, Buffer.from(good[LIBRARY].toString('latin1').replace('acceleration-timer', 'boost-sport'), 'latin1')],
     edited(MANIFEST, '<id>217</id>', '<id>216</id>'),
-    edited(XML, 'imageId="55612"', 'imageId="0"'),
+    edited(XML, 'imageId="55602"', 'imageId="0"'),
     edited(XML, 'text="Acceleration"', 'text="Performance"'),
     [TEXTS, zip({ 'de.txt': '100000=de\n1=Performance\n2=Boost\n' })],
     [IMAGES, zip({ '55600.png': '' })],

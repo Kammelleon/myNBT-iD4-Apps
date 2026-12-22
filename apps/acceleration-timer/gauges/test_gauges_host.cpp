@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // verify interval priority, speed scales, timing and installed digits
-#include "apps/acceleration-timer/page/timer.hpp"
+#include "apps/acceleration-timer/gauges/gauges.hpp"
 #include <assert.h>
 
 using namespace sport_page;

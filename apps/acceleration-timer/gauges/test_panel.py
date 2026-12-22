@@ -21,7 +21,7 @@ for row in range(3):
         for i, glyph in enumerate((10, 11, 11, 22)):
             EMPTY[225+8*row+4*column+i] = base+glyph
 
-PAYLOAD = ROOT / "build/acceleration-timer/page/payload"
+PAYLOAD = ROOT / "build/acceleration-timer/page-gauges/payload"
 
 
 def check_layout(images):
