@@ -9,8 +9,8 @@
 #include "platform/sport-page/units.hpp"
 
 namespace sport_page {
-template<unsigned last> struct Readings : ImageSet<31, last> {
-    using ImageSet<31, last>::at;
+template<unsigned last, class Set = ImageSet<31, last> > struct Readings : Set {
+    using Set::at;
     enum { sectors = 6, blades = sectors * dial::blades };
     units::Choice unit;
 

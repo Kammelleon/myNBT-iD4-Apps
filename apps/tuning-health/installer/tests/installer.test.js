@@ -22,6 +22,7 @@ const library = (imports = ['app_export', 'core_export']) => Buffer.concat([elf(
   Buffer.from('TuningHealth\0/fs/ram3/tuning-health-want\0_ZN3bmw9PluginApp11updateModelEjRKNS_7ImageIDE\0')]);
 
 const styles = {
+  classic: { image: 55111, ranges: [[55000, 55222]] },
   basic: { image: 55012, ranges: [[55000, 55537], [55600, 55603]] },
   gauges: { image: 55006, ranges: [[55000, 55093], [55100, 55152], [55200, 55353],
     [55600, 55637], [55640, 55669], [55700, 55752]] },
@@ -38,7 +39,8 @@ async function setup(t, style = 'gauges') {
   await fs.copyFile(join(__dirname, '../../page', MANIFEST), join(root, MANIFEST));
   await fs.writeFile(join(root, XML), '<pluginApps><pluginApp text="Health">' +
     '<imageIdModel id="31" imageId="55000"/>' +
-    '<imageIdModel id="33" imageId="' + image + '"/>' +
+    (style === 'classic' ? '<hmiState id="10"/>' : '') +
+    `<imageIdModel id="${style === 'classic' ? 32 : 33}" imageId="${image}"/>` +
     '<image id="131" model="31"></image></pluginApp></pluginApps>');
   const images = {};
   for (const [first, last] of ranges) {
@@ -65,7 +67,8 @@ for (const style of Object.keys(styles)) {
     const xml = files[XML];
     const other = styles[style === 'basic' ? 'bars' : 'basic'];
     files[XML] = Buffer.from(xml.toString().replace(styles[style].image, other.image));
-    await assert.rejects(install({ style }), /is damaged/);
+    const error = style === 'classic' ? /is not a Tuning Health file/ : /is damaged/;
+    await assert.rejects(install({ style }), error);
     assert.deepEqual(unit.sent, []);
     files[XML] = xml;
     await install({ style });

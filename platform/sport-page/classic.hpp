@@ -37,6 +37,13 @@ template<unsigned first, unsigned last, unsigned word_count> struct ClassicSet :
         word(unit, fahrenheit ? "\xB0" "F" : "\xB0" "C");  // iDrive takes Latin-1
     }
 
+    // panel/classic_slider.py: the fill, then a blank tick and the target positions including both ends
+    void slider(unsigned model, unsigned base, int value, bool valid, int target, bool wanted, int low, int span) {
+        enum { steps = 110 };
+        this->at(model) = base + (valid ? this->level(value - low, span, steps) : 0);
+        this->at(model + 1) = base + steps + 1 + (wanted ? 1 + this->level(target - low, span, steps) : 0);
+    }
+
     // panel/classic_gauge.py: the sectors from model on; base holds their states and after them the resting pointer
     void gauge(unsigned model, unsigned base, unsigned lit, bool valid) {
         for (unsigned i = 0; i < dial::sectors; ++i) this->at(model + i) = dial::image(base, i, lit);

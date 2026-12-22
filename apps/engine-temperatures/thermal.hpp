@@ -7,11 +7,21 @@
 #include "platform/sport-page/samples.hpp"
 
 namespace sport_page {
-template<unsigned last> struct Thermal : ImageSet<200, last> {
-    enum { count = last - 199, coolant_hot = 118, oil_hot = 151, gearbox_hot = 121, air_hot = 65 };
-    using ImageSet<200, last>::at;
-    using ImageSet<200, last>::number;
+struct ThermalState {
+    enum { coolant_hot = 118, oil_hot = 151, gearbox_hot = 121, air_hot = 65 };
     enum State { missing, warming, ready, hot };
+
+    static State status(int degrees, bool valid, int red) {
+        return !valid ? missing : degrees >= red ? hot : degrees >= 79 ? ready : warming;
+    }
+
+    static State combined(State water, State oil) {
+        return water == hot || oil == hot ? hot : water < oil ? water : oil;
+    }
+};
+
+template<unsigned last> struct Thermal : ImageSet<200, last>, ThermalState {
+    using ImageSet<200, last>::at;
     bool fahrenheit;
 
     explicit Thermal(bool f) : fahrenheit(f) {}
@@ -22,14 +32,10 @@ template<unsigned last> struct Thermal : ImageSet<200, last> {
     // whole degrees in the shown unit; the thresholds and bars stay in Celsius
     int shown(int celsius) const { return fahrenheit ? units::fahrenheit(celsius) : celsius; }
 
-    static State status(int degrees, bool valid, int red) {
-        return !valid ? missing : degrees >= red ? hot : degrees >= 79 ? ready : warming;
-    }
-
     State engineState(State water, State oil) {
         at(200) = 55000 + fahrenheit;
         at(201) = 55002 + fahrenheit;
-        return water == hot || oil == hot ? hot : water < oil ? water : oil;
+        return combined(water, oil);
     }
 };
 }
