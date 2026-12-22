@@ -116,7 +116,7 @@ static void cancelled() {
     assert(page.task(212200) && !page.cancelTask());
     page.popupClosed(wait_popup - 1);
     assert(page.popup() == no_popup && page.cancelTask());
-    expect(page, 212250, "Switching...", "", On, Both);
+    expect(page, 212250, Awd, "", On, Both);
     page.press(OffButton, 212300);
     page.press(OnButton, 212400);
     assert(page.cancelTask() && !page.task(212400));

@@ -100,7 +100,6 @@ private:
     const char* headline(const SportData& live) const {
         using namespace xdrive;
         const bool rpm = (live.valid & SPORT_RPM) != 0;
-        if (control_.waiting()) return "Switching...";
         if (data_.ruledOut()) return "Not supported in this car.";
         if (!data_.complete()) return settled(now_) ? "No xDrive data." : "Checking...";
         switch (data_.drive()) {
@@ -123,8 +122,8 @@ private:
         text_[4] = control_.unsettled() ? "xDrive" : "xDrive not changed";
         text_[5] = control_.answer();
         ids[0] = light_;
-        // behind the wait the page stays as it was
-        if (control_.waiting() && !control_.hidden() && text_[0]) return;
+        // until the end is known the page stays as it was, and iDrive keeps showing it in the menu after a visit
+        if (control_.waiting() && text_[0]) return;
         const Drive drive = data_.drive();
         ids[0] = light_ = drive == all_wheels ? 55002 : drive == rear_wheels ? 55001 : 55000;
         text_[0] = headline(live);

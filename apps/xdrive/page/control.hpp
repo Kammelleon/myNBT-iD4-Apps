@@ -20,8 +20,6 @@ public:
 
     // from the decision until the readings show what became of it
     bool waiting() const { return start_ || busy_ || settling_; }
-    // the wait went away before its end
-    bool hidden() const { return hidden_; }
     bool wanted() const { return wanted_; }
     const char* answer() const { return answer_; }
     // a change nobody could confirm stays in doubt until the readings settle it; unsettled: the answer says so
