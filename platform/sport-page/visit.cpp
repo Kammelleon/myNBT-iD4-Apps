@@ -123,7 +123,7 @@ bool Page::applyNative(bool clearing, bool accepted) {
         if (ok) memcpy(texts_[i], text, sizeof text);
         if (!next(ok, clearing, accepted, result)) return result;
     }
-    for (unsigned i = 0; i < screen_.ticks() && i < max_texts; ++i) {
+    for (unsigned i = 0; i < screen_.ticks() && i < max_ticks; ++i) {
         const bool on = screen_.tick(i);
         if (ticks_[i] == (on ? 2 : 1)) continue;
         const bool ok = native(screen_.firstTick() + i, on, "tick");

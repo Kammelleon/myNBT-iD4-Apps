@@ -19,7 +19,7 @@ LANGUAGES = "de en-UK en-US es-ES es-US fr-CA fr-FR it pt pl ru".split()
 IMAGE_LIMIT_BYTES = 900_000
 DESCRIPTION_LIMIT_BYTES = 100_000
 DESCRIPTION_LIMIT_PER_KIND = 240
-IMAGES_DRAWN_PER_PAGE = 60
+DRAWN_PER_PAGE = 60
 
 def build_library(args, target, sources):
     env = os.environ.copy()
@@ -62,10 +62,10 @@ def check_description(xml):
     components = sum(len(group) for group in root.iter("components"))
     models = sum(node.tag.endswith("Model") for node in root.iter())
     print(f"{xml.name}: {size_bytes:,} bytes, {components} components, {models} data models")
-    images = max(len(state.findall("components/image")) for states in root.iter("hmiStates") for state in states)
-    if images > IMAGES_DRAWN_PER_PAGE:
-        raise ValueError(f"{xml.name} places {images} images on a page. iDrive leaves out all after the "
-                         f"{IMAGES_DRAWN_PER_PAGE}th, also when some are outside the screen.")
+    placed = max(len(state.findall("components/*")) for states in root.iter("hmiStates") for state in states)
+    if placed > DRAWN_PER_PAGE:
+        raise ValueError(f"{xml.name} places {placed} images, texts and lines on a page. iDrive leaves out all after "
+                         f"the {DRAWN_PER_PAGE}th, also when some are outside the screen.")
     if max(components, models) > DESCRIPTION_LIMIT_PER_KIND:
         raise ValueError(f"{xml.name} has {components} components and {models} data models. "
                          f"iDrive descriptions may contain at most {DESCRIPTION_LIMIT_PER_KIND} of each.")

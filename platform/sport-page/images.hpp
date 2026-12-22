@@ -5,8 +5,8 @@
 
 namespace sport_page {
 template<unsigned first, unsigned last> struct ImageSet {
-    enum { start = first };
-    unsigned ids[last - first + 1];
+    enum { start = first, count = last - first + 1, text_start = 0, words = 0 };
+    unsigned ids[count];
 
     unsigned& at(unsigned model) { return ids[model - first]; }
 

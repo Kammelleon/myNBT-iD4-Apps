@@ -7,7 +7,7 @@
 #include <stdint.h>
 
 namespace sport_page {
-enum { max_images = 60, max_feeds = 8, max_texts = 4, text_size = 48 };
+enum { max_images = 60, max_feeds = 8, max_texts = 40, max_ticks = 4, text_size = 48, word_size = 16 };
 
 struct Feed {
     const char* property;
