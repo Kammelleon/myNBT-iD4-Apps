@@ -33,6 +33,7 @@ async function screenshots() {
     await fs.mkdir(output, { recursive: true });
     await fake.seed();
     await fakePayload(join(payload, 'boost-and-torque'));
+    await fakePayload(join(payload, 'boost-and-torque/bars'), 'bars');
     registerHandlers({
       root, payload, userData: consent, downloads: demoDownloads(), updates: demoUpdates(),
       findHeadUnit: async () => null,
