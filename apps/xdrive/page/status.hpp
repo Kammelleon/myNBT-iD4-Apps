@@ -122,14 +122,15 @@ private:
         text_[4] = control_.unsettled() ? "xDrive" : "xDrive not changed";
         text_[5] = control_.answer();
         ids[0] = light_;
-        // until the end is known the page stays as it was, and iDrive keeps showing it in the menu after a visit
-        if (control_.waiting() && text_[0]) return;
-        const Drive drive = data_.drive();
+        // behind the wait the page stays as it was; without it, also in the menu's preview, no old state may stand
+        const bool open = control_.open();
+        if (control_.waiting() && !open && text_[0]) return;
+        const Drive drive = open ? unclear : data_.drive();
         ids[0] = light_ = drive == all_wheels ? 55002 : drive == rear_wheels ? 55001 : 55000;
-        text_[0] = headline(live);
+        text_[0] = open ? "State not confirmed." : headline(live);
         text_[1] = control_.doubt() ? "Change not confirmed." : "";
         text_[2] = brief(drive);
-        for (unsigned i = 0; i < 2; ++i) tick_[i] = data_.has(Function) && data_.value[Function] == 1 - i;
+        for (unsigned i = 0; i < 2; ++i) tick_[i] = !open && data_.has(Function) && data_.value[Function] == 1 - i;
     }
 
     xdrive::Readings data_, previous_;
