@@ -13,13 +13,18 @@ P="$ROOT/apps/boost-and-torque"
 
 run() { echo "== $1"; "./$1"; }
 
-for t in test_dial_values_host test_shown_dials_host test_startup_guard_host test_torque_host test_units_host; do
+for t in test_dial_values_host test_shown_dials_host test_startup_guard_host test_torque_host; do
     g++ -std=c++03 $F -pthread "$P/page/$t.cpp" -o "$t"
     run "$t"
 done
-g++ -std=c++03 $F "$P/bars/test_bars_host.cpp" -o boost_bars
-run boost_bars
-g++ -std=c++03 $F -DDESIGN_BARS "$P/page/test_bar_records_host.cpp" -o boost_bar_records
+for style in basic gauges bars; do
+    g++ -std=c++03 $F "$P/$style/test_${style}_host.cpp" -o "boost_$style"
+    run "boost_$style"
+    flag=$(echo "$style" | tr 'a-z' 'A-Z')
+    g++ -std=c++03 $F "-DSTYLE_$flag" "$P/page/test_units_host.cpp" -o boost_units
+    run boost_units
+done
+g++ -std=c++03 $F -DSTYLE_BARS "$P/page/test_bar_records_host.cpp" -o boost_bar_records
 run boost_bar_records
 for t in test_pending_request_host test_read_schedule_host test_engine_profile_host; do
     g++ -std=c++11 $F "$P/reader/$t.cpp" -o "$t"

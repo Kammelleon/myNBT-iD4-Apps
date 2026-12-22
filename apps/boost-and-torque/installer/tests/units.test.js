@@ -9,15 +9,17 @@ const { DIRECTORY } = require('#boost/paths');
 const { DEFAULTS } = require('#boost/dids');
 const app = require('#boost/descriptor');
 const { FakeHeadUnit } = require('#tools/fake-head-unit');
-const { fakePayload } = require('#tools/fake-payload');
+const { boostPayload } = require('./payload');
 
-async function headUnit(t) {
+async function headUnit(t, style = 'basic') {
   const root = await fs.mkdtemp(join(__dirname, 'head-unit-'));
   t.after(() => fs.rm(root, { force: true, recursive: true }));
   const fake = new FakeHeadUnit(join(root, 'car'));
   await fake.seed();
-  await fakePayload(join(root, 'payload'));
-  const { providers, files } = await app.loadPayload(join(root, 'payload'), true);
+  await boostPayload(join(root, 'payload'), style);
+  const pack = await app.loadPayload(join(root, 'payload'), true);
+  assert.equal(pack.style, style);
+  const { providers, files } = pack;
   const nbt = new BoostAndTorqueNbt(fake);
   return { fake, nbt, install: settings => app.install(nbt, providers, files, quiet, () => {}, settings) };
 }
@@ -41,18 +43,13 @@ test('the units chosen at install stay on the NBT and a change made there is wha
   await assert.rejects(fs.stat(units), { code: 'ENOENT' });
 });
 
-test('the chosen style is read back, and an install that names none keeps the one on the NBT', async t => {
-  const { fake, nbt, install } = await headUnit(t);
-  const style = async () => (await app.status(nbt, quiet)).style;
-  await install({ style: 'bars' });
-  assert.equal(await style(), 'bars');
-  await install({ style: 'dials' });
-  assert.equal(await style(), 'dials');
-  await fs.writeFile(fake.path(DIRECTORY + '/style'), 'bars\n');
-  await install();
-  assert.equal(await style(), 'bars');
-  await assert.rejects(install({ style: '../x' }), /Unknown style/);
-  await install({ style: 'bars' });
-  await app.uninstall(nbt, quiet);
-  await assert.rejects(fs.stat(fake.path(DIRECTORY)), { code: 'ENOENT' });
-});
+for (const { id } of require('../../app.json').styles) {
+  test('install and read back ' + id, async t => {
+    const { fake, nbt, install } = await headUnit(t, id);
+    await install({ style: id });
+    assert.equal((await app.status(nbt, quiet)).style, id);
+    await assert.rejects(install({ style: '../x' }), /Unknown style/);
+    await app.uninstall(nbt, quiet);
+    await assert.rejects(fs.stat(fake.path(DIRECTORY)), { code: 'ENOENT' });
+  });
+}

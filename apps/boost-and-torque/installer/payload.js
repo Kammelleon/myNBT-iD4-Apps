@@ -6,7 +6,7 @@ const paths = require('./paths');
 
 async function loadPayload(directory, install = false) {
   const payload = await loadPage(paths, directory, install);
-  if (install) validateIdentity(payload.files);
+  if (install) payload.style = validateIdentity(payload.files);
   return payload;
 }
 

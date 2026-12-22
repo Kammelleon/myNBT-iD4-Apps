@@ -5,7 +5,6 @@ from pathlib import Path
 from art import BARS, PITCH, backdrop, digits, units
 from slanted import MARGIN
 from sport_panel import Panel as ImagePanel
-import split_screen
 
 
 class Panel(ImagePanel):
@@ -13,7 +12,7 @@ class Panel(ImagePanel):
         super().__init__(Path(__file__).resolve().parents[1] / "page/template.xml")
 
     def generate(self, target):
-        for i, (width, bar) in enumerate(zip((1024, split_screen.WIDTH), BARS)):
+        for i, (width, bar) in enumerate(zip((1024, 516), BARS)):
             self.add(55000+4*i, (backdrop(width, bar, p, t) for t in (False, True) for p in (False, True)))
             self.add(55010+64*i, bar.states())
             self.split = bool(i)

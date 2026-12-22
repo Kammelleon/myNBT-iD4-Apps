@@ -7,11 +7,11 @@
 namespace boost_and_torque {
 void Page::Counts::record(const page_values::Changes& changed, const page_values::Changes& delivered) {
     for (unsigned i = 0; i < page_values::Display::count; ++i) {
-        if (delivered.images[i]) {
-            if (page_values::Display::start+i < 49) ++images;
+        if (delivered.models[i]) {
+            if (i < page_values::Display::images) ++images;
             else ++texts;
         }
-        if (changed.images[i] && !delivered.images[i]) ++failed;
+        if (changed.models[i] && !delivered.models[i]) ++failed;
     }
 }
 

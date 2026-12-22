@@ -12,28 +12,31 @@ using namespace page_test;
 void changes() {
     const Display before = display(boost_sample, torque_sample);
     const Display after = display("2 50000 19712 50000 25600\n", "3 50000 387\n");
-    expect(after.dials[boost], 13, 54);
+    expect(after.dials[boost], 11, 54);
     Shown shown;
     Changes changed = shown.compare(before);
-    for (unsigned i = 0; i < Display::count; ++i) assert(changed.images[i]);
+    for (unsigned i = 0; i < Display::count; ++i) assert(changed.models[i]);
     shown.record(before, changed, changed);
     assert(shown.complete(before));
     changed = shown.compare(after);
-    for (unsigned i = 0; i < Display::count; ++i) assert(changed.images[i] == (i == 26));
+    for (unsigned i = 0; i < Display::count; ++i) assert(changed.models[i] == (i == 4));
     const Display stale = display(boost_sample, "2 47999 387\n");
     changed = shown.compare(stale);
-    assert(changed.images[10] && changed.images[22] && !changed.images[2] && !changed.images[26]);
+    assert(changed.models[1] && changed.models[3] && changed.models[5] && !changed.models[4]);
     Changes delivered = changed;
-    delivered.images[22] = false;
+    delivered.models[3] = false;
     shown.record(stale, changed, delivered);
-    assert(!shown.complete(stale) && shown.compare(before).images[22]);
+    assert(!shown.complete(stale) && shown.compare(before).models[3]);
     changed = shown.compare(stale);
-    for (unsigned i = 0; i < Display::count; ++i) assert(changed.images[i] == (i == 22));
+    for (unsigned i = 0; i < Display::count; ++i) assert(changed.models[i] == (i == 3));
     shown.record(stale, changed, changed);
     assert(shown.complete(stale));
     const Display empty = display("", "");
-    assert(empty.ids[23] == 55078 && empty.ids[25] == 55078);
-    for (unsigned i = 26; i < Display::count; ++i) assert(empty.ids[i] == 55079);
+    assert(empty.value(0).image == 55000 && empty.value(2).image == 55100);
+    assert(!strcmp(empty.value(4).text, "--") && !strcmp(empty.value(5).text, "--"));
+    shown.refresh();
+    changed = shown.compare(stale);
+    for (unsigned i = 0; i < Display::count; ++i) assert(changed.models[i] == (i < 6));
 }
 
 void retries() {
@@ -45,26 +48,26 @@ void retries() {
     unsigned unconfirmed = 0;
     for (unsigned tick = 0; tick < 9; ++tick) {
         const Changes due = retries.due(stale, shown.compare(stale));
-        assert(due.images[2] && due.images[26]);
+        assert(due.models[2] && due.models[4]);
         Changes delivered = due;
-        delivered.images[2] = delivered.images[26] = false;
+        delivered.models[2] = delivered.models[4] = false;
         retries.record(due, delivered, unconfirmed);
         shown.record(stale, due, delivered);
     }
     assert(unconfirmed == 2 && !shown.complete(stale));
     for (unsigned tick = 0; tick < 8; ++tick) {
         const Changes due = retries.due(stale, shown.compare(stale));
-        assert(!due.images[2] && !due.images[26]);
+        assert(!due.models[2] && !due.models[4]);
         retries.record(due, Changes(), unconfirmed);
     }
     const Changes due = retries.due(stale, shown.compare(stale));
-    assert(due.images[2] && due.images[26]);
+    assert(due.models[2] && due.models[4]);
     Changes delivered = due;
-    delivered.images[2] = false;
+    delivered.models[2] = false;
     retries.record(due, delivered, unconfirmed);
     shown.record(stale, due, delivered);
-    assert(unconfirmed == 3 && !retries.due(stale, shown.compare(stale)).images[2]);
-    assert(retries.due(live, shown.compare(live)).images[2]);
+    assert(unconfirmed == 3 && !retries.due(stale, shown.compare(stale)).models[2]);
+    assert(retries.due(live, shown.compare(live)).models[2]);
 }
 
 void first_display() {

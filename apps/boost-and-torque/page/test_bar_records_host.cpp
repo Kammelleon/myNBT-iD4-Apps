@@ -21,11 +21,11 @@ int main() {
     Changes sent = shown.compare(metric);
     shown.record(metric, sent, sent);
     sent = shown.compare(both);
-    assert(sent.images[18] && !sent.images[2] && !sent.images[43]);
+    assert(sent.models[18] && !sent.models[2] && !sent.models[43]);
     Changes delivered = sent;
-    delivered.images[18] = false;
+    delivered.models[18] = false;
     shown.record(both, sent, delivered);
-    assert(shown.compare(metric).images[18] && !shown.complete(both));
+    assert(shown.compare(metric).models[18] && !shown.complete(both));
     const Display stale = select(pressure, moment, now_ms+2001);
     expect(stale.dials[boost], 0, 0, false);
     expect(stale.dials[torque], 0, 0, false);

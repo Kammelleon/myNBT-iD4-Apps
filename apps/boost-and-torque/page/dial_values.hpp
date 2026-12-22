@@ -5,18 +5,14 @@
 
 #include "apps/boost-and-torque/page/record_fields.hpp"
 #include "platform/sport-page/convert.hpp"
-#ifdef DESIGN_BARS
-#include "apps/boost-and-torque/bars/bars.hpp"
-#else
-#include "apps/boost-and-torque/page/models.hpp"
-#endif
+#include "apps/boost-and-torque/style.hpp"
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
 
 namespace page_values {
 struct Changes {
-    bool images[Display::count];
+    bool models[Display::count];
 };
 
 const unsigned live_limit_ms = 2000;
@@ -52,7 +48,7 @@ inline Dial boost_dial(const Line& line, uint64_t now_ms, bool psi = false) {
         const int magnitude_mbar = boost_mbar < 0 ? -boost_mbar : boost_mbar;
         const int hundredths_bar = (magnitude_mbar + 5) / 10;
         dial.valid = true;
-        dial.lit = Display::level(boost_mbar, 2000, sport_page::dial::count);
+        dial.lit = Display::level(boost_mbar, 2000, Display::steps);
         dial.value = psi ? units::scaled(boost_mbar, 145038, 1000000) :
                      boost_mbar < 0 ? -hundredths_bar : hundredths_bar;
     }
@@ -69,7 +65,7 @@ inline Dial torque_dial(const Line& line, uint64_t now_ms, bool pound_feet = fal
         fields.integer(torque_nm) && fields.complete() && fresh(now_ms, sample_ms, live_limit_ms) &&
         torque_nm >= -999 && torque_nm <= 2000) {  // the range the Sport pages accept; FFFF is no torque
         dial.valid = true;
-        dial.lit = Display::level(torque_nm, 800, sport_page::dial::count);
+        dial.lit = Display::level(torque_nm, 800, Display::steps);
         dial.value = pound_feet ? units::pound_feet(torque_nm) : torque_nm;
     }
     return dial;
@@ -77,7 +73,7 @@ inline Dial torque_dial(const Line& line, uint64_t now_ms, bool pound_feet = fal
 
 inline Display select(const Line& boost_line, const Line& torque_line, uint64_t now_ms,
                       const units::Choice& shown = units::metric_units()) {
-    Display display;
+    Display display = Display();
     display.dials[boost] = boost_dial(boost_line, now_ms, shown.psi);
     display.dials[torque] = torque_dial(torque_line, now_ms, shown.pound_feet);
     display.render(shown);
