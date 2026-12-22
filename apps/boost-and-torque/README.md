@@ -41,7 +41,8 @@ iDrive text labels. **M Gauges** has two 344-pixel dials that shrink to 250 pixe
 Boost spans 0–2 bar and torque 0–800 Nm. The numbers keep their values outside the scale, including negative
 readings. **OPTION → Settings → Units** selects automatic, metric or imperial. Automatic follows the car's
 pressure and torque choices independently. Boost uses hundredths of a bar or tenths of a psi. Torque uses
-whole Nm or lb-ft. The scale captions change with the units and the pointers keep their positions.
+whole Nm or lb-ft. The scale captions change with the units and the pointers keep their positions,
+except in Classic, whose scales end at 32 psi and 600 lb-ft.
 
 While it has focus the page writes `<ms> <period_ms>` to the want record and removes it on blur. On focus it
 copies the reader to RAM and runs it with `--idle-exit 20`, its output appended
@@ -86,7 +87,7 @@ foreach ($style in "basic", "gauges", "bars", "classic") {
 }
 ```
 
-Omitting `--style` builds Basic. The three output directories are `page` and `page-<style>` for the others.
+Omitting `--style` builds Basic. The output directories are `page` and `page-<style>` for the others.
 
 The page build writes `payload/` with `symbols.txt`, which lists the framework library that provides each import.
 The reader build writes `build/boost-and-torque/reader/nbt_boost` and `symbols.txt`. With `--cluster <nbt_cluster>

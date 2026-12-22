@@ -4,7 +4,7 @@
 # Performance for NBT Classic
 
 Open **Vehicle information → Performance**. The header reads **Performance Dashboard**. The separate menu entry lets the original
-Boost and Torque app stay installed. The flag requests fresh readings. Back returns to Vehicle information.
+Boost and Torque app stay installed. The flag (not in Classic) requests fresh readings. Back returns to Vehicle information.
 The acceleration timer is a separate app, [Acceleration Timer](../acceleration-timer/README.md), with its own
 menu entry. Either app can be installed alone or next to the other.
 
@@ -20,7 +20,7 @@ to change it, install the app again with another one.
 
 | Style | Look |
 |---|---|
-| [Basic](basic) (default) | large numbers with bars under them and a trace of the road speed |
+| [Basic](basic) (default) | large numbers with bars under them |
 | [M Gauges](gauges) | two dials in M colors, a white blade marks the reading |
 | [M Bars](bars) | a thin bar in M colors under each number |
 | [Classic](classic) | as if built in: factory-style gauges and iDrive's own font, with the knob beside the page |
@@ -106,7 +106,7 @@ npm test
 The local package test installs and removes all eight actual files on a disposable directory using the extracted
 framework libraries. The C++ tests in `tools/test/run_host_tests.sh` exercise the reader, both guards, faults and
 the page lifecycle. The panel test checks the state, its single flag action and the installed images with
-Pillow. In QEMU, check that the toolbar shows only the flag and Back returns to Vehicle information.
+Pillow. In QEMU, check that the toolbar shows only the flag (Classic has no toolbar) and Back returns to Vehicle information.
 
 Use [Apps Manager](../../manager/README.md) with `build/payload/boost-sport`. The ZIP in
 `build/boost-sport/page` (Basic; `page-<style>` for the others) omits the arming marker and the Manager symbol map. Copying that ZIP alone is insufficient.

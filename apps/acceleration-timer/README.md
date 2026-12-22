@@ -3,7 +3,7 @@
 
 # Acceleration Timer for NBT Classic
 
-Open **Vehicle information → Acceleration**. The flag requests fresh readings and Back
+Open **Vehicle information → Acceleration**. The flag (not in Classic) requests fresh readings and Back
 returns to Vehicle information. The app installs into its own folder and can stay installed next to
 [Performance](../boost-sport/README.md) and Boost and Torque. Results stay in memory while the plugin is loaded.
 
@@ -87,12 +87,10 @@ ends the attempt. The threshold for slowing is 4 mph in imperial mode.
 Use QNX SDP 6.5 for x86, Python with Pillow, Node and the two Classic framework libraries in `local/hmi-libs`.
 
 ```sh
-python -B apps/acceleration-timer/build.py
-python -B apps/acceleration-timer/build.py --style gauges
-python -B apps/acceleration-timer/build.py --style bars
-python -B apps/acceleration-timer/basic/test_panel.py
-python -B apps/acceleration-timer/gauges/test_panel.py
-python -B apps/acceleration-timer/bars/test_panel.py
+for style in basic gauges bars classic; do
+    python -B apps/acceleration-timer/build.py --style "$style"
+    python -B apps/acceleration-timer/"$style"/test_panel.py
+done
 node apps/acceleration-timer/installer/stage.js
 node tools/test/sport_package.js acceleration-timer
 node tools/test/sport_package.js both

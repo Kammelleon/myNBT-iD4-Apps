@@ -3,7 +3,7 @@
 
 # Temperatures for NBT Classic
 
-Open **Vehicle information → Temperatures**. The flag requests fresh CDS readings. Back returns to Vehicle information.
+Open **Vehicle information → Temperatures**. The flag (not in Classic) requests fresh CDS readings. Back returns to Vehicle information.
 
 ![Temperatures with sample readings](../../docs/images/engine-temperatures.png)
 

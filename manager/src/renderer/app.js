@@ -124,7 +124,8 @@ function render() {
   byId('install').hidden = Boolean(state?.restartRequired || descriptor.payloadFolder === 'phone' && state?.error) ||
     installed && !older && (!reinstall || other);
   // another style replaces every file, so there is no update to look for
-  if (older || restyle) update.hidden = true;
+  // an install that was cut short may have files of two styles: only installing again helps
+  if (older || restyle || descriptor.styles && !state?.flags?.armed) update.hidden = true;
   byId('uninstall').hidden = !installed;
   byId('uninstall').textContent = state?.slots ? 'Uninstall completely' : 'Uninstall';
   byId('install').textContent = older ? 'Update' : restyle ? 'Change style' : reinstall ? 'Reinstall' : 'Install';
@@ -133,7 +134,8 @@ function render() {
 
 // an update that was found belongs to the style it was looked for
 function chooseStyle() {
-  if (updates.delete(selected)) message();
+  updates.delete(selected);
+  if (checked) message();
   render();
 }
 
@@ -161,7 +163,9 @@ function fill(element, text, tone, detail = '') {
   element.hidden = !text;
 }
 
+let checked = false;  // the message on show is the answer of Check for updates
 function message(text = '', tone = '', detail = '') {
+  checked = false;
   fill(byId('message'), text, tone, detail);
   byId('show-log').hidden = tone !== 'error';
 }
@@ -308,6 +312,7 @@ async function operate(operation, slot, version) {
       message(result.current ? 'Up to date' : 'Update available', result.current ? 'good' : 'info', result.current ?
         'The head unit already has the version in this Apps Manager.' :
         'The head unit has a different version. Press Update to install the one in this Apps Manager.');
+      checked = true;
     } else if (operation === 'install') {
       updates.delete(selected);
       editedSettings.delete(selected);

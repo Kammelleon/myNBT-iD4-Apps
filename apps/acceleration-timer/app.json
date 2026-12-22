@@ -1,6 +1,6 @@
 {
   "name": "Acceleration Timer",
-  "description": "0–100, 100–200 and 80–120 km/h times with last and best results.",
+  "description": "0–100, 100–200 and 80–120 km/h or 0–60, 60–130 mph and ¼ mile times with last and best results.",
   "image": "docs/images/acceleration-timer.png",
   "styles": [
     { "id": "basic", "name": "Basic", "image": "docs/images/acceleration-timer.png" },

@@ -23,7 +23,7 @@ decoded values beyond the scale. Boost and lambda use hundredths below 10 and wh
 A warning appears when the pair differs by more than 0.15 bar for boost, 15 bar for rail pressure or 0.05 for
 lambda. Basic turns the bar and difference red. Its summary requires three complete comparisons. A boost target
 at the encoding ceiling prevents an ON TARGET verdict. Both M styles turn the actual number red.
-Split screen hides the three temperatures.
+Split screen hides the three temperatures, except in Classic.
 
 The temperature bars in Basic and M Gauges have midpoints at 40 °C for charge air and 90 °C for oil and
 coolant. Temperature warnings start at 60 °C for charge air, 150 °C for oil and 117 °C for coolant. These
