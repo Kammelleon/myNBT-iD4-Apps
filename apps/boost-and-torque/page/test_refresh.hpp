@@ -55,12 +55,17 @@ void PluginApp::post(Runnable* task, unsigned delay_ms) {
     queue.push_back(task);
     pthread_mutex_unlock(&mutex);
 }
-bool PluginApp::updateModel(unsigned, const ImageID&) {
+bool PluginApp::updateModel(unsigned model, const ImageID&) {
+    assert(model == 31 || model == 33 || model == 35 || model == 36);
     assert(!page_guard::absent("drawing"));
     ++updates;
     return true;
 }
-bool PluginApp::updateModel(unsigned, const char*) { ++updates; return true; }
+bool PluginApp::updateModel(unsigned model, const char*) {
+    assert(model == 32 || model == 34 || (model >= 40 && model <= 51));
+    ++updates;
+    return true;
+}
 bool PluginApp::updateModel(unsigned, bool) { return true; }
 void PluginApp::cdsGetPropertyAsync(BasicString<char>&, const CdsDelegate&) {}
 void PluginApp::cdsAddPropertyChangedEventHandler(BasicString<char>&, unsigned, const CdsDelegate&) {
@@ -100,17 +105,17 @@ static void testRefresh() {
     assert(subscriptions == 2 && page_guard::absent("attempt") && !page_guard::absent("proven"));
     focusPage(true);
     dispatch();
-    assert(updates == 47 && page_reader::starts == 1);
+    assert(updates == 18 && page_reader::starts == 1);
     assert(unlink("want") == 0);
     dispatch();
-    assert(!page_guard::absent("want") && updates == 47);
+    assert(!page_guard::absent("want") && updates == 18);
     focusPage(false);
     assert(page_guard::absent("drawing") && page_guard::absent("want"));
     usleep(250000);
     assert(!nextTask());
     focusPage(true);
     dispatch();
-    assert(updates == 94);
+    assert(updates == 24);
     assert(mkdir("stop", 0700) == 0);
     dispatch();
     assert(page_guard::absent("want"));

@@ -9,7 +9,7 @@ from slanted import MARGIN, caption, cell, flat, numerals, write
 SIZE = 104
 PITCH = cell(SIZE)
 DOT = 20
-BARS = (Band(1010, 32, red=40), Band(676, 32, red=40))
+BARS = (Band(1010, 32, red=40), Band(502, 32, red=40))
 BOOST = (("0", "0.5", "1", "1.5", "2"), ("0", "7.3", "14.5", "21.8", "29"))
 TORQUE = (("0", "100", "200", "300", "400", "500", "600", "700", "800"), ("0", "148", "295", "443", "590"))
 

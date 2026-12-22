@@ -1,20 +1,14 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # check the installed blade images and compose both layouts with the host test readings
-import io
 from pathlib import Path
 import sys
-import xml.etree.ElementTree as ET
-from zipfile import ZipFile
-
-from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[3]
-sys.path[:0] = [str(ROOT / "platform/sport-page/panel"), str(ROOT / "tools/build")]
-from layout_check import check_places, position
+sys.path[:0] = [str(ROOT / "platform/sport-page/panel"), str(ROOT / "tools/build"), str(Path(__file__).parents[1])]
 from art import BARS
+from panel_checks import page_models
+from panel_preview import previews
 
-BUILD = ROOT / "build/boost-and-torque"
-PAYLOAD = BUILD / "page-bars/payload"
 EMPTY = {31: 55000, 32: 55004}
 SPLIT = {32}
 for start, unit in ((33, 55172), (54, 55180)):
@@ -42,33 +36,10 @@ def check_bar(images, bar, base):
                     assert a > 225 and max(abs(p-q) for p, q in zip((r, g, b), color)) < 48
 
 
-def preview(nodes, images, layout, shown):
-    page = Image.new("RGBA", (1024, 374), "black")
-    for node in nodes:
-        x, y = position(node, "20", layout), position(node, "21", layout)
-        model = int(node.get("model"))
-        assert images[shown[model]].size == images[EMPTY[model]].size
-        if x < 2000:
-            page.alpha_composite(images[shown[model]], (x-4, y-8))
-    return page if layout == "0" else page.crop((0, 0, 690, 374))
-
-
 def main():
-    archive = PAYLOAD / "BoostAndTorque_ALL_Images.zip"
-    assert archive.stat().st_size < 900000
-    with ZipFile(archive) as db:
-        assert db.testzip() is None
-        images = {int(Path(n).stem): Image.open(io.BytesIO(db.read(n))) for n in db.namelist()}
-    assert all(im.mode == "RGBA" for im in images.values())
-    tree = ET.parse(PAYLOAD / "BoostAndTorque.xml")
-    ids = [node.get("id") for node in tree.findall(".//*[@id]") if node.tag != "property"]
-    assert len(set(ids)) == len(ids)
-    models = {int(m.get("id")): int(m.get("imageId")) for m in tree.findall(".//imageIdModel")}
-    assert 30 not in models
-    assert models == EMPTY and len(models) < 58
-    assert check_places(tree, models, images) == SPLIT
-    nodes = tree.findall(".//image")
-    assert [int(node.get("model")) for node in nodes[:2]] == [31, 32]
+    full = set(EMPTY) - {32, *range(41, 49), *range(62, 70)}
+    folder, nodes, images = page_models("page-bars", EMPTY, full, SPLIT)
+    assert set(images) == set(range(55000, 55008)) | set(range(55010, 55138)) | set(range(55140, 55188))
     check_bar(images, BARS[0], 55010)
     check_bar(images, BARS[1], 55074)
     for first in (55000, 55004):
@@ -78,8 +49,7 @@ def main():
         for i in range(16):
             shown[model+i] += min(max(31-6*(i % 8), 0), 7)
         shown.update(zip(range(model+16, model+21), glyphs))
-    preview(nodes, images, "0", shown).save(BUILD / "bars-full.png")
-    preview(nodes, images, "1", shown).save(BUILD / "bars-split.png")
+    previews(folder, nodes, images, shown)
     print(len(images), "installed images verified")
 
 

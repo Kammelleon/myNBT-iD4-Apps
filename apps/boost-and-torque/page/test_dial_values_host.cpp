@@ -9,29 +9,29 @@ using namespace page_test;
 
 void examples() {
     const Display reading = display(boost_sample, torque_sample);
-    expect(reading.dials[boost], 13, 53);
-    expect(reading.dials[torque], 23, 387);
+    expect(reading.dials[boost], 11, 53);
+    expect(reading.dials[torque], 19, 387);
     expect(display("0 50000 12800 50000 25600\n", "").dials[boost], 0, 0);
-    expect(display("3 50000 23040 50000 25600\n", "").dials[boost], 19, 80);
+    expect(display("3 50000 23040 50000 25600\n", "").dials[boost], 16, 80);
     const Display negative = display("0 50000 4864 50000 25600\n", "0 50000 -12\n");
     expect(negative.dials[boost], 0, -62);
     expect(negative.dials[torque], 0, -12);
     const Display clamped = display("0 50000 65535 50000 0\n", "0 50000 2147483647\n");
-    expect(clamped.dials[boost], 48, 512);
+    expect(clamped.dials[boost], 40, 512);
     expect(clamped.dials[torque], 0, 0, false);
     expect(display("", "0 50000 -2147483648\n").dials[torque], 0, 0, false);
-    expect(display("", "0 50000 2000\n").dials[torque], 48, 2000);
+    expect(display("", "0 50000 2000\n").dials[torque], 40, 2000);
     expect(display("", "0 50000 10\n").dials[torque], 1, 10);
     expect(display(" 0\t50000 13120 50000 25600 \r\n", "").dials[boost], 1, 3);
     const Display wide = display("18446744073709551615 50000 19584 50000 25600\n", "18446744073709551615 50000 387\n");
-    expect(wide.dials[boost], 13, 53);
-    expect(wide.dials[torque], 23, 387);
+    expect(wide.dials[boost], 11, 53);
+    expect(wide.dials[torque], 19, 387);
 }
 
 void freshness() {
     Display reading = display("1 48000 19584 35000 25600\n", "0 48000 387\n");
-    expect(reading.dials[boost], 13, 53);
-    expect(reading.dials[torque], 23, 387);
+    expect(reading.dials[boost], 11, 53);
+    expect(reading.dials[torque], 19, 387);
     reading = display(boost_sample, torque_sample, now_ms + 2001);
     expect(reading.dials[boost], 0, 0, false);
     expect(reading.dials[torque], 0, 0, false);
@@ -42,10 +42,10 @@ void freshness() {
     for (unsigned i = 0; i < sizeof expired_boost / sizeof expired_boost[0]; ++i) {
         reading = display(expired_boost[i], torque_sample);
         expect(reading.dials[boost], 0, 0, false);
-        expect(reading.dials[torque], 23, 387);
+        expect(reading.dials[torque], 19, 387);
     }
     reading = display(boost_sample, "3 50001 387\n");
-    expect(reading.dials[boost], 13, 53);
+    expect(reading.dials[boost], 11, 53);
     expect(reading.dials[torque], 0, 0, false);
     expect(display("", "4294967295 18446744073709551615 0\n", ~uint64_t(0)).dials[torque], 0, 0);
 }
@@ -59,7 +59,7 @@ void malformed() {
     for (unsigned i = 0; i < sizeof bad_boost / sizeof bad_boost[0]; ++i) {
         const Display reading = display(bad_boost[i], torque_sample);
         expect(reading.dials[boost], 0, 0, false);
-        expect(reading.dials[torque], 23, 387);
+        expect(reading.dials[torque], 19, 387);
     }
     const char* bad_torque[] = {
         "", "1 50000 387", "1 50000 \n", "1 50000-12\n", "1 50000 387 extra\n", "-1 50000 0\n",
@@ -68,7 +68,7 @@ void malformed() {
     };
     for (unsigned i = 0; i < sizeof bad_torque / sizeof bad_torque[0]; ++i) {
         const Display reading = display(boost_sample, bad_torque[i]);
-        expect(reading.dials[boost], 13, 53);
+        expect(reading.dials[boost], 11, 53);
         expect(reading.dials[torque], 0, 0, false);
     }
     Line embedded_nul = line("1 50000 387\nX");

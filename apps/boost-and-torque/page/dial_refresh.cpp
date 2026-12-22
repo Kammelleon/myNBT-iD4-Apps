@@ -51,11 +51,11 @@ void Page::setVisible(bool visible) {
 page_values::Changes Page::updateDials(const page_values::Display& display, const page_values::Changes& changed) {
     page_values::Changes delivered = page_values::Changes();
     for (unsigned i = 0; i < page_values::Display::count; ++i) {
-        if (!changed.images[i]) continue;
-        const unsigned model = page_values::Display::start+i;
+        if (!changed.models[i]) continue;
+        const unsigned model = page_values::Display::model(i);
         watch_.call("model", model);
-        delivered.images[i] = updateModel(model, bmw::ImageID(display.ids[i]));
-        watch_.updated(delivered.images[i]);
+        delivered.models[i] = display.send(*this, i);
+        watch_.updated(delivered.models[i]);
     }
     return delivered;
 }
@@ -97,7 +97,7 @@ void Page::sample() {
 
     pthread_mutex_lock(&lock_);
     if (refresh_) {
-        shown_ = page_values::Shown();
+        shown_.refresh();
         retries_ = page_values::Retries();
     }
     const page_values::Changes changed = retries_.due(display, shown_.compare(display));

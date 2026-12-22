@@ -14,7 +14,7 @@ MEVD17.2 values.
 | Folder | What it is | Licence |
 |---|---|---|
 | `page/` | the iDrive library `libBoostAndTorque.so`, its template and texts | GPL-3.0-only |
-| `panel/` | the dial artwork, image models and layout checks | GPL-3.0-only |
+| `basic/`, `gauges/`, `bars/` | artwork, models and layout checks for each style | GPL-3.0-only |
 | `reader/` | `nbt_boost`, which reads boost from the engine over the MOST diagnostic tunnel | GPL-3.0-only |
 | `installer/` | Boost and torque descriptor and SSH operations for myNBT Apps Manager | GPL-3.0-only |
 | `simulate_records.py` | moving boost samples for a PC or QEMU run of the page | GPL-3.0-only |
@@ -33,11 +33,14 @@ every install, so the page runs at the normal rate. Each dial shows a dash and g
 its sample is missing, invalid or stale. Live boost and torque expire after two seconds, ambient pressure after
 15 seconds.
 
-The default design uses two 344-pixel dials in both layouts. Each has 48 blades in eight sectors. The leading blade is white.
+Choose the style in Apps Manager when installing or updating. **Basic** is the default, with red rings and
+iDrive text labels. **M Gauges** has two 344-pixel dials that shrink to 250 pixels in split screen.
+**M Bars** has two horizontal bars. Both M styles use 48 blades in eight sectors, with a white leading blade.
+
 Boost spans 0–2 bar and torque 0–800 Nm. The numbers keep their values outside the scale, including negative
 readings. **OPTION → Settings → Units** selects automatic, metric or imperial. Automatic follows the car's
 pressure and torque choices independently. Boost uses hundredths of a bar or tenths of a psi. Torque uses
-whole Nm or lb-ft. The scale captions change with the units and the blades stay at the same positions.
+whole Nm or lb-ft. The scale captions change with the units and the pointers keep their positions.
 
 While it has focus the page writes `<ms> <period_ms>` to the want record and removes it on blur. On focus it
 copies the reader to RAM and runs it with `--idle-exit 20`, its output appended
@@ -57,7 +60,7 @@ starts can be as short as they like. An iDrive restart within the same head unit
 `disable_aacp.txt` on either USB port vetoes the start. Reinstalling clears the markers.
 
 The first display has a separate trial. Before updating either dial the page records `drawing`.
-After iDrive accepts all image models and the page stays focused for another 20 seconds,
+After iDrive accepts all image and text models and the page stays focused for another 20 seconds,
 the page renames it to `displayed`. Leaving early cancels the trial until the next visit.
 An interrupted trial disables the next start. Reinstalling resets the trial.
 
@@ -75,14 +78,14 @@ The page needs Python with Pillow, the QNX SDP 6.5.0 and the head unit's `libApp
 
 ```powershell
 $env:PYTHONPATH = (Resolve-Path ../../build/boost-and-torque/deps).Path
-python page/build.py --fw ../../local/hmi-libs --out ../../build/boost-and-torque/page
 python -B reader/build.py
-python -B -W error panel/test_panel.py
+foreach ($style in "basic", "gauges", "bars") {
+    python -B page/build.py --fw ../../local/hmi-libs --style $style
+    python -B -W error "$style/test_panel.py"
+}
 ```
 
-Add `--design bars` to the page command for two thin blade bars. This writes `page-bars` beside `page`.
-Run `python -B -W error bars/test_panel.py` and stage `$boost/page-bars` with the same reader and logger.
-The default is `--design dials`.
+Omitting `--style` builds Basic. The three output directories are `page`, `page-gauges` and `page-bars`.
 
 The page build writes `payload/` with `symbols.txt`, which lists the framework library that provides each import.
 The reader build writes `build/boost-and-torque/reader/nbt_boost` and `symbols.txt`. With `--cluster <nbt_cluster>
@@ -100,7 +103,7 @@ and stdin hashes with the Python reference fixture.
 1. Connect the Windows PC to the original NBT over ENET with the ignition on and SSH root access enabled.
 2. Open the **myNBT Apps Manager** portable app. Enter the head unit address (normally `169.254.199.99`), SSH port
    (normally `22`), user (`root`) and password, then select **Connect**.
-3. Select **Boost and torque** in the list. Read the note and tick both boxes to enable **Install**.
+3. Select **Boost and torque** and its style. Read the note and tick both boxes to enable **Install**.
 4. Select **Install** (**Update** when the app is already there). The app checks the framework, copies the app files to
    `/var/opt/hmi/data/rw/Plugins/BoostAndTorque/` and arms the startup guard. Each install restores normal speed.
 5. When prompted, restart the head unit and open **Vehicle information > Boost**.
@@ -109,13 +112,17 @@ To run from source, stage the built page and reader from the repository root, th
 
 ```powershell
 $boost = "build/boost-and-torque"
-node manager/tools/stage_payload.js "$boost/page" "$boost/reader/nbt_boost" "$boost/reader/nbt_log"
+$programs = @("$boost/reader/nbt_boost", "$boost/reader/nbt_log")
+node manager/tools/stage_payload.js boost-and-torque "$boost/page" @programs
+foreach ($style in "gauges", "bars") {
+    node manager/tools/stage_payload.js "boost-and-torque/$style" "$boost/page-$style" @programs
+}
 node tools/test/sport_package.js boost-and-torque
 npm start
 ```
 
 The staging tool accepts the page output directory or its `payload` subdirectory. It copies the validated files
-to `build/payload/boost-and-torque/`. Run `npm run dist` after staging to package the payload with the portable app.
+to `build/payload/boost-and-torque/`, with M Gauges in `gauges/` and M Bars in `bars/`.
 
 ## Usage
 

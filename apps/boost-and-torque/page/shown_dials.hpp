@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// accepted image models and the retry delay for each refused update
+// accepted models and the retry delay for each refused update
 #ifndef APPS_BOOST_AND_TORQUE_PAGE_SHOWN_DIALS_HPP
 #define APPS_BOOST_AND_TORQUE_PAGE_SHOWN_DIALS_HPP
 #include "apps/boost-and-torque/page/dial_values.hpp"
@@ -7,10 +7,11 @@
 namespace page_values {
 class Retries {
     struct Model {
-        unsigned failures, skip, wanted;
-        bool due(unsigned image) {
-            if (wanted != image) failures = skip = 0;
-            wanted = image;
+        unsigned failures, skip;
+        Display::Value wanted;
+        bool due(const Display::Value& value) {
+            if (wanted != value) failures = skip = 0;
+            wanted = value;
             if (!skip) return true;
             --skip;
             return false;
@@ -24,45 +25,49 @@ class Retries {
         }
     };
 public:
-    Retries() : images_() {}
+    Retries() : models_() {}
 
     Changes due(const Display& wanted, Changes changed) {
         for (unsigned i = 0; i < Display::count; ++i)
-            if (!images_[i].due(wanted.ids[i])) changed.images[i] = false;
+            if (!models_[i].due(wanted.value(i))) changed.models[i] = false;
         return changed;
     }
 
     void record(const Changes& changed, const Changes& delivered, unsigned& unconfirmed) {
         for (unsigned i = 0; i < Display::count; ++i)
-            images_[i].record(changed.images[i], delivered.images[i], unconfirmed);
+            models_[i].record(changed.models[i], delivered.models[i], unconfirmed);
     }
 private:
-    Model images_[Display::count];
+    Model models_[Display::count];
 };
 
 class Shown {
 public:
-    Shown() : ids_() {}
+    Shown() : values_() {}
+
+    void refresh() {
+        for (unsigned i = 0; i < Display::live; ++i) values_[i] = Display::Value();
+    }
 
     Changes compare(const Display& current) const {
         Changes changed;
-        for (unsigned i = 0; i < Display::count; ++i) changed.images[i] = ids_[i] != current.ids[i];
+        for (unsigned i = 0; i < Display::count; ++i) changed.models[i] = values_[i] != current.value(i);
         return changed;
     }
 
     bool complete(const Display& current) const {
         for (unsigned i = 0; i < Display::count; ++i)
-            if (ids_[i] != current.ids[i]) return false;
+            if (values_[i] != current.value(i)) return false;
         return true;
     }
 
     void record(const Display& current, const Changes& changed, const Changes& delivered) {
         for (unsigned i = 0; i < Display::count; ++i)
-            if (changed.images[i]) ids_[i] = delivered.images[i] ? current.ids[i] : 0;
+            if (changed.models[i]) values_[i] = delivered.models[i] ? current.value(i) : Display::Value();
     }
 
 private:
-    unsigned ids_[Display::count];
+    Display::Value values_[Display::count];
 };
 }
 #endif
