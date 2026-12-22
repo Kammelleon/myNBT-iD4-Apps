@@ -25,7 +25,7 @@ def main():
     _, _, pictures = page
     assert len({pictures[i].tobytes() for i in range(55122, 55411)}) == 289 and not pictures[55121].getbbox()
     assert all(not pictures[55001 + arc * 20].getbbox() for arc in range(6))
-    for texts, state, end in ((WORDS, ids(7, 7, 10 * 17 + 4), ""), (WIDEST, ids(24, 8, 8 * 17), "-widest")):
+    for texts, state, end in ((WORDS, ids(7, 6, 10 * 17 + 4), ""), (WIDEST, ids(24, 8, 8 * 17 + 6), "-widest")):
         for split, name in ((False, "full"), (True, "split")):
             preview(*page, state, texts, split).save(BUILD / f"classic-{name}{end}.png")
     print("Classic G-Force page verified")

@@ -64,6 +64,18 @@ static void imperial() {
     assert(coasting.ids[2 + 7] == 55001 + 7 * 8 + 6);
 }
 
+// a car set to gallons of the UK or to km/l
+static void chosenInTheCar() {
+    const Values v = readings(46, 2000);
+    units::Choice car = units::metric_units();
+    car.consumption = units::mpg_uk;
+    const char* const uk[] = {"0", "20", "40", "60", "80", "0", "5", "10", "15", "20", "39.2", "10", "mpg", "gal"};
+    reads(Models(v, driving(100), car), 0, uk, 14);
+    car.consumption = units::km_per_litre;
+    const char* const km[] = {"0", "5", "10", "15", "20", "0", "20", "40", "60", "80", "13.9", "46", "km/l", "l"};
+    reads(Models(v, driving(100), car), 0, km, 14);
+}
+
 static void missing() {
     const Models m(Values(), SportData(), units::metric_units());
     const char* const dash[] = {"-", "-"}, *const rows[] = {"-", "-", "-"}, *const none[] = {""};
@@ -76,6 +88,7 @@ static void missing() {
 int main() {
     metric();
     imperial();
+    chosenInTheCar();
     missing();
     puts("Classic Trip and Fuel passed");
 }

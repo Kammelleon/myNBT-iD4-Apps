@@ -19,7 +19,7 @@ M Gauges uses a consumption dial. M Bars puts range and tank above current consu
 Classic looks built in: factory-style gauges for consumption and fuel, with range, average and trip in iDrive's own font.
 It leaves out average speed, both temperatures and the battery. Its scales run evenly in the unit shown.
 In full screen a white mark below the consumption bar shows the trip average when the fill passes it.
-The bottom row keeps average consumption, average speed and trip distance even in split screen.
+The bottom row keeps average consumption, average speed (not in Classic) and trip distance even in split screen.
 
 A dash means missing, invalid or expired data. Each visit starts empty. Road speed expires at 2.2 seconds, the latest
 counter sample at 1.5 seconds. The other fields expire at 5 seconds. Both averages use the second trip computer
@@ -66,7 +66,7 @@ Without an answer the distance stays a dash. The result or the reason goes to `/
 The tank bar has a fixed 0 to 80 L scale, because the tank capacity is unknown.
 Basic marks the first five segments in red. In M Gauges and M Bars the fuel number turns red, in Classic orange, at 10 L
 or less, even when the display uses gallons.
-The reserve flag adds **RESERVE** next to the level.
+The reserve flag adds **RESERVE** next to the level, except in Classic.
 Range comes directly from CDS.
 
 ## Verification

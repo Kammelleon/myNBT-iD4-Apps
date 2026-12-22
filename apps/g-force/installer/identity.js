@@ -10,7 +10,8 @@ const styles = {
     ranges: [[55000, 55212]] },
   gauges: { marks: [...backdrop, '<imageIdModel id="202" imageId="55002"'],
     ranges: [[55000, 55733]] },
-  classic: { marks: ['<imageIdModel id="31" imageId="55000"', '<imageIdModel id="33" imageId="55021"'],
+  classic: { marks: ['<image id="131" model="31">', '<imageIdModel id="31" imageId="55000"',
+    '<imageIdModel id="33" imageId="55021"'],
     ranges: [[55000, 55411]] },
 };
 
