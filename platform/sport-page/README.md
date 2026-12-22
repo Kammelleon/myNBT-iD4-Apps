@@ -82,13 +82,19 @@ attempts per visit, at least 6.5 seconds apart, while the reader is absent and d
 
 In `panel/layout.py`, use `Panel.add` for installed PNG ids and `Panel.place` for model ids, initial images
 and positions inside 1024 by 374. `ImageSet<first, last>` and `copy` map the chosen archive ids to slots.
-Only changed ids go to `updateModel`. Classic draws the first 60 images of a page and leaves out the rest, also
-when some are outside the screen. `tools/build/idrive_page.py` requires that, XML under 100,000 bytes, at most
+Only changed ids go to `updateModel`. Classic draws the first 60 images, texts and lines of a page and leaves out the rest,
+also when some are outside the screen. `tools/build/idrive_page.py` requires that, XML under 100,000 bytes, at most
 240 components and 240 models, and an image ZIP under 900,000 bytes.
 
 iDrive's split screen leaves the left 690 pixels. After `Panel.split = True`, `place` adds images for that layout
 only and `move` gives an image of the full layout its place there. What has no place in a layout is hidden in it.
 iDrive switches between both by itself, so the page's code updates all images and knows nothing about it.
+
+An app can come in several styles, listed in its `app.json`, each a package of its own that Apps Manager installs over
+the one before. A style is a folder with `layout.py`, its models and tests; the app's `style.hpp` picks the models and
+`tools/build/styles.py` gives `build.py` its `--style`. Derive the screen from `StyledScreen<Models>`.
+The style `classic` looks built in. `panel/classic_page.py` places factory-style gauges and words that iDrive draws in its own
+font, always 36 pixels high, in white, grey or orange; `classic.hpp` fills them. `panel/classic_check.py` draws a preview.
 
 Install with `armed`. USB disable markers or `disabled` block startup. A same-boot reload, an unproven
 `attempt` or interrupted first display (`active` without `displayed`) disables the app on the next load.
@@ -99,6 +105,6 @@ every page's description and takes the ids 6 to 9 and 11 to 18.
 The page proves startup after 120 s (`proven`) and first display after 20 s of stable drawing (`displayed`).
 A clean early exit from the page clears the display attempt. Proofs belong to the installed library.
 
-Run `tools/test/run_host_tests.sh`, each app's `build.py`, `panel/test_panel.py` and `installer/stage.js`,
+Run `tools/test/run_host_tests.sh`, each app's `build.py --style`, `<style>/test_panel.py` and `installer/stage.js`,
 then `node tools/test/sport_package.js both`, `npm test`, `python -B tools/check/check_rules.py` and
 `python -B tools/check/check_rules.py platform/sport-page`. Verify simulated CDS updates in Classic QEMU.
