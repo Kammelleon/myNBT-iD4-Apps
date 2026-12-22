@@ -49,13 +49,16 @@ const readerBytes = Buffer.from('#!/bin/sh\necho "reader $*"\nexit 5\n');
 async function fakePayload(directory) {
   await fs.mkdir(directory, { recursive: true });
   const images = {};
-  for (let id = 55000; id <= 55080; ++id) images[id + '.png'] = Buffer.from('89504e470d0a1a0a', 'hex');
+  for (const base of [55000, 55100]) {
+    for (let id = base; id <= base + 40; ++id) images[id + '.png'] = Buffer.from('89504e470d0a1a0a', 'hex');
+  }
   await fs.writeFile(join(directory, 'BoostAndTorque_ALL_Images.zip'), zip(images));
   await fs.writeFile(join(directory, 'BoostAndTorque_ALL_Texts.zip'), zip({ 'de.txt': '100000=de\n1=Boost\n' }));
   await fs.copyFile(join(__dirname, '../../apps/boost-and-torque/page', MANIFEST), join(directory, MANIFEST));
   await fs.writeFile(join(directory, 'BoostAndTorque.xml'), '<pluginApps><pluginApp text="Boost">' +
-    '<imageIdModel id="31" imageId="55000"/><imageIdModel id="33" imageId="55004"/>' +
-    '<hmiState text="Boost and Torque"><image id="131" model="31"></image></hmiState></pluginApp></pluginApps>');
+    '<imageIdModel id="31" imageId="55000"/><raDataModel id="32"/><imageIdModel id="33" imageId="55000"/>' +
+    '<imageIdModel id="35" imageId="55100"/><hmiState text="Boost and Torque"><image id="100" model="31"></image>' +
+    '</hmiState></pluginApp></pluginApps>');
   await fs.writeFile(join(directory, READER), readerBytes);
   await fs.writeFile(join(directory, 'nbt_log'), 'the log program');
   await fs.writeFile(join(directory, LIBRARY), Buffer.concat([

@@ -256,7 +256,7 @@
     ],
     [
       "cat > '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.xml.tmp'",
-      "c5e03bc0e88c817539294fcf89c2e95867e00d936e4abb1bfdcaaaee7b6fed0d"
+      "bf67bbd2f8528bc482e1648c6cc588d888308308215be03d6d3a046947823c05"
     ],
     [
       "cat '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque.xml.tmp'",
@@ -288,7 +288,7 @@
     ],
     [
       "cat > '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque_ALL_Images.zip.tmp'",
-      "cbf740ff0d56839838266d4144a5c639cad3ed1faa41951336b762527a49a7af"
+      "292ba278226f3b6f2aa1979cd88312980603aff903ef04d625d4ba30f5f7ed6e"
     ],
     [
       "cat '/var/opt/hmi/data/rw/Plugins/BoostAndTorque/BoostAndTorque_ALL_Images.zip.tmp'",

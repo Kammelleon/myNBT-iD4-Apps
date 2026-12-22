@@ -79,6 +79,22 @@ for (const [id, app] of pages) {
     });
   }
 
+  if (app.styles) {
+    test(app.name + ': every style installs over the one before it and is read back', async () => {
+      const word = paths.managedPath('style');
+      for (const { id: style } of [...app.styles, app.styles[0]]) {
+        await manager.operate(id, 'install', { style });
+        const state = (await manager.connect())[id];
+        assert.ok(state.installed && !state.error, JSON.stringify(state));
+        assert.equal(state.style, style);
+        assert.equal(await manager.shell(`cat '${word}'`), style + '\n');
+        assert.deepEqual(await manager.operate(id, 'check-update'), { current: true });
+      }
+      await assert.rejects(manager.operate(id, 'install', { style: '../bars' }), /Unknown style/);
+      assert.equal(await present(word + '.tmp'), false);
+    });
+  }
+
   test(app.name + ': Restart NBT is no failed start, unless the restart is refused', async () => {
     const attempt = paths.managedPath('attempt');
     const reset = code => manager.shell(`mkdir -p ${RT} && cat > ${RT}/nbt_reset && chmod 755 ${RT}/nbt_reset`,
