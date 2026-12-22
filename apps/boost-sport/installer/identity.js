@@ -6,6 +6,7 @@ const paths = require('./paths');
 const page = ['<pluginApps>', 'text="Performance"', '<imageIdModel id="31" imageId="55000"',
   '<image id="131" model="31">', '</pluginApps>'];
 const styles = {
+  classic: { marks: ['<hmiState id="10"', '<imageIdModel id="33" imageId="55001"'], ranges: [[55000, 55065]] },
   gauges: { marks: ['<imageIdModel id="33" imageId="55010"', '<imageIdModel id="85"'],
     ranges: [[55000, 55007], [55010, 55073], [55100, 55121], [55130, 55141], [55145, 55156], [55160, 55171],
       [55175, 55186], [55190, 55201]] },

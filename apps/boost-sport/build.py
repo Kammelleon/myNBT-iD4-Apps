@@ -33,7 +33,7 @@ def page(args, stage):
     build_images(stage / "BoostSport_ALL_Images.zip", panel.generate(stage / "BoostSport.xml"))
     shutil.copyfile(HERE / "page/BoostSport.manifest", stage / "BoostSport.manifest")
     shutil.copyfile(HERE / "scales.cfg", stage / "scales.cfg")
-    write_texts(stage / "BoostSport_ALL_Texts.zip", ("Performance", "Performance Dashboard"), stage / "BoostSport.xml")
+    write_texts(stage / "BoostSport_ALL_Texts.zip", ("Performance", "Performance" if args.style == "classic" else "Performance Dashboard"), stage / "BoostSport.xml")
 
 
 def package(stage, folder):

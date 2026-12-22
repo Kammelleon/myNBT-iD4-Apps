@@ -6,6 +6,8 @@
 #include "apps/boost-sport/gauges/gauges.hpp"
 #elif defined STYLE_BARS
 #include "apps/boost-sport/bars/bars.hpp"
+#elif defined STYLE_CLASSIC
+#include "apps/boost-sport/classic/classic.hpp"
 #else
 #include "apps/boost-sport/basic/basic.hpp"
 #endif

@@ -57,7 +57,7 @@ for t in page/test_scales_host page/test_lifecycle_host page/test_faults_host \
     echo "$t"
     run sport_test
 done
-for t in basic/test_basic_host gauges/test_gauges_host bars/test_bars_host; do
+for t in basic/test_basic_host gauges/test_gauges_host bars/test_bars_host classic/test_classic_host; do
     g++ -std=c++11 $F "$SPORT/$t.cpp" -o sport_look
     run sport_look
 done
