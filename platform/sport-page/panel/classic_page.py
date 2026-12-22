@@ -1,10 +1,12 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # a page that looks built in: the knob beside it instead of a toolbar, and every word drawn by iDrive in its own font.
 # iDrive gives a page's text one size, 36 pixels, in white, in grey when it is disabled, or in its highlight orange.
+import math
 import xml.etree.ElementTree as ET
 
 from PIL import Image
 
+from classic_gauge import CENTER, SECTORS, START, STEPS, SWEEP, Gauge
 import split_screen
 from sport_panel import Panel
 
@@ -28,6 +30,30 @@ class ClassicPage(Panel):
         state.remove(state.find("toolbarComponents"))
         state.find("properties/property[@id='24']").set("value", WIDE)
         self.words = []
+
+    # the images of a gauge: its scale at base, then the states classic.hpp chooses from
+    def add_gauge(self, base, scale):
+        self.base, self.scale, self.shape = base, scale, Gauge(scale)
+        self.add(base, [self.shape.scale(), *self.shape.states(), self.shape.resting()])
+
+    # spots: the middle of the gauge in full and beside the split screen
+    def gauge(self, model, sectors, spots):
+        for self.split, (x, y) in enumerate(spots):
+            left, top = (round(at - CENTER * self.scale) for at in (x, y))
+            self.place(model, self.base, left, top)
+            for sector in range(SECTORS):
+                dx, dy, _, _ = self.shape.box(sector)
+                self.place(sectors + sector, self.base + 1 + sector * (STEPS + 2), left + dx, top + dy)
+        self.split = False
+
+    # five numbers along the scale, the reading in the middle and its unit below
+    def readings(self, numbers, value, unit, spots):
+        for i in range(5):
+            angle, radius = math.radians(START - SWEEP * i / 4), (63, 69, 72, 69, 63)[i]
+            self.word(numbers + i, *((x + round(radius * math.cos(angle)), y - round(radius * math.sin(angle)))
+                                     for x, y in spots), MIDDLE, 90, colour="grey")
+        self.word(value, *spots, MIDDLE, 120)
+        self.word(unit, *((x, y + 60) for x, y in spots), MIDDLE, 100, colour="grey")
 
     # one word: its middle line y and, by alignment, the left end, the middle or the right end of it, in full and beside
     # the split screen; None keeps it off that layout. colour: white, grey or orange

@@ -5,7 +5,7 @@
 #include "platform/sport-page/dial.hpp"
 #include "platform/sport-page/images.hpp"
 #include "platform/sport-page/screen.hpp"
-#include <stdarg.h>
+#include "platform/sport-page/convert.hpp"
 #include <stdio.h>
 
 namespace sport_page {
@@ -25,6 +25,16 @@ template<unsigned first, unsigned last, unsigned word_count> struct ClassicSet :
         if (!valid) return word(index, "-");
         const unsigned size = value < 0 ? -value : value, unit = digits == 1 ? 10 : 100;
         snprintf(texts[index], word_size, "%s%u.%0*u", value < 0 ? "-" : "", size / unit, int(digits), size % unit);
+    }
+
+    // a temperature in its white word or, from red on, in the orange one that lies in the same place
+    void degrees(unsigned white, unsigned orange, unsigned unit, int celsius, bool valid, int red, bool fahrenheit) {
+        const int shown = fahrenheit ? units::fahrenheit(celsius) : celsius;
+        const bool high = valid && celsius >= red;
+        whole(white, shown, valid);
+        whole(orange, shown, valid);
+        word(high ? white : orange, "");
+        word(unit, fahrenheit ? "\xB0" "F" : "\xB0" "C");  // iDrive takes Latin-1
     }
 
     // panel/classic_gauge.py: the sectors from model on; base holds their states and after them the resting pointer

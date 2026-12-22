@@ -9,11 +9,18 @@ from zipfile import ZipFile
 
 from PIL import Image, ImageDraw, ImageFont
 
+from classic_gauge import SECTORS, STEPS
 from classic_page import LINE, MARGIN, RULE, WIDE
 import split_screen
 
 FIRST = 31  # the first model of a Classic page; its images come before its words
 COLOURS = {"white": (252, 252, 252), "grey": (100, 100, 100), "orange": (210, 74, 0)}
+
+
+# the images of the sectors at a level of a gauge whose scale is image base
+def lit(level, base=55000):
+    states = STEPS + 2
+    return [base + 1 + sector * states + min(max(level - sector * STEPS, 0), states - 1) for sector in range(SECTORS)]
 
 
 def spot(component, split):

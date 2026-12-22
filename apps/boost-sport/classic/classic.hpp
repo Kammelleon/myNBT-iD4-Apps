@@ -3,7 +3,6 @@
 #ifndef APPS_BOOST_SPORT_CLASSIC_CLASSIC_HPP
 #define APPS_BOOST_SPORT_CLASSIC_CLASSIC_HPP
 #include "platform/sport-page/classic.hpp"
-#include "platform/sport-page/convert.hpp"
 #include "platform/sport-page/units.hpp"
 #include "platform/sport-reader/sport-reader.h"
 
@@ -32,11 +31,8 @@ struct Models : ClassicSet<31, 50, 27> {
     }
 
     void temperature(unsigned i, const char* name, int celsius, bool valid, int red, bool fahrenheit) {
-        const int shown = fahrenheit ? units::fahrenheit(celsius) : celsius;
-        const bool high = valid && celsius >= red;
-        row(i, name, shown, valid, fahrenheit ? "\xB0" "F" : "\xB0" "C");  // iDrive takes Latin-1
-        if (high) word(values + i, "");
-        high ? whole(hot + i - 1, shown, true) : word(hot + i - 1, "");
+        word(names + i, name);
+        degrees(values + i, hot + i - 1, row_units + i, celsius, valid, red, fahrenheit);
     }
 
     void select(const SportData& d, const Scales& scales, const units::Choice& unit) {
