@@ -584,6 +584,8 @@ async function login() {
     passing = null;
     render();
   }
+  // a failed detection never counts as a failed connection
+  if (connected) runDetect();
 }
 
 function confirmed(name) {
@@ -601,7 +603,7 @@ function confirmed(name) {
   });
 }
 
-byId('detect').addEventListener('click', async () => {
+async function runDetect() {
   if (busy || !connected) return;
   busy = true;
   render();
@@ -611,7 +613,9 @@ byId('detect').addEventListener('click', async () => {
     busy = false;
     render();
   }
-});
+}
+
+byId('detect').addEventListener('click', runDetect);
 
 byId('forget-key').addEventListener('click', async () => {
   await connection.forgetKey(changedKey);

@@ -71,7 +71,6 @@
           <input id="password" name="password" type="password" autocomplete="off">
         </label>
         <button class="primary" id="connect" type="submit" hidden>Connect</button>
-        <button type="button" id="detect" hidden data-tip="Reads which engine, gearbox and chassis control units the car has">Detect control units</button>
         <button type="button" id="download-logs" data-tip="Save the logs of all installed apps from the head unit and open the folder" hidden>Download NBT logs</button>
         <button type="button" class="danger" id="restart" hidden>Restart NBT</button>
         <details class="drawer" id="additional-options" hidden>
@@ -81,6 +80,7 @@
       </form>
       <details class="drawer" id="units-drawer" hidden>
         <summary>Control units</summary>
+        <button type="button" id="detect" hidden data-tip="Reads which engine, gearbox and chassis control units the car has">Detect again</button>
         <ul class="units" id="units"></ul>
       </details>
       <p class="found restarted" id="restarted" role="status" hidden>Restart sent. Connect again once the head unit is back.</p>

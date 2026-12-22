@@ -346,6 +346,7 @@ summary { width: fit-content; font-size: 13px; font-weight: 600; color: var(--mu
 summary:hover { color: var(--text); }
 .drawer[open] > summary { margin-bottom: 12px; }
 .drawer .buttons button { height: 32px; padding: 0 12px; font-size: 13px; }
+#units-drawer #detect { display: block; width: 100%; }
 pre {
   margin: 0;
   max-height: 180px;
