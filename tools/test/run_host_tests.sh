@@ -84,8 +84,11 @@ for t in page/test_trip_host page/test_distance_host page/test_window_host \
     echo "$t"
     run trip_test
 done
-g++ -std=c++11 $F -pthread "$ROOT/apps/g-force/page/test_force_host.cpp" -o test_force_host
-run test_force_host
+for t in page/test_force_host basic/test_basic_host gauges/test_gauges_host; do
+    g++ -std=c++11 $F -pthread "$ROOT/apps/g-force/$t.cpp" -o force_test
+    echo "$t"
+    run force_test
+done
 HEALTH="$ROOT/apps/tuning-health"
 gcc -std=c99 $F -c "$HEALTH/health/health.c" "$HEALTH/health/reading.c"
 gcc -std=c99 $F "$HEALTH/health/test_logic.c" health.o reading.o -o test_health

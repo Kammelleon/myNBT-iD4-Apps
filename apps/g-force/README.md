@@ -5,7 +5,11 @@
 
 Open **Vehicle information → G-Force**. The flag asks for fresh readings. Back returns to Vehicle information.
 
-The dot moves right with positive lateral force and up under braking. Acceleration moves it down.
+Choose [Basic](basic) (the default) or [M Gauges](gauges) in Apps Manager. Each style has its own package.
+Basic shows the two axes on four segmented bars and names the direction beside each reading.
+Both styles use g, percent and degrees in every unit mode.
+
+In M Gauges the dot moves right with positive lateral force and up under braking. Acceleration moves it down.
 The rings mark 0.5 and 1.0 g. Beyond 1.20 g the dot stays at the edge and the digits keep counting.
 A white blade and seven colored blades on either side point along the force outside the ±0.02 g neutral band.
 Both axes must be present for the dot and blades. The digits show each magnitude independently.
@@ -55,13 +59,15 @@ From the repository root with QNX SDP 6.5, the Classic libraries in `local/hmi-l
 
 ```sh
 python -B apps/g-force/build.py
-python -B apps/g-force/panel/test_panel.py
+python -B apps/g-force/build.py --style gauges
+python -B apps/g-force/basic/test_panel.py
+python -B apps/g-force/gauges/test_panel.py
 node apps/g-force/installer/stage.js
 node tools/test/sport_package.js g-force
 npm test
 ```
 
 The host suite in `tools/test/run_host_tests.sh` checks parsing, ranges, expiry, peaks, image selection and
-reader isolation. The panel test inspects the blade and dot images and the installed description.
+reader isolation. The panel tests check the installed descriptions and images for both styles.
 Use [Apps Manager](../../manager/README.md) with `build/payload/g-force`.
 See [LICENSE.md](LICENSE.md) for the font license and the noncommercial restriction on the packaged reader.

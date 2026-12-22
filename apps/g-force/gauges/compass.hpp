@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // direction of the white blade and position of the force dot
-#ifndef APPS_G_FORCE_PAGE_COMPASS_HPP
-#define APPS_G_FORCE_PAGE_COMPASS_HPP
+#ifndef APPS_G_FORCE_GAUGES_COMPASS_HPP
+#define APPS_G_FORCE_GAUGES_COMPASS_HPP
 #include <stdlib.h>
 
 namespace sport_page {

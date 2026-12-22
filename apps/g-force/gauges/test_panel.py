@@ -21,7 +21,7 @@ for i in range(6):
         EMPTY[229+3*i+j] = (55606 if i < 2 else 55622) + (15, 10, 11)[j]
         EMPTY[247+i] = 55664 if i % 3 == 0 else 55665
 
-PAYLOAD = ROOT / "build/g-force/page/payload"
+PAYLOAD = ROOT / "build/g-force/page-gauges/payload"
 
 
 def check_layout(images):

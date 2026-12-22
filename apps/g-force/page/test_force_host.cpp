@@ -20,8 +20,6 @@ TEST_SPORT_FILES("force.so", "test-force");
 using namespace sport_page;
 using page_runtime::simulated_ms;
 
-#include "apps/g-force/page/test_meter_host.hpp"
-
 static unsigned logged() {
     FILE* f = fopen(files.page_log, "r");
     unsigned lines = 0;
@@ -69,10 +67,7 @@ static void lifecycle() {
 int main() {
     char dir[] = "force-XXXXXX";
     assert(mkdtemp(dir) && !chdir(dir));
-    directions();
-    axes();
-    controls();
     evidence();
     lifecycle();
-    puts("G-Force feeds, peaks, models, log evidence and reader isolation passed");
+    puts("G-Force feeds, log evidence and reader isolation passed");
 }
