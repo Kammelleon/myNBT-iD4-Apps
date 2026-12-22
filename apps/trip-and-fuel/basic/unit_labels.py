@@ -42,6 +42,12 @@ def economy_scales(width):
                       str(round(factor/l100))) for l100 in (5, 10, 15, 20)], width)
 
 
+# the same bar with a flow, up to 20 litres an hour in UK and US gallons
+def flow_scales(width):
+    for gallon in GALLON:
+        yield marks([(g*gallon/20, str(g)) for g in range(int(20/gallon) + 1)], width)
+
+
 def tank_scales(width):
     yield even(["0", "20", "40", "60", "80 L"], width)
     for gallon in GALLON:
@@ -56,6 +62,8 @@ def add(panel):
     panel.add(57016, economy_scales(644))
     panel.add(57020, tank_scales(683))
     panel.add(57023, tank_scales(644))
+    panel.add(57029, flow_scales(683))
+    panel.add(57031, flow_scales(644))
     for model, image, x, baseline in ((72, 57000, 150, 187), (73, 57002, 676, 187), (74, 57004, 105, 346),
                                       (75, 57008, 340, 346), (76, 57002, 659, 346), (77, 57010, 1003, 78),
                                       (78, 57010, 1003, 310)):

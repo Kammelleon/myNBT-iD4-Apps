@@ -22,7 +22,13 @@ static void american() {
     Models m(v, SportData(), us);
     assert(m.at(71) == 56000 && m.at(72) == 57001 && m.at(73) == 57003 && m.at(74) == 57006);
     assert(m.at(75) == 57009 && m.at(76) == 57003 && m.at(77) == 57011 && m.at(78) == 57011);
-    assert(m.at(79) == 57014 && m.at(81) == 57018 && m.at(80) == 57022 && m.at(82) == 57025);
+    // gallons an hour while standing, on a scale of their own; mpg from 5 km/h on
+    assert(m.at(79) == 57030 && m.at(81) == 57032 && m.at(80) == 57022 && m.at(82) == 57025);
+    SportData driving = SportData();
+    driving.valid = SPORT_KMH;
+    driving.kmh = 5;
+    Models moving(v, driving, us);
+    assert(moving.at(79) == 57014 && moving.at(81) == 57018);
     // 46 l is 12 US gallons, 833 km 518 miles, 10.8 l/100 km 21.8 mpg, 63.5 km/h 39 mph
     assert(m.at(38) == 55003 && m.at(39) == 55002);
     assert(m.at(41) == 55009 && m.at(42) == 55002 && m.at(43) == 55006 && m.at(44) == 55012);

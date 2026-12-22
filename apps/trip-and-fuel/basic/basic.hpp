@@ -38,6 +38,12 @@ struct Models : sport_page::ImageSet<32, 82> {
         const bool compare = moving && rate >= 0 && v.consumption10.stamp && mean >= 0;
         decimal(32, 55001, 3, moving ? economy(rate, per_100km, unit) : volume(rate, u), rate >= 0);
         at(36) = !moving ? (gallons(u) ? 57028 : 55094) : unit == per_100km ? 55093 : gallons(u) ? 57026 : 57027;
+        if (!moving) {
+            // litres an hour share the scale of litres per 100 km
+            const unsigned unit_scale = consumption_unit(u) - 1;
+            at(79) = gallons(u) ? 57028 + unit_scale : 57012;
+            at(81) = gallons(u) ? 57030 + unit_scale : 57016;
+        }
         const unsigned lit = level(rate, 200, 40);
         const unsigned blue = compare ? level(mean, 200, 40) : 0;
         // each fill level has one image for each possible blue prefix, including zero

@@ -55,7 +55,7 @@ def check_images(images):
 # one caption image per unit, each set of one size, and scales for every consumption and fuel unit
 def check_units(images):
     for first, count in ((57000, 2), (57002, 2), (57004, 4), (57008, 2), (57010, 2), (57012, 4), (57016, 4),
-                         (57020, 3), (57023, 3), (57026, 3)):
+                         (57020, 3), (57023, 3), (57026, 3), (57029, 2), (57031, 2)):
         group = [images[first+i] for i in range(count)]
         assert len({image.size for image in group}) == 1 and all(image.getbbox() for image in group)
     assert images[57005].tobytes() == images[57006].tobytes()
@@ -67,7 +67,7 @@ def main():
     archive = PAYLOAD / "TripAndFuel_ALL_Images.zip"
     assert archive.stat().st_size < 900000
     with ZipFile(archive) as db:
-        assert len(db.namelist()) == 1111 and db.testzip() is None
+        assert len(db.namelist()) == 1115 and db.testzip() is None
         images = {int(Path(n).stem): Image.open(io.BytesIO(db.read(n))).convert("RGBA") for n in db.namelist()}
     check_layout(images)
     check_images(images)

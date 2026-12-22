@@ -7,7 +7,7 @@ const page = ['<pluginApps>', 'text="Trip and Fuel"', '<imageIdModel id="31" ima
   '<image id="131" model="31">', '</pluginApps>'];
 const styles = {
   basic: { marks: ['<imageIdModel id="36" imageId="55094"'],
-    ranges: [[55000, 55998], [56000, 56082], [57000, 57028]] },
+    ranges: [[55000, 55998], [56000, 56082], [57000, 57032]] },
   gauges: { marks: ['<imageIdModel id="33" imageId="55004"'],
     ranges: [[55000, 55310]] },
   bars: { marks: ['<imageIdModel id="33" imageId="55140"'],
