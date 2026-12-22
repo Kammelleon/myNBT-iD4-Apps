@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// the ceiling indicator and warning for a boost target at the top of the DME's range
+// the Health verdict against a boost target at the top of the DME's range
 #ifndef APPS_TUNING_HEALTH_PAGE_TEST_SATURATED_HPP
 #define APPS_TUNING_HEALTH_PAGE_TEST_SATURATED_HPP
 
+// a stage 2 target past the top of the DME's range gives no ON TARGET
 static void saturated() {
     HealthState state = HealthState();
     const unsigned dids[] = {0x4201, 0x4205, 0x4ab0, 0x58ef, 0x4ac4, 0x582c, 0x5816};
@@ -13,11 +14,11 @@ static void saturated() {
     }
     Models m;
     m.select(state, units::metric_units());
-    assert(m.at(81) == 55093 && m.at(54) < 55700);
+    assert(m.at(83) == 55372 && m.at(82) == 55368);
     const unsigned char under[] = {78, 32};
     assert(health_reply(&state, 0x4205, under, 2, 110));
     m.select(state, units::metric_units());
-    assert(m.at(81) == 55093 && m.at(54) >= 55700);
+    assert(m.at(82) == 55370);
 }
 
 #endif

@@ -9,7 +9,8 @@ Open **Vehicle information → Temperatures**. The flag requests fresh CDS readi
 
 The [Sport page](../../platform/sport-page/README.md) updates changed images every 150 ms while focused.
 Each reading has its own validity check. A dash and an unlit gauge indicate missing, invalid or expired data.
-Numbers remain visible outside the scale if they pass the range check. iDrive selects °C or °F.
+Numbers remain visible outside the scale if they pass the range check. Automatic follows iDrive.
+Metric shows °C and imperial shows °F.
 
 | Reading | Source | Accepted °C | Scale °C | Red from °C |
 |---|---|---|---|---|
@@ -18,15 +19,22 @@ Numbers remain visible outside the scale if they pass the range check. iDrive se
 | Gearbox oil | ECU 0x18, DID DA12, signed big-endian word − 48 | −40 to 180 | 40–160 | 121 |
 | Charge air | ECU 0x12, DID 580F, byte × 0.75 − 48 | −40 to 143 | 0–90 | 65 |
 
-Coolant, oil and gearbox oil each have a 36-blade dial or bar. The number is light blue below 79 °C, white when
-ready and red at the threshold in the table. Charge air has a thin bar and turns red at 65 °C.
+Choose the style in Apps Manager when installing the page. **Basic** is the default. It shows segmented bars
+and a status beside each main temperature. On the full screen, WARM AFTER measures the time from the first
+warming pair of coolant and oil readings until both reach 79 °C. A missing pair resets the clock. Opening
+the page with an already warm engine leaves a dash. While gearbox oil is below 79 °C, its change per minute
+appears after 30 seconds of continuous readings.
+
+**M Gauges** and **M Bars** use a 36-blade dial or bar for coolant, oil and gearbox oil.
+The number is light blue below 79 °C, white when ready and red at the threshold in the table.
+Charge air has a thin bar and turns red at 65 °C.
 The blades round to the nearest step on the Celsius scale, including when the page shows Fahrenheit.
 
 ENGINE combines coolant and oil. Either red reading takes precedence. Otherwise both readings must be present
 and both must reach 79 °C for READY.
 
-In split screen the dial layout keeps charge air and ENGINE below the dials. The bar layout shows the three
-main temperatures only.
+In split screen Basic and M Gauges keep charge air and ENGINE below the three main temperatures.
+M Bars shows the three main temperatures only.
 
 ## Data and verification
 
@@ -39,27 +47,31 @@ Charge air rounds to whole degrees with ties away from zero.
 
 The page asks its [reader](../../platform/sport-reader/README.md) for each missing value or one older than
 two seconds. A reply outside the plausible range leaves the value blank and is asked again after eight
-seconds, before the reader's ten-second idle exit. A value older than six seconds disappears. A refused channel stays blank for the visit.
+seconds, before the reader's ten-second idle exit. A value older than six seconds disappears. A refused channel
+stays blank for the visit.
 On entry the page clears its samples. A running reader can retain a refusal across visits.
 The reader shares the MOST lock with the other Sport readers and Boost and torque. Losing focus ends demand.
 
 Use Apps Manager to save the logs. The page log `/fs/ram3/temperatures-page.log` records CDS availability,
 reader launch failures and refusals. Per channel it records the first reply and the first rejected reply of a
 visit, then a reply only after a change of 5 °C and at least ten seconds since the last line, each with
-monotonic milliseconds, raw unsigned payload, converted °C and acceptance. Compare cold and warm samples with reference readings to check units and range.
+monotonic milliseconds, raw unsigned payload, converted °C and acceptance. Compare cold and warm samples
+with reference readings to check units and range.
 The reader log `/fs/ram3/temperatures-reader.log` records the first response per channel, width, ECU, timing
 and diagnostic errors. QEMU simulates CDS and S3 records without MOST.
-
-The default build uses `--design dials`. With `--design bars`, the same readings appear on thin blade bars.
-The second package goes to `page-bars`. Run `python -B -W error bars/test_panel.py` from this app's folder.
 
 ## Build and installation
 
 Use QNX SDP 6.5 for x86, the Classic libraries in `local/hmi-libs`, Python with Pillow and Node.
 
+Build all three styles before staging. The default build goes to `page`, M Gauges to `page-gauges`
+and M Bars to `page-bars` under `build/engine-temperatures`.
+
 ```sh
-python -B apps/engine-temperatures/build.py
-python -B apps/engine-temperatures/panel/test_panel.py
+for style in basic gauges bars; do
+    python -B apps/engine-temperatures/build.py --style "$style"
+    python -B apps/engine-temperatures/"$style"/test_panel.py
+done
 node apps/engine-temperatures/installer/stage.js
 node tools/test/sport_package.js engine-temperatures
 npm test

@@ -50,7 +50,8 @@ def check_decimals(nodes, images):
     x = {int(n.get("model")): position(n, "20", "0") for n in nodes}
     assert x[33] == x[43] == x[51]
     for base, gap, shift in ((55010, x[34]-x[33], 25), (55045, x[34]-x[33], 25), (55080, x[38]-x[39], 0)):
-        masks = [images[base+i].getchannel("A").point(lambda a: 255 if a > 125 else 0) for i in range(35 if shift else 25)]
+        masks = [images[base+i].getchannel("A").point(lambda a: 255 if a > 125 else 0)
+                 for i in range(35 if shift else 25)]
         for dot in masks[15:25]:
             right = dot.crop((gap, 0, dot.width, dot.height))
             for digit in masks[shift:shift+10]:

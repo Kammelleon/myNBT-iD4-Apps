@@ -15,8 +15,8 @@ OUT = ROOT / "build/engine-temperatures"
 NAME = "Temperatures"
 sys.path.insert(0, str(ROOT / "tools/build"))
 sys.path.insert(0, str(ROOT / "platform/sport-page/panel"))
-DESIGNS = {"dials": "panel", "bars": "bars"}
 import qnx_toolchain as qnx
+import styles
 from idrive_page import write_texts, build_images, build_library, write_symbols
 from session_log import build_session_log
 
@@ -24,18 +24,16 @@ PROGRAMS = ("nbt_sport", "nbt_log")
 
 
 def page(args, stage):
-    sys.path.insert(0, str(HERE / DESIGNS[args.design]))
-    from layout import Panel
+    panel, flag = styles.panel(HERE, args.style)
     shared = ROOT / "platform/sport-page"
     files = ("page.cpp", "visit.cpp", "subscriptions.cpp", "reports.cpp", "tick.cpp", "settings.cpp")
     sources = [HERE / "page/entry.cpp", *(shared / f for f in files)]
     sources += ["-DSPORT_PAGE_CHANNELS=sport::channelCount", HERE / "reader/files.cpp"]
-    if args.design == "bars":
-        sources.append("-DDESIGN_BARS")
+    sources.append(flag)
     library = stage / f"lib{NAME}.so"
     nm, providers = build_library(args, library, sources)
     write_symbols(library, nm, providers, stage / "symbols.txt")
-    build_images(stage / f"{NAME}_ALL_Images.zip", Panel().generate(stage / f"{NAME}.xml"))
+    build_images(stage / f"{NAME}_ALL_Images.zip", panel.generate(stage / f"{NAME}.xml"))
     shutil.copyfile(HERE / f"page/{NAME}.manifest", stage / f"{NAME}.manifest")
     write_texts(stage / f"{NAME}_ALL_Texts.zip", ("Temperatures", "Temperatures"), stage / f"{NAME}.xml")
 
@@ -58,12 +56,12 @@ def main():
     source = parser.add_mutually_exclusive_group()
     source.add_argument("--hu", type=Path, help="root of the extracted NBT filesystem")
     source.add_argument("--fw", type=Path, default=ROOT / "local/hmi-libs", help="two Classic framework libraries")
-    parser.add_argument("--design", choices=DESIGNS, default="dials")
+    styles.add_argument(parser, HERE)
     args = parser.parse_args()
     args.sdp = qnx.sdp_root()
     args.fw = (args.hu / "opt/hmi/lib" if args.hu else args.fw).resolve()
     qnx.use_toolchain()
-    folder = OUT / ("page" if args.design == "dials" else "page-bars")
+    folder = OUT / styles.folder(HERE, args.style)
     folder.mkdir(exist_ok=True, parents=True)
     os.environ["TMP"] = os.environ["TEMP"] = str(folder)
     reader = [ROOT / "platform/sport-reader/build.py", "--files", HERE / "reader/files.cpp", "--out", OUT / "reader"]

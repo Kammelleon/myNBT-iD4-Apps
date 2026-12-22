@@ -16,7 +16,7 @@ from slanted import FINE
 from band import Band
 from panel_preview import blades, previews
 
-PAYLOAD = ROOT / "build/engine-temperatures/page/payload"
+PAYLOAD = ROOT / "build/engine-temperatures/page-gauges/payload"
 NAME = "Temperatures"
 FULL_ONLY = {200, *range(235, 242)}
 EMPTY = {200: 55000, 201: 55002, 245: 55168}

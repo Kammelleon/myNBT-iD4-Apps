@@ -38,7 +38,7 @@ void health_refuse(HealthState *state, unsigned index);
 enum HealthStatus { HEALTH_STALE, HEALTH_FRESH, HEALTH_REFUSED };
 
 typedef struct {
-    int actual, target;
+    int actual, target, difference;
     enum HealthStatus actual_status, target_status;
     int paired, saturated, outside_tolerance;
 } HealthComparison;

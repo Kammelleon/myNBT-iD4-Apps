@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // verify temperature models across warning thresholds, unit changes and missing data
 #include "platform/sport-page/sport-page.hpp"
-#include "apps/engine-temperatures/bars/bars.hpp"
+#include "apps/engine-temperatures/style.hpp"
 #include <assert.h>
 
 using namespace sport_page;
@@ -12,7 +12,7 @@ static void band(const unsigned* ids, unsigned base, unsigned sectors, unsigned 
 }
 
 static void sample() {
-    ThermalPanel panel(false);
+    ThermalPanel panel(units::resolve(units::metric, units::Car()).fahrenheit);
     const unsigned* ids = panel.ids;
     assert(panel.start == 200 && panel.count == 41);
     SportData data = {0, 0, 0, 96, 108, SPORT_OIL | SPORT_COOLANT};
@@ -36,12 +36,14 @@ static void sample() {
 
 int main() {
     sample();
-    ThermalPanel panel(true);
+    const units::Car car = {1, 1, 2, 1, 1, true};
+    ThermalPanel panel(units::resolve(units::imperial, units::Car()).fahrenheit);
     SportData data = {0, 0, 0, 78, 79, SPORT_OIL | SPORT_COOLANT};
     assert(panel.engine(data) == ThermalPanel::warming);
     assert(panel.at(200) == 55001 && panel.at(201) == 55003);
     assert(panel.at(221) == 55113 && panel.at(222) == 55119 && panel.at(223) == 55114);
     assert(panel.at(224) == 55141 && panel.at(225) == 55101);
+    panel.fahrenheit = units::resolve(units::automatic, car).fahrenheit;
     data.coolant = 118;
     data.oil = 151;
     assert(panel.engine(data) == ThermalPanel::hot);

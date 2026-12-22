@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // select Health numbers, blade sectors and target markers
-#ifndef APPS_TUNING_HEALTH_PAGE_MODELS_HPP
-#define APPS_TUNING_HEALTH_PAGE_MODELS_HPP
+#ifndef APPS_TUNING_HEALTH_GAUGES_HPP
+#define APPS_TUNING_HEALTH_GAUGES_HPP
 #include "apps/tuning-health/readings.hpp"
 
 namespace sport_page {

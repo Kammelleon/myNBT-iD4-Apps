@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // target positions, pairing, refusal and unit changes on the Health bars
-#include "apps/tuning-health/bars/bars.hpp"
+#include "apps/tuning-health/style.hpp"
 #include <assert.h>
 
 using sport_page::Models;
@@ -16,7 +16,7 @@ static HealthState sample() {
 
 static void preview() {
     Models m;
-    m.select(sample(), units::metric_units());
+    m.select(sample(), units::resolve(units::metric, units::Car()));
     const unsigned expected[] = {
         55000, 55004,
         55026, 55037, 55036, 55021, 55085, 55082, 55096, 55091, 55192, 55274,
@@ -33,11 +33,13 @@ static void limits() {
     HealthState state = sample();
     health_value(&state, HEALTH_BOOST_TARGET, 65535, 1000);
     health_value(&state, HEALTH_CHARGE, 60*4, 1000);
-    const units::Choice mixed = {false, true, false, true, units::per_100km};
-    m.select(state, mixed);
+    m.select(state, units::resolve(units::imperial, units::Car()));
     assert(m.at(31) == 55003 && m.at(32) == 55005 && m.at(68) == 55313);
     assert(m.at(33) == 55046 && m.at(34) == 55053 && m.at(41) == 55192);
     assert(m.at(59) == 55132);
+    const units::Car car = {1, 1, 1, 1, 3, true};
+    m.select(state, units::resolve(units::automatic, car));
+    assert(m.at(31) == 55001 && m.at(32) == 55005 && m.at(33) == 55046 && m.at(59) == 55132);
     health_value(&state, HEALTH_RAIL_TARGET, 42000, 1601);
     health_refuse(&state, HEALTH_LAMBDA);
     m.select(state, units::metric_units());
