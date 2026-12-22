@@ -10,14 +10,17 @@
   const known = (app, id) => app.styles?.find(style => style.id === id);
 
   // versions from before there was a choice had the first style and left no word about it
-  function onUnit(app, state) {
+  function left(app, state) {
     if (!app.styles || !state?.installed) return undefined;
     return known(app, state.style) ?? app.styles[0];
   }
 
+  // an install that was cut short may have files of two styles
+  const onUnit = (app, state) => state?.flags?.armed ? left(app, state) : undefined;
+
   // the user's choice, else the style on the head unit, else the default
   function chosen(app, state) {
-    return app.styles && (known(app, choices.get(app.id)) ?? onUnit(app, state) ?? seen.get(app.id) ?? app.styles[0]);
+    return app.styles && (known(app, choices.get(app.id)) ?? left(app, state) ?? seen.get(app.id) ?? app.styles[0]);
   }
 
   function differs(app, state) {
@@ -59,7 +62,7 @@
   let shown;
   function show(app, state, { busy, choose }) {
     const now = onUnit(app, state);
-    if (now) seen.set(app.id, now);
+    if (left(app, state)) seen.set(app.id, left(app, state));
     else if (state && !state.error) seen.delete(app.id);
     const style = chosen(app, state);
     preview(app, style);

@@ -86,7 +86,7 @@ function render() {
   byId('connect').classList.toggle('primary', !connected);
   for (const input of form.querySelectorAll('input, select')) input.disabled = busy || connected;
   byId('app').hidden = !descriptor;
-  if (descriptor) styles.show(descriptor, connected ? state : undefined, { busy, choose: render });
+  if (descriptor) styles.show(descriptor, connected ? state : undefined, { busy, choose: chooseStyle });
   byId('intro').hidden = Boolean(descriptor);
   if (!descriptor) return;
 
@@ -129,6 +129,12 @@ function render() {
   byId('uninstall').textContent = state?.slots ? 'Uninstall completely' : 'Uninstall';
   byId('install').textContent = older ? 'Update' : restyle ? 'Change style' : reinstall ? 'Reinstall' : 'Install';
   if (descriptor.releases && !releases.chosen(descriptor)) byId('install').disabled = update.disabled = true;
+}
+
+// an update that was found belongs to the style it was looked for
+function chooseStyle() {
+  if (updates.delete(selected)) message();
+  render();
 }
 
 // shown once, right after the disclaimer is accepted
