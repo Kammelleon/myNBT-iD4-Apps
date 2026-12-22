@@ -10,7 +10,12 @@ The trip distance is not in CDS, so a second program, `nbt_trip`, asks the instr
 
 ## Readings
 
-The optional [bar design](bars) builds with `build.py --design bars`. Range and tank sit above current consumption.
+Choose [Basic](basic) (the default), [M Gauges](gauges) or [M Bars](bars) in Apps Manager.
+Each style has its own package. To change styles, install the other package.
+
+Basic shows consumption and tank level on two bars. In full screen the consumption bar lights blue
+up to the trip average and white above it when both readings are available while moving.
+M Gauges uses a consumption dial. M Bars puts range and tank above current consumption.
 In full screen a white mark below the consumption bar shows the trip average when the fill passes it.
 The bottom row keeps average consumption, average speed and trip distance even in split screen.
 
@@ -18,7 +23,8 @@ A dash means missing, invalid or expired data. Each visit starts empty. Road spe
 counter sample at 1.5 seconds. The other fields expire at 5 seconds. Both averages use the second trip computer
 value. **TRIP** shows the distance since that computer was reset. Opening the page does not reset it.
 
-With split screen on, only outside temperature, battery charge and cabin temperature disappear.
+Split screen hides outside temperature, battery charge and cabin temperature.
+Basic also hides average speed and the reserve flag.
 Automatic units follow iDrive's separate distance, fuel and temperature settings. The page converts the averages
 from the units reported by the car. Fuel economy can be in L/100 km, UK or US mpg, or km/L. With mpg the tank
 and hourly flow also use the corresponding gallons. Average consumption stops at 99.9 in the selected unit.
@@ -40,7 +46,7 @@ fuel scale. Across the latest six samples, each increase wraps modulo 65536. Aft
 the sum divided by elapsed seconds and multiplied by 0.0036 gives L/h, assuming one microlitre per count.
 From 5 km/h the page divides L/h by speed and multiplies by 100 for L/100 km. A bad sample, a gap of more
 than 1.5 seconds, a step above 150 L/h (allowing 300 ms of jitter) or a step over 60000 counts restarts the window.
-The dial follows litres consumed, so the mpg and km/L marks decrease clockwise. The white blade shows
+The M Gauges dial follows litres consumed, so the mpg and km/L marks decrease clockwise. The white blade shows
 the current rate and a light blue triangle marks the average while moving with both readings available.
 
 ## Trip distance
@@ -56,7 +62,8 @@ The page accepts only a record written since the visit began and then adds the k
 Without an answer the distance stays a dash. The result or the reason goes to `/fs/ram3/trip-and-fuel-reader.log`.
 
 The tank bar has a fixed 0 to 80 L scale, because the tank capacity is unknown.
-In both designs the fuel number turns red at 10 L or less, even when the display uses gallons.
+Basic marks the first five segments in red. In M Gauges and M Bars the fuel number turns red at 10 L
+or less, even when the display uses gallons.
 The reserve flag adds **RESERVE** next to the level.
 Range comes directly from CDS.
 
@@ -81,7 +88,11 @@ Run the host suite in `tools/test/run_host_tests.sh` and these commands from the
 
 ```sh
 python -B apps/trip-and-fuel/build.py
-python -B apps/trip-and-fuel/panel/test_panel.py
+python -B apps/trip-and-fuel/build.py --style gauges
+python -B apps/trip-and-fuel/build.py --style bars
+python -B apps/trip-and-fuel/basic/test_panel.py
+python -B apps/trip-and-fuel/gauges/test_panel.py
+python -B apps/trip-and-fuel/bars/test_panel.py
 node apps/trip-and-fuel/installer/stage.js
 node tools/test/sport_package.js trip-and-fuel
 npm test

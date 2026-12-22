@@ -23,7 +23,7 @@ for model, base, cells in ((58, 55201, 4), (63, 55221, 2), (65, 55233, 3), (68, 
                            (71, 55233, 6), (77, 55255, 4), (81, 55255, 3), (84, 55255, 4)):
     EMPTY.update({model+i: base+(11 if i else 10) for i in range(cells)})
 
-PAYLOAD = ROOT / "build/trip-and-fuel/page/payload"
+PAYLOAD = ROOT / "build/trip-and-fuel/page-gauges/payload"
 
 
 def check_layout(images):

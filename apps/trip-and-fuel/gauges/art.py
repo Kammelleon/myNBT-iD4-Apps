@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# Trip and Fuel scales, captions and the average consumption marker
+# scales, captions and the average consumption marker
 from PIL import Image, ImageDraw
 
 from band import Band

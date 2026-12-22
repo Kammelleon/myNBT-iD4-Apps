@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // select the Trip and Fuel scales, sector states and readings
-#ifndef APPS_TRIP_AND_FUEL_PAGE_MODELS_HPP
-#define APPS_TRIP_AND_FUEL_PAGE_MODELS_HPP
+#ifndef APPS_TRIP_AND_FUEL_GAUGES_GAUGES_HPP
+#define APPS_TRIP_AND_FUEL_GAUGES_GAUGES_HPP
 #include "apps/trip-and-fuel/readings.hpp"
 #include <stdlib.h>
 

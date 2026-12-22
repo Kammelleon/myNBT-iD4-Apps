@@ -24,7 +24,7 @@ static Values sample() {
 }
 
 static void metric(const Values& v, SportData data) {
-    Models m(v, data, units::metric_units());
+    Models m(v, data, units::resolve(units::metric, units::Car()));
     assert(m.at(33) == 55134 && m.at(34) == 55132 && m.at(35) == 55136 && m.at(37) == 55144);
     assert(m.at(38) == 55156 && m.at(39) == 55154 && m.at(45) == 55037);
     assert(m.at(48) == 55179 && m.at(51) == 55186 && m.at(52) == 55193 && m.at(56) == 55089);
@@ -38,7 +38,7 @@ static void metric(const Values& v, SportData data) {
 }
 
 static void mixed(const Values& v, SportData data) {
-    units::Choice u = {true, true, true, true, units::mpg_us};
+    units::Choice u = units::resolve(units::imperial, units::Car());
     Models us(v, data, u);
     assert(us.at(32) == 55002 && us.at(37) == 55148 && us.at(40) == 55164 && us.at(38) == 55152);
     assert(us.at(52) == 55195 && us.at(63) == 55238 && us.at(64) == 55230 && us.at(68) == 55246);
@@ -46,7 +46,8 @@ static void mixed(const Values& v, SportData data) {
     data.kmh = 0;
     Models idle(v, data, u);
     assert(idle.at(52) == 55199 && idle.at(48) == 55172 && idle.at(51) == 55187);
-    u.consumption = units::mpg_uk;
+    const units::Car car = {2, 2, 2, 1, 1, true};
+    u = units::resolve(units::automatic, car);
     Models uk(v, data, u);
     assert(uk.at(40) == 55163 && uk.at(38) == 55150 && uk.at(52) == 55198);
     u.consumption = units::km_per_litre;

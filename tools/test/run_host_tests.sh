@@ -77,16 +77,13 @@ for style in BASIC GAUGES BARS; do
         acceleration.o view.o finish.o -o timer_units
     run timer_units
 done
-g++ -std=c++11 $F -pthread "$ROOT/apps/trip-and-fuel/page/test_trip_host.cpp" -o trip_test
-run trip_test
-g++ -std=c++11 $F -pthread "$ROOT/apps/trip-and-fuel/page/test_units_host.cpp" -o trip_units_test
-run trip_units_test
-g++ -std=c++11 $F -pthread "$ROOT/apps/trip-and-fuel/bars/test_bars_host.cpp" -o trip_bars
-run trip_bars
-g++ -std=c++11 $F "$ROOT/apps/trip-and-fuel/page/test_distance_host.cpp" -o distance_test
-run distance_test
-g++ -std=c++11 $F -pthread "$ROOT/apps/trip-and-fuel/page/test_window_host.cpp" -o window_test
-run window_test
+TRIP="$ROOT/apps/trip-and-fuel"
+for t in page/test_trip_host page/test_distance_host page/test_window_host \
+         basic/test_basic_host gauges/test_gauges_host bars/test_bars_host; do
+    g++ -std=c++11 $F -pthread "$TRIP/$t.cpp" -o trip_test
+    echo "$t"
+    run trip_test
+done
 g++ -std=c++11 $F -pthread "$ROOT/apps/g-force/page/test_force_host.cpp" -o test_force_host
 run test_force_host
 HEALTH="$ROOT/apps/tuning-health"
