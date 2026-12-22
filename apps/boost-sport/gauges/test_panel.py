@@ -14,7 +14,7 @@ from dial import BLADES, SECTORS, Dial
 from layout_check import check_places, position
 from slanted import MARGIN, cell, m_color
 
-PAYLOAD = ROOT / "build/boost-sport/page/payload"
+PAYLOAD = ROOT / "build/boost-sport/page-gauges/payload"
 STATES = BLADES + 2
 FULL_ONLY = {31, *range(66, 71)}
 # the page's blank() with the scales to 8000 rpm and 700 Nm: the page sends only what differs from it

@@ -2,11 +2,7 @@
 // the Boost screen: engine speed, road speed, torque and both temperatures on installed scales
 #ifndef APPS_BOOST_SPORT_PAGE_BOOST_HPP
 #define APPS_BOOST_SPORT_PAGE_BOOST_HPP
-#ifdef DESIGN_BARS
-#include "apps/boost-sport/bars/bars.hpp"
-#else
-#include "apps/boost-sport/page/models.hpp"
-#endif
+#include "apps/boost-sport/style.hpp"
 #include "apps/boost-sport/page/scales.hpp"
 #include "platform/sport-page/sport-page.hpp"
 

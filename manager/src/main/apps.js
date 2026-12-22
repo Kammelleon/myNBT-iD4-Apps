@@ -3,6 +3,7 @@ const { existsSync, readFileSync, readdirSync } = require('node:fs');
 const { join } = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { appDates } = require('./app-dates');
+const { STYLES } = require('#nbt/style-choice');
 
 const FIELDS = ['name', 'description', 'image', 'license'];
 
@@ -12,6 +13,16 @@ function releaseSource(id, { repository, asset }) {
     throw new Error(id + '/app.json: bad releases');
   }
   return { repository, asset };
+}
+
+// the looks an app comes in, the default first; each has its own picture, which the window shows before installing
+function styleList(root, id, styles) {
+  if (styles === undefined) return undefined;
+  const known = Array.isArray(styles) ? styles.map(style => STYLES.indexOf(style?.id)) : [];
+  const valid = known.length > 1 && known.every((place, index) => place > (known[index - 1] ?? -1)) &&
+    styles.every(({ name, image }) => [name, image].every(text => typeof text === 'string' && text));
+  if (!valid) throw new Error(id + '/app.json: bad styles');
+  return styles.map(({ id: style, name, image }) => ({ id: style, name, image: pathToFileURL(join(root, image)).href }));
 }
 
 // every apps/<id>/app.json is one app; an app without an installer yet is not offered
@@ -38,7 +49,8 @@ function readApp(root, id) {
   const project = typeof entry.project === 'string' && /^https:\/\/github\.com\/[A-Za-z0-9/._-]+$/.test(entry.project) ?
     entry.project : undefined;
   const releases = entry.releases && releaseSource(id, entry.releases);
-  return { ...installer, id, releases, name, description, license, engine, controlUnit, order, authors, project,
+  const styles = styleList(root, id, entry.styles);
+  return { ...installer, id, releases, styles, name, description, license, engine, controlUnit, order, authors, project,
     image: pathToFileURL(join(root, image)).href };
 }
 

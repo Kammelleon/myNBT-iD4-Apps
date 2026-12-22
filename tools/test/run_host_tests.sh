@@ -52,13 +52,15 @@ for t in test_dids_host test_values_host test_poll_host test_value_host test_fee
     run "$t"
 done
 for t in page/test_scales_host page/test_lifecycle_host page/test_faults_host \
-         page/test_session_host page/test_display_host; do
+         page/test_session_host; do
     g++ -std=c++11 $F -pthread -I"$ROOT/platform/most-dsi" "$SPORT/$t.cpp" -o sport_test
     echo "$t"
     run sport_test
 done
-g++ -std=c++11 $F "$SPORT/bars/test_bars_host.cpp" -o sport_bars
-run sport_bars
+for t in basic/test_basic_host gauges/test_gauges_host bars/test_bars_host; do
+    g++ -std=c++11 $F "$SPORT/$t.cpp" -o sport_look
+    run sport_look
+done
 TIMER="$ROOT/apps/acceleration-timer"
 gcc -std=c99 $F -c "$TIMER/acceleration/acceleration.c" "$TIMER/acceleration/view.c" "$TIMER/acceleration/finish.c"
 gcc -std=c99 $F "$TIMER/acceleration/test_logic.c" acceleration.o view.o finish.o -o test_acceleration

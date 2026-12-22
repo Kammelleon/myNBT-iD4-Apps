@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // exercise centered numbers, missing data, scale selection, units and the sectors of both dials
-#include "apps/boost-sport/page/models.hpp"
+#include "apps/boost-sport/gauges/gauges.hpp"
 #include <assert.h>
 
 using sport_page::Models;

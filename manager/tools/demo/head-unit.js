@@ -74,6 +74,7 @@ function demoApp(app) {
       const state = installed(app.id);
       // the values the install would write, shown again by the next status
       if (options?.dids && app.settingsFields) state.dids = { ...options.dids };
+      if (options?.style) state.style = options.style;
       const before = stateOf(app.id);
       return setState(app.id, app.releases ? intoSlot(state, options?.slot ?? 'a', version,
         { running: before.running ?? null, slots: before.slots }) : state);

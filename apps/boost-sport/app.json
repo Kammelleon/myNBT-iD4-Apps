@@ -2,6 +2,11 @@
   "name": "Performance",
   "description": "Live engine speed, road speed, torque, coolant and oil temperatures.",
   "image": "docs/images/performance-boost.png",
+  "styles": [
+    { "id": "basic", "name": "Basic", "image": "docs/images/performance-boost.png" },
+    { "id": "gauges", "name": "M Gauges", "image": "docs/images/performance-gauges.png" },
+    { "id": "bars", "name": "M Bars", "image": "docs/images/performance-bars.png" }
+  ],
   "order": 2,
   "license": "GPL-3.0-only",
   "installer": "installer/descriptor.js",

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // select installed glyphs, blades and numbers for the design with two dials
-#ifndef APPS_BOOST_SPORT_PAGE_MODELS_HPP
-#define APPS_BOOST_SPORT_PAGE_MODELS_HPP
+#ifndef APPS_BOOST_SPORT_GAUGES_GAUGES_HPP
+#define APPS_BOOST_SPORT_GAUGES_GAUGES_HPP
 #include "apps/boost-sport/ranges.hpp"
 #include "platform/sport-page/convert.hpp"
 #include "platform/sport-page/dial.hpp"

@@ -38,11 +38,11 @@ static void faultsAreBounded() {
         bmw::dispatch();
         bmw::sample(1234);
         bmw::dispatch();
-        assert(bmw::models[55] == 55134);
+        assert(bmw::models[35] == 55005);
         bmw::rejected = 1;
         bmw::sample(1235);
         bmw::dispatch();
-        assert(bmw::models[57] == 55140 && !present(RAM3_SPORT_WANT));
+        assert(bmw::models[32] == 55011 && !present(RAM3_SPORT_WANT));
         bmw::setFocus(false);
     }
     bmw::setFocus(true);
@@ -110,28 +110,28 @@ static void retainedImages() {
     bmw::sample(1234);
     bmw::sample(100, true);
     bmw::dispatch();
-    assert(bmw::models[66] == 55146);
+    assert(bmw::models[38] == 55018);
     bmw::setFocus(false);
     assert(!rename(files.library, "held"));
     bmw::setFocus(true);
     for (int i = 0; i < 3; ++i) bmw::dispatch();
-    assert(bmw::models[66] == 55146);  // without the guard no model is written
+    assert(bmw::models[38] == 55018);  // without the guard no model is written
     bmw::setFocus(false);
     assert(!rename("held", files.library));
     assert(!mkdir("active.tmp", 0755));
     bmw::setFocus(true);
     bmw::dispatch();
-    assert(!present("active") && bmw::models[66] == 55146);
+    assert(!present("active") && bmw::models[38] == 55018);
     assert(!rmdir("active.tmp"));
     bmw::dispatch();
-    assert(bmw::models[67] == 55155 && present("active"));
+    assert(bmw::models[36] == 55027 && present("active"));
     bmw::sample(1234);
     bmw::sample(100, true);
     bmw::dispatch();
-    bmw::rejectModel = 52;
+    bmw::rejectModel = 32;
     bmw::sample(2222);
     bmw::dispatch();
-    assert(bmw::models[67] == 55155 && bmw::models[66] == 55156);
+    assert(bmw::models[36] == 55027 && bmw::models[38] == 55028);
     unsigned calls = bmw::calls;
     bmw::dispatch();
     bmw::dispatch();

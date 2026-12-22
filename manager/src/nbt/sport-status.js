@@ -26,7 +26,8 @@ function sportStatus(paths, channels = null) {
     const proven = installed && flags.armed && flags.proven && !flags.disabled && !interrupted;
     const tables = channels && installed ? await nbt.readChannels() : null;
     const dids = installed ? { ...tables, units: await nbt.readUnits() } : null;
-    return { installed, flags, proven, ...(dids && { dids }) };
+    const style = installed ? await nbt.readStyle() : null;
+    return { installed, flags, proven, ...(dids && { dids }), ...(style && { style }) };
   }
 
   async function uninstall(nbt, log = console.log) {
@@ -57,6 +58,19 @@ async function stageSport(paths, loadPayload, source, target) {
   await fs.writeFile(join(target, 'symbols.txt'), symbols);
 }
 
+// stage.js of each app: every style in app.json
+function stageBuild(id, paths, loadPayload) {
+  const build = join(__dirname, '../../../build');
+  const target = join(build, 'payload', id);
+  const { styles = [{}] } = require(join(build, '../apps', id, 'app.json'));
+  Promise.all(styles.map(({ id: style }, index) => stageSport(paths, loadPayload,
+    join(build, id, index ? 'page-' + style : 'page', 'payload'), index ? join(target, style) : target)))
+    .then(() => console.log('Staged ' + target)).catch(error => {
+      console.error(error.message);
+      process.exitCode = 1;
+    });
+}
+
 // what the Apps Manager calls for an app with a Sport page
 function sportDescriptor(paths, loadPayload, validatePayload, channels = null) {
   const SportRemote = sportRemote(paths, validatePayload, channels);
@@ -74,4 +88,4 @@ function sportDescriptor(paths, loadPayload, validatePayload, channels = null) {
   };
 }
 
-module.exports = { sportDescriptor, sportStatus, stageSport };
+module.exports = { sportDescriptor, sportStatus, stageBuild, stageSport };

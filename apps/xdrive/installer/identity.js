@@ -5,7 +5,7 @@ const paths = require('./paths');
 
 const page = ['<pluginApps>', 'text="xDrive"', '<imageIdModel id="200" imageId="55000"',
   '<image id="300" model="200">', '</pluginApps>'];
-const ranges = () => [[55000, 55002]];
-const validateIdentity = sportIdentity(paths, { label: 'an xDrive', etch: '227', page, menu: 'xDrive', ranges });
+const styles = { basic: { marks: [], ranges: [[55000, 55002]] } };
+const validateIdentity = sportIdentity(paths, { label: 'an xDrive', etch: '227', page, menu: 'xDrive', styles });
 
 module.exports = { validateIdentity };

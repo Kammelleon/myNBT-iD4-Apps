@@ -100,6 +100,14 @@ async function screenshots() {
     await evaluate("document.querySelector('.app-card[data-id=boost-and-torque]').click()");
     await until("!document.querySelector('#app').hidden && document.querySelector('#app-image').naturalWidth > 0");
     await save('disconnected');
+    const style = async id => {
+      await evaluate(`document.querySelector('#style-list input[value=${id}]').click()`);
+      await until(`document.querySelector('#app-image').src === document.querySelector('.style-card:has(input[value=${id}]) img').src ` +
+        "&& document.querySelector('#app-image').complete");
+    };
+    await style('bars');
+    await save('style-bars');
+    await style('basic');
     await evaluate("(() => { const row = document.querySelector('#actions .buttons'); const box = document.querySelector('#update').getBoundingClientRect(); " +
       "row.dispatchEvent(new PointerEvent('pointermove', { clientX: box.left + 40, clientY: box.top + 18, bubbles: true })); })()");
     await save('disconnected-pointer');
@@ -131,6 +139,12 @@ async function screenshots() {
 
     await until("document.querySelector('#message strong').textContent === 'Installed'");
     await save('installed');
+    await style('bars');
+    await until("document.querySelector('#install').textContent === 'Change style'");
+    await save('style-change');
+    await evaluate(installButton + '.click()');
+    await until("document.querySelector('#message strong').textContent === 'Installed' && !document.querySelector('.style-card:has(input[value=bars]) .badge').hidden");
+    await save('style-changed');
     await evaluate("document.querySelector('#tools').open = true; document.querySelector('#tools').scrollIntoView()");
     await save('tools');
     await evaluate("document.querySelector('#tools').open = false; window.scrollTo(0, 0)");

@@ -13,6 +13,7 @@
   <script defer src="release-state.js"></script>
   <script defer src="releases.js"></script>
   <script defer src="slots.js"></script>
+  <script defer src="styles.js"></script>
   <script defer src="manager-update.js"></script>
   <script defer src="app.js"></script>
 </head>
@@ -109,6 +110,11 @@
         <p class="engine-warning" id="engine-warning" hidden></p>
       </header>
       <img class="preview" id="app-image" alt="">
+      <fieldset class="styles" id="styles" hidden>
+        <legend>Style</legend>
+        <p id="style-note" role="status"></p>
+        <div id="style-list"></div>
+      </fieldset>
 
       <section class="card" id="actions" aria-label="Install">
         <section class="releases" id="releases" aria-labelledby="releases-title" hidden>

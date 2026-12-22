@@ -17,7 +17,7 @@ class Panel(SportPanel):
     def __init__(self):
         super().__init__(HERE.parent / "page/template.xml")
 
-    # both rows of a centered number, as page/models.hpp fills them; the page sends only what differs from an empty
+    # both rows of a centered number, as gauges.hpp fills them; the page sends only what differs from an empty
     # page, so the installed images are those of a missing reading: a dash in the middle of the odd row
     def number(self, model, base, cells, size, x, baseline):
         height = self.images[base].height

@@ -5,6 +5,7 @@ const { createHash } = require('node:crypto');
 const fs = require('node:fs/promises');
 const { join, resolve } = require('node:path');
 const { discoverApps } = require('#main/apps');
+const { styleFolder } = require('#nbt/style-choice');
 const { FILE: DATES, fromGit } = require('#main/app-dates');
 
 const root = resolve(__dirname, '../..');
@@ -43,7 +44,10 @@ async function validate(apps, folder, commit) {
   const bundles = {};
   for (const [id, app] of staged) {
     const directory = join(folder, id);
-    await app.loadPayload(directory, true);
+    for (const { id: style } of app.styles ?? [{}]) {
+      const pack = await app.loadPayload(styleFolder(app, directory, style), true);
+      if (app.styles && pack.style !== style) throw new Error(id + ': the files of ' + style + ' are of another style');
+    }
     bundles[id] = { revision: commit, sha256: await digest(directory) };
   }
   return bundles;

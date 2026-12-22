@@ -8,7 +8,7 @@ from slanted import caption, flat, hairline, stripes, write
 RPM_LIMITS = (6000, 7000, 8000, 9000)
 NM_STEPS = {500: 100, 600: 100, 640: 80, 700: 100, 750: 150, 800: 100, 900: 100, 1000: 200}
 LB_FT = 0.737562
-# speed and temperature units of the backdrops, in page/models.hpp order
+# speed and temperature units of the backdrops, in gauges.hpp order
 LOOKS = (("KM/H", "°C"), ("MPH", "°C"), ("KM/H", "°F"), ("MPH", "°F"))
 
 SIZE, TOP = 320, 26

@@ -9,7 +9,7 @@ const validatePayload = (files, providers) => validateSportPayload(paths, files,
 
 async function loadPayload(directory, install = false) {
   const payload = await loadPage(paths, directory, install);
-  if (install) validatePayload(payload.files, payload.providers);
+  if (install) payload.style = validatePayload(payload.files, payload.providers);
   return payload;
 }
 

@@ -3,9 +3,10 @@ const { pagePaths } = require('#nbt/page-paths');
 const SPEED = 'speed';
 const { DIDS } = require('./dids');
 const { UNITS } = require('#nbt/units-setting');
+const { STYLE } = require('#nbt/style-choice');
 const READER = 'nbt_boost';
 const page = pagePaths('BoostAndTorque', 'boost-and-torque', {
-  settings: [SPEED, DIDS, UNITS], programs: [READER],
+  settings: [SPEED, DIDS, UNITS, STYLE], programs: [READER],
 });
 const PROOFS = ['proven', 'proven.tmp', 'drawing', 'drawing.tmp', 'displayed'];
 page.FLAGS.push('proven');
@@ -22,4 +23,4 @@ function readerCommand(seconds) {
     "' && LD_LIBRARY_PATH=/opt/sys/lib:/lib:/usr/lib '" + READER_RUN + "' " + args + ' 2>&1';
 }
 
-module.exports = { ...page, PROOFS, STOP, READER, READER_RUN, READER_SECONDS, RECORDS, SPEED, UNITS, readerCommand };
+module.exports = { ...page, PROOFS, STOP, READER, READER_RUN, READER_SECONDS, RECORDS, SPEED, UNITS, STYLE, readerCommand };
