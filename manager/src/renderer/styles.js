@@ -80,7 +80,7 @@
     }
     byId('style-note').textContent = differs(app, state) ?
       'The NBT has ' + now.name + '. Press Change style to install ' + style.name + ' in its place.' :
-      'The preview shows the style that gets installed. To change it later, install the app again.';
+      'To change it later, install the app again.';
   }
 
   window.styles = {
