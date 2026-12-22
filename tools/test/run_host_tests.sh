@@ -13,10 +13,19 @@ P="$ROOT/apps/boost-and-torque"
 
 run() { echo "== $1"; "./$1"; }
 
-for t in test_dial_values_host test_shown_dials_host test_startup_guard_host test_torque_host test_units_host; do
+for t in test_dial_values_host test_shown_dials_host test_startup_guard_host test_torque_host; do
     g++ -std=c++03 $F -pthread "$P/page/$t.cpp" -o "$t"
     run "$t"
 done
+for style in basic gauges bars; do
+    g++ -std=c++03 $F "$P/$style/test_${style}_host.cpp" -o "boost_$style"
+    run "boost_$style"
+    flag=$(echo "$style" | tr 'a-z' 'A-Z')
+    g++ -std=c++03 $F "-DSTYLE_$flag" "$P/page/test_units_host.cpp" -o boost_units
+    run boost_units
+done
+g++ -std=c++03 $F -DSTYLE_BARS "$P/page/test_bar_records_host.cpp" -o boost_bar_records
+run boost_bar_records
 for t in test_pending_request_host test_read_schedule_host test_engine_profile_host; do
     g++ -std=c++11 $F "$P/reader/$t.cpp" -o "$t"
     run "$t"
@@ -38,7 +47,7 @@ done
 g++ -std=c++11 $F -I"$ROOT/platform/most-dsi" "$ROOT/platform/sport-reader/test_channels_host.cpp" -o test_channels_host
 run test_channels_host
 for t in test_dids_host test_values_host test_poll_host test_value_host test_feeds_host test_mixed_host \
-         test_units_host; do
+         test_units_host test_native_host; do
     channels=4
     case "$t" in
         test_dids_host) channels=16 ;;
@@ -48,10 +57,14 @@ for t in test_dids_host test_values_host test_poll_host test_value_host test_fee
     run "$t"
 done
 for t in page/test_scales_host page/test_lifecycle_host page/test_faults_host \
-         page/test_session_host page/test_display_host; do
+         page/test_session_host; do
     g++ -std=c++11 $F -pthread -I"$ROOT/platform/most-dsi" "$SPORT/$t.cpp" -o sport_test
     echo "$t"
     run sport_test
+done
+for t in basic/test_basic_host gauges/test_gauges_host bars/test_bars_host classic/test_classic_host; do
+    g++ -std=c++11 $F "$SPORT/$t.cpp" -o sport_look
+    run sport_look
 done
 TIMER="$ROOT/apps/acceleration-timer"
 gcc -std=c99 $F -c "$TIMER/acceleration/acceleration.c" "$TIMER/acceleration/view.c" "$TIMER/acceleration/finish.c"
@@ -59,21 +72,29 @@ gcc -std=c99 $F "$TIMER/acceleration/test_logic.c" acceleration.o view.o finish.
 run test_acceleration </dev/null
 gcc -std=c99 $F "$TIMER/acceleration/test_imperial.c" acceleration.o view.o finish.o -o test_imperial
 run test_imperial
-for t in page/test_timer_host page/test_page_host; do
+for t in page/test_page_host basic/test_basic_host gauges/test_gauges_host bars/test_bars_host \
+         classic/test_classic_host; do
     g++ -std=c++11 $F -pthread "$TIMER/$t.cpp" acceleration.o view.o finish.o -o timer_test
     echo "$t"
     run timer_test
 done
-g++ -std=c++11 $F -pthread "$ROOT/apps/trip-and-fuel/page/test_trip_host.cpp" -o trip_test
-run trip_test
-g++ -std=c++11 $F -pthread "$ROOT/apps/trip-and-fuel/page/test_units_host.cpp" -o trip_units_test
-run trip_units_test
-g++ -std=c++11 $F "$ROOT/apps/trip-and-fuel/page/test_distance_host.cpp" -o distance_test
-run distance_test
-g++ -std=c++11 $F -pthread "$ROOT/apps/trip-and-fuel/page/test_window_host.cpp" -o window_test
-run window_test
-g++ -std=c++11 $F -pthread "$ROOT/apps/g-force/page/test_force_host.cpp" -o test_force_host
-run test_force_host
+for style in BASIC GAUGES BARS CLASSIC; do
+    g++ -std=c++11 $F -pthread -DSTYLE_$style "$TIMER/page/test_units_host.cpp" \
+        acceleration.o view.o finish.o -o timer_units
+    run timer_units
+done
+TRIP="$ROOT/apps/trip-and-fuel"
+for t in page/test_trip_host page/test_distance_host page/test_window_host \
+         basic/test_basic_host gauges/test_gauges_host bars/test_bars_host; do
+    g++ -std=c++11 $F -pthread "$TRIP/$t.cpp" -o trip_test
+    echo "$t"
+    run trip_test
+done
+for t in page/test_force_host basic/test_basic_host gauges/test_gauges_host; do
+    g++ -std=c++11 $F -pthread "$ROOT/apps/g-force/$t.cpp" -o force_test
+    echo "$t"
+    run force_test
+done
 HEALTH="$ROOT/apps/tuning-health"
 gcc -std=c99 $F -c "$HEALTH/health/health.c" "$HEALTH/health/reading.c"
 gcc -std=c99 $F "$HEALTH/health/test_logic.c" health.o reading.o -o test_health
@@ -82,15 +103,22 @@ DIDS=-DSPORT_PAGE_CHANNELS=sport::channelCount
 g++ -std=c++11 $F -pthread $DIDS "$HEALTH/page/test_health_host.cpp" "$HEALTH/reader/files.cpp" \
     health.o reading.o -o health_test
 run health_test
-g++ -std=c++11 $F -pthread $DIDS "$HEALTH/page/test_units_host.cpp" "$HEALTH/reader/files.cpp" \
-    health.o reading.o -o health_units
-run health_units
+for style in basic gauges bars classic; do
+    flag=$(echo "$style" | tr 'a-z' 'A-Z')
+    g++ -std=c++11 $F -DSTYLE_$flag "$HEALTH/$style/test_${style}_host.cpp" health.o reading.o -o health_style
+    run health_style
+done
 g++ -std=c++11 $F -pthread $DIDS "$HEALTH/page/test_channels_host.cpp" "$HEALTH/reader/files.cpp" \
     health.o reading.o -o health_channels
 run health_channels
 TEMPS="$ROOT/apps/engine-temperatures"
 g++ -std=c++11 $F -pthread $DIDS "$TEMPS/page/test_temperatures_host.cpp" "$TEMPS/reader/files.cpp" -o test_temperatures
 run test_temperatures
+for style in basic gauges bars classic; do
+    flag=$(echo "$style" | tr 'a-z' 'A-Z')
+    g++ -std=c++11 $F -DSTYLE_$flag "$TEMPS/$style/test_${style}_host.cpp" -o temps_style
+    run temps_style
+done
 g++ -std=c++11 $F -pthread $DIDS "$TEMPS/page/test_fahrenheit_host.cpp" "$TEMPS/reader/files.cpp" -o test_fahrenheit
 run test_fahrenheit
 g++ -std=c++11 $F -pthread $DIDS "$TEMPS/page/test_channels_host.cpp" "$TEMPS/reader/files.cpp" -o temps_channels

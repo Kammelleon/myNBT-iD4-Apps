@@ -28,10 +28,11 @@ async function setup(t) {
   await fs.writeFile(join(root, 'BoostSport_ALL_Texts.zip'), zip({ 'de.txt': '100000=de\n1=Performance\n2=Performance Dashboard\n' }));
   await fs.copyFile(join(page, MANIFEST), join(root, MANIFEST));
   await fs.writeFile(join(root, 'BoostSport.xml'), '<pluginApps><pluginApp text="Performance">' +
-    '<imageIdModel id="31" imageId="55000"/><image id="131" model="31"></image></pluginApp></pluginApps>');
+    '<imageIdModel id="31" imageId="55000"/><image id="131" model="31"></image>' +
+    '<imageIdModel id="33" imageId="55010"/><imageIdModel id="85" imageId="55186"/></pluginApp></pluginApps>');
   const images = {};
-  for (const [base, count] of [[55000, 37], [55040, 15], [55100, 26], [55130, 21],
-    [55160, 12], [55200, 162], [55400, 162]]) {
+  for (const [base, count] of [[55000, 8], [55010, 64], [55100, 22], [55130, 12],
+    [55145, 12], [55160, 12], [55175, 12], [55190, 12]]) {
     for (let i = 0; i < count; ++i) images[(base+i) + '.png'] = Buffer.from('89504e470d0a1a0a', 'hex');
   }
   await fs.writeFile(join(root, IMAGES), zip(images));
@@ -94,12 +95,13 @@ test('another app\'s library and damaged descriptors are refused before any comm
     edited(MANIFEST, 'libBoostSport.so', 'libBoostAndTorque.so'),
     ['BoostSport.xml', Buffer.from('<')],
     edited('BoostSport.xml', '<image id="131" model="31">', '<image id="131" model="32">'),
+    edited('BoostSport.xml', '<imageIdModel id="33" imageId="55010"', '<imageIdModel id="33" imageId="55012"'),
     ...[
       '<hmiAction id="2" targetModel="31"/>', '<toolbarHmiState id="10" textModel="31"/>',
       '<popupHmiState id="11" textModel="31"/>',
       '</wrong>', '<image id="131" model="31"/>', '<imageIdModel id="31" imageId="55000"/>',
-      '<image id="155" model="32"/>', '<image id="155" model="31" model="31"/>',
-      '<button id="101" imageModel="32"/>', '<!--' + 'x'.repeat(100000) + '-->',
+      '<image id="155" model="34"/>', '<image id="155" model="31" model="31"/>',
+      '<button id="101" imageModel="34"/>', '<!--' + 'x'.repeat(100000) + '-->',
       Array.from({ length: 240 }, (_, i) => '<image id="' + (500+i) + '" model="31"/>').join(''),
       Array.from({ length: 240 }, (_, i) => '<raIntModel id="' + (500+i) + '" value="0"/>').join(''),
     ].map(extra => edited('BoostSport.xml', '</pluginApp>', extra + '</pluginApp>')),

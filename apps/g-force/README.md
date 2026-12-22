@@ -5,15 +5,18 @@
 
 Open **Vehicle information → G-Force**. The flag asks for fresh readings. Back returns to Vehicle information.
 
-![G-Force in QEMU with simulated CDS readings](../../docs/images/g-force.png)
+Choose [Basic](basic) (the default) or [M Gauges](gauges) in Apps Manager. Each style has its own package.
+Basic shows the two axes on four segmented bars and names the direction beside each reading.
+Both styles use g, percent and degrees in every unit mode.
 
-The cross shows lateral motion on the horizontal axis and braking above acceleration on the vertical axis.
-Each arm has 20 segments up to 1.20 g. The last four are red. The rings mark 0.5 and 1.0 g.
-The digits show magnitude in g, with a direction label outside a ±0.02 g neutral band.
-**Peak this drive** keeps the highest accepted magnitude in each direction while the plugin stays loaded.
+In M Gauges the dot moves right with positive lateral force and up under braking. Acceleration moves it down.
+The rings mark 0.5 and 1.0 g. Beyond 1.20 g the dot stays at the edge and the digits keep counting.
+A white blade and seven colored blades on either side point along the force outside the ±0.02 g neutral band.
+Both axes must be present for the dot and blades. The digits show each magnitude independently.
+**Peak** keeps the highest accepted magnitude to the left (L), right (R), under acceleration (A) and braking (B).
 Peaks at or above 1 g appear in red. Leaving the page stops sampling and preserves the peaks.
 Reopening clears live readings. Each direction shows a dash until it has a peak.
-With iDrive's split screen on, the cross, both readings and the peaks stay. Throttle, steering and brake are hidden.
+With iDrive's split screen on, the dial, both readings and the peaks stay. Throttle, steering and brake are hidden.
 
 The [Sport page](../../platform/sport-page/README.md) subscribes on a focused tick after its three-second
 startup delay. G-Force requests 100 ms changes and polls after 500 ms of silence on the shared 150 ms tick.
@@ -56,13 +59,15 @@ From the repository root with QNX SDP 6.5, the Classic libraries in `local/hmi-l
 
 ```sh
 python -B apps/g-force/build.py
-python -B apps/g-force/panel/test_panel.py
+python -B apps/g-force/build.py --style gauges
+python -B apps/g-force/basic/test_panel.py
+python -B apps/g-force/gauges/test_panel.py
 node apps/g-force/installer/stage.js
 node tools/test/sport_package.js g-force
 npm test
 ```
 
 The host suite in `tools/test/run_host_tests.sh` checks parsing, ranges, expiry, peaks, image selection and
-reader isolation. The panel test inspects every bar level and the installed description.
+reader isolation. The panel tests check the installed descriptions and images for both styles.
 Use [Apps Manager](../../manager/README.md) with `build/payload/g-force`.
 See [LICENSE.md](LICENSE.md) for the font license and the noncommercial restriction on the packaged reader.

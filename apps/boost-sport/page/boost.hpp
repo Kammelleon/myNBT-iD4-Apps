@@ -2,23 +2,22 @@
 // the Boost screen: engine speed, road speed, torque and both temperatures on installed scales
 #ifndef APPS_BOOST_SPORT_PAGE_BOOST_HPP
 #define APPS_BOOST_SPORT_PAGE_BOOST_HPP
-#include "apps/boost-sport/page/models.hpp"
+#include "apps/boost-sport/style.hpp"
 #include "apps/boost-sport/page/scales.hpp"
 #include "platform/sport-page/sport-page.hpp"
+#include "platform/sport-page/styled_screen.hpp"
 
 #include "apps/boost-sport/home.h"
 
 namespace sport_page {
-class Boost : public Screen {
+class Boost : public StyledScreen<Models> {
 public:
     Boost() : units_(units::metric_units()) { scales_.select(8000, 700); }
-    unsigned first() const { return Models::start; }
     bool dmeFallback() const { return true; }
-    unsigned count() const { return sizeof(Models().ids) / sizeof(unsigned); }
     void select(const SportData& data, unsigned* ids) {
         Models target;
         target.select(data, scales_, units_);
-        copy(target, ids);
+        show(target, ids);
     }
     void blank(unsigned* ids) { select(SportData(), ids); }
     void enter() { configure(); }

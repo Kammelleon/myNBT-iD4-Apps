@@ -88,6 +88,48 @@ bool Page::apply(const unsigned* target, bool clearing) {
             accepted = false;
         }
     }
+    return applyNative(clearing, accepted);
+}
+
+// a label or tick that iDrive draws itself; the call lets go of the lock as an image does
+template<class Value> bool Page::native(unsigned model, const Value& value, const char* name) {
+    imagePending_ = hasImage_ = true;
+    pthread_mutex_unlock(&lock_);
+    watch_.call(name, model);
+    const bool ok = updateModel(model, value);
+    watch_.updated(ok);
+    pthread_mutex_lock(&lock_);
+    imagePending_ = false;
+    return ok;
+}
+
+// after a model call: false ends apply() with result as its answer
+bool Page::next(bool ok, bool clearing, bool& accepted, bool& result) {
+    result = !started_ || clearing || ok;
+    if (!started_) finishDrawing();
+    if (!started_ || (!ok && !clearing)) return false;
+    accepted = accepted && ok;
+    return true;
+}
+
+bool Page::applyNative(bool clearing, bool accepted) {
+    bool result = true;
+    for (unsigned i = 0; i < screen_.texts() && i < max_texts; ++i) {
+        char text[text_size];
+        snprintf(text, sizeof text, "%s", screen_.text(i));
+        if (sent_[i] && !strcmp(texts_[i], text)) continue;
+        const bool ok = native(screen_.firstText() + i, static_cast<const char*>(text), "text");
+        sent_[i] = ok;
+        if (ok) memcpy(texts_[i], text, sizeof text);
+        if (!next(ok, clearing, accepted, result)) return result;
+    }
+    for (unsigned i = 0; i < screen_.ticks() && i < max_ticks; ++i) {
+        const bool on = screen_.tick(i);
+        if (ticks_[i] == (on ? 2 : 1)) continue;
+        const bool ok = native(screen_.firstTick() + i, on, "tick");
+        ticks_[i] = ok ? (on ? 2 : 1) : 0;
+        if (!next(ok, clearing, accepted, result)) return result;
+    }
     return accepted;
 }
 

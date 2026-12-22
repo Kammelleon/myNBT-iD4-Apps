@@ -9,7 +9,7 @@ const { BoostAndTorqueNbt } = require('#boost/remote');
 const { STOP, PROOFS, managedPath } = require('#boost/paths');
 const app = require('#boost/descriptor');
 const { FakeHeadUnit } = require('#tools/fake-head-unit');
-const { fakePayload } = require('#tools/fake-payload');
+const { boostPayload } = require('./payload');
 
 test('disarm requires the RAM stop marker and replacement clears first display proofs', async t => {
   const root = await fs.mkdtemp(join(tmpdir(), 'boost-install-'));
@@ -17,7 +17,7 @@ test('disarm requires the RAM stop marker and replacement clears first display p
   const fake = new FakeHeadUnit(join(root, 'unit'));
   const nbt = new BoostAndTorqueNbt(fake);
   await fake.seed();
-  await fakePayload(join(root, 'payload'));
+  await boostPayload(join(root, 'payload'));
   const { providers, files } = await app.loadPayload(join(root, 'payload'), true);
   const install = () => app.install(nbt, providers, files, () => {});
   const stop = fake.path(STOP);

@@ -75,8 +75,8 @@ function validDescription(data, menu) {
 }
 
 // label: the app's name with its article, for errors; etch: its connector id; page: marks of its description;
-// menu: its first text; ranges: description -> the image ID ranges it installs
-function sportIdentity({ LIBRARY, MANIFEST, NAME, PREFIX }, { label, etch, page, menu, ranges }) {
+// menu: its first text; styles: per look the marks and the image ID ranges of its description, the most special first
+function sportIdentity({ LIBRARY, MANIFEST, NAME, PREFIX }, { label, etch, page, menu, styles }) {
   const XML = NAME + '.xml';
   const TEXTS = NAME + '_ALL_Texts.zip';
   const IMAGES = NAME + '_ALL_Images.zip';
@@ -128,8 +128,11 @@ function sportIdentity({ LIBRARY, MANIFEST, NAME, PREFIX }, { label, etch, page,
     if (!validDescription(files[XML], menu)) refuse(XML);
     const description = visible(files[XML]);
     if (page.some(mark => !description.includes(mark))) refuse(XML);
+    const style = Object.keys(styles).find(name => styles[name].marks.every(mark => description.includes(mark)));
+    if (!style) refuse(XML);
     validateTexts(files[TEXTS]);
-    validateImages(files[IMAGES], ranges(description));
+    validateImages(files[IMAGES], styles[style].ranges);
+    return style;
   };
 }
 

@@ -61,6 +61,9 @@ private:
     void finishDrawing();
     void startVisit(uint64_t);
     bool apply(const unsigned*, bool clearing = false);
+    bool applyNative(bool clearing, bool accepted);
+    template<class Value> bool native(unsigned model, const Value& value, const char* name);
+    bool next(bool ok, bool clearing, bool& accepted, bool& result);
     bool blank();
     void expireGet(unsigned, uint64_t);
     void reportGap(Subscription&, uint64_t);
@@ -98,6 +101,10 @@ private:
     const bool timing_;
     const unsigned readings_;
     unsigned images_[max_images];
+    // what iDrive accepted last: a text, and a tick as 0 unknown, 1 off or 2 on
+    char texts_[max_texts][text_size];
+    bool sent_[max_texts];
+    unsigned char ticks_[max_ticks];
     unsigned seen_, timer_, queued_, live_, blankTries_, guardTries_;
     unsigned faults_, readerStarts_, proofTries_, proofAsks_;
     unsigned visits_, valid_, changes_, asks_, timeouts_;

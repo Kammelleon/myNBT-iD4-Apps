@@ -93,6 +93,13 @@ class PageRemote {
     return match && match[3] === path ? { crc: Number(match[1]), size: Number(match[2]) } : null;
   }
 
+  // a small setting in the app's folder; a link in its place is not followed
+  async readSetting(name) {
+    const path = this.paths.managedPath(name);
+    const linked = await this.exists(path, '-L');
+    return linked || !await this.exists(path, '-f') ? null : this.readLog(path);
+  }
+
   async readLog(path = this.paths.LOG) {
     const { code, stdout } = await this.run("cat '" + path + "'", { check: false });
     return code === 0 ? stdout : null;

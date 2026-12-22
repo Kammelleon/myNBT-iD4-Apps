@@ -1,7 +1,13 @@
 {
   "name": "Acceleration Timer",
-  "description": "0–100, 100–200 and 80–120 km/h times with last and best results.",
+  "description": "0–100, 100–200 and 80–120 km/h or 0–60, 60–130 mph and ¼ mile times with last and best results.",
   "image": "docs/images/acceleration-timer.png",
+  "styles": [
+    { "id": "basic", "name": "Basic", "image": "docs/images/acceleration-timer.png" },
+    { "id": "gauges", "name": "M Gauges", "image": "docs/images/acceleration-timer-gauges.png" },
+    { "id": "bars", "name": "M Bars", "image": "docs/images/acceleration-timer-bars.png" },
+    { "id": "classic", "name": "Classic", "image": "docs/images/acceleration-timer-classic.png" }
+  ],
   "order": 3,
   "license": "GPL-3.0-only",
   "installer": "installer/descriptor.js",

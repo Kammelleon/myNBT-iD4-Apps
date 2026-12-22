@@ -17,12 +17,12 @@ function validateScales(files) {
 
 function validatePayload(files, providers) {
   validateScales(files);
-  validateSportPayload(paths, files, providers, validateIdentity);
+  return validateSportPayload(paths, files, providers, validateIdentity);
 }
 
 async function loadPayload(directory, install = false) {
   const payload = await loadPage(paths, directory, install);
-  if (install) validatePayload(payload.files, payload.providers);
+  if (install) payload.style = validatePayload(payload.files, payload.providers);
   return payload;
 }
 

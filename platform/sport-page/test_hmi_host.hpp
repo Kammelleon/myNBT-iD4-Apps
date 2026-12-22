@@ -118,7 +118,15 @@ void PluginApp::addHandler(unsigned action, const FocusHandler& flag) {
     if (action == 21) refresh = flag;
     if (action < 1024) actions[action] = flag;
 }
-bool PluginApp::updateModel(unsigned, const char*) { return true; }
+static char texts[1024][48];
+static unsigned textCalls;
+bool PluginApp::updateModel(unsigned model, const char* text) {
+    assert(model < 1024 && strlen(text) < sizeof texts[0]);
+    ++textCalls;
+    if (model == rejectModel) return false;
+    snprintf(texts[model], sizeof texts[model], "%s", text);
+    return true;
+}
 bool PluginApp::updateModel(unsigned model, bool value) {
     if (model < 1024) ticks[model] = value;
     return true;

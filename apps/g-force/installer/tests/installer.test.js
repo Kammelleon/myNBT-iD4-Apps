@@ -21,7 +21,23 @@ const XML = 'GForce.xml';
 const library = (imports = ['app_export', 'core_export']) => Buffer.concat([elf(['pluginAppInfo'], imports),
   Buffer.from('GForce\0/fs/ram3/g-force-want\0_ZN3bmw9PluginApp11updateModelEjRKNS_7ImageIDE\0')]);
 
-async function setup(t) {
+const artwork = {
+  basic: { model: 202, image: 55022,
+    ranges: [[55000, 55212]] },
+  gauges: { model: 202, image: 55002,
+    ranges: [[55000, 55733]] },
+};
+
+function imageArchive(style) {
+  const images = {};
+  for (const [first, last] of artwork[style].ranges) {
+    for (let id = first; id <= last; ++id) images[id + '.png'] = Buffer.from('89504e470d0a1a0a', 'hex');
+  }
+  return zip(images);
+}
+
+async function setup(t, expected = 'basic') {
+  const { model, image } = artwork[expected];
   const root = await fs.mkdtemp(join(tmpdir(), 'g-force-'));
   t.after(() => fs.rm(root, { force: true, recursive: true }));
   const unit = new FakeHeadUnit(join(root, 'unit'));
@@ -29,12 +45,9 @@ async function setup(t) {
   await fs.writeFile(join(root, TEXTS), zip({ 'de.txt': '100000=de\n1=G-Force\n2=G-Force\n' }));
   await fs.copyFile(join(__dirname, '../../page', MANIFEST), join(root, MANIFEST));
   await fs.writeFile(join(root, XML), '<pluginApps><pluginApp text="G-Force">' +
-    '<imageIdModel id="200" imageId="55000"/><image id="300" model="200"></image></pluginApp></pluginApps>');
-  const images = {};
-  for (const [first, last] of [[55000, 55212]]) {
-    for (let id = first; id <= last; ++id) images[id + '.png'] = Buffer.from('89504e470d0a1a0a', 'hex');
-  }
-  await fs.writeFile(join(root, IMAGES), zip(images));
+    '<imageIdModel id="200" imageId="55000"/><image id="300" model="200"></image>' +
+    `<imageIdModel id="${model}" imageId="${image}"/></pluginApp></pluginApps>`);
+  await fs.writeFile(join(root, IMAGES), imageArchive(expected));
   await fs.writeFile(join(root, 'nbt_sport'), helper('g-force'));
   await fs.writeFile(join(root, 'nbt_log'), logger());
   await fs.writeFile(join(root, LIBRARY), library());
@@ -42,10 +55,23 @@ async function setup(t) {
   const target = join(root, 'staged');
   await stage(root, target);
   assert.deepEqual((await fs.readdir(target)).sort(), [...PAYLOAD, 'symbols.txt'].sort());
-  const { providers, files } = await app.loadPayload(target, true);
+  const { providers, files, style } = await app.loadPayload(target, true);
+  assert.equal(style, expected);
   const remote = app.remote(unit);
   const install = () => app.install(remote, providers, files, quiet);
   return { root, directory: unit.path(DIRECTORY), unit, remote, install, files };
+}
+
+for (const { id } of require('../../app.json').styles) {
+  test(`stage and install ${id} with matching artwork`, async t => {
+    const { install, files, unit } = await setup(t, id);
+    const original = files[IMAGES];
+    files[IMAGES] = imageArchive(id === 'basic' ? 'gauges' : 'basic');
+    await assert.rejects(install(), /is damaged/);
+    assert.deepEqual(unit.sent, []);
+    files[IMAGES] = original;
+    await install();
+  });
 }
 
 test('seven files in its own folder, its own reader copy and no reader launch', async t => {
@@ -69,6 +95,7 @@ test('Performance files and another app\'s reader are refused before any command
   const wrong = [
     [LIBRARY, Buffer.from(good[LIBRARY].toString('latin1').replace('g-force', 'boost-sport'), 'latin1')],
     edited(MANIFEST, '<id>224</id>', '<id>216</id>'),
+    edited(XML, 'imageId="55022"', 'imageId="0"'),
     edited(XML, 'text="G-Force"', 'text="Performance"'),
     [TEXTS, zip({ 'de.txt': '100000=de\n1=Performance\n2=Boost\n' })],
     [IMAGES, zip({ '55000.png': '' })],

@@ -8,6 +8,7 @@ const { InstallError } = require('#nbt/errors');
 const { DISCLAIMER_CHECKS, consentStore } = require('./consent');
 const { discoverApps } = require('./apps');
 const { checkPageUpdate } = require('#nbt/page-update');
+const { chosenStyle, styleFolder } = require('#nbt/style-choice');
 const { exclusive, removal } = require('#nbt/operations');
 const { restartHeadUnit } = require('#nbt/restart');
 const { identify } = require('#nbt/identify');
@@ -68,7 +69,7 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
     host: DEFAULT_HOST,
     apps: [...apps.values()].map(app => ({
       ...pick(app, ['id', 'name', 'description', 'image', 'engine', 'controlUnit', 'settingsFields', 'settingsTitle', 'settingsNote', 'payloadFolder',
-        'authors', 'project', 'updated', 'releases']),
+        'authors', 'project', 'updated', 'releases', 'styles']),
       profileChoices: choices(app),
       fileCount: typeof app.fileCount === 'function' ? app.fileCount(join(payload, app.payloadFolder ?? app.id)) : app.fileCount,
     })),
@@ -155,9 +156,16 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
     return downloads.list(app);
   }, true);
 
+  // the files of the look that the window shows, and of no other one
+  async function stylePayload(app, style) {
+    const pack = await app.loadPayload(styleFolder(app, join(payload, app.payloadFolder ?? app.id), style), true);
+    if (app.styles && pack.style !== chosenStyle(app, style)) throw new InstallError('The files are of another style.');
+    return pack;
+  }
+
   // a page comes with this build; a phone package comes from its project's releases
-  async function bundle(app, version, log, send) {
-    if (!app.releases) return app.loadPayload(join(payload, app.payloadFolder ?? app.id), true);
+  async function bundle(app, { version, style }, log, send) {
+    if (!app.releases) return stylePayload(app, style);
     send('installer:progress', { step: 'download', part: 0 });
     return downloads.load(app, version, log, part => send('installer:progress', { step: 'download', part }));
   }
@@ -281,7 +289,7 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
     return openFolder(logs);
   });
 
-  handle('installer:operate', async ({ id, operation, settings, version, slot }, { log, send }) => {
+  handle('installer:operate', async ({ id, operation, settings, version, slot, style }, { log, send }) => {
     const app = apps.get(id);
     if (!app || !transport) throw new InstallError('Connect to the head unit first.');
     const nbt = app.remote(transport);
@@ -291,11 +299,12 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
     }
     switch (operation) {
       case 'install': {
-        const { providers, files } = await bundle(app, version, log, send);
+        const { providers, files } = await bundle(app, { version, style }, log, send);
         send('installer:progress', { step: 'connect' });
         const state = await manager.write(operation, () => app.install(nbt, providers, files, log, (step, copied) =>
           send('installer:progress', { step, copied, total: files.length }),
-        app.payloadFolder === 'phone' ? { slot } : settings));
+        app.payloadFolder === 'phone' ? { slot } :
+          app.styles ? { ...settings, style: chosenStyle(app, style) } : settings));
         return withSlots(app, nbt, state, log);
       }
       case 'uninstall': {
@@ -312,7 +321,7 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
       case 'status':
         return withSlots(app, nbt, await manager.status(), log);
       case 'check-update': {
-        const pack = await bundle(app, version, log, send);
+        const pack = await bundle(app, { version, style }, log, send);
         const result = app.checkUpdate ? await app.checkUpdate(nbt, pack, log) : await checkPageUpdate(nbt, pack.files);
         log(app.name + (result.current ? ' is up to date.' : ': a different version is available.'));
         return result;

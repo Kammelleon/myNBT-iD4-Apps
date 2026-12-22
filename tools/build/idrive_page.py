@@ -19,8 +19,7 @@ LANGUAGES = "de en-UK en-US es-ES es-US fr-CA fr-FR it pt pl ru".split()
 IMAGE_LIMIT_BYTES = 900_000
 DESCRIPTION_LIMIT_BYTES = 100_000
 DESCRIPTION_LIMIT_PER_KIND = 240
-IMAGES_DRAWN_PER_PAGE = 60
-
+DRAWN_PER_PAGE = 60
 
 def build_library(args, target, sources):
     env = os.environ.copy()
@@ -38,7 +37,6 @@ def build_library(args, target, sources):
     ], env=env, check=True)
     return host / "usr/bin/ntox86-nm.exe", libs
 
-
 def write_symbols(library, nm, providers, output):
     result = subprocess.check_output([nm, "-D", "-u", library], text=True)
     imports = {line.split()[-1] for line in result.splitlines() if line.strip()}
@@ -53,7 +51,6 @@ def write_symbols(library, nm, providers, output):
         rows.append(f"{provider} {symbol}\n")
     output.write_text("".join(rows), encoding="ascii")
 
-
 def check_description(xml):
     size_bytes = xml.stat().st_size
     if size_bytes >= DESCRIPTION_LIMIT_BYTES:
@@ -65,10 +62,10 @@ def check_description(xml):
     components = sum(len(group) for group in root.iter("components"))
     models = sum(node.tag.endswith("Model") for node in root.iter())
     print(f"{xml.name}: {size_bytes:,} bytes, {components} components, {models} data models")
-    images = max(len(state.findall("components/image")) for states in root.iter("hmiStates") for state in states)
-    if images > IMAGES_DRAWN_PER_PAGE:
-        raise ValueError(f"{xml.name} places {images} images on a page. iDrive leaves out all after the "
-                         f"{IMAGES_DRAWN_PER_PAGE}th, also when some are outside the screen.")
+    placed = max(len(state.findall("components/*")) for states in root.iter("hmiStates") for state in states)
+    if placed > DRAWN_PER_PAGE:
+        raise ValueError(f"{xml.name} places {placed} images, texts and lines on a page. iDrive leaves out all after "
+                         f"the {DRAWN_PER_PAGE}th, also when some are outside the screen.")
     if max(components, models) > DESCRIPTION_LIMIT_PER_KIND:
         raise ValueError(f"{xml.name} has {components} components and {models} data models. "
                          f"iDrive descriptions may contain at most {DESCRIPTION_LIMIT_PER_KIND} of each.")
@@ -85,7 +82,6 @@ def write_texts(target, labels, description):
         for language in LANGUAGES:
             texts.writestr(language + ".txt", f"100000={language}\n" + "".join(f"{i}={t}\n" for i, t in entries.items()))
 
-
 def build_images(target, frames):
     largest = (0, "")
     with ZipFile(target, "w", ZIP_DEFLATED) as images:
@@ -101,17 +97,22 @@ def build_images(target, frames):
         raise ValueError(f"{target.name} exceeds {IMAGE_LIMIT_BYTES:,} bytes")
 
 
-def build(page, name, sources, labels, frames, layout=None, programs=None):
+def build_parser(output=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--sdp", type=Path, default=qnx.sdp_root())
     parser.add_argument("--fw", type=Path, required=True, help="directory with the two Classic HMI framework libraries")
-    parser.add_argument("--out", type=Path, required=True, help="destination directory for the standalone zip")
-    args = parser.parse_args()
+    parser.add_argument("--out", type=Path, required=output is None, default=output,
+                        help="destination directory for the standalone zip")
+    return parser
+
+
+def build(page, name, sources, labels, frames, layout=None, programs=None, args=None, flags=()):
+    args = args or build_parser().parse_args()
     args.out.mkdir(exist_ok=True, parents=True)
     with tempfile.TemporaryDirectory(dir=args.out) as temp:
         staging = Path(temp)
         library = staging / ("lib" + name + ".so")
-        nm, providers = build_library(args, library, [page / source for source in sources])
+        nm, providers = build_library(args, library, [page / source for source in sources] + list(flags))
         xml = staging / (name + ".xml")
         if layout is None:
             xml.write_bytes(with_notice(ET.parse(page / xml.name).getroot()))

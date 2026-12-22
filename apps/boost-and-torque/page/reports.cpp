@@ -6,10 +6,12 @@
 
 namespace boost_and_torque {
 void Page::Counts::record(const page_values::Changes& changed, const page_values::Changes& delivered) {
-    for (unsigned i = 0; i < page_values::dial_count; ++i) {
-        images += delivered.images[i];
-        texts += delivered.texts[i];
-        failed += changed.images[i] - delivered.images[i] + changed.texts[i] - delivered.texts[i];
+    for (unsigned i = 0; i < page_values::Display::count; ++i) {
+        if (delivered.models[i]) {
+            if (i < page_values::Display::images) ++images;
+            else ++texts;
+        }
+        if (changed.models[i] && !delivered.models[i]) ++failed;
     }
 }
 
@@ -18,9 +20,11 @@ void Page::recordDials(const page_values::Display& display, const page_values::C
     pthread_mutex_lock(&lock_);
     if (!refresh_ && !closing_) {
         retries_.record(changed, delivered, counts_.unconfirmed);
-        shown_.accept(display, delivered);
-        shown_.forget(changed, delivered);
+        shown_.record(display, changed, delivered);
         counts_.record(changed, delivered);
+    } else {
+        // the page may have been left in between: what was sent is unknown and goes out again
+        shown_.record(display, changed, page_values::Changes());
     }
     if (!page_runtime::stopped())
         drawing_.finish(!refresh_ && !closing_, shown_.complete(display), page_runtime::now_ms());
@@ -30,7 +34,7 @@ void Page::recordDials(const page_values::Display& display, const page_values::C
 void Page::reportReadings(const page_values::Display& display) {
     unsigned valid = 4;  // set once a first line was written in this visit
     for (unsigned i = 0; i < page_values::dial_count; ++i)
-        if (strcmp(display.dials[i].text, "--")) valid |= 1u << i;
+        if (display.dials[i].valid) valid |= 1u << i;
     if (valid == readings_) return;
     if (readings_ & ~valid) watch_.trouble();
     readings_ = valid;

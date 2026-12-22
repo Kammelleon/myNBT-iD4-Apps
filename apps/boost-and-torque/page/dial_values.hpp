@@ -5,17 +5,19 @@
 
 #include "apps/boost-and-torque/page/record_fields.hpp"
 #include "platform/sport-page/convert.hpp"
-#include "platform/sport-page/units.hpp"
+#include "apps/boost-and-torque/style.hpp"
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
 
 namespace page_values {
+struct Changes {
+    bool models[Display::count];
+};
+
 const unsigned live_limit_ms = 2000;
 const unsigned normal_period_ms = 150;
 const unsigned ambient_limit_ms = 15000;
-const unsigned first_image = 55000;
-enum DialId { boost, torque, dial_count };
 
 inline unsigned speed_period(const Line& line) {
     if (line.size == 2 && line.bytes[1] == '\n') {
@@ -29,33 +31,12 @@ inline int want_line(char* line, size_t size, uint64_t now_ms, unsigned period_m
     return snprintf(line, size, "%llu %u\n", static_cast<unsigned long long>(now_ms), period_ms);
 }
 
-struct Dial {
-    unsigned image;
-    char text[16];
-};
-
-struct Display {
-    Dial dials[dial_count];
-};
-
-struct Changes {
-    bool images[dial_count];
-    bool texts[dial_count];
-};
-
 inline bool fresh(uint64_t now_ms, uint64_t sample_ms, unsigned limit_ms) {
     return sample_ms <= now_ms && now_ms - sample_ms <= limit_ms;
 }
 
-inline unsigned image_for(int value, int step) {
-    if (value <= 0) return first_image;
-    if (value >= 40 * step) return first_image + 40;
-    return first_image + unsigned((value + step / 2) / step);
-}
-
-// the needle stays on the bar scale; psi changes the digits only
 inline Dial boost_dial(const Line& line, uint64_t now_ms, bool psi = false) {
-    Dial dial = {first_image, "--"};
+    Dial dial = Dial();
     Fields fields(line);
     uint64_t seq, live_ms, live, ambient_ms, ambient;
     fields.separator();
@@ -66,21 +47,16 @@ inline Dial boost_dial(const Line& line, uint64_t now_ms, bool psi = false) {
         const int boost_mbar = ((2 * int(live) - int(ambient)) * 10) / 256;
         const int magnitude_mbar = boost_mbar < 0 ? -boost_mbar : boost_mbar;
         const int hundredths_bar = (magnitude_mbar + 5) / 10;
-        dial.image = image_for(boost_mbar, 50);
-        if (psi) {
-            const int tenths = units::scaled(boost_mbar, 145038, 1000000);
-            const int size = tenths < 0 ? -tenths : tenths;
-            snprintf(dial.text, sizeof dial.text, "%s%d.%d", tenths < 0 ? "-" : "", size / 10, size % 10);
-            return dial;
-        }
-        snprintf(dial.text, sizeof dial.text, "%s%d.%02d",
-                 boost_mbar < 0 && hundredths_bar ? "-" : "", hundredths_bar / 100, hundredths_bar % 100);
+        dial.valid = true;
+        dial.lit = Display::level(boost_mbar, 2000, Display::steps);
+        dial.value = psi ? units::scaled(boost_mbar, 145038, 1000000) :
+                     boost_mbar < 0 ? -hundredths_bar : hundredths_bar;
     }
     return dial;
 }
 
 inline Dial torque_dial(const Line& line, uint64_t now_ms, bool pound_feet = false) {
-    Dial dial = {first_image, "--"};
+    Dial dial = Dial();
     Fields fields(line);
     uint64_t seq, sample_ms;
     int torque_nm;
@@ -88,18 +64,20 @@ inline Dial torque_dial(const Line& line, uint64_t now_ms, bool pound_feet = fal
     if (fields.number(seq) && fields.separator() && fields.number(sample_ms) && fields.separator() &&
         fields.integer(torque_nm) && fields.complete() && fresh(now_ms, sample_ms, live_limit_ms) &&
         torque_nm >= -999 && torque_nm <= 2000) {  // the range the Sport pages accept; FFFF is no torque
-        dial.image = image_for(torque_nm, 20);  // 40 steps to 800 Nm, past a tuned N55's peak
-        snprintf(dial.text, sizeof dial.text, "%d", pound_feet ? units::pound_feet(torque_nm) : torque_nm);
+        dial.valid = true;
+        dial.lit = Display::level(torque_nm, 800, Display::steps);
+        dial.value = pound_feet ? units::pound_feet(torque_nm) : torque_nm;
     }
     return dial;
 }
 
 inline Display select(const Line& boost_line, const Line& torque_line, uint64_t now_ms,
                       const units::Choice& shown = units::metric_units()) {
-    const Display display = {{boost_dial(boost_line, now_ms, shown.psi),
-                              torque_dial(torque_line, now_ms, shown.pound_feet)}};
+    Display display = Display();
+    display.dials[boost] = boost_dial(boost_line, now_ms, shown.psi);
+    display.dials[torque] = torque_dial(torque_line, now_ms, shown.pound_feet);
+    display.render(shown);
     return display;
 }
-
 }
 #endif

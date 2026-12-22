@@ -22,7 +22,25 @@ const XML = 'TripAndFuel.xml';
 const library = (imports = ['app_export', 'core_export']) => Buffer.concat([elf(['pluginAppInfo'], imports),
   Buffer.from('TripAndFuel\0/fs/ram3/trip-and-fuel-want\0_ZN3bmw9PluginApp11updateModelEjRKNS_7ImageIDE\0')]);
 
-async function setup(t) {
+const artwork = {
+  basic: { model: 36, image: 55094,
+    ranges: [[55000, 55998], [56000, 56082], [57000, 57032]] },
+  gauges: { model: 33, image: 55004,
+    ranges: [[55000, 55310]] },
+  bars: { model: 33, image: 55140,
+    ranges: [[55000, 55002], [55010, 55057], [55060, 55123], [55130, 55166], [55170, 55367]] },
+};
+
+function imageArchive(style) {
+  const images = {};
+  for (const [first, last] of artwork[style].ranges) {
+    for (let id = first; id <= last; ++id) images[id + '.png'] = Buffer.from('89504e470d0a1a0a', 'hex');
+  }
+  return zip(images);
+}
+
+async function setup(t, expected = 'basic') {
+  const { model, image } = artwork[expected];
   const root = await fs.mkdtemp(join(tmpdir(), 'trip-and-fuel-'));
   t.after(() => fs.rm(root, { force: true, recursive: true }));
   const unit = new FakeHeadUnit(join(root, 'unit'));
@@ -30,12 +48,9 @@ async function setup(t) {
   await fs.writeFile(join(root, TEXTS), zip({ 'de.txt': '100000=de\n1=Trip and Fuel\n2=Trip and Fuel\n' }));
   await fs.copyFile(join(__dirname, '../../page', MANIFEST), join(root, MANIFEST));
   await fs.writeFile(join(root, XML), '<pluginApps><pluginApp text="Trip and Fuel">' +
-    '<imageIdModel id="31" imageId="55000"/><image id="131" model="31"></image></pluginApp></pluginApps>');
-  const images = {};
-  for (const [first, last] of [[55000, 55998], [56000, 56082], [57000, 57028]]) {
-    for (let id = first; id <= last; ++id) images[id + '.png'] = Buffer.from('89504e470d0a1a0a', 'hex');
-  }
-  await fs.writeFile(join(root, IMAGES), zip(images));
+    '<imageIdModel id="31" imageId="55000"/><image id="131" model="31"></image>' +
+    `<imageIdModel id="${model}" imageId="${image}"/></pluginApp></pluginApps>`);
+  await fs.writeFile(join(root, IMAGES), imageArchive(expected));
   await fs.writeFile(join(root, 'nbt_sport'), helper('trip-and-fuel'));
   await fs.writeFile(join(root, 'nbt_log'), logger());
   await fs.writeFile(join(root, 'nbt_trip'), helper('', DISTANCE));
@@ -44,10 +59,23 @@ async function setup(t) {
   const target = join(root, 'staged');
   await stage(root, target);
   assert.deepEqual((await fs.readdir(target)).sort(), [...PAYLOAD, 'symbols.txt'].sort());
-  const { providers, files } = await app.loadPayload(target, true);
+  const { providers, files, style } = await app.loadPayload(target, true);
+  assert.equal(style, expected);
   const remote = app.remote(unit);
   const install = () => app.install(remote, providers, files, quiet);
   return { root, directory: unit.path(DIRECTORY), unit, remote, install, files };
+}
+
+for (const { id } of require('../../app.json').styles) {
+  test(`stage and install ${id} with matching artwork`, async t => {
+    const { install, files, unit } = await setup(t, id);
+    const original = files[IMAGES];
+    files[IMAGES] = imageArchive(id === 'basic' ? 'gauges' : 'basic');
+    await assert.rejects(install(), /is damaged/);
+    assert.deepEqual(unit.sent, []);
+    files[IMAGES] = original;
+    await install();
+  });
 }
 
 test('eight files in its own folder, its own two programs and no launch', async t => {
@@ -73,6 +101,7 @@ test('Performance files and another app\'s reader are refused before any command
   const wrong = [
     [LIBRARY, Buffer.from(good[LIBRARY].toString('latin1').replace('trip-and-fuel', 'boost-sport'), 'latin1')],
     edited(MANIFEST, '<id>223</id>', '<id>216</id>'),
+    edited(XML, 'imageId="55094"', 'imageId="0"'),
     edited(XML, 'text="Trip and Fuel"', 'text="Performance"'),
     [TEXTS, zip({ 'de.txt': '100000=de\n1=Performance\n2=Boost\n' })],
     [IMAGES, zip({ '55000.png': '' })],

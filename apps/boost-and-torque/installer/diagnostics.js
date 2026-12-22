@@ -54,7 +54,8 @@ async function status(nbt, log = console.log) {
     // pages before the proven marker told it in their log only
     proven = Boolean(flags.armed && (flags.proven || transition?.includes('proof: attempt removed')));
   }
-  return { installed, flags, speed, proven, dids };
+  const style = installed ? await nbt.readStyle() : null;
+  return { installed, flags, speed, proven, dids, ...(style && { style }) };
 }
 
 async function runReader(nbt, output, seconds, log = console.log) {
