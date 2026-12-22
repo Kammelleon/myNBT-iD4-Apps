@@ -22,6 +22,9 @@ void Page::recordDials(const page_values::Display& display, const page_values::C
         retries_.record(changed, delivered, counts_.unconfirmed);
         shown_.record(display, changed, delivered);
         counts_.record(changed, delivered);
+    } else {
+        // the page may have been left in between: what was sent is unknown and goes out again
+        shown_.record(display, changed, page_values::Changes());
     }
     if (!page_runtime::stopped())
         drawing_.finish(!refresh_ && !closing_, shown_.complete(display), page_runtime::now_ms());
