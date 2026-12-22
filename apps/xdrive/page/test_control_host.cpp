@@ -28,17 +28,17 @@ static void off() {
     page.press(SwitchButton, 22000);
     assert(page.popup() == ask_popup && !page.task(22000));
     page.press(SwitchButton, 22500);
-    expect(page, 22500, Awd, "", On, Both);
+    expect(page, 22500, "State not confirmed.", "", Neither, Dark);
     assert(page.popup() == wait_popup && !strcmp(page.text(3), "Switching xDrive off..."));
     const char* const* args = page.task(22500);
     assert(args && !strcmp(args[1], "off") && !strcmp(args[2], "27500") && !strcmp(args[3], "22500") && !args[4]);
     assert(!page.task(22600) && !page.cancelTask());
     outcome("22500", "done");
     page.taskEnded(23000, true);
-    // the wait lasts until the page has read the car again, and the page below stays as it was
-    expect(page, 23000, Awd, "", On, Both);
+    // the wait lasts until the page has read the car again, and no old state stands meanwhile
+    expect(page, 23000, "State not confirmed.", "", Neither, Dark);
     identify(page, 23100);
-    expect(page, 23200, Awd, "", On, Both);
+    expect(page, 23200, "State not confirmed.", "", Neither, Dark);
     assert(page.popup() == wait_popup);
     read(page, 23500, 0, 0xE8);
     expect(page, 23500, Rwd, "", Off, Rear);
@@ -46,11 +46,11 @@ static void off() {
     // On asks nothing, and a car that no longer answers does not hold the wait open
     page.press(OnButton, 23600);
     assert(page.popup() == wait_popup && page.task(23600));
-    expect(page, 23650, Rwd, "", Off, Rear);
+    expect(page, 23650, "State not confirmed.", "", Neither, Dark);
     assert(!strcmp(page.text(3), "Switching xDrive on..."));
     outcome("23600", "already");
     page.taskEnded(24000, true);
-    expect(page, 29900, Rwd, "", Off, Rear);
+    expect(page, 29900, "State not confirmed.", "", Neither, Dark);
     assert(page.popup() == wait_popup);
     expect(page, 30000, "No xDrive data.", "", Neither, Dark);
     assert(page.popup() == no_popup);

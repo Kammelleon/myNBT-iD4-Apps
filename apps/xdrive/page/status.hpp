@@ -13,7 +13,7 @@ extern const char* const switch_program;
 
 class XDrive : public Screen {
 public:
-    XDrive() : now_(0), entered_(0), moved_(0), moving_(false), light_(55000), text_(), tick_() {}
+    XDrive() : now_(0), entered_(0), moved_(0), moving_(false), text_(), tick_() {}
     unsigned first() const { return 200; }
     unsigned count() const { return 1; }
     unsigned firstText() const { return 220; }
@@ -121,12 +121,10 @@ private:
         text_[3] = control_.wanted() ? "Switching xDrive on..." : "Switching xDrive off...";
         text_[4] = control_.unsettled() ? "xDrive" : "xDrive not changed";
         text_[5] = control_.answer();
-        ids[0] = light_;
-        // behind the wait the page stays as it was; without it, also in the menu's preview, no old state may stand
-        const bool open = control_.open();
-        if (control_.waiting() && !open && text_[0]) return;
+        // from the decision on no old state may stand, neither below the wait nor in the menu's preview after a visit
+        const bool open = control_.waiting();
         const Drive drive = open ? unclear : data_.drive();
-        ids[0] = light_ = drive == all_wheels ? 55002 : drive == rear_wheels ? 55001 : 55000;
+        ids[0] = drive == all_wheels ? 55002 : drive == rear_wheels ? 55001 : 55000;
         text_[0] = open ? "State not confirmed." : headline(live);
         text_[1] = control_.doubt() ? "Change not confirmed." : "";
         text_[2] = brief(drive);
@@ -137,7 +135,6 @@ private:
     xdrive::Control control_;
     uint64_t now_, entered_, moved_;
     bool moving_;
-    unsigned light_;
     const char* text_[6];
     bool tick_[2];
 };
