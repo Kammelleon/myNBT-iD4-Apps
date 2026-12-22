@@ -3,13 +3,14 @@
 
 # Temperatures for NBT Classic
 
-Open **Vehicle information → Temperatures**. The flag requests fresh CDS readings. Back returns to Vehicle information.
+Open **Vehicle information → Temperatures**. The flag (not in Classic) requests fresh CDS readings. Back returns to Vehicle information.
 
-![Temperatures with simulated readings in QEMU](../../docs/images/engine-temperatures.png)
+![Temperatures with sample readings](../../docs/images/engine-temperatures.png)
 
 The [Sport page](../../platform/sport-page/README.md) updates changed images every 150 ms while focused.
-Each reading has its own validity check. A dash and an unlit bar indicate missing, invalid or expired data.
-Numbers remain visible outside the bar scale if they pass the range check. All temperatures are in °C.
+Each reading has its own validity check. A dash and an unlit gauge indicate missing, invalid or expired data.
+Numbers remain visible outside the scale if they pass the range check. Automatic follows iDrive.
+Metric shows °C and imperial shows °F.
 
 | Reading | Source | Accepted °C | Scale °C | Red from °C |
 |---|---|---|---|---|
@@ -18,19 +19,23 @@ Numbers remain visible outside the bar scale if they pass the range check. All t
 | Gearbox oil | ECU 0x18, DID DA12, signed big-endian word − 48 | −40 to 180 | 40–160 | 121 |
 | Charge air | ECU 0x12, DID 580F, byte × 0.75 − 48 | −40 to 143 | 0–90 | 65 |
 
-The left bars have 40 segments each. Blue marks the part below 79 °C. READY starts at 79 °C and TOO HOT
-starts at each row's red threshold. Charge air has 30 segments and its digits turn red at 65 °C. Each bar
-rounds to the nearest three-degree step. The segment color follows its starting temperature.
+Choose the style in Apps Manager when installing the page. **Basic** is the default. It shows segmented bars
+and a status beside each main temperature. On the full screen, WARM AFTER measures the time from the first
+warming pair of coolant and oil readings until both reach 79 °C. A missing pair resets the clock. Opening
+the page with an already warm engine leaves a dash. While gearbox oil is below 79 °C, its change per minute
+appears after 30 seconds of continuous readings.
+
+**Classic** looks built in: three factory-style gauges with iDrive's own text, and rows beside the split screen.
+**M Gauges** and **M Bars** use a 36-blade dial or bar for coolant, oil and gearbox oil.
+The number is light blue below 79 °C, white when ready and red at the threshold in the table.
+Charge air has a thin bar and turns red at 65 °C.
+The blades round to the nearest step on the Celsius scale, including when the page shows Fahrenheit.
 
 ENGINE combines coolant and oil. Either red reading takes precedence. Otherwise both readings must be present
-and both must reach 79 °C for READY. WARM AFTER measures minutes and seconds from the first observed warming
-pair to the end of warming on this visit. A missing pair resets it. Opening the page already warm leaves a
-dash, as does a duration over 99:59. This measurement starts with the observed samples, independent of ignition.
-While the gearbox is warming, a signed °C/min rate appears after 30 seconds of continuous readings. It uses
-successive sample windows of at least 30 seconds and hides rates outside ±99.9 °C/min.
+and both must reach 79 °C for READY.
 
-With iDrive's split screen on, the three bars share one scale and charge air and ENGINE stand below them. WARM AFTER
-and the gearbox rate are hidden.
+In split screen Basic and M Gauges keep charge air and ENGINE below the three main temperatures.
+M Bars shows the three main temperatures only.
 
 ## Data and verification
 
@@ -43,14 +48,16 @@ Charge air rounds to whole degrees with ties away from zero.
 
 The page asks its [reader](../../platform/sport-reader/README.md) for each missing value or one older than
 two seconds. A reply outside the plausible range leaves the value blank and is asked again after eight
-seconds, before the reader's ten-second idle exit. A value older than six seconds disappears. A refused channel stays blank for the visit.
+seconds, before the reader's ten-second idle exit. A value older than six seconds disappears. A refused channel
+stays blank for the visit.
 On entry the page clears its samples. A running reader can retain a refusal across visits.
 The reader shares the MOST lock with the other Sport readers and Boost and torque. Losing focus ends demand.
 
 Use Apps Manager to save the logs. The page log `/fs/ram3/temperatures-page.log` records CDS availability,
 reader launch failures and refusals. Per channel it records the first reply and the first rejected reply of a
 visit, then a reply only after a change of 5 °C and at least ten seconds since the last line, each with
-monotonic milliseconds, raw unsigned payload, converted °C and acceptance. Compare cold and warm samples with reference readings to check units and range.
+monotonic milliseconds, raw unsigned payload, converted °C and acceptance. Compare cold and warm samples
+with reference readings to check units and range.
 The reader log `/fs/ram3/temperatures-reader.log` records the first response per channel, width, ECU, timing
 and diagnostic errors. QEMU simulates CDS and S3 records without MOST.
 
@@ -58,16 +65,20 @@ and diagnostic errors. QEMU simulates CDS and S3 records without MOST.
 
 Use QNX SDP 6.5 for x86, the Classic libraries in `local/hmi-libs`, Python with Pillow and Node.
 
+Build all four styles before staging. The default build goes to `page` and the others to `page-<style>` under `build/engine-temperatures`.
+
 ```sh
-python -B apps/engine-temperatures/build.py
-python -B apps/engine-temperatures/panel/test_panel.py
+for style in basic gauges bars classic; do
+    python -B apps/engine-temperatures/build.py --style "$style"
+    python -B apps/engine-temperatures/"$style"/test_panel.py
+done
 node apps/engine-temperatures/installer/stage.js
 node tools/test/sport_package.js engine-temperatures
 npm test
 sh tools/test/run_host_tests.sh
 ```
 
-[Apps Manager](../../manager/README.md) stages six files from `build/payload/engine-temperatures` into
+[Apps Manager](../../manager/README.md) stages seven files from `build/payload/engine-temperatures` into
 `/var/opt/hmi/data/rw/Plugins/Temperatures`. The plugin uses Etch 225, menu weight 207 and the shared startup
 and first-display guards. The USB marker `disable_aacp.txt` blocks loading. See [LICENSE.md](LICENSE.md)
 for the reader's noncommercial terms and the Saira Condensed license.

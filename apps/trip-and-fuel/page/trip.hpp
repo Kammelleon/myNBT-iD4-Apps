@@ -3,16 +3,15 @@
 #ifndef APPS_TRIP_AND_FUEL_PAGE_TRIP_HPP
 #define APPS_TRIP_AND_FUEL_PAGE_TRIP_HPP
 #include "apps/trip-and-fuel/home.h"
-#include "apps/trip-and-fuel/page/models.hpp"
+#include "apps/trip-and-fuel/style.hpp"
 #include "platform/sport-page/sport-page.hpp"
+#include "platform/sport-page/styled_screen.hpp"
 
 namespace sport_page {
-class Trip : public Screen {
+class Trip : public StyledScreen<trip::Models> {
 public:
     Trip() : values_(), units_(units::metric_units()) {}
-    unsigned first() const { return trip::Models::start; }
     bool dmeFallback() const { return true; }
-    unsigned count() const { return trip::Models::size; }
     unsigned readings() const { return SPORT_KMH; }
     const char* program() const { return TRIP_PROGRAM; }
     const Feed* feed(unsigned i) const {
@@ -35,8 +34,8 @@ public:
         values_.distance.poll(ms);
     }
     void units(const units::Choice& choice) { units_ = choice; }
-    void select(const SportData& data, unsigned* ids) { copy(trip::Models(values_, data, units_), ids); }
-    void blank(unsigned* ids) { copy(trip::Models(trip::Values(), SportData(), units_), ids); }
+    void select(const SportData& data, unsigned* ids) { show(trip::Models(values_, data, units_), ids); }
+    void blank(unsigned* ids) { show(trip::Models(trip::Values(), SportData(), units_), ids); }
 
 private:
     trip::Values values_;

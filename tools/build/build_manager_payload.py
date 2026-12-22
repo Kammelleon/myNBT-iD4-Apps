@@ -2,6 +2,7 @@
 # build every app and stage it for the installer app: the pages, their readers, then build/payload/
 # usage: python tools/build/build_manager_payload.py [--hmi-libs local/hmi-libs]
 import argparse
+import json
 from pathlib import Path
 import shutil
 import subprocess
@@ -25,6 +26,29 @@ def stage_identify():
     shutil.copyfile(built / "nbt_identify", target / "nbt_identify")
 
 
+def styles(app):
+    info = json.loads((app / "app.json").read_text(encoding="utf-8"))
+    return [entry["id"] for entry in info.get("styles", [])]
+
+
+def stage_boost(fw):
+    reader = BUILD / "reader"
+    run(sys.executable, "-B", BOOST_AND_TORQUE / "reader/build.py", "--out", reader)
+    for index, style in enumerate(styles(BOOST_AND_TORQUE)):
+        page = BUILD / (f"page-{style}" if index else "page")
+        target = f"boost-and-torque/{style}" if index else "boost-and-torque"
+        run(sys.executable, "-B", BOOST_AND_TORQUE / "page/build.py", "--fw", fw, "--style", style, "--out", page)
+        run("node", "manager/tools/stage_payload.js", target, page, reader / "nbt_boost", reader / "nbt_log")
+
+
+def stage_sport(name, fw):
+    app = REPOSITORY / "apps" / name
+    for style in styles(app) or [None]:
+        options = ["--style", style] if style else []
+        run(sys.executable, "-B", app / "build.py", "--fw", fw, *options)
+    run("node", app / "installer/stage.js")
+
+
 def main():
     parser = argparse.ArgumentParser(description="Build the apps and stage them for the installer app.")
     parser.add_argument("--hmi-libs", type=Path, default=REPOSITORY / "local" / "hmi-libs",
@@ -34,14 +58,10 @@ def main():
     (REPOSITORY / "build" / "manager-bundles.json").unlink(missing_ok=True)
     # only what this run stages may end up in the installer
     shutil.rmtree(REPOSITORY / "build" / "payload", ignore_errors=True)
-    run(sys.executable, BOOST_AND_TORQUE / "page" / "build.py", "--fw", args.hmi_libs, "--out", BUILD / "page")
-    run(sys.executable, "-B", BOOST_AND_TORQUE / "reader" / "build.py", "--out", BUILD / "reader")
-    run("node", "manager/tools/stage_payload.js", "boost-and-torque", BUILD / "page", BUILD / "reader" / "nbt_boost",
-        BUILD / "reader" / "nbt_log")
+    stage_boost(args.hmi_libs)
     for app in ("boost-sport", "acceleration-timer", "trip-and-fuel", "g-force", "engine-temperatures",
                 "tuning-health", "xdrive"):
-        run(sys.executable, "-B", REPOSITORY / "apps" / app / "build.py", "--fw", args.hmi_libs)
-        run("node", f"apps/{app}/installer/stage.js")
+        stage_sport(app, args.hmi_libs)
     stage_identify()
     faults = REPOSITORY / "build" / "fault-codes"
     run(sys.executable, "-B", REPOSITORY / "apps/fault-codes/reader/build.py", "--out", faults / "reader")

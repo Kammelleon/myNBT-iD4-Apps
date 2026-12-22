@@ -21,17 +21,30 @@ const XML = 'Temperatures.xml';
 const library = (imports = ['app_export', 'core_export']) => Buffer.concat([elf(['pluginAppInfo'], imports),
   Buffer.from('Temperatures\0/fs/ram3/temperatures-want\0_ZN3bmw9PluginApp11updateModelEjRKNS_7ImageIDE\0')]);
 
-async function setup(t) {
+const styles = {
+  classic: { image: 55001, ranges: [[55000, 55065]] },
+  basic: { image: 55012, ranges: [[55000, 55354]] },
+  gauges: { image: 55004, ranges: [[55000, 55171]] },
+  bars: { image: 55010, ranges: [[55000, 55003], [55010, 55097], [55100, 55141], [55150, 55177]] },
+};
+
+async function setup(t, style = 'gauges') {
+  const { image, ranges } = styles[style];
   const root = await fs.mkdtemp(join(tmpdir(), 'engine-temperatures-'));
   t.after(() => fs.rm(root, { force: true, recursive: true }));
   const unit = new FakeHeadUnit(join(root, 'unit'));
   await unit.seed();
   await fs.writeFile(join(root, TEXTS), zip({ 'de.txt': '100000=de\n1=Temperatures\n2=Temperatures\n' }));
   await fs.copyFile(join(__dirname, '../../page', MANIFEST), join(root, MANIFEST));
+  const classic = style === 'classic';
+  const base = classic ? 31 : 200;
   await fs.writeFile(join(root, XML), '<pluginApps><pluginApp text="Temperatures">' +
-    '<imageIdModel id="200" imageId="55000"/><image id="300" model="200"></image></pluginApp></pluginApps>');
+    (classic ? '<hmiState id="10"/>' : '') +
+    `<imageIdModel id="${base}" imageId="55000"/>` +
+    `<imageIdModel id="${classic ? 34 : 202}" imageId="${image}"/>` +
+    `<image id="${base + 100}" model="${base}"></image></pluginApp></pluginApps>`);
   const images = {};
-  for (const [first, last] of [[55000, 55354]]) {
+  for (const [first, last] of ranges) {
     for (let id = first; id <= last; ++id) images[id + '.png'] = Buffer.from('89504e470d0a1a0a', 'hex');
   }
   await fs.writeFile(join(root, IMAGES), zip(images));
@@ -42,10 +55,26 @@ async function setup(t) {
   const target = join(root, 'staged');
   await stage(root, target);
   assert.deepEqual((await fs.readdir(target)).sort(), [...PAYLOAD, 'symbols.txt'].sort());
-  const { providers, files } = await app.loadPayload(target, true);
+  const { providers, files, style: detected } = await app.loadPayload(target, true);
+  assert.equal(detected, style);
   const remote = app.remote(unit);
   const install = settings => app.install(remote, providers, files, quiet, () => {}, settings);
   return { root, directory: unit.path(DIRECTORY), unit, remote, install, files };
+}
+
+for (const style of Object.keys(styles)) {
+  test('install and identify ' + style, async t => {
+    const { install, remote, files, unit } = await setup(t, style);
+    const xml = files[XML];
+    const other = styles[style === 'basic' ? 'bars' : 'basic'];
+    files[XML] = Buffer.from(xml.toString().replace(styles[style].image, other.image));
+    const error = style === 'classic' ? /is not a Temperatures file/ : /is damaged/;
+    await assert.rejects(install({ style }), error);
+    assert.deepEqual(unit.sent, []);
+    files[XML] = xml;
+    await install({ style });
+    assert.equal((await app.status(remote, quiet)).style, style);
+  });
 }
 
 test('seven files in its own folder, its own reader copy and no reader launch', async t => {
@@ -79,6 +108,7 @@ test('Performance files and another app\'s reader are refused before any command
     [LIBRARY, Buffer.from(good[LIBRARY].toString('latin1').replace('temperatures', 'boost-sport'), 'latin1')],
     edited(MANIFEST, '<id>225</id>', '<id>216</id>'),
     edited(XML, 'text="Temperatures"', 'text="Performance"'),
+    edited(XML, 'imageId="55004"', 'imageId="55013"'),
     [TEXTS, zip({ 'de.txt': '100000=de\n1=Performance\n2=Boost\n' })],
     [IMAGES, zip({ '55000.png': '' })],
   ];

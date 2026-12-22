@@ -6,6 +6,7 @@ const fs = require('node:fs/promises');
 const { join, resolve } = require('node:path');
 const { FakeHeadUnit } = require('#tools/fake-head-unit');
 const { discoverApps } = require('#main/apps');
+const { styleFolder } = require('#nbt/style-choice');
 const { HMI_LIBS } = require('#nbt/page-paths');
 
 const root = resolve(__dirname, '../..');
@@ -21,48 +22,58 @@ async function headUnit(directory) {
   return unit;
 }
 
-async function installed(id, unit) {
-  const app = discoverApps(root).get(id);
-  const { files, providers } = await app.loadPayload(join(root, 'build/payload', id), true);
+async function installed(app, style, unit) {
+  const folder = styleFolder(app, join(root, 'build/payload', app.id), style);
+  const { files, providers, style: found } = await app.loadPayload(folder, true);
+  if (app.styles) assert.equal(found, style, folder);
   const remote = app.remote(unit);
-  await app.install(remote, providers, files, log);
-  return { app, files, remote, paths: require(join(root, 'apps', id, 'installer/paths')) };
+  await app.install(remote, providers, files, log, undefined, { style });
+  return { app, style, files, remote, paths: require(join(root, 'apps', app.id, 'installer/paths')) };
 }
 
-async function verify(unit, { app, files, remote, paths: { DIRECTORY, PAYLOAD } }) {
+async function verify(unit, { app, style, files, remote, paths: { DIRECTORY, PAYLOAD } }) {
   const status = await app.status(remote, log);
   assert(status.installed && status.flags.armed && !status.proven);
+  if (app.styles) assert.equal(status.style, style);
   assert.equal(app.fileCount, PAYLOAD.length);
   for (const file of PAYLOAD) {
     assert.deepEqual(await fs.readFile(join(unit.path(DIRECTORY), file)), files[file]);
   }
 }
 
-async function check(ids, directory) {
+async function check(apps, index, directory) {
   const unit = await headUnit(directory);
   const remaining = [];
-  for (const id of ids) remaining.push(await installed(id, unit));
-  assert.equal(new Set(remaining.map(item => item.paths.DIRECTORY)).size, ids.length);
+  for (const app of apps) {
+    const style = app.styles?.[index]?.id ?? app.styles?.[0].id;
+    remaining.push(await installed(app, style, unit));
+  }
+  assert.equal(new Set(remaining.map(item => item.paths.DIRECTORY)).size, apps.length);
   for (const item of remaining) await verify(unit, item);
   while (remaining.length) {
-    const { app, remote, paths: { DIRECTORY, PAYLOAD } } = remaining.shift();
+    const { app, style, remote, paths: { DIRECTORY, PAYLOAD } } = remaining.shift();
     await app.uninstall(remote, log);
     assert(!(await app.status(remote, log)).installed);
     await assert.rejects(fs.stat(unit.path(DIRECTORY)), { code: 'ENOENT' });
     for (const item of remaining) await verify(unit, item);
-    console.log(app.name + ' removed after verifying ' + PAYLOAD.length + ' files, ' + remaining.length + ' intact');
+    console.log(app.name, style ?? '', 'removed after verifying', PAYLOAD.length, 'files,', remaining.length, 'intact');
   }
 }
 
 async function run(id) {
   const ids = ['boost-sport', 'acceleration-timer', 'trip-and-fuel', 'g-force', 'engine-temperatures',
     'tuning-health', 'xdrive'];
-  if (id !== 'both' && !ids.includes(id)) throw new Error('usage: sport_package.js <app-id>|both');
+  if (id !== 'both' && id !== 'boost-and-torque' && !ids.includes(id)) {
+    throw new Error('usage: sport_package.js <app-id>|both');
+  }
+  const available = discoverApps(root);
+  const apps = (id === 'both' ? ids : [id]).map(name => available.get(name));
+  const rounds = Math.max(...apps.map(app => app.styles?.length ?? 1));
   const folder = join(root, 'build', id === 'both' ? ids[0] : id);
   await fs.mkdir(folder, { recursive: true });
   const temp = await fs.mkdtemp(join(folder, 'install-test-'));
   try {
-    await check(id === 'both' ? ids : [id], temp);
+    for (let i = 0; i < rounds; ++i) await check(apps, i, join(temp, String(i)));
   } finally {
     await fs.rm(temp, { recursive: true, force: true });
   }

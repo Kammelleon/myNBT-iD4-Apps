@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-only
+// test ELF files and a standalone Boost and Torque payload
 const fs = require('node:fs/promises');
 const { join } = require('node:path');
-const { FILES, LIBRARY, READER } = require('#boost/paths');
+const { zip } = require('./fake-sport');
+const { MANIFEST, LIBRARY, READER } = require('#boost/paths');
 
 function elf(defined = [], undefinedSymbols = []) {
   const names = [Buffer.alloc(1)];
@@ -44,14 +46,33 @@ function elf(defined = [], undefinedSymbols = []) {
 
 const readerBytes = Buffer.from('#!/bin/sh\necho "reader $*"\nexit 5\n');
 
-async function fakePayload(directory) {
+// what tells the styles of Boost and Torque apart: their pictures and a few lines of the page
+const looks = {
+  basic: { ranges: [[55000, 55040], [55100, 55140]], models: '<raDataModel id="32"/><imageIdModel id="33" imageId="55000"/>' +
+    '<imageIdModel id="35" imageId="55100"/>', image: '<image id="100" model="31">' },
+  bars: { ranges: [[55000, 55007], [55010, 55137], [55140, 55187]], models: '<imageIdModel id="33" imageId="55010"/>',
+    image: '<image id="131" model="31">' },
+};
+
+async function fakePayload(directory, style = 'basic') {
+  const { ranges, models, image } = looks[style];
   await fs.mkdir(directory, { recursive: true });
-  for (const name of FILES) {
-    await fs.writeFile(join(directory, name), Buffer.concat([Buffer.from(name), Buffer.from(Array.from({ length: 256 }, (_, i) => i))]));
+  const images = {};
+  for (const [first, last] of ranges) {
+    for (let id = first; id <= last; ++id) images[id + '.png'] = Buffer.from('89504e470d0a1a0a', 'hex');
   }
+  await fs.writeFile(join(directory, 'BoostAndTorque_ALL_Images.zip'), zip(images));
+  await fs.writeFile(join(directory, 'BoostAndTorque_ALL_Texts.zip'), zip({ 'de.txt': '100000=de\n1=Boost\n' }));
+  await fs.copyFile(join(__dirname, '../../apps/boost-and-torque/page', MANIFEST), join(directory, MANIFEST));
+  await fs.writeFile(join(directory, 'BoostAndTorque.xml'), '<pluginApps><pluginApp text="Boost">' +
+    '<imageIdModel id="31" imageId="55000"/>' + models +
+    '<hmiState text="Boost and Torque">' + image + '</image></hmiState></pluginApp></pluginApps>');
   await fs.writeFile(join(directory, READER), readerBytes);
   await fs.writeFile(join(directory, 'nbt_log'), 'the log program');
-  await fs.writeFile(join(directory, LIBRARY), elf(['pluginAppInfo'], ['app_export', 'core_export', 'open']));
+  await fs.writeFile(join(directory, LIBRARY), Buffer.concat([
+    elf(['pluginAppInfo'], ['app_export', 'core_export', 'open']),
+    Buffer.from('BoostAndTorque\0boost-and-torque-want\0_ZN3bmw9PluginApp11updateModelEjRKNS_7ImageIDE\0'),
+  ]));
   await fs.writeFile(join(directory, 'symbols.txt'), 'libAppFramework.A.so app_export\n' +
     'libCoreFramework.A.so core_export\nlibc.so.3 open\n');
 }

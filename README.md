@@ -64,6 +64,10 @@ the head unit and installs them over the ENET cable in a few clicks.
 
 ## Apps
 
+The dashboards come in several styles, picked with a live preview when you install them: **Basic**, **M Gauges**,
+**M Bars** and **Classic**, which looks as if BMW had built it in. Every style shows metric or imperial units.
+To change the style, install the app again with another one.
+
 | | |
 |---|---|
 | <img src="docs/images/android-auto-and-carplay.png" alt="Android Auto and CarPlay" width="420"> | **[Android Auto and CarPlay](#android-auto-and-carplay)**<br>Android Auto from an Android phone or CarPlay from an iPhone, on the USB cable or wirelessly through a bridge board. Full screen, with the iDrive controller, steering wheel, car microphone and sound. |

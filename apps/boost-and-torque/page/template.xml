@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- the Boost and Torque entry and the state with both dials -->
+<pluginApps>
+  <pluginApp applicationType="VehicleInformation" applicationWeight="200" text="Boost">
+    <entryButton id="1" action="2" model="3"/>
+    <actions>
+      <hmiAction id="2" target="10" targetModel="5"/>
+    </actions>
+    <models>
+      <textIdModel id="3" textId="1" preinst="false"/>
+      <textIdModel id="4" textId="2"/>
+      <raIntModel id="5" value="10"/>
+    </models>
+    <events>
+      <focusEvent id="20" target="10"/>
+    </events>
+    <hmiStates>
+      <hmiState id="10" textModel="4" text="Boost and Torque">
+        <properties>
+          <property id="24" value="3"/>
+        </properties>
+        <components/>
+      </hmiState>
+    </hmiStates>
+  </pluginApp>
+</pluginApps>

@@ -33,7 +33,7 @@ bool Page::pressed(void* object, const bmw::Parcel&) {
     if (live) p.screen_.press(press.index, now);
     p.checkTask();
     ++p.pressesSeen_;
-    for (unsigned i = 0; i < max_texts; ++i) p.ticks_[i] = 0;
+    for (unsigned i = 0; i < max_ticks; ++i) p.ticks_[i] = 0;
     // a page that stopped sends nothing by itself any more
     const bool untick = p.failed_ && p.firstShown_ && !p.closing_;
     pthread_mutex_unlock(&p.lock_);

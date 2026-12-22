@@ -4,7 +4,7 @@
 # Performance for NBT Classic
 
 Open **Vehicle information → Performance**. The header reads **Performance Dashboard**. The separate menu entry lets the original
-Boost and Torque app stay installed. The flag requests fresh readings. Back returns to Vehicle information.
+Boost and Torque app stay installed. The flag (not in Classic) requests fresh readings. Back returns to Vehicle information.
 The acceleration timer is a separate app, [Acceleration Timer](../acceleration-timer/README.md), with its own
 menu entry. Either app can be installed alone or next to the other.
 
@@ -15,20 +15,29 @@ header and toolbar outside this area. The PC build renders Saira Condensed Bold 
 for captions and scales under the [SIL Open Font License 1.1](../../platform/sport-page/panel/fonts/OFL.txt).
 The deployable app contains no recorded values, generated telemetry, video source or emulator adapter.
 
-With iDrive's split screen on, the page shows all readings in its left part: engine and road speed on top,
-torque below, then both temperatures without their scales.
+Choose the style in Apps Manager when installing. Every style is a package of its own with the same readings and units;
+to change it, install the app again with another one.
+
+| Style | Look |
+|---|---|
+| [Basic](basic) (default) | large numbers with bars under them |
+| [M Gauges](gauges) | two dials in M colors, a white blade marks the reading |
+| [M Bars](bars) | a thin bar in M colors under each number |
+| [Classic](classic) | as if built in: factory-style gauges and iDrive's own font, with the knob beside the page |
+
+With iDrive's split screen on, every style keeps all readings and moves them closer together.
 
 ## What appears on the main page
 
 | Reading | BMW CDS property | DME fallback (N55 only, off) | Display |
 |---|---|---|---|
-| Engine speed | `engine.RPMSpeed` | `4807` | RPM, scale to 8000 |
+| Engine speed | `engine.RPMSpeed` | `4807` | RPM, dial to 8000 |
 | Road speed | `driving.speedActual` | `4AB1` | km/h |
-| Engine torque | `engine.torque` | None | Signed Nm, bar to 600 |
-| Coolant | `engine.temperature.engine` | `4300` | °C, scale to 160 |
-| Oil | `engine.temperature.oil` | `4402` | °C, scale to 160 |
+| Engine torque | `engine.torque` | None | Signed Nm, dial to 700 |
+| Coolant | `engine.temperature.engine` | `4300` | °C, red from 117 |
+| Oil | `engine.temperature.oil` | `4402` | °C, red from 150 |
 
-The signed numerical reading remains visible beyond the bar end. A dash means unavailable. Zero is a valid sample.
+The signed numerical reading remains visible beyond the end of its dial. A dash means unavailable. Zero is a valid sample.
 
 The page shows CDS values only. The DME fallback reads MEVD17.2 DIDs, known for the N55 only, so it is built in
 but turned off (`SPORT_DME_FALLBACK` in [measurements.hpp](../../platform/sport-page/measurements.hpp)).
@@ -40,18 +49,18 @@ This page is experimental and provides no independent overtemperature alarm.
 Edit [scales.cfg](scales.cfg) before building. Use two lines, `rpm=8000` and `nm=700`, with a final newline.
 Supported RPM scales are 6000, 7000, 8000 and 9000. Torque scales are 500, 600, 640, 700, 750, 800, 900 and 1000.
 To adjust just the staged copy, edit `build/payload/boost-sport/scales.cfg` and reinstall with the local Manager.
-A rebuild replaces the staged copy. These settings affect only the bars and labels.
+A rebuild replaces the staged copy. These settings affect only the rings and their numbers.
 
 ## Lifecycle and isolation
 
 * `libBoostSport.so` loads as one Etch 216 plugin with one toolbar state.
   Classic loads `BoostSport_ALL_Images.zip` at startup.
-  The PC build generates the captions, glyphs, scale labels and tracks. No image fills the panel, so
+  The PC build generates the captions, numerals, dial numbers and ring sectors. No image fills the panel, so
   iDrive's own background shows between them. Image ID 56892 is the factory flag. The app creates no WAL window and changes no camera or system routing.
 * The dispatcher selects installed image IDs at intervals of at least 150 ms. It sends only changed models.
-  RPM and torque round to the nearest whole segment out of 40 and 30 respectively. RPM segments 29 through 34
-  light up blue and the final six light up red. Each temperature bar has 32 segments from 40 to 160 °C.
-  Lit segments turn light blue at 80 °C and red at the marked threshold. Missing fields leave their bars empty.
+  RPM and torque round to the nearest of 48 blades. Each ring is cut into eight sectors of six blades that change on
+  their own, and both dials use the same sector images ([dial.py](../../platform/sport-page/panel/dial.py)). The last
+  eighth of the engine speed is the red zone. A temperature turns red at its threshold. Missing fields leave their ring dark.
   The page reads both scales on entry and falls back
   to 8000 RPM and 700 Nm together if the file is absent or invalid.
 * The page subscribes to [BMW CDS](https://bimmergestalt.github.io/BMWConnectedAnalysis/cds/) change events at its
@@ -85,8 +94,10 @@ A rebuild replaces the staged copy. These settings affect only the bars and labe
 Use QNX SDP 6.5 for x86, Python with Pillow, Node and the two Classic framework libraries in `local/hmi-libs`.
 
 ```sh
-python -B apps/boost-sport/build.py
-python -B apps/boost-sport/panel/test_panel.py
+for style in basic gauges bars classic; do
+    python -B apps/boost-sport/build.py --style "$style"
+    python -B apps/boost-sport/"$style"/test_panel.py
+done
 node apps/boost-sport/installer/stage.js
 node tools/test/sport_package.js boost-sport
 npm test
@@ -95,10 +106,10 @@ npm test
 The local package test installs and removes all eight actual files on a disposable directory using the extracted
 framework libraries. The C++ tests in `tools/test/run_host_tests.sh` exercise the reader, both guards, faults and
 the page lifecycle. The panel test checks the state, its single flag action and the installed images with
-Pillow. In QEMU, check that the toolbar shows only the flag and Back returns to Vehicle information.
+Pillow. In QEMU, check that the toolbar shows only the flag (Classic has no toolbar) and Back returns to Vehicle information.
 
 Use [Apps Manager](../../manager/README.md) with `build/payload/boost-sport`. The ZIP in
-`build/boost-sport/page` omits the arming marker and the Manager symbol map. Copying that ZIP alone is insufficient.
+`build/boost-sport/page` (Basic; `page-<style>` for the others) omits the arming marker and the Manager symbol map. Copying that ZIP alone is insufficient.
 
 ## Recovery and first hardware verification
 
@@ -121,7 +132,7 @@ so the new library proves itself. A page that keeps running from the replaced li
 with the one it was loaded from and leaves these markers alone. When that lookup fails, the page writes no proof
 and tries again, and skips live updates for that visit.
 
-A failed model update, clock or timer ends that visit. The dispatcher tries to restore dashes and empty bars
+A failed model update, clock or timer ends that visit. The dispatcher tries to restore dashes and dark rings
 up to three times while focused. The next visit retries. After three faults live updates stop until restart.
 
 Verify on a parked vehicle. Check startup in Manager, open the page and compare RPM, signed torque and both

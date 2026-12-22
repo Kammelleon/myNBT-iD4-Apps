@@ -79,6 +79,7 @@ static void gaps(void)
     reply(&state, 0x4ab0, 65535, 672);
     HealthComparison boost = health_compare(&state, HEALTH_BOOST);
     assert(boost.actual_status == HEALTH_STALE && boost.paired && boost.saturated && boost.difference == -36);
+    assert(boost.outside_tolerance);
     reply(&state, 0x4ab0, 65535, 673);
     assert(!health_compare(&state, HEALTH_BOOST).paired);
     health_sample(&state, 0, 3060);

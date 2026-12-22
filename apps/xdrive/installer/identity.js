@@ -3,9 +3,10 @@
 const { sportIdentity } = require('#nbt/sport-identity');
 const paths = require('./paths');
 
-const page = ['<pluginApps>', 'text="xDrive"', '<imageIdModel id="200" imageId="55000"',
-  '<image id="300" model="200">', '</pluginApps>'];
-const ranges = () => [[55000, 55002]];
-const validateIdentity = sportIdentity(paths, { label: 'an xDrive', etch: '227', page, menu: 'xDrive', ranges });
+const page = ['<pluginApps>', 'text="xDrive"', '</pluginApps>'];
+const styles = {
+  basic: { marks: ['<imageIdModel id="200" imageId="55000"', '<image id="300" model="200">'], ranges: [[55000, 55002]] },
+};
+const validateIdentity = sportIdentity(paths, { label: 'an xDrive', etch: '227', page, menu: 'xDrive', styles });
 
 module.exports = { validateIdentity };

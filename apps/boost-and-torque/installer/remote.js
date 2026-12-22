@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-only
 const { PageRemote } = require('#nbt/page-remote');
 const paths = require('./paths');
-const { READER_RUN, SPEED, UNITS, managedPath, readerCommand } = paths;
+const { READER_RUN, SPEED, UNITS, STYLE, readerCommand } = paths;
 const allowed = require('./whitelist');
 const { DIDS, parseProfile, profileLine } = require('./dids');
+const { prepareStyle, parseStyle } = require('#nbt/style-choice');
 const { prepareUnits, parseUnits } = require('#nbt/units-setting');
 
 class BoostAndTorqueNbt extends PageRemote {
@@ -31,26 +32,29 @@ class BoostAndTorqueNbt extends PageRemote {
 
   // the control unit values for nbt_boost, checked before the install changes anything
   prepareSettings(settings) {
-    return { dids: Buffer.from(profileLine(settings?.dids)), units: prepareUnits(settings) };
+    return { dids: Buffer.from(profileLine(settings?.dids)), units: prepareUnits(settings),
+      style: prepareStyle(settings) };
   }
 
   // written before the page is armed; no units choice keeps the NBT's own
   async writeSettings(prepared) {
     await this.write(DIDS, prepared.dids);
     if (prepared.units) await this.write(UNITS, prepared.units);
+    if (prepared.style) await this.write(STYLE, prepared.style);
+    else await this.remove(STYLE);
   }
 
   // what OPTION > Settings > Units or the last install left on the NBT
   async readUnits() {
-    const path = managedPath(UNITS);
-    const linked = await this.exists(path, '-L');
-    return parseUnits(linked || !await this.exists(path, '-f') ? null : await this.readLog(path));
+    return parseUnits(await this.readSetting(UNITS));
+  }
+
+  async readStyle() {
+    return parseStyle(await this.readSetting(STYLE));
   }
 
   async readProfile() {
-    const path = managedPath(DIDS);
-    if (await this.exists(path, '-L') || !await this.exists(path, '-f')) return null;
-    return parseProfile((await this.readLog(path))?.toString('latin1'));
+    return parseProfile((await this.readSetting(DIDS))?.toString('latin1'));
   }
 
   async readRecord(path) {
@@ -63,9 +67,7 @@ class BoostAndTorqueNbt extends PageRemote {
   }
 
   async readSpeed() {
-    const path = managedPath(SPEED);
-    if (await this.exists(path, '-L') || !await this.exists(path, '-f')) return null;
-    return this.readLog(path);
+    return this.readSetting(SPEED);
   }
 }
 

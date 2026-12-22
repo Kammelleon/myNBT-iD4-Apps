@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // files, payload checks and the scoped remote of an app with a Sport page and its own nbt_sport copy
+const { STYLE, parseStyle, prepareStyle } = require('./style-choice');
 const { InstallError } = require('./errors');
 const { dynamicSymbols } = require('./elf-symbols');
 const { pageCommands } = require('./page-commands');
@@ -13,7 +14,7 @@ const { UNITS, prepareUnits, parseUnits } = require('./units-setting');
 
 const READER = 'nbt_sport';
 // an interrupted display trial matters only until the first sustained visit
-const PROOFS = ['proven', 'proven.tmp', 'displayed', 'displayed.tmp', 'active', 'active.tmp'];
+const PROOFS = ['proven', 'displayed', 'active'].flatMap(name => [name, name + '.tmp']);
 
 // prefix names the app's files in /fs/ram3, which its reader copy carries as strings
 // channels: the app reads a channels file written from the chosen control unit tables
@@ -25,8 +26,8 @@ function sportPaths(name, prefix, { settings = [], obsolete = [], channels = fal
     page.WRITABLE.push(CHANNELS);
     page.MANAGED.push(CHANNELS, CHANNELS + '.tmp');
   }
-  page.WRITABLE.push(UNITS);
-  page.MANAGED.push(UNITS, UNITS + '.tmp');
+  page.WRITABLE.push(UNITS, STYLE);
+  page.MANAGED.push(UNITS, UNITS + '.tmp', STYLE, STYLE + '.tmp');
   page.OBSOLETE.push(...obsolete);
   page.MANAGED.push(...page.OBSOLETE);
   page.FLAGS.push('proven', 'active', 'displayed');
@@ -35,7 +36,7 @@ function sportPaths(name, prefix, { settings = [], obsolete = [], channels = fal
   return { ...page, PAYLOAD, PROOFS, PREFIX: prefix, READER, PROGRAMS: programs };
 }
 
-// validateIdentity refuses files of another app under this app's names
+// validateIdentity refuses files of another app under this app's names and tells which look they are
 function validateSportPayload(paths, files, providers, validateIdentity) {
   if (Object.keys(files).length !== paths.PAYLOAD.length) throw new InstallError('Unexpected Sport payload files');
   for (const name of paths.PAYLOAD) {
@@ -51,7 +52,7 @@ function validateSportPayload(paths, files, providers, validateIdentity) {
     helpers[name] = { libraries, imports: ['dlsym', 'clock_gettime'], marks };
   }
   validateHelpers(files, helpers);
-  validateIdentity(files);
+  const style = validateIdentity(files);
   const allowed = [...paths.HMI_LIBS, ...paths.RUNTIME_LIBS];
   try {
     const { imports, exports } = dynamicSymbols(files[paths.LIBRARY]);
@@ -62,6 +63,7 @@ function validateSportPayload(paths, files, providers, validateIdentity) {
   } catch (error) {
     throw new InstallError('Invalid ' + paths.LIBRARY + ': ' + error.message);
   }
+  return style;
 }
 
 // validatePayload runs every app check before the first command
@@ -71,8 +73,7 @@ function sportRemote(paths, validatePayload, channels = null) {
   const clearActive = "rm -f '" + paths.managedPath('active') + "'";
   commands.delete(clearActive);
   const settings = channels ? paths.managedPath(CHANNELS) : null;
-  const units = paths.managedPath(UNITS);
-  for (const path of settings ? [settings, units] : [units]) {
+  for (const path of [...settings ? [settings] : [], paths.managedPath(UNITS), paths.managedPath(STYLE)]) {
     for (const verb of ['cat', 'test -L', 'test -f']) commands.add(verb + " '" + path + "'");
   }
 
@@ -96,12 +97,15 @@ function sportRemote(paths, validatePayload, channels = null) {
     }
 
     prepareSettings(settings) {
-      return { channels: channels ? channels.prepare(settings) : null, units: prepareUnits(settings) };
+      return { channels: channels ? channels.prepare(settings) : null, units: prepareUnits(settings),
+        style: prepareStyle(settings) };
     }
 
     // no channels file keeps the reader's and the page's built-in table; no units choice keeps the NBT's own
     async writeSettings(prepared) {
       if (prepared?.units) await this.write(UNITS, prepared.units);
+      if (prepared?.style) await this.write(STYLE, prepared.style);
+      else await this.remove(STYLE);
       if (!channels) return;
       if (prepared?.channels) await this.write(CHANNELS, prepared.channels);
       else await this.remove(CHANNELS);
@@ -109,8 +113,11 @@ function sportRemote(paths, validatePayload, channels = null) {
 
     // what OPTION > Settings > Units or the last install left on the NBT
     async readUnits() {
-      const linked = await this.exists(units, '-L');
-      return parseUnits(linked || !await this.exists(units, '-f') ? null : await this.readLog(units));
+      return parseUnits(await this.readSetting(UNITS));
+    }
+
+    async readStyle() {
+      return parseStyle(await this.readSetting(STYLE));
     }
 
     // Runs once the new files are in place and before they are armed: the new library proves itself.
@@ -120,8 +127,7 @@ function sportRemote(paths, validatePayload, channels = null) {
 
     // the tables of the installed channels file; null when it is one no choice gives
     async readChannels() {
-      const linked = await this.exists(settings, '-L');
-      const data = linked || !await this.exists(settings, '-f') ? null : await this.readLog(settings);
+      const data = await this.readSetting(CHANNELS);
       return channels.match(data === null ? null : data.toString('latin1'));
     }
   };

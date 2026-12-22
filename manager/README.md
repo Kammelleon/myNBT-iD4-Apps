@@ -9,9 +9,9 @@ Custom pages for the original BMW NBT head unit (iDrive 4, F-series 2013–2016)
 without a phone. Each app adds its own page to the iDrive menu, with its own layout, graphics and texts, driven by
 the iDrive controller like any stock page and filled with live data from the car.
 
-<img src="../docs/images/boost-and-torque.png" width="760" alt="Boost and Torque page on the NBT screen: 1.28 bar and 520 Nm">
+<img src="../docs/images/boost-and-torque.png" width="760" alt="Boost and Torque preview showing 1.28 bar and 520 Nm">
 
-<sub>The Boost and Torque page in iDrive's own HMI (shown here in the NBT emulator). All apps:
+<sub>Boost and Torque with sample readings. See
 [Available apps](#available-apps).</sub>
 
 [![Apps](https://img.shields.io/badge/Apps-0969da?style=for-the-badge&logo=bmw&logoColor=white)](#available-apps)
@@ -35,7 +35,7 @@ the iDrive controller like any stock page and filled with live data from the car
 
 | App | Where | What it shows | Data |
 |---|---|---|---|
-| [**Boost and Torque**](#boost-and-torque) | **Vehicle information > Boost** | Two dials: boost in bar (0 to 2.0) and engine torque in Nm (0 to 640) | Boost from the DME over MOST (DIDs 4205 and 4201); torque from CDS `engine.torque` |
+| [**Boost and Torque**](#boost-and-torque) | **Vehicle information > Boost** | Two dials: boost in bar (0 to 2.0) and engine torque in Nm (0 to 800) | Boost from the DME over MOST (DIDs 4205 and 4201); torque from CDS `engine.torque` |
 | [**Performance**](#performance) | **Vehicle information > Performance** | N55 RPM, speed, torque, coolant and oil | CDS |
 | [**Acceleration Timer**](#acceleration-timer) | **Vehicle information > Acceleration** | 0–100, 100–200 and 80–120 km/h times with last and best results | Road speed from CDS |
 | [**Trip and Fuel**](../apps/trip-and-fuel/README.md) | **Vehicle information > Trip and Fuel** | Consumption, range, tank, trip averages, odometer, temperatures and battery charge | CDS |
@@ -51,10 +51,10 @@ times a second while the page is on screen. Details: [apps/boost-and-torque](../
 
 ### Performance
 
-<img src="../docs/images/performance-boost.png" width="760" alt="Performance Dashboard page in iDrive with coolant and oil on the right">
+<img src="../docs/images/performance-boost.png" width="760" alt="Performance Dashboard page in iDrive with engine speed and torque on two dials">
 
 The preview illustrates the instruments. iDrive supplies the page background, header and flag toolbar.
-The default scales cover 8000 RPM and 600 Nm. See the [app guide](../apps/boost-sport/README.md)
+The default scales cover 8000 RPM and 700 Nm. See the [app guide](../apps/boost-sport/README.md)
 for scale settings, startup protection and unverified hardware behavior.
 
 ### Acceleration Timer
@@ -150,12 +150,12 @@ lock. Wait for any other Manager to finish before restarting.
 Open **MENU → Vehicle information → Boost**. The dials move as soon as the page is on screen; leave it with <kbd>BACK</kbd> or
 <kbd>MENU</kbd> as on any iDrive page.
 
-| Dial | Range | Step of the needle |
+| Dial | Range | Value per blade |
 |---|---|---|
-| **Boost (bar)** | 0 to 2.0 bar | 0.05 bar |
-| **Torque (Nm)** | 0 to 640 Nm | 16 Nm |
+| **Boost (bar)** | 0 to 2.0 bar | ≈0.042 bar |
+| **Torque (Nm)** | 0 to 800 Nm | ≈16.7 Nm |
 
-The number in the middle is the exact value; the needle moves in the steps above. A dial shows `--` and rests at zero
+The center shows the reading. The ring rounds to the nearest of 48 steps. A dial shows a dash and goes dark
 when its value is missing or older than two seconds.
 
 The dials refresh every 150 ms. Under **Tools** the Apps Manager refreshes the app's status and downloads its logs. Details:
@@ -166,10 +166,10 @@ The dials refresh every 150 ms. Under **Tools** the Apps Manager refreshes the a
 **Boost is not in the Vehicle information menu.** The startup guard may have turned the page off after an early restart, or a
 `disable_aacp.txt` file is on a USB stick in the car. The app then shows **Turned off**; select **Update** to install it again.
 
-**The boost dial shows `--`.** The reader gets no answer from the engine. **Download NBT logs** and look for
+**The boost dial shows a dash.** The reader gets no answer from the engine. **Download NBT logs** and look for
 `reader:` in the page log.
 
-**The torque dial shows `--`.** iDrive sends no `engine.torque` yet; the page subscribes three seconds after start.
+**The torque dial shows a dash.** iDrive sends no `engine.torque` yet; the page subscribes three seconds after start.
 Download the logs: the page log shows the first value it got.
 
 ## Make your own page
@@ -179,7 +179,7 @@ Every app has a folder in `apps/`. A page that gets all its data from CDS needs 
 | Part | Where it runs | What it does |
 |---|---|---|
 | **Page** (`page/`) | inside iDrive (`HmiMain3D`), as a shared library | registers the page with iDrive's HMI framework, reacts to focus, subscribes to car data from CDS, swaps images and texts in the page's models |
-| **Layout and art** (`page/page_layout.py`, `page/dial_images.py`) | on the PC, at build time | the page's XML and manifest, generated images and the texts in every language |
+| **Layout and art** (`panel/layout.py`, `page/template.xml`) | on the PC, at build time | the page's XML and manifest, generated images and the texts in every language |
 | **Optional reader** (`reader/`) | on the head unit, as a separate process | reads values the page cannot subscribe to (here: boost over MOST) and writes them to small records in `/fs/ram3` |
 | **Installer** (`installer/`) | in the Windows installer app, over SSH | the app's entry in the Apps Manager: its files, the framework check, install, uninstall and diagnostics |
 

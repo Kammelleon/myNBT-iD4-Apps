@@ -2,17 +2,16 @@
 // signed motion and driver inputs from the four CDS subscriptions
 #ifndef APPS_G_FORCE_PAGE_FORCE_HPP
 #define APPS_G_FORCE_PAGE_FORCE_HPP
-#include "apps/g-force/page/models.hpp"
+#include "apps/g-force/style.hpp"
 #include "platform/sport-page/sport-page.hpp"
+#include "platform/sport-page/styled_screen.hpp"
 #include "platform/sport-page/value.hpp"
 #include <limits.h>
 
 namespace sport_page {
-class Force : public Screen {
+class Force : public StyledScreen<Meter> {
 public:
     Force() : live_(), peaks_(), noted_(), rejects_(), brake_seen_(0) {}
-    unsigned first() const { return Meter::start; }
-    unsigned count() const { return sizeof(Meter().ids) / sizeof(unsigned); }
     unsigned readings() const { return 0; }
     const Feed* feed(unsigned i) const {
         static const Feed specs[] = {
@@ -75,8 +74,8 @@ public:
         }
     }
 
-    void select(const SportData&, unsigned* ids) { Meter().draw(live_, peaks_, ids); }
-    void blank(unsigned* ids) { Meter().draw(Inputs(), Peaks(), ids); }
+    void select(const SportData&, unsigned* ids) { render(live_, peaks_, ids); }
+    void blank(unsigned* ids) { render(Inputs(), Peaks(), ids); }
 
 private:
     enum { lateral_sign = 1, longitudinal_sign = 1, steering_sign = -1, rejected_lines = 10 };
@@ -84,6 +83,12 @@ private:
     Peaks peaks_;
     int noted_[6];  // the four g directions, pedal percent, steering degrees
     unsigned rejects_[4], brake_seen_;
+
+    void render(const Inputs& live, const Peaks& peaks, unsigned* ids) {
+        Meter meter;
+        meter.draw(live, peaks);
+        show(meter, ids);
+    }
 
     bool axis(unsigned i, const char* text, uint64_t ms) {
         const int gravity_mm_s2 = 9807;

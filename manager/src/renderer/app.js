@@ -86,6 +86,7 @@ function render() {
   byId('connect').classList.toggle('primary', !connected);
   for (const input of form.querySelectorAll('input, select')) input.disabled = busy || connected;
   byId('app').hidden = !descriptor;
+  if (descriptor) styles.show(descriptor, connected ? state : undefined, { busy, choose: chooseStyle });
   byId('intro').hidden = Boolean(descriptor);
   if (!descriptor) return;
 
@@ -117,15 +118,25 @@ function render() {
     action.disabled = busy || !connected || (['install', 'replace', 'uninstall'].includes(operation) && !consent);
   }
   const older = shown === 'Older package';
-  const reinstall = installed && (repair || editedSettings.has(selected));
+  const restyle = installed && styles.differs(descriptor, state);
+  const reinstall = installed && (repair || restyle || editedSettings.has(selected));
   // Reinstall repairs the version on the head unit; another version goes on with the button next to it
   byId('install').hidden = Boolean(state?.restartRequired || descriptor.payloadFolder === 'phone' && state?.error) ||
     installed && !older && (!reinstall || other);
-  if (older) update.hidden = true;
+  // another style replaces every file, so there is no update to look for
+  // an install that was cut short may have files of two styles: only installing again helps
+  if (older || restyle || descriptor.styles && !state?.flags?.armed) update.hidden = true;
   byId('uninstall').hidden = !installed;
   byId('uninstall').textContent = state?.slots ? 'Uninstall completely' : 'Uninstall';
-  byId('install').textContent = older ? 'Update' : reinstall ? 'Reinstall' : 'Install';
+  byId('install').textContent = older ? 'Update' : restyle ? 'Change style' : reinstall ? 'Reinstall' : 'Install';
   if (descriptor.releases && !releases.chosen(descriptor)) byId('install').disabled = update.disabled = true;
+}
+
+// an update that was found belongs to the style it was looked for
+function chooseStyle() {
+  updates.delete(selected);
+  if (checked) message();
+  render();
 }
 
 // shown once, right after the disclaimer is accepted
@@ -152,7 +163,9 @@ function fill(element, text, tone, detail = '') {
   element.hidden = !text;
 }
 
+let checked = false;  // the message on show is the answer of Check for updates
 function message(text = '', tone = '', detail = '') {
+  checked = false;
   fill(byId('message'), text, tone, detail);
   byId('show-log').hidden = tone !== 'error';
 }
@@ -236,8 +249,6 @@ function select(app) {
     (app.controlUnit ? ' (' + app.controlUnit + ')' : '') + '. It reads values from the engine control unit by DID, ' +
     'and those differ between control units.' : '';
   showSettings(app);
-  byId('app-image').src = app.image;
-  byId('app-image').alt = app.payloadFolder === 'phone' ? '' : app.name + ' in iDrive';
   byId('progress').hidden = true;
   message(states.get(selected)?.error, 'error');
   render();
@@ -293,7 +304,7 @@ async function operate(operation, slot, version) {
   try {
     const settings = operation === 'install' && descriptor?.settingsFields ? { dids: settingValues(descriptor) } : undefined;
     const args = { id: selected, operation, settings, version: version ?? releases.chosen(descriptor),
-      slot: slot ?? slots.target(descriptor, appState()) };
+      slot: slot ?? slots.target(descriptor, appState()), style: styles.chosen(descriptor, appState()) };
     const result = await api.operate(args);
     if (operation === 'check-update') {
       if (result.current) updates.delete(selected);
@@ -301,11 +312,14 @@ async function operate(operation, slot, version) {
       message(result.current ? 'Up to date' : 'Update available', result.current ? 'good' : 'info', result.current ?
         'The head unit already has the version in this Apps Manager.' :
         'The head unit has a different version. Press Update to install the one in this Apps Manager.');
+      checked = true;
     } else if (operation === 'install') {
       updates.delete(selected);
       editedSettings.delete(selected);
+      styles.installed(descriptor);
       // the values just written are what the head unit has now
-      updateState(descriptor, { ...(result ?? { installed: true, flags: { armed: true } }), ...settings });
+      updateState(descriptor, { ...(result ?? { installed: true, flags: { armed: true } }), ...settings,
+        style: args.style });
       finishProgress();
       message('Installed', 'good', 'Restart the head unit.');
     } else if (operation === 'uninstall') {

@@ -9,7 +9,9 @@ const { RT } = require('#nbt/phone/paths');
 const { RESET_COMMAND } = require('#nbt/restart');
 const { openManager, ROOT } = require('../tools/qnx/window');
 
-const pages = [...discoverApps(ROOT)].filter(([, app]) => !app.releases);
+// NBT_TEST_APPS=boost-sport,g-force: only these, so that several runs can share the work
+const only = process.env.NBT_TEST_APPS?.split(',');
+const pages = [...discoverApps(ROOT)].filter(([id, app]) => !app.releases && (!only || only.includes(id)));
 let manager;
 
 // the car's framework libraries cannot be part of the project, so these export what the pages import
@@ -25,7 +27,7 @@ async function framework() {
 }
 
 before(async () => {
-  manager = await openManager('pages');
+  manager = await openManager(['pages', ...only ?? []].join('-'));
   await framework();
 });
 after(() => manager?.stop());
@@ -82,6 +84,22 @@ for (const [id, app] of pages) {
       await installed();
       assert.equal(await manager.shell(`cat '${units}'`), 'metric\n');
       assert.equal(await present(units + '.tmp'), false);
+    });
+  }
+
+  if (app.styles) {
+    test(app.name + ': every style installs over the one before it and is read back', async () => {
+      const word = paths.managedPath('style');
+      for (const { id: style } of [...app.styles, app.styles[0]]) {
+        await manager.operate(id, 'install', { style });
+        const state = (await manager.connect())[id];
+        assert.ok(state.installed && !state.error, JSON.stringify(state));
+        assert.equal(state.style, style);
+        assert.equal(await manager.shell(`cat '${word}'`), style + '\n');
+        assert.deepEqual(await manager.operate(id, 'check-update', { style }), { current: true });
+      }
+      await assert.rejects(manager.operate(id, 'install', { style: '../bars' }), /Unknown style/);
+      assert.equal(await present(word + '.tmp'), false);
     });
   }
 

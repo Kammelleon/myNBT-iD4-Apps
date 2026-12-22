@@ -17,11 +17,12 @@ async function required(path, label) {
 }
 
 async function stage(...args) {
-  const id = Object.hasOwn(apps, args[0]) ? args.shift() : 'boost-and-torque';
+  // <app-id>/<style> stages another style into a folder of its own
+  const [id, style = ''] = (Object.hasOwn(apps, args[0]?.split('/')[0]) ? args.shift() : 'boost-and-torque').split('/');
   const paths = apps[id];
   const [page, ...programs] = args;
   if (!page || (paths.READER && !programs.length)) {
-    throw new Error('Usage: node manager/tools/stage_payload.js [app-id] <page-output> [programs...]');
+    throw new Error('Usage: node manager/tools/stage_payload.js [app-id[/style]] <page-output> [programs...]');
   }
   const sideFiles = {};
   for (const program of programs) sideFiles[basename(program)] = await required(program, basename(program));
@@ -36,7 +37,7 @@ async function stage(...args) {
     return [name, data];
   }));
 
-  const target = join('build', 'payload', id);
+  const target = join('build', 'payload', id, style);
   await fs.mkdir(target, { recursive: true });
   for (const name of paths.OBSOLETE) await fs.rm(join(target, name), { force: true });
   for (const [name, data] of bytes) await fs.writeFile(join(target, name), data);
