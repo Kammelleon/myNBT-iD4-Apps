@@ -19,6 +19,11 @@ const styles = {
     marks: ['<image id="131" model="31">', '<imageIdModel id="33" imageId="55010"'],
     ranges: [[55000, 55007], [55010, 55137], [55140, 55187]],
   },
+  classic: {
+    marks: ['<image id="131" model="31">', '<imageIdModel id="33" imageId="55001"',
+      '<imageIdModel id="49" imageId="55100"', '<raDataModel id="67"'],
+    ranges: [[55000, 55065], [55100, 55165]],
+  },
 };
 const validateIdentity = sportIdentity({ ...paths, PREFIX: 'boost-and-torque' }, {
   label: 'a Boost and Torque', etch: '214', menu: 'Boost', page, styles,
