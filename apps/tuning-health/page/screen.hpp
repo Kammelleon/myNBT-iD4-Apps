@@ -2,11 +2,7 @@
 // route timestamped reader and CDS replies to one visit's Health panel
 #ifndef APPS_TUNING_HEALTH_PAGE_SCREEN_HPP
 #define APPS_TUNING_HEALTH_PAGE_SCREEN_HPP
-#ifdef DESIGN_BARS
-#include "apps/tuning-health/bars/bars.hpp"
-#else
-#include "apps/tuning-health/page/models.hpp"
-#endif
+#include "apps/tuning-health/style.hpp"
 #include "platform/sport-page/sport-page.hpp"
 #include "platform/sport-page/cds.hpp"
 #include "apps/tuning-health/home.h"

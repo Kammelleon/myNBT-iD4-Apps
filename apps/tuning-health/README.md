@@ -3,26 +3,31 @@
 
 # Tuning Health
 
-Open **Vehicle information > Health** on Classic iDrive. The DIDs and scales come from the engine control unit table that
-**Detect control units** finds in the Apps Manager, or that you choose there. Values the table lacks show as
+Open **Vehicle information > Health** on Classic iDrive. The DIDs and scales come from the engine control unit table
+that **Detect control units** finds in the Apps Manager, or that you choose there. Values the table lacks show as
 unavailable. Without a channels file the page uses the N55B30 MEVD17.2 values.
 
 ![Health with sample readings](../../docs/images/tuning-health.png)
 
-Each dial shows the actual value in the center and the target below it. A white leading blade shows the
-reading on a 36-blade scale. A red triangle on the rim marks the target. The bar design uses a slanted
-red line. Both markers stop at the scale ends.
+Choose the style in Apps Manager when installing the page. **Basic** is the default. Its 30 segments show
+the actual reading and a white marker shows the target. On the full screen, DIFF shows actual minus target,
+calculated before rounding. Boost DIFF uses absolute pressures and can remain available without ambient pressure.
+
+**M Gauges** shows the actual value in the center of each dial and the target below it. A white leading blade
+shows the reading on a 36-blade scale. A red triangle on the rim marks the target. **M Bars** uses a slanted
+red line. The markers stop at the scale ends.
 Boost spans 0–2 bar (0–29 psi), rail pressure 0–200 bar and lambda 0.60–1.40. The numbers keep their
 decoded values beyond the scale. Boost and lambda use hundredths below 10 and whole units from 10 up.
 
-The actual number turns red when the pair differs by more than 0.15 bar for boost,
-15 bar for rail pressure or 0.05 for lambda. Each comparison has its own warning, including in split screen.
+A warning appears when the pair differs by more than 0.15 bar for boost, 15 bar for rail pressure or 0.05 for
+lambda. Basic turns the bar and difference red. Its summary requires three complete comparisons. A boost target
+at the encoding ceiling prevents an ON TARGET verdict. Both M styles turn the actual number red.
 Split screen hides the three temperatures.
 
-In the dial design the temperature bars have 36 blades. The midpoint marks 40 °C for charge air and
-90 °C for oil and coolant.
-The bar and number turn red at 60 °C for charge air, 150 °C for oil and 117 °C for coolant. These working
-thresholds do not establish safe operating limits. The page can show Fahrenheit and psi independently.
+The temperature bars in Basic and M Gauges have midpoints at 40 °C for charge air and 90 °C for oil and
+coolant. Temperature warnings start at 60 °C for charge air, 150 °C for oil and 117 °C for coolant. These
+working thresholds do not establish safe operating limits. Automatic follows iDrive for temperature and
+boost pressure independently. Metric uses °C and bar, imperial uses °F and psi. Rail pressure stays in bar.
 The scales and thresholds use the original metric readings.
 
 ## Signals and precision
@@ -75,17 +80,19 @@ minimum and maximum since plugin load. Pressure units for boost and ambient are 
 are 0.005 bar, lambda units are 1/4096 and charge air units are quarter degrees Celsius.
 The reader records the first raw value, ECU, width and response time per DID and reports negative replies.
 
-The default build uses `--design dials`. With `--design bars`, the same readings appear on thin blade bars.
-The second package goes to `page-bars`. Run `python -B -W error bars/test_panel.py` from this app's folder.
-
 ## Build and check
 
 Use QNX SDP 6.5 for x86, Python with Pillow, Node and the Classic framework libraries in `local/hmi-libs`.
 Run from the repository root.
 
+Build all three styles before staging. The default build goes to `page`, M Gauges to `page-gauges`
+and M Bars to `page-bars` under `build/tuning-health`.
+
 ```sh
-python -B apps/tuning-health/build.py
-python -B apps/tuning-health/panel/test_panel.py
+for style in basic gauges bars; do
+    python -B apps/tuning-health/build.py --style "$style"
+    python -B apps/tuning-health/"$style"/test_panel.py
+done
 node apps/tuning-health/installer/stage.js
 node tools/test/sport_package.js tuning-health
 npm test

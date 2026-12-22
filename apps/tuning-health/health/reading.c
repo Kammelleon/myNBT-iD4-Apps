@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// round comparisons and gate warnings by reply age and spacing
+// round comparisons and gate differences by reply age and spacing
 #include "apps/tuning-health/health/health.h"
 
 static int rounded(int value, int divisor)
@@ -40,12 +40,13 @@ HealthComparison health_compare(const HealthState *state, enum HealthChannel act
     const HealthValue *a = &state->values[actual], *t = &state->values[target];
     uint64_t newer_ms = a->stamp_ms > t->stamp_ms ? a->stamp_ms : t->stamp_ms;
     uint64_t older_ms = a->stamp_ms < t->stamp_ms ? a->stamp_ms : t->stamp_ms;
-    HealthComparison result = {0, 0, health_status(state, actual), health_status(state, target), 0, 0, 0};
+    HealthComparison result = {0, 0, 0, health_status(state, actual), health_status(state, target), 0, 0, 0};
     result.paired = result.actual_status == HEALTH_FRESH && result.target_status == HEALTH_FRESH &&
                     newer_ms - older_ms <= 600;
     if (result.paired) {
         int delta = a->units - t->units;
         result.outside_tolerance = outside_tolerance(delta, actual);
+        result.difference = display_units(delta, actual);
     }
     if (actual == HEALTH_BOOST) {
         enum HealthStatus ambient = health_status(state, HEALTH_AMBIENT);

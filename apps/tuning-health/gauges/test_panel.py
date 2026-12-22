@@ -17,7 +17,7 @@ from slanted import FINE
 from dial import START, SWEEP
 from slanted import RED, cool
 
-PAYLOAD = ROOT / "build/tuning-health/page/payload"
+PAYLOAD = ROOT / "build/tuning-health/page-gauges/payload"
 NAME = "TuningHealth"
 FULL_ONLY = {31, *range(69, 81)}
 EMPTY = {31: 55000, 32: 55004, 81: 55092}

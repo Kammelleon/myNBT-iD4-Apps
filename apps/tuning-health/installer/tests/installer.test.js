@@ -21,7 +21,15 @@ const XML = 'TuningHealth.xml';
 const library = (imports = ['app_export', 'core_export']) => Buffer.concat([elf(['pluginAppInfo'], imports),
   Buffer.from('TuningHealth\0/fs/ram3/tuning-health-want\0_ZN3bmw9PluginApp11updateModelEjRKNS_7ImageIDE\0')]);
 
-async function setup(t) {
+const styles = {
+  basic: { image: 55012, ranges: [[55000, 55537], [55600, 55603]] },
+  gauges: { image: 55006, ranges: [[55000, 55093], [55100, 55152], [55200, 55353],
+    [55600, 55637], [55640, 55669], [55700, 55752]] },
+  bars: { image: 55020, ranges: [[55000, 55005], [55010, 55143], [55170, 55206], [55210, 55313]] },
+};
+
+async function setup(t, style = 'gauges') {
+  const { image, ranges } = styles[style];
   const root = await fs.mkdtemp(join(tmpdir(), 'tuning-health-'));
   t.after(() => fs.rm(root, { force: true, recursive: true }));
   const unit = new FakeHeadUnit(join(root, 'unit'));
@@ -30,10 +38,10 @@ async function setup(t) {
   await fs.copyFile(join(__dirname, '../../page', MANIFEST), join(root, MANIFEST));
   await fs.writeFile(join(root, XML), '<pluginApps><pluginApp text="Health">' +
     '<imageIdModel id="31" imageId="55000"/>' +
-    '<imageIdModel id="33" imageId="55006"/><image id="131" model="31"></image></pluginApp></pluginApps>');
+    '<imageIdModel id="33" imageId="' + image + '"/>' +
+    '<image id="131" model="31"></image></pluginApp></pluginApps>');
   const images = {};
-  for (const [first, last] of [[55000, 55093], [55100, 55152], [55200, 55353],
-    [55600, 55637], [55640, 55669], [55700, 55752]]) {
+  for (const [first, last] of ranges) {
     for (let id = first; id <= last; ++id) images[id + '.png'] = Buffer.from('89504e470d0a1a0a', 'hex');
   }
   await fs.writeFile(join(root, IMAGES), zip(images));
@@ -44,10 +52,25 @@ async function setup(t) {
   const target = join(root, 'staged');
   await stage(root, target);
   assert.deepEqual((await fs.readdir(target)).sort(), [...PAYLOAD, 'symbols.txt'].sort());
-  const { providers, files } = await app.loadPayload(target, true);
+  const { providers, files, style: detected } = await app.loadPayload(target, true);
+  assert.equal(detected, style);
   const remote = app.remote(unit);
   const install = settings => app.install(remote, providers, files, quiet, () => {}, settings);
   return { root, directory: unit.path(DIRECTORY), unit, remote, install, files };
+}
+
+for (const style of Object.keys(styles)) {
+  test('install and identify ' + style, async t => {
+    const { install, remote, files, unit } = await setup(t, style);
+    const xml = files[XML];
+    const other = styles[style === 'basic' ? 'bars' : 'basic'];
+    files[XML] = Buffer.from(xml.toString().replace(styles[style].image, other.image));
+    await assert.rejects(install({ style }), /is damaged/);
+    assert.deepEqual(unit.sent, []);
+    files[XML] = xml;
+    await install({ style });
+    assert.equal((await app.status(remote, quiet)).style, style);
+  });
 }
 
 test('seven files in its own folder, its own reader copy and no reader launch', async t => {
@@ -61,7 +84,8 @@ test('seven files in its own folder, its own reader copy and no reader launch', 
   await install({ dids: { '12': 'D72N47A0' } });
   assert.deepEqual((await fs.readdir(directory)).sort(), [...PAYLOAD, 'armed', 'channels'].sort());
   assert.equal((await fs.readFile(join(directory, 'channels'))).toString(),
-    '12 4841 2 0.091554 1 0 0\n12 42C8 2 0.091554 1 0 0\n-\n-\n-\n-\n12 4846 2 0.1 1 -273.14 0\n12 4CF0 2 0.030518 1 0 0\n');
+    '12 4841 2 0.091554 1 0 0\n12 42C8 2 0.091554 1 0 0\n' +
+    '-\n-\n-\n-\n12 4846 2 0.1 1 -273.14 0\n12 4CF0 2 0.030518 1 0 0\n');
   for (const name of PAYLOAD) assert.deepEqual(await fs.readFile(join(directory, name)), files[name]);
   assert.ok(unit.sent.some(c => c.startsWith("chmod 0755 '" + managedPath('nbt_sport') + ".tmp'")));
   assert.ok(unit.sent.every(c => !/--once|LD_LIBRARY_PATH|boost-sport|BoostSport/.test(c)));

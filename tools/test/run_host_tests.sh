@@ -94,11 +94,11 @@ DIDS=-DSPORT_PAGE_CHANNELS=sport::channelCount
 g++ -std=c++11 $F -pthread $DIDS "$HEALTH/page/test_health_host.cpp" "$HEALTH/reader/files.cpp" \
     health.o reading.o -o health_test
 run health_test
-g++ -std=c++11 $F "$HEALTH/bars/test_bars_host.cpp" health.o reading.o -o health_bars
-run health_bars
-g++ -std=c++11 $F -pthread $DIDS "$HEALTH/page/test_units_host.cpp" "$HEALTH/reader/files.cpp" \
-    health.o reading.o -o health_units
-run health_units
+for style in basic gauges bars; do
+    flag=$(echo "$style" | tr 'a-z' 'A-Z')
+    g++ -std=c++11 $F -DSTYLE_$flag "$HEALTH/$style/test_${style}_host.cpp" health.o reading.o -o health_style
+    run health_style
+done
 g++ -std=c++11 $F -pthread $DIDS "$HEALTH/page/test_channels_host.cpp" "$HEALTH/reader/files.cpp" \
     health.o reading.o -o health_channels
 run health_channels
