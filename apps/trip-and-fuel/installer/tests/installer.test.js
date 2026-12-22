@@ -24,7 +24,7 @@ const library = (imports = ['app_export', 'core_export']) => Buffer.concat([elf(
 
 const artwork = {
   basic: { model: 36, image: 55094,
-    ranges: [[55000, 55998], [56000, 56082], [57000, 57028]] },
+    ranges: [[55000, 55998], [56000, 56082], [57000, 57032]] },
   gauges: { model: 33, image: 55004,
     ranges: [[55000, 55310]] },
   bars: { model: 33, image: 55140,
