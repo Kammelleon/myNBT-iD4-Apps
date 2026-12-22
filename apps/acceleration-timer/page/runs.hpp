@@ -4,33 +4,24 @@
 #define APPS_ACCELERATION_TIMER_PAGE_RUNS_HPP
 #include "apps/acceleration-timer/style.hpp"
 #include "platform/sport-page/sport-page.hpp"
-#if defined STYLE_CLASSIC
 #include "platform/sport-page/styled_screen.hpp"
-#endif
 
 namespace sport_page {
-#if defined STYLE_CLASSIC
 class Runs : public StyledScreen<Timer> {
-    void copy(const Timer& set, unsigned* ids) { show(set, ids); }
-#else
-class Runs : public Screen {
-#endif
 public:
     Runs() : runs_() {}
-    unsigned first() const { return Timer::start; }
     bool dmeFallback() const { return true; }
-    unsigned count() const { return sizeof(Timer().ids) / sizeof(unsigned); }
     void select(const SportData& data, unsigned* ids) {
         Timer target;
         target.select(runs_, data);
-        copy(target, ids);
+        show(target, ids);
     }
     void blank(unsigned* ids) {
         Timer empty;
         AccelerationState none = AccelerationState();
         acceleration_units(&none, runs_.imperial);
         empty.select(none, SportData());
-        copy(empty, ids);
+        show(empty, ids);
     }
     void units(const units::Choice& choice) { acceleration_units(&runs_, choice.miles); }
     // a run the driver left the page during is not timed on: the samples of the time away are missing
