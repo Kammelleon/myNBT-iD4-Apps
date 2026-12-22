@@ -12,7 +12,8 @@ The PC build renders Saira Condensed Bold and Medium under the
 
 ## What the page shows
 
-Choose [Basic](basic) (the default), [M Gauges](gauges) or [M Bars](bars) in Apps Manager.
+Choose [Basic](basic) (the default), [M Gauges](gauges), [M Bars](bars) or [Classic](classic) in Apps Manager.
+Classic looks built in: a factory-style gauge for the speed, and the results in iDrive's own font.
 Each style has its own package. To change styles, install the other package.
 
 The large digits show elapsed seconds for the foreground run and hold the finished time, up to 99.9 seconds.

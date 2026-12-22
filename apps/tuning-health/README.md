@@ -16,6 +16,7 @@ calculated before rounding. Boost DIFF uses absolute pressures and can remain av
 **M Gauges** shows the actual value in the center of each dial and the target below it. A white leading blade
 shows the reading on a 36-blade scale. A red triangle on the rim marks the target. **M Bars** uses a slanted
 red line. The markers stop at the scale ends.
+**Classic** looks built in: a silver bar with a white target tick for each pair, in iDrive's own font.
 Boost spans 0–2 bar (0–29 psi), rail pressure 0–200 bar and lambda 0.60–1.40. The numbers keep their
 decoded values beyond the scale. Boost and lambda use hundredths below 10 and whole units from 10 up.
 
@@ -85,11 +86,10 @@ The reader records the first raw value, ECU, width and response time per DID and
 Use QNX SDP 6.5 for x86, Python with Pillow, Node and the Classic framework libraries in `local/hmi-libs`.
 Run from the repository root.
 
-Build all three styles before staging. The default build goes to `page`, M Gauges to `page-gauges`
-and M Bars to `page-bars` under `build/tuning-health`.
+Build all four styles before staging. The default build goes to `page` and the others to `page-<style>` under `build/tuning-health`.
 
 ```sh
-for style in basic gauges bars; do
+for style in basic gauges bars classic; do
     python -B apps/tuning-health/build.py --style "$style"
     python -B apps/tuning-health/"$style"/test_panel.py
 done

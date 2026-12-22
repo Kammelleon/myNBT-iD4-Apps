@@ -14,7 +14,7 @@ MEVD17.2 values.
 | Folder | What it is | Licence |
 |---|---|---|
 | `page/` | the iDrive library `libBoostAndTorque.so`, its template and texts | GPL-3.0-only |
-| `basic/`, `gauges/`, `bars/` | artwork, models and layout checks for each style | GPL-3.0-only |
+| `basic/`, `gauges/`, `bars/`, `classic/` | artwork, models and layout checks for each style | GPL-3.0-only |
 | `reader/` | `nbt_boost`, which reads boost from the engine over the MOST diagnostic tunnel | GPL-3.0-only |
 | `installer/` | Boost and torque descriptor and SSH operations for myNBT Apps Manager | GPL-3.0-only |
 | `simulate_records.py` | moving boost samples for a PC or QEMU run of the page | GPL-3.0-only |
@@ -35,6 +35,7 @@ its sample is missing, invalid or stale. Live boost and torque expire after two 
 
 Choose the style in Apps Manager when installing or updating. **Basic** is the default, with red rings and
 iDrive text labels. **M Gauges** has two 344-pixel dials that shrink to 250 pixels in split screen.
+**Classic** looks built in: two factory-style gauges with iDrive's own text.
 **M Bars** has two horizontal bars. Both M styles use 48 blades in eight sectors, with a white leading blade.
 
 Boost spans 0–2 bar and torque 0–800 Nm. The numbers keep their values outside the scale, including negative
@@ -79,13 +80,13 @@ The page needs Python with Pillow, the QNX SDP 6.5.0 and the head unit's `libApp
 ```powershell
 $env:PYTHONPATH = (Resolve-Path ../../build/boost-and-torque/deps).Path
 python -B reader/build.py
-foreach ($style in "basic", "gauges", "bars") {
+foreach ($style in "basic", "gauges", "bars", "classic") {
     python -B page/build.py --fw ../../local/hmi-libs --style $style
     python -B -W error "$style/test_panel.py"
 }
 ```
 
-Omitting `--style` builds Basic. The three output directories are `page`, `page-gauges` and `page-bars`.
+Omitting `--style` builds Basic. The three output directories are `page` and `page-<style>` for the others.
 
 The page build writes `payload/` with `symbols.txt`, which lists the framework library that provides each import.
 The reader build writes `build/boost-and-torque/reader/nbt_boost` and `symbols.txt`. With `--cluster <nbt_cluster>
@@ -114,7 +115,7 @@ To run from source, stage the built page and reader from the repository root, th
 $boost = "build/boost-and-torque"
 $programs = @("$boost/reader/nbt_boost", "$boost/reader/nbt_log")
 node manager/tools/stage_payload.js boost-and-torque "$boost/page" @programs
-foreach ($style in "gauges", "bars") {
+foreach ($style in "gauges", "bars", "classic") {
     node manager/tools/stage_payload.js "boost-and-torque/$style" "$boost/page-$style" @programs
 }
 node tools/test/sport_package.js boost-and-torque
@@ -122,7 +123,7 @@ npm start
 ```
 
 The staging tool accepts the page output directory or its `payload` subdirectory. It copies the validated files
-to `build/payload/boost-and-torque/`, with M Gauges in `gauges/` and M Bars in `bars/`.
+to `build/payload/boost-and-torque/`, with the other styles in folders of their own.
 
 ## Usage
 

@@ -25,6 +25,7 @@ warming pair of coolant and oil readings until both reach 79 °C. A missing pair
 the page with an already warm engine leaves a dash. While gearbox oil is below 79 °C, its change per minute
 appears after 30 seconds of continuous readings.
 
+**Classic** looks built in: three factory-style gauges with iDrive's own text, and rows beside the split screen.
 **M Gauges** and **M Bars** use a 36-blade dial or bar for coolant, oil and gearbox oil.
 The number is light blue below 79 °C, white when ready and red at the threshold in the table.
 Charge air has a thin bar and turns red at 65 °C.
@@ -64,11 +65,10 @@ and diagnostic errors. QEMU simulates CDS and S3 records without MOST.
 
 Use QNX SDP 6.5 for x86, the Classic libraries in `local/hmi-libs`, Python with Pillow and Node.
 
-Build all three styles before staging. The default build goes to `page`, M Gauges to `page-gauges`
-and M Bars to `page-bars` under `build/engine-temperatures`.
+Build all four styles before staging. The default build goes to `page` and the others to `page-<style>` under `build/engine-temperatures`.
 
 ```sh
-for style in basic gauges bars; do
+for style in basic gauges bars classic; do
     python -B apps/engine-temperatures/build.py --style "$style"
     python -B apps/engine-temperatures/"$style"/test_panel.py
 done
