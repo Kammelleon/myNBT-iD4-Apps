@@ -5,7 +5,8 @@
   "styles": [
     { "id": "basic", "name": "Basic", "image": "docs/images/tuning-health.png" },
     { "id": "gauges", "name": "M Gauges", "image": "docs/images/tuning-health-gauges.png" },
-    { "id": "bars", "name": "M Bars", "image": "docs/images/tuning-health-bars.png" }
+    { "id": "bars", "name": "M Bars", "image": "docs/images/tuning-health-bars.png" },
+    { "id": "classic", "name": "Classic", "image": "docs/images/tuning-health-classic.png" }
   ],
   "order": 9,
   "license": "GPL-3.0-only",

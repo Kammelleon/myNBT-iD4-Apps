@@ -5,7 +5,8 @@
   "styles": [
     { "id": "basic", "name": "Basic", "image": "docs/images/acceleration-timer.png" },
     { "id": "gauges", "name": "M Gauges", "image": "docs/images/acceleration-timer-gauges.png" },
-    { "id": "bars", "name": "M Bars", "image": "docs/images/acceleration-timer-bars.png" }
+    { "id": "bars", "name": "M Bars", "image": "docs/images/acceleration-timer-bars.png" },
+    { "id": "classic", "name": "Classic", "image": "docs/images/acceleration-timer-classic.png" }
   ],
   "order": 3,
   "license": "GPL-3.0-only",

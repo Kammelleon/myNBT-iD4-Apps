@@ -15,12 +15,17 @@ header and toolbar outside this area. The PC build renders Saira Condensed Bold 
 for captions and scales under the [SIL Open Font License 1.1](../../platform/sport-page/panel/fonts/OFL.txt).
 The deployable app contains no recorded values, generated telemetry, video source or emulator adapter.
 
-Engine speed stands in the left dial and torque in the right one, with the road speed and both temperatures between
-them. A white blade marks the reading on each ring. With iDrive's split screen on, both dials stay as large as they
-are, the temperatures move into the open bottom of the dials and the road speed between them.
+Choose the style in Apps Manager when installing. Every style is a package of its own with the same readings and units;
+to change it, install the app again with another one.
 
-The app has two designs with the same readings, units and scales. `build.py` builds the one with two dials, and
-`build.py --design bars` the one with a thin bar under each number and the road speed beside them ([bars](bars)).
+| Style | Look |
+|---|---|
+| [Basic](basic) (default) | large numbers with bars under them and a trace of the road speed |
+| [M Gauges](gauges) | two dials in M colors, a white blade marks the reading |
+| [M Bars](bars) | a thin bar in M colors under each number |
+| [Classic](classic) | as if built in: factory-style gauges and iDrive's own font, with the knob beside the page |
+
+With iDrive's split screen on, every style keeps all readings and moves them closer together.
 
 ## What appears on the main page
 
@@ -89,8 +94,10 @@ A rebuild replaces the staged copy. These settings affect only the rings and the
 Use QNX SDP 6.5 for x86, Python with Pillow, Node and the two Classic framework libraries in `local/hmi-libs`.
 
 ```sh
-python -B apps/boost-sport/build.py
-python -B apps/boost-sport/panel/test_panel.py
+for style in basic gauges bars classic; do
+    python -B apps/boost-sport/build.py --style "$style"
+    python -B apps/boost-sport/"$style"/test_panel.py
+done
 node apps/boost-sport/installer/stage.js
 node tools/test/sport_package.js boost-sport
 npm test
@@ -102,7 +109,7 @@ the page lifecycle. The panel test checks the state, its single flag action and 
 Pillow. In QEMU, check that the toolbar shows only the flag and Back returns to Vehicle information.
 
 Use [Apps Manager](../../manager/README.md) with `build/payload/boost-sport`. The ZIP in
-`build/boost-sport/page` omits the arming marker and the Manager symbol map. Copying that ZIP alone is insufficient.
+`build/boost-sport/page` (Basic; `page-<style>` for the others) omits the arming marker and the Manager symbol map. Copying that ZIP alone is insufficient.
 
 ## Recovery and first hardware verification
 

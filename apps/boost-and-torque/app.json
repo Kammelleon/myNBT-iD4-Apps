@@ -5,7 +5,8 @@
   "styles": [
     { "id": "basic", "name": "Basic", "image": "docs/images/boost-and-torque.png" },
     { "id": "gauges", "name": "M Gauges", "image": "docs/images/boost-and-torque-gauges.png" },
-    { "id": "bars", "name": "M Bars", "image": "docs/images/boost-and-torque-bars.png" }
+    { "id": "bars", "name": "M Bars", "image": "docs/images/boost-and-torque-bars.png" },
+    { "id": "classic", "name": "Classic", "image": "docs/images/boost-and-torque-classic.png" }
   ],
   "order": 4,
   "license": "GPL-3.0-only",
