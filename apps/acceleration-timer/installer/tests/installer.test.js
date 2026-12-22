@@ -23,6 +23,7 @@ const library = (imports = ['app_export', 'core_export']) => Buffer.concat([elf(
     '_ZN3bmw9PluginApp11updateModelEjRKNS_7ImageIDE\0')]);
 
 const artwork = {
+  classic: { model: 43, image: 55076, ranges: [[55000, 55078]] },
   basic: { model: 201, image: 55602,
     ranges: [[55001, 55012], [55017, 55028], [55100, 55141], [55600, 55600], [55602, 55976], [55980, 55993]] },
   gauges: { model: 209, image: 55612,
@@ -47,8 +48,10 @@ async function setup(t, expected = 'basic') {
   await unit.seed();
   await fs.writeFile(join(root, TEXTS), zip({ 'de.txt': '100000=de\n1=Acceleration\n2=Acceleration\n' }));
   await fs.copyFile(join(__dirname, '../../page', MANIFEST), join(root, MANIFEST));
-  await fs.writeFile(join(root, XML), '<pluginApps><pluginApp text="Acceleration">' +
-    '<imageIdModel id="200" imageId="55600"/><image id="300" model="200"></image>' +
+  const page = expected === 'classic'
+    ? '<imageIdModel id="31" imageId="55000"/><hmiState id="10"><image id="131" model="31"></image></hmiState>'
+    : '<imageIdModel id="200" imageId="55600"/><image id="300" model="200"></image>';
+  await fs.writeFile(join(root, XML), '<pluginApps><pluginApp text="Acceleration">' + page +
     `<imageIdModel id="${model}" imageId="${image}"/></pluginApp></pluginApps>`);
   await fs.writeFile(join(root, IMAGES), imageArchive(expected));
   await fs.writeFile(join(root, 'nbt_sport'), helper('acceleration-timer'));
@@ -65,7 +68,7 @@ async function setup(t, expected = 'basic') {
   return { root, directory: unit.path(DIRECTORY), unit, remote, install, files };
 }
 
-for (const { id } of require('../../app.json').styles) {
+for (const { id } of [...require('../../app.json').styles, { id: 'classic' }]) {
   test(`stage and install ${id} with matching artwork`, async t => {
     const { install, files, unit } = await setup(t, id);
     const original = files[IMAGES];
