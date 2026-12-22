@@ -14,29 +14,31 @@ struct View : Temperatures {
         expire(ms);
         select(data, ids);
     }
-    void empty() {
-        unsigned expected[max_images];
-        blank(expected);
-        assert(!memcmp(expected, ids, count()*sizeof(unsigned)));
-    }
 };
 
-// the same Celsius readings in Fahrenheit; the blades and warnings do not move
+// the same Celsius readings in Fahrenheit; the bars and warnings do not move
 int main() {
     View v;
-    units::Choice choice = units::metric_units();
-    choice.fahrenheit = true;
-    v.units(choice);
+    const units::Car car = {1, 1, 2, 1, 1, true};
+    v.units(units::resolve(units::automatic, car));
     SportData d = {0, 0, 0, 96, 108, SPORT_COOLANT | SPORT_OIL};
-    v.show(1000, d);
-    assert(v.ids[0] == 55001 && v.ids[1] == 55003);
-    assert(v.ids[20] == 55086 && v.ids[21] == 55084 && v.ids[22] == 55089 && v.ids[4] == 55025);
-    assert(v.ids[25] == 55086 && v.ids[26] == 55086 && v.ids[27] == 55090 && v.ids[45] == 55170);
+    for (unsigned i = 0; i <= 10; ++i) {
+        v.didReply(1, i == 10 ? 100 : 98, 1000+3000*i);
+        v.show(1000+3000*i, d);
+    }
+    assert(v.ids[0] == 55352 && v.ids[35] == 55353 && v.ids[31] == 55354 && v.ids[27] == 55224);
+    assert(v.ids[1] == 55006 && v.ids[2] == 55001 && v.ids[3] == 55003 && v.ids[5] == 55064);
+    assert(v.ids[6] == 55007 && v.ids[7] == 55003 && v.ids[8] == 55003 && v.ids[20] == 55043);
     d.coolant = -40;
     v.show(32000, d);
-    assert(v.ids[20] == 55118 && v.ids[21] == 55112 && v.ids[22] == 55108);
-    v.units(units::metric_units());
+    assert(v.ids[1] == 55001 && v.ids[2] == 55005 && v.ids[3] == 55011);
+    v.units(units::resolve(units::metric, car));
     v.show(32000, d);
-    assert(v.ids[0] == 55000 && v.ids[1] == 55002);
+    assert(v.ids[0] == 55000 && v.ids[35] == 55228 && v.ids[31] == 55226);
+    v.show(37001, d);
+    assert(v.ids[31] == 55227);
+    v.didReply(1, 105, 38000);
+    v.show(38000, d);
+    assert(v.ids[31] == 55227);
     puts("Temperatures in Fahrenheit passed");
 }

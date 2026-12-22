@@ -4,6 +4,7 @@
 #define APPS_ENGINE_TEMPERATURES_THERMAL_HPP
 #include "platform/sport-page/convert.hpp"
 #include "platform/sport-page/images.hpp"
+#include "platform/sport-page/samples.hpp"
 
 namespace sport_page {
 template<unsigned last> struct Thermal : ImageSet<200, last> {
@@ -14,6 +15,9 @@ template<unsigned last> struct Thermal : ImageSet<200, last> {
     bool fahrenheit;
 
     explicit Thermal(bool f) : fahrenheit(f) {}
+
+    void reset() {}
+    void gearboxRate(const Sample&) {}
 
     // whole degrees in the shown unit; the thresholds and bars stay in Celsius
     int shown(int celsius) const { return fahrenheit ? units::fahrenheit(celsius) : celsius; }

@@ -20,7 +20,7 @@ struct ThermalPanel : Thermal<240> {
         return state;
     }
 
-    State engine(const SportData& data) {
+    State engine(const SportData& data, uint64_t = 0) {
         const State water = row(0, data.coolant, data.valid & SPORT_COOLANT, coolant_hot);
         const State oil = row(1, data.oil, data.valid & SPORT_OIL, oil_hot);
         const State state = engineState(water, oil);

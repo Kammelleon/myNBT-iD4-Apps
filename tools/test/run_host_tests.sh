@@ -105,8 +105,11 @@ run health_channels
 TEMPS="$ROOT/apps/engine-temperatures"
 g++ -std=c++11 $F -pthread $DIDS "$TEMPS/page/test_temperatures_host.cpp" "$TEMPS/reader/files.cpp" -o test_temperatures
 run test_temperatures
-g++ -std=c++11 $F "$TEMPS/bars/test_bars_host.cpp" -o temps_bars
-run temps_bars
+for style in basic gauges bars; do
+    flag=$(echo "$style" | tr 'a-z' 'A-Z')
+    g++ -std=c++11 $F -DSTYLE_$flag "$TEMPS/$style/test_${style}_host.cpp" -o temps_style
+    run temps_style
+done
 g++ -std=c++11 $F -pthread $DIDS "$TEMPS/page/test_fahrenheit_host.cpp" "$TEMPS/reader/files.cpp" -o test_fahrenheit
 run test_fahrenheit
 g++ -std=c++11 $F -pthread $DIDS "$TEMPS/page/test_channels_host.cpp" "$TEMPS/reader/files.cpp" -o temps_channels

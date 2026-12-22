@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // temperature digits, blade levels and engine state
-#ifndef APPS_ENGINE_TEMPERATURES_MODELS_HPP
-#define APPS_ENGINE_TEMPERATURES_MODELS_HPP
+#ifndef APPS_ENGINE_TEMPERATURES_GAUGES_HPP
+#define APPS_ENGINE_TEMPERATURES_GAUGES_HPP
 #include "apps/engine-temperatures/thermal.hpp"
 #include "platform/sport-page/dial.hpp"
 
@@ -17,7 +17,7 @@ struct ThermalPanel : Thermal<245> {
         return state;
     }
 
-    State engine(const SportData& data) {
+    State engine(const SportData& data, uint64_t = 0) {
         const State water = row(0, data.coolant, data.valid & SPORT_COOLANT, coolant_hot);
         const State oil = row(1, data.oil, data.valid & SPORT_OIL, oil_hot);
         const State state = engineState(water, oil);
