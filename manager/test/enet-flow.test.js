@@ -2,7 +2,7 @@
 // the end-to-end flow: discover, open, then prove the real port 22; and the close that restores it
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
-const { sshState, unlockSsh, restoreSsh } = require('#nbt/enet/index');
+const { sshState, unlockSsh, restoreSsh, forceCloseSsh } = require('#nbt/enet/index');
 
 const NBT_SVK = Buffer.from('62f101' + '00000002000000' + '01000000010a0b0c' + '0600001275030d01', 'hex');
 const SEED = '7e06b80cdb55937b';
@@ -334,4 +334,77 @@ test('restore refuses a record whose head-unit address does not match', async ()
     loadState: async () => ({ ...RECORD, hu_ip: '10.0.0.9' }),
     saveState: async () => {},
   }), /head-unit address changed/);
+});
+
+// force-close: close a unit opened by another tool, with no saved record. It verifies the unit against the
+// check that offered it, reads no state file and writes none, and proves debug off and port 22 refused after.
+const FORCE_TARGET = { vin: 'WBAXX1234567890AB', huIp: '169.254.199.99', identity: IDENTITY, gateway: '169.254.199.99' };
+const forceOptions = extra => ({ gatewayIp: '169.254.199.99', localAddresses: [], expected: FORCE_TARGET, ...extra });
+
+test('force-close closes a unit opened elsewhere and confirms a refused port 22', async () => {
+  const client = unit({ debug: 0x01 });
+  let portCalls = 0;
+  const result = await forceCloseSsh(forceOptions({
+    connectTransport: async () => client,
+    tcpState: async () => (portCalls++ === 0 ? 'open' : 'refused'),
+    probe: async () => 'SSH-2.0-dropbear',
+  }));
+  assert.equal(result.port, 'refused');
+  assert.equal(result.alreadyClosed, undefined);
+  assert.ok(client.sent.includes('3101a0b0'), 'the close routine was sent');
+});
+
+test('force-close reports an already-locked unit without sending anything', async () => {
+  const client = unit({ debug: 0x00 });
+  const result = await forceCloseSsh(forceOptions({
+    connectTransport: async () => client, tcpState: async () => 'refused',
+  }));
+  assert.equal(result.alreadyClosed, true);
+  assert.equal(result.port, 'refused');
+  assert.ok(!client.sent.includes('3101a0b0'), 'no close routine is sent to a locked unit');
+});
+
+test('force-close refuses when the gateway changed since the check', async () => {
+  const client = unit({ debug: 0x01 });
+  await assert.rejects(forceCloseSsh(forceOptions({
+    connectTransport: async () => client, expected: { ...FORCE_TARGET, gateway: '169.254.9.9' },
+    tcpState: async () => 'open', probe: async () => 'SSH-2.0-dropbear',
+  })), /gateway changed/);
+  assert.ok(!client.sent.includes('3101a0b0'), 'no close routine is sent');
+});
+
+test('force-close refuses a head unit whose VIN does not match the check', async () => {
+  const client = unit({ debug: 0x01 });
+  await assert.rejects(forceCloseSsh(forceOptions({
+    connectTransport: async () => client, expected: { ...FORCE_TARGET, vin: 'WBAZZ0000000000XY' },
+    tcpState: async () => 'open', probe: async () => 'SSH-2.0-dropbear',
+  })), /does not match the one that was checked/);
+  assert.ok(!client.sent.includes('3101a0b0'), 'no close routine is sent');
+});
+
+test('force-close refuses a unit open on 22 that reports debug off', async () => {
+  const client = unit({ debug: 0x00 });
+  await assert.rejects(forceCloseSsh(forceOptions({
+    connectTransport: async () => client, tcpState: async () => 'open', probe: async () => 'SSH-2.0-dropbear',
+  })), /not in a clean open state/);
+  assert.ok(!client.sent.includes('3101a0b0'), 'no close routine is sent');
+});
+
+test('force-close does not close a non-SSH listener on port 22', async () => {
+  const client = unit({ debug: 0x01 });
+  await assert.rejects(forceCloseSsh(forceOptions({
+    connectTransport: async () => client, tcpState: async () => 'open',
+    probe: async () => { throw new Error('no SSH banner'); },
+  })), /did not present an SSH banner/);
+  assert.ok(!client.sent.includes('3101a0b0'), 'no close routine is sent');
+});
+
+test('force-close warns SSH may still be open when the close reply is lost', async () => {
+  const client = unit({ debug: 0x01, loseCloseReply: true });
+  let portCalls = 0;
+  await assert.rejects(forceCloseSsh(forceOptions({
+    connectTransport: async () => client,
+    tcpState: async () => (portCalls++ === 0 ? 'open' : 'refused'),
+    probe: async () => 'SSH-2.0-dropbear',
+  })), /forced close could not be confirmed.*WBAXX1234567890AB.*Run Check SSH.*lost close reply/);
 });

@@ -159,6 +159,7 @@ function renderConnection() {
   byId('back-to-start').hidden = start || connected;
   byId('address-field').hidden = byId('endpoint-fields').hidden = byId('ssh-check').hidden = !manual;
   byId('ssh-closed').hidden = !view.askToOpen;
+  byId('ssh-open').hidden = !view.forceClose;
   byId('password-field').hidden = !view.login;
   byId('connect').hidden = !view.login && !connected;
   byId('connect').textContent = connected ? 'Disconnect' : 'Connect';
@@ -171,6 +172,7 @@ function renderConnection() {
   byId('password').disabled = busy || !view.login;
   byId('ssh-unlock').disabled = !view.canOpen;
   byId('ssh-restore').disabled = !view.canClose;
+  byId('ssh-force-close').disabled = !view.canForceClose;
   byId('search').disabled = busy && !view.searching;
   byId('search').setAttribute('aria-busy', String(view.searching));
   byId('search').setAttribute('aria-label', view.searching ? 'Stop the search' : 'Find the head unit');
@@ -628,6 +630,7 @@ byId('ssh-check').addEventListener('click', connection.check);
 byId('search').addEventListener('click', connection.search);
 byId('ssh-unlock').addEventListener('click', connection.open);
 byId('ssh-restore').addEventListener('click', connection.close);
+byId('ssh-force-close').addEventListener('click', connection.forceClose);
 byId('adapter').addEventListener('change', event => connection.selectAdapter(event.target.value));
 // Windows gives a newly plugged ENET port its 169.254 address only after a while, so opening the list reads it again
 byId('adapter').addEventListener('pointerdown', connection.refreshAdapters);

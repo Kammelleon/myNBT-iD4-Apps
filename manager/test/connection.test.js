@@ -31,6 +31,7 @@ function setup({ state = locked, answer = true, server = null } = {}) {
     sshState: call('state', () => world.state),
     unlockSsh: call('unlock', () => world.unlock ?? { huIp: UNIT, vin: '…4567890', banner: 'SSH-2.0-x' }),
     restoreSsh: call('restore', () => world.restore ?? { huIp: UNIT, port: 'refused' }),
+    forceCloseSsh: call('force-close', () => world.forceClose ?? { huIp: UNIT, port: 'refused' }),
     disconnect: call('disconnect', () => world.disconnect),
     search: call('search', () => world.server),
     forgetHostKey: async endpoint => {
@@ -344,6 +345,56 @@ test('Close SSH is not offered on a session with another address than the checke
   await connection.check();
   world.signIn();
   assert.equal(view().close, false);
+});
+
+const openElsewhere = { ...unlocked, forceClose: 'tok-1' };   // unlocked, no record, a force-close token from the check
+
+test('Auto-connect on an unlocked unit with no record offers a forced Close SSH beside the login', async () => {
+  const { connection, view } = setup({ state: openElsewhere });
+  await connection.autoConnect();
+  assert.equal(view().screen, 'auto-unlocked');
+  assert.deepEqual([view().forceClose, view().canForceClose, view().login], [true, true, true]);
+});
+
+test('a forced Close SSH is offered in manual mode only for a matching typed address', async () => {
+  const { connection, view } = setup({ state: openElsewhere });
+  connection.manual();
+  type(connection, '169.254.1.2', '22');   // a different address than the checked unit
+  await connection.check();
+  assert.equal(view().forceClose, false);   // the form points elsewhere, so no action is offered
+  type(connection, UNIT, '22');
+  await connection.check();
+  assert.equal(view().forceClose, true);     // the form now matches the checked unit
+});
+
+test('a forced Close SSH is never offered once connected', async () => {
+  const { world, connection, view } = setup({ state: openElsewhere });
+  await connection.autoConnect();
+  assert.equal(view().forceClose, true);
+  world.signIn();
+  assert.equal(view().forceClose, false);   // connected: no force-close, and with no record no Close either
+});
+
+test('a forced Close SSH sends the check token, then returns to the start', async () => {
+  const { world, connection, view } = setup({ state: openElsewhere });
+  await connection.autoConnect();
+  world.calls = [];
+  await connection.forceClose();
+  assert.deepEqual(world.names(), ['force-close']);
+  assert.deepEqual(world.asked, []);   // consent is a native prompt in the main process, not an in-app dialog
+  assert.equal(view().screen, 'start');
+  assert.equal(world.notices[0][0], 'SSH is closed');
+});
+
+test('a forced Close SSH cancelled at the native prompt changes nothing', async () => {
+  const { world, connection, view } = setup({ state: openElsewhere });
+  await connection.autoConnect();
+  world.forceClose = { cancelled: true };
+  world.calls = [];
+  await connection.forceClose();
+  assert.deepEqual(world.names(), ['force-close']);
+  assert.equal(view().screen, 'auto-unlocked');   // still on the unit, nothing closed
+  assert.deepEqual(world.notices, []);
 });
 
 async function connectedWithRecord() {

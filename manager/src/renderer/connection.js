@@ -45,8 +45,14 @@
       (screen === 'auto-locked' || screen === 'manual' && onTarget());
     const showLogin = () => screen === 'auto-unlocked' ? current() : screen === 'manual' && !askToOpen();
     const offerClose = () => ui.isConnected() && current() && Boolean(unit.hasSavedRecord) && unit.huIp === sessionHost;
+    // a unit found open with no saved record can be force-closed while disconnected, right after a Check; in
+    // manual mode the typed address must match the checked unit, as Open SSH requires, so the form and the
+    // offered action never point at different endpoints
+    const offerForceClose = () => !ui.isConnected() && current() && Boolean(unit && unit.forceClose) &&
+      lockState(unit) === 'unlocked' && (screen === 'auto-unlocked' || screen === 'manual' && onTarget());
     const canOpen = () => idle() && askToOpen();
     const canClose = () => !ui.isBusy() && offerClose();
+    const canForceClose = () => !ui.isBusy() && offerForceClose();
 
     function setTarget(next) {
       const before = target;
@@ -268,6 +274,22 @@
       });
     }
 
+    // force-close has no saved state to restore; the owner confirms in a native prompt the main process shows
+    async function forceClose() {
+      if (!canForceClose()) return;
+      const token = unit.forceClose;
+      await run('Closing SSH…', async () => {
+        if (!await sameNetwork(offerForceClose)) return;
+        const result = await api.forceCloseSsh({ id: token, localAddress: adapter || undefined });
+        if (result.cancelled) return;   // the native prompt was cancelled; nothing was sent
+        unit = null;                    // the unit is locked now; drop the stale check so the screen resets
+        screen = 'start';
+        ui.notice('SSH is closed', 'good', result.alreadyClosed
+          ? 'The unit was already locked; nothing was sent.'
+          : 'The unit is forced to the standard locked state (debug off, port 22 refused).');
+      });
+    }
+
     function selectAdapter(address) {
       if (!idle() || address === adapter) return;
       adapter = address;
@@ -337,16 +359,18 @@
         askToOpen: !connected && askToOpen(),
         login: !connected && showLogin(),
         close: offerClose(),
+        forceClose: offerForceClose(),
         canOpen: canOpen(),
         canClose: canClose(),
+        canForceClose: canForceClose(),
         status: status(),
         target, adapters, adapter, searching,
       };
     }
 
     return {
-      view, autoConnect, manual, back, check, search, open, close, selectAdapter, edit, refreshAdapters, loginOptions,
-      confirmLogin, loginFailed, forgetKey,
+      view, autoConnect, manual, back, check, search, open, close, forceClose, selectAdapter, edit, refreshAdapters,
+      loginOptions, confirmLogin, loginFailed, forgetKey,
       setDefault(host) {
         fallback = host;
         retire('default');

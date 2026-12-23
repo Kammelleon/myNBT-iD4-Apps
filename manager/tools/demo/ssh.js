@@ -75,6 +75,18 @@ async function restoreSsh({ log, statePath: path } = {}) {
   return { huIp: HU_IP, vin: VIN, port: 'refused', identity: IDENTITY };
 }
 
+// close a unit opened by another tool: there is no record, so this only forces the locked state and writes nothing
+async function forceCloseSsh({ log } = {}) {
+  await wait(900);
+  if (settings.ssh === 'force-close-fails') {
+    throw new InstallError('The forced close could not be confirmed, so SSH may still be open on ' + HU_IP +
+      ' (VIN ' + VIN + '). Run Check SSH before trusting it (demo).');
+  }
+  open = false;
+  log?.('[demo] forced SSH off to the standard locked state; no record was written');
+  return { huIp: HU_IP, vin: VIN, identity: IDENTITY, port: 'refused' };
+}
+
 // a fresh scenario starts without records from an earlier click-through; one already opened by the Manager has its own
 async function resetSsh(stateDir) {
   await fs.rm(stateDir, { recursive: true, force: true });
@@ -84,4 +96,4 @@ async function resetSsh(stateDir) {
   await saveOriginal(stateDir, 'opened');
 }
 
-module.exports = { sshState, unlockSsh, restoreSsh, resetSsh };
+module.exports = { sshState, unlockSsh, restoreSsh, forceCloseSsh, resetSsh };

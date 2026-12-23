@@ -10,7 +10,7 @@ const { CHOICES, settings, resetHeadUnit } = require('./state');
 const { demoDownloads } = require('./downloads');
 const { demoUpdates } = require('./updates');
 const { adapters, connect, demoApp, endSession, identifyUnits, restart, search } = require('./head-unit');
-const { sshState, unlockSsh, restoreSsh, resetSsh } = require('./ssh');
+const { sshState, unlockSsh, restoreSsh, forceCloseSsh, resetSsh } = require('./ssh');
 
 const root = process.cwd();
 const userData = join(app.getPath('temp'), 'mynbt-apps-manager-demo');
@@ -81,7 +81,7 @@ app.whenReady().then(async () => {
       write: (operation, action) => operation === 'uninstall' ? entry.uninstall(session, log) : action(),
     }),
     adapters, findHeadUnit: search, connectHeadUnit: connect, restart, identifyUnits,
-    probeSshState: sshState, openSsh: unlockSsh, closeSsh: restoreSsh });
+    probeSshState: sshState, openSsh: unlockSsh, closeSsh: restoreSsh, forceClose: forceCloseSsh });
   const { window, loaded } = openWindow(root);
   window.on('page-title-updated', event => event.preventDefault());
   window.setTitle(TITLE);

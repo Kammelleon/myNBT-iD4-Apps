@@ -22,6 +22,7 @@ contextBridge.exposeInMainWorld('installer', {
   sshState: options => invoke('ssh-state', options),
   unlockSsh: options => invoke('ssh-unlock', options),
   restoreSsh: options => invoke('ssh-restore', options),
+  forceCloseSsh: options => invoke('ssh-force-close', options),
   adapters: () => invoke('adapters'),
   openLink: url => invoke('open-link', url),
   search: options => invoke('search', options),

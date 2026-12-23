@@ -57,13 +57,14 @@ async function sshState(options) {
   const log = safeLog(options.log);
   const checkPort = options.tcpState || tcpState;
   return withGateway({ ...options, log, discover: options.discover || discoverGateway,
-    connectTransport: transportFor(options) }, async (client, { link }) => {
+    connectTransport: transportFor(options) }, async (client, { ip, link }) => {
     const identity = await identify(client);
     const huIp = await readHuIp(client, pcAddresses(options));
     const vin = await readVin(client);
     const debug = await readDebugState(client);
     const port = await checkPort(huIp, { localAddress: link });
-    return { huIp, vin, debug, port, identity: identity.map(label) };
+    // gateway and link stay in the main process: they bind a later force-close to this exact check, never shown
+    return { huIp, vin, debug, port, identity: identity.map(label), gateway: ip, link };
   });
 }
 
@@ -246,4 +247,74 @@ async function restoreSsh(options) {
   return result;
 }
 
-module.exports = { sshState, unlockSsh, restoreSsh };
+// close SSH on a unit this application did not open: there is no saved original state, so this forces only the
+// standard locked state (debug off, port 22 refused) and never reads or writes a record. The caller passes the
+// exact unit it checked (expected); this re-verifies the gateway, the local link and the unit before acting and
+// confirms the result afterwards, the same proof restoreSsh uses for a record-bound close.
+async function forceCloseSsh(options) {
+  const log = safeLog(options.log);
+  const checkPort = options.tcpState || tcpState;
+  const probe = options.probe || probeSsh;
+  const expected = options.expected || {};
+  return withGateway({ ...options, log, discover: options.discover || discoverGateway,
+    connectTransport: transportFor(options) }, async (client, { ip, link }) => {
+    // the rediscovered gateway and local link must be the ones the check used, so a cable swap to another
+    // vehicle between the check and here cannot redirect the close
+    if (expected.gateway && ip !== expected.gateway) {
+      throw new InstallError('The ENET gateway changed since the check; no close was sent.');
+    }
+    if (expected.link && link !== expected.link) {
+      throw new InstallError('The network adapter changed since the check; no close was sent.');
+    }
+    const identity = (await identify(client)).map(label);
+    const vin = await readVin(client);
+    const huIp = await readHuIp(client, pcAddresses(options));
+    const sameUnit = Array.isArray(expected.identity) && expected.identity.length === identity.length &&
+      expected.identity.every((item, i) => item === identity[i]);
+    if (vin !== expected.vin || huIp !== expected.huIp || !sameUnit) {
+      throw new InstallError('The connected head unit does not match the one that was checked; no close was sent.');
+    }
+    const debug = await readDebugState(client);
+    if (debug === 0xff) throw new InstallError('The head unit reports an undefined debug state; no close was sent.');
+    const port = await checkPort(huIp, { localAddress: link });
+    if (debug === 0x00 && port === 'refused') {
+      log('SSH is already closed on ' + huIp + ' (debug off, port 22 refused); nothing was sent.');
+      return { huIp, vin, identity, port, alreadyClosed: true };
+    }
+    // only a clean open unit is closed: debug on and a real SSH banner, not a bare open port in an unknown state
+    if (debug !== 0x01 || port !== 'open') {
+      throw new InstallError('The unit is not in a clean open state (debug=' + debug.toString(16) +
+        ', port=' + port + '); no close was sent.');
+    }
+    try {
+      await probe(huIp, { localAddress: link });
+    } catch (error) {
+      throw new InstallError('Port 22 on ' + huIp + ' accepts connections but did not present an SSH banner; ' +
+        'this unit was not changed. ' + error.message);
+    }
+    log('Forcing the SSH service off...');
+    try {
+      await closeSsh(client);
+      if (await readDebugState(client) !== 0x00) throw new InstallError('The head unit did not report SSH as closed.');
+      const after = await checkPort(huIp, { localAddress: link });
+      if (after !== 'refused') {
+        throw new InstallError(after === 'open'
+          ? 'Port 22 still accepts connections after closing; SSH is not confirmed closed.'
+          : 'Could not confirm port 22 is refused (state: ' + after + ').');
+      }
+      // the same live unit must still be there, re-reading its address too, so a refusal at an old address cannot count
+      if (await readVin(client) !== vin || (await identify(client)).map(label).join('|') !== identity.join('|') ||
+          await readHuIp(client, pcAddresses(options)) !== huIp) {
+        throw new InstallError('The head unit changed during the close; the result is not trusted.');
+      }
+      log('SSH is closed (port 22 refused).');
+      return { huIp, vin, identity, port: after };
+    } catch (error) {
+      // a close command was sent this run, so the unit may be open; stay honest and point to Check SSH
+      throw new InstallError('The forced close could not be confirmed, so SSH may still be open on ' + huIp +
+        ' (VIN ' + vin + '). Run Check SSH before trusting it. ' + error.message);
+    }
+  });
+}
+
+module.exports = { sshState, unlockSsh, restoreSsh, forceCloseSsh };

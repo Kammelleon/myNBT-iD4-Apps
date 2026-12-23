@@ -61,6 +61,11 @@ async function screenshots() {
         unit = { port: 'refused', debug: 0 };
         return { ...enet, port: 'refused' };
       },
+      forceClose: async () => {
+        unit = { port: 'refused', debug: 0 };
+        return { ...enet, port: 'refused' };
+      },
+      confirmForceClose: async () => true,
       findHeadUnit: async () => discovery,
       connectHeadUnit: async ({ user, host, port, verifyHostKey }, log) => {
         logins++;
@@ -191,7 +196,9 @@ async function screenshots() {
     await click('ssh-unlock-confirm-button');
     await status('Unit unlocked');
     assert.equal(await evaluate('document.activeElement.id'), 'password');
-    for (const id of ['host', 'port', 'user', 'adapter', 'ssh-unlock', 'ssh-restore']) assert.equal(await shown(id), false, id);
+    for (const id of ['host', 'port', 'user', 'adapter', 'ssh-unlock', 'ssh-restore', 'ssh-force-close']) {
+      assert.equal(await shown(id), false, id);
+    }
     await save('unit-unlocked');
     assert.equal(logins, 0);
 

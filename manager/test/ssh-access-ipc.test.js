@@ -68,7 +68,7 @@ test('ssh-state reports the unit read-only with a shortened VIN and passes the c
   const { call, calls } = await setup(t);
   const result = await call('ssh-state');
   assert.deepEqual(result.value, { huIp: '169.254.199.99', vin: '…' + 'WBAXX1234567890AB'.slice(-7), debug: 1,
-    port: 'refused', identity: ['HWEL'], hasSavedRecord: false });   // the full VIN stays in the main process, not the window
+    port: 'refused', identity: ['HWEL'], hasSavedRecord: false, forceClose: null });   // the full VIN stays in the main process
   assert.deepEqual(calls, [['state', undefined]]);   // no adapter chosen means automatic
 });
 
@@ -285,11 +285,116 @@ test('a failed close keeps its warning but redacts the VIN from the error', asyn
   assert.ok(!result.error.includes('WBAXX1234567890AB'), 'the VIN is redacted from the error');
 });
 
+// a probe for a unit opened by another tool: open on port 22, no saved record on this PC
+const openUnit = (extra = {}) => async () => ({ huIp: '169.254.199.99', vin: 'WBAXX1234567890AB', debug: 1,
+  port: 'open', identity: ['HWEL'], gateway: '169.254.199.99', link: '169.254.7.9', ...extra });
+
+test('ssh-state offers a forced close for an open unit with no saved record, hiding the gateway and link', async t => {
+  const { call } = await setup(t, { probeSshState: openUnit() });
+  const result = await call('ssh-state');
+  assert.equal(result.value.hasSavedRecord, false);
+  assert.match(result.value.forceClose, /^[0-9a-f-]{36}$/);   // a single-use token, not the gateway or link
+  assert.equal(result.value.gateway, undefined);              // the gateway and link stay in the main process
+  assert.equal(result.value.link, undefined);
+  assert.equal(result.value.vin, '…' + 'WBAXX1234567890AB'.slice(-7));   // the full VIN never reaches the window
+});
+
+test('ssh-state offers no forced close when a saved record exists for the unit', async t => {
+  const { call, folder } = await setup(t, { probeSshState: openUnit() });
+  const dir = join(folder, 'ssh-state');
+  await fs.mkdir(dir, { recursive: true });
+  await fs.writeFile(join(dir, name('20261221T080000Z', 'a')), record('WBAXX1234567890AB'));
+  const result = await call('ssh-state');
+  assert.equal(result.value.hasSavedRecord, true);   // a record for this unit means the restore path, not force-close
+  assert.equal(result.value.forceClose, null);
+});
+
+test('ssh-state offers no forced close when the unit is not open on port 22', async t => {
+  const { call } = await setup(t);   // the default probe reports debug on but port 22 refused
+  assert.equal((await call('ssh-state')).value.forceClose, null);
+});
+
+test('force-close consumes the check token and hands the full unit to the engine', async t => {
+  const forceCalls = [];
+  const { call } = await setup(t, {
+    probeSshState: openUnit(), confirmForceClose: async () => true,
+    forceClose: async options => { forceCalls.push(options.expected); return { huIp: '169.254.199.99',
+      vin: 'WBAXX1234567890AB', port: 'refused' }; },
+  });
+  const id = (await call('ssh-state')).value.forceClose;
+  const result = await call('ssh-force-close', { id });
+  assert.deepEqual(result.value, { huIp: '169.254.199.99', vin: '…' + 'WBAXX1234567890AB'.slice(-7), port: 'refused' });
+  assert.equal(forceCalls.length, 1);
+  assert.equal(forceCalls[0].vin, 'WBAXX1234567890AB');        // full VIN, gateway and link reach the engine, not the window
+  assert.equal(forceCalls[0].gateway, '169.254.199.99');
+  assert.equal(forceCalls[0].link, '169.254.7.9');
+});
+
+test('force-close refuses a token a later check has replaced', async t => {
+  const { call } = await setup(t, { probeSshState: openUnit(), confirmForceClose: async () => true,
+    forceClose: async () => ({ port: 'refused' }) });
+  const first = (await call('ssh-state')).value.forceClose;
+  await call('ssh-state');   // a second check mints a new token and retires the first
+  assert.match((await call('ssh-force-close', { id: first })).error, /expired/);
+});
+
+test('force-close refuses a token that does not match the pending check', async t => {
+  const { call } = await setup(t, { probeSshState: openUnit(), confirmForceClose: async () => true,
+    forceClose: async () => assert.fail('the engine must not run for a wrong token') });
+  await call('ssh-state');
+  assert.match((await call('ssh-force-close', { id: 'not-the-token' })).error, /expired/);
+});
+
+test('force-close that is cancelled at the prompt changes nothing', async t => {
+  const forceCalls = [];
+  const { call } = await setup(t, {
+    probeSshState: openUnit(), confirmForceClose: async () => false,
+    forceClose: async options => { forceCalls.push(options); return { port: 'refused' }; },
+  });
+  const id = (await call('ssh-state')).value.forceClose;
+  assert.deepEqual((await call('ssh-force-close', { id })).value, { cancelled: true });
+  assert.equal(forceCalls.length, 0, 'the engine is never called when consent is refused');
+});
+
+test('a cancelled force-close keeps the token so the owner can retry without re-checking', async t => {
+  let allow = false;
+  const forceCalls = [];
+  const { call } = await setup(t, {
+    probeSshState: openUnit(), confirmForceClose: async () => allow,
+    forceClose: async () => { forceCalls.push(1); return { huIp: '169.254.199.99',
+      vin: 'WBAXX1234567890AB', port: 'refused' }; },
+  });
+  const id = (await call('ssh-state')).value.forceClose;
+  assert.deepEqual((await call('ssh-force-close', { id })).value, { cancelled: true });   // cancelled at the prompt
+  allow = true;
+  assert.equal((await call('ssh-force-close', { id })).value.port, 'refused');            // the same token still works
+  assert.equal(forceCalls.length, 1);
+});
+
+test('force-close stops if a saved record for the unit appears after the check', async t => {
+  const { call, folder } = await setup(t, {
+    probeSshState: openUnit(), confirmForceClose: async () => true,
+    forceClose: async () => assert.fail('the engine must not run once a record exists'),
+  });
+  const id = (await call('ssh-state')).value.forceClose;   // offered: no record yet
+  const dir = join(folder, 'ssh-state');
+  await fs.mkdir(dir, { recursive: true });
+  await fs.writeFile(join(dir, name('20261221T080000Z', 'a')), record('WBAXX1234567890AB'));
+  assert.match((await call('ssh-force-close', { id })).error, /Could not confirm this unit has no saved state/);
+});
+
+test('force-close is refused while a session is connected', async t => {
+  const { call } = await setup(t);
+  await call('connect', login);
+  assert.match((await call('ssh-force-close', { id: 'anything' })).error, /Disconnect/);
+  await call('disconnect');
+});
+
 test('the saved SSH key channel is gone, while check-access and the SSH-over-ENET channels remain', async t => {
   await setup(t);
   assert.equal(handlers.has('installer:saved-host-key'), false);
   for (const channel of ['installer:check-access', 'installer:ssh-state', 'installer:ssh-unlock',
-    'installer:ssh-restore']) {
+    'installer:ssh-restore', 'installer:ssh-force-close']) {
     assert.ok(handlers.has(channel), channel + ' is registered');
   }
 });

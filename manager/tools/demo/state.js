@@ -36,7 +36,8 @@ const CHOICES = {
   ssh: ['SSH over ENET (connection screen)', [
     ['closed', 'Locked - Open SSH, connect, then Close SSH'],
     ['opened', 'Unlocked by this Manager - connect, then Close SSH'],
-    ['unlocked', 'Unlocked some other way - connect, no Close SSH'],
+    ['unlocked', 'Unlocked some other way - no record, offers a forced Close SSH'],
+    ['force-close-fails', 'Unlocked some other way, but the forced Close SSH cannot be confirmed'],
     ['already-open', 'Locked, but Open SSH finds it already open'], ['open-fails', 'Open SSH fails after it began'],
     ['close-fails', 'Unlocked, but Close SSH cannot be confirmed'], ['unclear', 'Port 22 does not answer'],
     ['no-gateway', 'No ENET answer - the search falls back to the scan'],

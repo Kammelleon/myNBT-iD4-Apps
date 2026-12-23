@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 const { mkdir, readdir, readFile } = require('node:fs/promises');
+const { randomUUID } = require('node:crypto');
 const { ipcMain, net, shell } = require('electron');
 const { join } = require('node:path');
 const { DEFAULT_HOST, connect } = require('#nbt/ssh');
@@ -18,9 +19,9 @@ const { silent } = require('./session-log');
 const { downloadLogs } = require('./download-logs');
 const { RELEASES_PAGE } = require('./updater');
 const { hostKeys } = require('./host-keys');
-const { askHostKey } = require('./host-key-dialog');
+const { askHostKey, askForceClose } = require('./host-key-dialog');
 const { checkAccess } = require('#nbt/access');
-const { sshState, unlockSsh, restoreSsh } = require('#nbt/enet/index');
+const { sshState, unlockSsh, restoreSsh, forceCloseSsh } = require('#nbt/enet/index');
 const { validRecord } = require('#nbt/enet/state');
 const { scrub } = require('#nbt/phone/privacy');
 
@@ -72,6 +73,7 @@ const pick = (object, keys) => Object.fromEntries(keys.map(key => [key, object[k
 function registerHandlers({ root, payload, userData, apps = discoverApps(root), connectHeadUnit = connect,
   findHeadUnit = discover, adapters = listAdapters, restart = restartHeadUnit, lock = exclusive, manage = removal,
   identifyUnits = identify, hostPrompt = askHostKey, probeSshState = sshState, openSsh = unlockSsh, closeSsh = restoreSsh,
+  forceClose = forceCloseSsh, confirmForceClose = askForceClose,
   downloads = releaseStore({ folder: join(userData, 'packages'), fetch: (url, options) => net.fetch(url, options) }),
   updates = null, quit = () => {}, journal = silent }) {
   const consent = consentStore(userData);
@@ -83,6 +85,9 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
   let busy = false;
   let handingOver = false;
   let search;
+  // a single-use token bound to the exact unit the last Check found open with no saved record, so consent to a
+  // force-close is tied to that one check; any later Check, open, restore or connect clears it
+  let pendingForceClose = null;
 
   // scrubError redacts a VIN from this channel's error before it reaches the window; only the SSH channels
   // carry one, and scrubbing every channel would also strip the host:port a connection error needs
@@ -424,16 +429,44 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
     }
   }
 
+  // force-close is offered only when there is certainly no saved record for this VIN and the record store read
+  // cleanly: any record for this VIN (a restore case, a closed record, or a changed identity or address) or any
+  // unreadable or unclassifiable record blocks it, so a disk error or an in-progress open can never enable it
+  async function forceCloseEligible({ vin }) {
+    try {
+      for (const name of await savedRecords()) {
+        const record = await readRecord(join(sshStateDir, name));
+        if (record === null) return false;      // a record file we cannot classify: do not offer
+        if (record.vin === vin) return false;   // any saved state for this unit: not a blind-close case
+      }
+      return true;
+    } catch {
+      return false;                             // a real read error: do not offer (Check SSH still works)
+    }
+  }
+
   handle('installer:ssh-state', async ({ localAddress } = {}, { log }) => {
     requireOffline();
-    const state = await probeSshState({ localAddress: adapterAddress(localAddress), log });
+    pendingForceClose = null;                    // a fresh Check invalidates any earlier force-close consent
+    const adapter = adapterAddress(localAddress);
+    const state = await probeSshState({ localAddress: adapter, log });
     // hasSavedRecord lets the window offer Close only when there is an original state to restore; the full
     // VIN is used for matching before maskVin shortens it for the window
-    return { ...maskVin(state), hasSavedRecord: await unclosedRecordExists(state) };
+    const hasSavedRecord = await unclosedRecordExists(state);
+    // a unit found open with no saved record can be force-closed instead: bind consent to this exact check with
+    // a single-use token; the gateway and link stay in the main process and never reach the window
+    let forceClose = null;
+    if (!hasSavedRecord && state.port === 'open' && state.debug === 1 && await forceCloseEligible(state)) {
+      forceClose = randomUUID();
+      pendingForceClose = { id: forceClose, adapter,
+        target: { vin: state.vin, identity: state.identity, huIp: state.huIp, gateway: state.gateway, link: state.link } };
+    }
+    return { ...maskVin(pick(state, ['huIp', 'vin', 'debug', 'port', 'identity'])), hasSavedRecord, forceClose };
   }, true, true);
 
   handle('installer:ssh-unlock', async ({ localAddress } = {}, { log }) => {
     requireOffline();
+    pendingForceClose = null;
     const address = adapterAddress(localAddress);   // reject a gone adapter before creating the folder
     await mkdir(sshStateDir, { recursive: true });
     return maskVin(await openSsh({ localAddress: address, log, stateDir: sshStateDir }));
@@ -441,13 +474,35 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
 
   handle('installer:ssh-restore', async ({ localAddress } = {}, { log }) => {
     requireOffline();
+    pendingForceClose = null;
     const address = adapterAddress(localAddress);
     const statePath = await recordToClose(address, log);
     return maskVin(await closeSsh({ localAddress: address, log, statePath }));
   }, true, true);
 
+  // close SSH on a unit opened by another tool, with no saved record. Consent is a native prompt that shows the
+  // full VIN; the single-use token binds it to the exact Check that offered it, and eligibility is re-checked
+  // after consent, so a record that appears in the meantime sends the owner to the record-bound restore instead.
+  handle('installer:ssh-force-close', async ({ id } = {}, { log, event }) => {
+    requireOffline();
+    const pending = pendingForceClose;               // the handler is exclusive, so the token cannot change here
+    if (!pending || pending.id !== id) throw new InstallError('This SSH check has expired. Run Check SSH again.');
+    const address = adapterAddress(pending.adapter); // the adapter the check used must still be present
+    const uncertain = 'Could not confirm this unit has no saved state. Run Check SSH again; ' +
+      'if one exists, use Close SSH to restore it instead.';
+    if (!await forceCloseEligible(pending.target)) { pendingForceClose = null; throw new InstallError(uncertain); }
+    // the token survives a cancelled prompt, so the owner can press Close SSH again without re-running Check
+    if (!await confirmForceClose(event.sender, { vin: pending.target.vin, address: pending.target.huIp })) {
+      return { cancelled: true };
+    }
+    pendingForceClose = null;                         // consent given: spend the token now, before acting
+    if (!await forceCloseEligible(pending.target)) throw new InstallError(uncertain);   // re-checked after consent
+    return maskVin(await forceClose({ localAddress: address, log, expected: pending.target }));
+  }, true, true);
+
   handle('installer:connect', async (args, context) => {
     const { log } = context;
+    pendingForceClose = null;
     const options = connectionOptions(args);
     transport?.close();
     transport = null;
