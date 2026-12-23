@@ -45,7 +45,7 @@ function summary(unit) {
   if (unit.status === 'none') return unit.unit + ': no answer';
   if (unit.status === 'refused') return unit.unit + ': answered with a refusal to the F150 read';
   if (unit.status === 'skipped') return unit.unit + ': not read';
-  if (unit.status === 'unknown') return unit.unit + ': index ' + unit.index + ' (not in the table)';
+  if (unit.status === 'unknown') return unit.unit + ': unlisted index ' + unit.index + ' (known by address only)';
   return unit.unit + ': ' + unit.name + (unit.engine ? ' (' + unit.engine + ')' : '') + ', index ' + unit.index;
 }
 

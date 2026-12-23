@@ -11,7 +11,7 @@
     if (unit.status === 'none') return [unit.unit, 'no answer'];
     if (unit.status === 'refused') return [unit.unit, 'refused the read'];
     if (unit.status === 'skipped') return [unit.unit, 'not read'];
-    if (unit.status === 'unknown') return [unit.unit, 'unknown, index ' + unit.index];
+    if (unit.status === 'unknown') return [unit.unit, 'unlisted index ' + unit.index];
     return [unit.unit, unit.name + (unit.engine ? ' · ' + unit.engine : '')];
   }
 
