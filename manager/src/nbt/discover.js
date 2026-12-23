@@ -13,6 +13,8 @@ const PARALLEL_HOSTS = 512;
 const CONNECT_MS = 600;
 const BANNER_MS = 2500;
 const VIRTUAL = /vEthernet|WSL|Hyper-V|VirtualBox|VMware|Loopback|Bluetooth|TAP|Tailscale|ZeroTier|WireGuard/i;
+// macOS names its adapters by kind and number: tunnels, bridges, AirDrop links and virtual machine networks
+const VIRTUAL_MAC = /^(?:utun|bridge|awdl|llw|vmnet|vmenet)\d+$/;
 
 function isLinkLocal(address) {
   return /^169\.254\.\d{1,3}\.\d{1,3}$/.test(address);
@@ -24,7 +26,8 @@ function listAdapters(interfaces = os.networkInterfaces()) {
   for (const [name, entries] of Object.entries(interfaces)) {
     for (const entry of entries ?? []) {
       if (entry.family !== 'IPv4' || entry.internal) continue;
-      adapters.push({ name, address: entry.address, linkLocal: isLinkLocal(entry.address), virtual: VIRTUAL.test(name) });
+      const virtual = VIRTUAL.test(name) || VIRTUAL_MAC.test(name);
+      adapters.push({ name, address: entry.address, linkLocal: isLinkLocal(entry.address), virtual });
     }
   }
   const rank = adapter => (adapter.linkLocal ? 0 : 2) + (adapter.virtual ? 1 : 0);
