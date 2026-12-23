@@ -209,6 +209,16 @@ npm run dist
 revision and checksums in `build/manager-bundles.json`. `npm run dist` repeats the checks before packaging.
 Rebuild after changing revisions or staged files. `npm start` runs the app from source.
 
+### macOS
+
+`npm run dist:mac` on a Mac packages the same apps as a `.dmg` and a `.zip` for Apple silicon and Intel, in
+`build/installer`. The apps themselves are built as above; copy `build/payload` and `build/manager-bundles.json` from
+that build, at the same revision, when the Mac has no QNX SDP.
+
+The Mac app is signed ad hoc, without an Apple Developer ID, so macOS refuses the first start of a downloaded copy:
+allow it under **System Settings > Privacy & Security > Open Anyway**. It does not update itself; a newer version is
+downloaded by hand. It has Electron's default icon until the project has one of 512 pixels or more.
+
 Tests: `tools/test/run_host_tests.sh` (Linux or the `qnx-open-host` container) and `npm test`.
 
 ### Test on real QNX
