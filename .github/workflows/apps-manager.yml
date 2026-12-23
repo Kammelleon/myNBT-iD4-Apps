@@ -1,4 +1,4 @@
-# Builds the apps and the Windows installer app, and publishes a release from main.
+# Builds the apps and the installer app for Windows and macOS, and publishes the Windows one as a release from main.
 #
 # Automatic builds are switched off for now: the workflow only runs when started by hand from the Actions tab. To
 # build on every push that changes code, add this under "on:" (documentation-only pushes then run nothing):
@@ -52,6 +52,10 @@ jobs:
         shell: bash
     env:
       TOOLCHAIN_URL: ${{ secrets.TOOLCHAIN_URL }}
+    outputs:
+      toolchain: ${{ steps.toolchain.outputs.ok }}
+      version: ${{ steps.version.outputs.version }}
+      npm: ${{ steps.version.outputs.npm }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -111,6 +115,16 @@ jobs:
             build/installer/*.exe
             build/payload/
           if-no-files-found: error
+      - name: Upload the apps for the macOS build
+        if: steps.toolchain.outputs.ok == 'true'
+        uses: actions/upload-artifact@v5
+        with:
+          name: payload
+          path: |
+            build/payload/
+            build/manager-bundles.json
+          if-no-files-found: error
+          retention-days: 1
       - name: Release
         if: steps.toolchain.outputs.ok == 'true' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
         env:
@@ -132,3 +146,37 @@ jobs:
             git log --no-merges --format="- %h %s" ${range:--20}
           } > "$RUNNER_TEMP/notes.md"
           gh release create "v$VERSION" --target "$GITHUB_SHA" --title "$VERSION" --notes-file "$RUNNER_TEMP/notes.md" release/*
+
+  # the apps are QNX programs, the same for every installer: this job packages the ones the build job made
+  macos:
+    needs: build
+    if: needs.build.outputs.toolchain == 'true'
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/download-artifact@v5
+        with:
+          name: payload
+          path: build
+      - name: Build the installer
+        env:
+          NPM_VERSION: ${{ needs.build.outputs.npm }}
+        run: |
+          npm ci
+          npm version --no-git-tag-version --allow-same-version "$NPM_VERSION"
+          npm run dist:mac
+      - name: Upload
+        uses: actions/upload-artifact@v5
+        with:
+          name: mynbt-apps-manager-macos-${{ needs.build.outputs.version }}
+          path: |
+            build/installer/*.dmg
+            build/installer/*.zip
+          if-no-files-found: error
