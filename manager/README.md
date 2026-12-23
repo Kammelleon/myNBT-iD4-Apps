@@ -217,7 +217,7 @@ that build, at the same revision, when the Mac has no QNX SDP.
 
 The Mac app is signed ad hoc, without an Apple Developer ID, so macOS refuses the first start of a downloaded copy:
 allow it under **System Settings > Privacy & Security > Open Anyway**. It does not update itself; a newer version is
-downloaded by hand. It has Electron's default icon until the project has one of 512 pixels or more.
+downloaded by hand. Its icon is the project's 256-pixel logo enlarged, so it is soft at large sizes.
 
 Tests: `tools/test/run_host_tests.sh` (Linux or the `qnx-open-host` container) and `npm test`.
 
