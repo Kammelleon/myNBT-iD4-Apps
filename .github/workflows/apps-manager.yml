@@ -14,7 +14,10 @@
 #   TOOLCHAIN_URL   where the archive is downloaded from
 #   TOOLCHAIN_KEY   its password
 #   TOOLCHAIN_TOKEN optional: sent as "Authorization: token ..." (an asset of a private GitHub repository)
-# Without them the build job stops after the tests with a warning and publishes nothing.
+# Without them the apps job stops after the tests with a warning, and no installer is built or published.
+#
+# The apps are QNX programs, the same for every installer: the apps job builds them once and the windows and macos
+# jobs package what it made.
 name: build
 
 on:
@@ -43,7 +46,7 @@ jobs:
           npm ci
           npm test
 
-  build:
+  apps:
     needs: tests
     runs-on: windows-latest
     timeout-minutes: 45
@@ -98,24 +101,7 @@ jobs:
         run: |
           python -m pip install --quiet Pillow
           python tools/build/build_manager_payload.py
-      - name: Build the installer
-        if: steps.toolchain.outputs.ok == 'true'
-        env:
-          NPM_VERSION: ${{ steps.version.outputs.npm }}
-        run: |
-          npm ci
-          npm version --no-git-tag-version --allow-same-version "$NPM_VERSION"
-          npm run dist
-      - name: Upload
-        if: steps.toolchain.outputs.ok == 'true'
-        uses: actions/upload-artifact@v5
-        with:
-          name: mynbt-apps-manager-${{ steps.version.outputs.version }}
-          path: |
-            build/installer/*.exe
-            build/payload/
-          if-no-files-found: error
-      - name: Upload the apps for the macOS build
+      - name: Upload the apps for the installers
         if: steps.toolchain.outputs.ok == 'true'
         uses: actions/upload-artifact@v5
         with:
@@ -125,11 +111,47 @@ jobs:
             build/manager-bundles.json
           if-no-files-found: error
           retention-days: 1
+
+  windows:
+    needs: apps
+    if: needs.apps.outputs.toolchain == 'true'
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/download-artifact@v5
+        with:
+          name: payload
+          path: build
+      - name: Build the installer
+        env:
+          NPM_VERSION: ${{ needs.apps.outputs.npm }}
+        run: |
+          npm ci
+          npm version --no-git-tag-version --allow-same-version "$NPM_VERSION"
+          npm run dist
+      - name: Upload
+        uses: actions/upload-artifact@v5
+        with:
+          name: mynbt-apps-manager-${{ needs.apps.outputs.version }}
+          path: |
+            build/installer/*.exe
+            build/payload/
+          if-no-files-found: error
       - name: Release
-        if: steps.toolchain.outputs.ok == 'true' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+        if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ steps.version.outputs.version }}
+          VERSION: ${{ needs.apps.outputs.version }}
         run: |
           mkdir -p release
           cp build/installer/*.exe "release/myNBT-Apps-Manager-$VERSION.exe"
@@ -147,10 +169,9 @@ jobs:
           } > "$RUNNER_TEMP/notes.md"
           gh release create "v$VERSION" --target "$GITHUB_SHA" --title "$VERSION" --notes-file "$RUNNER_TEMP/notes.md" release/*
 
-  # the apps are QNX programs, the same for every installer: this job packages the ones the build job made
   macos:
-    needs: build
-    if: needs.build.outputs.toolchain == 'true'
+    needs: apps
+    if: needs.apps.outputs.toolchain == 'true'
     runs-on: macos-latest
     timeout-minutes: 30
     steps:
@@ -167,7 +188,7 @@ jobs:
           path: build
       - name: Build the installer
         env:
-          NPM_VERSION: ${{ needs.build.outputs.npm }}
+          NPM_VERSION: ${{ needs.apps.outputs.npm }}
         run: |
           npm ci
           npm version --no-git-tag-version --allow-same-version "$NPM_VERSION"
@@ -175,7 +196,7 @@ jobs:
       - name: Upload
         uses: actions/upload-artifact@v5
         with:
-          name: mynbt-apps-manager-macos-${{ needs.build.outputs.version }}
+          name: mynbt-apps-manager-macos-${{ needs.apps.outputs.version }}
           path: |
             build/installer/*.dmg
             build/installer/*.zip
