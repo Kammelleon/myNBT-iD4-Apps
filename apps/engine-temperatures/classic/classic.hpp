@@ -12,6 +12,7 @@ struct ThermalPanel : ClassicSet<31, 58, 32>, ThermalState {
     bool fahrenheit;
     explicit ThermalPanel(bool f) : fahrenheit(f) {}
     void reset() {}
+    void revisit() {}
     void gearboxRate(const Sample&) {}
     int shown(int celsius) const { return fahrenheit ? units::fahrenheit(celsius) : celsius; }
 

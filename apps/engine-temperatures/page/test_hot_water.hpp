@@ -3,7 +3,7 @@
 #ifndef APPS_ENGINE_TEMPERATURES_PAGE_TEST_HOT_WATER_HPP
 #define APPS_ENGINE_TEMPERATURES_PAGE_TEST_HOT_WATER_HPP
 
-// hot coolant with cold oil is not warm yet: the clock stops when the oil gets there too
+// hot coolant with cold oil is not warm yet: the clock counts up until the oil gets there, then holds
 static void hotWater() {
     View v;
     SportData d = {0, 0, 0, 70, 70, SPORT_COOLANT | SPORT_OIL};
@@ -11,7 +11,7 @@ static void hotWater() {
     d.coolant = 118;
     d.oil = 76;
     v.show(160000, d);
-    assert(v.ids[20] == 55044 && v.ids[21] == 55209);
+    assert(v.ids[20] == 55044 && v.ids[21] == 55199 && v.ids[24] == 55200);
     d.oil = 79;
     v.show(161000, d);
     assert(v.ids[21] == 55200);

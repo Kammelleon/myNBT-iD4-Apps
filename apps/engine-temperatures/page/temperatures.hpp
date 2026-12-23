@@ -48,7 +48,7 @@ public:
         refused = channels.absent();
         replies[0] = replies[1] = Reply();
         samples[0] = samples[1] = Sample();
-        panel.reset();
+        panel.revisit();
         now_ms = 0;
     }
 

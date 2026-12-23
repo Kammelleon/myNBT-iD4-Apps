@@ -27,6 +27,7 @@ template<unsigned last> struct Thermal : ImageSet<200, last>, ThermalState {
     explicit Thermal(bool f) : fahrenheit(f) {}
 
     void reset() {}
+    void revisit() {}
     void gearboxRate(const Sample&) {}
 
     // whole degrees in the shown unit; the thresholds and bars stay in Celsius

@@ -6,15 +6,23 @@
 
 namespace sport_page {
 struct ThermalPanel : Thermal<235> {
+    enum { pair_grace_ms = 10000, visit_grace_ms = 90000, result_lifetime_ms = 2400000, restart_drop_c = 10 };
     Sample baseline;
-    uint64_t cold_ms;
-    int warm_seconds, rate_tenths;
+    uint64_t cold_ms, ready_ms, absent_ms, last_pair_ms;
+    int last_water_c, last_oil_c, rate_tenths;
+    bool running, returning;
 
     explicit ThermalPanel(bool f) : Thermal<235>(f) { reset(); }
 
     void reset() {
-        cold_ms = 0;
-        warm_seconds = -1;
+        cold_ms = ready_ms = absent_ms = last_pair_ms = 0;
+        last_water_c = last_oil_c = 0;
+        running = returning = false;
+        gearboxRate(Sample());
+    }
+
+    void revisit() {
+        returning = true;
         gearboxRate(Sample());
     }
 
@@ -32,17 +40,39 @@ struct ThermalPanel : Thermal<235> {
         baseline = current;
     }
 
-    void warmUp(State state, uint64_t now_ms) {
-        if (state == missing) {
-            cold_ms = 0;
-            warm_seconds = -1;
-        } else if (state == warming) {
-            if (!cold_ms) cold_ms = now_ms;
-            warm_seconds = -1;
-        } else if (cold_ms) {
-            warm_seconds = int((now_ms - cold_ms) / 1000);
-            cold_ms = 0;
+    void warmUp(State state, const SportData& data, uint64_t now_ms) {
+        // a page-absence is governed by the visit grace, not the shorter missing-pair grace
+        const bool lost = absent_ms && !returning && now_ms - absent_ms >= pair_grace_ms;
+        const bool away = returning && now_ms - last_pair_ms > visit_grace_ms;
+        const bool cooled = state != missing && (returning || absent_ms) &&
+            (last_water_c - data.coolant >= restart_drop_c || last_oil_c - data.oil >= restart_drop_c);
+        if (lost || away || cooled || (ready_ms && now_ms - ready_ms >= result_lifetime_ms)) {
+            running = false;
+            ready_ms = 0;
         }
+        if (state == missing) {
+            if (!absent_ms) absent_ms = now_ms;
+            return;
+        }
+        returning = false;
+        absent_ms = 0;
+        last_pair_ms = now_ms;
+        last_water_c = data.coolant;
+        last_oil_c = data.oil;
+        if (state == warming) {
+            if (!running) cold_ms = now_ms;
+            running = true;
+            ready_ms = 0;
+        } else if (running) {
+            running = false;
+            ready_ms = now_ms;
+        }
+    }
+
+    int64_t warmElapsed(uint64_t now_ms) const {
+        if (!running && !ready_ms) return -1;
+        const int64_t seconds = ((ready_ms ? ready_ms : now_ms) - cold_ms) / 1000;
+        return absent_ms && !seconds ? -1 : seconds;
     }
 
     State row(unsigned index, int degrees, bool valid, int red) {
@@ -56,7 +86,7 @@ struct ThermalPanel : Thermal<235> {
         return state;
     }
 
-    void clockDigits(int seconds) {
+    void clockDigits(int64_t seconds) {
         number(221, 55199, 5, 0, false);
         if (seconds < 0 || seconds >= 6000) return;
         at(221) = 55199 + seconds % 10;
@@ -88,8 +118,8 @@ struct ThermalPanel : Thermal<235> {
         const State water = row(0, data.coolant, data.valid & SPORT_COOLANT, coolant_hot);
         const State oilState = row(1, data.oil, data.valid & SPORT_OIL, oil_hot);
         const State state = water == hot || oilState == hot ? hot : water < oilState ? water : oilState;
-        warmUp(water < oilState ? water : oilState, now_ms);
-        clockDigits(warm_seconds);
+        warmUp(water < oilState ? water : oilState, data, now_ms);
+        clockDigits(returning || (water == missing && oilState == missing) ? -1 : warmElapsed(now_ms));
         at(220) = 55041 + state;
     }
 

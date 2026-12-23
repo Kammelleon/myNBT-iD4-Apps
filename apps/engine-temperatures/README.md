@@ -20,10 +20,12 @@ Metric shows °C and imperial shows °F.
 | Charge air | ECU 0x12, DID 580F, byte × 0.75 − 48 | −40 to 143 | 0–90 | 65 |
 
 Choose the style in Apps Manager when installing the page. **Basic** is the default. It shows segmented bars
-and a status beside each main temperature. On the full screen, WARM AFTER measures the time from the first
-warming pair of coolant and oil readings until both reach 79 °C. A missing pair resets the clock. Opening
-the page with an already warm engine leaves a dash. While gearbox oil is below 79 °C, its change per minute
-appears after 30 seconds of continuous readings.
+and a status beside each main temperature. On the full screen, WARM AFTER times the warm-up from the first
+warming pair of coolant and oil readings: it counts up while the engine warms and holds the total once both
+reach 79 °C. The clock keeps its start across leaving and re-entering the page, so the total includes time
+spent on other pages; a brief loss of the pair holds the clock and only a sustained loss abandons it.
+Opening the page with an already warm engine leaves a dash. While gearbox oil is below 79 °C, its change per
+minute appears after 30 seconds of continuous readings.
 
 **Classic** looks built in: three factory-style gauges with iDrive's own text, and rows beside the split screen.
 **M Gauges** and **M Bars** use a 36-blade dial or bar for coolant, oil and gearbox oil.
@@ -50,7 +52,7 @@ The page asks its [reader](../../platform/sport-reader/README.md) for each missi
 two seconds. A reply outside the plausible range leaves the value blank and is asked again after eight
 seconds, before the reader's ten-second idle exit. A value older than six seconds disappears. A refused channel
 stays blank for the visit.
-On entry the page clears its samples. A running reader can retain a refusal across visits.
+On entry the page clears its samples but keeps the warm-up measurement. A running reader can retain a refusal across visits.
 The reader shares the MOST lock with the other Sport readers and Boost and torque. Losing focus ends demand.
 
 Use Apps Manager to save the logs. The page log `/fs/ram3/temperatures-page.log` records CDS availability,

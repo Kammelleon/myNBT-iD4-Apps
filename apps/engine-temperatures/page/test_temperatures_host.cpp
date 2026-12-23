@@ -119,17 +119,18 @@ static void warmUp() {
     v.show(33000, d);
     assert(v.ids[4] == 55040 && v.ids[9] == 55040 && v.ids[14] == 55040 && v.ids[20] == 55044);
     assert(v.ids[31] == 55227);
+    // leaving and returning to the page keeps the measured time instead of clearing it
     v.enter();
+    v.show(40000, d);
+    assert(v.ids[21] == 55200 && v.ids[22] == 55202);
+    // cooling below ready starts a fresh warm-up that a later visit resumes mid-count
     d.coolant = 78;
     d.oil = 79;
-    v.show(34000, d);
-    d.coolant = 118;
-    d.valid = SPORT_COOLANT;
+    v.show(70000, d);
+    assert(v.ids[20] == 55042 && v.ids[21] == 55199);
+    v.enter();
     v.show(95000, d);
-    assert(v.ids[20] == 55044 && v.ids[21] == 55209);
-    d.valid |= SPORT_OIL;
-    v.show(96000, d);
-    assert(v.ids[21] == 55209);
+    assert(v.ids[21] == 55204 && v.ids[22] == 55201);
 }
 
 #include "apps/engine-temperatures/page/test_hot_water.hpp"
