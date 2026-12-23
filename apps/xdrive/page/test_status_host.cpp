@@ -40,7 +40,98 @@ static void states() {
     assert(!page.task(10020));
 }
 
+// a missed reader cycle keeps the last On or Off on the screen; a longer silence still gives up
+static void holds() {
+    XDrive page;
+    live = SportData();
+    page.enter();
+    page.expire(300000);
+    identify(page, 300001);
+    read(page, 301000, 0, 0xE8);
+    expect(page, 301000, Rwd, "", Off, Rear);
+    // the readings age out but the drive stays, even past the point a fresh visit would call it no data
+    expect(page, 303000, Rwd, "", Off, Rear);
+    assert(!strcmp(page.text(2), "RWD"));
+    expect(page, 306500, Rwd, "", Off, Rear);
+    // a fresh reading starts the hold again
+    read(page, 306800, 0, 0xE8);
+    expect(page, 306800, Rwd, "", Off, Rear);
+    expect(page, 309000, Rwd, "", Off, Rear);
+    // the whole hold window with nothing more degrades to no data
+    expect(page, 313000, "No xDrive data.", "", Neither, Dark);
+    // On holds the same way
+    read(page, 314000, 1, 0x20);
+    expect(page, 314000, Awd, "", On, Both);
+    expect(page, 316000, Awd, "", On, Both);
+    assert(!strcmp(page.text(2), "AWD"));
+    // a reading that is neither plain On nor Off ends the hold at once
+    read(page, 316500, 1, 0xE0);
+    expect(page, 316500, "Start the engine.", "", On, Dark);
+    expect(page, 318400, "No xDrive data.", "", Neither, Dark);
+}
+
+static void retryOn() {
+    const char* const results[] = {"done", "already"};
+    for (const char* result : results) {
+        XDrive page;
+        page.enter();
+        identify(page, 1000);
+        read(page, 1500, 1, 0x20);
+        page.press(OffButton, 1600);
+        page.popupReady(ask_popup - 1, 1700);
+        page.press(SwitchButton, 2300);
+        assert(page.task(2300));
+        page.taskTimedOut(22300);
+        expect(page, 22300, "Checking...", Doubt, Neither, Dark);
+        assert(!strcmp(page.text(2), "Not confirmed"));
+        page.press(OkButton, 22400);
+        identify(page, 22500);
+        page.press(OnButton, 22600);
+        assert(page.task(22600));
+        outcome("22600", result);
+        page.taskEnded(23000, true);
+        expect(page, 23000, "State not confirmed.", "", Neither, Dark);
+        assert(!*page.text(2));
+        identify(page, 23100);
+        read(page, 23500, 1, 0x20);
+        expect(page, 23500, Awd, "", On, Both);
+        assert(page.popup() == no_popup && !strcmp(page.text(2), "AWD"));
+        page.enter();
+        expect(page, 24000, "Checking...", "", Neither, Dark);
+    }
+    unlink(RAM3_XDRIVE_OUTCOME);
+}
+
+static void leaveDuringHandover() {
+    XDrive page;
+    page.enter();
+    identify(page, 1000);
+    page.press(OnButton, 1100);
+    assert(page.task(1100));
+    page.enter();
+    expect(page, 2000, "Checking...", "", Neither, Dark);
+    assert(!*page.text(2) && page.popup() == no_popup);
+
+    identify(page, 2100);
+    page.press(OnButton, 2200);
+    assert(page.task(2200));
+    page.taskInterrupted();
+    page.enter();
+    expect(page, 3000, "Checking...", Doubt, Neither, Dark);
+    assert(!strcmp(page.text(2), "Not confirmed"));
+    identify(page, 3100);
+    page.press(OnButton, 3200);
+    assert(page.task(3200));
+    page.popupClosed(wait_popup - 1);
+    page.taskEnded(3300, false);
+    expect(page, 3300, "Checking...", Doubt, Neither, Dark);
+    assert(page.popup() == no_popup && !*page.text(5));
+}
+
 int main() {
     states();
+    holds();
+    retryOn();
+    leaveDuringHandover();
     puts("xDrive states passed");
 }

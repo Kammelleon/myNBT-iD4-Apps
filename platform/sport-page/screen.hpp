@@ -64,11 +64,13 @@ public:
     virtual void popupReady(unsigned, uint64_t) {}
     // the driver or iDrive closed it
     virtual void popupClosed(unsigned) {}
-    // the path and arguments, once, of a program that takes the tunnel over from the reader until it ends;
-    // ran is false when it was cancelled before or the reader did not let go
+    // the path and arguments, once, of a program that takes the tunnel over from the reader until it ends
     virtual const char* const* task(uint64_t) { return 0; }
     virtual bool cancelTask() const { return false; }
+    // a timeout may follow a write, unlike a failure to start
     virtual void taskEnded(uint64_t, bool ran) { (void)ran; }
+    virtual void taskTimedOut(uint64_t now) { taskEnded(now, false); }
+    virtual void taskInterrupted() {}
 
 protected:
     ~Screen() {}

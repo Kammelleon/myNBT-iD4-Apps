@@ -13,7 +13,7 @@ extern const char* const switch_program;
 
 class XDrive : public Screen {
 public:
-    XDrive() : now_(0), entered_(0), moved_(0), moving_(false), text_(), tick_() {}
+    XDrive() : now_(0), entered_(0), moved_(0), heldAt_(0), moving_(false), held_(xdrive::unclear), text_(), tick_() {}
     unsigned first() const { return 200; }
     unsigned count() const { return 1; }
     unsigned firstText() const { return 220; }
@@ -28,6 +28,7 @@ public:
         control_.reset();
         entered_ = moved_ = 0;
         moving_ = false;
+        held_ = xdrive::unclear;
     }
     void expire(uint64_t ms) {
         now_ = ms;
@@ -56,7 +57,6 @@ public:
     unsigned firstPopup() const { return 50; }
     unsigned popups() const { return 3; }
     unsigned popup() const { return control_.popup(); }
-    // the question starts on Cancel
     unsigned firstButton(unsigned i) const { return i == 0 ? 56 : 0; }
     void popupReady(unsigned i, uint64_t ms) { control_.ready(static_cast<xdrive::Popup>(i + 1), ms); }
     void popupClosed(unsigned i) { control_.closed(static_cast<xdrive::Popup>(i + 1)); }
@@ -68,13 +68,15 @@ public:
         control_.cancel();
     }
     bool cancelTask() const { return control_.cancelled(); }
+    void taskInterrupted() { control_.interrupted(); }
+    void taskTimedOut(uint64_t ms) { control_.cancel(); taskEnded(ms, true); }
     void taskEnded(uint64_t ms, bool ran) {
         reportSwitch("outcome", control_.ended(ran ? RAM3_XDRIVE_OUTCOME : 0, ms));
         // what was read before the change says nothing about now
         data_ = previous_ = xdrive::Readings();
         entered_ = ms;
+        held_ = xdrive::unclear;
     }
-
     void select(const SportData& live, unsigned* ids) {
         moving_ = ((live.valid & SPORT_KMH) && live.kmh > 0) || (moved_ && now_ - moved_ < rolls_ms);
         if (moving_) control_.withdraw();
@@ -93,16 +95,16 @@ public:
     }
 
 private:
-    enum { checking_ms = 6000, rolls_ms = 2000 };
+    enum { checking_ms = 6000, rolls_ms = 2000, hold_ms = 6000 };
 
     bool settled(uint64_t ms) const { return ms - entered_ >= checking_ms; }
 
-    const char* headline(const SportData& live) const {
+    const char* headline(const SportData& live, xdrive::Drive shown, bool have) const {
         using namespace xdrive;
         const bool rpm = (live.valid & SPORT_RPM) != 0;
         if (data_.ruledOut()) return "Not supported in this car.";
-        if (!data_.complete()) return settled(now_) ? "No xDrive data." : "Checking...";
-        switch (data_.drive()) {
+        if (!have) return settled(now_) ? "No xDrive data." : "Checking...";
+        switch (shown) {
             case all_wheels: return "All-wheel drive.";
             case rear_wheels: return "Rear-wheel drive.";
             case standby: return rpm && live.rpm ? "State not confirmed." : "Start the engine.";
@@ -111,30 +113,36 @@ private:
         }
     }
 
-    // beside the split screen, where only a short word fits
-    const char* brief(xdrive::Drive drive) const {
-        return drive == xdrive::all_wheels ? "AWD" : drive == xdrive::rear_wheels ? "RWD" : "";
-    }
-
     void draw(const SportData& live, unsigned* ids) {
         using namespace xdrive;
+        const bool open = control_.waiting(), doubt = control_.doubt();
+        const Drive current = data_.drive();
+        const unsigned expected = held_ == all_wheels ? 1u : 0u;
+        if (!open && data_.complete()) {
+            held_ = current == all_wheels || current == rear_wheels ? current : unclear;
+            heldAt_ = data_.stamp[Function] > data_.stamp[Target] ? data_.stamp[Function] : data_.stamp[Target];
+        } else if ((data_.has(Function) && data_.value[Function] != expected) ||
+                   (data_.has(Target) && xdrive::drive(expected, data_.request()) != held_)) {
+            held_ = unclear;
+        }
         text_[3] = control_.wanted() ? "Switching xDrive on..." : "Switching xDrive off...";
         text_[4] = control_.unsettled() ? "xDrive" : "xDrive not changed";
         text_[5] = control_.answer();
-        // from the decision on no old state may stand, neither below the wait nor in the menu's preview after a visit
-        const bool open = control_.waiting();
-        const Drive drive = open ? unclear : data_.drive();
+        const bool hold = !open && !doubt && !data_.complete() && held_ != unclear && now_ - heldAt_ <= hold_ms;
+        const Drive drive = open ? unclear : hold ? held_ : current;
         ids[0] = drive == all_wheels ? 55002 : drive == rear_wheels ? 55001 : 55000;
-        text_[0] = open ? "State not confirmed." : headline(live);
-        text_[1] = control_.doubt() ? "Change not confirmed." : "";
-        text_[2] = brief(drive);
-        for (unsigned i = 0; i < 2; ++i) tick_[i] = !open && data_.has(Function) && data_.value[Function] == 1 - i;
+        text_[0] = open ? "State not confirmed." : headline(live, drive, data_.complete() || hold);
+        text_[1] = doubt ? "Change not confirmed." : "";
+        text_[2] = doubt ? "Not confirmed" : drive == all_wheels ? "AWD" : drive == rear_wheels ? "RWD" : "";
+        const unsigned fn = hold ? expected : data_.value[Function];
+        const bool known = doubt ? drive == all_wheels || drive == rear_wheels : data_.complete() || hold;
+        for (unsigned i = 0; i < 2; ++i) tick_[i] = !open && known && fn == 1 - i;
     }
-
     xdrive::Readings data_, previous_;
     xdrive::Control control_;
-    uint64_t now_, entered_, moved_;
+    uint64_t now_, entered_, moved_, heldAt_;
     bool moving_;
+    xdrive::Drive held_;
     const char* text_[6];
     bool tick_[2];
 };

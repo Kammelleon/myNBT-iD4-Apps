@@ -40,8 +40,8 @@ each question once. One failed check or missing answer means that nothing is sen
 
 Leaving the page, closing the wait, a fault of the page or a road speed above zero cancels a change that has not left
 yet; one that has left cannot be called back. Unless DSC refuses it, the program then waits 0.7 seconds and reads DSC
-and the transfer case once. When they do not show the new state, the page says **Change not confirmed.** until its
-own readings do. Look at the state before trying again.
+and the transfer case once. If the result is uncertain, the page shows **Change not confirmed.** until fresh readings
+confirm either drive or a later switch succeeds. Look at the state before trying again.
 
 BMW describes the function as valid for the **current ignition cycle**, so xDrive should be on again after the
 ignition was off. This has not been confirmed on a car. The state on the page tells.
@@ -91,10 +91,12 @@ Software with another image under that number would show that image instead.
 | **Transfer case fallback.** | any | `60` to `62` emergency controller | none |
 | **State not confirmed.** | anything else, also `E0` with the engine running | | none |
 
-Beside the split screen only a short word fits next to the title: **AWD** or **RWD**. The question, the wait and the
-reason are iDrive popups of their own and look the same in both layouts.
+In split screen the label beside the title shows **AWD** or **RWD**. If the switch program is interrupted after it
+starts, **Not confirmed** stays visible across visits until the uncertainty clears.
+The question, the wait and the reason are iDrive popups and look the same in both layouts.
 
-BMW's table does not name `E8`; an F11's transfer case reports it with the function off. The ticks show `DBE1` alone.
+BMW's table does not name `E8`; an F11's transfer case reports it with the function off. The ticks follow `DBE1`.
+While a change remains unconfirmed, a tick requires fresh readings from both units that agree on the drive.
 The page does not use the torque on the front axle: it is often zero while all-wheel drive is on. No reading proves
 that the clutch is mechanically open.
 

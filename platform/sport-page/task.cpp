@@ -10,6 +10,8 @@ namespace {
 const unsigned handover_ms = 1500;
 // how long a start waits for iDrive to show the popup that tells of it
 const unsigned popup_ms = 1000;
+// includes handover, the write window, pending replies, verification and the tunnel's quiet period
+const unsigned task_ms = 20000;
 }
 
 void Page::configurePresses() {
@@ -44,8 +46,12 @@ bool Page::pressed(void* object, const bmw::Parcel&) {
 // under the page lock; true while the reader must stay quiet
 bool Page::runTask(uint64_t now) {
     if (taskPhase_ == no_task) {
-        // one that outlived the last visit has to go first
-        if (alive(task_)) return true;
+        // a program asked to stop can still hold the tunnel
+        if (alive(task_)) {
+            if (screen_.task(now)) endTask(now, "task given up, previous program busy", false);
+            return true;
+        }
+        task_ = 0;
         // a popup that does not show can mean that the page was left a moment ago
         if (popup_.open && !popup_.shown && recent(now, popup_.since, popup_ms)) return false;
         taskArgs_ = screen_.task(now);
@@ -67,6 +73,10 @@ bool Page::runTask(uint64_t now) {
         taskPhase_ = task_runs;
     }
     if (!alive(task_)) return endTask(now, "task ended", true);
+    if (!recent(now, taskSince_, task_ms)) {
+        end(task_);
+        return endTask(now, "task timed out", false);
+    }
     checkTask();
     return true;
 }
@@ -85,22 +95,27 @@ void Page::watchMotion(const char* text, uint64_t now) {
     checkTask();
 }
 
-// the reader starts again at once and may ask everything again
+// keep the PID after a timeout so the reader waits for the program to leave
 bool Page::endTask(uint64_t now, const char* why, bool ran) {
+    const bool timedOut = !ran && taskPhase_ == task_runs;
     taskPhase_ = no_task;
-    task_ = 0;
+    if (ran) task_ = 0;
     readerStarts_ = 0;
     readerAsked_ = 0;
     didVisit_ = DidVisit();
     entered_ = now;
     note(why);
-    screen_.taskEnded(now, ran);
+    if (timedOut) screen_.taskTimedOut(now);
+    else screen_.taskEnded(now, ran);
     return true;
 }
 
 // the visit is over: a program that has not started never does, and a running one is asked to stop
 void Page::dropTask() {
-    if (taskPhase_ == task_runs) end(task_);
+    if (taskPhase_ == task_runs) {
+        end(task_);
+        screen_.taskInterrupted();
+    }
     taskPhase_ = no_task;
 }
 }

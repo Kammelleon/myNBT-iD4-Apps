@@ -16,20 +16,17 @@ inline void readOutcome(const char* path, const char* id, char* outcome, size_t 
     const ssize_t used = read(fd, line, sizeof line - 1);
     close(fd);
     const size_t length = strlen(id);
-    if (used <= 0 || line[used - 1] != '\n') return;
+    if (used <= 0 || line[used - 1] != '\n' || memchr(line, 0, used)) return;
     line[used - 1] = 0;
     if (strncmp(line, id, length) || line[length] != ' ' || strlen(line + length + 1) >= size) return;
     strcpy(outcome, line + length + 1);
 }
 
 inline bool succeeded(const char* outcome) { return !strcmp(outcome, "done") || !strcmp(outcome, "already"); }
-inline bool unclearEnd(const char* outcome) { return !strcmp(outcome, "unconfirmed") || !strcmp(outcome, "none"); }
 
 // a line of a popup beside the split screen holds about 27 characters
-inline const char* outcomeText(const char* outcome) {
+inline const char* refusalReason(const char* outcome) {
     static const char* const texts[][2] = {
-        {"cancelled", "Cancelled."},
-        {"late", "The car was too slow."},
         {"busy", "Diagnosis is busy."},
         {"no-link", "No diagnostic link."},
         {"no-start", "No diagnostic link."},
@@ -51,10 +48,11 @@ inline const char* outcomeText(const char* outcome) {
         {"blocked-manager", "Locked by Apps Manager."},
         {"blocked-disagree", "Control units disagree."},
     };
-    if (!strncmp(outcome, "refused-", 8)) return "DSC refused the change.";
+    if (!strncmp(outcome, "refused-", 8) && strlen(outcome) == 10 && strspn(outcome + 8, "0123456789ABCDEF") == 2)
+        return "DSC refused the change.";
     for (unsigned i = 0; i < sizeof texts / sizeof texts[0]; ++i)
         if (!strcmp(outcome, texts[i][0])) return texts[i][1];
-    return "Change not confirmed.";
+    return NULL;
 }
 }
 #endif

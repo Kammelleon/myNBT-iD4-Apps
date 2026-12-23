@@ -2,12 +2,12 @@
 // presses on On and Off, the question before Off, a car that moves and the outcome of the program
 #include "apps/xdrive/page/test_car_host.hpp"
 
-static void begin(XDrive& page, uint64_t at, unsigned function = 1, unsigned request = 0x20) {
+static void begin(XDrive& page, uint64_t at) {
     page.enter();
     page.expire(at);
     identify(page, at + 1);
-    read(page, at + 1000, function, request);
-    expect(page, at + 1000, function ? Awd : Rwd, "", function ? On : Off, function ? Both : Rear);
+    read(page, at + 1000, 1, 0x20);
+    expect(page, at + 1000, Awd, "", On, Both);
     assert(page.popup() == no_popup);
 }
 
@@ -94,7 +94,6 @@ static void unanswered() {
     assert(page.popup() == no_popup);
 }
 
-// the car moves for a moment only, or the wait is closed before its end
 static void cancelled() {
     XDrive page;
     begin(page, 200000);
@@ -107,26 +106,32 @@ static void cancelled() {
     outcome("202200", "cancelled");
     page.taskEnded(202500, true);
     assert(!page.cancelTask() && page.popup() == reason_popup);
-    expect(page, 202500, "Checking...", "", Neither, Dark);
-    assert(!strcmp(page.text(5), "Cancelled."));
-    begin(page, 210000);
+    expect(page, 202500, "Checking...", Doubt, Neither, Dark);
+    assert(!strcmp(page.text(5), Doubt));
+    page.enter();
+    expect(page, 210000, "Checking...", Doubt, Neither, Dark);
+    assert(!strcmp(page.text(2), "Not confirmed"));
+    identify(page, 210100);
+    read(page, 211000, 1, 0x20);
+    expect(page, 211000, Awd, "", On, Both);
+    assert(!strcmp(page.text(2), "AWD"));
     page.press(OffButton, 211100);
     page.popupReady(ask_popup - 1, 211500);
     page.press(SwitchButton, 212200);
     assert(page.task(212200) && !page.cancelTask());
     page.popupClosed(wait_popup - 1);
     assert(page.popup() == no_popup && page.cancelTask());
-    // it may have left already
     expect(page, 212250, "State not confirmed.", "", Neither, Dark);
-    assert(!strcmp(page.text(2), ""));
     page.press(OffButton, 212300);
     page.press(OnButton, 212400);
     assert(page.cancelTask() && !page.task(212400));
-    // the program did not even start; the reason shows although the wait was sent away
     page.taskEnded(212500, false);
-    assert(page.popup() == reason_popup);
-    page.expire(227501);
-    assert(page.popup() == no_popup);
+    expect(page, 212500, "Checking...", "", Neither, Dark);
+    assert(page.popup() == no_popup && !page.cancelTask() && !*page.text(2) && !*page.text(5));
+    identify(page, 212600);
+    read(page, 213000, 1, 0x20);
+    expect(page, 213000, Awd, "", On, Both);
+    assert(!strcmp(page.text(2), "AWD"));
     // Menu right after the answer finds the question still open
     begin(page, 230000);
     page.press(OffButton, 231100);

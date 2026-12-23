@@ -37,9 +37,11 @@ bool Page::popupFocus(void* object, const bmw::Parcel& parcel) {
     char text[32];
     snprintf(text, sizeof text, "popup %u %s", state.index + 1, shown ? "shown" : "gone");
     note(text);
-    // one that the page closed by itself is no longer the open one
-    if (p.popup_.open == state.index + 1) {
-        if (!shown && p.popup_.shown) {
+    // iDrive can restore a covered popup over its replacement or after the page stops ticking
+    const bool current = p.popup_.open == state.index + 1;
+    const bool restored = shown && !current && !p.closing_;
+    if (current && shown != p.popup_.shown) {
+        if (!shown) {
             p.popup_.open = 0;
             p.screen_.popupClosed(state.index);
             p.checkTask();
@@ -48,6 +50,7 @@ bool Page::popupFocus(void* object, const bmw::Parcel& parcel) {
         p.popup_.since = page_runtime::now_ms();
     }
     pthread_mutex_unlock(&p.lock_);
+    if (restored) p.triggerEvent(p.screen_.firstPopup() + state.index, bmw::Parcel(false));
     return true;
 }
 

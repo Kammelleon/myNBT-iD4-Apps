@@ -1,20 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // a screen's program gets the tunnel only after the reader, runs once and ends with the visit
-#include "platform/sport-page/test_hmi_host.hpp"
-namespace page_runtime {
-static uint64_t simulated_ms = 1000;
-static uint64_t testTime() { return simulated_ms; }
-}
-#define now_ms testTime
-#include "platform/sport-page/page.cpp"
-#include "platform/sport-page/visit.cpp"
-#include "platform/sport-page/subscriptions.cpp"
-#include "platform/sport-page/reports.cpp"
-#include "platform/sport-page/tick.cpp"
-#include "platform/sport-page/task.cpp"
-#include "platform/sport-page/popup.cpp"
-#include "platform/sport-page/settings.cpp"
-#undef now_ms
+#include "platform/sport-page/test_timed_page_host.hpp"
 
 TEST_SPORT_FILES("task.so", "test-task");
 using namespace sport_page;
@@ -23,7 +9,7 @@ using page_runtime::simulated_ms;
 static const char* const args[] = {"program", "off", 0};
 
 struct Panel : Screen {
-    unsigned pressed, results, unrun, rolls;
+    unsigned pressed, results, unrun, rolls, interruptions;
     bool wants, cancels;
     unsigned readings() const { return SPORT_KMH; }
     unsigned first() const { return 32; }
@@ -38,6 +24,7 @@ struct Panel : Screen {
     bool cancelTask() const { return cancels; }
     void moves(uint64_t) { ++rolls; }
     void taskEnded(uint64_t, bool ran) { ++results; unrun += !ran; }
+    void taskInterrupted() { ++interruptions; }
 };
 
 static void step(unsigned ms = 150, unsigned times = 1) {
@@ -46,7 +33,6 @@ static void step(unsigned ms = 150, unsigned times = 1) {
 
 static bool press(unsigned i) { return bmw::actions[i].function(bmw::actions[i].object, bmw::Parcel(true)); }
 
-// a visit that ends before the start leaves nothing behind, one that ends later stops the program
 static void visits(const Panel& panel) {
     keepsReading = true;
     press(40);
@@ -56,13 +42,13 @@ static void visits(const Panel& panel) {
     step(1000);
     bmw::setFocus(true);
     step();
-    assert(tasks == 1 && panel.results == 1);
+    assert(tasks == 1 && panel.results == 1 && !panel.interruptions);
     press(40);
     step(150, 3);
     assert(tasks == 2 && taskRunning);
     const unsigned before = ended;
     bmw::setFocus(false);
-    assert(ended == before + 1);
+    assert(ended == before + 1 && panel.interruptions == 1);
     // the first report of a new visit is not shown, but a rolling car counts
     const unsigned rolls = panel.rolls;
     bmw::sample(4, true);
@@ -103,6 +89,19 @@ static void refusals(Panel& panel) {
     assert(tasks == before && !access(files.want, F_OK));
 }
 
+static void hung(const Panel& panel) {
+    const unsigned before = tasks, stops = ended, failed = panel.unrun, starts = readers;
+    press(40), step(), step(19999);
+    assert(tasks == before + 1 && taskRunning && ended == stops && panel.unrun == failed);
+    step(1), step();
+    assert(taskRunning && ended == stops + 1 && panel.unrun == failed + 1 && readers == starts);
+    press(40), step();
+    assert(!panel.wants && panel.unrun == failed + 2 && tasks == before + 1 && access(files.want, F_OK));
+    taskRunning = false;
+    step();
+    assert(readers == starts + 1 && !access(files.want, F_OK) && tasks == before + 1);
+}
+
 int main() {
     char dir[] = "task-XXXXXX";
     assert(mkdtemp(dir) && !chdir(dir));
@@ -126,8 +125,8 @@ int main() {
     running = false;
     step();
     assert(tasks == 1 && taskArgs == args && ended == 1);
-    step();
-    assert(readers == 1 && !panel.results);
+    step(6500);
+    assert(readers == 1 && !panel.results && taskRunning && access(files.want, F_OK));
     // a new speed stops the program at once, without waiting for the next pass
     panel.cancels = true;
     bmw::sample(3, true);
@@ -139,12 +138,13 @@ int main() {
     assert(ended == 3);
     panel.wants = panel.cancels = taskRunning = false;
     step();
-    assert(panel.results == 1);
+    assert(panel.results == 1 && !panel.unrun);
     step();
     assert(readers == 2 && !access(files.want, F_OK));
     running = true;
     visits(panel);
     refusals(panel);
+    hung(panel);
     page.close();
     puts("task handover passed");
 }
