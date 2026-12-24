@@ -42,18 +42,22 @@ def bars():
     yield flat(BAND.drawn((i, RED) for i in range(BAND.count)))
 
 
-def backdrop(width, pitch, psi, fahrenheit=False):
+def backdrop(width, pitch, psi, fahrenheit=False, diesel=False):
     image = Image.new("RGBA", (width, 374))
     stripes(image, 8, 10)
     boost = ("BOOST PSI", ("0", "14.5", "29")) if psi else ("BOOST BAR", ("0", "1", "2"))
     rows = (boost, ("RAIL BAR", ("0", "100", "200")), ("LAMBDA", ("0.6", "1", "1.4")))
+    if diesel:
+        boost = (boost[0], ("0", "21.8", "43.5") if psi else ("0", "1.5", "3"))
+        rows = (boost, ("RAIL BAR", ("0", "1250", "2500")), ("LAMBDA", ("1", "2.5", "4")))
     for i, (name, labels) in enumerate(rows):
         left = i*pitch
         image.alpha_composite(RING.ring(), (left, 60))
         image.alpha_composite(RING.numbers([(s, k/2) for k, s in enumerate(labels)], 16), (left, 60))
-        caption(image, "TARGET", left+115, 250, 16, "m")
+        if i < 2 or not diesel:
+            caption(image, "TARGET", left+115, 250, 16, "m")
         caption(image, name, left+115, 322, 22, "m")
     if width == 1024:
         hairline(image, 742, 20, 720, 350, 90)
         temperatures(image, fahrenheit)
-    return flat(image, 64)
+    return flat(image, 40 if diesel else 64)  # both sets have to fit in the size limit of the images

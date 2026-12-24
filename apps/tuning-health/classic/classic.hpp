@@ -14,16 +14,17 @@ struct Models : Readings<45, ClassicSet<31, 45, 28> > {
         const int display = shown(row, measured);
         const Reading reading(display, row != 1);
         if (reading.decimal) fraction(index, display, valid, 2);
-        else whole(index, reading.negative ? -int(reading.n) : int(reading.n), valid && reading.n <= 999);
+        else whole(index, reading.negative ? -int(reading.n) : int(reading.n), valid && reading.n <= 9999);
     }
 
-    void comparison(unsigned i, HealthComparison r, int low, int span) {
+    void comparison(unsigned i, HealthComparison r, HealthSpan scale) {
         const bool valid = r.actual_status == HEALTH_FRESH, target = r.target_status == HEALTH_FRESH;
         const bool warning = valid && r.outside_tolerance;
         word((warning ? actual : warnings) + i, "");
         value((warning ? warnings : actual) + i, i, r.actual, valid);
         value(targets + i, i, r.target, target);
-        slider(31 + 2*i, 55000, r.actual, valid, r.target, target, low, span);
+        if (r.no_target) word(targets + i, "");
+        slider(31 + 2*i, 55000, r.actual, valid, r.target, target, scale.low, scale.span);
     }
 
     void select(const HealthState& state, const units::Choice& choice) {
@@ -36,9 +37,9 @@ struct Models : Readings<45, ClassicSet<31, 45, 28> > {
         word(heading, "Target");
         const HealthComparison boost = health_compare(&state, HEALTH_BOOST);
         word(ceiling, boost.saturated && boost.target_status == HEALTH_FRESH ? "MAX" : "");
-        comparison(0, boost, 0, 200);
-        comparison(1, health_compare(&state, HEALTH_RAIL), 0, 200);
-        comparison(2, health_compare(&state, HEALTH_LAMBDA), 60, 80);
+        comparison(0, boost, health_span(&state, HEALTH_BOOST));
+        comparison(1, health_compare(&state, HEALTH_RAIL), health_span(&state, HEALTH_RAIL));
+        comparison(2, health_compare(&state, HEALTH_LAMBDA), health_span(&state, HEALTH_LAMBDA));
         for (unsigned i = 37; i <= 45; ++i) at(i) = 63533;
         static const char* const labels[] = {"Charge air", "Engine oil", "Coolant"};
         for (unsigned i = 0; i < 3; ++i) {

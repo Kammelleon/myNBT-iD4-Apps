@@ -71,7 +71,23 @@ static void missing(Models& m, HealthState& state) {
     }
 }
 
+static void diesel() {
+    Models m;
+    HealthState state = HealthState();
+    sample(state);
+    state.diesel = 1;
+    assert(health_value(&state, HEALTH_RAIL, 1180*200, 1000));
+    assert(health_value(&state, HEALTH_RAIL_TARGET, 1250*200, 1000));
+    assert(health_value(&state, HEALTH_LAMBDA, 7578, 1000));
+    health_refuse(&state, HEALTH_LAMBDA_TARGET);
+    m.select(state, units::metric_units());
+    const char* const words[] = {"1.21", "1180", "1.85", "bar", "bar", "1.25", "1250", "", "", "", ""};
+    reads(m, Models::actual, words, 11);
+    assert(m.at(31) == 55044 && m.at(33) == 55052 && m.at(34) == 55167 && m.at(35) == 55031 && m.at(36) == 55111);
+}
+
 int main() {
+    diesel();
     Models m;
     HealthState state = HealthState();
     readings(m, state);

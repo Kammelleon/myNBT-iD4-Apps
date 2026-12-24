@@ -23,10 +23,11 @@ const library = (imports = ['app_export', 'core_export']) => Buffer.concat([elf(
 
 const styles = {
   classic: { image: 55111, ranges: [[55000, 55222]] },
-  basic: { image: 55012, ranges: [[55000, 55537], [55600, 55603]] },
-  gauges: { image: 55006, ranges: [[55000, 55093], [55100, 55152], [55200, 55353],
-    [55600, 55637], [55640, 55669], [55700, 55752]] },
-  bars: { image: 55020, ranges: [[55000, 55005], [55010, 55143], [55170, 55206], [55210, 55313]] },
+  basic: { image: 55012, ranges: [[55000, 55537], [55600, 55609], [55620, 55685]] },
+  gauges: { image: 55006, ranges: [[55000, 55093], [55100, 55152], [55200, 55373],
+    [55380, 55385], [55600, 55637], [55640, 55669], [55700, 55752]] },
+  bars: { image: 55020, ranges: [[55000, 55005], [55010, 55143], [55170, 55206], [55210, 55313],
+    [55320, 55325]] },
 };
 
 async function setup(t, style = 'gauges') {
@@ -88,8 +89,8 @@ test('seven files in its own folder, its own reader copy and no reader launch', 
   await install({ dids: { '12': 'D72N47A0' } });
   assert.deepEqual((await fs.readdir(directory)).sort(), [...PAYLOAD, 'armed', 'channels', 'channels.sgbd'].sort());
   assert.equal((await fs.readFile(join(directory, 'channels'))).toString(),
-    '12 4841 2 0.091554 1 0 0\n12 42C8 2 0.091554 1 0 0\n' +
-    '12 4748 2 0.0045777 1 0 0\n12 4715 2 0.0045777 1 0 0\n12 4AF4 2 0.001 1 0 0\n-\n' +
+    '12 4841 2 0.091554 1 0 0\n12 42C8 2 0.091554 1 0 0\n12 4748 2 0.0045777 1 0 0\n' +
+    '12 4715 2 0.0045777 1 0 0\n12 4AF4 2 0.001 1 0 0\n-\n' +
     '12 4843 2 0.01 1 -100 0\n12 4CF0 2 0.030518 1 0 0\n');
   assert.equal((await fs.readFile(join(directory, 'channels.sgbd'))).toString(), '{"12":"D72N47A0"}\n');
   for (const name of PAYLOAD) assert.deepEqual(await fs.readFile(join(directory, name)), files[name]);

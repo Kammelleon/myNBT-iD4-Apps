@@ -2,7 +2,7 @@
 # installed images and positions for Health
 from pathlib import Path
 
-from art import CELLS, MODELS, backdrop, markers, messages, numerals, split_backdrop
+from art import CELLS, MODELS, backdrop, hundreds, markers, messages, numerals, split_backdrop
 from draw import BLUE, LIGHT, RED, WHITE, track
 from sport_panel import Panel as SportPanel
 
@@ -11,8 +11,11 @@ class Panel(SportPanel):
     def __init__(self):
         super().__init__(Path(__file__).resolve().parents[1] / "page/template.xml")
 
-    def cells(self, model, base, count, right, y, pitch, decimal):
+    def cells(self, model, base, count, right, y, pitch, decimal, lead=None):
         for i in range(count):
+            if lead and i == 2:
+                self.place(model+i, lead+31, right - (i+2)*pitch, y)
+                continue
             x = right - (i+1)*pitch - (pitch//3 if decimal and i >= 2 else 0)
             self.place(model+i, base + (10 if i == 0 else 11), x, y)
 
@@ -45,10 +48,12 @@ class Panel(SportPanel):
         for i, color in enumerate((BLUE, LIGHT, RED)):
             self.add(55269+33*i, track([color]*32, 257, 14, 0, 2))
         self.add(55368, messages())
+        self.add(55620, hundreds(34, 72, WHITE))
+        self.add(55653, hundreds(12, 24, WHITE))
         for i in range(3):
             y, m, n = 44 + 112*i, MODELS[i], CELLS[i]
-            self.cells(m, 55001, n, 166, y-6, 34, i != 1)
-            self.cells(m+n, 55027, n, 402, y-14, 12, i != 1)
+            self.cells(m, 55001, n, 166, y-6, 34, i != 1, 55620 if i == 1 else None)
+            self.cells(m+n, 55027, n, 402, y-14, 12, i != 1, 55653 if i == 1 else None)
             self.cells(m+2*n, 55027, 4, 696, y-14, 12, i != 1)
             self.place(m+2*n+4, 55105, 273, y+19)
             self.place(m+2*n+5, 55167, 269, y+13)
@@ -58,4 +63,6 @@ class Panel(SportPanel):
         self.place(83, 55371, 409, 30)
         self.beside_split_screen()
         self.add(55600, [backdrop(True), backdrop(False, True), backdrop(True, True), split_backdrop(True)])
+        self.add(55604, (backdrop(psi, hot, True) for hot in (False, True) for psi in (False, True)))
+        self.add(55608, [split_backdrop(False, True), split_backdrop(True, True)])
         return self.save(target)

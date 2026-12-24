@@ -21,6 +21,8 @@ class Panel(SportPanel):
     def generate(self, target):
         self.add(55000, (backdrop(1024, psi, f) for f in (False, True) for psi in (False, True)))
         self.add(55004, (backdrop(split_screen.WIDTH, psi, False) for psi in (False, True)))
+        self.add(55320, (backdrop(1024, psi, f, True) for f in (False, True) for psi in (False, True)))
+        self.add(55324, (backdrop(split_screen.WIDTH, psi, False, True) for psi in (False, True)))
         self.add(55010, glyphs(ACTUAL))
         self.add(55045, glyphs(ACTUAL, RED))
         self.add(55080, glyphs(SMALL))
@@ -34,15 +36,15 @@ class Panel(SportPanel):
         self.split = True
         self.place(32, 55004, 0, 0)
         self.split = False
-        for i, (model, count) in enumerate(((33, 4), (43, 3), (51, 3))):
+        for i, (model, count) in enumerate(((33, 4), (43, 4), (53, 3))):
             y = 32 + 122*i
             for j in range(count):
                 self.place(model+j, 55021 if j else 55020, 10+j*cell(ACTUAL)-MARGIN, y+6)
             self.digits(model+count, 55080, SMALL, count, 678, y+46, i != 1)
             self.place(model+2*count, 55170, LEFT, y+10)
             self.place(model+2*count+1, 55210, LEFT-8, y+2)
-            self.digits(59+3*i, 55105, TEMP, 3, 960, 86+112*i)
-        self.place(68, 55312, 610, 84)
-        self.move(range(33, 59), 0, 0)
-        self.move([68], 0, 0)
+            self.digits(61+3*i, 55105, TEMP, 3, 960, 86+112*i)
+        self.place(70, 55312, 610, 84)
+        self.move(range(33, 61), 0, 0)
+        self.move([70], 0, 0)
         return self.save(target)

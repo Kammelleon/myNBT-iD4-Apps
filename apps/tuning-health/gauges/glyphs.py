@@ -34,6 +34,8 @@ def small(color):
         yield glyph(28, str(i), 12, color, (58, 28), "l")
     for i in range(100):
         yield glyph(28, f"{i:02}", 12, color, (58, 28), "l")
+    for hundreds in range(10, 30):
+        yield glyph(28, str(hundreds), 38, color, (58, 28))
 
 
 def degrees(color):

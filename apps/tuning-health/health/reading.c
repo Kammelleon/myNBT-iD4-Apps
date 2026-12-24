@@ -34,23 +34,31 @@ static enum HealthStatus pressure_status(enum HealthStatus pressure, enum Health
     return pressure == HEALTH_FRESH ? ambient : pressure;
 }
 
+HealthSpan health_span(const HealthState *state, enum HealthChannel actual)
+{
+    static const HealthSpan petrol[] = {{0, 200}, {0, 200}, {60, 80}};
+    static const HealthSpan diesel[] = {{0, 300}, {0, 2500}, {100, 300}};
+    return state->diesel ? diesel[actual / 2] : petrol[actual / 2];
+}
+
 HealthComparison health_compare(const HealthState *state, enum HealthChannel actual)
 {
     enum HealthChannel target = (enum HealthChannel)(actual + 1);
     const HealthValue *a = &state->values[actual], *t = &state->values[target];
     uint64_t newer_ms = a->stamp_ms > t->stamp_ms ? a->stamp_ms : t->stamp_ms;
     uint64_t older_ms = a->stamp_ms < t->stamp_ms ? a->stamp_ms : t->stamp_ms;
-    HealthComparison result = {0, 0, 0, health_status(state, actual), health_status(state, target), 0, 0, 0};
+    HealthComparison result = {0, 0, 0, health_status(state, actual), health_status(state, target), 0, 0, 0, 0};
     result.paired = result.actual_status == HEALTH_FRESH && result.target_status == HEALTH_FRESH &&
                     newer_ms - older_ms <= 600;
     if (result.paired) {
         int delta = a->units - t->units;
-        result.outside_tolerance = outside_tolerance(delta, actual);
+        result.outside_tolerance = !state->diesel && outside_tolerance(delta, actual);
         result.difference = display_units(delta, actual);
     }
+    result.no_target = state->diesel && actual == HEALTH_LAMBDA;
     if (actual == HEALTH_BOOST) {
         enum HealthStatus ambient = health_status(state, HEALTH_AMBIENT);
-        result.saturated = result.target_status == HEALTH_FRESH && t->units == 65535;
+        result.saturated = !state->diesel && result.target_status == HEALTH_FRESH && t->units == 65535;
         result.actual_status = pressure_status(result.actual_status, ambient);
         result.target_status = pressure_status(result.target_status, ambient);
     }

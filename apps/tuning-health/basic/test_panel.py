@@ -52,6 +52,10 @@ def check_images(images):
     assert images[55000].getchannel("A").histogram()[0] > 0.9*1024*374
     looks = [images[i] for i in (55000, 55600, 55601, 55602)]
     assert len({image.size for image in looks}) == 1 and len({image.tobytes() for image in looks}) == 4
+    assert len({images[i].tobytes() for i in range(55604, 55608)} | {image.tobytes() for image in looks}) == 8
+    assert images[55608].size == images[55609].size == images[55373].size
+    for first in (55620, 55653):
+        assert len({images[first+i].tobytes() for i in range(33)}) == 33 and not images[first+31].getbbox()
     assert images[55603].size == images[55373].size and images[55603].tobytes() != images[55373].tobytes()
 
 
@@ -59,7 +63,7 @@ def main():
     archive = PAYLOAD / "TuningHealth_ALL_Images.zip"
     assert archive.stat().st_size < 900000
     with ZipFile(archive) as db:
-        assert len(db.namelist()) == 542 and db.testzip() is None
+        assert len(db.namelist()) == 614 and db.testzip() is None
         images = {int(Path(n).stem): Image.open(io.BytesIO(db.read(n))).convert("RGBA") for n in db.namelist()}
     check_layout(images)
     check_images(images)

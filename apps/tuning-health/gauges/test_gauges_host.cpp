@@ -10,20 +10,21 @@ static void targets() {
     Models m;
     m.unit = units::metric_units();
     HealthComparison row = HealthComparison();
+    const HealthSpan span = {0, 180}, whole = {0, 200};
     row.target_status = HEALTH_FRESH;
     for (int step = -1; step <= 37; ++step) {
         row.target = step*5;
-        m.comparison(0, row, 0, 180);
+        m.comparison(0, row, span);
         assert(m.at(51) == unsigned(55055 + (step < 0 ? 0 : step > 36 ? 36 : step)));
         assert(m.at(55) == 55110);
     }
     row.target_status = HEALTH_STALE;
-    m.comparison(0, row, 0, 180);
+    m.comparison(0, row, span);
     assert(m.at(51) == 55054 && m.at(64) == 55242);
     row.actual_status = row.target_status = HEALTH_FRESH;
     row.actual = row.target = 100;
     m.unit.psi = true;
-    m.comparison(0, row, 0, 200);
+    m.comparison(0, row, whole);
     assert(m.at(51) == 55073 && m.at(54) == 55138 && m.at(55) == 55134 && m.at(64) == 55269);
 }
 
@@ -44,9 +45,30 @@ static void warnings() {
     assert(m.at(61) == 55112 && m.at(68) == 55243 && m.at(53) == 55054);
 }
 
+// four digits around the center of the ring, a lambda without a target, and nothing in red
+static void diesel() {
+    HealthState state = HealthState();
+    state.diesel = 1;
+    assert(health_value(&state, HEALTH_RAIL, 1180*200, 1000));
+    assert(health_value(&state, HEALTH_RAIL_TARGET, 1250*200, 1000));
+    assert(health_value(&state, HEALTH_LAMBDA, 7578, 1000));
+    health_refuse(&state, HEALTH_LAMBDA_TARGET);
+    Models m;
+    m.select(state, units::metric_units());
+    assert(m.at(31) == 55380 && m.at(32) == 55384);
+    assert(m.at(59) == 55134 && m.at(58) == 55134 && m.at(57) == 55141 && m.at(82) == 55133);
+    assert(m.at(65) == 55356 && m.at(66) == 55304 && m.at(52) == 55073);
+    assert(m.at(62) == 55114 && m.at(61) == 55108 && m.at(60) == 55105);
+    assert(m.at(67) == 55210 && m.at(68) == 55210 && m.at(53) == 55054);
+    assert(health_value(&state, HEALTH_RAIL, 320*200, 1100));
+    m.select(state, units::metric_units());
+    assert(m.at(59) == 55103 && m.at(58) == 55102 && m.at(57) == 55100 && m.at(82) == 55111);
+}
+
 int main() {
     warnings();
     targets();
+    diesel();
     HealthState state = HealthState();
     state.values[HEALTH_OIL].valid = 1;
     state.values[HEALTH_OIL].units = 100;

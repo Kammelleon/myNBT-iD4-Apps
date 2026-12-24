@@ -9,22 +9,24 @@ from slanted import FINE, LIGHT, MARGIN, RED, caption, cell, cool, flat, hairlin
 BAR = Band(394, 28, sectors=6, color=cool)
 LEFT = 196
 ROWS = (("BOOST", ("0", "1", "2")), ("RAIL", ("0", "100", "200")), ("LAMBDA", ("0.6", "1", "1.4")))
+DIESEL = (("BOOST", ("0", "1.5", "3")), ("RAIL", ("0", "1250", "2500")), ("LAMBDA", ("1", "2.5", "4")))
 ACTUAL, SMALL, TEMP = 60, 34, 54
 
 
-def backdrop(width, psi, fahrenheit):
+def backdrop(width, psi, fahrenheit, diesel=False):
     image = Image.new("RGBA", (width, 374))
-    for i, (name, scale) in enumerate(ROWS):
+    for i, (name, scale) in enumerate(DIESEL if diesel else ROWS):
         y = 32 + 122*i
         caption(image, name, 10, y, 23)
         if i < 2:
             write(image, "psi" if not i and psi else "bar", 146, y+60, 23)
             hairline(image, 10, y+85, 680, y+85, 60)
         if not i and psi:
-            scale = ("0", "14.5", "29")
+            scale = ("0", "21.8", "43.5") if diesel else ("0", "14.5", "29")
         image.alpha_composite(BAR.track(), (LEFT, y+10))
         image.alpha_composite(BAR.numbers([(s, k/2) for k, s in enumerate(scale)], 16), (LEFT, y+45))
-        caption(image, "TARGET", 678, y+8, 17, "r")
+        if i < 2 or not diesel:
+            caption(image, "TARGET", 678, y+8, 17, "r")
     if width == 1024:
         hairline(image, 742, 14, 712, 356, 90)
         for i, name in enumerate(("CHARGE AIR", "OIL", "COOLANT")):

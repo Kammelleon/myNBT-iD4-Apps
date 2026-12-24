@@ -63,8 +63,40 @@ static void wildCharge() {
     assert(health.state().values[HEALTH_CHARGE].valid && health.state().values[HEALTH_CHARGE].units == 160);
 }
 
+// the lines of D75BX7A0: a rail channel that reaches 3000 bar turns the page into a diesel's
+static void diesel() {
+    sport::ChannelScale scales[HEALTH_OIL];
+    assert(sport::parseChannels("12 4841 2 0.15259 1 0 0 list\n12 42C8 2 0.091554 1 0 0 list\n"
+                                "12 4748 2 0.0045777 1 0 0 list\n12 4715 2 0.0045777 1 0 0 list\n"
+                                "12 4AF4 2 0.001 1 0 0 list\n-\n12 4843 2 0.01 1 -100 0 list\n"
+                                "12 4CF0 2 0.030518 1 0 0 list\n", scales, HEALTH_OIL));
+    Health health;
+    health.enter();
+    assert(!health.state().diesel);
+    health.useChannels(scales);
+    assert(health.state().diesel && health.wantedDids(1) == 255u - 32u);
+    const unsigned raws[HEALTH_OIL] = {14483, 24576, 25777, 27306, 1850, 0, 14200, 32768};
+    for (unsigned i = 0; i < HEALTH_OIL; ++i)
+        if (i != HEALTH_LAMBDA_TARGET) health.didReply(i, raws[i], 1000);
+    health.expire(1000);
+    const HealthComparison boost = health_compare(&health.state(), HEALTH_BOOST);
+    const HealthComparison rail = health_compare(&health.state(), HEALTH_RAIL);
+    const HealthComparison lambda = health_compare(&health.state(), HEALTH_LAMBDA);
+    assert(boost.actual == 121 && boost.target == 125 && !boost.outside_tolerance && !boost.saturated);
+    assert(rail.actual == 1180 && rail.target == 1250 && rail.difference == -70 && !rail.outside_tolerance);
+    assert(lambda.actual == 185 && lambda.no_target && !boost.no_target);
+    assert(health_temperature(&health.state(), HEALTH_CHARGE) == 42);
+    health.blank(ids);
+    assert(model(31) == 55604);
+    // the highest pressure scale of a petrol engine
+    scales[HEALTH_RAIL].mul = 0.002;
+    health.useChannels(scales);
+    assert(!health.state().diesel);
+}
+
 int main() {
     profile();
     wildCharge();
+    diesel();
     puts("Health channels file checks passed");
 }

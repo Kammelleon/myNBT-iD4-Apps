@@ -17,19 +17,23 @@ public:
     void enter() {
         state_ = HealthState();
         loaded_ = sport::readChannels(HEALTH_CHANNELS, scales_, HEALTH_OIL);
-        absent();
+        adapt();
     }
 
     // the install's channels file in place of the built-in N55 table; for tests and enter()
     void useChannels(const sport::ChannelScale* scales) {
         for (unsigned i = 0; i < HEALTH_OIL; ++i) scales_[i] = scales[i];
         loaded_ = true;
-        absent();
+        adapt();
     }
     void expire(uint64_t ms) { health_sample(&state_, 0, ms); }
     void units(const units::Choice& choice) { units_ = choice; }
     void select(const SportData&, unsigned* ids) { render(state_, units_, ids); }
-    void blank(unsigned* ids) { render(HealthState(), units_, ids); }
+    void blank(unsigned* ids) {
+        HealthState nothing = HealthState();
+        nothing.diesel = state_.diesel;
+        render(nothing, units_, ids);
+    }
 
     // the built-in display drops callback timestamps and keeps temperatures for five seconds
     unsigned readings() const { return 0; }
@@ -76,8 +80,11 @@ private:
 
     unsigned did(unsigned i) const { return loaded_ ? scales_[i].did : health_did(i); }
 
-    // a value the car lacks shows as unavailable and is never asked
-    void absent() {
+    // A value the car lacks shows as unavailable and is never asked. Only a diesel's rail channel, in MPa, reaches
+    // beyond 200; the widest of a petrol engine ends at 131.
+    void adapt() {
+        const sport::ChannelScale& rail = scales_[HEALTH_RAIL];
+        state_.diesel = loaded_ && rail.present && sport::scaled(rail, 0xFFFF) > 200;
         for (unsigned i = 0; loaded_ && i < HEALTH_OIL; ++i)
             if (!scales_[i].present) health_refuse(&state_, i);
     }

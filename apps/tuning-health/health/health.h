@@ -25,6 +25,8 @@ typedef struct {
 typedef struct {
     HealthValue values[HEALTH_CHANNELS];
     uint64_t now_ms;
+    // wider scales, no lambda target and no warnings, whose limits are a petrol engine's
+    uint8_t diesel;
 } HealthState;
 
 void health_sample(HealthState *state, const SportData *sample, uint64_t stamp_ms);
@@ -40,10 +42,14 @@ enum HealthStatus { HEALTH_STALE, HEALTH_FRESH, HEALTH_REFUSED };
 typedef struct {
     int actual, target, difference;
     enum HealthStatus actual_status, target_status;
-    int paired, saturated, outside_tolerance;
+    int paired, saturated, outside_tolerance, no_target;
 } HealthComparison;
 
+// a comparison's scale in the units it is shown in: hundredths of a bar, bar and hundredths of lambda
+typedef struct { int low, span; } HealthSpan;
+
 enum HealthStatus health_status(const HealthState *state, enum HealthChannel channel);
+HealthSpan health_span(const HealthState *state, enum HealthChannel actual);
 HealthComparison health_compare(const HealthState *state, enum HealthChannel actual);
 int health_temperature(const HealthState *state, enum HealthChannel channel);
 

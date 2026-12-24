@@ -25,11 +25,15 @@ class Panel(SportPanel):
         self.place(51+i, 55054, left, 60)
         for j in range(3):
             self.place(54+3*i+j, 55110 if j == 1 else 55111, left+69+(1-j)*cell(54), 148)
+        if i == 1:
+            self.place(82, 55111, left+69+2*cell(54), 148)
         self.pair(63+2*i, left+115, 280)
 
     def generate(self, target):
         self.add(55000, (backdrop(1024, 240, i%2, i//2) for i in range(4)))
         self.add(55004, (backdrop(690, 230, psi) for psi in (False, True)))
+        self.add(55380, (backdrop(1024, 240, i%2, i//2, True) for i in range(4)))
+        self.add(55384, (backdrop(690, 230, psi, False, True) for psi in (False, True)))
         self.add(55006, RING.states())
         self.add(55054, markers())
         self.add(55092, ceiling())

@@ -53,12 +53,13 @@ template<unsigned last, class Set = ImageSet<31, last> > struct Readings : Set {
 template<class Layout> struct HealthModels : Layout {
     void select(const HealthState& state, const units::Choice& choice) {
         this->unit = choice;
-        this->at(31) = 55000 + choice.psi + 2*choice.fahrenheit;
-        this->at(32) = 55004 + choice.psi;
+        const unsigned looks = state.diesel ? unsigned(Layout::diesel_looks) : 55000;
+        this->at(31) = looks + choice.psi + 2*choice.fahrenheit;
+        this->at(32) = looks + 4 + choice.psi;
         const HealthComparison boost = health_compare(&state, HEALTH_BOOST);
-        this->comparison(0, boost, 0, 200);
-        this->comparison(1, health_compare(&state, HEALTH_RAIL), 0, 200);
-        this->comparison(2, health_compare(&state, HEALTH_LAMBDA), 60, 80);
+        this->comparison(0, boost, health_span(&state, HEALTH_BOOST));
+        this->comparison(1, health_compare(&state, HEALTH_RAIL), health_span(&state, HEALTH_RAIL));
+        this->comparison(2, health_compare(&state, HEALTH_LAMBDA), health_span(&state, HEALTH_LAMBDA));
         for (unsigned i = 0; i < 3; ++i) this->temperature(state, i, this->scale(i));
         this->at(Layout::ceiling) = Layout::max_label + (boost.saturated && boost.target_status == HEALTH_FRESH);
     }

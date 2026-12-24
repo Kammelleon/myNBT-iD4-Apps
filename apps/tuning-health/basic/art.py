@@ -13,6 +13,9 @@ TEMPS = re.findall(r'SCALE\(\w+, "([^"]+)", (\d+), (\d+), (\d+)\)', SCALES.read_
 assert len(TEMPS) == 3
 MODELS, CELLS = (32, 46, 58), (4, 3, 3)
 PSI = ("0", "14.5", "29")
+DIESEL = (("BOOST", ("0.00", "1.50", "3.00")), ("RAIL PRESSURE", ("0", "1250", "2500")),
+          ("LAMBDA", ("1.00", "2.50", "4.00")))
+DIESEL_PSI = ("0", "21.8", "43.5")
 
 
 def fahrenheit(text):
@@ -20,17 +23,24 @@ def fahrenheit(text):
 
 
 # psi and Fahrenheit relabel the boost and temperature scales; the bars keep their metric ranges
-def backdrop(psi=False, hot=False):
+def rows(psi, diesel):
+    """name, scale and whether there is a target to compare with"""
+    for i, (name, scale) in enumerate(DIESEL if diesel else ROWS):
+        yield name, (DIESEL_PSI if diesel else PSI) if psi and i == 0 else scale, i < 2 or not diesel
+
+
+def backdrop(psi=False, hot=False, diesel=False):
     image = frame()
     label(image, "ACTUAL AGAINST TARGET", 146, 16, 20, 3)
-    for i, (name, scale) in enumerate(ROWS):
+    for i, (name, scale, target) in enumerate(rows(psi, diesel)):
         y = 44 + 112*i
         label(image, name, 18, y, 18, 3)
         if i != 2:
             label(image, "PSI" if psi and i == 0 else "BAR", 177, y+62, 22, 2)
-        label(image, "TARGET", 275, y+6, 18, 2)
-        label(image, "DIFF", 578, y+6, 18, 2)
-        spread(image, PSI if psi and i == 0 else scale, 275, 696, y+68, 15, 1, False)
+        if target:
+            label(image, "TARGET", 275, y+6, 18, 2)
+            label(image, "DIFF", 578, y+6, 18, 2)
+        spread(image, scale, 275, 696, y+68, 15, 1, False)
     for i, (name, *scale) in enumerate(TEMPS):
         y = 72 + 116*i
         label(image, name, 763, y, 18, 3)
@@ -39,16 +49,17 @@ def backdrop(psi=False, hot=False):
     return image
 
 
-def split_backdrop(psi=False):
+def split_backdrop(psi=False, diesel=False):
     image = split_frame()
     label(image, "ACTUAL AGAINST TARGET", 146, 16, 20, 3)
-    for i, (name, scale) in enumerate(ROWS):
+    for i, (name, scale, target) in enumerate(rows(psi, diesel)):
         y = 90 + 114*i
         label(image, name, 18, y-2, 20, 3)
         if i != 2:
             label(image, "PSI" if psi and i == 0 else "BAR", 438, y, 20, 2)
-        label(image, "TARGET", 514, y-2, 18, 2)
-        spread(image, PSI if psi and i == 0 else scale, 18, 662, y+48, 15, 1, False)
+        if target:
+            label(image, "TARGET", 514, y-2, 18, 2)
+        spread(image, scale, 18, 662, y+48, 15, 1, False)
     return image
 
 
@@ -65,6 +76,16 @@ def numerals(pitch, size, color):
     for i, image in enumerate(glyphs(pitch, size, color)):
         if i >= 16:
             ImageDraw.Draw(image).text((pitch+pitch//6, size-4), ".", color, font=font(size, "Bold"), anchor="ms")
+        yield image
+
+
+# the hundreds of a rail pressure as one image, then a blank and the first letter of n/a
+def hundreds(pitch, size, color):
+    face = font(size, "Bold")
+    for text in [*map(str, range(31)), "", "n"]:
+        image = Image.new("RGBA", (2*pitch + pitch//2, size+4))
+        for i, char in enumerate(reversed(text)):
+            ImageDraw.Draw(image).text((pitch + pitch//2 - i*pitch, size-4), char, color, font=face, anchor="ms")
         yield image
 
 

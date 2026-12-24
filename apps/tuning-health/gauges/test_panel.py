@@ -20,7 +20,7 @@ from slanted import RED, cool
 PAYLOAD = ROOT / "build/tuning-health/page-gauges/payload"
 NAME = "TuningHealth"
 FULL_ONLY = {31, *range(69, 81)}
-EMPTY = {31: 55000, 32: 55004, 81: 55092}
+EMPTY = {31: 55000, 32: 55004, 81: 55092, 82: 55111}
 for first in (33, 39, 45):
     EMPTY.update({first+i: 55006+i*8 for i in range(6)})
 for i in range(3):
@@ -69,7 +69,7 @@ def check_blades(images, shape, base):
 
 
 def check_images(nodes, images):
-    ranges = [(55000, 94), (55100, 53), (55200, 154), (55600, 38), (55640, 30), (55700, 53)]
+    ranges = [(55000, 94), (55380, 6), (55100, 53), (55200, 174), (55600, 38), (55640, 30), (55700, 53)]
     assert set(images) == {base+i for base, count in ranges for i in range(count)}
     dial = Dial(230, sectors=6, color=cool)
     check_blades(images, dial, 55006)
@@ -89,7 +89,7 @@ def check_images(nodes, images):
                 node = nodes[33+6*i+j]
                 assert position(node, "20", layout) == 4 + pitch*i + dial.box(j)[0]
                 assert position(node, "21", layout) == 68 + dial.box(j)[1]
-    for base, count in ranges[1:]:
+    for base, count in ranges[2:]:
         assert len({images[base+i].size for i in range(count)}) == 1
         for i in range(count):
             if base == 55600:
@@ -118,6 +118,13 @@ def main():
     shown.update(enumerate((55223, 55279, 55201, 55344, 55222, 55337), 63))
     shown.update(enumerate((55642, 55644, 55651, 55620, 55648, 55640, 55641, 55623, 55646, 55649, 55651, 55622), 69))
     previews(PAYLOAD.parents[1], nodes, images, shown)
+    shown |= {31: 55380, 32: 55384, 51: 55070, 52: 55073, 53: 55054, 82: 55133, 67: 55210, 68: 55210}
+    shown.update(enumerate((55141, 55134, 55134, 55105, 55108, 55114), 57))
+    shown.update({65: 55356, 66: 55304})
+    for model, lit in ((33, 14), (39, 17), (45, 10)):
+        blades(shown, model, 55006, 6, lit)
+    (PAYLOAD.parents[1] / "diesel").mkdir(exist_ok=True)
+    previews(PAYLOAD.parents[1] / "diesel", nodes, images, shown)
     print(len(images), "installed images verified")
 
 
