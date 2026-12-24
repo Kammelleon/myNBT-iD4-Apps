@@ -135,6 +135,11 @@ g++ -std=c++11 $F -pthread $DIDS "$TEMPS/page/test_channels_host.cpp" "$TEMPS/re
 run temps_channels
 g++ -std=c++11 $F -pthread "$TEMPS/page/test_replies_host.cpp" -o test_replies
 run test_replies
+FILTER="$ROOT/apps/particulate-filter"
+for t in test_regeneration_host test_watching_host test_readings_host; do
+    g++ -std=c++03 $F "$FILTER/filter/$t.cpp" -o "$t"
+    run "$t"
+done
 FAULTS="$ROOT/apps/fault-codes/page"
 g++ -std=c++03 $F "$FAULTS/test_records_host.cpp" "$FAULTS/records.cpp" -o test_fault_records_host
 run test_fault_records_host
