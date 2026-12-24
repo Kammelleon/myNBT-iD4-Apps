@@ -97,6 +97,8 @@ static void testRefresh() {
     Bundle params;
     assert(mkdir("stop", 0700) == 0);
     assert(page_guard::mark(".", "armed", "armed.tmp"));
+    // the reader starts only with an engine table
+    assert(page_guard::mark(".", "dids", "dids.tmp"));
     PluginApp* page = pluginAppInfo.create(dispatcher, "Boost", params, params);
     assert(page && page_guard::absent("stop"));
     dispatch();
@@ -131,7 +133,7 @@ static void testRefresh() {
     assert(unlink("loaded") == 0 && rename("kept", "drawing") == 0);
     assert(!pluginAppInfo.create(dispatcher, "Boost", params, params));
     assert(!page_guard::absent("disabled"));
-    const char* files[] = {"drawing", "armed", "loaded", "proven", "disabled", "page.log"};
+    const char* files[] = {"drawing", "armed", "loaded", "proven", "disabled", "page.log", "dids"};
     for (unsigned i = 0; i < sizeof files / sizeof files[0]; ++i) assert(unlink(files[i]) == 0);
     assert(fchdir(cwd) == 0 && close(cwd) == 0 && rmdir(scratch) == 0);
 }
