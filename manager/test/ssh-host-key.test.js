@@ -9,7 +9,15 @@ const { Server, utils } = require('ssh2');
 const { InstallError } = require('#nbt/errors');
 const { connect, fingerprintOf } = require('#nbt/ssh');
 
-async function localServer(t, pair = utils.generateKeyPairSync('ed25519')) {
+// ssh2 now and then writes a key that it cannot read back
+function hostPair() {
+  for (;;) {
+    const pair = utils.generateKeyPairSync('ed25519');
+    if (!(utils.parseKey(pair.private) instanceof Error)) return pair;
+  }
+}
+
+async function localServer(t, pair = hostPair()) {
   const host = '127.0.0.1';
   const raw = utils.parseKey(pair.private).getPublicSSH();
   const fingerprint = 'SHA256:' + createHash('sha256').update(raw).digest('base64').slice(0, 43);
