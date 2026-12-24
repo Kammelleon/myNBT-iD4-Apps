@@ -30,3 +30,6 @@ other's values.
 Which units need the list is in [tables.json](../ecu-profiles/tables.json) under `indirect`. The Manager then writes
 the word `list` at the end of each line in the app's `channels` or `dids` file. All other units are asked directly and
 never see `2C`.
+
+The five tables share their DIDs but not their scales, so the table of another diesel would show a wrong boost pressure.
+The Manager installs one of them only after the car's own engine control unit has named itself as that table.

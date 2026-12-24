@@ -82,10 +82,14 @@ for (const [id, app] of pages) {
       const dids = paths.managedPath('dids');
       const saved = paths.managedPath('dids.sgbd');
       assert.equal(await manager.shell(`cat '${dids}'`), '12 4205 0.078125 4201 0.0390625\n');
-      await choose('D73N57E0');
-      assert.equal(await manager.shell(`cat '${dids}'`), '12 4841 0.091554 4CF0 0.030518 list\n');
-      assert.equal(await manager.shell(`cat '${saved}'`), 'D73N57E0\n');
-      assert.equal((await manager.operate(id, 'status')).dids[12], 'D73N57E0');
+      // no car behind this head unit: a table that only its own engine may use is refused before anything changes
+      await assert.rejects(choose('D73N57E0'), /Cannot confirm that the engine control unit is D73N57E0/);
+      assert.equal(await manager.shell(`cat '${dids}'`), '12 4205 0.078125 4201 0.0390625\n');
+      assert.equal((await manager.operate(id, 'status')).dids[12], 'MEVD172');
+      await choose('D83BX7C0');
+      assert.equal(await manager.shell(`cat '${dids}'`), '12 4841 0.1525902 4CF0 0.030518\n');
+      assert.equal(await manager.shell(`cat '${saved}'`), 'D83BX7C0\n');
+      assert.equal((await manager.operate(id, 'status')).dids[12], 'D83BX7C0');
       await choose('');
       for (const path of [dids, saved]) {
         assert.equal(await present(path), false);

@@ -11,6 +11,7 @@ const { discoverApps } = require('./apps');
 const { checkPageUpdate } = require('#nbt/page-update');
 const { chosenStyle, styleFolder } = require('#nbt/style-choice');
 const { exclusive, removal } = require('#nbt/operations');
+const { checkEngineTable } = require('#nbt/table-check');
 const { restartHeadUnit } = require('#nbt/restart');
 const { identify } = require('#nbt/identify');
 const { profilesFor, suggestions } = require('#nbt/profiles');
@@ -122,7 +123,6 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
       }
     });
   }
-
 
   handle('installer:initialize', async () => ({
     consent: await consent.read(),
@@ -277,11 +277,13 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
     session.close();
   }, true);
 
+  const detectUnits = (session, log) => lock(session,
+    () => identifyUnits(session, join(payload, 'identify', 'nbt_identify'), log), log);
+
   handle('installer:identify', async (_args, { log }) => {
     const session = transport;
     if (!session) throw new InstallError('Connect to the head unit first.');
-    const { units, stopped } = await lock(session,
-      () => identifyUnits(session, join(payload, 'identify', 'nbt_identify'), log), log);
+    const { units, stopped } = await detectUnits(session, log);
     return { units, stopped, suggestions: suggestions(apps, profilesFor(units)) };
   }, true);
 
@@ -558,6 +560,7 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
     }
     switch (operation) {
       case 'install': {
+        await checkEngineTable(transport, settings, () => detectUnits(transport, log), log);
         const { providers, files } = await bundle(app, { version, style }, log, send);
         send('installer:progress', { step: 'connect' });
         const state = await manager.write(operation, () => app.install(nbt, providers, files, log, (step, copied) =>
