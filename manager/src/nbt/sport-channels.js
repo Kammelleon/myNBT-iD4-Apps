@@ -15,13 +15,13 @@ function tableName(table) {
 
 // values: the logical value names in the order of the app's reader table
 // builtin: per control unit address, non-empty when the reader has a built-in table that an install must override, '' when it has none
+// maxBytes: the widest reply that the app's page takes
 // Every choice starts as Not selected; detection or the user picks a table, and Not selected reads nothing.
-function sportChannels(values, builtin) {
+function sportChannels(values, builtin, { maxBytes = 2 } = {}) {
   const units = Object.keys(builtin);
   const defaults = Object.fromEntries(units.map(ecu => [ecu, '']));
   const used = units.some(ecu => builtin[ecu]);
-  // the reader's record carries replies of up to two bytes
-  const usable = (name, value) => value && value.bytes >= 1 && value.bytes <= 2 &&
+  const usable = (name, value) => value && value.bytes >= 1 && value.bytes <= maxBytes &&
     (value.unit ?? '') === (VALUES[name].unit ?? '') && Number.isFinite(value.mul) && value.div;
 
   // a value of the table in the reader's line format, or '-' when the table lacks it

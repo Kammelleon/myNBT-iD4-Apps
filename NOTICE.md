@@ -84,6 +84,8 @@ These files are from myNBT-iD4-Apps by Kamil Bugla (Kammelleon) and its further 
   (`docs/images/engine-temperatures.png`)
 - the Tuning Health app (`apps/tuning-health/`) and its preview
   (`docs/images/tuning-health.png`)
+- the Particulate filter app (`apps/particulate-filter/`), its filter picture and its preview
+  (`docs/images/particulate-filter.png`)
 - the Fault memory app (`apps/fault-codes/`) and its preview (`docs/images/fault-codes.png`)
 - the xDrive app (`apps/xdrive/`) and its preview (`docs/images/xdrive.png`)
 - the code every page app shares: `platform/idrive/` (iDrive framework declarations, startup guard, page log)

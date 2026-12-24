@@ -140,6 +140,14 @@ for t in test_regeneration_host test_watching_host test_readings_host; do
     g++ -std=c++03 $F "$FILTER/filter/$t.cpp" -o "$t"
     run "$t"
 done
+g++ -std=c++11 $F -pthread $DIDS -DSPORT_PAGE_RAW_LIMIT=0xFFFFFFFFu "$FILTER/page/test_filter_page_host.cpp" \
+    "$FILTER/reader/files.cpp" -o test_filter_page
+run test_filter_page
+for style in basic gauges bars classic; do
+    flag=$(echo "$style" | tr 'a-z' 'A-Z')
+    g++ -std=c++11 $F -DSTYLE_$flag "$FILTER/$style/test_${style}_host.cpp" -o filter_style
+    run filter_style
+done
 FAULTS="$ROOT/apps/fault-codes/page"
 g++ -std=c++03 $F "$FAULTS/test_records_host.cpp" "$FAULTS/records.cpp" -o test_fault_records_host
 run test_fault_records_host

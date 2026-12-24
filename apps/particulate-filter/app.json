@@ -1,0 +1,21 @@
+{
+  "name": "Particulate Filter",
+  "description": "Diesel engines: when the filter regenerates and for how long, its soot, exhaust temperature and pressure drop, and the distance between regenerations.",
+  "image": "docs/images/particulate-filter.png",
+  "styles": [
+    { "id": "basic", "name": "Basic", "image": "docs/images/particulate-filter.png" },
+    { "id": "gauges", "name": "M Gauges", "image": "docs/images/particulate-filter-gauges.png" },
+    { "id": "bars", "name": "M Bars", "image": "docs/images/particulate-filter-bars.png" },
+    { "id": "classic", "name": "Classic", "image": "docs/images/particulate-filter-classic.png" }
+  ],
+  "order": 11,
+  "license": "GPL-3.0-only",
+  "installer": "installer/descriptor.js",
+  "authors": [
+    {
+      "name": "Kammelleon",
+      "github": "Kammelleon"
+    }
+  ],
+  "project": "https://github.com/Kammelleon/myNBT-iD4-Apps/tree/main/apps/particulate-filter"
+}
