@@ -22,6 +22,12 @@ struct Readings {
     bool ruledOut() const { return xdrive::ruledOut(index(Dsc), index(Lmv), index(Egs)); }
     bool supported() const { return identified() && xdrive::supported(value[Dsc], value[Lmv], value[Egs]); }
 
+    // why the car cannot be switched, or not yet
+    const char* obstacle(bool settled) const {
+        if (ruledOut()) return "Not supported in this car.";
+        return settled || unidentifiable() ? "No answer from the car." : "Still checking the car.";
+    }
+
     unsigned wanted() const {
         if (refused & identities) return 0;
         if (!identified()) return identities & ~present;

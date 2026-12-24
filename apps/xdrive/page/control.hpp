@@ -7,15 +7,12 @@
 #include <stdio.h>
 
 namespace xdrive {
-// the page's popups in the order of its description, counted from 1
-enum Popup { no_popup, ask_popup, wait_popup, reason_popup };
-
 class Control {
 public:
     enum { deadline_ms = 5000, question_ms = 120000, ready_ms = 500, reason_ms = 15000 };
 
     Control() : asked_(0), ready_(0), answered_(0), answer_(""), wanted_(false), start_(false), busy_(false),
-                settling_(false), cancelled_(false), hidden_(false), unsettled_(false), doubt_(false),
+                settling_(false), cancelled_(false), hidden_(false), unsettled_(false), doubt_(false), again_(false),
                 id_(), until_(), args_() {}
 
     bool waiting() const { return start_ || busy_ || settling_; }
@@ -45,12 +42,8 @@ public:
     const char* press(bool on, const Readings& car, bool moving, bool settled, uint64_t now) {
         if (waiting()) return "ignored";
         asked_ = 0;
-        if (!car.supported()) {
-            const bool ended = car.ruledOut() || car.unidentifiable();
-            say(car.ruledOut() ? "Not supported in this car." : ended || settled ? "No answer from the car." :
-                "Still checking the car.", now);
-            return "not supported";
-        }
+        again_ = false;
+        if (!car.supported()) return say(car.obstacle(settled), now), "not supported";
         if (moving) return say("Stop the car first.", now), "car moves";
         if (car.drive() == (on ? all_wheels : rear_wheels)) return "already";
         answer_ = "";
@@ -115,6 +108,8 @@ public:
             doubt_ = false;
             return outcome;
         }
+        // nothing was sent and the tunnel had its quiet time, so a new program asks once more
+        if (!again_ && !strcmp(outcome, "no-answer")) return again_ = true, start(wanted_, now), outcome;
         hidden_ = false;
         if (skipped) return outcome;
         const char* reason = refusalReason(outcome);
@@ -142,7 +137,7 @@ private:
 
     uint64_t asked_, ready_, answered_;
     const char* answer_;
-    bool wanted_, start_, busy_, settling_, cancelled_, hidden_, unsettled_, doubt_;
+    bool wanted_, start_, busy_, settling_, cancelled_, hidden_, unsettled_, doubt_, again_;
     char id_[24], until_[24];
     const char* args_[5];
 };

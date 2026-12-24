@@ -140,7 +140,7 @@ done
 sh "$ROOT/apps/fault-codes/reader/test_host.sh"
 XDRIVE="$ROOT/apps/xdrive"
 sed 's|/fs/ram3/||' "$XDRIVE/ram_files.h" > xdrive_ram_files.h
-for t in test_status_host test_control_host test_hints_host test_wait_host; do
+for t in test_status_host test_control_host test_hints_host test_retry_host test_wait_host; do
     g++ -std=c++11 $F -pthread -include xdrive_ram_files.h "$XDRIVE/page/$t.cpp" -o "$t"
     run "$t"
 done

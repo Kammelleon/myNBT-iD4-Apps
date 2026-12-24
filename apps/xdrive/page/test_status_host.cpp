@@ -30,14 +30,15 @@ static void states() {
     read(page, 6000, 0, 0x60);
     expect(page, 6000, "Transfer case fallback.", "", Off, Dark);
     live = SportData();
-    expect(page, 9000, "No xDrive data.", "", Neither, Dark);
+    expect(page, 9000, "Checking...", "", Neither, Dark);
+    expect(page, 10100, "No xDrive data.", "", Neither, Dark);
     page.enter();
-    page.expire(10000);
-    identify(page, 10001, 0x0F2100);
-    assert(!page.wantedDids(10010));
-    expect(page, 10010, "Not supported in this car.", "", Neither, Dark);
-    page.press(OffButton, 10020);
-    assert(!page.task(10020));
+    page.expire(11000);
+    identify(page, 11001, 0x0F2100);
+    assert(!page.wantedDids(11010));
+    expect(page, 11010, "Not supported in this car.", "", Neither, Dark);
+    page.press(OffButton, 11020);
+    assert(!page.task(11020));
 }
 
 // a missed reader cycle keeps the last On or Off on the screen; a longer silence still gives up

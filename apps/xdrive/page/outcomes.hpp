@@ -7,6 +7,9 @@
 #include <unistd.h>
 
 namespace xdrive {
+// the page's popups in the order of its description, counted from 1
+enum Popup { no_popup, ask_popup, wait_popup, reason_popup };
+
 // "<id> <outcome>\n"; a record of another run counts as none
 inline void readOutcome(const char* path, const char* id, char* outcome, size_t size) {
     char line[96];

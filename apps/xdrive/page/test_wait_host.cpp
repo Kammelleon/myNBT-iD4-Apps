@@ -91,7 +91,7 @@ static void hung(XDrive& page) {
     assert(!bmw::ticks[230] && !bmw::ticks[231] && bmw::models[200] == Dark);
     popup(wait_popup, false);
     popup(reason_popup, true);
-    step(7000);
+    step(11000);
     assert(taskRunning && readers == starts && access(files.want, F_OK));
     expect(page, simulated_ms, "No xDrive data.", Doubt, Neither, Dark);
     taskRunning = false;

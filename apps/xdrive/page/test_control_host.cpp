@@ -50,9 +50,9 @@ static void off() {
     assert(!strcmp(page.text(3), "Switching xDrive on..."));
     outcome("23600", "already");
     page.taskEnded(24000, true);
-    expect(page, 29900, "State not confirmed.", "", Neither, Dark);
+    expect(page, 33900, "State not confirmed.", "", Neither, Dark);
     assert(page.popup() == wait_popup);
-    expect(page, 30000, "No xDrive data.", "", Neither, Dark);
+    expect(page, 34000, "No xDrive data.", "", Neither, Dark);
     assert(page.popup() == no_popup);
 }
 

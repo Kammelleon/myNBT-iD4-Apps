@@ -95,8 +95,7 @@ public:
     }
 
 private:
-    enum { checking_ms = 6000, rolls_ms = 2000, hold_ms = 6000 };
-
+    enum { checking_ms = 10000, rolls_ms = 2000, hold_ms = 6000 };  // the second reader starts after 6.5 s
     bool settled(uint64_t ms) const { return ms - entered_ >= checking_ms; }
 
     const char* headline(const SportData& live, xdrive::Drive shown, bool have) const {
