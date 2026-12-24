@@ -38,6 +38,22 @@ static void lossesBesideDirect() {
     assert(lists == 3 && b.out.refused == 15 && b.out.raw[kOil] == 75);
 }
 
+// a table of lists only: an engine that is switched on after a minute is read
+static void asleep() {
+    Bench b;
+    const Channel oil = loadedChannels()[kOil];
+    loadedChannels()[kOil] = Channel();
+    for (unsigned i = 0; i < 9; ++i) {
+        assert(b.session.queue(15, b.now) && b.session.begin(15, b.now));
+        b.session.sent(true, b.now);
+        b.now += kReplyMs;
+        assert(b.session.take(b.out, b.now) && !b.out.refused);
+        b.now += kPendingMs + 1;
+    }
+    assert(b.turn(15) && b.turn(15) && b.out.raw[kBoost] == 6600 && b.out.raw[kRail] == 39000);
+    loadedChannels()[kOil] = oil;
+}
+
 // the head unit's own refusal and one that passes are lost turns
 static void passing() {
     Bench b;
@@ -93,6 +109,7 @@ int main() {
     listEngine();
     losses();
     lossesBesideDirect();
+    asleep();
     passing();
     interrupted();
     channelFile();

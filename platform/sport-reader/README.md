@@ -61,7 +61,8 @@ extends the deadline from two to five seconds from the send without another requ
 disables only that channel for the process lifetime, including across idle periods. A head unit refusal,
 conflicting route, duplicate, malformed frame, blocked send or timeout ends the session.
 A list that gets no usable answer ends only its own turn: the reader stays quiet for five seconds and goes on with the
-other channels. After three such turns in a row it leaves all listed channels off.
+other channels. After three such turns in a row it leaves all listed channels off when the table also has a value that is
+read directly. Without one it goes on asking, so a page that was opened before the ignition came on gets its values.
 The tunnel carries no transaction ID. An unambiguously different destination is ignored.
 
 The reader atomically replaces the reply file after a result or sample withdrawal and restores refusals

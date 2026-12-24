@@ -94,10 +94,10 @@ public:
     }
 
     // A refused pair is asked again one by one. After three lost lists in a row, whatever was read directly in
-    // between, this control unit or this head unit does not carry lists.
+    // between, lists no longer hold up a value that is read directly. With lists alone the unit may be asleep.
     void done(const Group& group, bool refused, bool lost) {
         if (group.listed()) losses_ = lost ? losses_ + 1 : 0;
-        if (losses_ == most_losses) refused_ |= listedChannels();
+        if (losses_ == most_losses && direct()) refused_ |= listedChannels();
         if (refused && group.count() > 1) {
             alone_ |= group.mask();
             return;
@@ -107,6 +107,12 @@ public:
     }
 
 private:
+    static bool direct() {
+        for (unsigned i = 0; i < channelCount; ++i)
+            if (channel(i).did && !(listedChannels() & bit(i))) return true;
+        return false;
+    }
+
     enum { most_losses = 3 };
     unsigned next_, refused_, alone_, losses_;
 };
