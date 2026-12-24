@@ -61,7 +61,8 @@ the head unit and installs them over the ENET cable in a few clicks.
 
 - Finds the head unit on the ENET network and connects over SSH as root.
 - **Opens SSH itself** over the ENET cable (UDS Seed/Key), so no separate unlock tool or feature code is needed. It
-  saves the unit's original state first and can close SSH again afterwards.
+  saves the unit's original state first and can close SSH again afterwards. The unlock method is the work of **mmsa-tech**
+  ([nbt-tool](https://github.com/mmsa-tech/nbt-tool)); the Apps Manager only reimplements it ([Credits](#credits)).
 - Shows which apps are installed, and installs, updates or removes each one.
 - **Check for updates** compares the files on the head unit with the ones in the Manager.
 - Finds new versions of **Android Auto and CarPlay** on their project's GitHub page, and downloads and installs the one
@@ -192,6 +193,9 @@ program. The logs can contain the car's VIN and the phone's name: remove them if
   started from, and the installer whose head unit part the Apps Manager ports.
 - **NBT-AAD** by nanaisu ([Sq00ky/Supra-iDrive6-Android-Auto](https://github.com/Sq00ky/Supra-iDrive6-Android-Auto)):
   the MOST client that reads the engine control unit.
+- **nbt-tool** by **mmsa-tech** ([mmsa-tech/nbt-tool](https://github.com/mmsa-tech/nbt-tool)): the author of the SSH
+  unlock over ENET — the HSFZ transport, the UDS sequence and the NBT security-access key. The Apps Manager's SSH
+  opener is an independent reimplementation of that work; the method and the keys are theirs, not ours.
 
 ## License
 
@@ -205,11 +209,15 @@ The repository has parts under different licences: overview in [LICENSE.md](LICE
 - **The bridge board for wireless CarPlay** by Valentin Radu and JayJay3071: GNU GPL version 3.
 - **The MOST client from NBT-AAD**, which two of the apps' readers are built with: [PolyForm Noncommercial License
   1.0.0](LICENSE-PolyForm-Noncommercial-1.0.0.md), free for private and other noncommercial use, **no commercial use**.
+- **The SSH unlock over ENET** is the work of **mmsa-tech** ([nbt-tool](https://github.com/mmsa-tech/nbt-tool), GNU GPL
+  version 3); the Apps Manager reimplements it and uses its NBT key pair and UDS constants.
 - **Android Auto and CarPlay** are downloaded from their own project, under its licences, for noncommercial use.
 
 Required Notice: Based on myNBT-iD4-Apps by Kamil Bugla (Kammelleon), https://github.com/Kammelleon
 
 Required Notice: Copyright (c) 2026 nanaisu - NBT-AAD (https://github.com/Sq00ky/Supra-iDrive6-Android-Auto)
+
+Required Notice: Copyright (c) 2026 mmsa-tech, nbt-tool contributors (https://github.com/mmsa-tech/nbt-tool)
 
 ## Disclaimer and limitation of liability
 

@@ -131,6 +131,9 @@ working and the notice links to the releases page.
 
 Checking and searching only read. They don't open SSH, change the firewall or restart the head unit.
 
+The SSH unlock itself (**Open SSH** below) is the work of **mmsa-tech** ([nbt-tool](https://github.com/mmsa-tech/nbt-tool));
+the Manager reimplements it. See [Credits](#credits-and-license).
+
 **Auto-connect** asks the car over the ENET diagnostic port which head unit is on the cable:
 
 - **Unit unlocked:** enter the root password and choose **Connect**.
@@ -275,6 +278,8 @@ the corner.
 - Created by **Kamil Bugla** ([Kammelleon](https://github.com/Kammelleon)).
 - The MOST and DSI client comes from **NBT-AAD** by nanaisu
   ([Sq00ky/Supra-iDrive6-Android-Auto](https://github.com/Sq00ky/Supra-iDrive6-Android-Auto)).
+- The SSH unlock over ENET is the work of **mmsa-tech** ([nbt-tool](https://github.com/mmsa-tech/nbt-tool)): the HSFZ
+  transport, the UDS sequence and the NBT security-access key. The Manager's opener is an independent reimplementation.
 
 Licensed under the [GNU GPL version 3](../LICENSE-GPL-3.0.txt) with an **author attribution** term: every copy and every
 work based on it must keep
@@ -286,6 +291,8 @@ The MOST and DSI client stays under the
 only be used for noncommercial purposes. Which file is under which license: [LICENSE.md](../LICENSE.md) and [NOTICE.md](../NOTICE.md).
 
 Required Notice: Copyright (c) 2026 nanaisu - NBT-AAD (https://github.com/Sq00ky/Supra-iDrive6-Android-Auto)
+
+Required Notice: Copyright (c) 2026 mmsa-tech, nbt-tool contributors (https://github.com/mmsa-tech/nbt-tool)
 
 ## Disclaimer
 
