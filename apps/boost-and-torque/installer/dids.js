@@ -84,11 +84,12 @@ function prepareProfile(settings) {
   return { dids: Buffer.from(lines.get(table)), table: Buffer.from(table + '\n') };
 }
 
-// several engine tables share the same pressure DIDs and scales
+// several engine tables share the same pressure DIDs and scales; the saved name is written after them, so it also
+// stands when a table's values have changed since
 function matchTable(profile, saved, detected) {
   if (!profile) return '';
   const line = profileLine(profile);
-  if (lines.get(saved) === line) return saved;
+  if (lines.has(saved)) return saved;
   if (lines.get(detected) === line) return detected;
   const matches = tables.filter(({ table }) => lines.get(table) === line);
   return matches.length === 1 ? matches[0].table : '';

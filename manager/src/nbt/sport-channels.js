@@ -87,12 +87,12 @@ function sportChannels(values, builtin) {
     return { table: list('table'), name: list('name'), settings };
   }
 
-  function savedTables(text, tables) {
+  // the names are written after the channels, so they also stand when a table's values have changed since
+  function savedTables(tables) {
     if (!tables) return null;
     try {
       const chosen = JSON.parse(tables);
-      const files = prepareFiles(chosen);
-      return files.tables?.toString() === tables && files.channels?.toString() === text ? chosen : null;
+      return prepareFiles(chosen).tables?.toString() === tables ? chosen : null;
     } catch {
       return null;
     }
@@ -100,7 +100,7 @@ function sportChannels(values, builtin) {
 
   function match(text, tables, detected = {}) {
     if (text == null) return { ...defaults };
-    const saved = savedTables(text, tables);
+    const saved = savedTables(tables);
     if (saved) return saved;
     const lines = text.split('\n');
     if (lines.pop() !== '' || lines.length !== values.length || (!used && lines.every(s => s === '-'))) return null;

@@ -94,7 +94,10 @@ test('unverified or interrupted writes cannot identify a table by a shared line 
   const { fake, file, install, status } = await setup(t);
   await install({ 12: 'MEVD172' });
   await fs.writeFile(file('dids'), diesel);
-  assert.equal((await status()).dids[12], '');
+  assert.equal((await status()).dids[12], 'MEVD172');
+  // the line 1.3.0 wrote for the Siemens unit
+  assert.equal(matchTable(parseProfile('12 4205 0.0829175 4201 0.0829175\n'), 'MSD87', null), 'MSD87');
+  assert.equal(matchTable(parseProfile('12 4205 0.0829175 4201 0.0829175\n'), 'MSV90', null), '');
   assert.equal(matchTable(parseProfile(diesel), null, 'D72N47A0'), 'D72N47A0');
   assert.equal(matchTable(parseProfile(diesel), null, 'MSD87'), '');
   await fs.writeFile(file('dids'), petrol);
