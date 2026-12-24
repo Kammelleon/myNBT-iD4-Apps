@@ -16,9 +16,13 @@ enum { kGapMs = 250, kReplyMs = 2000, kPendingMs = 5000 };
 
 struct Event {
     unsigned index, id, raw, bytes, nrc;
+    unsigned step;                // of the temporary list, 0 for a direct read
+    unsigned partner, partner_raw;  // the second channel of a list and its value; the same index when there is none
     long long elapsed_ms;
     const char* error;
-    Event() : index(0), id(0), raw(0), bytes(0), nrc(0), elapsed_ms(0), error(NULL) {}
+    explicit Event(unsigned first = 0, unsigned last = 0)
+        : index(first), id(channel(first).did), raw(0), bytes(0), nrc(0), step(0), partner(last), partner_raw(0),
+          elapsed_ms(0), error(NULL) {}
 };
 
 struct Samples {
@@ -26,6 +30,16 @@ struct Samples {
     unsigned raw[maxChannels], refused;
 
     Samples() : time_ms(), raw(), refused(0) {}
+
+    void set(unsigned i, long long ms, unsigned value) {
+        time_ms[i] = ms;
+        raw[i] = value;
+    }
+
+    void refuse(unsigned mask) {
+        refused = mask;
+        retain(~mask);
+    }
 
     bool retain(unsigned mask) {
         bool changed = false;
@@ -60,29 +74,45 @@ public:
 
     void log(FILE* stream, const Event& event, Status status) {
         const unsigned ecu = channel(event.index).ecu;
-        if (status == kOk && event.error && event.nrc) {
-            // the control unit refused one value: only that channel stops for this reader
+        const bool pair = event.partner != event.index;
+        if (status == kOk && event.error && event.nrc && !strcmp(event.error, "ecu-nrc")) {
+            // the control unit refused: one value stops for this reader, two of a list are asked one by one
             stamp(stream);
-            fprintf(stream, "diag refused ecu=%02X did=%04X nrc=%02X name=%s elapsed_ms=%lld "
-                    "action=disable_channel\n", ecu, event.id, event.nrc, nrcName(event.nrc), event.elapsed_ms);
+            fprintf(stream, "diag refused ecu=%02X did=%04X nrc=%02X name=%s elapsed_ms=%lld action=%s", ecu,
+                    event.id, event.nrc, nrcName(event.nrc), event.elapsed_ms, pair ? "read_alone" : "disable_channel");
+            finish(stream, event);
             return;
         }
         if (status != kOk || event.error) {
             stamp(stream);
             fprintf(stream, "diag failed status=%s ecu=%02X did=%04X reason=%s nrc=%02X name=%s "
-                    "elapsed_ms=%lld\n", statusName(status), ecu, event.id, event.error ? event.error : "unknown",
+                    "elapsed_ms=%lld", statusName(status), ecu, event.id, event.error ? event.error : "unknown",
                     event.nrc, event.nrc ? nrcName(event.nrc) : "na", event.elapsed_ms);
+            finish(stream, event);
             return;
         }
-        const unsigned flag = bit(event.index);
-        if (!event.bytes || (reported_ & flag)) return;
-        stamp(stream);
-        fprintf(stream, "diag reply ecu=%02X did=%04X bytes=%u raw=%u elapsed_ms=%lld first=yes\n",
-                ecu, event.id, event.bytes, event.raw, event.elapsed_ms);
-        reported_ |= flag;
+        if (event.bytes) first(stream, event, event.index, event.raw);
+        if (event.bytes && pair) first(stream, event, event.partner, event.partner_raw);
     }
 
 private:
+    void first(FILE* stream, const Event& event, unsigned index, unsigned raw) {
+        if (reported_ & bit(index)) return;
+        reported_ |= bit(index);
+        const Channel& c = channel(index);
+        stamp(stream);
+        fprintf(stream, "diag reply ecu=%02X did=%04X bytes=%u raw=%u elapsed_ms=%lld first=yes", c.ecu, c.did,
+                index == event.index ? event.bytes : c.bytes, raw, event.elapsed_ms);
+        finish(stream, event);
+    }
+
+    // how far a read through the temporary list came and what was read together
+    static void finish(FILE* stream, const Event& event) {
+        if (event.step) fprintf(stream, " list_step=%u", event.step);
+        if (event.step && event.partner != event.index) fprintf(stream, " with=%04X", channel(event.partner).did);
+        fputc('\n', stream);
+    }
+
     // the collector stamps a reader line when it takes it in, up to five seconds late, so each line carries the
     // moment it happened on the page's clock
     static void stamp(FILE* stream) {

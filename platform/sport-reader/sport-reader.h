@@ -35,6 +35,11 @@ inline bool& channelsLoaded() {
     static bool loaded = false;
     return loaded;
 }
+// the channels file can name channels that the control unit gives only through its temporary list
+inline unsigned& listedChannels() {
+    static unsigned mask = 0;
+    return mask;
+}
 inline const Channel& channel(unsigned index) {
     return channelsLoaded() ? loadedChannels()[index] : channels[index];
 }

@@ -12,13 +12,13 @@
 
 namespace sport {
 
-// one line per channel of the app's table: "<ecu> <did> <bytes> <mul> <div> <add> <signed>", ecu and did
-// in hex, or "-" for a value the car lacks
+// One line per channel: "<ecu> <did> <bytes> <mul> <div> <add> <signed>", ecu and did in hex, and "list" when the
+// control unit gives the value only through its temporary list. "-" stands for a value the car lacks.
 struct ChannelScale {
     unsigned ecu, did, bytes;
     double mul, div, add;
-    bool sign, present;
-    ChannelScale() : ecu(0), did(0), bytes(0), mul(1), div(1), add(0), sign(false), present(false) {}
+    bool sign, present, listed;
+    ChannelScale() : ecu(0), did(0), bytes(0), mul(1), div(1), add(0), sign(false), present(false), listed(false) {}
 };
 
 enum { channelFileBytes = 2048 };
@@ -40,14 +40,16 @@ inline bool parseNumber(const char* text, double& out) {
 inline bool parseLine(char* line, ChannelScale& out) {
     out = ChannelScale();
     if (!strcmp(line, "-")) return true;
-    char* parts[7];
+    char* parts[8];
     unsigned count = 0;
     for (char* save = NULL, *token = strtok_r(line, " \t", &save); token; token = strtok_r(NULL, " \t", &save)) {
-        if (count == 7) return false;
+        if (count == 8) return false;
         parts[count++] = token;
     }
     unsigned bytes = 0;
-    if (count != 7 || !parseHex(parts[0], 255, out.ecu) || !parseHex(parts[1], 65535, out.did)) return false;
+    out.listed = count == 8 && !strcmp(parts[7], "list");
+    if (count != (out.listed ? 8u : 7u)) return false;
+    if (!parseHex(parts[0], 255, out.ecu) || !parseHex(parts[1], 65535, out.did)) return false;
     if (!parseHex(parts[2], 4, bytes) || !parseNumber(parts[3], out.mul) || !parseNumber(parts[4], out.div) ||
         !parseNumber(parts[5], out.add) || out.div == 0 || (strcmp(parts[6], "0") && strcmp(parts[6], "1")))
         return false;
@@ -94,13 +96,16 @@ inline bool readChannels(const char* path, ChannelScale* out, unsigned count) {
 // takes the install's channels file in place of the built-in table; a wrong file leaves the built-in one
 inline bool loadTable(const char* path) {
     ChannelScale scales[maxChannels];
+    unsigned listed = 0;
     if (!readChannels(path, scales, channelCount)) return false;
     for (unsigned i = 0; i < channelCount; ++i) {
         Channel& c = loadedChannels()[i];
         c.ecu = scales[i].present ? scales[i].ecu : 0;
         c.did = scales[i].present ? scales[i].did : 0;
         c.bytes = scales[i].present ? scales[i].bytes : 0;
+        listed |= unsigned(scales[i].listed) << i;
     }
+    listedChannels() = listed;
     channelsLoaded() = true;
     return true;
 }

@@ -52,12 +52,16 @@ SIGTERM ends it once the answer to the last request is in. After an exchange tha
 reader keeps the lock for another five seconds, so that a late answer does not meet the next program.
 A malformed record, zero mask, owner mismatch or future timestamp ends it immediately.
 
-The only operation is ReadDataByIdentifier (0x22), one request at a time through MOST 06/F0/050.
+The only operation is ReadDataByIdentifier (0x22), one request at a time through MOST 06/F0/050. Channels marked `list`
+in the channels file go through the control unit's [temporary list](../diagnostic-list/README.md) instead: three requests
+without a gap between them, for one channel or for two that follow each other in the table.
 The reply must match the outstanding ECU, and a positive response must match its DID and width.
 The reader waits at least 250 ms after both the reply and the send return. A pending response (0x78)
 extends the deadline from two to five seconds from the send without another request. A final ECU refusal
 disables only that channel for the process lifetime, including across idle periods. A head unit refusal,
 conflicting route, duplicate, malformed frame, blocked send or timeout ends the session.
+A list that gets no usable answer ends only its own turn: the reader stays quiet for five seconds and goes on with the
+other channels. After three such turns in a row it leaves all listed channels off.
 The tunnel carries no transaction ID. An unambiguously different destination is ignored.
 
 The reader atomically replaces the reply file after a result or sample withdrawal and restores refusals
@@ -86,7 +90,7 @@ conversion, plausibility and expiry. The page suppresses refused channels for th
 | 10 | Head unit reported no downstream response to the one-shot read (NRC 0x25) |
 
 The first accepted sample per DID is logged once per process with DID, payload width, raw number,
-ECU and response time. Failures report the exit status and, where available, the DID,
+ECU and response time, a listed one also with `list_step=` and the channel read `with=` it. Failures report the exit status and, where available, the DID,
 failure category and negative response code. No complete frames or vehicle identifiers are logged.
 
 ## Offline checks

@@ -45,6 +45,7 @@ void Transport::receive(const most::View& frame, void* self) {
     if (t.device_ && frame.dst && frame.dst != t.device_) return;
     if (!matches(frame, t.target_, t.device_)) t.session_.fail(kExchange, "route");
     else t.session_.receive(frame.data, frame.len, nowMs());
+    if (t.session_.queued()) pthread_cond_signal(&t.wake_);  // the next step of a list
 }
 
 Status Transport::poll(unsigned mask, Samples& samples, bool& updated, Event& event) {
@@ -83,7 +84,7 @@ bool Transport::settle() {
 
 bool Transport::unanswered() {
     Guard guard(lock_);
-    return session_.unanswered();
+    return session_.unanswered(nowMs());
 }
 
 Status Transport::settled(Event& event) {
@@ -113,7 +114,7 @@ bool Transport::send() {
         if (*stop_ || session_.status() != kOk) return false;
         msg.src = 0; msg.dst = target_; msg.inst = kInst; msg.fblock = kBlock; msg.fkt = kFunction;
         msg.txType = 0; msg.opType = 0; msg.varTag = 1; msg.varVal = 0; msg.hdrTag = 0xFFFF;
-        msg.data = request(session_.metric());
+        msg.data = session_.request();
         if (!target_ || msg.data.empty() || most_.state() != most::kUp || most_.deviceId() != device_)
             session_.fail(kLink, "route-invalid");
         const Demand permission = fixed_ ? Demand() : demand();

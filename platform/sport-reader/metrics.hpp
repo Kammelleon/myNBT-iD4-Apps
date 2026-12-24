@@ -51,14 +51,23 @@ inline Result negativeReply(unsigned code, Reading& out) {
     return code == 0x78 ? kPending : kRefused;
 }
 
-inline Result decode(unsigned index, const uint8_t* p, size_t size, Reading& out) {
+// kValue when the tunnel carries an answer of the control unit, which uds then points to
+inline Result unwrap(unsigned ecu, const uint8_t* p, size_t size, const uint8_t*& uds, unsigned& count, Reading& out) {
     out = Reading();
-    if (index >= channelCount || !p || size < 5 || be16(p) != 0xF063) return kBad;
+    if (!p || size < 5 || be16(p) != 0xF063) return kBad;
     if (size == 5 && p[2] == 0x7F && p[3] == 0x31) return negativeReply(p[4], out);
-    if (size < 12 || p[2] != 0x71 || p[3] != 1 || be16(p + 4) != 0x0F0B || p[6] != channel(index).ecu) return kBad;
-    const unsigned count = be16(p + 7);
-    if (size - 9 != count) return kBad;
-    const uint8_t* uds = p + 9;
+    if (size < 12 || p[2] != 0x71 || p[3] != 1 || be16(p + 4) != 0x0F0B || p[6] != ecu) return kBad;
+    count = be16(p + 7);
+    uds = p + 9;
+    return size - 9 == count ? kValue : kBad;
+}
+
+inline Result decode(unsigned index, const uint8_t* p, size_t size, Reading& out) {
+    const uint8_t* uds = NULL;
+    unsigned count = 0;
+    if (index >= channelCount) return kBad;
+    const Result reply = unwrap(channel(index).ecu, p, size, uds, count, out);
+    if (reply != kValue) return reply;
     if (count == 3 && uds[0] == 0x7F && uds[1] == 0x22) return negativeReply(uds[2], out);
     const unsigned width = count - 3, wanted = channel(index).bytes;
     if (width < 1 || width > 4 || (wanted && width != wanted)) return kBad;
