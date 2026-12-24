@@ -46,6 +46,10 @@ unit itself.
     <td align="center"><img src="docs/images/performance-boost.png" alt="Performance Dashboard" width="420"><br><b>Performance Dashboard</b></td>
     <td align="center"><img src="docs/images/acceleration-timer.png" alt="Acceleration" width="420"><br><b>Acceleration</b></td>
   </tr>
+  <tr>
+    <td align="center"><img src="docs/images/xdrive.png" alt="xDrive Control" width="420"><br><b>xDrive Control</b></td>
+    <td align="center"><img src="docs/images/fault-codes.png" alt="Fault Memory" width="420"><br><b>Fault Memory</b></td>
+  </tr>
 </table>
 
 </div>
@@ -91,6 +95,7 @@ To change the style, install the app again with another one.
 | <img src="docs/images/g-force.png" alt="G-Force" width="420"> | **[G-Force](apps/g-force/README.md)**<br>A four-arm g-meter with directional peaks, throttle, steering and brake contact from iDrive CDS. |
 | <img src="docs/images/engine-temperatures.png" alt="Temperatures" width="420"> | **[Temperatures](apps/engine-temperatures/README.md)**<br>Coolant and engine oil from iDrive, plus gearbox oil and charge air read by DID from the detected engine and gearbox control units. |
 | <img src="docs/images/tuning-health.png" alt="Tuning Health" width="420"> | **[Tuning Health](apps/tuning-health/README.md)**<br>**Vehicle information > Health** compares boost, rail pressure and lambda with their targets and shows charge air, oil and coolant temperatures. The DIDs come from the detected engine control unit. |
+| <img src="docs/images/fault-codes.png" alt="Fault memory" width="420"> | **[Fault memory](apps/fault-codes/README.md)**<br>**Vehicle information > Fault memory** reads and clears the stored fault codes of the engine control unit and the head unit, each with a plain-language description. No diagnostic laptop needed. |
 | <img src="docs/images/xdrive.png" alt="xDrive status" width="420"> | **[xDrive](apps/xdrive/README.md)**<br>**Vehicle information > xDrive** switches xDrive on and off while the car stands in P, and lights the driven axles on the head unit's own car render. |
 | <img src="docs/images/boost-and-torque.png" alt="Boost and torque" width="420"> | **[Boost and torque](apps/boost-and-torque/README.md)**<br>Boost and torque dials. Boost comes straight from the engine control unit by DID; the Manager fills in the DIDs and scales of the detected control unit, or you enter them before installing. |
 
