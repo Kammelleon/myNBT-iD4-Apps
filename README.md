@@ -7,9 +7,23 @@
 **Apps for the original NBT head unit (iDrive 4): CarPlay, Android Auto, custom gauges, live data and more.**
 
 [![Release](https://img.shields.io/github/v/release/Kammelleon/myNBT-iD4-Apps?include_prereleases&label=release)](../../releases)
+[![Downloads](https://img.shields.io/github/downloads/Kammelleon/myNBT-iD4-Apps/total?label=downloads&color=2ea44f)](../../releases)
 [![Licence](https://img.shields.io/badge/licence-GPL--3.0%20%7C%20PolyForm%20NC-blue)](LICENSE.md)
 [![Head unit](https://img.shields.io/badge/head%20unit-NBT%20(iDrive%204)-1c69d4)](#requirements)
 [![Apps Manager](https://img.shields.io/badge/Apps%20Manager-Windows-0078d4)](manager/README.md)
+
+<table>
+  <tr>
+    <td align="center">
+      <h3>☕ Support myNBT with a donation</h3>
+      <b>Do you enjoy these apps in your car? You can donate the price of a coffee to help the project along.</b>
+      <br><br>
+      <a href="https://buycoffee.to/kammelleon"><img src="https://img.shields.io/badge/Donate-Buy%20me%20a%20coffee-00a962?style=for-the-badge&logo=buymeacoffee&logoColor=white" alt="Donate: buy me a coffee" height="36"></a>
+      <br><br>
+      Donations are <b>100% voluntary</b>. Every app stays free, and a donation unlocks nothing extra.
+    </td>
+  </tr>
+</table>
 
 </div>
 
