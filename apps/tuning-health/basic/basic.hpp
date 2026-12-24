@@ -36,6 +36,11 @@ struct Models : ImageSet<31, 90> {
                 n = (n+50) / 100;  // from 10 up there is room for whole numbers only
                 decimal = false;
             }
+            // a fourth digit would land in the next number
+            if (!decimal && n > 999) {
+                at(model) = base+10;
+                return;
+            }
             do {
                 at(model+i) = base + (decimal && i == 2 ? 16 : 0) + n%10;
                 n /= 10;

@@ -18,7 +18,8 @@ shows the reading on a 36-blade scale. A red triangle on the rim marks the targe
 red line. The markers stop at the scale ends.
 **Classic** looks built in: a silver bar with a white target tick for each pair, in iDrive's own font.
 Boost spans 0–2 bar (0–29 psi), rail pressure 0–200 bar and lambda 0.60–1.40. The numbers keep their
-decoded values beyond the scale. Boost and lambda use hundredths below 10 and whole units from 10 up.
+decoded values beyond the scale. Boost and lambda use hundredths below 10 and whole units from 10 up. A rail pressure
+of 1000 bar and more shows a dash.
 
 A warning appears when the pair differs by more than 0.15 bar for boost, 15 bar for rail pressure or 0.05 for
 lambda. Basic turns the bar and difference red. Its summary requires three complete comparisons. A boost target

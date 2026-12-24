@@ -23,8 +23,21 @@ static void boostDifference() {
     assert(m.at(40) == 55037 && m.at(43) == 55038);
 }
 
+static void fourDigits() {
+    HealthState state = HealthState();
+    assert(health_value(&state, HEALTH_RAIL, 200 * 999, 1000));
+    assert(health_value(&state, HEALTH_RAIL_TARGET, 200 * 1000, 1000));
+    Models m;
+    m.select(state, units::metric_units());
+    assert(m.at(46) == 55010 && m.at(47) == 55010 && m.at(48) == 55010);
+    // the target's own cells show a dash, and the difference behind them stays what it is
+    assert(m.at(49) == 55037 && m.at(50) == 55038 && m.at(51) == 55038);
+    assert(m.at(52) == 55028 && m.at(53) == 55037);
+}
+
 int main() {
     boostDifference();
+    fourDigits();
     HealthState state = HealthState();
     state.values[HEALTH_OIL].valid = 1;
     state.values[HEALTH_OIL].units = 100;
