@@ -8,7 +8,8 @@ DID F150 (the SGBD index) of the engine (12), gearbox (18), transfer case (19), 
 
 The Manager copies it to `/fs/ram3/ecu-identify`, runs `--once <mask>` once per control unit and removes it
 again. Each run takes the reader lock that the gauge pages share, so a page reading the car makes the detection
-stop with a message instead of mixing replies. A unit that does not answer ends only its own run.
+stop with a message instead of mixing replies. A unit that does not answer ends only its own run. When others answered,
+it is asked once more at the end.
 
 ## Naming an index
 

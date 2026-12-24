@@ -71,27 +71,45 @@ function stopReason(code, reading) {
   return null;
 }
 
+// one fresh reader for one unit
+async function readUnit(run, channel, log) {
+  const ecu = UNITS[channel];
+  log('Detection ' + (channel + 1) + ' of ' + UNITS.length + ': asking ' + TABLE.units[ecu] + ' (' + ecu + ') for F150.');
+  const { code, stdout, stderr } = await run(LIBRARIES + REMOTE + ' --once ' + (1 << channel), { check: false, maxOutput: 4096 });
+  // every line the reader wrote, so a failed library load or MOST start shows in the log
+  const details = stderr.toString('latin1').trim().split('\n').filter(Boolean).slice(0, DETAIL_LINES);
+  for (const detail of details) log('nbt_identify ' + ecu + ': ' + detail.trimEnd());
+  const reading = code === 0 ? parseRecord(stdout.toString('latin1'), channel) : null;
+  return { stopped: stopReason(code, reading), unit: describe(ecu, reading) };
+}
+
+// a unit can miss one question while the others answer, so the silent ones are asked once more
+async function askSilentAgain(run, units, log) {
+  if (units.every(unit => unit.status === 'none')) return;
+  for (const [channel, { status }] of units.entries()) {
+    if (status !== 'none') continue;
+    const { stopped, unit } = await readUnit(run, channel, log);
+    if (stopped) return log(stopped);
+    log(summary(unit) + ' (asked twice)');
+    units[channel] = unit;
+  }
+}
+
 // the units read before a stop stay in the list; the ones after it are marked as not read
 async function scan(run, log) {
   const units = [];
-  for (const [channel, ecu] of UNITS.entries()) {
-    log('Detection ' + (channel + 1) + ' of ' + UNITS.length + ': asking ' + TABLE.units[ecu] + ' (' + ecu + ') for F150.');
-    const { code, stdout, stderr } = await run(LIBRARIES + REMOTE + ' --once ' + (1 << channel), { check: false, maxOutput: 4096 });
-    // every line the reader wrote, so a failed library load or MOST start shows in the log
-    const details = stderr.toString('latin1').trim().split('\n').filter(Boolean).slice(0, DETAIL_LINES);
-    for (const detail of details) log('nbt_identify ' + ecu + ': ' + detail.trimEnd());
-    const reading = code === 0 ? parseRecord(stdout.toString('latin1'), channel) : null;
-    const stopped = stopReason(code, reading);
+  for (const [channel] of UNITS.entries()) {
+    const { stopped, unit } = await readUnit(run, channel, log);
     if (stopped) {
       log(stopped);
       for (const rest of UNITS.slice(channel)) units.push({ ecu: rest, unit: TABLE.units[rest], status: 'skipped' });
       log(tally(units));
       return { units, stopped };
     }
-    const unit = describe(ecu, reading);
     log(summary(unit));
     units.push(unit);
   }
+  await askSilentAgain(run, units, log);
   log(tally(units));
   return { units };
 }

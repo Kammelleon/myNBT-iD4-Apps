@@ -78,7 +78,31 @@ test('a missing downstream reply leaves only that unit unanswered and starts fre
   assert.ok(lines.includes('Transfer case: no answer'));
   assert.equal(lines.at(-1), 'Detection finished: known 4, unknown 0, refused 0, no answer 1, not read 0.');
   const reads = commands.filter(command => command.includes('--once'));
-  assert.deepEqual(reads.map(command => command.split(' ').at(-1)), ['1', '2', '4', '8', '16']);
+  assert.deepEqual(reads.map(command => command.split(' ').at(-1)), ['1', '2', '4', '8', '16', '4']);
+});
+
+test('a unit that missed one question is named by the second one, and a silent car is asked once', async t => {
+  const answers = { 0: [0, record(0, 0x0F1FA0)], 1: [0, record(1, 0x0F14B8)], 3: [0, record(3, 0x0F1BD0)], 4: [0, record(4, 0x0F1650)] };
+  let asked = 0;
+  Object.defineProperty(answers, 2, { get: () => ++asked === 1 ? [10, ''] : [0, record(2, 0x0F1480)] });
+  const lines = [];
+  const { units, stopped } = await identify(headUnit(answers).session, await binary(t), line => lines.push(line));
+  assert.equal(stopped, undefined);
+  assert.equal(units[2].table, 'LMV_01');
+  assert.ok(lines.includes('Transfer case: xDrive, index 0F1480 (asked twice)'));
+  assert.equal(lines.at(-1), 'Detection finished: known 5, unknown 0, refused 0, no answer 0, not read 0.');
+  const silent = headUnit({});
+  await identify(silent.session, await binary(t), () => {});
+  assert.equal(silent.commands.filter(command => command.includes('--once')).length, 5);
+});
+
+test('a stop while asking again keeps every unit of the first round', async t => {
+  let asked = 0;
+  const answers = { 0: [0, record(0, 0x0F1910)], 1: [0, record(1, 0x0F14B0)], 3: [0, record(3, 0x0F1BD0)], 4: [0, record(4, 0x0F1650)] };
+  Object.defineProperty(answers, 2, { get: () => ++asked === 1 ? [8, ''] : [7, ''] });
+  const { units, stopped } = await identify(headUnit(answers).session, await binary(t), () => {});
+  assert.equal(stopped, undefined);
+  assert.deepEqual(units.map(unit => unit.status), ['known', 'known', 'none', 'known', 'known']);
 });
 
 test('stops when another reader holds the tunnel, keeps what it read and still removes the program', async t => {
