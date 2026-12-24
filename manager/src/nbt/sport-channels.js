@@ -6,6 +6,7 @@ const VALUES = require('../../../platform/ecu-profiles/values.json').values;
 const NAMES = require('../../../platform/ecu-identify/variants.json').variants;
 
 const CHANNELS = 'channels';
+const TABLES = 'channels.sgbd';
 const UNITS = { '12': 'Engine', '18': 'Gearbox' };
 
 function tableName(table) {
@@ -45,7 +46,7 @@ function sportChannels(values, builtin) {
   const settingsNote = 'Detect control units picks them for your car. Without a table the engine values are not read.';
 
   // the window sends the fields as settings.dids
-  function prepare(settings = {}) {
+  function prepareFiles(settings = {}) {
     settings = settings?.dids ?? settings;
     const chosen = Object.fromEntries(units.map(ecu => [ecu, String(settings[ecu] ?? defaults[ecu])]));
     for (const ecu of units) {
@@ -55,15 +56,21 @@ function sportChannels(values, builtin) {
       }
     }
     // an app whose reader has no built-in table writes nothing when nothing is chosen, so the reader stays off
-    if (!used && units.every(ecu => !chosen[ecu])) return null;
+    const selected = units.some(ecu => chosen[ecu]);
+    if (!used && !selected) return { channels: null, tables: null };
     // a unit left on Not selected reads none of its values; it never falls back to a built-in table
     const lines = values.map(name => line(name, chosen[VALUES[name].ecu]));
     // a chosen table that has none of the app's values is a mistake; all Not selected is the off state
-    if (units.some(ecu => chosen[ecu]) && lines.every(text => text === '-')) {
+    if (selected && lines.every(text => text === '-')) {
       throw new InstallError('The chosen tables have none of the app\'s values.');
     }
-    return Buffer.from(lines.join('\n') + '\n');
+    return {
+      channels: Buffer.from(lines.join('\n') + '\n'),
+      tables: selected ? Buffer.from(JSON.stringify(chosen) + '\n') : null,
+    };
   }
+
+  const prepare = settings => prepareFiles(settings).channels;
 
   // each detected control unit on its own: its table, or Not available when the table has none of the app's
   // values; a unit that did not answer is left out, and units that all answered without values say so
@@ -80,24 +87,37 @@ function sportChannels(values, builtin) {
     return { table: list('table'), name: list('name'), settings };
   }
 
-  // the tables an installed channels file was written from, or null for a file no choice gives
-  function match(text) {
-    // no file: the built-in table, which is what the defaults name
-    if (text == null) return { ...defaults };
-    let combos = [{}];
-    for (const field of settingsFields) {
-      combos = combos.flatMap(combo => field.options.map(option => ({ ...combo, [field.key]: option.value })));
+  function savedTables(text, tables) {
+    if (!tables) return null;
+    try {
+      const chosen = JSON.parse(tables);
+      const files = prepareFiles(chosen);
+      return files.tables?.toString() === tables && files.channels?.toString() === text ? chosen : null;
+    } catch {
+      return null;
     }
-    return combos.find(combo => {
-      try {
-        return prepare(combo)?.toString() === text;
-      } catch {
-        return false;
-      }
-    }) ?? null;
   }
 
-  return { settingsFields, settingsTitle, settingsNote, prepare, fromProfile, match, manualChoices: false };
+  function match(text, tables, detected = {}) {
+    if (text == null) return { ...defaults };
+    const saved = savedTables(text, tables);
+    if (saved) return saved;
+    const lines = text.split('\n');
+    if (lines.pop() !== '' || lines.length !== values.length || (!used && lines.every(s => s === '-'))) return null;
+    const result = { ...defaults };
+    for (const { key: ecu, options } of settingsFields) {
+      const matches = options.map(option => option.value).filter(table =>
+        values.every((name, i) => VALUES[name].ecu !== ecu || line(name, table) === lines[i]));
+      if (!matches.length) return null;
+      if (matches.length === 1) result[ecu] = matches[0];
+      else if (matches.includes(detected[ecu])) result[ecu] = detected[ecu];
+      else (result.ambiguous ??= {})[ecu] = matches;
+    }
+    return result;
+  }
+
+  return { settingsFields, settingsTitle, settingsNote, prepare, prepareFiles, fromProfile, match,
+    manualChoices: false };
 }
 
 // the DME values that fill CDS gaps on a Sport page whose reader table is rpm, speed, coolant and oil; off until a
@@ -106,4 +126,4 @@ function fallbackChannels() {
   return sportChannels(['rpm', 'speed', 'coolant', 'oil_temp'], { '12': '' });
 }
 
-module.exports = { CHANNELS, fallbackChannels, sportChannels };
+module.exports = { CHANNELS, TABLES, fallbackChannels, sportChannels };

@@ -11,12 +11,16 @@ const LIBRARIES = 'LD_LIBRARY_PATH=/opt/sys/lib:/lib:/usr/lib ';
 // the channel order of platform/ecu-identify/files.cpp
 const UNITS = ['12', '18', '19', '29', '1C'];
 const EMPTY = Buffer.alloc(0);
-// reader exit codes: 7 another reader holds the tunnel, 8 no reply in time; any other failure, the head unit's
-// own refusal (9) included, leaves the tunnel in an unknown state, so the scan stops
+// only a timeout or a missing downstream reply allows a fresh reader to continue after a failure
 const LOCKED = 7;
 const SILENT = 8;
 const SUBNET_NO_RESPONSE = 10;
 const DETAIL_LINES = 60;
+const identified = new WeakMap();
+
+function detectedTables(session) {
+  return identified.get(session);
+}
 
 // "S3 <refused> <time> <raw> ..." with one pair per channel
 function parseRecord(text, channel) {
@@ -93,11 +97,15 @@ async function scan(run, log) {
 }
 
 async function identify(session, binary, log) {
+  identified.delete(session);
   const run = (command, options = {}) => session.execute(command, { stdin: EMPTY, timeout: 30, check: true, ...options });
   const data = await fs.readFile(binary);
   try {
     await put(run, data, REMOTE, '755');
-    return await scan(run, log);
+    const result = await scan(run, log);
+    const known = result.units.filter(unit => unit.status === 'known');
+    identified.set(session, Object.fromEntries(known.map(unit => [unit.ecu, unit.table])));
+    return result;
   } finally {
     try {
       const { code } = await run("rm -f '" + REMOTE + "' '" + REMOTE + ".tmp'", { check: false });
@@ -108,4 +116,4 @@ async function identify(session, binary, log) {
   }
 }
 
-module.exports = { UNITS, describe, identify, parseRecord, summary };
+module.exports = { UNITS, describe, detectedTables, identify, parseRecord, summary };

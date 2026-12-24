@@ -24,10 +24,14 @@ function sportStatus(paths, channels = null) {
     // as on the head unit, a display proof outweighs the attempt left next to it by a power cut
     const interrupted = flags.active && !flags.displayed;
     const proven = installed && flags.armed && flags.proven && !flags.disabled && !interrupted;
-    const tables = channels && installed ? await nbt.readChannels() : null;
+    const { ambiguous, ...tables } = channels && installed ? await nbt.readChannels() ?? {} : {};
+    for (const [ecu, candidates] of Object.entries(ambiguous ?? {})) {
+      log(NAME + ' ECU ' + ecu + ' matches multiple tables (' + candidates.join(', ') + '). Run Detect control units.');
+    }
     const dids = installed ? { ...tables, units: await nbt.readUnits() } : null;
     const style = installed ? await nbt.readStyle() : null;
-    return { installed, flags, proven, ...(dids && { dids }), ...(style && { style }) };
+    return { installed, flags, proven, ...(dids && { dids }), ...(ambiguous && { ambiguous }),
+      ...(style && { style }) };
   }
 
   async function uninstall(nbt, log = console.log) {

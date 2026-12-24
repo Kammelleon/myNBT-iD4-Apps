@@ -3,13 +3,14 @@
 const { STYLE, parseStyle, prepareStyle } = require('./style-choice');
 const { InstallError } = require('./errors');
 const { dynamicSymbols } = require('./elf-symbols');
+const { detectedTables } = require('./identify');
 const { pageCommands } = require('./page-commands');
 const { install } = require('./page-install');
 const { LOGGER } = require('./page-logs');
 const { pagePaths } = require('./page-paths');
 const { PageRemote } = require('./page-remote');
 const { validateHelpers } = require('./qnx-program');
-const { CHANNELS } = require('./sport-channels');
+const { CHANNELS, TABLES } = require('./sport-channels');
 const { UNITS, prepareUnits, parseUnits } = require('./units-setting');
 
 const READER = 'nbt_sport';
@@ -23,8 +24,8 @@ function sportPaths(name, prefix, { settings = [], obsolete = [], channels = fal
   const helpers = [READER, ...Object.keys(programs)];
   const page = pagePaths(name, prefix, { programs: helpers, settings });
   if (channels) {
-    page.WRITABLE.push(CHANNELS);
-    page.MANAGED.push(CHANNELS, CHANNELS + '.tmp');
+    page.WRITABLE.push(CHANNELS, TABLES);
+    page.MANAGED.push(CHANNELS, CHANNELS + '.tmp', TABLES, TABLES + '.tmp');
   }
   page.WRITABLE.push(UNITS, STYLE);
   page.MANAGED.push(UNITS, UNITS + '.tmp', STYLE, STYLE + '.tmp');
@@ -72,8 +73,8 @@ function sportRemote(paths, validatePayload, channels = null) {
   const commands = pageCommands(paths);
   const clearActive = "rm -f '" + paths.managedPath('active') + "'";
   commands.delete(clearActive);
-  const settings = channels ? paths.managedPath(CHANNELS) : null;
-  for (const path of [...settings ? [settings] : [], paths.managedPath(UNITS), paths.managedPath(STYLE)]) {
+  const settings = channels ? [CHANNELS, TABLES, UNITS, STYLE] : [UNITS, STYLE];
+  for (const path of settings.map(paths.managedPath)) {
     for (const verb of ['cat', 'test -L', 'test -f']) commands.add(verb + " '" + path + "'");
   }
 
@@ -97,8 +98,7 @@ function sportRemote(paths, validatePayload, channels = null) {
     }
 
     prepareSettings(settings) {
-      return { channels: channels ? channels.prepare(settings) : null, units: prepareUnits(settings),
-        style: prepareStyle(settings) };
+      return { ...channels?.prepareFiles(settings), units: prepareUnits(settings), style: prepareStyle(settings) };
     }
 
     // no channels file keeps the reader's and the page's built-in table; no units choice keeps the NBT's own
@@ -107,8 +107,11 @@ function sportRemote(paths, validatePayload, channels = null) {
       if (prepared?.style) await this.write(STYLE, prepared.style);
       else await this.remove(STYLE);
       if (!channels) return;
+      // different tables can give identical channels, even when a reinstall stops between the two writes
+      await this.remove(TABLES);
       if (prepared?.channels) await this.write(CHANNELS, prepared.channels);
       else await this.remove(CHANNELS);
+      if (prepared?.tables) await this.write(TABLES, prepared.tables);
     }
 
     // what OPTION > Settings > Units or the last install left on the NBT
@@ -128,7 +131,8 @@ function sportRemote(paths, validatePayload, channels = null) {
     // the tables of the installed channels file; null when it is one no choice gives
     async readChannels() {
       const data = await this.readSetting(CHANNELS);
-      return channels.match(data === null ? null : data.toString('latin1'));
+      const tables = data && await this.readSetting(TABLES);
+      return channels.match(data?.toString('latin1'), tables?.toString('latin1'), detectedTables(this.transport));
     }
   };
 }

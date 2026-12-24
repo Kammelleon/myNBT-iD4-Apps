@@ -84,12 +84,13 @@ test('seven files in its own folder, its own reader copy and no reader launch', 
   await install();
   assert.deepEqual((await fs.readdir(directory)).sort(), [...PAYLOAD, 'armed', 'channels'].sort());
   assert.equal((await fs.readFile(join(directory, 'channels'))).toString(), '-\n-\n-\n-\n-\n-\n-\n-\n');
-  // a chosen diesel table is written as the channels file, with '-' for what it lacks
+  // a chosen diesel table is written as the channels file, with '-' for what it lacks; its identity is kept alongside
   await install({ dids: { '12': 'D72N47A0' } });
-  assert.deepEqual((await fs.readdir(directory)).sort(), [...PAYLOAD, 'armed', 'channels'].sort());
+  assert.deepEqual((await fs.readdir(directory)).sort(), [...PAYLOAD, 'armed', 'channels', 'channels.sgbd'].sort());
   assert.equal((await fs.readFile(join(directory, 'channels'))).toString(),
     '12 4841 2 0.091554 1 0 0\n12 42C8 2 0.091554 1 0 0\n' +
     '-\n-\n-\n-\n12 4846 2 0.1 1 -273.14 0\n12 4CF0 2 0.030518 1 0 0\n');
+  assert.equal((await fs.readFile(join(directory, 'channels.sgbd'))).toString(), '{"12":"D72N47A0"}\n');
   for (const name of PAYLOAD) assert.deepEqual(await fs.readFile(join(directory, name)), files[name]);
   assert.ok(unit.sent.some(c => c.startsWith("chmod 0755 '" + managedPath('nbt_sport') + ".tmp'")));
   assert.ok(unit.sent.every(c => !/--once|LD_LIBRARY_PATH|boost-sport|BoostSport/.test(c)));
