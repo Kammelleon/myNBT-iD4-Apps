@@ -8,7 +8,7 @@ static const struct {
     unsigned did, per_cycle;
 } channels[] = {
     {0x4205, 6}, {0x4ab0, 4}, {0x58ef, 8}, {0x4ac4, 6},
-    {0x582c, 8}, {0x5816, 4}, {0x580f, 3}, {0x4201, 1}
+    {0x5889, 8}, {0x5816, 4}, {0x580f, 3}, {0x4201, 1}
 };
 
 static HealthValue *reading(HealthState *state, unsigned did, unsigned *index)

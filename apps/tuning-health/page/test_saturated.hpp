@@ -6,7 +6,7 @@
 // a stage 2 target past the top of the DME's range gives no ON TARGET
 static void saturated() {
     HealthState state = HealthState();
-    const unsigned dids[] = {0x4201, 0x4205, 0x4ab0, 0x58ef, 0x4ac4, 0x582c, 0x5816};
+    const unsigned dids[] = {0x4201, 0x4205, 0x4ab0, 0x58ef, 0x4ac4, 0x5889, 0x5816};
     const unsigned raws[] = {25600, 30848, 65535, 36000, 36000, 4096, 4096};
     for (unsigned i = 0; i < 7; ++i) {
         const unsigned char bytes[] = {static_cast<unsigned char>(raws[i] >> 8), static_cast<unsigned char>(raws[i])};

@@ -24,7 +24,7 @@ static void examples(void)
     reply(&state, 0x4ac4, 38000, 1310);
     HealthComparison rail = health_compare(&state, HEALTH_RAIL);
     assert(rail.actual == 180 && rail.target == 190 && rail.difference == -10 && rail.paired);
-    reply(&state, 0x582c, 3441, 1661);
+    reply(&state, 0x5889, 3441, 1661);
     reply(&state, 0x5816, 3400, 2059);
     HealthComparison lambda = health_compare(&state, HEALTH_LAMBDA);
     assert(lambda.actual == 84 && lambda.target == 83 && lambda.difference == 1 && lambda.paired);

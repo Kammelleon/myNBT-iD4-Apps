@@ -4,16 +4,20 @@
 # DID profiles
 
 The same reading has another DID, length or scale in another control unit. Boost pressure is DID 4205 at
-0.078125 hPa per unit in the N55's MEVD17.2, 4205 at about 0.0829 hPa in the Siemens MSD87 and 4841 at
-0.091554 hPa in the N47 and N57 diesels. A profile names these per diagnostic table, so an app asks for
-`boost_abs` and the Manager finds the DID for the car it is connected to.
+0.078125 hPa per unit in the N55's MEVD17.2, 4A2C at 0.0390625 hPa in the Siemens MSD87 and 4841 in the diesels, at
+0.091554 or 0.15259 hPa. One DID also has several meanings: 4201 is the ambient pressure of a petrol engine and the
+battery voltage of a diesel. A profile names these per diagnostic table, so an app asks for `boost_abs` and the
+Manager finds the DID for the car it is connected to.
 
-- `values.json` lists the logical values, the control unit each one comes from and how to find it in a table:
-  by its result name or by a pattern on its description.
-- `tables.json` lists the diagnostic tables the profiles are made from.
+- `values.json` lists the logical values, the control unit each one comes from and its `signals`: the names the control
+  unit itself gives the reading, such as `pvd_w` or `RailP_pCurr`. They stay the same across a family of units, while
+  the German descriptions change. Gearbox tables have no such names, so `results` lists their result names.
+- `tables.json` lists the tables the profiles are made from. `absent` gives the reason when a table lacks a value and
+  `chosen` the DID where one signal has several.
 - `profiles.json` is generated: per table, each value with its DID, reply length, sign, MUL, DIV, ADD and unit.
-  A value is left out when the table has no matching row, when its unit differs or when its type is not an
-  integer the reader can decode.
+
+The generator converts units (bar to MPa) and stops when a table lacks a value without a reason, or when the row it
+finds has another unit or a type the reader cannot decode. It never takes the next row instead.
 
 Regenerate after changing `values.json` or `tables.json`, from a folder with the tables' descriptions as
 `<table>.md` files (the format of the EdiabasX SGBD reference):

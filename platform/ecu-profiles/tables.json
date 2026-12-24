@@ -1,8 +1,49 @@
 {
-  "comment": "Diagnostic tables the profiles are generated from, with the address of their control unit.",
+  "comment": "Diagnostic tables the profiles are made from, with the address of their control unit. chosen names the DID where one signal has several, absent says why a table lacks a value.",
   "tables": {
-    "MEVD172": "12", "MEVD172Y": "12", "MEVD1724": "12", "MEVD1725": "12", "MSD87": "12", "MSV90": "12",
-    "D72N47A0": "12", "D73N57A0": "12", "D73N57E0": "12",
-    "GSB231": "18", "GSZFB1": "18", "GS100A": "18", "DKG_10": "18", "GKEHY23": "18"
+    "D72N47A0": "12",
+    "D73N57A0": "12",
+    "D73N57E0": "12",
+    "MEVD172": "12",
+    "MEVD172Y": "12",
+    "MEVD1724": "12",
+    "MEVD1725": "12",
+    "MSD87": "12",
+    "MSV90": "12",
+    "DKG_10": "18",
+    "GKEHY23": "18",
+    "GS100A": "18",
+    "GSB231": "18",
+    "GSZFB1": "18"
+  },
+  "chosen": {
+    "MEVD172": {
+      "lambda_actual": "5889"
+    }
+  },
+  "absent": {
+    "D72N47A0": {
+      "lambda_target": "the table has no lambda target"
+    },
+    "D73N57A0": {
+      "lambda_target": "the table has no lambda target"
+    },
+    "D73N57E0": {
+      "lambda_target": "the table has no lambda target"
+    },
+    "DKG_10": {
+      "gearbox_oil": "only inside a long status reply"
+    },
+    "MSD87": {
+      "charge_air": "its place before or after the charge air cooler is not known",
+      "rail_target": "the table has no rail target"
+    },
+    "MSV90": {
+      "boost_abs": "no turbocharger",
+      "boost_target": "no turbocharger",
+      "charge_air": "no turbocharger",
+      "rail_actual": "the table has no rail pressure in usable steps",
+      "rail_target": "the table has no rail target"
+    }
   }
 }

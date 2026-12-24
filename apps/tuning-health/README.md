@@ -33,13 +33,17 @@ The scales and thresholds use the original metric readings.
 
 ## Signals and precision
 
+The table shows the N55. Other units use other DIDs and scales, taken from their own table: a diesel's charge air is the
+reading after the intercooler, and the Siemens units give the pressure before the throttle as boost. Diesels have no
+lambda target.
+
 | Reading | Source | Decoding and display |
 |---|---|---|
 | Boost actual | DME `4205` | U16 × 0.078125 hPa absolute, measured before the throttle |
 | Boost target | DME `4AB0` | U16 × 0.0390625 hPa absolute |
 | Ambient | DME `4201` | U16 × 0.0390625 hPa absolute, polled every 10 s at nominal cadence |
 | Rail actual and target | DME `58EF` and `4AC4` | U16 × 0.005 bar, filtered actual, rounded to whole bar |
-| Lambda actual and target | DME `582C` and `5816` | U16 ÷ 4096, rounded to 0.01 |
+| Lambda actual and target | DME `5889` and `5816` | U16 ÷ 4096, rounded to 0.01 |
 | Charge air | DME `580F` | U8 × 0.75 − 48 °C, rounded to 1 °C |
 | Oil and coolant | Page `SportData` | Independent CDS validity bits and whole °C, accepted from −40 to 200 °C |
 

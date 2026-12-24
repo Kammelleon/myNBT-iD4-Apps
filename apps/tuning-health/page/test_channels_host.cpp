@@ -14,7 +14,7 @@ static unsigned model(unsigned n) { return ids[n-31]; }
 static void profile() {
     sport::ChannelScale scales[HEALTH_OIL];
     assert(sport::parseChannels("12 4205 2 0.078125 1 0 0\n12 4AB0 2 0.0390625 1 0 0\n12 58EF 2 0.0005 1 0 0\n"
-                                "12 4AC4 2 0.0005 1 0 0\n12 582C 2 0.00024414 1 0 0\n12 5816 2 0.00024414 1 0 0\n"
+                                "12 4AC4 2 0.0005 1 0 0\n12 5889 2 0.00024414 1 0 0\n12 5816 2 0.00024414 1 0 0\n"
                                 "12 580F 1 0.75 1 -48 0\n12 4201 2 0.0390625 1 0 0\n", scales, HEALTH_OIL));
     Health built, loaded;
     built.enter();
@@ -50,8 +50,8 @@ static void profile() {
 static void wildCharge() {
     sport::ChannelScale scales[HEALTH_OIL];
     assert(sport::parseChannels("12 4205 2 0.078125 1 0 0\n12 4AB0 2 0.0390625 1 0 0\n12 58EF 2 0.0005 1 0 0\n"
-                                "12 4AC4 2 0.0005 1 0 0\n12 582C 2 0.00024414 1 0 0\n12 5816 2 0.00024414 1 0 0\n"
-                                "12 4846 2 0.1 1 -273.14 0\n12 4201 2 0.0390625 1 0 0\n", scales, HEALTH_OIL));
+                                "12 4AC4 2 0.0005 1 0 0\n12 5889 2 0.00024414 1 0 0\n12 5816 2 0.00024414 1 0 0\n"
+                                "12 4843 2 0.1 1 -273.14 0\n12 4201 2 0.0390625 1 0 0\n", scales, HEALTH_OIL));
     Health health;
     health.enter();
     health.useChannels(scales);

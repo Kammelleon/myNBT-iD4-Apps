@@ -17,7 +17,7 @@ Metric shows °C and imperial shows °F.
 | Coolant | CDS `engine.temperature`, member `engine` | −40 to 200 | 40–160 | 118 |
 | Oil | Same CDS property, member `oil` | −40 to 200 | 40–160 | 151 |
 | Gearbox oil | ECU 0x18, DID DA12, signed big-endian word − 48 | −40 to 180 | 40–160 | 121 |
-| Charge air | ECU 0x12, DID 580F, byte × 0.75 − 48 | −40 to 143 | 0–90 | 65 |
+| Charge air | ECU 0x12, DID 580F, byte × 0.75 − 48 (N55; a diesel gives the reading after the intercooler) | −40 to 143 | 0–90 | 65 |
 
 Choose the style in Apps Manager when installing the page. **Basic** is the default. It shows segmented bars
 and a status beside each main temperature. On the full screen, WARM AFTER times the warm-up from the first

@@ -3,4 +3,4 @@
 const { sportChannels } = require('#nbt/sport-channels');
 
 module.exports = sportChannels(['boost_abs', 'boost_target', 'rail_actual', 'rail_target', 'lambda_actual',
-  'lambda_target', 'intake_air', 'ambient'], { '12': 'MEVD172' });
+  'lambda_target', 'charge_air', 'ambient'], { '12': 'MEVD172' });

@@ -1,22 +1,18 @@
 {
-  "comment": "Logical values the apps ask for. Each one names its control unit and how to find it in a diagnostic table: the first matching rule wins. result matches RESULTNAME exactly, info is a regular expression on INFO.",
+  "comment": "Values the apps ask for, by control unit address. signals are the control unit's own names of the reading in order of preference, results the result names of tables without signal names. Every table has the value or a reason in tables.json, unless it is optional.",
   "values": {
-    "boost_abs": { "ecu": "12", "unit": "hpa", "match": [{ "result": "STAT_LADEDRUCK_WERT" }] },
-    "ambient": { "ecu": "12", "unit": "hpa", "match": [{ "result": "STAT_UMGEBUNGSDRUCK_WERT" }] },
-    "boost_target": { "ecu": "12", "unit": "hpa", "match": [{ "info": "^Ladedruck[- ]*Sollwert" }] },
-    "rail_actual": { "ecu": "12", "unit": "mpa", "match": [{ "info": "Raildruck-Istwert" }] },
-    "rail_target": { "ecu": "12", "unit": "mpa", "match": [{ "info": "^Raildruck.*Sollwert" }] },
-    "lambda_actual": { "ecu": "12", "match": [{ "info": "^Lambdasonden-Istwert" }] },
-    "lambda_target": { "ecu": "12", "match": [{ "info": "^Lambda-Sollwert" }] },
-    "intake_air": { "ecu": "12", "unit": "c", "match": [{ "result": "STAT_ANSAUGLUFTTEMPERATUR_WERT" }] },
-    "rpm": { "ecu": "12", "unit": "rpm", "match": [{ "result": "STAT_MOTORDREHZAHL_WERT" }] },
-    "speed": { "ecu": "12", "unit": "km/h", "match": [{ "result": "STAT_GESCHWINDIGKEIT_WERT" }] },
-    "coolant": { "ecu": "12", "unit": "c", "match": [{ "result": "STAT_KUEHLMITTELTEMPERATUR_WERT" }] },
-    "oil_temp": { "ecu": "12", "unit": "c", "match": [{ "result": "STAT_OELTEMPERATUR_WERT" }, { "result": "STAT_MOTOROEL_TEMPERATUR_WERT" }] },
-    "battery_current": { "ecu": "12", "unit": "a", "match": [{ "info": "^Batteriestrom vom IBS" }] },
-    "battery_voltage": { "ecu": "12", "unit": "v", "match": [{ "info": "^Batteriespannung vo[nm] IBS" }] },
-    "battery_temp": { "ecu": "12", "unit": "c", "match": [{ "info": "^Batterietemperatur vom IBS" }] },
-    "parking_time": { "ecu": "12", "unit": "s", "match": [{ "result": "STAT_ZEIT_MOTOR_STEHT_WERT" }] },
-    "gearbox_oil": { "ecu": "18", "unit": "c", "match": [{ "result": "STAT_GETRIEBEOELTMEPERATUR_WERT" }] }
+    "boost_abs": { "ecu": "12", "unit": "hpa", "signals": ["Air_pIntkVUs", "pvd_w", "PVDKDS", "PVDKDS_I"] },
+    "ambient": { "ecu": "12", "unit": "hpa", "signals": ["EnvP_p", "pu_w", "PEnv_p", "AMP_MES"] },
+    "boost_target": { "ecu": "12", "unit": "hpa", "signals": ["PCR_pDesVal", "psolldr_w", "PLDR_SOLL"] },
+    "rail_actual": { "ecu": "12", "unit": "mpa", "signals": ["RailP_pCurr", "FuPHi_pRail", "prist_w", "FUP_MES", "FUP_MES[0]", "FUP_H_MPL[0]"] },
+    "rail_target": { "ecu": "12", "unit": "mpa", "signals": ["Rail_pSetPoint", "FuPHi_pRailSp", "prsoll_w", "FUP_SP_MPL[0]"] },
+    "lambda_actual": { "ecu": "12", "signals": ["LSU_rLam_0", "lamsoni_w", "UEGO_rLamS1B1", "LAMB_KWP[1]"] },
+    "lambda_target": { "ecu": "12", "signals": ["lamsons_w", "LAMB_SP_KWP[1]"] },
+    "charge_air": { "ecu": "12", "unit": "c", "signals": ["Air_tCACDs", "tans"] },
+    "rpm": { "ecu": "12", "unit": "rpm", "results": ["STAT_MOTORDREHZAHL_WERT"], "optional": true },
+    "speed": { "ecu": "12", "unit": "km/h", "results": ["STAT_GESCHWINDIGKEIT_WERT"], "optional": true },
+    "coolant": { "ecu": "12", "unit": "c", "results": ["STAT_KUEHLMITTELTEMPERATUR_WERT"], "optional": true },
+    "oil_temp": { "ecu": "12", "unit": "c", "results": ["STAT_OELTEMPERATUR_WERT", "STAT_MOTOROEL_TEMPERATUR_WERT"], "optional": true },
+    "gearbox_oil": { "ecu": "18", "unit": "c", "results": ["STAT_GETRIEBEOELTMEPERATUR_WERT", "STAT_GETRIEBEOELTEMPERATUR_WERT"] }
   }
 }

@@ -77,7 +77,7 @@ test('a detected table and manual replacements write the reader line and restore
   const detected = app.fromProfile({ 12: { table: 'MEVD172', name: 'MEVD17.2' } });
   await install({ ...detected.settings, units: 'imperial' });
   assert.equal(await fs.readFile(file('dids'), 'latin1'), petrol);
-  const replacements = [['MEVD172Y', petrol], ['D73N57E0', diesel], ['MSV90', '12 4205 0.0829175 4201 0.0829175\n']];
+  const replacements = [['MEVD172Y', petrol], ['D73N57E0', diesel], ['MSD87', '12 4A2C 0.0390625 4201 0.0829175\n']];
   for (const [table, line] of replacements) {
     await install({ 12: table });
     assert.equal(await fs.readFile(file('dids'), 'latin1'), line);

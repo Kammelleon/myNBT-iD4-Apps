@@ -89,7 +89,7 @@ test('seven files in its own folder, its own reader copy and no reader launch', 
   await install({ dids: { '12': 'D72N47A0', '18': '' } });
   assert.deepEqual((await fs.readdir(directory)).sort(), [...PAYLOAD, 'armed', 'channels', 'channels.sgbd'].sort());
   assert.equal((await fs.readFile(join(directory, 'channels'))).toString(),
-    '12 4846 2 0.1 1 -273.14 0\n-\n');
+    '12 4843 2 0.01 1 -100 0\n-\n');
   assert.equal((await fs.readFile(join(directory, 'channels.sgbd'))).toString(), '{"12":"D72N47A0","18":""}\n');
   // both units Not selected: every value off, never a built-in table, and the kept identity is cleared
   await install({ dids: { '12': '', '18': '' } });

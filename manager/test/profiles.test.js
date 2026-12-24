@@ -10,8 +10,11 @@ const unit = (table, ecu = '12') => ({ status: 'known', ecu, table, name: table 
 test('the generated MEVD17.2 profile matches the Boost and torque defaults', () => {
   assert.deepEqual(fromProfile(profilesFor([unit('MEVD172')])).settings,
     { ecu: '12', live: '4205', liveScale: '0.078125', ambient: '4201', ambientScale: '0.0390625' });
-  assert.equal(fromProfile(profilesFor([unit('MSD87')])).settings.liveScale, '0.0829175');
   assert.equal(fromProfile(profilesFor([unit('D72N47A0')])).settings.live, '4841');
+  // the pressure before the throttle, not the manifold signal at 4205
+  assert.deepEqual(fromProfile(profilesFor([unit('MSD87')])).settings,
+    { ecu: '12', live: '4A2C', liveScale: '0.0390625', ambient: '4201', ambientScale: '0.0829175' });
+  assert.equal(fromProfile(profilesFor([unit('MSV90')])), null);
 });
 
 test('known tables at their own address give a profile, one without DIDs no values', () => {
