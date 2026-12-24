@@ -24,7 +24,7 @@ async function headUnit(t, style = 'basic') {
 }
 
 const quiet = () => {};
-const N55 = { ecu: '12', live: '4205', liveScale: '0.078125', ambient: '4201', ambientScale: '0.0390625' };
+const N55 = { 12: 'MEVD172' };
 
 test('the units chosen at install stay on the NBT and a change made there is what the window shows next', async t => {
   const { fake, nbt, install: installWith } = await headUnit(t);

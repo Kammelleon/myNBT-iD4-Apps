@@ -1,21 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// the engine control unit values nbt_boost reads, kept in the plugin's dids file; empty until detection or the user fills them
+// the engine tables and pressure profiles supported by nbt_boost
 const { InstallError } = require('#nbt/errors');
+const { choices } = require('#nbt/profiles');
 
 const DIDS = 'dids';
-const FIELDS = [
-  { key: 'ecu', label: 'Control unit address', value: '', max: 0xFF, required: true,
-    tip: 'Diagnostic address of the engine control unit, in hex. 12 for BMW petrol and diesel engines.' },
-  { key: 'live', label: 'Boost pressure DID', value: '', max: 0xFFFF, required: true,
-    tip: 'DID with the absolute pressure before the throttle (boost pressure), in hex.' },
-  { key: 'liveScale', label: 'Boost hPa per unit', value: '', required: true,
-    tip: 'What one raw unit of the boost DID is worth in hPa (mbar). The reply must be two bytes.' },
-  { key: 'ambient', label: 'Ambient pressure DID', value: '', max: 0xFFFF, required: true,
-    tip: 'DID with the outside air pressure, in hex. Boost is the boost pressure minus this one.' },
-  { key: 'ambientScale', label: 'Ambient hPa per unit', value: '', required: true,
-    tip: 'What one raw unit of the ambient DID is worth in hPa (mbar). The reply must be two bytes.' },
-];
-const DEFAULTS = Object.fromEntries(FIELDS.map(({ key, value }) => [key, value]));
+const TABLE = 'dids.sgbd';
+const COLUMNS = ['ecu', 'live', 'liveScale', 'ambient', 'ambientScale'];
 
 function id(text, max) {
   return /^[0-9a-fA-F]{1,4}$/.test(text) && Number.parseInt(text, 16) > 0 && Number.parseInt(text, 16) <= max;
@@ -28,23 +18,22 @@ function scale(text) {
 }
 
 // the same rules nbt_boost applies, so a line the reader would refuse is never written
-function profileLine(values = DEFAULTS) {
-  const v = Object.fromEntries(FIELDS.map(({ key }) => [key, String(values[key] ?? '').trim()]));
-  for (const field of FIELDS) {
-    if (!(field.max ? id(v[field.key], field.max) : scale(v[field.key]))) {
-      throw new InstallError(field.label + ' is not valid: ' + (v[field.key] || 'empty'));
-    }
+function profileLine(values = {}) {
+  const parts = COLUMNS.map(key => String(values[key] ?? '').trim());
+  const [ecu, live, liveScale, ambient, ambientScale] = parts;
+  if (!id(ecu, 0xFF) || !id(live, 0xFFFF) || !id(ambient, 0xFFFF) || !scale(liveScale) || !scale(ambientScale)) {
+    throw new InstallError('The boost pressure profile is not valid.');
   }
-  if (Number.parseInt(v.live, 16) === Number.parseInt(v.ambient, 16)) {
+  if (Number.parseInt(live, 16) === Number.parseInt(ambient, 16)) {
     throw new InstallError('The boost and ambient pressure DIDs must differ.');
   }
-  return [v.ecu, v.live, v.liveScale, v.ambient, v.ambientScale].join(' ') + '\n';
+  return parts.join(' ') + '\n';
 }
 
 function parseProfile(text) {
   const parts = text?.trim().split(/\s+/);
-  if (parts?.length !== FIELDS.length) return null;
-  const values = Object.fromEntries(FIELDS.map(({ key }, index) => [key, parts[index]]));
+  if (parts?.length !== COLUMNS.length) return null;
+  const values = Object.fromEntries(COLUMNS.map((key, index) => [key, parts[index]]));
   try {
     profileLine(values);
     return values;
@@ -53,15 +42,15 @@ function parseProfile(text) {
   }
 }
 
-// the form values from a detected engine profile: both pressures must be unsigned two-byte readings in hPa
 function fromProfile(profiles) {
   const engine = profiles?.['12'];
-  const live = engine?.values.boost_abs;
-  const ambient = engine?.values.ambient;
+  const live = engine?.values?.boost_abs;
+  const ambient = engine?.values?.ambient;
   const usable = value => value && value.bytes === 2 && !value.signed && value.add === 0 && value.unit === 'hpa';
   if (!usable(live) || !usable(ambient)) return null;
   const scale = value => String(Number((value.mul / value.div).toFixed(7)));
-  const settings = { ecu: '12', live: live.did, liveScale: scale(live), ambient: ambient.did, ambientScale: scale(ambient) };
+  const settings = { ecu: '12', live: live.did, liveScale: scale(live),
+    ambient: ambient.did, ambientScale: scale(ambient) };
   try {
     profileLine(settings);
   } catch {
@@ -70,4 +59,40 @@ function fromProfile(profiles) {
   return { table: engine.table, name: engine.name, settings };
 }
 
-module.exports = { DEFAULTS, DIDS, FIELDS, fromProfile, parseProfile, profileLine };
+const tables = choices({ fromProfile });
+const lines = new Map(tables.map(({ table, settings }) => [table, profileLine(settings)]));
+const TABLE_FIELD = {
+  key: '12', label: 'Engine control unit table', value: '',
+  options: [
+    { value: '', label: 'Not selected' },
+    ...tables.map(({ table, name }) => ({ value: table, label: name + ' (' + table + ')' })),
+  ],
+  tip: 'The diagnostic table for boost and ambient pressure. Detect control units chooses it for your car.',
+};
+
+function detectTable(profiles) {
+  const engine = profiles?.['12'];
+  if (!engine?.table) return null;
+  const { table, name } = engine;
+  return { table, name, settings: { 12: lines.has(table) ? table : '' } };
+}
+
+function prepareProfile(settings) {
+  const table = (settings?.dids ?? settings)?.['12'] ?? '';
+  if (table === '') return { dids: null, table: null };
+  if (!lines.has(table)) throw new InstallError('Unknown engine control unit table: ' + table);
+  return { dids: Buffer.from(lines.get(table)), table: Buffer.from(table + '\n') };
+}
+
+// several engine tables share the same pressure DIDs and scales
+function matchTable(profile, saved, detected) {
+  if (!profile) return '';
+  const line = profileLine(profile);
+  if (lines.get(saved) === line) return saved;
+  if (lines.get(detected) === line) return detected;
+  const matches = tables.filter(({ table }) => lines.get(table) === line);
+  return matches.length === 1 ? matches[0].table : '';
+}
+
+module.exports = { DIDS, TABLE, TABLE_FIELD, detectTable, fromProfile, matchTable, parseProfile, prepareProfile,
+  profileLine };

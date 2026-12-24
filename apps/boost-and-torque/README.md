@@ -7,9 +7,9 @@ A page in **Vehicle information > Boost** showing boost and engine torque. It is
 app (`BoostAndTorque`) with its own installer. The main package does not contain it.
 
 Boost is not in iDrive's car data (CDS), so `nbt_boost` reads it from the engine control unit by DID. **Detect
-control units** in the Apps Manager fills in the DIDs and scales of the detected engine control unit when its table
-gives boost and ambient pressure as two unsigned bytes in hPa. Without detection the Manager offers the N55's
-MEVD17.2 values.
+control units** in the Apps Manager selects the **Engine control unit table** for your car. You can also choose
+the table yourself. Only tables that supply both pressure readings as unsigned two-byte values in hPa are listed.
+Leave **Not selected** if your engine has no matching table. The boost reader stays off and torque still uses CDS.
 
 | Folder | What it is | Licence |
 |---|---|---|
@@ -44,7 +44,7 @@ pressure and torque choices independently. Boost uses hundredths of a bar or ten
 whole Nm or lb-ft. The scale captions change with the units and the pointers keep their positions,
 except in Classic, whose scales end at 32 psi and 600 lb-ft.
 
-While it has focus the page writes `<ms> <period_ms>` to the want record and removes it on blur. On focus it
+While it has focus the page writes `<ms> <period_ms>` to the want record and removes it on blur. With a table selected it
 copies the reader to RAM and runs it with `--idle-exit 20`, its output appended
 to `RAM3_BOOST_LOG`. While no boost value arrives the page starts it again after 5, 10, 20 and 40 seconds, then
 every 80 seconds. A second reader ends at once on the reader's lock. The page's own log is `RAM3_BOOST_PAGE_LOG`,
@@ -68,7 +68,7 @@ An interrupted trial disables the next start. Reinstalling resets the trial.
 
 ## Reader
 
-`nbt_boost` reads pre-throttle pressure (DID 4205) and ambient pressure (DID 4201) from DME 0x12. The only UDS
+`nbt_boost` reads pre-throttle and ambient pressure from DME 0x12 using the selected table's DIDs. The only UDS
 service it sends is ReadDataByIdentifier (0x22), one request at a time.
 
 See the [reader guide](READER.md) for control unit settings, polling, RAM records and exit codes.
@@ -105,7 +105,7 @@ and stdin hashes with the Python reference fixture.
 1. Connect the Windows PC to the original NBT over ENET with the ignition on and SSH root access enabled.
 2. Open the **myNBT Apps Manager** portable app. Enter the head unit address (normally `169.254.199.99`), SSH port
    (normally `22`), user (`root`) and password, then select **Connect**.
-3. Select **Boost and torque** and its style. Read the note and tick both boxes to enable **Install**.
+3. Select **Boost and torque** and its style. Detect or choose the engine table, then choose **Units**.
 4. Select **Install** (**Update** when the app is already there). The app checks the framework, copies the app files to
    `/var/opt/hmi/data/rw/Plugins/BoostAndTorque/` and arms the startup guard. Each install restores normal speed.
 5. When prompted, restart the head unit and open **Vehicle information > Boost**.

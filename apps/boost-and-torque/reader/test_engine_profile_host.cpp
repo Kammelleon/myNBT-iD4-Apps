@@ -12,7 +12,7 @@ int main() {
     check(n55.live_scale == 781250 && n55.ambient_scale == 390625, "default scales");
     Profile p;
     check(parseProfile("12 4205 0.078125 4201 0.0390625\n", p) && p.live_scale == n55.live_scale &&
-          p.ambient_scale == n55.ambient_scale && p.ecu == 0x12, "the installer's default line");
+          p.ambient_scale == n55.ambient_scale && p.ecu == 0x12, "the MEVD17.2 line");
     check(parseProfile("1a 5000 1 5001 0.5", p) && p.ecu == 0x1A && p.live == 0x5000 && p.live_scale == kHpaUnit &&
           p.ambient_scale == kHpaUnit / 2, "another control unit");
     const char* bad[] = {"", "12 4205 0.078125 4201", "12 4205 0.078125 4201 0.0390625 9", "12 4205 0 4201 0.1",
@@ -23,7 +23,7 @@ int main() {
         Profile untouched;
         check(!parseProfile(bad[i], untouched) && untouched.live == kLive, bad[i]);
     }
-    check(loadProfile("/nonexistent/dids") && profile().live == kLive, "no file keeps the defaults");
+    check(!loadProfile("/nonexistent/dids"), "no file disables pressure readings");
     check(millibar(0x5A00, 0x6400) == 800 && millibar(0x2300, 0x6400) == -300, "default arithmetic");
     check(recordUnits(kLive, 0x5A00) == 0x5A00 && recordUnits(kAmbient, 0x6400) == 0x6400,
           "N55 record keeps raw values");

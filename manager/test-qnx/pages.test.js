@@ -12,8 +12,7 @@ const { openManager, ROOT } = require('../tools/qnx/window');
 // NBT_TEST_APPS=boost-sport,g-force: only these, so that several runs can share the work
 const only = process.env.NBT_TEST_APPS?.split(',');
 const pages = [...discoverApps(ROOT)].filter(([id, app]) => !app.releases && (!only || only.includes(id)));
-// an app whose engine values are required (Boost) must be given them; in the car Detect control units fills them
-const ENGINE = { 'boost-and-torque': { ecu: '12', live: '4205', liveScale: '0.078125', ambient: '4201', ambientScale: '0.0390625' } };
+const ENGINE = { 'boost-and-torque': { 12: 'MEVD172' } };
 let manager;
 
 // the car's framework libraries cannot be part of the project, so these export what the pages import
@@ -59,11 +58,11 @@ for (const [id, app] of pages) {
   test(app.name + ': install, reinstall, check for updates and logs', async () => {
     await installed();
     const list = (await manager.shell(`ls -l '${folderOf(app)}'`)).split('\n');
+    for (const name of paths.EXECUTABLE) assert.match(list.find(line => line.endsWith(' ' + name)), /^-rwxr-xr-x/);
     for (const name of paths.OBSOLETE) await manager.shell(`echo old > '${paths.managedPath(name)}'`);
     if (paths.OBSOLETE.length) assert.deepEqual(await manager.operate(id, 'check-update'), { current: false });
-    for (const name of paths.EXECUTABLE) assert.match(list.find(line => line.endsWith(' ' + name)), /^-rwxr-xr-x/);
-    for (const name of paths.OBSOLETE) assert.equal(await present(paths.managedPath(name)), false, name);
     await installed();
+    for (const name of paths.OBSOLETE) assert.equal(await present(paths.managedPath(name)), false, name);
     await manager.shell(`echo old > '${paths.managedPath(paths.LIBRARY)}'`);
     assert.deepEqual(await manager.operate(id, 'check-update'), { current: false });
     await installed();
@@ -76,6 +75,28 @@ for (const [id, app] of pages) {
       assert.match(await fs.readFile(`${folder}/${paths.LOGS.name}-session-2.log`, 'utf8'), /^TROUBLE/);
     }
   });
+
+  if (id === 'boost-and-torque') {
+    test('Boost and torque: switch engine tables and disable the reader', async () => {
+      const choose = table => manager.operate(id, 'install', { settings: { dids: { 12: table, units: 'metric' } } });
+      const dids = paths.managedPath('dids');
+      const saved = paths.managedPath('dids.sgbd');
+      assert.equal(await manager.shell(`cat '${dids}'`), '12 4205 0.078125 4201 0.0390625\n');
+      await choose('D73N57E0');
+      assert.equal(await manager.shell(`cat '${dids}'`), '12 4841 0.091554 4CF0 0.030518\n');
+      assert.equal(await manager.shell(`cat '${saved}'`), 'D73N57E0\n');
+      assert.equal((await manager.operate(id, 'status')).dids[12], 'D73N57E0');
+      await choose('');
+      for (const path of [dids, saved]) {
+        assert.equal(await present(path), false);
+        assert.equal(await present(path + '.tmp'), false);
+      }
+      assert.deepEqual((await manager.operate(id, 'status')).dids, { 12: '', units: 'metric' });
+      await manager.shell(`rm -r '${paths.STOP}'`);
+      assert.equal(await app.runReader(app.remote(manager.session()), manager.logs, null, () => {}), 2);
+      await installed();
+    });
+  }
 
   if (app.settingsFields?.some(({ key }) => key === 'units')) {
     test(app.name + ': the units chosen at install, then changed on the NBT, are read back and kept', async () => {

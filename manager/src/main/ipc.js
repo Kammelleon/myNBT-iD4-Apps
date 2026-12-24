@@ -13,7 +13,7 @@ const { chosenStyle, styleFolder } = require('#nbt/style-choice');
 const { exclusive, removal } = require('#nbt/operations');
 const { restartHeadUnit } = require('#nbt/restart');
 const { identify } = require('#nbt/identify');
-const { choices, profilesFor, suggestions } = require('#nbt/profiles');
+const { profilesFor, suggestions } = require('#nbt/profiles');
 const { releaseStore } = require('./releases');
 const { silent } = require('./session-log');
 const { downloadLogs } = require('./download-logs');
@@ -131,7 +131,6 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
     apps: [...apps.values()].map(app => ({
       ...pick(app, ['id', 'name', 'description', 'image', 'engine', 'controlUnit', 'settingsFields', 'settingsTitle', 'settingsNote', 'payloadFolder',
         'authors', 'project', 'updated', 'releases', 'styles']),
-      profileChoices: choices(app),
       fileCount: typeof app.fileCount === 'function' ? app.fileCount(join(payload, app.payloadFolder ?? app.id)) : app.fileCount,
     })),
   }));

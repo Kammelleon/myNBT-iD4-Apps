@@ -5,10 +5,9 @@
 
 ## Other control units
 
-These are the N55's MEVD17.2 values. Another engine control unit needs its own. The
-[Apps Manager](../../manager/README.md) takes them from the detected control unit's table, or you enter them,
-before an install or update. It writes them to
-`/var/opt/hmi/data/rw/Plugins/BoostAndTorque/dids` as one line:
+The [Apps Manager](../../manager/README.md) takes both pressure DIDs and scales from the detected or selected
+engine table. It saves the table name in `dids.sgbd` because multiple tables can use the same pressure values.
+The reader only needs `/var/opt/hmi/data/rw/Plugins/BoostAndTorque/dids`. For MEVD17.2 the line is
 
 ```text
 12 4205 0.078125 4201 0.0390625
@@ -22,8 +21,8 @@ before an install or update. It writes them to
 | `4201` | DID with the ambient pressure, hex |
 | `0.0390625` | hPa per raw unit of that DID |
 
-Both DIDs must answer with two bytes, unsigned. Without the file the reader uses the values above. A file that
-does not parse stops the reader with exit code 2 rather than show wrong boost.
+Both DIDs must answer with two bytes, unsigned. **Not selected** removes both files and the page leaves the
+reader off. A direct run without a valid `dids` file stops with exit code 2 before sending any requests.
 
 ```sh
 nbt_boost --once
@@ -55,7 +54,7 @@ the N55's units (hPa × 12.8 and hPa × 25.6), which are the raw DID values on a
 | Exit | Meaning |
 |---|---|
 | 0 | completed, idle, SIGINT or SIGTERM |
-| 2 | invalid arguments, or a `dids` file that does not parse |
+| 2 | invalid arguments or a missing or invalid `dids` file |
 | 3 | MOST startup, registration, link or send failure |
 | 4 | tunnel key 06F0 absent from the MOST registry |
 | 5 | timeout, refusal or implausible pressure |

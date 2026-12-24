@@ -21,6 +21,7 @@ const char proven_path[] = BOOST_AND_TORQUE_DIR "/proven";
 const char proven_tmp[] = BOOST_AND_TORQUE_DIR "/proven.tmp";
 const char speed_path[] = BOOST_AND_TORQUE_DIR "/speed";
 const char reader_path[] = BOOST_AND_TORQUE_DIR "/nbt_boost";
+const char profile_path[] = BOOST_AND_TORQUE_DIR "/dids";
 const char home_path[] = BOOST_AND_TORQUE_DIR;
 const char units_path[] = BOOST_AND_TORQUE_DIR "/units";
 const char units_tmp[] = BOOST_AND_TORQUE_DIR "/units.tmp";

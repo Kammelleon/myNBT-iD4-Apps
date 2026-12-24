@@ -8,7 +8,7 @@ const { FLAGS, MANIFEST, READER, RECORDS, SPEED, managedPath } = require('./path
 const SPEED_NAMES = ['slow', 'normal', 'fast'];
 const READER_EXITS = new Map([
   [0, 'completed'],
-  [2, 'invalid arguments'],
+  [2, 'invalid arguments or missing or invalid boost profile'],
   [3, 'MOST startup, link or send failure'],
   [4, 'diagnostic tunnel 06F0 is not in the MOST registry'],
   [5, 'timeout, refusal or implausible pressure'],
@@ -42,9 +42,8 @@ async function status(nbt, log = console.log) {
   const setting = installed ? (await nbt.readSpeed())?.toString('latin1') : null;
   const speed = ['1\n', '2\n', '3\n'].includes(setting) ? Number(setting) : 2;
   log(describeSpeed(speed));
-  const profile = installed ? await nbt.readProfile() : null;
-  const dids = profile ? { ...profile, units: await nbt.readUnits() } : null;
-  if (installed) log('dids = ' + (dids ? Object.values(dids).join(' ') : 'absent or not valid'));
+  const dids = installed ? { 12: await nbt.readProfile(), units: await nbt.readUnits() } : null;
+  if (installed) log('Engine control unit table = ' + (dids[12] || 'not selected or unknown'));
   const data = await nbt.readLog();
   let proven = false;
   if (data !== null) {

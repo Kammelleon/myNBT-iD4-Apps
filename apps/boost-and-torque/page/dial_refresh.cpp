@@ -106,7 +106,7 @@ void Page::sample() {
     pthread_mutex_unlock(&lock_);
     pthread_mutex_unlock(&want_lock_);
 
-    if (start_reader) {
+    if (start_reader && access(page_runtime::profile_path, R_OK) == 0) {
         watch_.call("reader start", 0);
         page_runtime::log(page_reader::start() ? "reader: started" : "reader: not started");
         watch_.returned();

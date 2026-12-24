@@ -1,12 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-only
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
-const { DEFAULTS, parseProfile, profileLine } = require('../../apps/boost-and-torque/installer/dids');
+const { parseProfile, profileLine } = require('#boost/dids');
 
 const N55 = { ecu: '12', live: '4205', liveScale: '0.078125', ambient: '4201', ambientScale: '0.0390625' };
 
 test('without values the engine profile is refused, so no install writes a built-in one', () => {
-  assert.deepEqual(DEFAULTS, { ecu: '', live: '', liveScale: '', ambient: '', ambientScale: '' });
   assert.throws(() => profileLine(), /not valid/);
   assert.throws(() => profileLine({}), /not valid/);
   assert.throws(() => profileLine({ ...N55, live: '' }), /not valid/);

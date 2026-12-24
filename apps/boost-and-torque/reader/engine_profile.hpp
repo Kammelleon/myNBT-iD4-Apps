@@ -3,7 +3,6 @@
 #ifndef APPS_BOOST_AND_TORQUE_READER_ENGINE_PROFILE_HPP
 #define APPS_BOOST_AND_TORQUE_READER_ENGINE_PROFILE_HPP
 
-#include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -70,10 +69,9 @@ inline bool parseProfile(const char* line, Profile& out) {
            scale(fields[4], parsed.ambient_scale) && parsed.live != parsed.ambient && (out = parsed, true);
 }
 
-// no file keeps the defaults; a file that does not parse stops the reader rather than show wrong boost
 inline bool loadProfile(const char* path) {
     FILE* file = fopen(path, "r");
-    if (!file) return errno == ENOENT;
+    if (!file) return false;
     char line[96] = "";
     const bool read = fgets(line, sizeof line, file) != NULL;
     fclose(file);

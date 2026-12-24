@@ -10,7 +10,7 @@ const { DIRECTORY, FILES } = require('#boost/paths');
 const app = require('#boost/descriptor');
 const { FakeHeadUnit } = require('#tools/fake-head-unit');
 const { fakePayload } = require('#tools/fake-payload');
-const N55 = { ecu: '12', live: '4205', liveScale: '0.078125', ambient: '4201', ambientScale: '0.0390625' };
+const N55 = { 12: 'MEVD172' };
 
 test('a page is current only when every payload file matches', async t => {
   const root = await fs.mkdtemp(join(__dirname, 'update-'));

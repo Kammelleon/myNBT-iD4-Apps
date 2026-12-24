@@ -12,7 +12,7 @@ const { DIRECTORY, FILES, FRAMEWORK, LIBRARY, LOG, LOGS, MANIFEST, PROOFS, READE
 const app = require('#boost/descriptor');
 const { FakeHeadUnit } = require('#tools/fake-head-unit');
 const { elf, fakePayload } = require('#tools/fake-payload');
-const N55 = { ecu: '12', live: '4205', liveScale: '0.078125', ambient: '4201', ambientScale: '0.0390625' };
+const N55 = { 12: 'MEVD172' };
 
 async function setup(t) {
   const root = await fs.mkdtemp(join(__dirname, 'head-unit-'));
@@ -46,7 +46,7 @@ test('install, uninstall and command scope', async t => {
   }
   if (process.platform !== 'win32') assert.equal((await fs.stat(fake.path(DIRECTORY))).mode & 0o777, 0o755);
   assert.deepEqual(fake.sent.filter(command => command.startsWith('cat >')),
-    [...FILES.filter(name => name !== MANIFEST), READER, LOGGER, MANIFEST, 'dids', 'armed']
+    [...FILES.filter(name => name !== MANIFEST), READER, LOGGER, MANIFEST, 'dids', 'dids.sgbd', 'armed']
       .map(name => "cat > '" + DIRECTORY + '/' + name + ".tmp'"));
   assert.ok(fake.sent.at(-1).endsWith("'" + DIRECTORY + "/armed'"));
   const start = fake.sent.length;
@@ -76,16 +76,19 @@ test('reinstall clears disabled and attempt markers', async t => {
     await fs.writeFile(fake.path(DIRECTORY + '/' + name), '');
   }
   await install();
-  assert.deepEqual((await fs.readdir(fake.path(DIRECTORY))).sort(), [...FILES, READER, LOGGER, 'dids', 'armed'].sort());
+  assert.deepEqual((await fs.readdir(fake.path(DIRECTORY))).sort(),
+    [...FILES, READER, LOGGER, 'dids', 'dids.sgbd', 'armed'].sort());
 });
 
-test('invalid control unit values leave the installed app untouched', async t => {
+test('an unsupported engine table leaves the installed app untouched', async t => {
   const { fake, nbt, providers, files, log, install } = await setup(t);
   await install();
   const sent = fake.sent.length;
-  await assert.rejects(app.install(nbt, providers, files, log, () => {}, { dids: { ...N55, liveScale: '0,08' } }), /not valid/);
+  await assert.rejects(app.install(nbt, providers, files, log, () => {}, { dids: { 12: 'GSB231' } }),
+    /Unknown engine control unit table/);
   assert.equal(fake.sent.length, sent);
-  assert.deepEqual((await fs.readdir(fake.path(DIRECTORY))).sort(), [...FILES, READER, LOGGER, 'dids', 'armed'].sort());
+  assert.deepEqual((await fs.readdir(fake.path(DIRECTORY))).sort(),
+    [...FILES, READER, LOGGER, 'dids', 'dids.sgbd', 'armed'].sort());
 });
 
 test('boost reader exits, output and RAM records', async t => {
@@ -223,6 +226,7 @@ test('framework validates POSIX checksums, retries three reads and rejects overs
 // The stop marker, the display proof markers, the log program, the units setting and the style came after the Python installer;
 // the fixture checks everything else.
 const pythonSteps = entries => entries.filter(([command]) => !command.includes("'" + STOP + "'") &&
+  !command.includes('/dids.sgbd') &&
   !command.includes('/' + LOGGER) && !command.includes("'" + LOGS.DISK + "'") && !command.includes(LOG + '.old') &&
   ![...PROOFS, 'units', 'units.tmp', 'style', 'style.tmp'].some(name => command.includes("'" + DIRECTORY + '/' + name + "'")));
 

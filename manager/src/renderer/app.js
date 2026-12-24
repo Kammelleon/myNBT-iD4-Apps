@@ -77,8 +77,7 @@ function render() {
   renderConnection();
   byId('restart').hidden = byId('download-logs').hidden = byId('detect').hidden = !connected;
   if (!connected) window.controlUnits.clear();
-  for (const input of byId('settings-fields').querySelectorAll('input, select')) input.disabled = busy;
-  byId('settings-profile').disabled = busy;
+  for (const input of byId('settings-fields').querySelectorAll('select')) input.disabled = busy;
   if (descriptor?.settingsFields && !editedSettings.has(descriptor.id)) fillSettings(descriptor, savedSettings(descriptor));
   byId('settings-reset').disabled = busy;
   byId('restart').disabled = byId('download-logs').disabled = byId('detect').disabled = busy;
@@ -127,10 +126,6 @@ function render() {
   byId('uninstall').textContent = state?.slots ? 'Uninstall completely' : 'Uninstall';
   byId('install').textContent = older ? 'Update' : restyle ? 'Change style' : reinstall ? 'Reinstall' : 'Install';
   if (descriptor.releases && !releases.chosen(descriptor)) byId('install').disabled = update.disabled = true;
-  // required engine values must be filled, by Detect control units or by hand, before an install
-  const incomplete = descriptor.settingsFields?.some(f => f.required && !settingValues(descriptor)[f.key]);
-  if (incomplete) byId('install').disabled = true;
-  byId('install').title = incomplete ? 'Detect control units or enter the engine values first' : '';
 }
 
 // an update that was found belongs to the style it was looked for
@@ -790,14 +785,14 @@ function savedSettings(app) {
 }
 
 function fillSettings(app, values) {
-  for (const input of byId('settings-fields').querySelectorAll('input, select')) {
+  for (const input of byId('settings-fields').querySelectorAll('select')) {
     if (input.name in values && input.value !== values[input.name]) input.value = values[input.name];
   }
 }
 
 function settingValues(app) {
   const values = {};
-  for (const input of byId('settings-fields').querySelectorAll('input, select')) values[input.name] = input.value.trim();
+  for (const input of byId('settings-fields').querySelectorAll('select')) values[input.name] = input.value;
   return app.settingsFields.every(({ key }) => key in values) ? values :
     Object.fromEntries(app.settingsFields.map(({ key, value }) => [key, value]));
 }
@@ -805,11 +800,10 @@ function settingValues(app) {
 function showSettings(app) {
   const fields = byId('settings-fields');
   byId('settings').hidden = !app.settingsFields;
-  byId('settings-title').textContent = app.settingsTitle ?? 'Engine control unit values';
-  byId('settings-note').textContent = app.settingsNote ??
-    'Used for the next install or update. Change them only if you know your control unit\'s DIDs.';
   fields.replaceChildren();
   if (!app.settingsFields) return;
+  byId('settings-title').textContent = app.settingsTitle;
+  byId('settings-note').textContent = app.settingsNote;
   const current = editedSettings.get(app.id) ?? savedSettings(app);
   for (const field of app.settingsFields) {
     const label = document.createElement('label');
@@ -821,16 +815,11 @@ function showSettings(app) {
     hint.setAttribute('aria-label', 'About ' + field.label);
     hint.dataset.tip = field.tip;
     title.append(field.label, hint);
-    // a field with options is a choice, such as a control unit table
-    const input = document.createElement(field.options ? 'select' : 'input');
-    for (const option of field.options ?? []) input.append(new Option(option.label, option.value));
+    const input = document.createElement('select');
+    for (const option of field.options) input.append(new Option(option.label, option.value));
     input.name = field.key;
     input.value = current[field.key] ?? field.value;
-    if (!field.options) {
-      input.spellcheck = false;
-      input.autocomplete = 'off';
-    }
-    input.addEventListener(field.options ? 'change' : 'input', () => {
+    input.addEventListener('change', () => {
       editedSettings.set(app.id, settingValues(app));
       userKeys.set(app.id, new Set([...(userKeys.get(app.id) ?? []), field.key]));
       showDetected(app);
@@ -840,28 +829,6 @@ function showSettings(app) {
     fields.append(label);
   }
   showDetected(app);
-  showProfileChoice(app);
-}
-
-function showProfileChoice(app) {
-  const select = byId('settings-profile');
-  byId('settings-profile-label').hidden = !app.profileChoices?.length;
-  select.replaceChildren(select.options[0]);
-  select.value = '';
-  for (const [index, choice] of (app.profileChoices ?? []).entries()) {
-    select.append(new Option(choice.name + ' (' + choice.table + ')', String(index)));
-  }
-  select.onchange = () => {
-    // the placeholder keeps the values in the form
-    if (busy || select.value === '') return;
-    const choice = app.profileChoices[Number(select.value)];
-    if (!choice) return;
-    // a profile sets the control unit values; other fields, such as the units, keep what is in the form
-    editedSettings.set(app.id, { ...settingValues(app), ...choice.settings });
-    userKeys.set(app.id, new Set([...(userKeys.get(app.id) ?? []), ...Object.keys(choice.settings)]));
-    fillSettings(app, choice.settings);
-    render();
-  };
 }
 
 // the values of the detected control unit, offered and never applied without a click

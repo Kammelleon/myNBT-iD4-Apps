@@ -3,7 +3,8 @@ const { PageRemote } = require('#nbt/page-remote');
 const paths = require('./paths');
 const { READER_RUN, SPEED, UNITS, STYLE, readerCommand } = paths;
 const allowed = require('./whitelist');
-const { DIDS, parseProfile, profileLine } = require('./dids');
+const { DIDS, TABLE, matchTable, parseProfile, prepareProfile } = require('./dids');
+const { detectedTables } = require('#nbt/identify');
 const { prepareStyle, parseStyle } = require('#nbt/style-choice');
 const { prepareUnits, parseUnits } = require('#nbt/units-setting');
 
@@ -32,13 +33,20 @@ class BoostAndTorqueNbt extends PageRemote {
 
   // the control unit values for nbt_boost, checked before the install changes anything
   prepareSettings(settings) {
-    return { dids: Buffer.from(profileLine(settings?.dids)), units: prepareUnits(settings),
-      style: prepareStyle(settings) };
+    return { ...prepareProfile(settings), units: prepareUnits(settings), style: prepareStyle(settings) };
   }
 
   // written before the page is armed; no units choice keeps the NBT's own
   async writeSettings(prepared) {
-    await this.write(DIDS, prepared.dids);
+    await this.remove(TABLE);
+    if (prepared.dids) {
+      await this.write(DIDS, prepared.dids);
+      await this.write(TABLE, prepared.table);
+    } else {
+      await this.remove(DIDS);
+      await this.remove(DIDS + '.tmp');
+      await this.remove(TABLE + '.tmp');
+    }
     if (prepared.units) await this.write(UNITS, prepared.units);
     if (prepared.style) await this.write(STYLE, prepared.style);
     else await this.remove(STYLE);
@@ -54,7 +62,9 @@ class BoostAndTorqueNbt extends PageRemote {
   }
 
   async readProfile() {
-    return parseProfile((await this.readSetting(DIDS))?.toString('latin1'));
+    const profile = parseProfile((await this.readSetting(DIDS))?.toString('latin1'));
+    const saved = profile && (await this.readSetting(TABLE))?.toString('latin1').trim();
+    return matchTable(profile, saved, detectedTables(this.transport)?.['12']);
   }
 
   async readRecord(path) {

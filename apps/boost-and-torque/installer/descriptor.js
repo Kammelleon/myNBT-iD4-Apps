@@ -4,16 +4,16 @@ const { loadPayload } = require('./payload');
 const operations = require('./install');
 const diagnostics = require('./diagnostics');
 const { PAYLOAD } = require('./paths');
-const { FIELDS, fromProfile } = require('./dids');
+const { TABLE_FIELD, detectTable } = require('./dids');
 const { FIELD, NOTE } = require('#nbt/units-setting');
 
 module.exports = {
   fileCount: PAYLOAD.length,
-  settingsFields: [...FIELDS, FIELD],
-  settingsTitle: 'Engine control unit values and units',
-  settingsNote: 'Detect control units fills the engine values for your car, or enter your control unit\'s DIDs. ' +
-    NOTE,
-  fromProfile,
+  settingsFields: [TABLE_FIELD, FIELD],
+  settingsTitle: 'Engine control unit table and units',
+  settingsNote: 'Detect control units picks the table for your car. Without a table, boost is not read. ' + NOTE,
+  fromProfile: detectTable,
+  manualChoices: false,
   remote: transport => new BoostAndTorqueNbt(transport),
   loadPayload,
   ...operations,

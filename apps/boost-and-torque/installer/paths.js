@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-only
 const { pagePaths } = require('#nbt/page-paths');
 const SPEED = 'speed';
-const { DIDS } = require('./dids');
+const { DIDS, TABLE } = require('./dids');
 const { UNITS } = require('#nbt/units-setting');
 const { STYLE } = require('#nbt/style-choice');
 const READER = 'nbt_boost';
 const page = pagePaths('BoostAndTorque', 'boost-and-torque', {
-  settings: [SPEED, DIDS, UNITS, STYLE], programs: [READER],
+  settings: [SPEED, DIDS, TABLE, UNITS, STYLE], programs: [READER],
 });
 const PROOFS = ['proven', 'proven.tmp', 'drawing', 'drawing.tmp', 'displayed'];
 page.FLAGS.push('proven');
