@@ -3,6 +3,7 @@
 const assert = require('node:assert/strict');
 const net = require('node:net');
 const { test } = require('node:test');
+const { interfaceOf, parseArpMac } = require('#nbt/arp');
 const { discover, listAdapters, parseArp, probe, subnetHosts } = require('#nbt/discover');
 
 function fakeProbe(answers) {
@@ -108,6 +109,36 @@ test('ARP output from Windows', () => {
   assert.deepEqual(parseArp(text), ['169.254.199.99']);
   assert.deepEqual(parseArp(text, '169.254.10.2'), ['169.254.199.99']);
   assert.deepEqual(parseArp(text, '169.254.99.1'), []);
+});
+
+test('adapters on macOS: tunnels, bridges and AirDrop links last', () => {
+  const list = listAdapters({
+    utun3: [{ family: 'IPv4', address: '100.64.0.2', internal: false }],
+    bridge100: [{ family: 'IPv4', address: '192.168.64.1', internal: false }],
+    en0: [{ family: 'IPv4', address: '192.168.0.10', internal: false }],
+    en7: [{ family: 'IPv4', address: '169.254.10.2', internal: false }],
+    lo0: [{ family: 'IPv4', address: '127.0.0.1', internal: true }],
+  });
+  assert.deepEqual(list.map(({ name }) => name), ['en7', 'en0', 'bridge100', 'utun3']);
+  assert.deepEqual(list.map(({ virtual }) => virtual), [false, false, true, true]);
+});
+
+test('ARP output from macOS', () => {
+  const text = `? (169.254.199.99) at 0:1a:2b:3c:4d:5e on en7 [ethernet]
+? (169.254.255.255) at ff:ff:ff:ff:ff:ff on en7 [ethernet]
+? (169.254.40.7) at (incomplete) on en7 [ethernet]
+? (169.254.77.1) at 8:0:27:aa:bb:cc on en0 ifscope [ethernet]
+? (192.168.0.1) at c:e:76:dc:f2:49 on en0 ifscope [ethernet]
+? (224.0.0.251) at 1:0:5e:0:0:fb on en0 ifscope permanent [ethernet]`;
+  assert.deepEqual(parseArpMac(text), ['169.254.199.99', '169.254.77.1']);
+  assert.deepEqual(parseArpMac(text, 'en7'), ['169.254.199.99']);
+  assert.deepEqual(parseArpMac(text, 'en5'), []);
+});
+
+test('the interface an adapter address belongs to', () => {
+  const interfaces = { en0: [{ address: '192.168.0.10' }], en7: [{ address: 'fe80::1' }, { address: '169.254.10.2' }] };
+  assert.equal(interfaceOf('169.254.10.2', interfaces), 'en7');
+  assert.equal(interfaceOf('169.254.99.1', interfaces), undefined);
 });
 
 test('subnet order and range', () => {

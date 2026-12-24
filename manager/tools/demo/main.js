@@ -45,7 +45,10 @@ function choiceMenu(key, ids, window) {
 }
 
 function demoMenu(window, ids) {
+  // macOS names the first menu after the app, and its copy and paste shortcuts need an Edit menu
+  const mac = process.platform === 'darwin' ? [{ role: 'appMenu' }, { role: 'editMenu' }] : [];
   return Menu.buildFromTemplate([
+    ...mac,
     {
       label: 'Demo',
       submenu: [

@@ -2,9 +2,9 @@
 // find a head unit's SSH server on the ENET link (169.254.0.0/16): for each chosen network adapter, the usual address
 // first, then that adapter's ARP neighbours, then the whole subnet, ports 22 and 31; every connection leaves through the
 // adapter it belongs to, so a PC with several adapters never probes the wrong network
-const { execFile } = require('node:child_process');
 const net = require('node:net');
 const os = require('node:os');
+const { arpNeighbours, parseArp } = require('./arp');
 const { InstallError } = require('./errors');
 const { DEFAULT_HOST } = require('./ssh');
 
@@ -13,6 +13,8 @@ const PARALLEL_HOSTS = 512;
 const CONNECT_MS = 600;
 const BANNER_MS = 2500;
 const VIRTUAL = /vEthernet|WSL|Hyper-V|VirtualBox|VMware|Loopback|Bluetooth|TAP|Tailscale|ZeroTier|WireGuard/i;
+// macOS names its adapters by kind and number: tunnels, bridges, AirDrop links and virtual machine networks
+const VIRTUAL_MAC = /^(?:utun|bridge|awdl|llw|vmnet|vmenet)\d+$/;
 
 function isLinkLocal(address) {
   return /^169\.254\.\d{1,3}\.\d{1,3}$/.test(address);
@@ -24,7 +26,8 @@ function listAdapters(interfaces = os.networkInterfaces()) {
   for (const [name, entries] of Object.entries(interfaces)) {
     for (const entry of entries ?? []) {
       if (entry.family !== 'IPv4' || entry.internal) continue;
-      adapters.push({ name, address: entry.address, linkLocal: isLinkLocal(entry.address), virtual: VIRTUAL.test(name) });
+      const virtual = VIRTUAL.test(name) || VIRTUAL_MAC.test(name);
+      adapters.push({ name, address: entry.address, linkLocal: isLinkLocal(entry.address), virtual });
     }
   }
   const rank = adapter => (adapter.linkLocal ? 0 : 2) + (adapter.virtual ? 1 : 0);
@@ -33,31 +36,6 @@ function listAdapters(interfaces = os.networkInterfaces()) {
 
 function localAddresses(interfaces) {
   return listAdapters(interfaces).filter(adapter => adapter.linkLocal).map(adapter => adapter.address);
-}
-
-// 169.254 neighbours from "arp -a"; with an adapter address, only the section of that adapter
-function parseArp(text, adapter) {
-  const hosts = [];
-  let section = null;
-  for (const line of text.split(/\r?\n/)) {
-    const header = line.match(/^\S.*?(\d{1,3}(?:\.\d{1,3}){3})/);
-    if (header) {
-      section = header[1];
-      continue;
-    }
-    const match = line.match(/^\s+(169\.254\.\d{1,3}\.\d{1,3})\s+([0-9a-f]{2}(?:[-:][0-9a-f]{2}){5})/i);
-    if (!match || (adapter && section !== adapter)) continue;
-    const [, address, mac] = match;
-    if (!/^ff[-:]ff/i.test(mac) && !address.endsWith('.255') && !hosts.includes(address)) hosts.push(address);
-  }
-  return hosts;
-}
-
-function arpNeighbours(adapter) {
-  return new Promise(resolve => {
-    execFile('arp', ['-a'], { timeout: 3000, windowsHide: true },
-      (error, stdout) => resolve(error ? [] : parseArp(stdout, adapter)));
-  });
 }
 
 // connect from the given adapter address, then wait for the "SSH-" line every SSH server sends first
