@@ -66,6 +66,8 @@ public:
     virtual void popupClosed(unsigned) {}
     // the path and arguments, once, of a program that takes the tunnel over from the reader until it ends
     virtual const char* const* task(uint64_t) { return 0; }
+    // the tunnel is free and the program starts with the arguments as they are after this
+    virtual void taskStarts(uint64_t) {}
     virtual bool cancelTask() const { return false; }
     // a timeout may follow a write, unlike a failure to start
     virtual void taskEnded(uint64_t, bool ran) { (void)ran; }

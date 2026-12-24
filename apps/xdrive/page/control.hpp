@@ -43,7 +43,9 @@ public:
         if (waiting()) return "ignored";
         asked_ = 0;
         again_ = false;
-        if (!car.supported()) return say(car.obstacle(settled), now), "not supported";
+        // DSC alone takes the car back to all-wheel drive, also when the transfer case is the silent one
+        const bool back = on && settled && car.has(Dsc) && !car.ruledOut();
+        if (!car.supported() && !back) return say(car.obstacle(settled), now), "not supported";
         if (moving) return say("Stop the car first.", now), "car moves";
         if (car.drive() == (on ? all_wheels : rear_wheels)) return "already";
         answer_ = "";
@@ -96,6 +98,9 @@ public:
         return args_;
     }
 
+    // the time to send runs from here, not from the press: the reader can hold the tunnel for seconds
+    void launches(uint64_t now) { snprintf(until_, sizeof until_, "%llu", (unsigned long long)(now + deadline_ms)); }
+
     // a null path means the program never started
     const char* ended(const char* path, uint64_t now) {
         static char outcome[40];
@@ -125,7 +130,7 @@ private:
         start_ = true;
         cancelled_ = hidden_ = false;
         snprintf(id_, sizeof id_, "%llu", static_cast<unsigned long long>(now));
-        snprintf(until_, sizeof until_, "%llu", static_cast<unsigned long long>(now + deadline_ms));
+        launches(now);
         return "accepted";
     }
 

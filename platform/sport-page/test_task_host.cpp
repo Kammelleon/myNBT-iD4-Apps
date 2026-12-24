@@ -9,7 +9,7 @@ using page_runtime::simulated_ms;
 static const char* const args[] = {"program", "off", 0};
 
 struct Panel : Screen {
-    unsigned pressed, results, unrun, rolls, interruptions;
+    unsigned pressed, results, unrun, rolls, interruptions, starts;
     bool wants, cancels;
     unsigned readings() const { return SPORT_KMH; }
     unsigned first() const { return 32; }
@@ -24,7 +24,7 @@ struct Panel : Screen {
     bool cancelTask() const { return cancels; }
     void moves(uint64_t) { ++rolls; }
     void taskEnded(uint64_t, bool ran) { ++results; unrun += !ran; }
-    void taskInterrupted() { ++interruptions; }
+    void taskInterrupted() { ++interruptions; } void taskStarts(uint64_t) { ++starts; }
 };
 
 static void step(unsigned ms = 150, unsigned times = 1) {
@@ -67,15 +67,15 @@ static void refusals(Panel& panel) {
     const unsigned before = tasks;
     keepsReading = running = true;
     press(40);
-    step(150, 9);
+    step(150, 52);
     assert(tasks == before && panel.unrun == 0);
     step(150, 3);
     assert(tasks == before && panel.unrun == 1);
     // one that lets go too late gets no program either
     press(40);
-    step(150, 9);
+    step(150, 52);
     running = false;
-    step(300);
+    step(600);
     assert(tasks == before && panel.unrun == 2);
     step();
     running = true;
@@ -146,5 +146,5 @@ int main() {
     refusals(panel);
     hung(panel);
     page.close();
-    puts("task handover passed");
+    assert(panel.starts == tasks && puts("task handover passed"));
 }

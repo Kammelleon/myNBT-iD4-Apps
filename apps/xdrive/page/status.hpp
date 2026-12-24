@@ -67,6 +67,7 @@ public:
         control_.withdraw();
         control_.cancel();
     }
+    void taskStarts(uint64_t ms) { control_.launches(ms); }
     bool cancelTask() const { return control_.cancelled(); }
     void taskInterrupted() { control_.interrupted(); }
     void taskTimedOut(uint64_t ms) { control_.cancel(); taskEnded(ms, true); }

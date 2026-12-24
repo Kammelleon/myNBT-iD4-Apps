@@ -34,7 +34,7 @@ A screen with buttons names their raActions with `firstPress()` and `presses()` 
 press needs a program that uses the diagnostic tunnel itself, `task()` returns its path and arguments once. The page
 then ends the reader, starts the program when the reader is gone and calls `taskEnded()` when the program is; only then
 does the reader start again. `taskEnded()` gets false when the program did not run: `cancelTask()` said so before, or the
-reader kept the tunnel for more than 1.5 s. A running program gets SIGTERM when `cancelTask()` says so, the visit ends or
+reader kept the tunnel for more than 8 s. A running program gets SIGTERM when `cancelTask()` says so, the visit ends or
 the page fails.
 
 A screen with popups of its own names their popupEvents and states with `firstPopup()` and `popups()`; `popup()`

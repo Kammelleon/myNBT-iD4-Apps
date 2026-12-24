@@ -62,11 +62,12 @@ std::string Operation::givenUp() const {
 
 std::string Operation::recognise() {
     const unsigned dsc = softwareIndex(read(Question::data(stability, software)));
-    const unsigned lmv = softwareIndex(read(Question::data(transfer_case, software)));
+    // the way back to all-wheel drive goes through DSC alone, also when the transfer case is silent
+    const unsigned lmv = on_ ? 0 : softwareIndex(read(Question::data(transfer_case, software)));
     const unsigned egs = softwareIndex(read(Question::data(gearbox, software)));
     if (!givenUp().empty()) return givenUp();
-    if (!dsc || !lmv || !egs) return "no-answer";
-    if (!supported(dsc, lmv, egs)) return "unsupported";
+    if (!dsc || !egs || (!on_ && !lmv)) return "no-answer";
+    if (!fits(dsc, lmv, egs, on_)) return "unsupported";
     hybrid_ = plugIn(egs);
     if (!hybrid_) return "";
     const unsigned eme = softwareIndex(read(Question::data(high_voltage, software)));

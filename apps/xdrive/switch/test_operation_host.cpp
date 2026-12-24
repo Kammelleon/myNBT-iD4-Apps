@@ -93,6 +93,17 @@ int main() {
     park(0, 0xE8);
     car.mute = 0x4004;
     run("done", true, 1);
+    // without the transfer case only the way back is open, and its result stays unconfirmed
+    park(1, 0x20);
+    car.silent_unit = transfer_case;
+    assert(!run("no-answer", false, 0));
+    car.function = 0;
+    run("unconfirmed", true, 1);
+    assert(car.function == 1);
+    car = Car();
+    park(0, 0xE8);
+    car.silent_unit = gearbox;
+    assert(!run("no-answer", true, 0));
     park(1, 0x20);
     car.pending = 0x4004;
     const uint64_t from = now_ms();

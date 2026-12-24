@@ -13,6 +13,7 @@ static struct Car {
     unsigned writes, dsc, delay_ms;
     bool keeps, mute_write, cancel_at_speed, cancel_in_send, mute_after, split;
     unsigned mute, pending;  // a DID that gets no answer, and one whose unit only asks for more time
+    uint8_t silent_unit;
 } car;
 
 static std::vector<uint8_t> reply(uint8_t unit, const uint8_t* q) {
@@ -76,7 +77,7 @@ bool DsiClient::sendRequest(uint32_t id, const std::vector<uint8_t>& p) {
     if (car.delay_ms) usleep(car.delay_ms * 1000);
     const std::vector<uint8_t> uds = reply(m.data[6], &m.data[9]);
     const unsigned did = m.data[9] == 0x22 ? (m.data[10] << 8) | m.data[11] : 0;
-    if ((write && car.mute_write) || (did && did == car.mute)) return true;
+    if ((write && car.mute_write) || (did && did == car.mute) || m.data[6] == car.silent_unit) return true;
     if (did == 0xDBE1 && car.mute_after && car.writes) return true;
     const uint8_t later[] = {0xF0, 0x63, 0x7F, 0x31, 0x78};
     const uint8_t routine[] = {0xF0, 0x63, 0x71, 1, 0x0F, 0x0B, m.data[6], 0, uint8_t(uds.size())};

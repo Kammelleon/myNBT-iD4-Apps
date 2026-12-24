@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// control units that miss a question and are asked once more
+// control units that miss a question: what is asked again and what a silent transfer case still allows
 #include "apps/xdrive/page/test_car_host.hpp"
 
 static void says(XDrive& page, uint64_t ms, const char* reason) {
@@ -44,8 +44,34 @@ static void asksAgain() {
     assert(!page.task(280300) && page.popup() == no_popup);
 }
 
+// a silent transfer case holds Off back but not the way back to all-wheel drive
+static void silentTransferCase() {
+    XDrive page;
+    page.enter();
+    page.expire(300000);
+    page.didReply(Dsc, 0x0F1BD0, 300500);
+    page.press(OnButton, 301000);
+    says(page, 301100, "Still checking the car.");
+    page.press(OkButton, 301500);
+    page.press(OffButton, 311000);
+    says(page, 311100, "No answer from the car.");
+    page.press(OkButton, 311500);
+    page.press(OnButton, 312000);
+    const char* const* args = page.task(312000);
+    assert(args && !strcmp(args[1], "on") && !strcmp(args[2], "317000"));
+    // the reader still holds the tunnel for its silent question; the time to send starts after it
+    page.taskStarts(318500);
+    assert(!strcmp(args[2], "323500") && !strcmp(args[3], "312000"));
+    page.enter();
+    page.expire(320000);
+    page.didReply(Dsc, 0x0F2100, 320500);
+    page.press(OnButton, 331000);
+    says(page, 331100, "Not supported in this car.");
+}
+
 int main() {
     asksAgain();
+    silentTransferCase();
     unlink(RAM3_XDRIVE_OUTCOME);
     puts("xDrive second questions passed");
 }
