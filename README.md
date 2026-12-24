@@ -60,6 +60,8 @@ The [myNBT Apps Manager](manager/README.md) is an app store for your NBT: a Wind
 the head unit and installs them over the ENET cable in a few clicks.
 
 - Finds the head unit on the ENET network and connects over SSH as root.
+- **Opens SSH itself** over the ENET cable (UDS Seed/Key), so no separate unlock tool or feature code is needed. It
+  saves the unit's original state first and can close SSH again afterwards.
 - Shows which apps are installed, and installs, updates or removes each one.
 - **Check for updates** compares the files on the head unit with the ones in the Manager.
 - Finds new versions of **Android Auto and CarPlay** on their project's GitHub page, and downloads and installs the one
@@ -116,8 +118,10 @@ To change the style, install the app again with another one.
 - **An ENET cable** from the laptop to the OBD port, with the ignition on. The NBT is usually at `169.254.199.99`,
   but sometimes it picks another `169.254.x.x` address. The Manager's search finds it on any of the laptop's network
   adapters.
-- **SSH root access to the NBT.** The stock unit does not allow it, so it has to be unlocked once, for example with
-  FeatureInstaller and a feature code (FC).
+- **SSH root access to the NBT.** The stock unit keeps SSH closed, but the Apps Manager opens it itself over the ENET
+  cable (UDS Seed/Key) and can close it again — no feature code or separate unlock tool (such as FeatureInstaller)
+  needed. It saves the unit's original state first and only opens one still in the stock locked state. A unit already
+  unlocked another way works too.
 - **Whatever an app needs on its own**, such as a phone cable or a supported engine: see the app's section or README.
 
 ## Install
@@ -132,9 +136,10 @@ To change the style, install the app again with another one.
    it. It is a portable app, so there is nothing to install on the laptop. Later versions come
    [from the Manager itself](manager/README.md#updates-of-the-manager).
 2. **Connect the laptop** with the ENET cable and turn the ignition on.
-3. **Connect to the head unit.** **Auto-connect** finds it and checks whether SSH is open; **Manual** takes the
-   address and login by hand. Compare the SSH fingerprint with a trusted record for this unit before accepting a new
-   key, then enter the password and choose **Connect**.
+3. **Connect to the head unit.** **Auto-connect** finds it and checks whether SSH is open; if the unit is still
+   locked, **Open SSH** opens it over the ENET cable. **Manual** takes the address and login by hand. Compare the SSH
+   fingerprint with a trusted record for this unit before accepting a new key, then enter the password and choose
+   **Connect**.
    [How the SSH check and saved keys work](manager/README.md#checking-ssh-access).
 4. **Pick an app** and click **Install**. **Check for updates** compares the copy on the head unit with the one in
    the Manager and offers **Update** when they differ; **Uninstall** removes the app.

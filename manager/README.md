@@ -122,7 +122,8 @@ working and the notice links to the releases page.
 ### Requirements
 
 - [ ] **A car with the original NBT** (shows up as **HU_NBT** in coding tools).
-- [ ] **SSH root access to the NBT**, unlocked once (for example with a feature code, or through the debug serial port).
+- [ ] **SSH root access to the NBT.** The Apps Manager opens SSH itself over the ENET cable (UDS Seed/Key), so no
+      feature code or external unlock tool is needed, and it can close SSH again. A unit unlocked another way works too.
 - [ ] **An ENET cable** from the laptop to the OBD port, with the ignition on. The NBT is normally at `169.254.199.99`.
 - [ ] **A Windows PC** for **myNBT Apps Manager**, the installer app.
 
@@ -151,6 +152,10 @@ Connecting can finish a removal you requested before the last restart.
 **Close SSH** appears while connected, if the check found an original state saved by this Manager. After a
 confirmation it disconnects, closes SSH and restores that state. After a manual connection without **Check SSH** the
 button is not shown.
+
+If the unit was opened by another tool there is no saved state. **Close SSH** then forces only the stock locked state
+(debug off, port 22 refused) after a confirmation, and cannot undo the other tool's changes. It acts only on a unit
+that is cleanly open (debug on with a real SSH server answering); a unit in an unknown state is left alone.
 
 ### Steps
 
