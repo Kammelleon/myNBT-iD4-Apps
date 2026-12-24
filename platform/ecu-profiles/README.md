@@ -12,12 +12,13 @@ Manager finds the DID for the car it is connected to.
 - `values.json` lists the logical values, the control unit each one comes from and its `signals`: the names the control
   unit itself gives the reading, such as `pvd_w` or `RailP_pCurr`. They stay the same across a family of units, while
   the German descriptions change. Gearbox tables have no such names, so `results` lists their result names.
-- `tables.json` lists the tables the profiles are made from. `absent` gives the reason when a table lacks a value and
-  `chosen` the DID where one signal has several.
+- `tables.json` lists the tables the profiles are made from. `absent` gives the reason when a table lacks a value,
+  `unlisted` when a unit that detection can name has no profile and `chosen` the DID where one signal has several.
 - `profiles.json` is generated: per table, each value with its DID, reply length, sign, MUL, DIV, ADD and unit.
 
 The generator converts units (bar to MPa) and stops when a table lacks a value without a reason, or when the row it
-finds has another unit or a type the reader cannot decode. It never takes the next row instead.
+finds has another unit or a type the reader cannot decode. It never takes the next row instead. A test checks that every
+engine and gearbox unit of `../ecu-identify/variants.json` has its values or a reason.
 
 Regenerate after changing `values.json` or `tables.json`, from a folder with the tables' descriptions as
 `<table>.md` files (the format of the EdiabasX SGBD reference):

@@ -13,6 +13,6 @@
     "speed": { "ecu": "12", "unit": "km/h", "results": ["STAT_GESCHWINDIGKEIT_WERT"], "optional": true },
     "coolant": { "ecu": "12", "unit": "c", "results": ["STAT_KUEHLMITTELTEMPERATUR_WERT"], "optional": true },
     "oil_temp": { "ecu": "12", "unit": "c", "results": ["STAT_OELTEMPERATUR_WERT", "STAT_MOTOROEL_TEMPERATUR_WERT"], "optional": true },
-    "gearbox_oil": { "ecu": "18", "unit": "c", "results": ["STAT_GETRIEBEOELTMEPERATUR_WERT", "STAT_GETRIEBEOELTEMPERATUR_WERT"] }
+    "gearbox_oil": { "ecu": "18", "unit": "c", "results": ["STAT_GETRIEBEOELTMEPERATUR_WERT", "STAT_GETRIEBEOELTEMPERATUR_WERT", "STAT_OIL_TEMPERATURE_WERT"] }
   }
 }

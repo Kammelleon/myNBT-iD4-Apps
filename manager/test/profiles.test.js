@@ -54,3 +54,21 @@ test('an engine that answers with an index no table names turns the Sport values
   assert.deepEqual(fallbackChannels().fromProfile(engine).settings, { 12: '' });
   assert.equal(fromProfile(engine), null);
 });
+
+test('every control unit detection can name has its values or a written reason', () => {
+  const { tables, absent, chosen, unlisted } = require('../../platform/ecu-profiles/tables.json');
+  const { values } = require('../../platform/ecu-profiles/values.json');
+  const { variants } = require('../../platform/ecu-identify/variants.json');
+  assert.deepEqual(Object.keys(PROFILES).sort(), Object.keys(tables).sort());
+  for (const { ecu, table } of variants) {
+    if (ecu !== '12' && ecu !== '18') continue;
+    assert.ok(tables[table] === ecu ? !unlisted[table] : unlisted[table], table);
+  }
+  for (const [table, ecu] of Object.entries(tables)) {
+    for (const [name, value] of Object.entries(values)) {
+      if (value.ecu !== ecu || value.optional) continue;
+      assert.equal(Boolean(PROFILES[table].values[name]), !absent[table]?.[name], table + ' ' + name);
+    }
+  }
+  for (const table of [...Object.keys(absent), ...Object.keys(chosen)]) assert.ok(tables[table], table);
+});

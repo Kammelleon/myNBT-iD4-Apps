@@ -74,7 +74,8 @@ test('only matching F150 replies resolve older channels, within the current conn
   assert.ok(lines.some(line => line.includes('ECU 18 matches multiple tables')));
   assert.deepEqual(state.dids, { 12: '', 18: '', units: 'automatic' });
   assert.ok(state.ambiguous[12].includes('MEVD172Y') && state.ambiguous[12].includes('MEVD172'));
-  assert.deepEqual(state.ambiguous[18].sort(), ['GKEHY23', 'GS100A', 'GSB231', 'GSZFB1']);
+  assert.deepEqual(state.ambiguous[18].sort(),
+    ['GKEB23TU', 'GKEG3HY', 'GKEHY23', 'GS100A', 'GSB231', 'GSZFB1', 'GSZFBHY1']);
   await detect(remote, 9);
   assert.deepEqual(await remote.readChannels(), selected);
   assert.deepEqual(await app.status(app.remote(new FakeHeadUnit(root)), quiet), state);
