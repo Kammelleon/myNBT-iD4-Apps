@@ -18,7 +18,6 @@ struct Question {
     static Question data(Unit unit, unsigned id);
     static Question set(Unit unit, unsigned id, uint8_t value);
     static Question live(uint8_t pid);
-    static Question faults(Unit unit);
     bool writes() const { return uds[0] == 0x2E; }
 };
 

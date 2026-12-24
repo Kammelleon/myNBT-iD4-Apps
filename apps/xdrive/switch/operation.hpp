@@ -18,7 +18,7 @@ public:
     Operation(Tunnel& tunnel, bool on, uint64_t until_ms);
     // done, already, unconfirmed, refused-XX, blocked-<reason>, cancelled, late, unsupported, no-answer
     std::string run();
-    // for the log only: torque, service state, actuator and the stored faults
+    // for the log only: torque, service state and actuator
     void inspect();
 
 private:

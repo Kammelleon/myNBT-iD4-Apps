@@ -122,8 +122,7 @@ std::string Operation::run() {
 
 void Operation::inspect() {
     const Question extra[] = {Question::data(transfer_case, torque_id), Question::data(transfer_case, service_id),
-                              Question::data(transfer_case, actuator_id), Question::faults(stability),
-                              Question::faults(transfer_case)};
+                              Question::data(transfer_case, actuator_id)};
     for (unsigned i = 0; i < sizeof extra / sizeof extra[0]; ++i)
         if (ask(extra[i], now_ms() + Tunnel::answer_ms).state == broken) return;
 }

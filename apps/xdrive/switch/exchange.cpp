@@ -31,11 +31,6 @@ Question Question::live(uint8_t pid) {
     return q;
 }
 
-Question Question::faults(Unit unit) {
-    const Question q = {uint8_t(unit), 3, 2, {0x19, 0x02, 0xFF, 0}};
-    return q;
-}
-
 most::Msg frame(const Question& q, unsigned target) {
     most::Msg m = most::Msg();
     m.dst = target;
