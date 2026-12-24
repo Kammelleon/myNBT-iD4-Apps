@@ -159,12 +159,13 @@ function renderConnection() {
   byId('back-to-start').hidden = start || connected;
   byId('address-field').hidden = byId('endpoint-fields').hidden = byId('ssh-check').hidden = !manual;
   byId('ssh-closed').hidden = !view.askToOpen;
-  byId('ssh-open').hidden = !view.forceClose;
   byId('password-field').hidden = !view.login;
   byId('connect').hidden = !view.login && !connected;
   byId('connect').textContent = connected ? 'Disconnect' : 'Connect';
   byId('connect').classList.toggle('primary', !connected);
-  byId('additional-options').hidden = !view.close;
+  byId('additional-options').hidden = !view.close && !view.forceClose;
+  byId('ssh-restore').hidden = !view.close;
+  byId('ssh-force-close').hidden = !view.forceClose;
 
   for (const id of ['auto-connect', 'manual', 'back-to-start', 'ssh-check', 'connect']) byId(id).disabled = busy;
   byId('adapter').disabled = busy || connected;

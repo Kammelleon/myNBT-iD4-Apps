@@ -66,11 +66,6 @@
           <span>Open SSH on the unit before you can connect.</span>
           <button type="button" class="info" id="ssh-unlock">Open SSH</button>
         </div>
-        <div class="ssh-closed" id="ssh-open" hidden>
-          <strong>SSH is open</strong>
-          <span>This PC has no saved original state for this unit. You can force it back to locked.</span>
-          <button type="button" class="danger" id="ssh-force-close" data-tip="Forces SSH off to the standard locked state (debug off, port 22 refused) on a unit opened by another tool. You confirm in a separate window. There is no saved state to restore, so this cannot undo another tool's changes.">Close SSH without a saved state…</button>
-        </div>
         <label id="password-field" hidden>
           <span class="label">SSH password <span class="hint" tabindex="0" aria-label="About the password" data-tip="Your SSH password. The Manager clears it after each login attempt and when you change the address, port, user or adapter."></span></span>
           <input id="password" name="password" type="password" autocomplete="off">
@@ -80,7 +75,8 @@
         <button type="button" class="danger" id="restart" hidden>Restart NBT</button>
         <details class="drawer" id="additional-options" hidden>
           <summary>Additional options</summary>
-          <button type="button" class="danger" id="ssh-restore" data-tip="Closes SSH on the head unit and restores it to locked. Not the same as Disconnect, which only ends this app's connection.">Close SSH</button>
+          <button type="button" class="danger" id="ssh-restore" hidden data-tip="Closes SSH on the head unit and restores it to locked. Not the same as Disconnect, which only ends this app's connection.">Close SSH</button>
+          <button type="button" class="danger" id="ssh-force-close" hidden data-tip="Forces SSH off to the standard locked state (debug off, port 22 refused) on a unit opened by another tool. You confirm in a separate window. There is no saved state to restore, so this cannot undo another tool's changes.">Close SSH</button>
         </details>
       </form>
       <details class="drawer" id="units-drawer" hidden>

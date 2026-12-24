@@ -29,9 +29,9 @@
     [/^The unit accepted the open sequence but SSH was not confirmed/, () => ['SSH is not confirmed yet',
       'It may still be starting. Wait a moment, then check the unit again.']],
     [/^(The close attempt could not be verified|A previous close of this unit was never confirmed)/, () =>
-      ['SSH may still be open', 'Closing was not confirmed. Check the unit again. If it is unlocked, connect and close SSH again.']],
+      ['SSH may still be open', 'Closing was not confirmed. Check the unit again. If it is still unlocked, the NBT may need a restart. Connect again and use Restart NBT in the Manager.']],
     [/^The forced close could not be confirmed/, () => ['SSH may still be open',
-      'The close was not confirmed. Run Check SSH again before trusting it; if it is still open, close it once more.']],
+      'The close was not confirmed. Run Check SSH again. If it is still unlocked, the NBT may need a restart. Connect again and use Restart NBT in the Manager.']],
     [/^This SSH check has expired/, () => ['Run Check SSH again', 'The check that offered this close is no longer current.']],
     [/^Could not confirm this unit has no saved state/, () => ['Run Check SSH again',
       'Run Check SSH again. If Close SSH appears after connecting, use it to restore the saved state.']],

@@ -286,7 +286,8 @@
         screen = 'start';
         ui.notice('SSH is closed', 'good', result.alreadyClosed
           ? 'The unit was already locked; nothing was sent.'
-          : 'The unit is forced to the standard locked state (debug off, port 22 refused).');
+          : 'The unit is forced to the standard locked state (debug off, port 22 refused). ' +
+            'If it ever shows unlocked again, connect and use Restart NBT in the Manager.');
       });
     }
 

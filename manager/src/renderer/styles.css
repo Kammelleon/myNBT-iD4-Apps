@@ -489,8 +489,8 @@ button.danger { color: var(--bad); border-color: #e7b4b0; }
 button.danger:not(:disabled):hover { background: var(--bad-bg); border-color: var(--bad); }
 button.info { color: var(--accent); border-color: #a9c7ec; }
 button.info:not(:disabled):hover { background: var(--info-bg); border-color: var(--accent); }
-#restart, #ssh-restore { background: #fff; border-color: var(--bad); display: block; width: 100%; }
-#restart:not(:disabled):hover, #ssh-restore:not(:disabled):hover { background: var(--bad-bg); }
+#restart, #ssh-restore, #ssh-force-close { background: #fff; border-color: var(--bad); display: block; width: 100%; }
+#restart:not(:disabled):hover, #ssh-restore:not(:disabled):hover, #ssh-force-close:not(:disabled):hover { background: var(--bad-bg); }
 .restarted { margin-top: 10px; font-weight: 400; }
 .units { margin: 10px 0 0; padding: 0; list-style: none; font-size: 13px; }
 .units li { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; }
