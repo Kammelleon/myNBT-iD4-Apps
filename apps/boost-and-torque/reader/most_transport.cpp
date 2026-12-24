@@ -84,23 +84,25 @@ void Transport::sendOne() {
     most::Msg msg;
     {
         Guard guard(lock_);
-        while (!queued_) pthread_cond_wait(&wake_, &lock_);
+        while (!queued_ && !flight_.ahead()) pthread_cond_wait(&wake_, &lock_);
+        const bool more = flight_.ahead();
         queued_ = false;
         msg.dst = target_; msg.src = 0; msg.fblock = kBlock; msg.inst = kInstance; msg.fkt = kFunction;
         msg.opType = 0; msg.txType = 0; msg.varTag = 1; msg.varVal = 0; msg.hdrTag = 0xFFFFu;
-        msg.data = request(ecu_, did_);
-        if (stop || stopRequested() || failure_.status != kWaiting) return;
-        if (period_ms_ && readWantPeriod(override_ms_) != period_ms_) {
+        if (stop || stopRequested() || failure_.status != kWaiting) return flight_.abandon();
+        if (!more && period_ms_ && readWantPeriod(override_ms_) != period_ms_) {
             failure_ = Reply(kNoWant);
             return;
         }
         const long long now_ms = nowMs();
         if (stop || lost_ || now_ms < 0 || !target_ || most_.state() != most::kUp ||
-            now_ms >= queued_ms_ + kAnswerMs || !flight_.begin(target_, ecu_, did_, now_ms)) {
+            (!more && now_ms >= queued_ms_ + kAnswerMs) ||
+            !(more ? flight_.resume(now_ms) : flight_.begin(target_, ecu_, did_, now_ms))) {
             failure_ = Reply(kLink);
-            return;
+            return flight_.abandon();
         }
-        sent_ms_ = now_ms;
+        msg.data = flight_.request();
+        if (!more) sent_ms_ = now_ms;
         sending_ = true;
     }
     // DSI sends synchronously with no vendor timeout. The main thread owns the deadline and cleanup.

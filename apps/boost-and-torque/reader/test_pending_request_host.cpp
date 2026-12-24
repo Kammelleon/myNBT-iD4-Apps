@@ -102,8 +102,8 @@ void testRefusals() {
     implausible.begin(0x120, kEngine, kAmbient, 0);
     receive(implausible, "F06371010F0B1200056242010001", 10);
     check(implausible.poll(10).status == kImplausible, "implausible ambient");
-    check(!plausible(kLive, 2559) && plausible(kLive, 2560) && plausible(kLive, 44800) &&
-          !plausible(kLive, 44801), "exact live plausibility boundaries");
+    check(!plausible(kLive, 2559) && plausible(kLive, 2560) && plausible(kLive, 57600) &&
+          !plausible(kLive, 57601), "exact live plausibility boundaries");
 }
 
 void testReplyIdentity() {

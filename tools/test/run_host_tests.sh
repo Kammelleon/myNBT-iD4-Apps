@@ -33,6 +33,9 @@ done
 g++ -std=c++11 $F -I"$ROOT/platform/most-dsi" -pthread -Wl,--wrap=clock_gettime "$P/reader/test_most_transport_host.cpp" \
     "$P/reader/most_transport.cpp" "$P/reader/most_transport_events.cpp" -o test_most_transport_host
 run test_most_transport_host
+g++ -std=c++11 $F -I"$ROOT/platform/most-dsi" -pthread "$P/reader/test_list_host.cpp" \
+    "$P/reader/most_transport.cpp" "$P/reader/most_transport_events.cpp" -o test_boost_list_host
+run test_boost_list_host
 gcc -std=gnu99 $F "$ROOT/platform/session-log/test_log_host.c" "$ROOT/platform/session-log/lines.c" -o test_log_host
 run test_log_host
 g++ -std=c++03 $F -pthread "$ROOT/platform/idrive/test_page_watch_host.cpp" -o test_page_watch_host -lrt

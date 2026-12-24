@@ -80,12 +80,14 @@ struct Samples {
     Samples() : seq(0), live_ms(0), ambient_ms(0), live(0), ambient(0) {}
 
     void accept(unsigned did, const Reply& reply) {
+        const bool boost = did == profile().live;
         ++seq;
-        if (did == profile().live) {
-            live = reply.raw;
+        if (boost || reply.pair) {
+            live = boost ? reply.raw : reply.other;
             live_ms = reply.at_ms;
-        } else {
-            ambient = reply.raw;
+        }
+        if (!boost || reply.pair) {
+            ambient = boost ? reply.other : reply.raw;
             ambient_ms = reply.at_ms;
         }
     }

@@ -15,7 +15,10 @@ int main() {
           p.ambient_scale == n55.ambient_scale && p.ecu == 0x12, "the MEVD17.2 line");
     check(parseProfile("1a 5000 1 5001 0.5", p) && p.ecu == 0x1A && p.live == 0x5000 && p.live_scale == kHpaUnit &&
           p.ambient_scale == kHpaUnit / 2, "another control unit");
-    const char* bad[] = {"", "12 4205 0.078125 4201", "12 4205 0.078125 4201 0.0390625 9", "12 4205 0 4201 0.1",
+    check(!p.listed && parseProfile("12 4841 0.15259 4CF0 0.030518 list\n", p) && p.listed && p.live == 0x4841,
+          "values that come through the list");
+    const char* bad[] = {"", "12 4841 0.15259 4CF0 list", "12 4841 0.15259 4CF0 0.030518 list 1",
+                         "12 4205 0.078125 4201", "12 4205 0.078125 4201 0.0390625 9", "12 4205 0 4201 0.1",
                          "12 4205 0.12345678 4201 0.1", "12 4205 101 4201 0.1", "12 4205 0.1 4205 0.1",
                          "0 4205 0.1 4201 0.1", "112 4205 0.1 4201 0.1", "12 x205 0.1 4201 0.1", "12 4205 -1 4201 0.1",
                          "12 4205 1. 4201 0.1", "12 0x42 0.1 4201 0.1", 0};

@@ -89,7 +89,7 @@ int once(Transport& tunnel, const Options& opts, FILE* out) {
                 if (did == profile().ambient || did == profile().live) samples.accept(did, reply);
                 break;
             }
-            if (reply.status != kWaiting) return reportFailure(did, reply);
+            if (reply.status != kWaiting) return endWith(did, reply, RAM3_BOOST_STOP);
             usleep(5000);
         }
     }

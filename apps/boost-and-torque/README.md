@@ -69,7 +69,8 @@ An interrupted trial disables the next start. Reinstalling resets the trial.
 ## Reader
 
 `nbt_boost` reads pre-throttle and ambient pressure from DME 0x12 using the selected table's DIDs. The only UDS
-service it sends is ReadDataByIdentifier (0x22), one request at a time.
+service it sends is ReadDataByIdentifier (0x22), one request at a time. A DDE7 diesel gives both pressures through its
+[temporary list](../../platform/diagnostic-list/README.md) instead.
 
 See the [reader guide](READER.md) for control unit settings, polling, RAM records and exit codes.
 

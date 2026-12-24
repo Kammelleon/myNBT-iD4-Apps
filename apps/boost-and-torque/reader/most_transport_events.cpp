@@ -67,6 +67,7 @@ void Transport::receive(const most::View& m, void* self) {
             trace.data = bytes;
         }
         if (!t.lost_) t.flight_.receive(m.op, m.src, m.data, m.len, now_ms, m.dst, m.hdrTag);
+        if (t.flight_.ahead()) pthread_cond_signal(&t.wake_);
     }
     if (t.frame_log_) printFrame(t.frame_log_, trace);
 }

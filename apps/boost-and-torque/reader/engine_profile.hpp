@@ -11,7 +11,8 @@ namespace boost {
 
 enum { kAmbient = 0x4201, kLive = 0x4205, kEngine = 0x12 };
 
-// a line "ECU LIVE_DID LIVE_SCALE AMBIENT_DID AMBIENT_SCALE", hex IDs and hPa per raw unit, written by the installer
+// a line "ECU LIVE_DID LIVE_SCALE AMBIENT_DID AMBIENT_SCALE", hex IDs and hPa per raw unit, written by the installer;
+// "list" at the end when the control unit gives both values only through its temporary list
 const char kProfilePath[] = "/var/opt/hmi/data/rw/Plugins/BoostAndTorque/dids";
 
 // pressures are kept in hPa times 10^7, so a scale has at most seven decimals
@@ -20,8 +21,10 @@ const long long kHpaUnit = 10000000LL;
 struct Profile {
     unsigned ecu, live, ambient;
     long long live_scale, ambient_scale;
+    bool listed;
 
-    Profile() : ecu(kEngine), live(kLive), ambient(kAmbient), live_scale(781250), ambient_scale(390625) {}
+    Profile() : ecu(kEngine), live(kLive), ambient(kAmbient), live_scale(781250), ambient_scale(390625),
+                listed(false) {}
 };
 
 inline Profile& profile() {
@@ -55,18 +58,20 @@ inline bool scale(const char* text, long long& out) {
 }
 
 inline bool parseProfile(const char* line, Profile& out) {
-    char copy[96], *fields[6];
+    char copy[96], *fields[6] = {0};
     if (strlen(line) >= sizeof copy) return false;
     strcpy(copy, line);
     unsigned count = 0;
     for (char* field = strtok(copy, " \t\r\n"); field; field = strtok(NULL, " \t\r\n")) {
-        if (count == 5) return false;
+        if (count == 6) return false;
         fields[count++] = field;
     }
     Profile parsed;
-    return count == 5 && hexId(fields[0], 0xFF, parsed.ecu) && hexId(fields[1], 0xFFFF, parsed.live) &&
-           scale(fields[2], parsed.live_scale) && hexId(fields[3], 0xFFFF, parsed.ambient) &&
-           scale(fields[4], parsed.ambient_scale) && parsed.live != parsed.ambient && (out = parsed, true);
+    parsed.listed = count == 6 && !strcmp(fields[5], "list");
+    if (count != (parsed.listed ? 6u : 5u) || !hexId(fields[0], 0xFF, parsed.ecu)) return false;
+    return hexId(fields[1], 0xFFFF, parsed.live) && scale(fields[2], parsed.live_scale) &&
+           hexId(fields[3], 0xFFFF, parsed.ambient) && scale(fields[4], parsed.ambient_scale) &&
+           parsed.live != parsed.ambient && (out = parsed, true);
 }
 
 inline bool loadProfile(const char* path) {

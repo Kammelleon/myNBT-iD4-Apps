@@ -1,78 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// continuous reads while the page wants them, and the failure report
+// continuous reads while the page wants them
 #ifndef APPS_BOOST_AND_TORQUE_READER_CONTINUOUS_READING_HPP
 #define APPS_BOOST_AND_TORQUE_READER_CONTINUOUS_READING_HPP
 
 #include "apps/boost-and-torque/reader/command_line.hpp"
-#include "apps/boost-and-torque/reader/ram_records.hpp"
 #include "apps/boost-and-torque/reader/most_transport.hpp"
+#include "apps/boost-and-torque/reader/reading_report.hpp"
 
 namespace boost {
-
-inline int reportFailure(unsigned did, const Reply& reply) {
-    char what[96], frame[64] = "";
-    int code = 5;
-    switch (reply.status) {
-        case kNegative: snprintf(what, sizeof what, "DME refused (NRC %02X)", reply.reason); break;
-        case kHeadUnit: snprintf(what, sizeof what, "head unit refused (NRC %02X)", reply.reason); break;
-        case kImplausible: snprintf(what, sizeof what, "implausible pressure (raw %04X)", reply.raw); break;
-        case kTimeout: snprintf(what, sizeof what, "diagnostic reply timed out"); break;
-        case kSendBlocked:
-            snprintf(what, sizeof what, "reply received, but the MOST send did not return");
-            code = 3;
-            break;
-        default: snprintf(what, sizeof what, "MOST link lost or send failed"); code = 3;
-    }
-    // the frame that ended the run, for failures that came from one
-    if (reply.status == kNegative || reply.status == kHeadUnit || reply.status == kImplausible)
-        snprintf(frame, sizeof frame, " sender=%04X dst=%04X hdrTag=%08X", reply.sender, reply.dst, reply.tag);
-    char line[192];
-    if (did) snprintf(line, sizeof line, "nbt_boost: DID %04X: %s%s\n", did, what, frame);
-    else snprintf(line, sizeof line, "nbt_boost: %s%s\n", what, frame);
-    fputs(line, stderr);
-    return code;
-}
-
-struct Stats {
-    unsigned requests, replies;
-    long long min_ms, sum_ms, max_ms;
-
-    Stats() : requests(0), replies(0), min_ms(0), sum_ms(0), max_ms(0) {}
-
-    void accept(const Reply& reply) {
-        const long long ms = reply.took_ms;
-        if (!replies || ms < min_ms) min_ms = ms;
-        if (ms > max_ms) max_ms = ms;
-        ++replies;
-        sum_ms += ms;
-    }
-
-    void print(unsigned long long skipped, unsigned period_ms) const {
-        if (logRoom()) fprintf(stderr,
-                "nbt_boost: requests=%u replies=%u min/avg/max_ms=%lld/%lld/%lld skipped_slots=%llu period=%u\n",
-                requests, replies, min_ms, replies ? sum_ms / replies : 0, max_ms, skipped, period_ms);
-    }
-};
-
-// one statistics line every ten seconds, only after a request
-class Report {
-public:
-    explicit Report(long long start_ms) : due_ms_(start_ms + 10000), skips_(0) {}
-
-    void tick(long long now_ms, const Schedule& schedule) {
-        if (now_ms < due_ms_) return;
-        if (stats.requests) stats.print(schedule.skipped() - skips_, schedule.period());
-        skips_ = schedule.skipped();
-        stats = Stats();
-        due_ms_ += ((now_ms - due_ms_) / 10000 + 1) * 10000;
-    }
-
-    Stats stats;
-
-private:
-    long long due_ms_;
-    unsigned long long skips_;
-};
 
 class Want {
 public:
@@ -93,6 +28,21 @@ public:
     unsigned period_ms;
     long long refresh_ms;
 };
+
+// An unanswered list can still answer, so the lock is kept while it may meet the next program's request.
+inline void outlastAnswer(const char* stop_path) {
+    const long long until_ms = nowMs() + kPendingMs;
+    for (long long now_ms = nowMs(); now_ms >= 0 && now_ms < until_ms; now_ms = nowMs()) {
+        if (stop || stopRequested(stop_path)) return;
+        usleep(50000);
+    }
+}
+
+inline int endWith(unsigned did, const Reply& reply, const char* stop_path) {
+    const int code = reportFailure(did, reply);
+    if (reply.status == kTimeout && reply.step) outlastAnswer(stop_path);
+    return code;
+}
 
 inline int continuous(Transport& tunnel, const Options& opts, long long start_ms,
                       const char* stop_path = RAM3_BOOST_STOP) {
@@ -116,13 +66,13 @@ inline int continuous(Transport& tunnel, const Options& opts, long long start_ms
             }
             if (x.reply.status == kValue) {
                 schedule.returned(did, x.returned_ms);
-                report.stats.accept(x.reply);
+                report.accept(did, x.reply);
                 samples.accept(did, x.reply);
                 if (!samples.publish()) return 6;
             } else if (x.reply.status == kNoWant) {
                 want.invalidate();
             } else if (x.reply.status != kWaiting) {
-                return reportFailure(did, x.reply);
+                return endWith(did, x.reply, stop_path);
             }
             if (x.reply.status != kWaiting) did = 0;
         }

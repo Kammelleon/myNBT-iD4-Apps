@@ -4,6 +4,7 @@
 #define APPS_BOOST_AND_TORQUE_READER_BOOST_DIAGNOSTICS_HPP
 
 #include "apps/boost-and-torque/reader/engine_profile.hpp"
+#include "platform/diagnostic-list/diagnostic-list.hpp"
 #include <stddef.h>
 #include <stdint.h>
 #include <vector>
@@ -15,12 +16,14 @@ enum Status { kWaiting, kValue, kPending, kNegative, kHeadUnit, kImplausible, kT
 struct Reply {
     Status status;
     unsigned sender, target, op, ecu, raw, reason, dst, tag;
+    unsigned step, other;  // of a temporary list: how far it came, and the value read along with raw
+    bool pair;
     unsigned char header[2], uds[5];
     long long at_ms, took_ms;
 
     explicit Reply(Status status = kWaiting)
         : status(status), sender(0), target(0), op(0), ecu(0), raw(0), reason(0), dst(0), tag(0),
-          header(), uds(), at_ms(0), took_ms(0) {}
+          step(0), other(0), pair(false), header(), uds(), at_ms(0), took_ms(0) {}
 };
 
 inline std::vector<uint8_t> request(uint8_t ecu, uint16_t did) {
@@ -34,7 +37,7 @@ inline unsigned be16(const uint8_t* p) { return (p[0] << 8) | p[1]; }
 inline bool plausible(unsigned did, unsigned raw) {
     const long long hpa = pressure(did, raw);
     if (did == profile().ambient) return hpa >= 500 * kHpaUnit && hpa <= 1100 * kHpaUnit;
-    if (did == profile().live) return hpa >= 200 * kHpaUnit && hpa <= 3500 * kHpaUnit;
+    if (did == profile().live) return hpa >= 200 * kHpaUnit && hpa <= 4500 * kHpaUnit;
     return true;
 }
 
@@ -42,8 +45,8 @@ inline int millibar(unsigned live, unsigned ambient) {
     return (int)((pressure(profile().live, live) - pressure(profile().ambient, ambient)) / kHpaUnit);
 }
 
-inline Reply decode(unsigned op, unsigned sender, unsigned target, const uint8_t* p, size_t len,
-                    unsigned ecu, unsigned did) {
+// the head unit's part of a reply; kValue means that the control unit's answer follows from byte 9 on
+inline Reply unwrap(unsigned op, unsigned sender, unsigned target, const uint8_t* p, size_t len, unsigned ecu) {
     if (!target || sender != target || op != 0xC || !p || len < 5 || be16(p) != 0xF063) return Reply();
     Reply reply;
     reply.sender = sender;
@@ -57,10 +60,18 @@ inline Reply decode(unsigned op, unsigned sender, unsigned target, const uint8_t
         return reply;
     }
     if (len < 9 || p[2] != 0x71 || p[3] != 1 || be16(p + 4) != 0x0F0B || p[6] != ecu) return Reply();
-    const unsigned n = be16(p + 7);
-    if (len - 9 != n) return Reply();
-    const uint8_t* uds = p + 9;
+    if (len - 9 != be16(p + 7)) return Reply();
     reply.ecu = p[6];
+    reply.status = kValue;
+    return reply;
+}
+
+inline Reply decode(unsigned op, unsigned sender, unsigned target, const uint8_t* p, size_t len,
+                    unsigned ecu, unsigned did) {
+    Reply reply = unwrap(op, sender, target, p, len, ecu);
+    if (reply.status != kValue) return reply;
+    const uint8_t* uds = p + 9;
+    const unsigned n = len - 9;
     if (n == 3 && uds[0] == 0x7F && uds[1] == 0x22) {
         reply.status = uds[2] == 0x78 ? kPending : kNegative;
         reply.reason = uds[2];
