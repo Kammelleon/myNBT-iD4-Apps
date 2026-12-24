@@ -65,10 +65,27 @@ test('names known units, keeps unknown indexes and tells silent units from refus
   assert.equal(commands.at(-1), "rm -f '/fs/ram3/ecu-identify' '/fs/ram3/ecu-identify.tmp'");
 });
 
+test('a missing downstream reply leaves only that unit unanswered and starts fresh readers', async t => {
+  const { session, commands } = headUnit({
+    0: [0, record(0, 0x0F1910)], 1: [0, record(1, 0x0F14B0)], 2: [10, ''],
+    3: [0, record(3, 0x0F1BD0)], 4: [0, record(4, 0x0F1650)],
+  });
+  const lines = [];
+  const { units, stopped } = await identify(session, await binary(t), line => lines.push(line));
+  assert.equal(stopped, undefined);
+  assert.deepEqual(units.map(unit => unit.table), ['MEVD172Y', 'GSB231', undefined, 'DSC_10', 'ICM_25']);
+  assert.equal(units[2].status, 'none');
+  assert.ok(lines.includes('Transfer case: no answer'));
+  assert.equal(lines.at(-1), 'Detection finished: known 4, unknown 0, refused 0, no answer 1, not read 0.');
+  const reads = commands.filter(command => command.includes('--once'));
+  assert.deepEqual(reads.map(command => command.split(' ').at(-1)), ['1', '2', '4', '8', '16']);
+});
+
 test('stops when another reader holds the tunnel, keeps what it read and still removes the program', async t => {
   const { session, commands } = headUnit({ 0: [7, ''] });
   const locked = await identify(session, await binary(t), () => {});
   assert.match(locked.stopped, /gauge page is reading/);
+  assert.equal(commands.filter(c => c.includes('--once')).length, 1);
   assert.deepEqual(locked.units.map(unit => unit.status), ['skipped', 'skipped', 'skipped', 'skipped', 'skipped']);
   assert.equal(commands.at(-1), "rm -f '/fs/ram3/ecu-identify' '/fs/ram3/ecu-identify.tmp'");
   for (const [answer, error] of [[[3, ''], /exit 3/], [[5, ''], /exit 5/], [[9, ''], /exit 9/], [[0, 'MOST noise'], /unreadable/]]) {

@@ -81,6 +81,9 @@ conversion, plausibility and expiry. The page suppresses refused channels for th
 | 6 | Local I/O or clock error |
 | 7 | Reader lock unavailable |
 
+| 8 | One-shot read timed out |
+| 9 | Head unit refused the one-shot read |
+| 10 | Head unit reported no downstream response to the one-shot read (NRC 0x25) |
 The first accepted sample per DID is logged once per process with DID, payload width, raw number,
 ECU and response time. Failures report the exit status and, where available, the DID,
 failure category and negative response code. No complete frames or vehicle identifiers are logged.

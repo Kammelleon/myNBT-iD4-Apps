@@ -22,15 +22,10 @@ bool emit(int out, const Samples& samples) {
 
 // a reply that never came may still arrive: keep the lock so it cannot reach the next reader
 Status failed(Status status, const Event& event) {
-    if (event.error && !strcmp(event.error, "timeout")) {
-        hold(kPendingMs);
-        return kSilent;
-    }
-    if (event.error && !strcmp(event.error, "hu-nrc")) {
-        hold(kGapMs + 1);
-        return kHeadUnitRefused;
-    }
-    return status;
+    const Status code = onceFailure(status, event);
+    if (code == kSilent) hold(kPendingMs);
+    if (code == kHeadUnitRefused || code == kSubnetNoResponse) hold(kGapMs + 1);
+    return code;
 }
 
 Status exchange(Transport& tunnel, unsigned mask, int out, const volatile sig_atomic_t* stop) {

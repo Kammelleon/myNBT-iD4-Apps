@@ -14,7 +14,8 @@ const EMPTY = Buffer.alloc(0);
 // reader exit codes: 7 another reader holds the tunnel, 8 no reply in time; any other failure, the head unit's
 // own refusal (9) included, leaves the tunnel in an unknown state, so the scan stops
 const LOCKED = 7;
-const NO_ANSWER = [8];
+const SILENT = 8;
+const SUBNET_NO_RESPONSE = 10;
 const DETAIL_LINES = 60;
 
 // "S3 <refused> <time> <raw> ..." with one pair per channel
@@ -60,7 +61,7 @@ function tally(units) {
 function stopReason(code, reading) {
   if (code === LOCKED) return 'A gauge page is reading the car right now. Close it in iDrive and try again.';
   if (code === 0 && !reading) return 'The control unit reader gave an unreadable answer.';
-  if (code !== 0 && !NO_ANSWER.includes(code)) {
+  if (code !== 0 && code !== SILENT && code !== SUBNET_NO_RESPONSE) {
     return 'The car\'s diagnostic link did not answer clearly (exit ' + code + '). Detection stopped.';
   }
   return null;

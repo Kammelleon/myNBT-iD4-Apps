@@ -12,6 +12,7 @@ inline const char* nrcName(unsigned nrc) {
         case 0x13: return "invalid_length_or_format";
         case 0x21: return "busy_repeat_request";
         case 0x22: return "conditions_not_correct";
+        case 0x25: return "noResponseFromSubnetComponent";
         case 0x31: return "request_out_of_range";
         case 0x33: return "security_access_denied";
         case 0x78: return "response_pending";
@@ -30,6 +31,7 @@ inline const char* statusName(int status) {
         case 7: return "locked";
         case 8: return "silent";
         case 9: return "head_unit_refused";
+        case 10: return "subnet_no_response";
         default: return "unknown";
     }
 }

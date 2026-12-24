@@ -25,6 +25,13 @@ inline bool complete(const Samples& samples, unsigned mask) {
     return true;
 }
 
+inline Status onceFailure(Status status, const Event& event) {
+    if (status != kExchange || !event.error) return status;
+    if (!strcmp(event.error, "timeout")) return kSilent;
+    if (!strcmp(event.error, "hu-nrc")) return event.nrc == 0x25 ? kSubnetNoResponse : kHeadUnitRefused;
+    return status;
+}
+
 // reads the mask once and writes one record to out; holds the lock past the last exchange
 Status readOnce(Transport& tunnel, unsigned mask, int out, const volatile sig_atomic_t* stop);
 

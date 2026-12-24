@@ -93,6 +93,7 @@ public:
             case kPending: deadline_ms_ = started_ms_ + kPendingMs; return;
             case kRefused:
                 event_.nrc = sample_.nrc;
+                event_.elapsed_ms = now_ms - started_ms_;
                 if (size == 5 || !sample_.nrc) { fail(kExchange, size == 5 ? "hu-nrc" : "bad-reply"); return; }
                 received_ = true;
                 event_.error = "ecu-nrc";

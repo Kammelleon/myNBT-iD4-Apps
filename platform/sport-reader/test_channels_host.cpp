@@ -96,6 +96,27 @@ static void oneShot() {
     assert(complete(s, 5) && !complete(s, 7));
 }
 
+static void oneShotFailures() {
+    Session s;
+    assert(s.queue(1, 1000) && s.begin(1, 1000));
+    s.sent(true, 1001);
+    Session refused(s), silent(s), inner(s);
+    uint8_t outer[] = {0xF0, 0x63, 0x7F, 0x31, 0x25};
+    s.receive(outer, sizeof outer, 1500);
+    assert(s.status() == kExchange && s.unanswered() && !s.queue(1, 9000));
+    assert(onceFailure(s.status(), s.event()) == 10 && s.event().elapsed_ms == 500);
+    assert(!strcmp(nrcName(s.event().nrc), "noResponseFromSubnetComponent"));
+    assert(!strcmp(statusName(kSubnetNoResponse), "subnet_no_response"));
+    outer[4] = 0x31;
+    refused.receive(outer, sizeof outer, 1500);
+    assert(refused.unanswered() && onceFailure(refused.status(), refused.event()) == 9);
+    assert(!silent.check(3000) && onceFailure(silent.status(), silent.event()) == 8);
+    const uint8_t ecu[] = {0xF0, 0x63, 0x71, 1, 0x0F, 0x0B, 0x12, 0, 3, 0x7F, 0x22, 0x25};
+    inner.receive(ecu, sizeof ecu, 1500);
+    Samples out;
+    assert(inner.take(out, 1501) && inner.status() == kOk && out.refused == 1);
+}
+
 static void channelFile() {
     ChannelScale s[3];
     assert(parseChannels("12 4205 2 0.078125 1 0 0\n-\r\n18 DA12 2 1 1 -48 1\n", s, 3));
@@ -117,5 +138,6 @@ int main() {
     exchange();
     anyWidth();
     oneShot();
+    oneShotFailures();
     puts("Sport mixed ECU channels passed");
 }

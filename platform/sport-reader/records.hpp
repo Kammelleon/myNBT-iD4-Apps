@@ -10,9 +10,8 @@
 
 namespace sport {
 
-// kSilent and kHeadUnitRefused end a one-shot read whose control unit gave no answer
 enum Status { kOk = 0, kUsage = 2, kLink = 3, kRegistry = 4, kExchange = 5, kLocal = 6, kLocked = 7, kSilent = 8,
-              kHeadUnitRefused = 9 };
+              kHeadUnitRefused = 9, kSubnetNoResponse = 10 };
 enum { kGapMs = 250, kReplyMs = 2000, kPendingMs = 5000 };
 
 struct Event {
