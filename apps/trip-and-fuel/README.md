@@ -4,9 +4,8 @@
 # Trip and Fuel for NBT Classic
 
 Open **Vehicle information > Trip and Fuel**. Press the flag (not in Classic) to request fresh readings or Back to return.
-The page uses CDS on any engine. When CDS gives no road speed, its copy of the standard reader asks the engine
-control unit, with the tables chosen in Apps Manager.
-The trip distance is not in CDS, so a second program, `nbt_trip`, asks the instrument cluster for it.
+The page reads road speed and fuel data from CDS on any engine. Choose **Units** in Apps Manager.
+The `nbt_trip` program asks the instrument cluster for the trip distance.
 
 ## Readings
 

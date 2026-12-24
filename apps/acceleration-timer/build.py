@@ -1,10 +1,9 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# build the Acceleration page and this app's copy of the QNX reader
+# build the Acceleration page
 import argparse
 import os
 from pathlib import Path
 import shutil
-import subprocess
 import sys
 import tempfile
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
@@ -20,7 +19,7 @@ import styles
 from idrive_page import write_texts, build_images, build_library, write_symbols
 from session_log import build_session_log
 
-PROGRAMS = ("nbt_sport", "nbt_log")
+PROGRAMS = ("nbt_log",)
 
 
 def page(args, stage):
@@ -41,6 +40,7 @@ def page(args, stage):
 def package(stage, folder):
     payload = folder / "payload"
     payload.mkdir(exist_ok=True)
+    (payload / "nbt_sport").unlink(missing_ok=True)
     with ZipFile(folder / f"{NAME}.zip", "w") as archive:
         for path in sorted(stage.iterdir()):
             if path.name != "symbols.txt":
@@ -64,12 +64,9 @@ def main():
     folder = OUT / styles.folder(HERE, args.style)
     folder.mkdir(exist_ok=True, parents=True)
     os.environ["TMP"] = os.environ["TEMP"] = str(folder)
-    reader = [ROOT / "platform/sport-reader/build.py", "--files", HERE / "reader/files.cpp", "--out", OUT / "reader"]
-    subprocess.run([sys.executable, "-B", *reader], cwd=ROOT, check=True)
     with tempfile.TemporaryDirectory(dir=folder) as temp:
         stage = Path(temp)
         page(args, stage)
-        shutil.copyfile(OUT / "reader/nbt_sport", stage / "nbt_sport")
         build_session_log(stage / "nbt_log")
         package(stage, folder)
     print(folder / f"{NAME}.zip")

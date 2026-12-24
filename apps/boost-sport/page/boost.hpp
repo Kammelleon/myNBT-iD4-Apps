@@ -13,7 +13,6 @@ namespace sport_page {
 class Boost : public StyledScreen<Models> {
 public:
     Boost() : units_(units::metric_units()) { scales_.select(8000, 700); }
-    bool dmeFallback() const { return true; }
     void select(const SportData& data, unsigned* ids) {
         Models target;
         target.select(data, scales_, units_);

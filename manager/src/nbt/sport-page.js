@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// files, payload checks and the scoped remote of an app with a Sport page and its own nbt_sport copy
+// files, payload checks and the scoped remote of an app with a Sport page and optional diagnostic reader
 const { STYLE, parseStyle, prepareStyle } = require('./style-choice');
 const { InstallError } = require('./errors');
 const { dynamicSymbols } = require('./elf-symbols');
@@ -17,13 +17,17 @@ const READER = 'nbt_sport';
 // an interrupted display trial matters only until the first sustained visit
 const PROOFS = ['proven', 'displayed', 'active'].flatMap(name => [name, name + '.tmp']);
 
-// prefix names the app's files in /fs/ram3, which its reader copy carries as strings
+// prefix names the app's files in /fs/ram3
 // channels: the app reads a channels file written from the chosen control unit tables
 // programs: further programs of the app -> the strings each must contain
-function sportPaths(name, prefix, { settings = [], obsolete = [], channels = false, programs = {} } = {}) {
-  const helpers = [READER, ...Object.keys(programs)];
+function sportPaths(name, prefix, options = {}) {
+  const { settings = [], obsolete = [], reader = true, channels = false, programs = {} } = options;
+  const helpers = Object.keys(programs);
+  if (reader) helpers.unshift(READER);
   const page = pagePaths(name, prefix, { programs: helpers, settings });
-  if (channels) {
+  if (!reader) {
+    for (const file of [READER, CHANNELS, TABLES]) page.OBSOLETE.push(file, file + '.tmp');
+  } else if (channels) {
     page.WRITABLE.push(CHANNELS, TABLES);
     page.MANAGED.push(CHANNELS, CHANNELS + '.tmp', TABLES, TABLES + '.tmp');
   }
@@ -34,7 +38,7 @@ function sportPaths(name, prefix, { settings = [], obsolete = [], channels = fal
   page.FLAGS.push('proven', 'active', 'displayed');
   page.MANAGED.push(...PROOFS);
   const PAYLOAD = [...page.FILES.filter(file => file !== page.MANIFEST), ...helpers, LOGGER, ...settings, page.MANIFEST];
-  return { ...page, PAYLOAD, PROOFS, PREFIX: prefix, READER, PROGRAMS: programs };
+  return { ...page, PAYLOAD, PROOFS, PREFIX: prefix, READER: reader ? READER : null, PROGRAMS: programs };
 }
 
 // validateIdentity refuses files of another app under this app's names and tells which look they are
@@ -46,9 +50,13 @@ function validateSportPayload(paths, files, providers, validateIdentity) {
     }
   }
   const libraries = ['libc.so.3', 'libcpp.so.4', 'libm.so.2'];
-  const helpers = { [READER]: { libraries, imports: ['dlsym', 'clock_gettime', 'fcntl'],
-    marks: [paths.PREFIX + '-want\0', paths.PREFIX + '-did\0'] },
-  [LOGGER]: { libraries: ['libc.so.3'], imports: ['shm_open', 'statvfs'], marks: ['session-%d%s.log\0'] } };
+  const helpers = {
+    [LOGGER]: { libraries: ['libc.so.3'], imports: ['shm_open', 'statvfs'], marks: ['session-%d%s.log\0'] },
+  };
+  if (paths.READER) {
+    helpers[READER] = { libraries, imports: ['dlsym', 'clock_gettime', 'fcntl'],
+      marks: [paths.PREFIX + '-want\0', paths.PREFIX + '-did\0'] };
+  }
   for (const [name, marks] of Object.entries(paths.PROGRAMS)) {
     helpers[name] = { libraries, imports: ['dlsym', 'clock_gettime'], marks };
   }

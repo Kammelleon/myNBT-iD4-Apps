@@ -9,7 +9,7 @@ const { FakeHeadUnit } = require('#tools/fake-head-unit');
 const { elf } = require('#tools/fake-payload');
 const app = require('../descriptor');
 const { DIRECTORY, LIBRARY, LOGS, MANIFEST, PAYLOAD, SCALES, managedPath } = require('../paths');
-const { helper, logger, zip } = require('#tools/fake-sport');
+const { logger, zip } = require('#tools/fake-sport');
 const { validateScales } = require('../payload');
 const { stage } = require('../stage');
 const quiet = () => {};
@@ -36,7 +36,6 @@ async function setup(t) {
     for (let i = 0; i < count; ++i) images[(base+i) + '.png'] = Buffer.from('89504e470d0a1a0a', 'hex');
   }
   await fs.writeFile(join(root, IMAGES), zip(images));
-  await fs.writeFile(join(root, 'nbt_sport'), helper());
   await fs.writeFile(join(root, 'nbt_log'), logger());
   await fs.writeFile(join(root, SCALES), 'rpm=8000\nnm=600\n');
   await fs.writeFile(join(root, LIBRARY), library());
@@ -44,6 +43,7 @@ async function setup(t) {
   const target = join(root, 'staged');
   await fs.mkdir(target);
   await fs.writeFile(join(target, 'sport_panel'), 'old');
+  await fs.writeFile(join(target, 'nbt_sport'), 'old');
   await stage(root, target);
   assert.deepEqual((await fs.readdir(target)).sort(), [...PAYLOAD, 'symbols.txt'].sort());
   const { providers, files } = await app.loadPayload(target, true);
@@ -52,15 +52,15 @@ async function setup(t) {
   return { root, directory, unit, remote, install, files };
 }
 
-test('eight files, installed artwork, two executables and no reader launch', async t => {
+test('seven files, installed artwork and no diagnostic reader', async t => {
   const { directory, unit, install, files, remote } = await setup(t);
-  assert.equal(app.fileCount, 8);
+  assert.equal(app.fileCount, 7);
   assert.equal((await app.status(remote, quiet)).installed, false);
   await install();
   assert.deepEqual((await fs.readdir(directory)).sort(), [...PAYLOAD, 'armed'].sort());
   for (const name of PAYLOAD) assert.deepEqual(await fs.readFile(join(directory, name)), files[name]);
   assert.ok(unit.sent.some(c => c.startsWith("chmod 0644 '" + managedPath(SCALES) + ".tmp'")));
-  for (const name of [LIBRARY, 'nbt_sport']) {
+  for (const name of [LIBRARY, 'nbt_log']) {
     assert.ok(unit.sent.some(c => c.startsWith("chmod 0755 '" + managedPath(name) + ".tmp'")));
   }
   assert.ok(unit.sent.every(c => !/--once|LD_LIBRARY_PATH|boost-and-torque/.test(c)));
@@ -74,11 +74,11 @@ test('eight files, installed artwork, two executables and no reader launch', asy
 
 test('a replaced helper fails both staging and installation without sending commands', async t => {
   const { root, unit, install, files } = await setup(t);
-  files.nbt_sport = files[LIBRARY];
-  await fs.writeFile(join(root, 'nbt_sport'), files.nbt_sport);
-  await assert.rejects(stage(root, join(root, 'invalid')), /Invalid nbt_sport/);
-  await assert.rejects(install(), /Invalid nbt_sport/);
-  files.nbt_sport = helper();
+  files.nbt_log = files[LIBRARY];
+  await fs.writeFile(join(root, 'nbt_log'), files.nbt_log);
+  await assert.rejects(stage(root, join(root, 'invalid')), /Invalid nbt_log/);
+  await assert.rejects(install(), /Invalid nbt_log/);
+  files.nbt_log = logger();
   files[LIBRARY] = library(['wrong_import']);
   await assert.rejects(install(), /symbol map mismatch/);
   assert.deepEqual(unit.sent, []);

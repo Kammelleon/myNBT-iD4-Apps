@@ -10,7 +10,6 @@ namespace sport_page {
 class Runs : public StyledScreen<Timer> {
 public:
     Runs() : runs_() {}
-    bool dmeFallback() const { return true; }
     void select(const SportData& data, unsigned* ids) {
         Timer target;
         target.select(runs_, data);

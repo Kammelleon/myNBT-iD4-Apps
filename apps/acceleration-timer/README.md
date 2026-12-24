@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
-<!-- operation, timing accuracy, reader sharing and verification of the Acceleration page -->
+<!-- operation, timing accuracy and verification of the Acceleration page -->
 
 # Acceleration Timer for NBT Classic
 
@@ -39,8 +39,7 @@ Switching between km/h and mph clears the results.
 
 ## Timing and accuracy
 
-The timer uses monotonic CDS delivery timestamps, or the fallback reader's speed timestamps when the N55-only DME
-fallback is built in (it is off by default).
+The timer uses monotonic CDS delivery timestamps. Choose **Units** in Apps Manager.
 It interpolates each crossing between adjacent valid samples in integer milliseconds.
 The launch uses the last zero-speed sample as the lower crossing, so actual motion can
 begin anywhere between that sample and the first positive one. Last and best are stored in milliseconds, with
@@ -64,23 +63,13 @@ A missing or out-of-range reading (outside 0–350 km/h) also breaks the bracket
 of 4 km/h from the peak, a return to zero, two seconds without a higher speed, or a run beyond 120 seconds
 ends the attempt. The threshold for slowing is 4 mph in imperial mode.
 
-## Lifecycle, reader and isolation
+## Lifecycle and isolation
 
 * `libAccelerationTimer.so` loads as one Etch 217 plugin with one toolbar state. It uses the same
   [Sport page](../../platform/sport-page) as Performance: CDS subscriptions three seconds after the start at the
   earliest, a refresh every 150 ms while focused, the startup guard and the first-display proof. Its markers and
   files live in `/var/opt/hmi/data/rw/Plugins/AccelerationTimer`. The app creates no WAL window.
-* With the N55-only DME fallback built in (off by default), when CDS leaves a reading missing for 2.2 s, the page
-  starts its own copy of
-  [nbt_sport](../../platform/sport-reader/README.md) from its own folder. The copy reads its own want and reply
-  files (`/fs/ram3/acceleration-timer-*`) and takes the one reader lock that Performance's copy and Boost and
-  Torque's `nbt_boost` take too, so only one reader polls the MOST tunnel at a time. Only one page is on
-  screen, and a page withdraws its demand on focus loss. A reader still held by the page just left exits after ten
-  seconds without demand; the page retries its start up to six times per visit, 6.5 s apart, and keeps
-  using CDS in the meantime. The S3 record carries a refusal mask and four timestamped raw values.
-  The page scales speed and skips refused fields for this visit. Other reads continue.
-* Uninstalling Performance or Boost and Torque removes only their folders. This app keeps its own reader copy and
-  works when it is the only one installed.
+* Acceleration Timer runs independently of Performance and Boost and Torque. Its package has no diagnostic reader.
 
 ## Build and check from the repository root
 

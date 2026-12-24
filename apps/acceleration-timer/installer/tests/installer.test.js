@@ -54,7 +54,6 @@ async function setup(t, expected = 'basic') {
   await fs.writeFile(join(root, XML), '<pluginApps><pluginApp text="Acceleration">' + page +
     `<imageIdModel id="${model}" imageId="${image}"/></pluginApp></pluginApps>`);
   await fs.writeFile(join(root, IMAGES), imageArchive(expected));
-  await fs.writeFile(join(root, 'nbt_sport'), helper('acceleration-timer'));
   await fs.writeFile(join(root, 'nbt_log'), logger());
   await fs.writeFile(join(root, LIBRARY), library());
   await fs.writeFile(join(root, 'symbols.txt'), 'libAppFramework.A.so app_export\nlibCoreFramework.A.so core_export\n');
@@ -80,14 +79,14 @@ for (const { id } of [...require('../../app.json').styles, { id: 'classic' }]) {
   });
 }
 
-test('seven files in its own folder, its own reader copy and no reader launch', async t => {
+test('six files in its own folder without a diagnostic reader', async t => {
   const { directory, unit, install, files, remote } = await setup(t);
-  assert.equal(app.fileCount, 7);
+  assert.equal(app.fileCount, 6);
   assert.notEqual(DIRECTORY, PERFORMANCE);
   await install();
   assert.deepEqual((await fs.readdir(directory)).sort(), [...PAYLOAD, 'armed'].sort());
   for (const name of PAYLOAD) assert.deepEqual(await fs.readFile(join(directory, name)), files[name]);
-  assert.ok(unit.sent.some(c => c.startsWith("chmod 0755 '" + managedPath('nbt_sport') + ".tmp'")));
+  assert.ok(unit.sent.some(c => c.startsWith("chmod 0755 '" + managedPath('nbt_log') + ".tmp'")));
   assert.ok(unit.sent.every(c => !/--once|LD_LIBRARY_PATH|boost-sport|BoostSport/.test(c)));
   await assert.rejects(remote.run("rm -f '" + PERFORMANCE + "/nbt_sport'"), /outside/);
   await app.uninstall(remote, quiet);
@@ -112,7 +111,7 @@ test('Performance files and another app\'s reader are refused before any command
     files[name] = good[name];
   }
   files.nbt_sport = helper();
-  await assert.rejects(install(), /Invalid nbt_sport: wrong helper/);
+  await assert.rejects(install(), /Unexpected Sport payload files/);
   assert.deepEqual(unit.sent, []);
 });
 

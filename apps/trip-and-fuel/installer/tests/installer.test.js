@@ -53,7 +53,6 @@ async function setup(t, expected = 'basic') {
     '<imageIdModel id="31" imageId="55000"/><image id="131" model="31"></image>' +
     `<imageIdModel id="${model}" imageId="${image}"/></pluginApp></pluginApps>`);
   await fs.writeFile(join(root, IMAGES), imageArchive(expected));
-  await fs.writeFile(join(root, 'nbt_sport'), helper('trip-and-fuel'));
   await fs.writeFile(join(root, 'nbt_log'), logger());
   await fs.writeFile(join(root, 'nbt_trip'), helper('', DISTANCE));
   await fs.writeFile(join(root, LIBRARY), library());
@@ -80,14 +79,14 @@ for (const { id } of require('../../app.json').styles) {
   });
 }
 
-test('eight files in its own folder, its own two programs and no launch', async t => {
+test('seven files in its own folder with the trip program and logger', async t => {
   const { directory, unit, install, files, remote } = await setup(t);
-  assert.equal(app.fileCount, 8);
+  assert.equal(app.fileCount, 7);
   assert.notEqual(DIRECTORY, PERFORMANCE);
   await install();
   assert.deepEqual((await fs.readdir(directory)).sort(), [...PAYLOAD, 'armed'].sort());
   for (const name of PAYLOAD) assert.deepEqual(await fs.readFile(join(directory, name)), files[name]);
-  for (const name of ['nbt_sport', 'nbt_trip']) {
+  for (const name of ['nbt_log', 'nbt_trip']) {
     assert.ok(unit.sent.some(c => c.startsWith("chmod 0755 '" + managedPath(name) + ".tmp'")));
   }
   assert.ok(unit.sent.every(c => !/--once|LD_LIBRARY_PATH|boost-sport|BoostSport/.test(c)));
@@ -113,10 +112,7 @@ test('Performance files and another app\'s reader are refused before any command
     await assert.rejects(install(), /is not a Trip and Fuel file|is damaged/);
     files[name] = good[name];
   }
-  files.nbt_sport = helper();
-  await assert.rejects(install(), /Invalid nbt_sport: wrong helper/);
-  files.nbt_sport = good.nbt_sport;
-  files.nbt_trip = good.nbt_sport;
+  files.nbt_trip = helper();
   await assert.rejects(install(), /Invalid nbt_trip: wrong helper/);
   assert.deepEqual(unit.sent, []);
 });

@@ -74,7 +74,10 @@ function demoApp(app) {
       await wait(500);
       const state = installed(app.id);
       // the values the install would write, shown again by the next status
-      if (options?.dids && app.settingsFields) state.dids = { ...options.dids };
+      if (options?.dids && app.settingsFields) {
+        const keys = app.settingsFields.map(field => field.key);
+        state.dids = Object.fromEntries(keys.filter(key => key in options.dids).map(key => [key, options.dids[key]]));
+      }
       if (options?.style) state.style = options.style;
       const before = stateOf(app.id);
       return setState(app.id, app.releases ? intoSlot(state, options?.slot ?? 'a', version,

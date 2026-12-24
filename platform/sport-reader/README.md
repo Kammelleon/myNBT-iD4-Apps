@@ -3,9 +3,10 @@
 
 # Sport reader
 
-Each app with a Sport page installs its own copy of `nbt_sport` in its own folder. The copy is built with the app's
-`reader/files.cpp`, which names the app's own want and reply files in `/fs/ram3` and the one lock that every reader
-uses. The page launches its copy without arguments on demand from its screen or the optional DME fallback.
+Sport apps that use diagnostics install a private copy of `nbt_sport`. Performance, Acceleration Timer and
+Trip and Fuel omit it. Each copy is built with the app's `reader/files.cpp`, which names its want and reply
+files in `/fs/ram3` and the shared reader lock. The page launches its copy without arguments on demand from
+its screen or the optional DME fallback.
 It takes the same nonblocking process lock as `nbt_boost`. Only one reader can hold the lock, so two apps never
 poll the MOST tunnel at the same time, and removing one app leaves the other's copy in place.
 The lock may still be held by the other page's reader for a while after that page closed, so the page starts the
@@ -32,7 +33,7 @@ Its exact format is `<monotonic_ms> 250 <mask>\n`, with positive decimal fields 
 Bit `1u << i` selects zero-based channel `i`. Any bit outside the table invalidates the file.
 Remove the file on blur, close or zero demand. The [screen](../sport-page/README.md) controls cadence.
 
-Performance and Acceleration Timer both use these four channels on ECU `0x12`.
+The optional DME fallback uses these four channels on ECU `0x12`.
 Keep them first in any table used with `SPORT_DME_FALLBACK=1`. Mask 5 requests RPM and coolant.
 The page scales raw values, rounds ties away from zero and checks these ranges. Torque comes from CDS.
 
@@ -80,10 +81,10 @@ conversion, plausibility and expiry. The page suppresses refused channels for th
 | 5 | Rejected, unresolved or ambiguous exchange |
 | 6 | Local I/O or clock error |
 | 7 | Reader lock unavailable |
-
 | 8 | One-shot read timed out |
 | 9 | Head unit refused the one-shot read |
 | 10 | Head unit reported no downstream response to the one-shot read (NRC 0x25) |
+
 The first accepted sample per DID is logged once per process with DID, payload width, raw number,
 ECU and response time. Failures report the exit status and, where available, the DID,
 failure category and negative response code. No complete frames or vehicle identifiers are logged.
@@ -105,7 +106,7 @@ g++ -std=c++11 -Wall -Wextra -Werror -I. platform/sport-reader/test_channels_hos
 (cd "$out" && ./test_channels_host)
 ```
 
-Performance builds its copy into `build/boost-sport/reader/nbt_sport`. The build accepts `--cluster PATH --car-libs ROOT`
+The standalone reader build accepts `--cluster PATH --car-libs ROOT`
 to compare imports with a known client and check required symbols against extracted HU libraries.
 The tests exercise the wire format, raw payloads, timing and error handling with synthetic inputs.
 Actual ECU support for the configured DIDs and the response layout on a particular firmware remain unverified.

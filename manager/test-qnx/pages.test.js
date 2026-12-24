@@ -59,7 +59,10 @@ for (const [id, app] of pages) {
   test(app.name + ': install, reinstall, check for updates and logs', async () => {
     await installed();
     const list = (await manager.shell(`ls -l '${folderOf(app)}'`)).split('\n');
+    for (const name of paths.OBSOLETE) await manager.shell(`echo old > '${paths.managedPath(name)}'`);
+    if (paths.OBSOLETE.length) assert.deepEqual(await manager.operate(id, 'check-update'), { current: false });
     for (const name of paths.EXECUTABLE) assert.match(list.find(line => line.endsWith(' ' + name)), /^-rwxr-xr-x/);
+    for (const name of paths.OBSOLETE) assert.equal(await present(paths.managedPath(name)), false, name);
     await installed();
     await manager.shell(`echo old > '${paths.managedPath(paths.LIBRARY)}'`);
     assert.deepEqual(await manager.operate(id, 'check-update'), { current: false });

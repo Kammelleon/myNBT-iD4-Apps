@@ -11,7 +11,6 @@ namespace sport_page {
 class Trip : public StyledScreen<trip::Models> {
 public:
     Trip() : values_(), units_(units::metric_units()) {}
-    bool dmeFallback() const { return true; }
     unsigned readings() const { return SPORT_KMH; }
     const char* program() const { return TRIP_PROGRAM; }
     const Feed* feed(unsigned i) const {

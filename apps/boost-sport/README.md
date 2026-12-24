@@ -39,8 +39,8 @@ With iDrive's split screen on, every style keeps all readings and moves them clo
 
 The signed numerical reading remains visible beyond the end of its dial. A dash means unavailable. Zero is a valid sample.
 
-The page shows CDS values only. The DME fallback reads MEVD17.2 DIDs, known for the N55 only, so it is built in
-but turned off (`SPORT_DME_FALLBACK` in [measurements.hpp](../../platform/sport-page/measurements.hpp)).
+The page shows CDS values only. Choose **Units** in Apps Manager. The package omits the diagnostic reader.
+The DME column describes the optional N55 fallback in [measurements.hpp](../../platform/sport-page/measurements.hpp).
 The colored ranges are display references. The red marks use the lower edges of the stock component protection
 ranges in the N55 training manual (p. 93).
 They are 117 °C for coolant and 150 °C for oil. The thresholds of a particular Stage 2+ calibration are unknown.
@@ -74,20 +74,10 @@ A rebuild replaces the staged copy. These settings affect only the rings and the
 * Delayed work in the Classic framework is stamped with the wall clock and would wait if the clock were set back.
   The refresh and the startup proof are therefore timed by two small threads on elapsed time, which only post to
   the page's dispatcher.
-* With the fallback built in (N55 only), the page can request missing fields after it logs `panel ready` and CDS has
-  had 2.2 s to deliver.
-  The fallback comes from
-  its own copy of [nbt_sport](../../platform/sport-reader/README.md). It shares one reader lock with Boost and Torque
-  and the Acceleration Timer, reads one DID at a time and
-  never writes ECU settings. The S3 record carries raw replies with individual timestamps and a refusal mask.
-  The page scales the four values and skips refused fields for this visit. Other reads continue.
-  The RPM signal
-  at nonzero engine speed and all four fallback replies still require verification on the installed DME.
-  The [MEVD172 reference](https://emdzej.github.io/ediabasx-docs-sgbd/sgbd/mevd172/) is a starting point.
 * Focus loss withdraws demand. Re-entry discards earlier samples and restores dashes until fresh data arrives.
   A model call already in progress may complete after focus loss. The dispatcher checks focus before continuing
-  and records accepted IDs so re-entry can clear even a partially updated number. The reader exits after
-  inactivity. Persistent changes are confined to `/var/opt/hmi/data/rw/Plugins/BoostSport`.
+  and records accepted IDs so re-entry can clear even a partially updated number.
+  Persistent changes are confined to `/var/opt/hmi/data/rw/Plugins/BoostSport`.
 
 ## Build and check from the repository root
 
@@ -103,7 +93,7 @@ node tools/test/sport_package.js boost-sport
 npm test
 ```
 
-The local package test installs and removes all eight actual files on a disposable directory using the extracted
+The local package test installs and removes all seven actual files on a disposable directory using the extracted
 framework libraries. The C++ tests in `tools/test/run_host_tests.sh` exercise the reader, both guards, faults and
 the page lifecycle. The panel test checks the state, its single flag action and the installed images with
 Pillow. In QEMU, check that the toolbar shows only the flag (Classic has no toolbar) and Back returns to Vehicle information.
@@ -137,7 +127,7 @@ up to three times while focused. The next visit retries. After three faults live
 
 Verify on a parked vehicle. Check startup in Manager, open the page and compare RPM, signed torque and both
 temperatures against independent readings. Verify the stationary speed and the return to iDrive via Back.
-Export the page and reader logs. Confirm units, byte order and nonzero RPM before relying on any reading.
+Export the page log. Confirm units, byte order and nonzero RPM before relying on any reading.
 Do not infer camera priority or stability from a successful build or an accepted image. Verify camera handoff
 separately under controlled conditions. If a guard trips, collect the logs before considering a reinstall.
 The Manager can remove the app. An interrupted first display leaves its `active` marker until a successful
