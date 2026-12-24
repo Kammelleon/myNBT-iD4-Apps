@@ -121,7 +121,7 @@ when the program has ended.
 **Save logs** in the Manager collects the page log and the reader log. The reader log holds every question of a
 change with its time and the first 32 bytes of the answer, and afterwards the torque, service and actuator state of
 the transfer case. The fault memories are not read: DSC leaves that question open, and the tunnel is busy after it.
-No VIN is read.
+`none` in the page log means that nothing was read. No VIN is read.
 
 ## Build and check
 
