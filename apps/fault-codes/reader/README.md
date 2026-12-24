@@ -88,10 +88,12 @@ MOST/DSI client. See the [repository notice](../../../NOTICE.md#nbt-id4-apps-par
 
 The HSFZ framing follows biofotis's GPL-3.0-only
 [`src/idrive/dtc/nbt_dtc.c`](https://github.com/biofotis/nbt-android-auto/blob/5c6fd0f/src/idrive/dtc/nbt_dtc.c),
-lines 36 and 60–134. The three-byte diagnostic index follows lines 509–514 and 549–554. The dictionary is an unchanged
-copy of [`src/idrive/dtc/dtc-own-texts.txt`][dictionary],
-under GPL-3.0-only. Copyright JayJay3071 and the NBT Android Auto contributors, with the additional permission
+lines 36 and 60–134. The three-byte diagnostic index follows lines 509–514 and 549–554.
+The original entries come from [`src/idrive/dtc/dtc-own-texts.txt`][dictionary] under GPL-3.0-only.
+Copyright JayJay3071 and the NBT Android Auto contributors, with the additional permission
 described in the [upstream notice](https://github.com/biofotis/nbt-android-auto/blob/5c6fd0f/NOTICE.md).
+
+Additional descriptions come from PR #19 (`simex31/nbt-aacp`, branch `diag-faults`). Review their original source and licence before any public release.
 
 Required Notice: Copyright (c) 2026 nanaisu - NBT-AAD (https://github.com/Sq00ky/Supra-iDrive6-Android-Auto)
 

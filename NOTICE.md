@@ -145,10 +145,12 @@ The memory layout of the iDrive list table in `platform/idrive/data_table.hpp` (
 `source/entrynav/sdk/bmw_list.h` of [iDriveDeck](https://github.com/inotbarnacle/iDriveDeck), Copyright (c) 2026
 ID6 Apps contributors, under the MIT License. Only the layout facts are used; the code is written anew.
 
-The [fault description dictionary][fault-dictionary] in `apps/fault-codes/texts/dtc-texts.txt` comes from
+The [original entries][fault-dictionary] in `apps/fault-codes/texts/dtc-texts.txt` come from
 biofotis's fork under GPL-3.0-only. Copyright JayJay3071 and the NBT Android Auto contributors, with the
 additional permission in the [upstream notice][fault-notice]. The reader's HSFZ framing follows biofotis's
 GPL-3.0-only [`src/idrive/dtc/nbt_dtc.c`][fault-hsfz], lines 36 and 60–134.
+
+Additional descriptions come from PR #19 (`simex31/nbt-aacp`, branch `diag-faults`). Review their original source and licence before any public release.
 
 [fault-dictionary]: https://github.com/biofotis/nbt-android-auto/blob/5c6fd0f/src/idrive/dtc/dtc-own-texts.txt
 [fault-notice]: https://github.com/biofotis/nbt-android-auto/blob/5c6fd0f/NOTICE.md
