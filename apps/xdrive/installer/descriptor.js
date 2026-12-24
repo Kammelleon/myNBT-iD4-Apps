@@ -5,4 +5,4 @@ const { loadPayload, validatePayload } = require('./payload');
 const { beforeRemoval } = require('./removal');
 const paths = require('./paths');
 
-module.exports = { ...sportDescriptor(paths, loadPayload, validatePayload), beforeRemoval };
+module.exports = { ...sportDescriptor(paths, loadPayload, validatePayload, null, { units: false }), beforeRemoval };

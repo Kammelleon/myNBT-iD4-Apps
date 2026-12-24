@@ -4,4 +4,4 @@ const { sportDescriptor } = require('#nbt/sport-status');
 const { loadPayload, validatePayload } = require('./payload');
 const paths = require('./paths');
 
-module.exports = sportDescriptor(paths, loadPayload, validatePayload);
+module.exports = sportDescriptor(paths, loadPayload, validatePayload, null, { units: false });

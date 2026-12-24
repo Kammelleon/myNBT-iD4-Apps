@@ -7,7 +7,7 @@ const { removeLogs, saveLogs } = require('./page-logs');
 const { sportRemote } = require('./sport-page');
 const { FIELD, NOTE } = require('./units-setting');
 
-function sportStatus(paths, channels = null) {
+function sportStatus(paths, channels = null, units = true) {
   const { FLAGS, LIBRARY, MANAGED, MANIFEST, NAME, managedPath } = paths;
 
   async function status(nbt, log = console.log) {
@@ -28,7 +28,7 @@ function sportStatus(paths, channels = null) {
     for (const [ecu, candidates] of Object.entries(ambiguous ?? {})) {
       log(NAME + ' ECU ' + ecu + ' matches multiple tables (' + candidates.join(', ') + '). Run Detect control units.');
     }
-    const dids = installed ? { ...tables, units: await nbt.readUnits() } : null;
+    const dids = installed && (channels || units) ? { ...tables, ...(units && { units: await nbt.readUnits() }) } : null;
     const style = installed ? await nbt.readStyle() : null;
     return { installed, flags, proven, ...(dids && { dids }), ...(ambiguous && { ambiguous }),
       ...(style && { style }) };
@@ -76,19 +76,22 @@ function stageBuild(id, paths, loadPayload) {
 }
 
 // what the Apps Manager calls for an app with a Sport page
-function sportDescriptor(paths, loadPayload, validatePayload, channels = null) {
+// units: false for a page that shows nothing in metric or imperial units, so the Manager does not ask
+function sportDescriptor(paths, loadPayload, validatePayload, channels = null, { units = true } = {}) {
   const SportRemote = sportRemote(paths, validatePayload, channels);
   return {
     fileCount: paths.PAYLOAD.length,
     remote: transport => new SportRemote(transport),
     loadPayload,
-    settingsFields: [...channels?.settingsFields ?? [], FIELD],
-    settingsTitle: channels ? channels.settingsTitle + ' and units' : 'Units',
-    settingsNote: channels ? channels.settingsNote + ' ' + NOTE : NOTE,
+    ...((channels || units) && {
+      settingsFields: [...channels?.settingsFields ?? [], ...(units ? [FIELD] : [])],
+      settingsTitle: [channels?.settingsTitle, units && (channels ? 'units' : 'Units')].filter(Boolean).join(' and '),
+      settingsNote: [channels?.settingsNote, units && NOTE].filter(Boolean).join(' '),
+    }),
     ...(channels && { fromProfile: channels.fromProfile, manualChoices: false }),
     install: (nbt, providers, files, log, progress, settings) => nbt.install(providers, files, log, progress, settings),
     check,
-    ...sportStatus(paths, channels),
+    ...sportStatus(paths, channels, units),
   };
 }
 

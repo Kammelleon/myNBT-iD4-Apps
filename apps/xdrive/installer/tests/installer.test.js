@@ -57,7 +57,7 @@ test('xDrive installs only its own page and programs, and runs none of them', as
   const { directory, unit, install, files, remote } = await setup(t);
   assert.equal(DIRECTORY, '/var/opt/hmi/data/rw/Plugins/XDrive');
   assert.equal(app.fileCount, 8);
-  assert.deepEqual(app.settingsFields.map(field => field.key), ['units']);
+  assert.equal(app.settingsFields, undefined);
   assert.equal((await app.status(remote, quiet)).installed, false);
   assert.ok(unit.sent.length && unit.sent.every(command => command.startsWith('test ')));
   await assert.rejects(fs.stat(directory), { code: 'ENOENT' });
@@ -123,17 +123,13 @@ test('xDrive saves its own logs and shares the reader lock', async t => {
   await assert.rejects(remote.readLog('/fs/ram3/boost-sport-page.log'), /outside/);
 });
 
-test('the units chosen at install stay on the NBT and a change made there is what the window shows next', async t => {
-  const { directory, remote, files, providers } = await setup(t);
-  const install = units => app.install(remote, providers, files, quiet, () => {}, { dids: { units } });
-  await install('imperial');
-  assert.equal(await fs.readFile(join(directory, 'units'), 'latin1'), 'imperial\n');
-  assert.equal((await app.status(remote, quiet)).dids.units, 'imperial');
+test('the Manager asks for no units, and a units file from an older version goes with the app', async t => {
+  const { directory, remote, install } = await setup(t);
+  await install();
+  await assert.rejects(fs.stat(join(directory, 'units')), { code: 'ENOENT' });
+  assert.equal((await app.status(remote, quiet)).dids, undefined);
   await fs.writeFile(join(directory, 'units'), 'metric\n');
-  assert.equal((await app.status(remote, quiet)).dids.units, 'metric');
-  await app.install(remote, providers, files, quiet);
-  assert.equal(await fs.readFile(join(directory, 'units'), 'latin1'), 'metric\n');
-  await assert.rejects(install('furlongs'), /Unknown units/);
+  await install();
   await app.uninstall(remote, quiet);
   await assert.rejects(fs.stat(directory), { code: 'ENOENT' });
 });
