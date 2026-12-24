@@ -113,6 +113,136 @@
      "add": -100.0,
      "unit": "c",
      "source": "Oz_tempf"
+    },
+    "regen_mode": {
+     "did": "467E",
+     "bytes": 4,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "hex",
+     "source": "CoEOM_stOpModeAct"
+    },
+    "regen_lock": {
+     "did": "44C2",
+     "bytes": 1,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "",
+     "source": "PFltRgn_stLck"
+    },
+    "soot": {
+     "did": "44BE",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.015259,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "g",
+     "source": "PFltLd_mSot"
+    },
+    "exhaust": {
+     "did": "44EF",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.031281,
+     "div": 1.0,
+     "add": -50.0,
+     "unit": "c",
+     "source": "Exh_tPFltUs"
+    },
+    "filter_drop": {
+     "did": "44F8",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.045777,
+     "div": 1.0,
+     "add": -1000.0,
+     "unit": "hpa",
+     "source": "Exh_pAdapPPFltDiff"
+    },
+    "regen_distance": {
+     "did": "44BF",
+     "bytes": 4,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "m",
+     "source": "PFltRgn_lSnceRgn"
+    },
+    "regen_average": {
+     "did": "44C7",
+     "bytes": 2,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "km",
+     "source": "PFlt_lAvrgRgn"
+    },
+    "regen_count": {
+     "did": "44B8",
+     "bytes": 2,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "",
+     "source": "PFltRgn_ctRgnSucEEP_mp"
+    },
+    "regen_mark1": {
+     "did": "44D1",
+     "bytes": 4,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "m",
+     "source": "PFltRgn_lSumRgnBck0_mp"
+    },
+    "regen_mark2": {
+     "did": "44D2",
+     "bytes": 4,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "m",
+     "source": "PFltRgn_lSumRgnBck1_mp"
+    },
+    "regen_mark3": {
+     "did": "44D3",
+     "bytes": 4,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "m",
+     "source": "PFltRgn_lSumRgnBck2_mp"
+    },
+    "regen_mark4": {
+     "did": "44D4",
+     "bytes": 4,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "m",
+     "source": "PFltRgn_lSumRgnBck3_mp"
+    },
+    "regen_mark5": {
+     "did": "44D5",
+     "bytes": 4,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "m",
+     "source": "PFltRgn_lSumRgnBck4_mp"
     }
    },
    "direct": false
@@ -229,6 +359,136 @@
      "add": -100.0,
      "unit": "c",
      "source": "Oz_tempf"
+    },
+    "regen_mode": {
+     "did": "467E",
+     "bytes": 4,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "hex",
+     "source": "CoEOM_stOpModeAct"
+    },
+    "regen_lock": {
+     "did": "44C2",
+     "bytes": 1,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "",
+     "source": "PFltRgn_stLck"
+    },
+    "soot": {
+     "did": "44BE",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.015259,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "g",
+     "source": "PFltLd_mSot"
+    },
+    "exhaust": {
+     "did": "44EF",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.031281,
+     "div": 1.0,
+     "add": -50.0,
+     "unit": "c",
+     "source": "Exh_tPFltUs"
+    },
+    "filter_drop": {
+     "did": "44F8",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.045777,
+     "div": 1.0,
+     "add": -1000.0,
+     "unit": "hpa",
+     "source": "Exh_pAdapPPFltDiff"
+    },
+    "regen_distance": {
+     "did": "44BF",
+     "bytes": 4,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "m",
+     "source": "PFltRgn_lSnceRgn"
+    },
+    "regen_average": {
+     "did": "44C7",
+     "bytes": 2,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "km",
+     "source": "PFlt_lAvrgRgn"
+    },
+    "regen_count": {
+     "did": "44B8",
+     "bytes": 2,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "",
+     "source": "PFltRgn_ctRgnSucEEP_mp"
+    },
+    "regen_mark1": {
+     "did": "44D1",
+     "bytes": 4,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "m",
+     "source": "PFltRgn_lSumRgnBck0_mp"
+    },
+    "regen_mark2": {
+     "did": "44D2",
+     "bytes": 4,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "m",
+     "source": "PFltRgn_lSumRgnBck1_mp"
+    },
+    "regen_mark3": {
+     "did": "44D3",
+     "bytes": 4,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "m",
+     "source": "PFltRgn_lSumRgnBck2_mp"
+    },
+    "regen_mark4": {
+     "did": "44D4",
+     "bytes": 4,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "m",
+     "source": "PFltRgn_lSumRgnBck3_mp"
+    },
+    "regen_mark5": {
+     "did": "44D5",
+     "bytes": 4,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "m",
+     "source": "PFltRgn_lSumRgnBck4_mp"
     }
    },
    "direct": false
@@ -345,6 +605,136 @@
      "add": -100.0,
      "unit": "c",
      "source": "Oz_tempf"
+    },
+    "regen_mode": {
+     "did": "467E",
+     "bytes": 4,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "hex",
+     "source": "CoEOM_stOpModeAct"
+    },
+    "regen_lock": {
+     "did": "44C2",
+     "bytes": 1,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "",
+     "source": "PFltRgn_stLck"
+    },
+    "soot": {
+     "did": "44BE",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.015259,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "g",
+     "source": "PFltLd_mSot"
+    },
+    "exhaust": {
+     "did": "44EF",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.031281,
+     "div": 1.0,
+     "add": -50.0,
+     "unit": "c",
+     "source": "Exh_tPFltUs"
+    },
+    "filter_drop": {
+     "did": "44F8",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.045777,
+     "div": 1.0,
+     "add": -1000.0,
+     "unit": "hpa",
+     "source": "Exh_pAdapPPFltDiff"
+    },
+    "regen_distance": {
+     "did": "44BF",
+     "bytes": 4,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "m",
+     "source": "PFltRgn_lSnceRgn"
+    },
+    "regen_average": {
+     "did": "44C7",
+     "bytes": 2,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "km",
+     "source": "PFlt_lAvrgRgn"
+    },
+    "regen_count": {
+     "did": "44B8",
+     "bytes": 2,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "",
+     "source": "PFltRgn_ctRgnSucEEP_mp"
+    },
+    "regen_mark1": {
+     "did": "44D1",
+     "bytes": 4,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "m",
+     "source": "PFltRgn_lSumRgnBck0_mp"
+    },
+    "regen_mark2": {
+     "did": "44D2",
+     "bytes": 4,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "m",
+     "source": "PFltRgn_lSumRgnBck1_mp"
+    },
+    "regen_mark3": {
+     "did": "44D3",
+     "bytes": 4,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "m",
+     "source": "PFltRgn_lSumRgnBck2_mp"
+    },
+    "regen_mark4": {
+     "did": "44D4",
+     "bytes": 4,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "m",
+     "source": "PFltRgn_lSumRgnBck3_mp"
+    },
+    "regen_mark5": {
+     "did": "44D5",
+     "bytes": 4,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "m",
+     "source": "PFltRgn_lSumRgnBck4_mp"
     }
    },
    "direct": false
@@ -461,6 +851,136 @@
      "add": -100.0,
      "unit": "c",
      "source": "Oz_tempf"
+    },
+    "regen_mode": {
+     "did": "467E",
+     "bytes": 4,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "hex",
+     "source": "CoEOM_stOpModeAct"
+    },
+    "regen_lock": {
+     "did": "44C2",
+     "bytes": 1,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "",
+     "source": "PFltRgn_stLck"
+    },
+    "soot": {
+     "did": "44BE",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.015259,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "g",
+     "source": "PFltLd_mSot"
+    },
+    "exhaust": {
+     "did": "44EF",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.031281,
+     "div": 1.0,
+     "add": -50.0,
+     "unit": "c",
+     "source": "Exh_tPFltUs"
+    },
+    "filter_drop": {
+     "did": "44F8",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.045777,
+     "div": 1.0,
+     "add": -1000.0,
+     "unit": "hpa",
+     "source": "Exh_pAdapPPFltDiff"
+    },
+    "regen_distance": {
+     "did": "44BF",
+     "bytes": 4,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "m",
+     "source": "PFltRgn_lSnceRgn"
+    },
+    "regen_average": {
+     "did": "44C7",
+     "bytes": 2,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "km",
+     "source": "PFlt_lAvrgRgn"
+    },
+    "regen_count": {
+     "did": "44B8",
+     "bytes": 2,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "",
+     "source": "PFltRgn_ctRgnSucEEP_mp"
+    },
+    "regen_mark1": {
+     "did": "44D1",
+     "bytes": 4,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "m",
+     "source": "PFltRgn_lSumRgnBck0_mp"
+    },
+    "regen_mark2": {
+     "did": "44D2",
+     "bytes": 4,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "m",
+     "source": "PFltRgn_lSumRgnBck1_mp"
+    },
+    "regen_mark3": {
+     "did": "44D3",
+     "bytes": 4,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "m",
+     "source": "PFltRgn_lSumRgnBck2_mp"
+    },
+    "regen_mark4": {
+     "did": "44D4",
+     "bytes": 4,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "m",
+     "source": "PFltRgn_lSumRgnBck3_mp"
+    },
+    "regen_mark5": {
+     "did": "44D5",
+     "bytes": 4,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "m",
+     "source": "PFltRgn_lSumRgnBck4_mp"
     }
    },
    "direct": false
@@ -577,6 +1097,136 @@
      "add": -100.0,
      "unit": "c",
      "source": "Oz_tempf"
+    },
+    "regen_mode": {
+     "did": "467E",
+     "bytes": 4,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "hex",
+     "source": "CoEOM_stOpModeAct"
+    },
+    "regen_lock": {
+     "did": "44C2",
+     "bytes": 1,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "",
+     "source": "PFltRgn_stLck"
+    },
+    "soot": {
+     "did": "44BE",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.015259,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "g",
+     "source": "PFltLd_mSot"
+    },
+    "exhaust": {
+     "did": "44EF",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.031281,
+     "div": 1.0,
+     "add": -50.0,
+     "unit": "c",
+     "source": "Exh_tPFltUs"
+    },
+    "filter_drop": {
+     "did": "44F8",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.045777,
+     "div": 1.0,
+     "add": -1000.0,
+     "unit": "hpa",
+     "source": "Exh_pAdapPPFltDiff"
+    },
+    "regen_distance": {
+     "did": "44BF",
+     "bytes": 4,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "m",
+     "source": "PFltRgn_lSnceRgn"
+    },
+    "regen_average": {
+     "did": "44C7",
+     "bytes": 2,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "km",
+     "source": "PFlt_lAvrgRgn"
+    },
+    "regen_count": {
+     "did": "44B8",
+     "bytes": 2,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "",
+     "source": "PFltRgn_ctRgnSucEEP_mp"
+    },
+    "regen_mark1": {
+     "did": "44D1",
+     "bytes": 4,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "m",
+     "source": "PFltRgn_lSumRgnBck0_mp"
+    },
+    "regen_mark2": {
+     "did": "44D2",
+     "bytes": 4,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "m",
+     "source": "PFltRgn_lSumRgnBck1_mp"
+    },
+    "regen_mark3": {
+     "did": "44D3",
+     "bytes": 4,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "m",
+     "source": "PFltRgn_lSumRgnBck2_mp"
+    },
+    "regen_mark4": {
+     "did": "44D4",
+     "bytes": 4,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "m",
+     "source": "PFltRgn_lSumRgnBck3_mp"
+    },
+    "regen_mark5": {
+     "did": "44D5",
+     "bytes": 4,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "m",
+     "source": "PFltRgn_lSumRgnBck4_mp"
     }
    },
    "direct": false
@@ -693,6 +1343,136 @@
      "add": -100.0,
      "unit": "c",
      "source": "Oz_tempf"
+    },
+    "regen_mode": {
+     "did": "467E",
+     "bytes": 4,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "hex",
+     "source": "CoEOM_stOpModeAct"
+    },
+    "regen_lock": {
+     "did": "44C2",
+     "bytes": 1,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "",
+     "source": "PFltRgn_stLck"
+    },
+    "soot": {
+     "did": "44BE",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.01525902,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "g",
+     "source": "PFltLd_mSot"
+    },
+    "exhaust": {
+     "did": "44EF",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.03128099,
+     "div": 1.0,
+     "add": -50.0,
+     "unit": "c",
+     "source": "Exh_tPFltUs"
+    },
+    "filter_drop": {
+     "did": "44F8",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.04577707,
+     "div": 1.0,
+     "add": -1000.0,
+     "unit": "hpa",
+     "source": "Exh_pAdapPPFltDiff"
+    },
+    "regen_distance": {
+     "did": "44BF",
+     "bytes": 4,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "m",
+     "source": "PFltRgn_lSnceRgn"
+    },
+    "regen_average": {
+     "did": "44C7",
+     "bytes": 2,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "km",
+     "source": "PFlt_lAvrgRgn"
+    },
+    "regen_count": {
+     "did": "44B8",
+     "bytes": 2,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "",
+     "source": "PFltRgn_ctRgnSucEEP_mp"
+    },
+    "regen_mark1": {
+     "did": "44D1",
+     "bytes": 4,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "m",
+     "source": "PFltRgn_lSumRgnBck0_mp"
+    },
+    "regen_mark2": {
+     "did": "44D2",
+     "bytes": 4,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "m",
+     "source": "PFltRgn_lSumRgnBck1_mp"
+    },
+    "regen_mark3": {
+     "did": "44D3",
+     "bytes": 4,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "m",
+     "source": "PFltRgn_lSumRgnBck2_mp"
+    },
+    "regen_mark4": {
+     "did": "44D4",
+     "bytes": 4,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "m",
+     "source": "PFltRgn_lSumRgnBck3_mp"
+    },
+    "regen_mark5": {
+     "did": "44D5",
+     "bytes": 4,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "m",
+     "source": "PFltRgn_lSumRgnBck4_mp"
     }
    }
   },

@@ -15,6 +15,7 @@ Manager finds the DID for the car it is connected to.
 - `tables.json` lists the tables the profiles are made from. `absent` gives the reason when a table lacks a value,
   `unlisted` when a unit that detection can name has no profile, `chosen` the DID where one signal has several, and
   `indirect` the units that give their values only through the [temporary list](../diagnostic-list/README.md).
+- `values.json` marks what only an engine with a particulate filter has; `filter` in `tables.json` names those engines.
 - `profiles.json` is generated: per table, each value with its DID, reply length, sign, MUL, DIV, ADD and unit.
 
 The generator converts units (bar to MPa) and stops when a table lacks a value without a reason, or when the row it
