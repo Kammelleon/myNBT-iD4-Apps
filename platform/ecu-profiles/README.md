@@ -13,7 +13,8 @@ Manager finds the DID for the car it is connected to.
   unit itself gives the reading, such as `pvd_w` or `RailP_pCurr`. They stay the same across a family of units, while
   the German descriptions change. Gearbox tables have no such names, so `results` lists their result names.
 - `tables.json` lists the tables the profiles are made from. `absent` gives the reason when a table lacks a value,
-  `unlisted` when a unit that detection can name has no profile and `chosen` the DID where one signal has several.
+  `unlisted` when a unit that detection can name has no profile, `chosen` the DID where one signal has several, and
+  `indirect` the units that refuse a value asked for by its DID alone.
 - `profiles.json` is generated: per table, each value with its DID, reply length, sign, MUL, DIV, ADD and unit.
 
 The generator converts units (bar to MPa) and stops when a table lacks a value without a reason, or when the row it

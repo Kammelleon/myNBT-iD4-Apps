@@ -29,6 +29,13 @@ function suggestions(apps, profiles) {
   return result;
 }
 
+// what the user has to know when a detected unit leaves an app without some or all of its values
+function emptyNote({ table, name }, offered) {
+  if (!offered) return 'This version has no values for ' + name + ', so they stay n/a.';
+  if (DATA.profiles[table].direct !== false) return '';
+  return 'Units like ' + name + ' refuse the reads of this version, so values can stay n/a.';
+}
+
 // every table an app can take its settings from, for choosing one by hand
 function choices(app) {
   if (typeof app.fromProfile !== 'function' || app.manualChoices === false) return undefined;
@@ -41,4 +48,4 @@ function choices(app) {
   return list;
 }
 
-module.exports = { PROFILES: DATA.profiles, choices, profilesFor, suggestions };
+module.exports = { PROFILES: DATA.profiles, choices, emptyNote, profilesFor, suggestions };

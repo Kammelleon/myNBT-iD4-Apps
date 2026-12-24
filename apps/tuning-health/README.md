@@ -35,7 +35,7 @@ The scales and thresholds use the original metric readings.
 
 The table shows the N55. Other units use other DIDs and scales, taken from their own table: a diesel's charge air is the
 reading after the intercooler, and the Siemens units give the pressure before the throttle as boost. Diesels have no
-lambda target.
+lambda target. The Manager says when a detected unit has no values, or refuses the reads as the DDE7 diesels do.
 
 | Reading | Source | Decoding and display |
 |---|---|---|

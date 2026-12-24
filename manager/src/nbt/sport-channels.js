@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // the channels file of a Sport app, written from the DID profile of the chosen control unit tables
 const { InstallError } = require('./errors');
-const { PROFILES } = require('./profiles');
+const { PROFILES, emptyNote } = require('./profiles');
 const VALUES = require('../../../platform/ecu-profiles/values.json').values;
 const NAMES = require('../../../platform/ecu-identify/variants.json').variants;
 
@@ -72,19 +72,22 @@ function sportChannels(values, builtin) {
 
   const prepare = settings => prepareFiles(settings).channels;
 
-  // each detected control unit on its own: its table, or Not available when the table has none of the app's
-  // values; a unit that did not answer is left out, and units that all answered without values say so
+  // each detected control unit on its own: its table, or Not selected and a note when the table has none of the
+  // app's values; a unit that did not answer is left out
   function fromProfile(profiles) {
     const settings = {};
+    const notes = [];
     const found = units.filter(ecu => profiles?.[ecu]?.table);
     for (const ecu of found) {
       const table = profiles[ecu].table;
       const offered = settingsFields.find(field => field.key === ecu).options.some(o => o.value === table);
       settings[ecu] = offered ? table : '';
+      notes.push(emptyNote(profiles[ecu], offered));
     }
     if (!found.length) return null;
     const list = key => found.map(ecu => profiles[ecu][key]).join(', ');
-    return { table: list('table'), name: list('name'), settings };
+    const note = notes.filter(Boolean).join(' ');
+    return { table: list('table'), name: list('name'), settings, ...(note && { note }) };
   }
 
   // the names are written after the channels, so they also stand when a table's values have changed since

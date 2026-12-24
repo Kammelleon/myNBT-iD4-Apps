@@ -838,8 +838,10 @@ function showDetected(app) {
   note.hidden = !suggestion;
   if (!suggestion) return;
   const used = Object.entries(suggestion.settings).every(([key, value]) => settingValues(app)[key] === value);
-  note.querySelector('span').textContent = (used ? 'Using the values of the detected ' : 'Detected ') + suggestion.name +
-    ' (table ' + suggestion.table + ')' + (used ? '.' : ': ' + Object.values(suggestion.settings).join(' '));
+  const tables = Object.values(suggestion.settings).filter(Boolean).join(' ');
+  note.querySelector('span').textContent = (used && tables ? 'Using the values of the detected ' : 'Detected ') +
+    suggestion.name + ' (table ' + suggestion.table + ')' + (used || !tables ? '.' : ': ' + tables + '.') +
+    (suggestion.note ? ' ' + suggestion.note : '');
   note.querySelector('button').hidden = used;
   note.querySelector('button').onclick = () => {
     if (busy) return;

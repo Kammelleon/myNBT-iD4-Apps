@@ -114,7 +114,8 @@
      "unit": "c",
      "source": "Oz_tempf"
     }
-   }
+   },
+   "direct": false
   },
   "D72N47A0": {
    "ecu": "12",
@@ -229,7 +230,8 @@
      "unit": "c",
      "source": "Oz_tempf"
     }
-   }
+   },
+   "direct": false
   },
   "D73N57A0": {
    "ecu": "12",
@@ -344,7 +346,8 @@
      "unit": "c",
      "source": "Oz_tempf"
     }
-   }
+   },
+   "direct": false
   },
   "D73N57E0": {
    "ecu": "12",
@@ -459,7 +462,8 @@
      "unit": "c",
      "source": "Oz_tempf"
     }
-   }
+   },
+   "direct": false
   },
   "D75BX7A0": {
    "ecu": "12",
@@ -574,7 +578,8 @@
      "unit": "c",
      "source": "Oz_tempf"
     }
-   }
+   },
+   "direct": false
   },
   "D83BX7C0": {
    "ecu": "12",

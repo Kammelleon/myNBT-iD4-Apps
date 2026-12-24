@@ -1,5 +1,5 @@
 {
-  "comment": "Diagnostic tables the profiles are made from, with the address of their control unit. chosen names the DID where one signal has several, absent says why a table lacks a value, unlisted why a control unit that detection can name has no profile.",
+  "comment": "Diagnostic tables the profiles are made from, with the address of their control unit. chosen names the DID where one signal has several, absent says why a table lacks a value, indirect lists units that refuse a value asked for by its DID alone, unlisted why a control unit that detection can name has no profile.",
   "tables": {
     "D70BX7A0": "12",
     "D72N47A0": "12",
@@ -89,6 +89,13 @@
       "rail_target": "the table has no rail target"
     }
   },
+  "indirect": [
+    "D70BX7A0",
+    "D72N47A0",
+    "D73N57A0",
+    "D73N57E0",
+    "D75BX7A0"
+  ],
   "unlisted": {
     "DME8X_CT": "no public description",
     "MSS08": "no public description",

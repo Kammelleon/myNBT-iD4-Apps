@@ -56,7 +56,7 @@ test('an engine that answers with an index no table names turns the Sport values
 });
 
 test('every control unit detection can name has its values or a written reason', () => {
-  const { tables, absent, chosen, unlisted } = require('../../platform/ecu-profiles/tables.json');
+  const { tables, absent, chosen, indirect, unlisted } = require('../../platform/ecu-profiles/tables.json');
   const { values } = require('../../platform/ecu-profiles/values.json');
   const { variants } = require('../../platform/ecu-identify/variants.json');
   assert.deepEqual(Object.keys(PROFILES).sort(), Object.keys(tables).sort());
@@ -70,5 +70,17 @@ test('every control unit detection can name has its values or a written reason',
       assert.equal(Boolean(PROFILES[table].values[name]), !absent[table]?.[name], table + ' ' + name);
     }
   }
-  for (const table of [...Object.keys(absent), ...Object.keys(chosen)]) assert.ok(tables[table], table);
+  for (const table of [...Object.keys(absent), ...Object.keys(chosen), ...indirect]) assert.ok(tables[table], table);
+});
+
+test('a detected unit without values, or one that refuses the reads, gets a note', () => {
+  const health = require('../../apps/tuning-health/installer/channels');
+  const { detectTable } = require('#boost/dids');
+  const note = (from, ...units) => from(profilesFor(units)).note;
+  for (const from of [health.fromProfile, detectTable]) {
+    assert.equal(note(from, unit('MEVD172Y')), undefined);
+    assert.match(note(from, unit('MSS08')), /^This version has no values for MSS08/);
+    assert.match(note(from, unit('D75BX7A0')), /^Units like D75BX7A0 refuse the reads/);
+  }
+  assert.match(note(detectTable, unit('MSV90')), /no values/);
 });

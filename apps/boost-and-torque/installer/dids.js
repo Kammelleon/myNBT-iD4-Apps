@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // the engine tables and pressure profiles supported by nbt_boost
 const { InstallError } = require('#nbt/errors');
-const { choices } = require('#nbt/profiles');
+const { choices, emptyNote } = require('#nbt/profiles');
 
 const DIDS = 'dids';
 const TABLE = 'dids.sgbd';
@@ -74,7 +74,8 @@ function detectTable(profiles) {
   const engine = profiles?.['12'];
   if (!engine?.table) return null;
   const { table, name } = engine;
-  return { table, name, settings: { 12: lines.has(table) ? table : '' } };
+  const note = emptyNote(engine, lines.has(table));
+  return { table, name, settings: { 12: lines.has(table) ? table : '' }, ...(note && { note }) };
 }
 
 function prepareProfile(settings) {
