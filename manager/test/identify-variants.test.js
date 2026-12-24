@@ -6,7 +6,7 @@ const { UNITS, describe, summary } = require('#nbt/identify');
 const { profilesFor } = require('#nbt/profiles');
 const variants = require('../../platform/ecu-identify/variants.json');
 
-// index -> control unit, each from a car reading or the BMW group table T_GRTB
+// index -> control unit, each from a car reading or the diagnostic group table T_GRTB
 const verified = [
   ['12', '0F1910', 'MEVD172Y', 'MEVD17.2'],
   ['12', '0F13F0', 'MEVD172', 'MEVD17.2'],

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# build platform/ecu-profiles/profiles.json from the SG_FUNKTIONEN tables of BMW diagnostic descriptions
+# build platform/ecu-profiles/profiles.json from the SG_FUNKTIONEN tables of the diagnostic descriptions
 # usage: python tools/profiles/make_profiles.py <folder with <TABLE>.md files> [TABLE ...]
 import argparse
 import json

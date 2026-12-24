@@ -44,7 +44,7 @@ What the installer does:
 - once, copies `cmdline.txt`, `config.txt` and `/etc/bluetooth/main.conf` to `/var/backups/nbt-pi-before-bridge`;
 - installs the scripts into `/usr/local/sbin` and the three services;
 - runs bluetoothd with `--compat` and without A2DP / AVRCP, turns off WirePlumber's Bluetooth, and makes the Pi a car
-  (class 0x200420, always discoverable and pairable, name `BMW NBT`);
+  (class 0x200420, always discoverable and pairable, name `NBT`);
 - starts the USB gadget and adds the bridge `br0` (`10.42.0.1/24`, with `usb0`);
 - writes `/etc/nbt-bridge.conf` the first time: access point `NBT-CarPlay` on 5 GHz channel 36 with a random
   passphrase;
@@ -99,7 +99,7 @@ CarPlay start. Anyone with the passphrase can also try SSH on `10.42.0.1`, so ke
 ## In the car
 
 Plug the A-to-A cable into the NBT's USB port with the ignition on; it is the Pi's only power. After about a minute
-the CarPlay page shows the bridge board's progress (`Wireless: ...`). Pair the iPhone with **BMW NBT** in its
+the CarPlay page shows the bridge board's progress (`Wireless: ...`). Pair the iPhone with **NBT** in its
 Bluetooth settings and allow CarPlay; the iPhone then joins the access point by itself. The rest is as with the
 Radxa board ([valinet's guide](https://github.com/valinet/nbt-aacp/blob/main/docs/WIRELESS-BRIDGE.md)).
 

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// exchange BMW HSFZ diagnostic telegrams with the local NBT server
+// exchange HSFZ diagnostic telegrams with the local NBT server
 #include "apps/fault-codes/reader/hsfz.hpp"
 #include <fcntl.h>
 #include <netinet/in.h>

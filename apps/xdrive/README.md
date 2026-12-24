@@ -43,7 +43,7 @@ yet; one that has left cannot be called back. Unless DSC refuses it, the program
 and the transfer case once. If the result is uncertain, the page shows **Change not confirmed.** until fresh readings
 confirm either drive or a later switch succeeds. Look at the state before trying again.
 
-BMW describes the function as valid for the **current ignition cycle**, so xDrive should be on again after the
+The table describes the function as valid for the **current ignition cycle**, so xDrive should be on again after the
 ignition was off. This has not been confirmed on a car. The state on the page tells.
 
 The Manager reads the function before it uninstalls the app and refuses while xDrive is off, because the page is what
@@ -53,11 +53,11 @@ working.
 
 ## Supported cars
 
-The app accepts the control units for which BMW describes the same function in the same way, whatever the model.
+The app accepts the control units for which the table describes the same function in the same way, whatever the model.
 They are recognised by their software index (DID `F150`). A shared description is no proof that switching works in
 every combination.
 
-| Unit | Index | BMW table |
+| Unit | Index | Table |
 | --- | --- | --- |
 | DSC | `0F1060` | DSC_01 |
 | DSC | `0F1620`, `0F1860`, `0F18F0`, `0F1F30` | DSC_25, DSC_20 |
@@ -68,7 +68,7 @@ every combination.
 | Plug-in hybrid | `0F1DE0`, only with gearbox `0F1F20` | EME_F18 |
 
 Owners report switching both ways with DSC `0F1BD0`, `0F1860` and `0F1620` and gearbox `0F14B0`, `0F14B8` and
-`0F1F20`: F10, F11, F15, F25, F32 and F34. The other indices rest on BMW's description alone. For `0F18F0`, `0F1F30`,
+`0F1F20`: F10, F11, F15, F25, F32 and F34. The other indices rest on the table's description alone. For `0F18F0`, `0F1F30`,
 `0F1970`, `0F1C50`, `0F1CE0`, `0F14B8` and `0F1F20` the table name comes from NBTxDrive's list.
 
 A manual or double-clutch gearbox cannot report P, so those cars show **Not supported in this car.** So do front-wheel
@@ -95,7 +95,7 @@ In split screen the label beside the title shows **AWD** or **RWD**. If the swit
 starts, **Not confirmed** stays visible across visits until the uncertainty clears.
 The question, the wait and the reason are iDrive popups and look the same in both layouts.
 
-BMW's table does not name `E8`; an F11's transfer case reports it with the function off. The ticks follow `DBE1`.
+The qualifier table `TAB_LMV_SOLLWERTQUALIFIER` does not name `E8`; an F11's transfer case reports it with the function off. The ticks follow `DBE1`.
 While a change remains unconfirmed, a tick requires fresh readings from both units that agree on the drive.
 The page does not use the torque on the front axle: it is often zero while all-wheel drive is on. No reading proves
 that the clutch is mechanically open.
@@ -133,7 +133,7 @@ tunnel, the presses and the texts. The Manager's QNX suite checks installation a
 
 ## References
 
-- BMW's diagnostic tables, exported by [ediabasx-docs-sgbd](https://github.com/emdzej/ediabasx-docs-sgbd):
+- The diagnostic tables, exported by [ediabasx-docs-sgbd](https://github.com/emdzej/ediabasx-docs-sgbd):
   `LMV_FUNKTION` in the DSC tables, `STATUS_SOLLMOMENT` and `STATUS_KUPPLUNGSSTATUS` in LMV_01,
   `WAEHLHEBEL_ANZEIGE_STELLUNG` in the gearbox tables.
 - [NBTxDrive](https://github.com/SFGtoha/NBTxDrive) by SFGtoha showed that the function can be switched from the head

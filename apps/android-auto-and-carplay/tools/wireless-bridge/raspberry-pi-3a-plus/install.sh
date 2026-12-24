@@ -61,7 +61,7 @@ systemctl restart bluetooth
 systemctl start avahi-daemon
 systemctl enable bluetooth avahi-daemon
 /usr/local/sbin/nbt-bt-up.sh
-bluetoothctl system-alias 'BMW NBT'
+bluetoothctl system-alias 'NBT'
 
 # The gadget and upstream receiver agree on these addresses and on USB VID:PID.
 python3 - <<'PY'

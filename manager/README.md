@@ -2,10 +2,10 @@
 
 [![Latest release](https://img.shields.io/github/v/release/Kammelleon/myNBT-iD4-Apps?label=release&include_prereleases)](https://github.com/Kammelleon/myNBT-iD4-Apps/releases)
 [![License](https://img.shields.io/badge/license-GPL--3.0%20%2B%20attribution-blue)](#credits-and-license)
-[![Head unit](https://img.shields.io/badge/BMW-NBT%20%C2%B7%20iDrive%204-0066b1)](#requirements)
+[![Head unit](https://img.shields.io/badge/head%20unit-NBT%20%C2%B7%20iDrive%204-0066b1)](#requirements)
 [![Platform](https://img.shields.io/badge/QNX-6.5%20x86-555)](#building)
 
-Custom pages for the original BMW NBT head unit (iDrive 4, F-series 2013–2016), running on the head unit itself,
+Custom pages for the original NBT head unit (iDrive 4, F-series 2013–2016), running on the head unit itself,
 without a phone. Each app adds its own page to the iDrive menu, with its own layout, graphics and texts, driven by
 the iDrive controller like any stock page and filled with live data from the car.
 
@@ -14,7 +14,7 @@ the iDrive controller like any stock page and filled with live data from the car
 <sub>Boost and Torque with sample readings. See
 [Available apps](#available-apps).</sub>
 
-[![Apps](https://img.shields.io/badge/Apps-0969da?style=for-the-badge&logo=bmw&logoColor=white)](#available-apps)
+[![Apps](https://img.shields.io/badge/Apps-0969da?style=for-the-badge)](#available-apps)
 [![Install](https://img.shields.io/badge/Install-2ea44f?style=for-the-badge&logo=githubactions&logoColor=white)](#install)
 [![Make your own](https://img.shields.io/badge/Make%20your%20own-8250df?style=for-the-badge&logo=readme&logoColor=white)](#make-your-own-page)
 [![Troubleshooting](https://img.shields.io/badge/Troubleshooting-bf8700?style=for-the-badge&logo=stackoverflow&logoColor=white)](#troubleshooting)
@@ -121,7 +121,7 @@ working and the notice links to the releases page.
 
 ### Requirements
 
-- [ ] **BMW with the original NBT** (shows up as **HU_NBT** in coding tools).
+- [ ] **A car with the original NBT** (shows up as **HU_NBT** in coding tools).
 - [ ] **SSH root access to the NBT**, unlocked once (for example with a feature code, or through the debug serial port).
 - [ ] **An ENET cable** from the laptop to the OBD port, with the ignition on. The NBT is normally at `169.254.199.99`.
 - [ ] **A Windows PC** for **myNBT Apps Manager**, the installer app.
@@ -163,7 +163,7 @@ button is not shown.
    your head unit has everything the page needs, then copies the files and arms the startup guard.
 4. **Restart the head unit.** iDrive loads the page on the next start.
    - On that first start the page checks itself for **2 minutes**, and a message on the screen counts them down. It
-     may wait behind BMW's welcome screen. Don't turn off the ignition until then. If the head unit restarts sooner,
+     may wait behind the head unit's welcome screen. Don't turn off the ignition until then. If the head unit restarts sooner,
      the page is not loaded again until you install it once more.
 
 **Removing** ? Select **Uninstall**, restart the head unit and reconnect to finish removing the files.

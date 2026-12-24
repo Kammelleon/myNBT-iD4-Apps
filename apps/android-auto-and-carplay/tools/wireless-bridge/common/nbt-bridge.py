@@ -294,7 +294,7 @@ class Mdns:
         txt = ["deviceid=" + info["deviceid"], "features=" + f, "flags=0x4", "model=" + info.get("model", "NBT"),
                "srcvers=" + info["srcvers"], "protovers=1.1", "pi=" + info["pi"], "pk=" + info["pk"]]
         self.spawn(["avahi-publish", "-a", "-R", host, info["address"]])
-        self.spawn(["avahi-publish", "-s", "-H", host, info.get("name", "BMW NBT"), "_airplay._tcp",
+        self.spawn(["avahi-publish", "-s", "-H", host, info.get("name", "NBT"), "_airplay._tcp",
                     info.get("port", "7000")] + txt)
         self.browse = self.spawn(["avahi-browse", "-r", "-p", "-k", "_carplay-ctrl._tcp"], out=True)
         threading.Thread(target=self.watch, daemon=True).start()

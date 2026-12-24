@@ -4,16 +4,16 @@
 
 # myNBT – iDrive 4 Apps
 
-**Apps for the original BMW NBT head unit (iDrive 4): CarPlay, Android Auto, custom gauges, live data and more.**
+**Apps for the original NBT head unit (iDrive 4): CarPlay, Android Auto, custom gauges, live data and more.**
 
 [![Release](https://img.shields.io/github/v/release/Kammelleon/myNBT-iD4-Apps?include_prereleases&label=release)](../../releases)
 [![Licence](https://img.shields.io/badge/licence-GPL--3.0%20%7C%20PolyForm%20NC-blue)](LICENSE.md)
-[![Head unit](https://img.shields.io/badge/head%20unit-BMW%20NBT%20(iDrive%204)-1c69d4)](#requirements)
+[![Head unit](https://img.shields.io/badge/head%20unit-NBT%20(iDrive%204)-1c69d4)](#requirements)
 [![Apps Manager](https://img.shields.io/badge/Apps%20Manager-Windows-0078d4)](manager/README.md)
 
 </div>
 
-**myNBT – iDrive 4 Apps** is a collection of the best apps for the **original BMW NBT** head unit (F-series iDrive 4,
+**myNBT – iDrive 4 Apps** is a collection of the best apps for the **original NBT** head unit (F-series iDrive 4,
 2013–2016, QNX 6.5 on x86) in one installer. The [myNBT Apps Manager](manager/README.md#mynbt-apps-manager) works like
 an app store for your NBT: pick an app, then install, update or remove it in a few clicks. Apps can add, for example,
 **Apple CarPlay** and **Android Auto**, **custom gauges** and **live data** from the car. Everything runs on the head
@@ -65,7 +65,7 @@ the head unit and installs them over the ENET cable in a few clicks.
 ## Apps
 
 The dashboards come in several styles, picked with a live preview when you install them: **Basic**, **M Gauges**,
-**M Bars** and **Classic**, which looks as if BMW had built it in. Every style shows metric or imperial units.
+**M Bars** and **Classic**, which looks factory-fitted. Every style shows metric or imperial units.
 To change the style, install the app again with another one.
 
 | | |
@@ -89,7 +89,7 @@ To change the style, install the app again with another one.
 
 ## Requirements
 
-- **BMW with the original NBT.** CIC, NBT Evo and EntryNav are not supported.
+- **A car with the original NBT.** CIC, NBT Evo and EntryNav are not supported.
 - **REMOTE_HMI and TERMINAL_UI turned on in the HU_NBT coding.** The apps run as pages inside iDrive's remote HMI, so
   without these two iDrive does not load them and nothing shows up. You can code them with E-Sys or any other coding
   tool.

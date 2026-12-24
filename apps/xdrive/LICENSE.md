@@ -18,4 +18,4 @@ Saira Condensed Bold and Medium by The Saira Project Authors are distributed und
 [SIL Open Font License 1.1](../../platform/sport-page/panel/fonts/OFL.txt). Saira is a reserved font name.
 
 The preview uses generated page artwork and sample diagnostic data.
-The installer does not distribute BMW libraries or a QNX image.
+The installer does not distribute the head unit's proprietary libraries or a QNX image.

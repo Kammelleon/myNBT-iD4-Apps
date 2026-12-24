@@ -22,5 +22,5 @@ Regenerate after changing `values.json` or `tables.json`, from a folder with the
 python tools/profiles/make_profiles.py <folder>
 ```
 
-The descriptions come from BMW's tables, so a profile says what the table defines, not what a given car
+The descriptions come from the diagnostic tables, so a profile says what the table defines, not what a given car
 answers. The MEVD17.2 profile gives the same boost DIDs and scales as the Boost and torque defaults.

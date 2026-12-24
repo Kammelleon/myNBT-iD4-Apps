@@ -52,7 +52,7 @@ licensed under the GNU General Public License version 3 (see [LICENSE-GPL-3.0.tx
 Copyright (C) 2026 Valentin Radu
 
 Additional permission under GNU GPL version 3 section 7: If you modify this program, or any covered work, by linking
-or combining it with the libraries of the BMW NBT head unit (its operating system and its NVIDIA multimedia and
+or combining it with the libraries of the NBT head unit (its operating system and its NVIDIA multimedia and
 window libraries, such as `libnmsdk.so`, `libKD.so` and `libwal_nvidia.so`, and the libraries they use), containing
 parts covered by the terms of their own licenses, the licensors of this program grant you additional permission to
 convey the resulting work. Corresponding Source for a non-source form of such a combination shall not include the
@@ -120,7 +120,7 @@ README or NOTICE file) and in the Appropriate Legal Notices that the work displa
 
 Additional permission under GNU GPL version 3 section 7: If you modify this program, or any covered work, by linking
 or combining it with (a) the files of this repository that are under the PolyForm Noncommercial License 1.0.0, or
-(b) the libraries of the BMW NBT head unit (its operating system, its HMI framework and its multimedia and window
+(b) the libraries of the NBT head unit (its operating system, its HMI framework and its multimedia and window
 libraries, and the libraries they use), containing parts covered by the terms of their own licenses, the licensors of
 this program grant you additional permission to convey the resulting work. Corresponding Source for a non-source form
 of such a combination shall not include the source code for the parts of the head unit's libraries. The parts under
@@ -176,7 +176,7 @@ The Apps Manager bundles Electron and ssh2 (MIT License). Their licenses ship in
 
 ## Not included
 
-No BMW, Harman, NVIDIA, Cinemo or QNX software is included in this repository or its releases. The programs use the
+No proprietary head-unit, Harman, NVIDIA, Cinemo or QNX software is included in this repository or its releases. The programs use the
 libraries that are already installed on the head unit at run time. Building requires the QNX Software Development
 Platform 6.5, which you have to obtain under its own license.
 
@@ -186,5 +186,5 @@ The preview card `docs/images/android-auto-and-carplay.png` shows the Android Au
 logos kept in [docs/images/logos/](docs/images/logos/README.md) (from Wikimedia Commons, marked there as public
 domain). The licenses above do not cover these logos.
 
-BMW and iDrive are trademarks of BMW AG. CarPlay is a trademark of Apple Inc. Android and Android Auto are trademarks
-of Google LLC. This project is not affiliated with or endorsed by them.
+iDrive, CarPlay, Android and Android Auto are trademarks of their respective owners. This project is not affiliated
+with or endorsed by them.

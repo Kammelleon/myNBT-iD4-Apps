@@ -29,7 +29,7 @@ With iDrive's split screen on, every style keeps all readings and moves them clo
 
 ## What appears on the main page
 
-| Reading | BMW CDS property | DME fallback (N55 only, off) | Display |
+| Reading | CDS property | DME fallback (N55 only, off) | Display |
 |---|---|---|---|
 | Engine speed | `engine.RPMSpeed` | `4807` | RPM, dial to 8000 |
 | Road speed | `driving.speedActual` | `4AB1` | km/h |
@@ -42,7 +42,7 @@ The signed numerical reading remains visible beyond the end of its dial. A dash 
 The page shows CDS values only. The DME fallback reads MEVD17.2 DIDs, known for the N55 only, so it is built in
 but turned off (`SPORT_DME_FALLBACK` in [measurements.hpp](../../platform/sport-page/measurements.hpp)).
 The colored ranges are display references. The red marks use the lower edges of the stock component protection
-ranges in the [BMW N55 training manual, p. 93](https://bmwtechinfo.bmwgroup.com/tech_training_manual/ST916%20N55%20Engine.pdf#page=93).
+ranges in the N55 training manual (p. 93).
 They are 117 °C for coolant and 150 °C for oil. The thresholds of a particular Stage 2+ calibration are unknown.
 This page is experimental and provides no independent overtemperature alarm.
 
@@ -63,7 +63,7 @@ A rebuild replaces the staged copy. These settings affect only the rings and the
   eighth of the engine speed is the red zone. A temperature turns red at its threshold. Missing fields leave their ring dark.
   The page reads both scales on entry and falls back
   to 8000 RPM and 700 Nm together if the file is absent or invalid.
-* The page subscribes to [BMW CDS](https://bimmergestalt.github.io/BMWConnectedAnalysis/cds/) change events at its
+* The page subscribes to CDS change events at its
   first visit, three seconds after the start at the earliest: 200 ms for the fast fields, one second for the
   temperatures. The framework stores a subscription's handler before the request leaves, so the reply always finds
   it. A steady value sends no event, so the focused page asks for a field that stayed quiet for one second

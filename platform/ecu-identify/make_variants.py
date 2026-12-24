@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# list the car control unit variants of the BMW group table T_GRTB, to extend variants.json by hand
+# list the car control unit variants of the diagnostic group table T_GRTB, to extend variants.json by hand
 import json
 import re
 import sys

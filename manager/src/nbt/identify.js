@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// names the control units: a one-shot reader in RAM reads F150 of each one, the BMW group table names the index
+// names the control units: a one-shot reader in RAM reads F150 of each one, the diagnostic group table names the index
 const fs = require('node:fs/promises');
 const { InstallError } = require('./errors');
 const { put } = require('./put');

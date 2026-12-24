@@ -57,7 +57,7 @@ there; the Apps Manager installs that project's releases.
 ## Never commit
 
 - Passwords, private SSH keys, `known_hosts` files of your car.
-- Libraries, binaries or firmware dumps from the head unit (BMW, Harman, NVIDIA, Cinemo) or the QNX SDP.
+- Libraries, binaries or firmware dumps from the head unit or the QNX SDP.
 - Logs or screenshots that show your VIN, phone numbers, contacts or locations. Check diagnostic ZIPs before you attach
   them publicly.
 

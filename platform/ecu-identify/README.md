@@ -12,7 +12,7 @@ stop with a message instead of mixing replies. A unit that does not answer ends 
 
 ## Naming an index
 
-`variants.json` maps an index to a control unit. Its rows are the UDS assignments of the BMW diagnostic group
+`variants.json` maps an index to a control unit. Its rows are the UDS assignments of the diagnostic group
 table T_GRTB, the same table EDIABAS uses to pick a variant SGBD from the F150 reply: the group file names a
 variant SGBD and its address for each index. Every row carries the SGBD name as `table`, which links a DID
 profile when `../ecu-profiles/profiles.json` defines one, plus a display `name` and the engine where the table
@@ -37,4 +37,4 @@ python make_variants.py <EDIABAS ECU folder, or the path to T_GRTB.PRG>
 ```
 
 Add a missing row to `variants.json` when a car reports an index the table does not list, or regenerate the list
-against a newer T_GRTB. The script reads BMW's table directly; it does not invent an index.
+against a newer T_GRTB. The script reads the table directly; it does not invent an index.

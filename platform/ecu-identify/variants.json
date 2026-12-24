@@ -1,5 +1,5 @@
 {
-  "source": "SGBD index assignments of the BMW diagnostic group table T_GRTB (UDS part), origin 1.651",
+  "source": "SGBD index assignments of the diagnostic group table T_GRTB (UDS part), origin 1.651",
   "units": {
     "12": "Engine",
     "18": "Gearbox",

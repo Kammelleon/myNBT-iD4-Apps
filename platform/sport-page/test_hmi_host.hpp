@@ -48,7 +48,7 @@ void PluginApp::addHandler(unsigned state, unsigned, const FocusHandler& handler
     if (state < 1024) states[state] = handler;
 }
 void PluginApp::post(Runnable* task, unsigned delay_ms) {
-    // A wall clock jump would strand any delayed refresh in the BMW queue.
+    // A wall clock jump would strand any delayed refresh in the HMI queue.
     if (!delay_ms) assert(!queue.exchange(task));
 }
 // the real framework drops a reply whose property was never subscribed

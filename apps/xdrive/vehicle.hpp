@@ -11,7 +11,7 @@ template<size_t size> bool listed(const unsigned (&units)[size], unsigned index)
     return false;
 }
 
-// DID F150 names the table BMW describes a unit with. Each of these has the same definition of what is used here:
+// DID F150 names the table that describes a unit. Each of these has the same definition of what is used here:
 // DBE1 in DSC_01, DSC_20, DSC_25, DSC_10 and DSC_I1, 4002 and 4004 in LMV_01, DA27 in the five gearbox tables.
 inline bool fits(unsigned dsc, unsigned lmv, unsigned egs, bool unread) {
     static const unsigned brakes[] = {0x0F1060, 0x0F1620, 0x0F1860, 0x0F18F0, 0x0F1970, 0x0F1BD0, 0x0F1C50,

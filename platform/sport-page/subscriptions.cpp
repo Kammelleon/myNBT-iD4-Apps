@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// BMW's vehicle properties: change events, and a question for a value that stays quiet
+// The car's vehicle properties: change events, and a question for a value that stays quiet
 #include "platform/sport-page/page.hpp"
 #include "platform/sport-page/cds.hpp"
 #include "platform/sport-page/measurements.hpp"
