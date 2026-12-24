@@ -18,6 +18,13 @@ test('a filled control unit can be written and read back', () => {
     '1a 5000 1 5001 0.5\n');
 });
 
+test('an engine that answers only through its list is marked at the end of the line', () => {
+  assert.equal(profileLine({ ...N55, list: true }), '12 4205 0.078125 4201 0.0390625 list\n');
+  assert.deepEqual(parseProfile(profileLine({ ...N55, list: true })), { ...N55, list: true });
+  assert.equal(parseProfile('12 4205 0.078125 4201 0.0390625 other'), null);
+  assert.equal(parseProfile('12 4205 0.078125 4201 list'), null);
+});
+
 test('values nbt_boost would refuse are never written', () => {
   for (const change of [{ ecu: '0' }, { ecu: '112' }, { live: 'x205' }, { live: '0x42' }, { liveScale: '0' },
     { liveScale: '0.12345678' }, { liveScale: '101' }, { liveScale: '1.' }, { ambient: '4205' }, { ambientScale: '' }]) {

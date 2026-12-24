@@ -1,11 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // the engine tables and pressure profiles supported by nbt_boost
 const { InstallError } = require('#nbt/errors');
-const { choices, emptyNote } = require('#nbt/profiles');
+const { choices, emptyNote, listed } = require('#nbt/profiles');
 
 const DIDS = 'dids';
 const TABLE = 'dids.sgbd';
 const COLUMNS = ['ecu', 'live', 'liveScale', 'ambient', 'ambientScale'];
+// ends the line of an engine that gives both pressures only through its temporary list
+const LIST = 'list';
 
 function id(text, max) {
   return /^[0-9a-fA-F]{1,4}$/.test(text) && Number.parseInt(text, 16) > 0 && Number.parseInt(text, 16) <= max;
@@ -27,13 +29,15 @@ function profileLine(values = {}) {
   if (Number.parseInt(live, 16) === Number.parseInt(ambient, 16)) {
     throw new InstallError('The boost and ambient pressure DIDs must differ.');
   }
-  return parts.join(' ') + '\n';
+  return parts.concat(values.list ? LIST : []).join(' ') + '\n';
 }
 
 function parseProfile(text) {
-  const parts = text?.trim().split(/\s+/);
-  if (parts?.length !== COLUMNS.length) return null;
+  const parts = text?.trim().split(/\s+/) ?? [];
+  const list = parts.at(-1) === LIST;
+  if (parts.length !== COLUMNS.length + (list ? 1 : 0)) return null;
   const values = Object.fromEntries(COLUMNS.map((key, index) => [key, parts[index]]));
+  if (list) values.list = true;
   try {
     profileLine(values);
     return values;
@@ -50,7 +54,7 @@ function fromProfile(profiles) {
   if (!usable(live) || !usable(ambient)) return null;
   const scale = value => String(Number((value.mul / value.div).toFixed(7)));
   const settings = { ecu: '12', live: live.did, liveScale: scale(live),
-    ambient: ambient.did, ambientScale: scale(ambient) };
+    ambient: ambient.did, ambientScale: scale(ambient), ...(listed(engine.table) && { list: true }) };
   try {
     profileLine(settings);
   } catch {

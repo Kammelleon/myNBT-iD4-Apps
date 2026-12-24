@@ -89,9 +89,9 @@ test('seven files in its own folder, its own reader copy and no reader launch', 
   await install({ dids: { '12': 'D72N47A0' } });
   assert.deepEqual((await fs.readdir(directory)).sort(), [...PAYLOAD, 'armed', 'channels', 'channels.sgbd'].sort());
   assert.equal((await fs.readFile(join(directory, 'channels'))).toString(),
-    '12 4841 2 0.091554 1 0 0\n12 42C8 2 0.091554 1 0 0\n12 4748 2 0.0045777 1 0 0\n' +
-    '12 4715 2 0.0045777 1 0 0\n12 4AF4 2 0.001 1 0 0\n-\n' +
-    '12 4843 2 0.01 1 -100 0\n12 4CF0 2 0.030518 1 0 0\n');
+    '12 4841 2 0.091554 1 0 0 list\n12 42C8 2 0.091554 1 0 0 list\n12 4748 2 0.0045777 1 0 0 list\n' +
+    '12 4715 2 0.0045777 1 0 0 list\n12 4AF4 2 0.001 1 0 0 list\n-\n' +
+    '12 4843 2 0.01 1 -100 0 list\n12 4CF0 2 0.030518 1 0 0 list\n');
   assert.equal((await fs.readFile(join(directory, 'channels.sgbd'))).toString(), '{"12":"D72N47A0"}\n');
   for (const name of PAYLOAD) assert.deepEqual(await fs.readFile(join(directory, name)), files[name]);
   assert.ok(unit.sent.some(c => c.startsWith("chmod 0755 '" + managedPath('nbt_sport') + ".tmp'")));

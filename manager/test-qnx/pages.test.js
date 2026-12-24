@@ -83,7 +83,7 @@ for (const [id, app] of pages) {
       const saved = paths.managedPath('dids.sgbd');
       assert.equal(await manager.shell(`cat '${dids}'`), '12 4205 0.078125 4201 0.0390625\n');
       await choose('D73N57E0');
-      assert.equal(await manager.shell(`cat '${dids}'`), '12 4841 0.091554 4CF0 0.030518\n');
+      assert.equal(await manager.shell(`cat '${dids}'`), '12 4841 0.091554 4CF0 0.030518 list\n');
       assert.equal(await manager.shell(`cat '${saved}'`), 'D73N57E0\n');
       assert.equal((await manager.operate(id, 'status')).dids[12], 'D73N57E0');
       await choose('');

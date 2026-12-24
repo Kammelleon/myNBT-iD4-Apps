@@ -14,7 +14,7 @@ const { boostPayload } = require('./payload');
 
 const quiet = () => {};
 const petrol = '12 4205 0.078125 4201 0.0390625\n';
-const diesel = '12 4841 0.091554 4CF0 0.030518\n';
+const diesel = '12 4841 0.091554 4CF0 0.030518 list\n';
 
 async function setup(t) {
   const root = await fs.mkdtemp(join(__dirname, 'head-unit-'));

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // the channels file of a Sport app, written from the DID profile of the chosen control unit tables
 const { InstallError } = require('./errors');
-const { PROFILES, emptyNote } = require('./profiles');
+const { PROFILES, emptyNote, listed } = require('./profiles');
 const VALUES = require('../../../platform/ecu-profiles/values.json').values;
 const NAMES = require('../../../platform/ecu-identify/variants.json').variants;
 
@@ -28,7 +28,8 @@ function sportChannels(values, builtin) {
   function line(name, table) {
     const value = PROFILES[table]?.values[name];
     if (!usable(name, value)) return '-';
-    return [VALUES[name].ecu, value.did, value.bytes, value.mul, value.div, value.add, value.signed ? 1 : 0].join(' ');
+    const row = [VALUES[name].ecu, value.did, value.bytes, value.mul, value.div, value.add, value.signed ? 1 : 0];
+    return row.concat(listed(table) ? 'list' : []).join(' ');
   }
 
   const options = ecu => [

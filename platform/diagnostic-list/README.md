@@ -26,3 +26,7 @@ started. `diagnostic-list.hpp` builds the three requests and judges the answers 
 F303 belongs to whoever filled it last, and nothing in the reply tells who that was. The reader lock keeps this
 project's apps apart. **Close these pages while ISTA or another diagnostic program is connected**, or each can read the
 other's values.
+
+Which units need the list is in [tables.json](../ecu-profiles/tables.json) under `indirect`. The Manager then writes
+the word `list` at the end of each line in the app's `channels` or `dids` file. All other units are asked directly and
+never see `2C`.
