@@ -126,10 +126,10 @@ body:
   - type: dropdown
     id: coding
     attributes:
-      label: REMOTE_HMI and TERMINALUI coding
+      label: REMOTE_HMI coding
       options:
         - Already active, no coding needed
-        - I coded them before installing
+        - I coded it before installing
         - Not sure
     validations:
       required: true

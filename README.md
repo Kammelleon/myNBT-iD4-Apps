@@ -113,9 +113,10 @@ To change the style, install the app again with another one.
 ## Requirements
 
 - **A car with the original NBT.** CIC, NBT Evo and EntryNav are not supported.
-- **REMOTE_HMI and TERMINAL_UI turned on in the HU_NBT coding.** The apps run as pages inside iDrive's remote HMI, so
-  without these two iDrive does not load them and nothing shows up. You can code them with E-Sys or any other coding
-  tool.
+- **REMOTE_HMI turned on in the HU_NBT coding.** The apps run as pages inside iDrive's remote HMI, so without it iDrive
+  does not load them and nothing shows up. Many units have it on already. You can code it with E-Sys or any other coding
+  tool. Leave TERMINAL_UI as it is: the apps work without it, and on several cars coding it failed and left a black
+  screen.
 - **A Windows laptop** for the myNBT Apps Manager.
 - **An ENET cable** from the laptop to the OBD port, with the ignition on. The NBT is usually at `169.254.199.99`,
   but sometimes it picks another `169.254.x.x` address. The Manager's search finds it on any of the laptop's network
