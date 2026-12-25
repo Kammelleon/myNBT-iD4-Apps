@@ -50,7 +50,8 @@ unit has no values.
 | Rail actual and target | DME `58EF` and `4AC4` | U16 × 0.005 bar, filtered actual, rounded to whole bar |
 | Lambda actual and target | DME `5889` and `5816` | U16 ÷ 4096, rounded to 0.01 |
 | Charge air | DME `580F` | U8 × 0.75 − 48 °C, rounded to 1 °C |
-| Oil and coolant | Page `SportData` | Independent CDS validity bits and whole °C, accepted from −40 to 200 °C |
+| Oil | DME `4517` in the diesels, `4425` in the petrol engines whose table has it, otherwise CDS | Rounded to 1 °C, accepted from −40 to 200 °C |
+| Coolant, and oil without the sensor | Page `SportData` | Independent CDS validity bits and whole °C, accepted from −40 to 200 °C |
 
 Boost subtracts cached ambient pressure and displays gauge pressure to 0.01 bar. Warnings use the unrounded
 pressure, rail and lambda readings. At `4AB0` raw 65535, **MAX** marks the 2559.96 hPa absolute encoding ceiling.
@@ -66,21 +67,26 @@ and readability. Short pressure or mixture excursions can fall between polls. Th
 The [Sport page](../../platform/sport-page/README.md) updates changed images every 150 ms. Its
 [reader](../../platform/sport-reader/README.md) requests one DID at a time from ECU 0x12, at least
 250 ms apart. Rail and lambda stay in rotation. Boost channels become due 1.65 s after each reply,
-charge air after 3 s and ambient after 10 s. Actual intervals include reader rotation and response time.
+charge air after 3 s, the oil sensor after 2 s and ambient after 10 s. Actual intervals include reader rotation and response time.
 
 A dash means missing, invalid or expired. Boost actual and target expire after 5 and 7.5 s respectively,
 ambient after 30 s, rail after 3.75 and 5 s, lambda after 3.75 and 7.5 s and charge air after 10 s.
 Warnings require fresh replies at most 600 ms apart. A refused DID shows **n/a** for the visit.
 A reader still running on re-entry retains its refusals. Positive samples start afresh on each visit.
 
-Oil and coolant use the page's CDS temperature parser and validity flags. The screen subscribes once via
+The oil comes from the engine's own sensor when the table of its control unit has it, as in
+[Temperatures](../engine-temperatures/README.md#two-oil-temperatures). It stays blank until the sensor answers. When it says
+nothing for four seconds, answers zero degrees or refuses, the page shows iDrive's value. The same happens fifteen seconds
+after the last answer. A reading of the sensor expires after 6 s.
+
+Coolant and iDrive's oil use the page's CDS temperature parser and validity flags. The screen subscribes once via
 the timestamped feed for `engine.temperature` so it can expire each reading after 3 s. The default page
 display would retain it for 5 s. A missing or invalid field clears immediately.
 
 ## Checking signals
 
 Boost target, both rail pressures, both lambda readings and charge air need vehicle verification.
-Boost actual and ambient use the Boost and torque conversions. Oil and coolant use Performance's CDS fields.
+Boost actual and ambient use the Boost and torque conversions. Coolant and iDrive's oil use Performance's CDS fields.
 Check firmware support and scaling against an independent log before interpreting the comparisons.
 
 Use Apps Manager to save `tuning-health-page.log` and `tuning-health-reader.log`. The page records the

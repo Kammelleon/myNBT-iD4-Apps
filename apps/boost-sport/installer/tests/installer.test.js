@@ -9,7 +9,7 @@ const { FakeHeadUnit } = require('#tools/fake-head-unit');
 const { elf } = require('#tools/fake-payload');
 const app = require('../descriptor');
 const { DIRECTORY, LIBRARY, LOGS, MANIFEST, PAYLOAD, SCALES, managedPath } = require('../paths');
-const { logger, zip } = require('#tools/fake-sport');
+const { helper, logger, zip } = require('#tools/fake-sport');
 const { validateScales } = require('../payload');
 const { stage } = require('../stage');
 const quiet = () => {};
@@ -36,6 +36,7 @@ async function setup(t) {
     for (let i = 0; i < count; ++i) images[(base+i) + '.png'] = Buffer.from('89504e470d0a1a0a', 'hex');
   }
   await fs.writeFile(join(root, IMAGES), zip(images));
+  await fs.writeFile(join(root, 'nbt_sport'), helper());
   await fs.writeFile(join(root, 'nbt_log'), logger());
   await fs.writeFile(join(root, SCALES), 'rpm=8000\nnm=600\n');
   await fs.writeFile(join(root, LIBRARY), library());
@@ -43,24 +44,23 @@ async function setup(t) {
   const target = join(root, 'staged');
   await fs.mkdir(target);
   await fs.writeFile(join(target, 'sport_panel'), 'old');
-  await fs.writeFile(join(target, 'nbt_sport'), 'old');
   await stage(root, target);
   assert.deepEqual((await fs.readdir(target)).sort(), [...PAYLOAD, 'symbols.txt'].sort());
   const { providers, files } = await app.loadPayload(target, true);
-  const install = () => app.install(remote, providers, files, quiet);
+  const install = settings => app.install(remote, providers, files, quiet, () => {}, settings);
   const directory = unit.path(DIRECTORY);
   return { root, directory, unit, remote, install, files };
 }
 
-test('seven files, installed artwork and no diagnostic reader', async t => {
+test('eight files, installed artwork, its own reader copy and no reader launch', async t => {
   const { directory, unit, install, files, remote } = await setup(t);
-  assert.equal(app.fileCount, 7);
+  assert.equal(app.fileCount, 8);
   assert.equal((await app.status(remote, quiet)).installed, false);
   await install();
   assert.deepEqual((await fs.readdir(directory)).sort(), [...PAYLOAD, 'armed'].sort());
   for (const name of PAYLOAD) assert.deepEqual(await fs.readFile(join(directory, name)), files[name]);
   assert.ok(unit.sent.some(c => c.startsWith("chmod 0644 '" + managedPath(SCALES) + ".tmp'")));
-  for (const name of [LIBRARY, 'nbt_log']) {
+  for (const name of [LIBRARY, 'nbt_sport', 'nbt_log']) {
     assert.ok(unit.sent.some(c => c.startsWith("chmod 0755 '" + managedPath(name) + ".tmp'")));
   }
   assert.ok(unit.sent.every(c => !/--once|LD_LIBRARY_PATH|boost-and-torque/.test(c)));
@@ -70,6 +70,22 @@ test('seven files, installed artwork and no diagnostic reader', async t => {
   assert.ok(unit.sent.filter(command => command.startsWith('rm ')).every(command => command.includes(DIRECTORY) ||
     command === "rm -rf '" + LOGS.DISK + "'"));
   await assert.rejects(fs.stat(directory), { code: 'ENOENT' });
+});
+
+test('the oil sensor of the chosen engine table, and iDrive\'s value without one', async t => {
+  const { directory, install, remote } = await setup(t);
+  const read = name => fs.readFile(join(directory, name), 'utf8');
+  const tables = app.settingsFields.find(field => field.key === '12').options.map(option => option.value);
+  // the early N55, N54 and N52 have no oil sensor to offer
+  assert.ok(tables.includes('D73N57E0') && tables.includes('MEVD172Y') && !tables.includes('MEVD172'));
+  await install({ dids: { 12: 'D73N57E0' } });
+  assert.equal(await read('channels'), '12 4517 2 0.01 1 -100 0 list\n');
+  assert.equal((await app.status(remote, quiet)).dids[12], 'D73N57E0');
+  await install({ dids: { 12: 'MEVD172Y' } });
+  assert.equal(await read('channels'), '12 4425 2 0.1 1 0 1\n');
+  await install({ dids: { 12: '' } });
+  for (const name of ['channels', 'channels.sgbd']) await assert.rejects(read(name), { code: 'ENOENT' });
+  assert.equal((await app.status(remote, quiet)).dids[12], '');
 });
 
 test('a replaced helper fails both staging and installation without sending commands', async t => {

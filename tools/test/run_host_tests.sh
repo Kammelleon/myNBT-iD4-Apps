@@ -44,7 +44,8 @@ g++ -std=c++03 $F -pthread "$ROOT/platform/idrive/test_notice_host.cpp" -o test_
 run test_notice_host
 SPORT="$ROOT/apps/boost-sport"
 for t in test_reader_host test_masks_host; do
-    g++ -std=c++11 $F -I"$ROOT/platform/most-dsi" "$ROOT/platform/sport-reader/$t.cpp" "$SPORT/reader/files.cpp" -o "$t"
+    g++ -std=c++11 $F -I"$ROOT/platform/most-dsi" "$ROOT/platform/sport-reader/$t.cpp" \
+        "$ROOT/platform/sport-reader/test_table_host.cpp" -o "$t"
     run "$t"
 done
 for t in test_channels_host test_silent_unit_host; do
@@ -62,7 +63,7 @@ g++ -std=c++11 $F -I"$ROOT/platform/most-dsi" -pthread "$ROOT/platform/sport-rea
     "$ROOT/platform/most-dsi/most/client.cpp" -o test_link_host
 run test_link_host
 for t in test_dids_host test_values_host test_poll_host test_value_host test_feeds_host test_mixed_host \
-         test_units_host test_native_host test_task_host test_popup_host; do
+         test_units_host test_native_host test_task_host test_popup_host test_oil_sensor_host; do
     channels=4
     case "$t" in
         test_dids_host) channels=16 ;;
@@ -81,6 +82,9 @@ for t in basic/test_basic_host gauges/test_gauges_host bars/test_bars_host class
     g++ -std=c++11 $F "$SPORT/$t.cpp" -o sport_look
     run sport_look
 done
+DIDS=-DSPORT_PAGE_CHANNELS=sport::channelCount
+g++ -std=c++11 $F -pthread $DIDS "$SPORT/page/test_oil_host.cpp" "$SPORT/reader/files.cpp" -o sport_oil
+run sport_oil
 TIMER="$ROOT/apps/acceleration-timer"
 gcc -std=c99 $F -c "$TIMER/acceleration/acceleration.c" "$TIMER/acceleration/view.c" "$TIMER/acceleration/finish.c"
 gcc -std=c99 $F "$TIMER/acceleration/test_logic.c" acceleration.o view.o finish.o -o test_acceleration
@@ -114,7 +118,6 @@ HEALTH="$ROOT/apps/tuning-health"
 gcc -std=c99 $F -c "$HEALTH/health/health.c" "$HEALTH/health/reading.c"
 gcc -std=c99 $F "$HEALTH/health/test_logic.c" health.o reading.o -o test_health
 run test_health
-DIDS=-DSPORT_PAGE_CHANNELS=sport::channelCount
 g++ -std=c++11 $F -pthread $DIDS "$HEALTH/page/test_health_host.cpp" "$HEALTH/reader/files.cpp" \
     health.o reading.o -o health_test
 run health_test
@@ -126,6 +129,9 @@ done
 g++ -std=c++11 $F -pthread $DIDS "$HEALTH/page/test_channels_host.cpp" "$HEALTH/reader/files.cpp" \
     health.o reading.o -o health_channels
 run health_channels
+g++ -std=c++11 $F -pthread $DIDS "$HEALTH/page/test_oil_host.cpp" "$HEALTH/reader/files.cpp" \
+    health.o reading.o -o health_oil
+run health_oil
 TEMPS="$ROOT/apps/engine-temperatures"
 g++ -std=c++11 $F -pthread $DIDS "$TEMPS/page/test_temperatures_host.cpp" "$TEMPS/reader/files.cpp" -o test_temperatures
 run test_temperatures

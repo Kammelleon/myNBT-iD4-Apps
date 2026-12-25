@@ -57,7 +57,7 @@ The oil stays blank until the sensor answers, so the gauge does not jump from on
 nothing for four seconds, answers zero degrees or refuses, the page shows iDrive's value. The same happens fifteen seconds after
 the last answer. The tables of the early N55 (`0F13F0`), N54 and N52 have no sump temperature, and their general oil
 value is close to iDrive's. Performance and Tuning Health
-show iDrive's value, so they can differ from this page.
+follow the same rules.
 
 ## Data and verification
 

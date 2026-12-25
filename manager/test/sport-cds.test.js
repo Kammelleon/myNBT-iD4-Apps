@@ -13,7 +13,7 @@ const { demoApp } = require('#tools/demo/head-unit');
 const { FakeHeadUnit } = require('#tools/fake-head-unit');
 
 const apps = discoverApps(resolve(__dirname, '../..'));
-const ids = ['acceleration-timer', 'boost-sport', 'trip-and-fuel'];
+const ids = ['acceleration-timer', 'trip-and-fuel'];
 const quiet = () => {};
 const legacy = ['nbt_sport', 'channels', 'channels.sgbd'].flatMap(name => [name, name + '.tmp']);
 const dids = { 12: 'MEVD172', units: 'imperial' };
