@@ -46,7 +46,8 @@ function startLog(root) {
   const beside = replaced ? dirname(replaced) : process.env.PORTABLE_EXECUTABLE_DIR ??
     (app.isPackaged ? dirname(app.getPath('exe')) : join(root, 'build'));
   const journal = sessionLog({ folders: [join(beside, 'mynbt/logs'), join(app.getPath('userData'), 'logs')] });
-  journal.write(`myNBT Apps Manager ${app.getVersion()}, Windows ${os.release()} ${os.arch()}, started ${new Date().toISOString()}`);
+  const system = { win32: 'Windows', darwin: 'macOS', linux: 'Linux' }[process.platform] ?? process.platform;
+  journal.write(`myNBT Apps Manager ${app.getVersion()}, ${system} ${os.release()} ${os.arch()}, started ${new Date().toISOString()}`);
   process.on('uncaughtExceptionMonitor', error => journal.failure('Unexpected error', error));
   process.on('unhandledRejection', error => journal.failure('Unhandled rejection', error));
   app.on('render-process-gone', (_event, _contents, details) => journal.write(`The window's process ended: ${details.reason}`));
