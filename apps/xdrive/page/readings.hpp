@@ -12,8 +12,9 @@ enum { identities = 7, signals = 24, lifetime_ms = 1800 };
 struct Readings {
     unsigned value[Count], present, refused;
     uint64_t stamp[Count];
+    bool engine_off;  // CDS says so
 
-    Readings() : value(), present(0), refused(0), stamp() {}
+    Readings() : value(), present(0), refused(0), stamp(), engine_off(false) {}
 
     bool has(unsigned i) const { return (present & (1u << i)) != 0; }
     bool identified() const { return (present & identities) == identities; }
@@ -22,10 +23,20 @@ struct Readings {
     bool ruledOut() const { return xdrive::ruledOut(index(Dsc), index(Lmv), index(Egs)); }
     bool supported() const { return identified() && xdrive::supported(value[Dsc], value[Lmv], value[Egs]); }
 
+    // the transfer case can sleep until the engine runs; a plug-in hybrid drives without it
+    bool asleep() const { return engine_off && !plugIn(index(Egs)); }
+
     // why the car cannot be switched, or not yet
     const char* obstacle(bool settled) const {
         if (ruledOut()) return "Not supported in this car.";
-        return settled || unidentifiable() ? "No answer from the car." : "Still checking the car.";
+        if (!settled && !unidentifiable()) return "Still checking the car.";
+        if (asleep()) return "Start the engine first.";
+        switch (present & identities) {
+            case 1u << Lmv | 1u << Egs: return "No answer: DSC.";
+            case 1u << Dsc | 1u << Egs: return "No answer: transfer case.";
+            case 1u << Dsc | 1u << Lmv: return "No answer: gearbox.";
+            default: return "No answer from the car.";
+        }
     }
 
     unsigned wanted() const {

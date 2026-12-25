@@ -69,9 +69,54 @@ static void silentTransferCase() {
     says(page, 331100, "Not supported in this car.");
 }
 
+// the transfer case sleeps until the engine runs, so the page asks for the engine and has the car a moment later
+static void sleepingTransferCase() {
+    XDrive page;
+    live.valid = SPORT_RPM | SPORT_KMH;
+    live.rpm = 0;
+    page.enter();
+    page.expire(400000);
+    page.didReply(Dsc, 0x0F1BD0, 400500);
+    page.didReply(Egs, 0x0F14B8, 409000);
+    expect(page, 411000, "Start the engine.", "", Neither, Dark);
+    page.press(OffButton, 411000);
+    says(page, 411000, "Start the engine first.");
+    page.press(OkButton, 412000);
+    live.rpm = 760;
+    expect(page, 430000, "No xDrive data.", "", Neither, Dark);
+    page.press(OffButton, 430000);
+    says(page, 430000, "No answer: transfer case.");
+    page.press(OkButton, 431000);
+    assert(page.wantedDids(431000) == 1u << Lmv);
+    page.didReply(Lmv, 0x0F1480, 432000);
+    read(page, 432700, 1, 0x20);
+    expect(page, 432700, Awd, "", On, Both);
+    page.press(OffButton, 433000);
+    assert(page.popup() == ask_popup);
+    // a plug-in hybrid drives with its engine off, and a car without an automatic gearbox names that
+    page.enter();
+    page.expire(500000);
+    live.rpm = 0;
+    page.didReply(Dsc, 0x0F1BD0, 500500);
+    page.didReply(Egs, 0x0F1F20, 509000);
+    expect(page, 511000, "No xDrive data.", "", Neither, Dark);
+    page.enter();
+    page.expire(600000);
+    live.rpm = 760;
+    page.didReply(Dsc, 0x0F1BD0, 600500);
+    page.didReply(Lmv, 0x0F1480, 600800);
+    page.press(OnButton, 605000);
+    says(page, 605000, "Still checking the car.");
+    page.press(OkButton, 606000);
+    page.press(OffButton, 611000);
+    says(page, 611000, "No answer: gearbox.");
+    live = SportData();
+}
+
 int main() {
     asksAgain();
     silentTransferCase();
+    sleepingTransferCase();
     unlink(RAM3_XDRIVE_OUTCOME);
     puts("xDrive second questions passed");
 }

@@ -80,6 +80,7 @@ public:
     }
     void select(const SportData& live, unsigned* ids) {
         moving_ = ((live.valid & SPORT_KMH) && live.kmh > 0) || (moved_ && now_ - moved_ < rolls_ms);
+        data_.engine_off = (live.valid & SPORT_RPM) && !live.rpm;
         if (moving_) control_.withdraw();
         control_.check(data_, settled(now_));
         draw(live, ids);
@@ -96,19 +97,18 @@ public:
     }
 
 private:
-    enum { checking_ms = 10000, rolls_ms = 2000, hold_ms = 6000 };  // the second reader starts after 6.5 s
+    enum { checking_ms = 10000, rolls_ms = 2000, hold_ms = 10000 };  // hold: a missed answer and its quiet time
     bool settled(uint64_t ms) const { return ms - entered_ >= checking_ms; }
 
     const char* headline(const SportData& live, xdrive::Drive shown, bool have) const {
         using namespace xdrive;
-        const bool rpm = (live.valid & SPORT_RPM) != 0;
         if (data_.ruledOut()) return "Not supported in this car.";
-        if (!have) return settled(now_) ? "No xDrive data." : "Checking...";
+        if (!have) return !settled(now_) ? "Checking..." : data_.asleep() ? "Start the engine." : "No xDrive data.";
         switch (shown) {
             case all_wheels: return "All-wheel drive.";
             case rear_wheels: return "Rear-wheel drive.";
-            case standby: return rpm && live.rpm ? "State not confirmed." : "Start the engine.";
-            case fallback: return rpm && !live.rpm ? "Start the engine." : "Transfer case fallback.";
+            case standby: return (live.valid & SPORT_RPM) && live.rpm ? "State not confirmed." : "Start the engine.";
+            case fallback: return data_.engine_off ? "Start the engine." : "Transfer case fallback.";
             default: return "State not confirmed.";
         }
     }

@@ -45,7 +45,7 @@ public:
         again_ = false;
         // DSC alone takes the car back to all-wheel drive, also when the transfer case is the silent one
         const bool back = on && settled && car.has(Dsc) && !car.ruledOut();
-        if (!car.supported() && !back) return say(car.obstacle(settled), now), "not supported";
+        if (!car.supported() && !back) return say(car.obstacle(settled), now), answer_;
         if (moving) return say("Stop the car first.", now), "car moves";
         if (car.drive() == (on ? all_wheels : rear_wheels)) return "already";
         answer_ = "";

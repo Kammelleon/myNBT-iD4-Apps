@@ -35,7 +35,7 @@ each question once. One failed check or missing answer means that nothing is sen
 | Selector in P, 0 km/h | yes | yes |
 | Engine between 400 and 2000 rpm, or READY in the plug-in hybrid | yes | yes |
 | DSC reports the function as on (Off) or off (On) | yes | yes |
-| Transfer case follows DSC, without emergency controller or protection | yes | not asked |
+| Transfer case follows DSC and reports no emergency controller, unknown position or protection | yes | not asked |
 | Every measurement at most 2 seconds old, speed read last | yes | yes |
 | Less than 5 seconds since the program was started | yes | yes |
 
@@ -76,8 +76,9 @@ Owners report switching both ways with DSC `0F1BD0`, `0F1860` and `0F1620` and g
 `0F1F20`: F10, F11, F15, F25, F32 and F34. The other indices rest on the table's description alone. For `0F18F0`, `0F1F30`,
 `0F1970`, `0F1C50`, `0F1CE0`, `0F14B8` and `0F1F20` the table name comes from NBTxDrive's list.
 
-A manual or double-clutch gearbox cannot report P, so those cars show **Not supported in this car.** So do front-wheel
-based models and cars with a different transfer case.
+A manual gearbox has no control unit that could report P, so those cars are not supported: a press shows **No answer:
+gearbox.** Cars with a double-clutch gearbox, front-wheel based models and cars with a different transfer case show
+**Not supported in this car.**
 
 ## The car render
 
@@ -110,10 +111,13 @@ that the clutch is mechanically open.
 While the page is visible, its [Sport reader](../../platform/sport-reader/README.md) reads the
 [fixed channels](reader/files.cpp): the three software indices first, then `DBE1` and `4002` in turn. It cannot write.
 `DBE1` and `4002` expire after 1800 ms.
+The transfer case can stay silent until the engine runs. The page then shows **Start the engine.** and keeps asking about
+every eight seconds, so it has the car soon after the start. With the engine running a press names the unit that is
+silent.
 
 For a change the page ends its reader, which first waits for the answer it still expects, and then starts `nbt_xdrive
 on|off <until_ms> <id>`. After a question without an answer the reader
-keeps the tunnel for up to seven seconds; when it needs longer than eight, nothing is sent. Both take the lock that
+keeps the tunnel for up to eight seconds; when it needs longer than nine, nothing is sent. Both take the lock that
 every diagnostic reader uses. When a question got no answer, the program keeps the lock five seconds longer, as the
 reader does. It leaves one line, `<id> <outcome>`, in `/fs/ram3/xdrive-outcome`, and the page starts its reader again
 when the program has ended.
