@@ -31,6 +31,16 @@ static void park(uint8_t function, uint8_t request) {
     car.dsc = 0x0F1BD0;
 }
 
+// a transfer case that reports 0210 is ready, one that protects itself is not
+static void serviceStates() {
+    park(1, 0x20);
+    car.service_flags = 0x10;
+    run("done", false, 1);
+    park(1, 0x20);
+    car.service_flags = 0x30;
+    run("blocked-transfer-case-protected", false, 0);
+}
+
 static void unclearOutcomes() {
     // no acknowledgement: what the car reports decides, and nothing is written again
     park(1, 0x20);
@@ -61,6 +71,7 @@ static void unclearOutcomes() {
     park(1, 0x20);
     car.delay_ms = 400;
     run("late", false, 0, 9000);
+    serviceStates();
 }
 
 int main() {

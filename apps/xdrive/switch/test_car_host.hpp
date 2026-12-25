@@ -13,7 +13,7 @@ static struct Car {
     unsigned writes, dsc, delay_ms;
     bool keeps, mute_write, cancel_at_speed, cancel_in_send, mute_after, split;
     unsigned mute, pending;  // a DID that gets no answer, and one whose unit only asks for more time
-    uint8_t silent_unit;
+    uint8_t silent_unit, service_flags;
 } car;
 
 static std::vector<uint8_t> reply(uint8_t unit, const uint8_t* q) {
@@ -33,7 +33,7 @@ static std::vector<uint8_t> reply(uint8_t unit, const uint8_t* q) {
         GIVE(uint8_t(index >> 16), uint8_t(index >> 8), uint8_t(index));
     } else if (id == 0xDBE1) GIVE(car.function);
     else if (id == 0x4002) GIVE(9, 0xC4, car.request, 0x0F);
-    else if (id == 0x4004) GIVE(2, 0);
+    else if (id == 0x4004) GIVE(2, car.service_flags);
     else if (id == 0xDA27) GIVE(0, car.gear, 0, 0, 0, 0);
     else if (q[0] == 1 && q[1] == 0x0C) GIVE(0x0A, 0x6C);
     else if (q[0] == 1) {
