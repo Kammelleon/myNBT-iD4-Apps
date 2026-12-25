@@ -49,10 +49,10 @@ static void diagnostics() {
     View v;
     DidRecord record;
     DidVisit visit = DidVisit();
-    assert(!record.parse("S3 1 0 0\n") && !record.parse("S3 0 0 0 0 0 0 0\n"));
+    assert(!record.parse("S3 1 0 0\n") && !record.parse("S3 0 0 0 0 0 0 0 0 0\n"));
     assert(!record.parse("S3 1 0 0 0 0\nextra\n"));
     visit.wanted = v.wantedDids(900);
-    assert(visit.wanted == 3 && record.parse("S3 0 1000 115 1100 132\n"));
+    assert(visit.wanted == 3 && record.parse("S3 0 1000 115 1100 132 0 0\n"));
     visit.collect(v, record, 3, 1100, 900);
     v.show(3100);
     assert(v.wantedDids(3000) == 0 && v.wantedDids(3100) == 1 && v.wantedDids(3101) == 3);
@@ -136,10 +136,11 @@ static void warmUp() {
 #include "apps/engine-temperatures/page/test_hot_water.hpp"
 
 int main() {
-    assert(sport::channelCount == 2);
+    assert(sport::channelCount == 3);
     const sport::Channel* c = sport::channels;
     assert(c[0].ecu == 0x12 && c[0].did == 0x580F && c[0].bytes == 1);
     assert(c[1].ecu == 0x18 && c[1].did == 0xDA12 && c[1].bytes == 2);
+    assert(c[2].ecu == 0x12 && c[2].did == 0x4425 && c[2].bytes == 2);
     engineFeed();
     diagnostics();
     ranges();

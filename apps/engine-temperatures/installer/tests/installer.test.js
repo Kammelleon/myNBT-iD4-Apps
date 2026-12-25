@@ -84,17 +84,17 @@ test('seven files in its own folder, its own reader copy and no reader launch', 
   // no table chosen: every value is off in the channels file, never a built-in table
   await install();
   assert.deepEqual((await fs.readdir(directory)).sort(), [...PAYLOAD, 'armed', 'channels'].sort());
-  assert.equal((await fs.readFile(join(directory, 'channels'))).toString(), '-\n-\n');
+  assert.equal((await fs.readFile(join(directory, 'channels'))).toString(), '-\n-\n-\n');
   // a chosen diesel table is written as the channels file, with '-' for what it lacks; its identity is kept alongside
   await install({ dids: { '12': 'D72N47A0', '18': '' } });
   assert.deepEqual((await fs.readdir(directory)).sort(), [...PAYLOAD, 'armed', 'channels', 'channels.sgbd'].sort());
   assert.equal((await fs.readFile(join(directory, 'channels'))).toString(),
-    '12 4843 2 0.01 1 -100 0 list\n-\n');
+    '12 4843 2 0.01 1 -100 0 list\n-\n12 4517 2 0.01 1 -100 0 list\n');
   assert.equal((await fs.readFile(join(directory, 'channels.sgbd'))).toString(), '{"12":"D72N47A0","18":""}\n');
   // both units Not selected: every value off, never a built-in table, and the kept identity is cleared
   await install({ dids: { '12': '', '18': '' } });
   assert.deepEqual((await fs.readdir(directory)).sort(), [...PAYLOAD, 'armed', 'channels'].sort());
-  assert.equal((await fs.readFile(join(directory, 'channels'))).toString(), '-\n-\n');
+  assert.equal((await fs.readFile(join(directory, 'channels'))).toString(), '-\n-\n-\n');
   for (const name of PAYLOAD) assert.deepEqual(await fs.readFile(join(directory, name)), files[name]);
   assert.ok(unit.sent.some(c => c.startsWith("chmod 0755 '" + managedPath('nbt_sport') + ".tmp'")));
   assert.ok(unit.sent.every(c => !/--once|LD_LIBRARY_PATH|boost-sport|BoostSport/.test(c)));

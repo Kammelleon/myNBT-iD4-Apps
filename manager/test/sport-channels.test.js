@@ -17,7 +17,7 @@ const quiet = () => {};
 const app = sportDescriptor(paths, null, quiet, channels);
 const files = Object.fromEntries(paths.PAYLOAD.map(name => [name, Buffer.from(name)]));
 const selected = { 12: 'MEVD172Y', 18: 'GSB231' };
-const legacy = '12 580F 1 0.75 1 -48 0\n18 DA12 2 1 1 -48 1\n';
+const legacy = '12 580F 1 0.75 1 -48 0\n18 DA12 2 1 1 -48 1\n12 4425 2 0.1 1 0 1\n';
 
 async function setup(t, dids) {
   const root = await fs.mkdtemp(join(tmpdir(), 'sport-channels-'));
@@ -73,7 +73,7 @@ test('only matching F150 replies resolve older channels, within the current conn
   const state = await app.status(remote, line => lines.push(line));
   assert.ok(lines.some(line => line.includes('ECU 18 matches multiple tables')));
   assert.deepEqual(state.dids, { 12: '', 18: '', units: 'automatic' });
-  assert.ok(state.ambiguous[12].includes('MEVD172Y') && state.ambiguous[12].includes('MEVD172'));
+  assert.ok(state.ambiguous[12].includes('MEVD172Y') && state.ambiguous[12].includes('MEVD1724'));
   assert.deepEqual(state.ambiguous[18].sort(),
     ['GKEB23TU', 'GKEG3HY', 'GKEHY23', 'GS100A', 'GSB231', 'GSZFB1', 'GSZFBHY1']);
   await detect(remote, 9);
@@ -85,8 +85,11 @@ test('only matching F150 replies resolve older channels, within the current conn
 
 test('a table choice outlives a change of the values behind it', async t => {
   const { remote, path } = await setup(t, selected);
-  await fs.writeFile(path(CHANNELS), legacy.replace('580F', '580E'));
-  assert.deepEqual(await remote.readChannels(), selected);
+  // another address, and a file from before the app read a third value
+  for (const text of [legacy.replace('580F', '580E'), legacy.replace(/12 4425.*\n/, '')]) {
+    await fs.writeFile(path(CHANNELS), text);
+    assert.deepEqual(await remote.readChannels(), selected);
+  }
   await fs.unlink(path(TABLES));
   assert.equal(await remote.readChannels(), null);
 });
@@ -104,7 +107,7 @@ test('explicit tables outrank conflicting identification and a cleared selection
 test('a failed table write cannot leave a stale choice for identical channels', async t => {
   const { remote } = await setup(t, selected);
   remote.transport.corrupt = TABLES;
-  const settings = remote.prepareSettings({ dids: { 12: 'MEVD172', 18: 'GKEHY23' } });
+  const settings = remote.prepareSettings({ dids: { 12: 'MEVD1724', 18: 'GKEHY23' } });
   await assert.rejects(remote.writeSettings(settings), /Read-back mismatch/);
   assert.deepEqual(await remote.readChannels(), channels.match(legacy));
   assert.ok((await remote.readChannels()).ambiguous[18].includes('GSB231'));

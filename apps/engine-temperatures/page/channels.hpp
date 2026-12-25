@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// degrees Celsius of the charge air and gearbox oil channels, from the channels file or the built-in N55 table
+// degrees Celsius of the diagnostic channels, from the channels file or the built-in N55 table
 #ifndef APPS_ENGINE_TEMPERATURES_PAGE_CHANNELS_HPP
 #define APPS_ENGINE_TEMPERATURES_PAGE_CHANNELS_HPP
 #include "platform/sport-channels/sport-channels.hpp"
@@ -7,21 +7,28 @@
 
 namespace sport_page {
 struct TempChannels {
-    sport::ChannelScale scales[2];
+    enum { air, gearbox, oil, count };
+    sport::ChannelScale scales[count];
     bool loaded;
 
     TempChannels() : loaded(false) {}
-    void load(const char* path) { loaded = sport::readChannels(path, scales, 2); }
+    void load(const char* path) { loaded = sport::readChannels(path, scales, count); }
 
-    // the channels the car lacks, never asked
+    // the channels the car lacks, never asked; the built-in table has no oil sensor of its own
     unsigned absent() const {
-        unsigned mask = 0;
-        for (unsigned i = 0; loaded && i < 2; ++i)
+        unsigned mask = loaded ? 0 : 1u << oil;
+        for (unsigned i = 0; loaded && i < count; ++i)
             if (!scales[i].present) mask |= 1u << i;
         return mask;
     }
 
     unsigned did(unsigned i) const { return loaded ? scales[i].did : i ? 0xDA12 : 0x580F; }
+
+    // exactly zero degrees, which a sensor that is not there answers for ever
+    bool nothing(unsigned i, unsigned raw) const {
+        const double value = sport::scaled(scales[i], raw);
+        return loaded && value < 0.004 && value > -0.004;
+    }
 
     // false for a reply wider than its channel
     bool degrees(unsigned i, unsigned raw, int& out) const {

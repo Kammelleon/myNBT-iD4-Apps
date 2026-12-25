@@ -114,6 +114,16 @@
      "unit": "c",
      "source": "Oz_tempf"
     },
+    "oil_sensor": {
+     "did": "4517",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.01,
+     "div": 1.0,
+     "add": -100.0,
+     "unit": "c",
+     "source": "Oz_tempf"
+    },
     "regen_mode": {
      "did": "467E",
      "bytes": 4,
@@ -351,6 +361,16 @@
      "source": "CEngDsT_t"
     },
     "oil_temp": {
+     "did": "4517",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.01,
+     "div": 1.0,
+     "add": -100.0,
+     "unit": "c",
+     "source": "Oz_tempf"
+    },
+    "oil_sensor": {
      "did": "4517",
      "bytes": 2,
      "signed": false,
@@ -606,6 +626,16 @@
      "unit": "c",
      "source": "Oz_tempf"
     },
+    "oil_sensor": {
+     "did": "4517",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.01,
+     "div": 1.0,
+     "add": -100.0,
+     "unit": "c",
+     "source": "Oz_tempf"
+    },
     "regen_mode": {
      "did": "467E",
      "bytes": 4,
@@ -843,6 +873,16 @@
      "source": "CEngDsT_t"
     },
     "oil_temp": {
+     "did": "4517",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.01,
+     "div": 1.0,
+     "add": -100.0,
+     "unit": "c",
+     "source": "Oz_tempf"
+    },
+    "oil_sensor": {
      "did": "4517",
      "bytes": 2,
      "signed": false,
@@ -1098,6 +1138,16 @@
      "unit": "c",
      "source": "Oz_tempf"
     },
+    "oil_sensor": {
+     "did": "4517",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.01,
+     "div": 1.0,
+     "add": -100.0,
+     "unit": "c",
+     "source": "Oz_tempf"
+    },
     "regen_mode": {
      "did": "467E",
      "bytes": 4,
@@ -1335,6 +1385,16 @@
      "source": "CEngDsT_t"
     },
     "oil_temp": {
+     "did": "4517",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.01,
+     "div": 1.0,
+     "add": -100.0,
+     "unit": "c",
+     "source": "Oz_tempf"
+    },
+    "oil_sensor": {
      "did": "4517",
      "bytes": 2,
      "signed": false,
@@ -1592,6 +1652,16 @@
      "add": -48.0,
      "unit": "c",
      "source": "toel_w"
+    },
+    "oil_sensor": {
+     "did": "4425",
+     "bytes": 2,
+     "signed": true,
+     "mul": 1.0,
+     "div": 10.0,
+     "add": 0.0,
+     "unit": "c",
+     "source": "oztempsmpf_w"
     }
    }
   },
@@ -1707,6 +1777,16 @@
      "add": -48.0,
      "unit": "c",
      "source": "toel_w"
+    },
+    "oil_sensor": {
+     "did": "4425",
+     "bytes": 2,
+     "signed": true,
+     "mul": 1.0,
+     "div": 10.0,
+     "add": 0.0,
+     "unit": "c",
+     "source": "oztempsmpf_w"
     }
    }
   },
@@ -2092,6 +2172,16 @@
      "add": -48.0,
      "unit": "c",
      "source": "toel_w"
+    },
+    "oil_sensor": {
+     "did": "4425",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.1,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "c",
+     "source": "oztempsmpf_w"
     }
    }
   },
@@ -2217,6 +2307,16 @@
      "add": -48.0,
      "unit": "c",
      "source": "toel_w"
+    },
+    "oil_sensor": {
+     "did": "4425",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.1,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "c",
+     "source": "oztempsmpf_w"
     }
    }
   },
@@ -2342,6 +2442,16 @@
      "add": -48.0,
      "unit": "c",
      "source": "toel_w"
+    },
+    "oil_sensor": {
+     "did": "4425",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.1,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "c",
+     "source": "oztempsmpf_w"
     }
    }
   },
@@ -2972,6 +3082,16 @@
      "add": -48.0,
      "unit": "c",
      "source": "toel_w"
+    },
+    "oil_sensor": {
+     "did": "4425",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.10000000149011612,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "c",
+     "source": "oztempsmpf_w"
     }
    }
   },
@@ -3097,6 +3217,16 @@
      "add": -48.0,
      "unit": "c",
      "source": "toel_w"
+    },
+    "oil_sensor": {
+     "did": "4425",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.1,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "c",
+     "source": "oztempsmpf_w"
     }
    }
   },
@@ -3222,6 +3352,16 @@
      "add": -48.0,
      "unit": "c",
      "source": "toel_w"
+    },
+    "oil_sensor": {
+     "did": "4425",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.1,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "c",
+     "source": "oztempsmpf_w"
     }
    }
   },
@@ -3347,6 +3487,16 @@
      "add": -48.0,
      "unit": "c",
      "source": "toel_w"
+    },
+    "oil_sensor": {
+     "did": "4425",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.1,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "c",
+     "source": "oztempsmpf_w"
     }
    }
   }

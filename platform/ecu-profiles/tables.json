@@ -66,27 +66,35 @@
     "DME_BX8": {
       "charge_air": "its place before or after the charge air cooler is not known"
     },
+    "MEVD172": {
+      "oil_sensor": "the table has no temperature of the oil sump, and iDrive's value is close to the one it has"
+    },
     "MSD85L6": {
       "boost_target": "the table has no boost target",
-      "charge_air": "its place before or after the charge air cooler is not known"
+      "charge_air": "its place before or after the charge air cooler is not known",
+      "oil_sensor": "the table has no temperature of the oil sump, and iDrive's value is close to the one it has"
     },
     "MSD85YL6": {
       "boost_target": "the table has no boost target",
-      "charge_air": "its place before or after the charge air cooler is not known"
+      "charge_air": "its place before or after the charge air cooler is not known",
+      "oil_sensor": "the table has no temperature of the oil sump, and iDrive's value is close to the one it has"
     },
     "MSD87": {
       "charge_air": "its place before or after the charge air cooler is not known",
-      "rail_target": "the table has no rail target"
+      "rail_target": "the table has no rail target",
+      "oil_sensor": "the table has no temperature of the oil sump, and iDrive's value is close to the one it has"
     },
     "MSD87_R0": {
-      "charge_air": "the table has only the sensor's voltage"
+      "charge_air": "the table has only the sensor's voltage",
+      "oil_sensor": "the table has no temperature of the oil sump, and iDrive's value is close to the one it has"
     },
     "MSV90": {
       "boost_abs": "no turbocharger",
       "boost_target": "no turbocharger",
       "charge_air": "no turbocharger",
       "rail_actual": "the table has no rail pressure in usable steps",
-      "rail_target": "the table has no rail target"
+      "rail_target": "the table has no rail target",
+      "oil_sensor": "the table has no temperature of the oil sump, and iDrive's value is close to the one it has"
     }
   },
   "indirect": [

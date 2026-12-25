@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// two independent diagnostic channels alongside the shared engine temperature feed
+// three independent diagnostic channels alongside the shared engine temperature feed
 #ifndef APPS_ENGINE_TEMPERATURES_TEMPERATURES_HPP
 #define APPS_ENGINE_TEMPERATURES_TEMPERATURES_HPP
 #include "platform/sport-page/sport-page.hpp"
@@ -30,14 +30,26 @@ class Temperatures : public StyledScreen<ThermalPanel> {
             note(message);
         }
     };
-    // a rejected channel is asked again before the reader's ten-second idle exit, which would cost a start
-    enum { rejectedRetryMs = 8000 };
-    Reply replies[2];
-    TempChannels channels;
-    Sample samples[2];
+    // a rejected channel is asked again before the reader's ten-second idle exit, which would cost a start;
+    // the oil sensor has four seconds for its first answer and fifteen after one
+    enum { rejectedRetryMs = 8000, firstOilMs = 4000, oilMs = 15000 };
+    typedef TempChannels Channels;
+    Reply replies[Channels::count];
+    Channels channels;
+    Sample samples[Channels::count];
     unsigned refused;
-    uint64_t now_ms;
+    uint64_t now_ms, oil_until_ms;
     ThermalPanel panel;
+
+    // The engine's own oil sensor takes the place of iDrive's value, which follows the gauge in the cluster. While its
+    // answer is due the oil stays blank; an engine without one keeps iDrive's value.
+    SportData measured(SportData data) const {
+        if ((refused & (1u << Channels::oil)) || now_ms >= oil_until_ms) return data;
+        const Sample& oil = samples[Channels::oil];
+        data.valid = oil.stamp ? data.valid | SPORT_OIL : data.valid & ~SPORT_OIL;
+        data.oil = oil.value;
+        return data;
+    }
 
 public:
     Temperatures() : panel(false) { enter(); }
@@ -46,10 +58,12 @@ public:
     void enter() {
         channels.load(TEMP_CHANNELS);
         refused = channels.absent();
-        replies[0] = replies[1] = Reply();
-        samples[0] = samples[1] = Sample();
+        for (unsigned i = 0; i < Channels::count; ++i) {
+            replies[i] = Reply();
+            samples[i] = Sample();
+        }
         panel.revisit();
-        now_ms = 0;
+        now_ms = oil_until_ms = 0;
     }
 
     void units(const units::Choice& choice) { panel.fahrenheit = choice.fahrenheit; }
@@ -62,43 +76,47 @@ public:
 
     unsigned wantedDids(uint64_t now) const {
         unsigned mask = 0;
-        for (unsigned i = 0; i < 2; ++i)
+        for (unsigned i = 0; i < Channels::count; ++i)
             if (!recent(now, replies[i].stamp, replies[i].rejected ? rejectedRetryMs : 2001)) mask |= 1u << i;
         return mask & ~refused;
     }
 
     void didRefused(unsigned i) {
-        if (i > 1) return;
+        if (i >= Channels::count) return;
         refused |= 1u << i;
         samples[i] = Sample();
-        if (i) panel.gearboxRate(Sample());
+        if (i == Channels::gearbox) panel.gearboxRate(Sample());
         char message[32];
         snprintf(message, sizeof message, "%04X refused", channels.did(i));
         note(message);
     }
 
     void didReply(unsigned i, unsigned raw, uint64_t stamp) {
-        if (i > 1 || (refused & (1u << i))) return;
+        if (i >= Channels::count || (refused & (1u << i))) return;
+        static const int highest[] = {143, 180, 200};
         int degrees = 0;
-        const bool fits = channels.degrees(i, raw, degrees);
-        const bool valid = stamp && fits && degrees >= -40 && degrees <= (i ? 180 : 143);
+        const bool fits = channels.degrees(i, raw, degrees) && (i != Channels::oil || !channels.nothing(i, raw));
+        const bool valid = stamp && fits && degrees >= -40 && degrees <= highest[i];
         replies[i].record(channels.did(i), raw, stamp, degrees, valid);
         Sample value = {stamp, degrees};
-        if (i && !recent(stamp, samples[i].stamp, 6001)) panel.gearboxRate(Sample());
+        const bool gearbox = i == Channels::gearbox;
+        if (gearbox && !recent(stamp, samples[i].stamp, 6001)) panel.gearboxRate(Sample());
         samples[i] = valid ? value : Sample();
-        if (i) panel.gearboxRate(samples[i]);
+        if (gearbox) panel.gearboxRate(samples[i]);
+        if (valid && i == Channels::oil) oil_until_ms = stamp + oilMs;
     }
 
     void expire(uint64_t now) {
         now_ms = now;
-        for (unsigned i = 0; i < 2; ++i)
+        if (!oil_until_ms) oil_until_ms = now + firstOilMs;
+        for (unsigned i = 0; i < Channels::count; ++i)
             if (!recent(now, samples[i].stamp, 6001)) samples[i] = Sample();
-        if (!samples[1].stamp) panel.gearboxRate(Sample());
+        if (!samples[Channels::gearbox].stamp) panel.gearboxRate(Sample());
     }
 
     void select(const SportData& data, unsigned* ids) {
-        panel.engine(data, now_ms);
-        panel.diagnostics(samples[0], samples[1]);
+        panel.engine(measured(data), now_ms);
+        panel.diagnostics(samples[Channels::air], samples[Channels::gearbox]);
         show(panel, ids);
     }
 
