@@ -134,7 +134,7 @@ test('the Manager asks for no units, and a units file from an older version goes
   await assert.rejects(fs.stat(directory), { code: 'ENOENT' });
 });
 
-test('xDrive stays installed while it is off, and an answer that is missing holds the removal back once', async t => {
+test('xDrive that is off, or whose state is not known, holds the removal back once', async t => {
   const { directory, unit, remote, install } = await setup(t);
   const execute = unit.execute.bind(unit);
   const lines = [];
@@ -150,7 +150,15 @@ test('xDrive stays installed while it is off, and an answer that is missing hold
   answer = record(1);
   await remove();
   answer = record(0);
-  for (let i = 0; i < 2; ++i) await assert.rejects(remove(), /xDrive is off\. Switch it on in Vehicle information > xDrive/);
+  for (let i = 0; i < 2; ++i) {
+    await assert.rejects(remove(), /xDrive is off\. Switch it on in Vehicle information > xDrive.*The next Uninstall removes the app anyway/);
+    await remove();
+    assert.equal(lines.at(-1), 'xDrive is still off. Uninstalling as asked.');
+  }
+  // the car can stay silent the second time
+  await assert.rejects(remove(), /xDrive is off/);
+  answer = record(0, 8);
+  await remove();
   answer = { code: 7, stdout: Buffer.alloc(0), stderr: Buffer.from('nbt_sport reader lock_failed\n') };
   for (let i = 0; i < 2; ++i) await assert.rejects(remove(), /Close it in iDrive/);
   for (const silent of [record(0, 8), { code: 8, stdout: Buffer.alloc(0) }, record(2), { code: 0, stdout: Buffer.from('S3 0 1 1\n') }]) {
@@ -158,14 +166,12 @@ test('xDrive stays installed while it is off, and an answer that is missing hold
     await assert.rejects(remove(), /Turn the ignition on and uninstall again/);
     await remove();
   }
-  // Off takes back what a missing answer allowed
+  // Off is told even when a missing answer allowed the removal
   answer = { code: 8, stdout: Buffer.alloc(0) };
   await assert.rejects(remove(), /Turn the ignition on/);
   answer = record(0);
   await assert.rejects(remove(), /xDrive is off/);
-  answer = record(0, 8);
-  await assert.rejects(remove(), /Turn the ignition on/);
-  // so does an attempt that broke off
+  // an attempt that broke off takes the permission back
   answer = async () => { throw new Error('Timeout'); };
   await assert.rejects(remove(), /Timeout/);
   answer = record(0, 8);

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// keeps the app on the head unit while xDrive is off, because its page is what switches it on again
+// holds the first removal back while xDrive is off, because the page is what switches it on again
 const { InstallError } = require('#nbt/errors');
 const paths = require('./paths');
 
@@ -21,12 +21,13 @@ function parseFunction(text) {
   return { 0: 'off', 1: 'on' }[parts[3 + 2 * CHANNEL]] ?? null;
 }
 
-// connections on which the state could not be read once: the next Uninstall goes ahead
-const unread = new WeakSet();
+// what held the last Uninstall back on a connection: 'off' or 'unread'; the next one goes ahead
+const warned = new WeakMap();
 
 async function beforeRemoval(nbt, log) {
   // the permission counts for one attempt, however it ends
-  const asked = unread.delete(nbt.transport);
+  const before = warned.get(nbt.transport);
+  warned.delete(nbt.transport);
   // without its switching program the app never switched anything off
   if (!await nbt.exists(paths.managedPath(SWITCH), '-f') || !await nbt.exists(paths.managedPath(paths.READER), '-f')) return;
   log('Reading whether xDrive is on ...');
@@ -34,14 +35,17 @@ async function beforeRemoval(nbt, log) {
   for (const line of stderr?.toString('latin1').split('\n').filter(Boolean).slice(-20) ?? []) log('nbt_sport: ' + line.trim());
   const state = code === 0 ? parseFunction(stdout.toString('latin1')) : null;
   if (state === 'on') return log('xDrive is on.');
-  if (state === 'off') {
-    throw new InstallError('xDrive is off. Switch it on in Vehicle information > xDrive, then uninstall. Nothing was removed.');
+  if (state === 'off' && before !== 'off') {
+    warned.set(nbt.transport, 'off');
+    throw new InstallError('xDrive is off. Switch it on in Vehicle information > xDrive, then uninstall. Nothing was removed. ' +
+      'The next Uninstall removes the app anyway.');
   }
+  if (state === 'off') return log('xDrive is still off. Uninstalling as asked.');
   if (code === LOCKED) {
     throw new InstallError('xDrive not read: a page is reading the car right now. Close it in iDrive and uninstall again.');
   }
-  if (asked) return log('The state of xDrive is still unknown. Uninstalling as asked.');
-  unread.add(nbt.transport);
+  if (before) return log('The state of xDrive is still unknown. Uninstalling as asked.');
+  warned.set(nbt.transport, 'unread');
   throw new InstallError('xDrive not read: the car gave no clear answer. Turn the ignition on and uninstall again. ' +
     'The next Uninstall removes the app even without an answer.');
 }
