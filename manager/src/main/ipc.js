@@ -4,6 +4,7 @@ const { randomUUID } = require('node:crypto');
 const { ipcMain, net, shell } = require('electron');
 const { join } = require('node:path');
 const { DEFAULT_HOST, connect } = require('#nbt/ssh');
+const { BUILT_IN_PASSWORD } = require('#nbt/built-in-password');
 const { discover, isLinkLocal, listAdapters } = require('#nbt/discover');
 const { InstallError } = require('#nbt/errors');
 const { DISCLAIMER_CHECKS, consentStore } = require('./consent');
@@ -73,7 +74,7 @@ const pick = (object, keys) => Object.fromEntries(keys.map(key => [key, object[k
 function registerHandlers({ root, payload, userData, apps = discoverApps(root), connectHeadUnit = connect,
   findHeadUnit = discover, adapters = listAdapters, restart = restartHeadUnit, lock = exclusive, manage = removal,
   identifyUnits = identify, probeSshState = sshState, openSsh = unlockSsh, closeSsh = restoreSsh,
-  forceClose = forceCloseSsh, confirmForceClose = askForceClose,
+  forceClose = forceCloseSsh, confirmForceClose = askForceClose, builtInPassword = BUILT_IN_PASSWORD,
   downloads = releaseStore({ folder: join(userData, 'packages'), fetch: (url, options) => net.fetch(url, options) }),
   updates = null, quit = () => {}, journal = silent }) {
   const consent = consentStore(userData);
@@ -494,7 +495,7 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
   handle('installer:connect', async (args, context) => {
     const { log } = context;
     pendingForceClose = null;
-    const options = connectionOptions(args);
+    const options = connectionOptions(args.builtInPassword === true ? { ...args, password: builtInPassword } : args);
     transport?.close();
     transport = null;
     const session = await login(options, context, false);

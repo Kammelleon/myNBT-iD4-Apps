@@ -151,7 +151,7 @@ function renderConnection() {
   byId('back-to-start').hidden = start || connected;
   byId('address-field').hidden = byId('endpoint-fields').hidden = byId('ssh-check').hidden = !manual;
   byId('ssh-closed').hidden = !view.askToOpen;
-  byId('password-field').hidden = !view.login;
+  byId('password-field').hidden = !view.password;
   byId('connect').hidden = !view.login && !connected;
   byId('connect').textContent = connected ? 'Disconnect' : 'Connect';
   byId('connect').classList.toggle('primary', !connected);
@@ -162,7 +162,7 @@ function renderConnection() {
   for (const id of ['auto-connect', 'manual', 'back-to-start', 'ssh-check', 'connect']) byId(id).disabled = busy;
   byId('adapter').disabled = busy || connected;
   for (const id of ['host', 'port', 'user']) byId(id).disabled = busy || !manual;
-  byId('password').disabled = busy || !view.login;
+  byId('password').disabled = busy || !view.password;
   byId('ssh-unlock').disabled = !view.canOpen;
   byId('ssh-restore').disabled = !view.canClose;
   byId('ssh-force-close').disabled = !view.canForceClose;
@@ -194,17 +194,18 @@ function renderAdapters({ adapters, adapter }) {
 }
 
 // the pressed button disappears with its screen, so the focus goes to the next thing to do there
-function moveFocus({ screen, askToOpen }) {
+function moveFocus({ screen, askToOpen, password }) {
   if (busy) return;
-  const shown = askToOpen ? 'open' : screen;
+  const shown = askToOpen ? 'open' : screen === 'auto-unlocked' && password ? 'auto-password' : screen;
   const before = shownScreen;
   shownScreen = shown;
   if (!before || before === shown) return;
-  const next = { start: 'auto-connect', open: 'ssh-unlock', 'auto-unlocked': 'password',
+  const next = { start: 'auto-connect', open: 'ssh-unlock', 'auto-unlocked': 'connect', 'auto-password': 'password',
     manual: before === 'open' ? 'password' : 'host' }[shown];
   const active = document.activeElement;
-  // a control still in use keeps the focus
-  if (next && (!active || active === document.body || active.disabled || !active.offsetParent)) byId(next).focus();
+  // a control still in use keeps the focus, except Connect when the password is asked for after all
+  if (next && (!active || active === document.body || active.disabled || !active.offsetParent ||
+    shown === 'auto-password' && active === byId('connect'))) byId(next).focus();
 }
 
 function fill(element, text, tone, detail = '') {
@@ -523,7 +524,7 @@ form.addEventListener('submit', event => {
   event.preventDefault();
   if (busy) return;
   // Enter in another field goes on to the empty password instead of signing in without one
-  if (!connected && !byId('password').value && document.activeElement !== byId('connect')) {
+  if (connection.view().password && !byId('password').value && document.activeElement !== byId('connect')) {
     byId('password').focus();
     return;
   }
@@ -609,12 +610,17 @@ async function runDetect() {
 
 byId('detect').addEventListener('click', runDetect);
 
-byId('auto-connect').addEventListener('click', connection.autoConnect);
+async function thenSignIn(step) {
+  await step();
+  if (connection.signsIn()) await login();
+}
+
+byId('auto-connect').addEventListener('click', () => thenSignIn(connection.autoConnect));
 byId('manual').addEventListener('click', connection.manual);
 byId('back-to-start').addEventListener('click', connection.back);
 byId('ssh-check').addEventListener('click', connection.check);
 byId('search').addEventListener('click', connection.search);
-byId('ssh-unlock').addEventListener('click', connection.open);
+byId('ssh-unlock').addEventListener('click', () => thenSignIn(connection.open));
 byId('ssh-restore').addEventListener('click', connection.close);
 byId('ssh-force-close').addEventListener('click', connection.forceClose);
 byId('adapter').addEventListener('change', event => connection.selectAdapter(event.target.value));
