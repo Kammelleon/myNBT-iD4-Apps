@@ -19,8 +19,6 @@ const updates = new Set();
 // values typed for an app stay until it is installed or the head unit changes; until then the fields show the head
 // unit's values, then the defaults
 const editedSettings = new Map();
-// per app, the fields the user set by hand; detection fills only the others
-const userKeys = new Map();
 let apps = [];
 let selected;
 let connected = false;
@@ -505,7 +503,6 @@ function endSession() {
   states.clear();
   updates.clear();
   editedSettings.clear();
-  userKeys.clear();
   connection.sessionEnded();
 }
 
@@ -565,7 +562,6 @@ async function login() {
     states.clear();
     updates.clear();
     editedSettings.clear();
-    userKeys.clear();
     for (const [id, state] of Object.entries(result)) states.set(id, state);
     connected = true;
     connection.sessionStarted(options.host);
@@ -815,7 +811,6 @@ function showSettings(app) {
     input.value = current[field.key] ?? field.value;
     input.addEventListener('change', () => {
       editedSettings.set(app.id, settingValues(app));
-      userKeys.set(app.id, new Set([...(userKeys.get(app.id) ?? []), field.key]));
       showDetected(app);
       render();
     });
@@ -825,7 +820,7 @@ function showSettings(app) {
   showDetected(app);
 }
 
-// the values of the detected control unit, offered and never applied without a click
+// the values of the detected control unit, with a button to go back to them after another choice
 function showDetected(app) {
   const note = byId('settings-detected');
   const suggestion = window.controlUnits.suggestions?.[app.id];
@@ -834,33 +829,30 @@ function showDetected(app) {
   const used = Object.entries(suggestion.settings).every(([key, value]) => settingValues(app)[key] === value);
   const tables = Object.values(suggestion.settings).filter(Boolean).join(' ');
   note.querySelector('span').textContent = (used && tables ? 'Using the values of the detected ' : 'Detected ') +
-    suggestion.name + ' (table ' + suggestion.table + ')' + (used || !tables ? '.' : ': ' + tables + '.') +
+    suggestion.name + ' (table ' + suggestion.table + ')' +
+    (used && suggestion.replaced?.length ? ' instead of ' + suggestion.replaced.join(' and ') : '') +
+    (used || !tables ? '.' : ': ' + tables + '.') +
     (suggestion.note ? ' ' + suggestion.note : '');
   note.querySelector('button').hidden = used;
   note.querySelector('button').onclick = () => {
     if (busy) return;
     editedSettings.set(app.id, { ...settingValues(app), ...suggestion.settings });
-    // only the fields the suggestion set give up their typed values
-    const kept = [...(userKeys.get(app.id) ?? [])].filter(key => !(key in suggestion.settings));
-    userKeys.set(app.id, new Set(kept));
     fillSettings(app, suggestion.settings);
     showDetected(app);
     render();
   };
 }
 
-// detected values replace only defaults: a value typed here or one an install left on the NBT that differs from the
-// default keeps the whole suggestion back, so it is offered with its button and never mixed into custom values
+// a table chosen by hand or left by an install gives way too: that of another control unit shows wrong values
 document.addEventListener('control-units', () => {
   for (const [id, suggestion] of Object.entries(window.controlUnits.suggestions ?? {})) {
     const app = apps.find(entry => entry.id === id);
     if (!app?.settingsFields) continue;
-    const manual = userKeys.get(id) ?? new Set();
-    const saved = states.get(id)?.dids ?? {};
     const defaults = Object.fromEntries(app.settingsFields.map(({ key, value }) => [key, value]));
-    const kept = key => manual.has(key) || (saved[key] != null && saved[key] !== defaults[key]);
-    if (Object.keys(suggestion.settings).some(kept)) continue;
-    editedSettings.set(id, { ...(editedSettings.get(id) ?? savedSettings(app)), ...suggestion.settings });
+    const { values, replaced, changed } =
+      useDetected(editedSettings.get(id) ?? savedSettings(app), suggestion.settings, defaults);
+    suggestion.replaced = replaced;
+    if (changed) editedSettings.set(id, values);
   }
   const app = apps.find(({ id }) => id === selected);
   if (app?.settingsFields) {
@@ -875,7 +867,6 @@ byId('settings-reset').addEventListener('click', () => {
   // the defaults count as typed values, so the next install writes them
   const defaults = Object.fromEntries(app.settingsFields.map(({ key, value }) => [key, value]));
   editedSettings.set(app.id, defaults);
-  userKeys.set(app.id, new Set(Object.keys(defaults)));
   fillSettings(app, defaults);
   showDetected(app);
   render();
