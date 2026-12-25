@@ -33,6 +33,7 @@
     let sessionHost = null;
     let searching = false;
     let stopped = false;
+    let refused = false;    // the unit did not take the built-in password, so Auto-connect asks for one
 
     const idle = () => !ui.isBusy() && !ui.isConnected();
     // the whole set counts, since Automatic can point at another adapter without the choice changing
@@ -44,6 +45,7 @@
     const askToOpen = () => current() && lockState(unit) === 'locked' &&
       (screen === 'auto-locked' || screen === 'manual' && onTarget());
     const showLogin = () => screen === 'auto-unlocked' ? current() : screen === 'manual' && !askToOpen();
+    const askPassword = () => showLogin() && (screen === 'manual' || refused);
     const offerClose = () => ui.isConnected() && current() && Boolean(unit.hasSavedRecord) && unit.huIp === sessionHost;
     // a unit found open with no saved record can be force-closed while disconnected, right after a Check; in
     // manual mode the typed address must match the checked unit, as Open SSH requires, so the form and the
@@ -70,6 +72,7 @@
     // whatever was found belongs to the old context; what the user typed stays
     function forget() {
       unit = null;
+      refused = false;
       retire('unit', 'scan');
       ui.clearPassword();
       if (screen !== 'manual') screen = 'start';
@@ -155,6 +158,7 @@
     async function autoConnect() {
       if (!idle() || screen !== 'start') return;
       unit = null;
+      refused = false;
       await run('Checking the head unit…', async () => {
         const answer = await probe();
         const state = lockState(answer);
@@ -311,10 +315,16 @@
     // what Connect sends, or null while there is nothing to sign in to
     function loginOptions({ user, password }) {
       if (!idle() || !showLogin()) return null;
-      return screen === 'manual'
-        ? { host: target.host.trim(), port: Number(target.port), user, password, localAddress: adapter }
-        : { host: unit.huIp, port: SSH_PORT, user: SSH_USER, password, localAddress: adapter };
+      if (screen === 'manual') {
+        return { host: target.host.trim(), port: Number(target.port), user, password, localAddress: adapter };
+      }
+      const login = { host: unit.huIp, port: SSH_PORT, user: SSH_USER, localAddress: adapter };
+      // the main process fills in the built-in password, so the window never holds it
+      return refused ? { ...login, password } : { ...login, builtInPassword: true };
     }
+
+    // after Auto-connect or its Open SSH the login follows by itself; Manual always waits for Connect
+    const signsIn = () => idle() && screen === 'auto-unlocked' && showLogin() && !refused;
 
     // called with the screen already busy; a login typed by hand rests on nothing that was found
     async function confirmLogin() {
@@ -323,6 +333,11 @@
     }
 
     function loginFailed(message) {
+      if (screen === 'auto-unlocked' && !refused && /^Login failed/.test(message)) {
+        refused = true;
+        ui.notice('Enter the SSH password', 'info', 'This head unit did not accept the built-in password.');
+        return;
+      }
       ui.notice(message, 'error');
     }
 
@@ -344,6 +359,7 @@
         screen: connected ? 'connected' : screen,
         askToOpen: !connected && askToOpen(),
         login: !connected && showLogin(),
+        password: !connected && askPassword(),
         close: offerClose(),
         forceClose: offerForceClose(),
         canOpen: canOpen(),
@@ -356,7 +372,7 @@
 
     return {
       view, autoConnect, manual, back, check, search, open, close, forceClose, selectAdapter, edit, refreshAdapters,
-      loginOptions, confirmLogin, loginFailed,
+      loginOptions, signsIn, confirmLogin, loginFailed,
       setDefault(host) {
         fallback = host;
         retire('default');

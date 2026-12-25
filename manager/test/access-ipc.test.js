@@ -33,7 +33,9 @@ async function setup(t, connectHeadUnit) {
     adapters: () => state.adapters,
     journal: { write: line => lines.push(line), failure: reason => lines.push(reason), watch: session => session },
     manage: () => ({ status: () => { calls.push('status'); return { installed: true }; } }),
-    connectHeadUnit: connectHeadUnit ?? (async ({ localAddress }, _log, onClose) => {
+    builtInPassword: 'built-in-secret',
+    connectHeadUnit: connectHeadUnit ?? (async ({ localAddress, password }, _log, onClose) => {
+      state.password = password;
       calls.push(localAddress ?? 'auto');
       calls.push('login');
       if (state.failed) throw new Error('Login failed.');
@@ -74,6 +76,20 @@ test('checking closes the session and never runs normal status or exposes a tran
   }
   await call('disconnect', {});
   assert.equal(calls.at(-1), 'closed');
+});
+
+test('the built-in password is used only when asked for, and neither logged nor returned', async t => {
+  const state = await setup(t);
+  const { password: _typed, ...auto } = options;
+  assert.match((await state.call('connect', auto)).error, /Fill in/);
+  assert.equal(state.password, undefined);
+  const answer = await state.call('connect', { ...auto, builtInPassword: true });
+  assert.deepEqual(answer, { value: { one: { installed: true } } });
+  assert.equal(state.password, 'built-in-secret');
+  await state.call('connect');
+  assert.equal(state.password, 'test-password');
+  assert.doesNotMatch(state.lines.join(' '), /built-in-secret|test-password/);
+  await state.call('disconnect', {});
 });
 
 test('wrong login, unsupported QNX and failed HMI checks never pin or resume removal', async t => {

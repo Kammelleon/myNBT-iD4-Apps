@@ -14,7 +14,7 @@ function hostPair() {
   }
 }
 
-async function localServer(t, pair = hostPair()) {
+async function localServer(t, { pair = hostPair(), accepts = true } = {}) {
   const host = '127.0.0.1';
   const attempts = [];
   const logs = [];
@@ -25,7 +25,8 @@ async function localServer(t, pair = hostPair()) {
     peer.on('error', () => {});
     peer.on('authentication', request => {
       attempts.push(request.method);
-      request.accept();
+      if (accepts) request.accept();
+      else request.reject();
     });
   });
   server.listen(0, host);
@@ -52,6 +53,13 @@ test('a fresh, never-seen key connects just the same', async t => {
   const second = await localServer(t);   // another host key entirely
   (await second.login()).close();
   assert.deepEqual(second.attempts, ['password']);
+});
+
+test('a refused password is tried once and reported as the failed login the window asks a password for', async t => {
+  const server = await localServer(t, { accepts: false });
+  await assert.rejects(server.login(), { message: 'Login failed: wrong user or password.' });
+  assert.deepEqual(server.attempts, ['password']);
+  assert.doesNotMatch(server.logs.join(' '), /local-test-only/);
 });
 
 test('an unreachable address is an installer error, with nothing sent', async t => {

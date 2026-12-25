@@ -98,25 +98,50 @@ test('Auto-connect on a locked unit offers Open SSH and no login', async () => {
   assert.deepEqual(world.names(), ['state']);   // read-only
 });
 
-test('Auto-connect on an unlocked unit goes straight to the password with fixed login details', async () => {
+test('Auto-connect on an unlocked unit signs in with the built-in password and asks for none', async () => {
   const { world, connection, view } = setup({ state: { ...unlocked, huIp: '169.254.44.77' } });
+  assert.equal(connection.signsIn(), false);
   await connection.autoConnect();
   assert.equal(view().screen, 'auto-unlocked');
-  assert.deepEqual([view().askToOpen, view().login], [false, true]);
+  assert.deepEqual([view().askToOpen, view().login, view().password, connection.signsIn()], [false, true, false, true]);
   assert.deepEqual(view().status, { state: 'connected', text: 'Unit unlocked · 169.254.44.77' });
   assert.deepEqual(connection.loginOptions({ user: 'someone', password: 'x' }),
-    { host: '169.254.44.77', port: 22, user: 'root', password: 'x', localAddress: '' });
+    { host: '169.254.44.77', port: 22, user: 'root', localAddress: '', builtInPassword: true });
   assert.deepEqual(world.names(), ['state']);
 });
 
-test('a confirmed Open SSH advances to the password by itself', async () => {
+test('a confirmed Open SSH signs in by itself after Auto-connect, but not in Manual', async () => {
   const { world, connection, view } = setup();
   await connection.autoConnect();
+  assert.equal(connection.signsIn(), false);
   await connection.open();
   assert.deepEqual(world.asked, ['ssh-unlock']);
   assert.deepEqual(world.names(), ['state', 'unlock']);
   assert.equal(view().screen, 'auto-unlocked');
-  assert.equal(view().login, true);
+  assert.deepEqual([view().login, view().password, connection.signsIn()], [true, false, true]);
+
+  const manual = setup();
+  manual.connection.manual();
+  await manual.connection.check();
+  await manual.connection.open();
+  assert.deepEqual([manual.view().login, manual.view().password, manual.connection.signsIn()], [true, true, false]);
+});
+
+test('a refused built-in password brings up the password field until the next Auto-connect', async () => {
+  const { world, connection, view } = setup({ state: unlocked });
+  await connection.autoConnect();
+  connection.loginFailed('No connection to 169.254.199.99:22.');
+  assert.deepEqual([view().password, connection.signsIn()], [false, true]);
+  connection.loginFailed('Login failed: wrong user or password.');
+  assert.equal(world.notices.at(-1)[0], 'Enter the SSH password');
+  assert.deepEqual([view().login, view().password, connection.signsIn()], [true, true, false]);
+  assert.deepEqual(connection.loginOptions({ user: 'someone', password: 'own' }),
+    { host: UNIT, port: 22, user: 'root', password: 'own', localAddress: '' });
+  connection.loginFailed('Login failed: wrong user or password.');
+  assert.equal(world.notices.at(-1)[1], 'error');
+  connection.back();
+  await connection.autoConnect();
+  assert.deepEqual([view().password, connection.signsIn()], [false, true]);
 });
 
 test('a refused Open SSH sends nothing', async () => {
@@ -165,7 +190,8 @@ test('Manual shows the full login and sends what was typed', () => {
   const { connection, view } = setup();
   connection.manual();
   assert.equal(view().screen, 'manual');
-  assert.deepEqual([view().login, view().askToOpen], [true, false]);
+  assert.deepEqual([view().login, view().password, view().askToOpen], [true, true, false]);
+  assert.equal(connection.signsIn(), false);
   type(connection, ' 169.254.1.2 ', '31');
   assert.deepEqual(connection.loginOptions({ user: 'admin', password: 'x' }),
     { host: '169.254.1.2', port: 31, user: 'admin', password: 'x', localAddress: '' });

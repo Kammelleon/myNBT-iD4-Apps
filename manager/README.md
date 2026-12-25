@@ -81,8 +81,8 @@ new one makes trouble. Details: [apps/android-auto-and-carplay](../apps/android-
 A small Windows app that installs, updates and removes the apps on the head unit over the ENET cable. It runs without
 installing.
 
-- **Auto-connect** finds the head unit over ENET, reads its address and checks whether SSH is open. An unlocked unit
-  needs only the password; a locked one can be opened first with **Open SSH**.
+- **Auto-connect** finds the head unit over ENET, reads its address and checks whether SSH is open. It signs in to an
+  unlocked unit by itself; a locked one is opened first with **Open SSH**.
 - **Manual** takes the address, port, user and password by hand, with a search and the same SSH check.
 - **Shows each app** with a picture of its page, whether it is installed, and **Install**, **Update** or **Uninstall**.
 - **Checks before it writes:** it makes sure the head unit has everything the app needs, copies the files, reads them
@@ -136,16 +136,17 @@ the Manager reimplements it. See [Credits](#credits-and-license).
 
 **Auto-connect** asks the car over the ENET diagnostic port which head unit is on the cable:
 
-- **Unit unlocked:** enter the root password and choose **Connect**.
+- **Unit unlocked:** the Manager signs in as root with the built-in factory password. A unit with another password
+  refuses it; the password field then appears for your own.
 - **Unit locked:** **Open SSH** opens the SSH service after a confirmation and saves the unit's original state on this
-  PC first. The password field appears once SSH answers.
+  PC first. The Manager signs in once SSH answers.
 - **No answer or an unclear state:** nothing is changed. Check the cable, the ignition and the network adapter.
 
 **Manual** shows the full form. The magnifier asks over ENET first and, if nothing answers, searches ports 22 and 31 for
 an SSH server. **Check SSH** does the same check as Auto-connect and never replaces an address you typed.
 
 Use a direct ENET cable and check the adapter and address before signing in. The Manager accepts any SSH host key
-without prompting. You enter the password for each login.
+without prompting. In **Manual** you enter the password for each login.
 
 Connecting can finish a removal you requested before the last restart.
 
@@ -155,14 +156,14 @@ button is not shown.
 
 If the unit was opened by another tool there is no saved state. **Close SSH** then forces only the stock locked state
 (debug off, port 22 refused) after a confirmation, and cannot undo the other tool's changes. It acts only on a unit
-that is cleanly open (debug on with a real SSH server answering); a unit in an unknown state is left alone.
+that is cleanly open (debug on with a real SSH server answering); a unit in an unknown state is left alone. It is
+offered only while disconnected: choose **Manual**, then **Check SSH**.
 
 ### Steps
 
 1. **Download** `myNBT-Apps-Manager-<version>.exe` from the [releases](../../../releases) page, or build it as in
    [Building](#building). It runs without installing.
-2. Choose **Auto-connect**, enter the root password and select **Connect**. If it does not find the unit, use
-   **Manual**. [How the SSH check works](#checking-ssh-access).
+2. Choose **Auto-connect**. If it does not find the unit, use **Manual**. [How the SSH check works](#checking-ssh-access).
 3. **Select the app** in the list, read the note, tick both boxes and select **Install** (**Update** when it is
    already there). The app checks first that
    your head unit has everything the page needs, then copies the files and arms the startup guard.
