@@ -2,7 +2,7 @@
 // stage and select a complete phone package slot
 const { posix } = require('node:path');
 const { InstallError } = require('#nbt/errors');
-const { RT, PLUGIN, SLOT_FILE, SLOT_LINK, LOCK, MARK, RECORDS, MAIN, OLD_FILES, quote } = require('./paths');
+const { RT, PLUGIN, UPDATE, SLOT_FILE, SLOT_LINK, LOCK, MARK, RECORDS, MAIN, OLD_FILES, quote } = require('./paths');
 const { ascii, split, slotState, packageStatus } = require('./status');
 const { runningSlot } = require('./slots');
 const { preflight, prepare, refuseOldPackage } = require('./preflight');
@@ -79,6 +79,8 @@ async function install(nbt, version, files, log = console.log, progress = () => 
   const target = slot ?? (running === 'a' ? 'b' : running === 'b' ? 'a' : selected);
   if (target === running) throw new InstallError('Cannot install into the running phone slot.');
   await prepare(nbt);
+  // a package that another installer left for the next start would take the place of this one
+  await nbt.run(`rm -rf '${UPDATE}'`);
   await nbt.run(`chmod 700 '${RT}'`);
   log(`Installing into slot ${target.toUpperCase()} (running now: ${running?.toUpperCase() ?? 'none'})`);
   const slotDir = `${RT}/slot-${target}`;

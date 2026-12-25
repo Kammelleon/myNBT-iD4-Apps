@@ -31,6 +31,14 @@ test('a package may bring programs, pictures and fonts this Manager does not kno
   assert.equal(load(good, { folder: '' }).files.length, good.length);
 });
 
+test('the parts that work without a cable are installed, the start without coding is left out', () => {
+  const wireless = [file('rt/wifi', RT + '/wifi.conf.default'), file('rt/stick', RT + '/wifi-firmware/rtl8821aufw.bin'),
+    file('rt/licence', RT + '/wifi-firmware/rtl8821aufw.bin.licence.txt')];
+  const start = [file('srm/guard', '/var/opt/sys/libnbt_aa_guard.so', 'x', '755'), file('srm/config', '/var/opt/sys/srm.cfg')];
+  const { files } = load([...good, ...wireless, ...start]);
+  assert.deepEqual(files.map(({ target }) => target), [...good, ...wireless].map(({ target }) => target));
+});
+
 test('a package without a file the loader needs is refused', () => {
   for (const { target } of good) {
     assert.throws(() => load(good.filter(entry => entry.target !== target)), { message: 'Invalid package: missing ' + target });
@@ -39,7 +47,8 @@ test('a package without a file the loader needs is refused', () => {
 
 test('targets outside the two slots and the loader folder, records and settings are refused', () => {
   const targets = [RT + '/slot-b', RT + '/slot-a/native_service', RT + '/vid.dpi', RT + '/slot', RT + '/../x.png',
-    '{slot}/sub/x', '{slot}/..', '{slot}/.hidden', '{slot}/', '{slot}/proven', '{slot}/unproven', '{slot}/installing',
+    RT + '/wifi.conf', RT + '/wifi.psk', RT + '/wifi-firmware/', RT + '/wifi-firmware/../slot', RT + '/wifi-firmware/a/b',
+    '/var/opt/sys/other.so', '/var/opt/sys/srm.cfg.tmp', '{slot}/sub/x', '{slot}/..', '{slot}/.hidden', '{slot}/', '{slot}/proven', '{slot}/unproven', '{slot}/installing',
     '{slot}/version', '{slot}/version.tmp', '{slot}/slot', '{slot}/vid.dpi', "{slot}/a'b", '{slot}/a b', PLUGIN + '/other.so', '/etc/passwd', '', null];
   for (const target of targets) {
     assert.throws(() => load([...good, file('slot/odd', target)]), /Invalid package target/, String(target));

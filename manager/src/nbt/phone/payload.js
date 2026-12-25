@@ -8,19 +8,23 @@ const { RT, PLUGIN, LOCK, RECORDS, REQUIRED } = require('./paths');
 const LARGEST = 32 * 1024 * 1024;
 const MANIFEST = /^([^/]+\/)?payload\/manifest\.json$/;
 const NAME = /^[a-zA-Z0-9][a-zA-Z0-9._-]*$/;
+const FIRMWARE = 'wifi-firmware/';
 const LOADER = [PLUGIN + '/libNbtAndroidAuto.so', PLUGIN + '/NbtAndroidAuto.manifest'];
 // what the installer and the driver's settings write; a package must not decide or replace them
+// a way to start without coding that reaches into BMW's process manager: a package brings it, the Manager leaves it out
+const SYSTEM_START = new Set(['/var/opt/sys/libnbt_aa_guard.so', '/var/opt/sys/srm.cfg']);
 const RESERVED = new Set([LOCK, ...RECORDS, 'version', 'slot', 'disabled', 'boot.guard', 'gateway', 'vid.dpi']);
 
-// a program or data file of the slot, the loader pair, or a picture or font both slots share; a setting is never
-// part of a package
+// a program or data file of the slot, the loader pair, or what both slots share: a picture, a font, the firmware of a
+// Wi-Fi stick or an example of the settings; a setting itself is never part of a package
 function validTarget(target) {
   if (typeof target !== 'string') return false;
   if (LOADER.includes(target)) return true;
   const slot = target.startsWith('{slot}/') ? target.slice('{slot}/'.length) : undefined;
   if (slot !== undefined) return NAME.test(slot) && !RESERVED.has(slot) && !slot.endsWith('.tmp');
   const shared = target.startsWith(RT + '/') ? target.slice(RT.length + 1) : '';
-  return NAME.test(shared) && /\.(png|font)$/.test(shared);
+  if (shared.startsWith(FIRMWARE)) return NAME.test(shared.slice(FIRMWARE.length));
+  return NAME.test(shared) && /\.(png|font|default)$/.test(shared);
 }
 
 function checkComplete(files) {
@@ -51,7 +55,8 @@ function loadPackage(bytes) {
   if (typeof version !== 'string' || !/^[\x21-\x7e]{1,64}$/.test(version)) {
     throw new InstallError('Invalid package version: ' + version);
   }
-  const files = manifest.files.map(({ source, target, mode, sha256 }) => {
+  const wanted = manifest.files.filter(({ target }) => !SYSTEM_START.has(target));
+  const files = wanted.map(({ source, target, mode, sha256 }) => {
     const data = typeof source === 'string' ? contents.get(folder + source) : undefined;
     if (!data?.length || createHash('sha256').update(data).digest('hex') !== sha256) {
       throw new InstallError('Package damaged: ' + source);

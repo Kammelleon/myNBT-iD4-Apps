@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { join } = require('node:path');
 const { after, before, test } = require('node:test');
-const { HMI, PLUGIN, RT, SLOT_INFO, SLOT_LINK, SLOT_LOADED } = require('#nbt/phone/paths');
+const { HMI, PLUGIN, RT, UPDATE, SLOT_INFO, SLOT_LINK, SLOT_LOADED } = require('#nbt/phone/paths');
 const { RESET_COMMAND } = require('#nbt/restart');
 const { openManager, ROOT } = require('../tools/qnx/window');
 
@@ -47,8 +47,11 @@ test('the first install, and no second one before the restart', async () => {
 test('a new version goes into the other slot', async () => {
   await start('a');
   assert.equal((await status()).running, 'a');
+  // what another installer left for the next start goes, and BMW's process manager keeps its settings
+  await manager.shell(`mkdir -p ${UPDATE}/slot && echo "install a" > ${UPDATE}/request`);
   const state = await operate('install', { version: newer });
   assert.deepEqual([state.running, state.selected, slotOf(state, 'b').state], ['a', 'b', 'ready']);
+  assert.equal(await manager.shell(`ls -d ${UPDATE} /var/opt/sys/srm.cfg /var/opt/sys/libnbt_aa_guard.so 2>/dev/null; true`), '');
   await assert.rejects(operate('install', { version: newer, slot: 'a' }), /running phone slot/);
   assert.equal((await operate('select-slot', { slot: 'a' })).selected, 'a');
   await start('b');

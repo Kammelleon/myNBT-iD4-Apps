@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // check command paths and classify read-only commands
 const { posix } = require('node:path');
-const { RT, PLUGIN, SLOT_LINK, SLOT_INFO, SLOT_LOADED } = require('./paths');
+const { RT, PLUGIN, UPDATE, SLOT_LINK, SLOT_INFO, SLOT_LOADED } = require('./paths');
 const { shellWords } = require('./shell-words');
 
 const CHANGES = new Set(['rm', 'rmdir', 'mv', 'cp', 'touch', 'mkdir', 'chmod', 'ln']);
 const READS = new Set(['uname', 'test', 'ls', 'cksum', 'cat', 'pidin', 'grep', 'sed', 'true']);
 const PROGRAMS = new Set(['native_service', 'nbt_cluster']);
 const SEPARATORS = new Set(['&&', '||', ';', '(', ')', '|', '&']);
-const ALLOWED = [RT, PLUGIN, SLOT_LINK, SLOT_INFO, SLOT_LOADED];
+const ALLOWED = [RT, PLUGIN, UPDATE, SLOT_LINK, SLOT_INFO, SLOT_LOADED];
 
 function simpleCommands(command) {
   const result = [];

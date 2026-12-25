@@ -1,6 +1,6 @@
 # Android Auto and CarPlay
 
-Wired Android Auto and Apple CarPlay on the original NBT, by Valentin Radu:
+Android Auto and Apple CarPlay on the original NBT, by Valentin Radu:
 [valinet/nbt-aacp](https://github.com/valinet/nbt-aacp). This repository holds no copy of it. The Apps Manager installs
 it from that project's GitHub releases.
 
@@ -14,6 +14,11 @@ it from that project's GitHub releases.
   restart. **Start from this slot** picks the one the head unit
   starts after a restart. **Uninstall** in a slot deletes only that version; **Uninstall completely** deletes both.
   A version that failed to start is marked; installing into its slot repairs it.
+- **Without a cable:** the Wi-Fi files of newer packages are installed too. How to use them is described by the project.
+  After an update from 2026.12.14.48 or older, tick your phone once: hold **BACK**, press **OPTION**, then **Settings >
+  Connections**.
+- **Left out:** the project's own way to start without coding (`/var/opt/sys/srm.cfg` and its library), because it reaches
+  into BMW's process manager. An app installed that way is removed with the project's own installer.
 - **Problems in the app itself** belong to [its project](https://github.com/valinet/nbt-aacp/discussions); problems
   with downloading or installing it belong here.
 

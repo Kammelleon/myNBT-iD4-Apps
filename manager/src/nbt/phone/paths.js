@@ -3,6 +3,8 @@
 const HMI = '/var/opt/hmi/data/rw';
 const RT = HMI + '/NbtAndroidAutoRT';
 const PLUGIN = HMI + '/Plugins/NbtAndroidAuto';
+// where the phone project's own installer leaves a package and the request that its loader carries out at the next start
+const UPDATE = HMI + '/NbtAndroidAutoUpdate';
 const SLOT_FILE = RT + '/slot';
 const SLOT_INFO = '/fs/ram3/nbt-aa-slot-info';
 // boot.sh's restart guard, this start: blocked when the service stays off
@@ -25,5 +27,5 @@ const OLD_FILES = ['NbtAndroidAuto.xml', 'NbtAndroidAuto_ALL_Images.zip', 'NbtAn
   'nbt_hwvideo', 'nbt_knob', 'nbt_reset', 'oneplus_native', 'restart.sh'];
 const quote = value => "'" + value.replaceAll("'", "'\\''") + "'";
 
-module.exports = { HMI, RT, PLUGIN, SLOT_FILE, SLOT_INFO, GUARD_RAM, SLOT_LINK, SLOT_LOADED, PLUGIN_LOG, MARK, LOCK, RECORDS,
+module.exports = { HMI, RT, PLUGIN, UPDATE, SLOT_FILE, SLOT_INFO, GUARD_RAM, SLOT_LINK, SLOT_LOADED, PLUGIN_LOG, MARK, LOCK, RECORDS,
   MAIN, REQUIRED, OLD_FILES, quote };
