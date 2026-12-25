@@ -35,11 +35,18 @@ With iDrive's split screen on, every style keeps all readings and moves them clo
 | Road speed | `driving.speedActual` | `4AB1` | km/h |
 | Engine torque | `engine.torque` | None | Signed Nm, dial to 700 |
 | Coolant | `engine.temperature.engine` | `4300` | °C, red from 117 |
-| Oil | `engine.temperature.oil` | `4402` | °C, red from 150 |
+| Oil | The engine's own sensor, otherwise `engine.temperature.oil` | `4402` | °C, red from 150 |
 
 The signed numerical reading remains visible beyond the end of its dial. A dash means unavailable. Zero is a valid sample.
 
-The page shows CDS values only. Choose **Units** in Apps Manager. The package omits the diagnostic reader.
+The oil comes from the engine's own sensor when the table of its control unit has it, as in
+[Temperatures](../engine-temperatures/README.md#two-oil-temperatures): DID 4517 in the diesels, 4425 in the petrol engines.
+**Detect control units** in Apps Manager finds the table, or choose it there. The oil stays blank until the sensor
+answers. When it says nothing for four seconds, answers zero degrees or refuses, the page shows iDrive's value. The same
+happens fifteen seconds after the last answer. Without a table, or with one that lacks the sensor, the page shows iDrive's
+value and never starts its [reader](../../platform/sport-reader/README.md). All other readings are CDS values.
+
+Choose **Units** in Apps Manager.
 The DME column describes the optional N55 fallback in [measurements.hpp](../../platform/sport-page/measurements.hpp).
 The colored ranges are display references. The red marks use the lower edges of the stock component protection
 ranges in the N55 training manual (p. 93).
@@ -93,7 +100,7 @@ node tools/test/sport_package.js boost-sport
 npm test
 ```
 
-The local package test installs and removes all seven actual files on a disposable directory using the extracted
+The local package test installs and removes all eight actual files on a disposable directory using the extracted
 framework libraries. The C++ tests in `tools/test/run_host_tests.sh` exercise the reader, both guards, faults and
 the page lifecycle. The panel test checks the state, its single flag action and the installed images with
 Pillow. In QEMU, check that the toolbar shows only the flag (Classic has no toolbar) and Back returns to Vehicle information.
@@ -127,7 +134,7 @@ up to three times while focused. The next visit retries. After three faults live
 
 Verify on a parked vehicle. Check startup in Manager, open the page and compare RPM, signed torque and both
 temperatures against independent readings. Verify the stationary speed and the return to iDrive via Back.
-Export the page log. Confirm units, byte order and nonzero RPM before relying on any reading.
+Export the page and reader logs. Confirm units, byte order and nonzero RPM before relying on any reading.
 Do not infer camera priority or stability from a successful build or an accepted image. Verify camera handoff
 separately under controlled conditions. If a guard trips, collect the logs before considering a reinstall.
 The Manager can remove the app. An interrupted first display leaves its `active` marker until a successful

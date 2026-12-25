@@ -12,10 +12,10 @@ static unsigned model(unsigned n) { return ids[n-31]; }
 
 // the MEVD17.2 profile written as a channels file must show exactly what the built-in table shows
 static void profile() {
-    sport::ChannelScale scales[HEALTH_OIL];
+    sport::ChannelScale scales[Health::channels];
     assert(sport::parseChannels("12 4205 2 0.078125 1 0 0\n12 4AB0 2 0.0390625 1 0 0\n12 58EF 2 0.0005 1 0 0\n"
                                 "12 4AC4 2 0.0005 1 0 0\n12 5889 2 0.00024414 1 0 0\n12 5816 2 0.00024414 1 0 0\n"
-                                "12 580F 1 0.75 1 -48 0\n12 4201 2 0.0390625 1 0 0\n", scales, HEALTH_OIL));
+                                "12 580F 1 0.75 1 -48 0\n12 4201 2 0.0390625 1 0 0\n-\n", scales, Health::channels));
     Health built, loaded;
     built.enter();
     loaded.enter();
@@ -48,10 +48,10 @@ static void profile() {
 
 // an intake sensor's raw zero on a profile with the Kelvin offset is no reading, not 273 degrees
 static void wildCharge() {
-    sport::ChannelScale scales[HEALTH_OIL];
+    sport::ChannelScale scales[Health::channels];
     assert(sport::parseChannels("12 4205 2 0.078125 1 0 0\n12 4AB0 2 0.0390625 1 0 0\n12 58EF 2 0.0005 1 0 0\n"
                                 "12 4AC4 2 0.0005 1 0 0\n12 5889 2 0.00024414 1 0 0\n12 5816 2 0.00024414 1 0 0\n"
-                                "12 4843 2 0.1 1 -273.14 0\n12 4201 2 0.0390625 1 0 0\n", scales, HEALTH_OIL));
+                                "12 4843 2 0.1 1 -273.14 0\n12 4201 2 0.0390625 1 0 0\n-\n", scales, Health::channels));
     Health health;
     health.enter();
     health.useChannels(scales);
@@ -65,11 +65,11 @@ static void wildCharge() {
 
 // the lines of D75BX7A0: a rail channel that reaches 3000 bar turns the page into a diesel's
 static void diesel() {
-    sport::ChannelScale scales[HEALTH_OIL];
+    sport::ChannelScale scales[Health::channels];
     assert(sport::parseChannels("12 4841 2 0.15259 1 0 0 list\n12 42C8 2 0.091554 1 0 0 list\n"
                                 "12 4748 2 0.0045777 1 0 0 list\n12 4715 2 0.0045777 1 0 0 list\n"
                                 "12 4AF4 2 0.001 1 0 0 list\n-\n12 4843 2 0.01 1 -100 0 list\n"
-                                "12 4CF0 2 0.030518 1 0 0 list\n", scales, HEALTH_OIL));
+                                "12 4CF0 2 0.030518 1 0 0 list\n-\n", scales, Health::channels));
     Health health;
     health.enter();
     assert(!health.state().diesel);

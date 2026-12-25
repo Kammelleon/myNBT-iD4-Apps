@@ -28,7 +28,7 @@ static void visit(Health& screen) {
     DidVisit visit = DidVisit();
     DidRecord record;
     visit.wanted = 255;
-    assert(record.parse("S3 0 100 28288 100 57600 100 36200 100 38000 100 3441 100 3400 100 120 100 25600\n"));
+    assert(record.parse("S3 0 100 28288 100 57600 100 36200 100 38000 100 3441 100 3400 100 120 100 25600 0 0\n"));
     visit.collect(screen, record, 255, 100, 1);
     screen.deliver(0, "{\"temperature\":{\"oil\":108,\"engine\":96}}", 100);
     show(screen, 100);
@@ -40,7 +40,7 @@ static void visit(Health& screen) {
     screen.didReply(0, 24960, 200);
     show(screen, 200);
     assert(model(44) == 55150 && model(43) == 55063 && model(82) == 55370);
-    assert(record.parse("S3 48 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n"));
+    assert(record.parse("S3 48 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n"));
     visit.collect(screen, record, 255, 210, 1);
     show(screen, 210);
     assert(model(58) == 55016 && model(59) == 55015 && model(60) == 55014 && model(82) == 55368);

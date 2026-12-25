@@ -36,7 +36,7 @@ the iDrive controller like any stock page and filled with live data from the car
 | App | Where | What it shows | Data |
 |---|---|---|---|
 | [**Boost and Torque**](#boost-and-torque) | **Vehicle information > Boost** | Two dials: boost in bar (0 to 2.0) and engine torque in Nm (0 to 800) | Boost from the DME over MOST (DIDs 4205 and 4201); torque from CDS `engine.torque` |
-| [**Performance**](#performance) | **Vehicle information > Performance** | N55 RPM, speed, torque, coolant and oil | CDS |
+| [**Performance**](#performance) | **Vehicle information > Performance** | N55 RPM, speed, torque, coolant and oil | CDS; oil from the engine's own sensor where its control unit has one |
 | [**Acceleration Timer**](#acceleration-timer) | **Vehicle information > Acceleration** | 0–100, 100–200 and 80–120 km/h times with last and best results | Road speed from CDS |
 | [**Trip and Fuel**](../apps/trip-and-fuel/README.md) | **Vehicle information > Trip and Fuel** | Consumption, range, tank, trip averages, odometer, temperatures and battery charge | CDS |
 | [**G-Force**](../apps/g-force/README.md) | **Vehicle information > G-Force** | Lateral and longitudinal g with peaks, throttle, steering and brake | CDS |

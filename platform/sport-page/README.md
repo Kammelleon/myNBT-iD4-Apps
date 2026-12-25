@@ -91,6 +91,9 @@ The default screen with fallback off creates no demand file and launches no read
 nonzero demand every tick and withdraws it on blur, close or zero demand. It makes at most six start
 attempts per visit, at least 6.5 seconds apart, while the reader is absent and demand continues.
 
+`OilSensor` in `oil_sensor.hpp` holds the rules for the engine's own oil temperature: hand it the channel's scale in
+`enter()`, the replies and each `expire()`, and draw `measured(data)`. `apps/boost-sport` is the small example.
+
 ## Images and startup
 
 In `panel/layout.py`, use `Panel.add` for installed PNG ids and `Panel.place` for model ids, initial images

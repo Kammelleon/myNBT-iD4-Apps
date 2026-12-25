@@ -3,7 +3,7 @@
 
 # Sport reader
 
-Sport apps that use diagnostics install a private copy of `nbt_sport`. Performance, Acceleration Timer and
+Sport apps that use diagnostics install a private copy of `nbt_sport`. Acceleration Timer and
 Trip and Fuel omit it. Each copy is built with the app's `reader/files.cpp`, which names its want and reply
 files in `/fs/ram3` and the shared reader lock. The page launches its copy without arguments on demand from
 its screen or the optional DME fallback.
@@ -106,7 +106,7 @@ python -B platform/sport-reader/build.py --files apps/boost-sport/reader/files.c
 python -B tools/check/check_rules.py platform/sport-reader
 for test in test_reader_host test_masks_host; do
     g++ -std=c++11 -Wall -Wextra -Werror -I. -Iplatform/most-dsi \
-        "platform/sport-reader/$test.cpp" apps/boost-sport/reader/files.cpp -o "$out/$test"
+        "platform/sport-reader/$test.cpp" platform/sport-reader/test_table_host.cpp -o "$out/$test"
     (cd "$out" && "./$test")
 done
 g++ -std=c++11 -Wall -Wextra -Werror -I. platform/sport-reader/test_channels_host.cpp -o "$out/test_channels_host"

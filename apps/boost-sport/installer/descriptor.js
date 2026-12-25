@@ -3,5 +3,6 @@
 const { sportDescriptor } = require('#nbt/sport-status');
 const { loadPayload, validatePayload } = require('./payload');
 const paths = require('./paths');
+const channels = require('./channels');
 
-module.exports = sportDescriptor(paths, loadPayload, validatePayload);
+module.exports = sportDescriptor(paths, loadPayload, validatePayload, channels);

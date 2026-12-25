@@ -6,29 +6,36 @@
 #include "platform/sport-page/sport-page.hpp"
 #include "platform/sport-page/styled_screen.hpp"
 #include "platform/sport-page/cds.hpp"
+#include "apps/tuning-health/page/oil.hpp"
 #include "apps/tuning-health/home.h"
 #include "platform/sport-channels/sport-channels.hpp"
 
 namespace sport_page {
 class Health : public StyledScreen<Models> {
 public:
+    // the reader's channel of the engine's oil sensor follows those that health.h times
+    enum { oil_channel = HEALTH_OIL, channels };
+
     Health() : state_(), ranges_(), loaded_(false), units_(units::metric_units()) {}
     const HealthState& state() const { return state_; }
     void enter() {
         state_ = HealthState();
-        loaded_ = sport::readChannels(HEALTH_CHANNELS, scales_, HEALTH_OIL);
+        loaded_ = sport::readChannels(HEALTH_CHANNELS, scales_, channels);
         adapt();
     }
 
     // the install's channels file in place of the built-in N55 table; for tests and enter()
     void useChannels(const sport::ChannelScale* scales) {
-        for (unsigned i = 0; i < HEALTH_OIL; ++i) scales_[i] = scales[i];
+        for (unsigned i = 0; i < channels; ++i) scales_[i] = scales[i];
         loaded_ = true;
         adapt();
     }
-    void expire(uint64_t ms) { health_sample(&state_, 0, ms); }
+    void expire(uint64_t ms) {
+        health_sample(&state_, 0, ms);
+        oil_.expire(ms);
+    }
     void units(const units::Choice& choice) { units_ = choice; }
-    void select(const SportData&, unsigned* ids) { render(state_, units_, ids); }
+    void select(const SportData&, unsigned* ids) { render(withOil(state_, oil_), units_, ids); }
     void blank(unsigned* ids) {
         HealthState nothing = HealthState();
         nothing.diesel = state_.diesel;
@@ -48,9 +55,13 @@ public:
         health_sample(&state_, &data, ms);
     }
 
-    unsigned wantedDids(uint64_t ms) const { return health_due(&state_, ms); }
+    unsigned wantedDids(uint64_t ms) const {
+        return health_due(&state_, ms) | unsigned(oil_.wanted(ms)) << oil_channel;
+    }
     void didReply(unsigned i, unsigned raw, uint64_t ms) {
+        if (i == oil_channel) oil_.reply(raw, ms);
         if (i >= HEALTH_OIL || !ms) return;
+        oil_.othersAnswer(ms);
         if (!accept(i, raw, ms)) return;
         Range& range = ranges_[i];
         if (!range.logged_ms || raw < range.low) range.low = raw;
@@ -63,6 +74,7 @@ public:
         note(line);
     }
     void didRefused(unsigned i) {
+        if (i == oil_channel) oil_.refuse();
         if (i >= HEALTH_OIL) return;
         health_refuse(&state_, i);
         char line[48];
@@ -83,6 +95,7 @@ private:
     // A value the car lacks shows as unavailable and is never asked. Only a diesel's rail channel, in MPa, reaches
     // beyond 200; the widest of a petrol engine ends at 131.
     void adapt() {
+        oil_.enter(scales_[oil_channel], loaded_);
         const sport::ChannelScale& rail = scales_[HEALTH_RAIL];
         state_.diesel = loaded_ && rail.present && sport::scaled(rail, 0xFFFF) > 200;
         for (unsigned i = 0; loaded_ && i < HEALTH_OIL; ++i)
@@ -124,7 +137,8 @@ private:
         unsigned low, high;
     };
     Range ranges_[HEALTH_OIL];
-    sport::ChannelScale scales_[HEALTH_OIL];
+    sport::ChannelScale scales_[channels];
+    OilSensor oil_;
     bool loaded_;
     units::Choice units_;
 };
