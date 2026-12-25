@@ -96,7 +96,7 @@ To change the style, install the app again with another one.
 | <img src="docs/images/acceleration-timer.png" alt="Acceleration Timer" width="420"> | **[Acceleration Timer](apps/acceleration-timer/README.md)**<br>Its own **Vehicle information** entry that times 0–100, 100–200 and 80–120 km/h, with the last and best results. Times them from the road speed in iDrive's car data (CDS `driving.speedActual`). |
 | <img src="docs/images/trip-and-fuel.png" alt="Trip and Fuel" width="420"> | **[Trip and Fuel](apps/trip-and-fuel/README.md)**<br>Live fuel consumption, range, tank level, trip averages and distance, outside and cabin temperatures and battery charge from CDS. |
 | <img src="docs/images/g-force.png" alt="G-Force" width="420"> | **[G-Force](apps/g-force/README.md)**<br>A four-arm g-meter with directional peaks, throttle, steering and brake contact from iDrive CDS. |
-| <img src="docs/images/engine-temperatures.png" alt="Temperatures" width="420"> | **[Temperatures](apps/engine-temperatures/README.md)**<br>Coolant and engine oil from iDrive, plus gearbox oil and charge air read by DID from the detected engine and gearbox control units. |
+| <img src="docs/images/engine-temperatures.png" alt="Temperatures" width="420"> | **[Temperatures](apps/engine-temperatures/README.md)**<br>Coolant from iDrive, plus engine oil from the engine's own sensor, gearbox oil and charge air read from the detected engine and gearbox control units. |
 | <img src="docs/images/tuning-health.png" alt="Tuning Health" width="420"> | **[Tuning Health](apps/tuning-health/README.md)**<br>**Vehicle information > Health** compares boost, rail pressure and lambda with their targets and shows charge air, oil and coolant temperatures. The DIDs come from the detected engine control unit. |
 | <img src="docs/images/particulate-filter.png" alt="Particulate filter" width="420"> | **[Particulate Filter](apps/particulate-filter/README.md)**<br>**Vehicle information > Particulate filter**, for diesel engines: when the filter regenerates and for how long, soot, exhaust temperature and pressure drop, and the distance between regenerations. Read from the detected engine control unit. |
 | <img src="docs/images/fault-codes.png" alt="Fault memory" width="420"> | **[Fault memory](apps/fault-codes/README.md)**<br>**Vehicle information > Fault memory** reads and clears the stored fault codes of the engine control unit and the head unit, each with a plain-language description. No diagnostic laptop needed. |
@@ -152,7 +152,7 @@ To change the style, install the app again with another one.
 
 ## Android Auto and CarPlay
 
-Wired **Android Auto** and **Apple CarPlay** in one app, by Valentin Radu:
+**Android Auto** and **Apple CarPlay** in one app, by Valentin Radu:
 [valinet/nbt-aacp](https://github.com/valinet/nbt-aacp), where its full documentation is. Plug in an Android phone and
 Android Auto starts; plug in an iPhone and CarPlay starts.
 
@@ -165,11 +165,10 @@ that. **Download for later** at home, and you can install it in the car without.
 - **hold BACK** on any iDrive screen, or
 - in **Multimedia**, pick the phone as the audio source (its row is there on cars with Online Entertainment coded).
 
-**What you need:** a good quality USB cable that carries data, plugged into the NBT's own USB port. For wireless, a
-wired-to-wireless adapter for Android Auto
-([guide](https://github.com/valinet/nbt-aacp/blob/main/docs/WIRELESS.md)) or a bridge board for CarPlay
-([guide](https://github.com/valinet/nbt-aacp/blob/main/docs/WIRELESS-BRIDGE.md),
-[Raspberry Pi 3 A+](apps/android-auto-and-carplay/tools/wireless-bridge/README.md)).
+**What you need:** a good quality USB cable that carries data, plugged into the NBT's own USB port. Without a cable:
+from version 2026.12.24 on, one of the Wi-Fi sticks [that project lists](https://github.com/valinet/nbt-aacp#wi-fi-adapters)
+or, in a car with the Wi-Fi antenna, the NBT's own Wi-Fi. A bridge board such as a
+[Raspberry Pi 3 A+](apps/android-auto-and-carplay/tools/wireless-bridge/README.md) works too.
 
 ## Testers welcome
 
