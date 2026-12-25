@@ -434,6 +434,7 @@ async function refreshReleases(app, refresh = true, asked = false) {
     releases.checking(app, false);
   }
   if (selected === app.id) showMeta(app);
+  arrange();
   render();
 }
 
@@ -913,13 +914,25 @@ function engineList(engine) {
   return cards;
 }
 
+// a release found on GitHub can move its app up; cards stay in place when nothing changes, so none loses the focus
+function arrange() {
+  const cards = [...document.querySelectorAll('.app-card')];
+  const wanted = window.appOrder.inOrder(apps, releases.published).map(({ id }) => id);
+  if (wanted.every((id, index) => id === apps[index].id)) return;
+  apps.sort((a, b) => wanted.indexOf(a.id) - wanted.indexOf(b.id));
+  for (const id of wanted) {
+    const card = cards.find(({ dataset }) => dataset.id === id);
+    card.parentNode.append(card);
+  }
+}
+
 api.initialize().then(async settings => {
   consent = settings.consent;
   document.title = 'myNBT Apps Manager ' + settings.version;
   byId('version').textContent = 'v' + settings.version;
   connection.setDefault(settings.host);
   connection.refreshAdapters();
-  apps = settings.apps;
+  apps = window.appOrder.inOrder(settings.apps);
   for (const app of apps) {
     const card = document.createElement('button');
     card.type = 'button';

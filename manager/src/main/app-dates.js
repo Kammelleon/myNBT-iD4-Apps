@@ -11,7 +11,7 @@ function fromGit(root, ids) {
   const dates = {};
   for (const id of ids) {
     // a change to the app's description or docs is not an update of the app
-    dates[id] = execFileSync('git', ['log', '-1', '--format=%as', '--', `apps/${id}`, `:!apps/${id}/app.json`,
+    dates[id] = execFileSync('git', ['log', '-1', '--format=%aI', '--', `apps/${id}`, `:!apps/${id}/app.json`,
       `:!apps/${id}/**/*.md`], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim() || undefined;
   }
   return dates;

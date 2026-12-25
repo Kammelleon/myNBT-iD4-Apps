@@ -42,6 +42,8 @@ function readApp(root, id) {
   const engine = typeof entry.engine === 'string' && entry.engine ? entry.engine : undefined;
   const controlUnit = engine && typeof entry.controlUnit === 'string' && entry.controlUnit ? entry.controlUnit : undefined;
   const order = Number.isInteger(entry.order) ? entry.order : Infinity;
+  // the version an app first came with; the window shows it first in that version
+  const isNew = entry.since === require(join(root, 'package.json')).version;
   // the people behind the app, each with a GitHub login for the link to their profile
   const authors = Array.isArray(entry.authors) ? entry.authors.filter(author =>
     typeof author?.name === 'string' && author.name && /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/.test(author.github ?? ''))
@@ -50,7 +52,7 @@ function readApp(root, id) {
     entry.project : undefined;
   const releases = entry.releases && releaseSource(id, entry.releases);
   const styles = styleList(root, id, entry.styles);
-  return { ...installer, id, releases, styles, name, description, license, engine, controlUnit, order, authors, project,
+  return { ...installer, id, releases, styles, name, description, license, engine, controlUnit, order, isNew, authors, project,
     image: pathToFileURL(join(root, image)).href };
 }
 
@@ -59,11 +61,14 @@ function discoverApps(root) {
     .filter(entry => entry.isDirectory() && /^[a-z0-9-]+$/.test(entry.name))
     .map(({ name: id }) => [id, readApp(root, id)])
     .filter(([, app]) => app)
-    // app.json's order sets the window's order; apps without one follow by folder name
+    // app.json's order; apps without one follow by folder name
     .sort(([a, x], [b, y]) => x.order - y.order || (a < b ? -1 : 1)));
   const dates = appDates(root, [...apps.keys()]);
-  // an app from its own project's releases shows their dates instead
-  for (const [id, app] of apps) if (!app.releases) app.updated = dates[id];
+  for (const [id, app] of apps) {
+    app.changed = dates[id];
+    // an app from its own project's releases shows their dates instead
+    if (!app.releases) app.updated = dates[id];
+  }
   return apps;
 }
 
