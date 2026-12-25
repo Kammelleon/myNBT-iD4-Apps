@@ -58,6 +58,9 @@ done
 g++ -std=c++11 $F -I"$ROOT/platform/most-dsi" -pthread "$ROOT/platform/sport-reader/test_list_transport_host.cpp" \
     "$ROOT/platform/sport-reader/transport.cpp" -o test_list_transport_host
 run test_list_transport_host
+g++ -std=c++11 $F -I"$ROOT/platform/most-dsi" -pthread "$ROOT/platform/sport-reader/test_link_host.cpp" \
+    "$ROOT/platform/most-dsi/most/client.cpp" -o test_link_host
+run test_link_host
 for t in test_dids_host test_values_host test_poll_host test_value_host test_feeds_host test_mixed_host \
          test_units_host test_native_host test_task_host test_popup_host; do
     channels=4

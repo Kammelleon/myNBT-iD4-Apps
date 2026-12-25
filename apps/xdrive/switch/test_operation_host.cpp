@@ -9,7 +9,7 @@ using page_runtime::now_ms;
 // true when every question was answered, so that nothing can come late
 static bool run(const char* expected, bool on, unsigned writes, unsigned time_ms = 5000) {
     Tunnel* tunnel = new Tunnel;
-    assert(tunnel->open(now_ms() + 1000));
+    assert(tunnel->open(now_ms() + 4000));
     Operation operation(*tunnel, on, now_ms() + time_ms);
     const std::string outcome = operation.run();
     // a way lost while sending is noticed by either thread, and nothing has left in both cases
@@ -39,6 +39,11 @@ static void serviceStates() {
     park(1, 0x20);
     car.service_flags = 0x30;
     run("blocked-transfer-case-protected", false, 0);
+    // a head unit whose MOST server is a version older costs a second and no more
+    park(1, 0x20);
+    car.of_2012 = true;
+    run("done", false, 1);
+    run("done", true, 2);
 }
 
 static void unclearOutcomes() {

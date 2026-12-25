@@ -6,6 +6,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+#include <unistd.h>
 #include <vector>
 
 namespace nbt {
@@ -16,6 +17,10 @@ namespace {
 // Headers logged per message class, and how many messages of a class other than normal are logged when a route wants
 // them. Together they answer what each class is on the car, without a message rate reaching the log.
 enum { kFirstHeaders = 4, kRoutedNonNormalHeaders = 16 };
+
+// NBT-Project addition (2026-12-25): software of 2012 (NBT_A12201I, NBT_C12341I) serves 4.3 and never lets a client in
+// that asks for 4.4. A server that is there lets one in within 0.1 s.
+enum { kOlderMinor = 3, kAttachMs = 1000 };
 
 uint32_t nowMs() {
     struct timespec ts;
@@ -42,7 +47,7 @@ const char* linkStateName(LinkState s) {
 }
 
 Client::Client()
-    : nKeys_(0), nListeners_(0), tap_(NULL), tapUser_(NULL), infoTap_(NULL), infoTapUser_(NULL), started_(false), rawLog_(false), stage_(0), routedNonNormalLogged_(0), state_(kDetached),
+    : nKeys_(0), nListeners_(0), tap_(NULL), tapUser_(NULL), infoTap_(NULL), infoTapUser_(NULL), started_(false), rawLog_(false), stage_(0), routedNonNormalLogged_(0), state_(kDetached), server_(NULL),
       attached_(false), answered_(false), clientId_(kClientRefused), deviceId_(0), haveComm_(false), comm_(0),
       commOkSeen_(false), longestWindowMs_(0), lastHealthMs_(0) {
     name_[0] = 0;
@@ -93,6 +98,7 @@ bool Client::send(const Msg& msg) {
     const bool up = attached_ && answered_ && clientId_ != kClientRefused;
     const uint32_t client = clientId_;
     const unsigned dev = deviceId_;
+    DsiClient* const server = server_;
     pthread_mutex_unlock(&lock_);
     if (!up) { printf("[MOST] send: link not up\n"); return false; }
     Msg m = msg;
@@ -105,7 +111,7 @@ bool Client::send(const Msg& msg) {
     while (p.size() % 4) p.push_back(0);
     printf("[MOST] TX %04X->%04X %02X/%02X fkt=%03X op=%X tx=%u var=%u/%u tag=%u len=%u\n", m.src, m.dst, m.fblock, m.inst,
            m.fkt, m.opType, m.txType, m.varTag, m.varVal, m.hdrTag, (unsigned)m.data.size());
-    return dsi_.sendRequest(kReqProcessMessage, p);
+    return server->sendRequest(kReqProcessMessage, p);
 }
 
 bool Client::setInfoTap(InfoTapCb cb, void* user) {
@@ -142,11 +148,31 @@ bool Client::start(const char* clientName) {
         printf("[MOST] DSI open FAILED: no MOST messages for any consumer\n");
         return false;
     }
+    if (!getenv("NBT_MOST_MINOR") && !attachedWithin(kAttachMs)) openOlder(role, major);
     return true;
 }
 
+bool Client::attachedWithin(unsigned ms) const {
+    for (const uint32_t from = nowMs();; usleep(10000)) {
+        pthread_mutex_lock(&lock_);
+        const bool attached = attached_;
+        pthread_mutex_unlock(&lock_);
+        if (attached || nowMs() - from >= ms) return attached;
+    }
+}
+
+// The first question stays open: a server that is only late still lets one of the two in, and the other is not used.
+void Client::openOlder(const char* role, int major) {
+    printf("[MOST] no answer in %d ms, asking for %s.%s %d.%d too\n", int(kAttachMs), role, kServerInterface, major,
+           int(kOlderMinor));
+    older_.setQuiet(!rawLog_);
+    older_.setCallbacks(&Client::attachedTramp, &Client::dataTramp, this);
+    older_.setDetachCallback(&Client::detachedTramp);
+    if (!older_.open(kServerInterface, role, major, kOlderMinor)) printf("[MOST] the older version could not be asked for\n");
+}
+
 void Client::attachedTramp(DsiClient* c, void* self) { static_cast<Client*>(self)->onAttached(c); }
-void Client::detachedTramp(DsiClient*, void* self) { static_cast<Client*>(self)->onDetached(); }
+void Client::detachedTramp(DsiClient* c, void* self) { static_cast<Client*>(self)->onDetached(c); }
 
 void Client::dataTramp(DsiClient* c, uint32_t, uint32_t id, uint32_t, const uint8_t* p, uint32_t len, void* self) {
     static_cast<Client*>(self)->onData(c, id, p, len);
@@ -185,9 +211,15 @@ ClientStats Client::stats() const {
 }
 
 void Client::onAttached(DsiClient* c) {
-    printf("[MOST] attached to %s.%s: registering client %s\n", kServerRole, kServerInterface, name_);
     pthread_mutex_lock(&lock_);
+    if (server_ && server_ != c) {
+        pthread_mutex_unlock(&lock_);
+        return;
+    }
+    server_ = c;
     attached_ = true;
+    printf("[MOST] attached to %s.%s%s: registering client %s\n", kServerRole, kServerInterface,
+           c == &older_ ? " in its older version" : "", name_);
     answered_ = false;
     haveComm_ = false;
     commOkSeen_ = false;
@@ -200,10 +232,15 @@ void Client::onAttached(DsiClient* c) {
 }
 
 // Routes and keys persist: the next attach registers again and gets new ids.
-void Client::onDetached() {
+void Client::onDetached(DsiClient* c) {
+    pthread_mutex_lock(&lock_);
+    if (server_ != c) {
+        pthread_mutex_unlock(&lock_);
+        return;
+    }
     printf("[MOST] detached from the server\n");
     stage_ = 0;
-    pthread_mutex_lock(&lock_);
+    server_ = NULL;
     attached_ = false;
     answered_ = false;
     haveComm_ = false;
@@ -212,6 +249,10 @@ void Client::onDetached() {
 }
 
 void Client::onData(DsiClient* c, uint32_t id, const uint8_t* p, uint32_t len) {
+    pthread_mutex_lock(&lock_);
+    const bool ours = c == server_;
+    pthread_mutex_unlock(&lock_);
+    if (!ours) return;
     if (id == kInfoMessage) {
         onMessage(p, len);
         return;

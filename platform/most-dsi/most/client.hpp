@@ -75,13 +75,15 @@ public:
     // NBT-Project addition (2026-11-07): send one MOST message through DSYSMOSTServer request 0x2 (processMessage:
     // u32 clientId, MessageType). Only after the link is up. The src field is filled with our device id when 0.
     bool send(const Msg& m);
-    void setGate(DsiClient::Gate gate) { dsi_.setGate(gate); }   // see DsiClient; for messages sent with send()
-    bool withheld() const { return dsi_.withheld(); }
+    void setGate(DsiClient::Gate gate) { dsi_.setGate(gate); older_.setGate(gate); }   // see DsiClient; for send()
+    bool withheld() const { return dsi_.withheld() || older_.withheld(); }
     unsigned deviceId() const;
     bool setInfoTap(InfoTapCb cb, void* user);
     void setRawLog(bool on);                  // log every raw DSI event (very noisy)
 
     // Opens the DSI connection. With no consumer attached it does nothing and returns true. False: DSI open failed.
+    // NBT-Project change (2026-12-25): waits up to a second for the server and then asks for the older version too, so
+    // call it from the thread that sends.
     bool start(const char* clientName);
 
     LinkState state() const;
@@ -95,14 +97,16 @@ private:
     static void detachedTramp(DsiClient* c, void* self);
     static void dataTramp(DsiClient* c, uint32_t type, uint32_t id, uint32_t seq, const uint8_t* p, uint32_t len, void* self);
     void onAttached(DsiClient* c);
-    void onDetached();
+    void onDetached(DsiClient* c);
+    bool attachedWithin(unsigned ms) const;
+    void openOlder(const char* role, int major);
     void onData(DsiClient* c, uint32_t id, const uint8_t* p, uint32_t len);
     void onMessage(const uint8_t* p, uint32_t len);
     void noteFirst(const View& m, MsgClass c, bool wanted);
     LinkState deriveStateLocked() const;
     void updateStateLocked();         // call with lock_ held: unlocks it, then tells the listeners about a change
 
-    DsiClient dsi_;
+    DsiClient dsi_, older_;
     Router router_;
     uint16_t keys_[kMaxKeys];
     int nKeys_;
@@ -126,6 +130,7 @@ private:
     // Under lock_: the callback thread writes, logHealth and the getters read.
     mutable pthread_mutex_t lock_;
     LinkState state_;
+    DsiClient* server_;               // the one of the two that attached; NULL while none is
     bool attached_;
     bool answered_;                   // the registration has been answered
     uint32_t clientId_;

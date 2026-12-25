@@ -54,12 +54,20 @@ struct Slot { void* cli; DsiClient* self; };
 Slot g_slots[kMaxClients];
 int g_nslots = 0;               // only grows; entries are written before CDSIConnection::add
 
-DsiClient* lookup(void* cli) {
+DsiClient* lookupLocked(void* cli) {
     for (int i = 0; i < g_nslots; ++i)
         if (g_slots[i].cli == cli) return g_slots[i].self;
     static bool warned = false;
     if (!warned) { warned = true; printf("[DsiClient] WARNING: callback for unknown client %p (%d registered)\n", cli, g_nslots); }
     return g_nslots == 1 ? g_slots[0].self : NULL;   // single-client behaviour of earlier builds
+}
+
+// the first connection can call back while the second one is opening
+DsiClient* lookup(void* cli) {
+    pthread_mutex_lock(&g_symMutex);
+    DsiClient* client = lookupLocked(cli);
+    pthread_mutex_unlock(&g_symMutex);
+    return client;
 }
 
 void* need(void* lib, const char* name) {
@@ -95,7 +103,6 @@ void DsiClient::putString(std::vector<uint8_t>& v, const char* s) {
 
 bool DsiClient::open(const char* iface, const char* role, int major, int minor) {
     if (cli_) { printf("[DsiClient] open: this client is already open\n"); return false; }
-    if (g_nslots >= kMaxClients) { printf("[DsiClient] open: too many clients (max %d)\n", (int)kMaxClients); return false; }
 
     // NBT-Project change: original NBT (2014) ships /opt/sys/lib/libsys_dsi_colibry.so.3; NBT_DSI_LIB overrides.
     const char* names[] = {
@@ -137,11 +144,27 @@ bool DsiClient::open(const char* iface, const char* role, int major, int minor) 
             return false;
         }
     }
-    pthread_mutex_unlock(&g_symMutex);
-
+    if (g_nslots >= kMaxClients) {
+        pthread_mutex_unlock(&g_symMutex);
+        printf("[DsiClient] open: too many clients (max %d)\n", (int)kMaxClients);
+        return false;
+    }
     conn_ = calloc(1, 0x8c + 64);
     cli_  = static_cast<char*>(calloc(1, 0x14c + 64));
-    if (!conn_ || !cli_) return false;
+    void** vt = static_cast<void**>(calloc(32, sizeof(void*)));
+    if (!conn_ || !cli_ || !vt) {
+        pthread_mutex_unlock(&g_symMutex);
+        free(conn_);
+        free(cli_);
+        free(vt);
+        conn_ = NULL;
+        cli_ = NULL;
+        return false;
+    }
+    g_slots[g_nslots].cli = cli_;
+    g_slots[g_nslots].self = this;
+    ++g_nslots;
+    pthread_mutex_unlock(&g_symMutex);
 
     printf("[DsiClient] constructing connection + client %s.%s %d.%d\n", role, iface, major, minor);
     g_s.connCtor(conn_);
@@ -150,18 +173,12 @@ bool DsiClient::open(const char* iface, const char* role, int major, int minor) 
     // Replace the abstract vtable: copy 8 slots starting at vptr (= _ZTV + 8).
     // Copy generously (32 slots): the recipe only lists slots up to +0x1c, but if CDSIClient
     // has more virtuals a short copy would let the library call through heap garbage.
-    void** vt = static_cast<void**>(calloc(32, sizeof(void*)));
     memcpy(vt, static_cast<char*>(g_s.vtable) + 8, 32 * sizeof(void*));
     vt[3] = reinterpret_cast<void*>(&DsiClient::onAttachedTramp);   // +0x0c attached  (label inferred)
     vt[4] = reinterpret_cast<void*>(&DsiClient::onDetachedTramp);   // +0x10 detached  (label inferred)
     vt[7] = reinterpret_cast<void*>(&DsiClient::onDataTramp);       // +0x1c handleDataResponse
     *reinterpret_cast<void***>(cli_) = vt;
 
-    pthread_mutex_lock(&g_symMutex);
-    g_slots[g_nslots].cli = cli_;
-    g_slots[g_nslots].self = this;
-    ++g_nslots;
-    pthread_mutex_unlock(&g_symMutex);
     int ok = g_s.connAdd(conn_, cli_);
     printf("[DsiClient] CDSIConnection::add -> %d\n", ok);
 

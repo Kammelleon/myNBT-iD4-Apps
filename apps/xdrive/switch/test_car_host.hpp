@@ -11,7 +11,7 @@ using namespace xdrive;
 static struct Car {
     uint8_t function, request, off_request, gear, speed, refusal;
     unsigned writes, dsc, delay_ms;
-    bool keeps, mute_write, cancel_at_speed, cancel_in_send, mute_after, split;
+    bool keeps, mute_write, cancel_at_speed, cancel_in_send, mute_after, split, of_2012;
     unsigned mute, pending;  // a DID that gets no answer, and one whose unit only asks for more time
     uint8_t silent_unit, service_flags;
 } car;
@@ -57,8 +57,8 @@ void DsiClient::setCallbacks(AttachedCb a, DataCb d, void* user) {
     dataCb_ = d;
     user_ = user;
 }
-bool DsiClient::open(const char*, const char*, int, int) {
-    attachedCb_(this, user_);
+bool DsiClient::open(const char*, const char*, int, int minor) {
+    if (!car.of_2012 || minor < 4) attachedCb_(this, user_);
     return true;
 }
 bool DsiClient::sendRequest(uint32_t id, const std::vector<uint8_t>& p) {
