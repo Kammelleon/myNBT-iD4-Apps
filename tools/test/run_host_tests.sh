@@ -47,8 +47,10 @@ for t in test_reader_host test_masks_host; do
     g++ -std=c++11 $F -I"$ROOT/platform/most-dsi" "$ROOT/platform/sport-reader/$t.cpp" "$SPORT/reader/files.cpp" -o "$t"
     run "$t"
 done
-g++ -std=c++11 $F -I"$ROOT/platform/most-dsi" "$ROOT/platform/sport-reader/test_channels_host.cpp" -o test_channels_host
-run test_channels_host
+for t in test_channels_host test_silent_unit_host; do
+    g++ -std=c++11 $F -I"$ROOT/platform/most-dsi" "$ROOT/platform/sport-reader/$t.cpp" -o "$t"
+    run "$t"
+done
 for t in test_list_host test_list_losses_host; do
     g++ -std=c++11 $F "$ROOT/platform/sport-reader/$t.cpp" -o "$t"
     run "$t"

@@ -70,7 +70,7 @@ struct Samples {
 
 class Diagnostics {
 public:
-    Diagnostics() : reported_(0) {}
+    Diagnostics() : reported_(0), silent_(0) {}
 
     void log(FILE* stream, const Event& event, Status status) {
         const unsigned ecu = channel(event.index).ecu;
@@ -84,9 +84,15 @@ public:
             return;
         }
         if (status != kOk || event.error) {
+            // a reading that stays lost is told once, and once more after it came back
+            const bool told = status == kOk && (silent_ & bit(event.index));
+            silent_ |= bit(event.index);
+            reported_ &= ~bit(event.index);
+            if (told) return;
             stamp(stream);
             fprintf(stream, "diag failed status=%s ecu=%02X did=%04X reason=%s nrc=%02X name=%s "
-                    "elapsed_ms=%lld", statusName(status), ecu, event.id, event.error ? event.error : "unknown",
+                    "elapsed_ms=%lld", status == kOk ? "lost" : statusName(status), ecu, event.id,
+                    event.error ? event.error : "unknown",
                     event.nrc, event.nrc ? nrcName(event.nrc) : "na", event.elapsed_ms);
             finish(stream, event);
             return;
@@ -99,6 +105,7 @@ private:
     void first(FILE* stream, const Event& event, unsigned index, unsigned raw) {
         if (reported_ & bit(index)) return;
         reported_ |= bit(index);
+        silent_ &= ~bit(index);
         const Channel& c = channel(index);
         stamp(stream);
         fprintf(stream, "diag reply ecu=%02X did=%04X bytes=%u raw=%u elapsed_ms=%lld first=yes", c.ecu, c.did,
@@ -121,7 +128,7 @@ private:
         fprintf(stream, "nbt_sport at=%ld.%03ld ", long(now.tv_sec), long(now.tv_nsec / 1000000));
     }
 
-    unsigned reported_;
+    unsigned reported_, silent_;
 };
 
 }

@@ -93,17 +93,20 @@ public:
         return Group(next_, mask, alone_);
     }
 
-    // A refused pair is asked again one by one. After three lost lists in a row, whatever was read directly in
-    // between, lists no longer hold up a value that is read directly. With lists alone the unit may be asleep.
+    // A refused pair is asked again one by one. Three lost lists in a row end the lists while a direct read answers in
+    // between; with lists alone, or when the direct read is lost too, the car may be asleep.
     void done(const Group& group, bool refused, bool lost) {
         if (group.listed()) losses_ = lost ? losses_ + 1 : 0;
+        else if (lost) losses_ = 0;
         if (losses_ == most_losses && direct()) refused_ |= listedChannels();
         if (refused && group.count() > 1) {
             alone_ |= group.mask();
             return;
         }
         if (refused) refused_ |= group.mask();
-        next_ = (group.last() + 1) % channelCount;
+        // a channel between the two of a list has its turn next
+        const unsigned after = group.index(0) + 1;
+        next_ = (group.last() > after ? after : group.last() + 1) % channelCount;
     }
 
 private:

@@ -67,13 +67,13 @@ static void refusals(Panel& panel) {
     const unsigned before = tasks;
     keepsReading = running = true;
     press(40);
-    step(150, 52);
+    step(150, 59);
     assert(tasks == before && panel.unrun == 0);
     step(150, 3);
     assert(tasks == before && panel.unrun == 1);
     // one that lets go too late gets no program either
     press(40);
-    step(150, 52);
+    step(150, 59);
     running = false;
     step(600);
     assert(tasks == before && panel.unrun == 2);

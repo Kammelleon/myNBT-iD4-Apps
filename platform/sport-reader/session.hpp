@@ -2,7 +2,6 @@
 // page demand and the lifetime of a single outstanding read
 #ifndef PLATFORM_SPORT_READER_SESSION_HPP
 #define PLATFORM_SPORT_READER_SESSION_HPP
-
 #include "platform/sport-reader/group.hpp"
 #include "platform/sport-reader/records.hpp"
 
@@ -23,7 +22,7 @@ public:
     }
     // a request is out without its answer
     bool waiting() const { return phase_ == kReading && status_ == kOk && (sending_ || !received_); }
-    // the same after any failure: it can still turn up, that of a lost list until its quiet time is over
+    // the same after any failure: it can still turn up, that of a lost reading until its quiet time is over
     bool unanswered(long long now_ms) const {
         return phase_ == kReading ? !received_ || lost_ : lost_ && now_ms < due_ms_;
     }
@@ -84,7 +83,7 @@ public:
     }
 
     void receive(const uint8_t* p, size_t size, long long now_ms) {
-        if (!check(now_ms) || lost_) return;  // the late answer of a list that was given up means nothing
+        if (!check(now_ms) || lost_) return;  // a late answer to a lost reading means nothing
         if (phase_ != kReading || received_) { fail(kExchange, "unexpected-reply"); return; }
         Reading reading;
         const Result result = group_.decode(p, size, reading);
@@ -92,7 +91,7 @@ public:
         event_.elapsed_ms = now_ms - first_ms_;
         event_.nrc = reading.nrc;
         if (result == kBad || (result == kRefused && !reading.nrc)) return lose("bad-reply");
-        if (result == kRefused && size == 5) return lose("hu-nrc");
+        if (result == kRefused && size == 5) return lose("hu-nrc", reading.nrc == kUnitSilent);
         if (result == kRefused && !group_.settles(reading.nrc)) return lose("list-nrc");
         received_ = true;
         if (result == kRefused) event_.error = "ecu-nrc";
@@ -118,9 +117,10 @@ public:
 private:
     enum Phase { kReady, kQueued, kReading };
 
-    // A direct read ends the session. A list ends only this reading: after a quiet time the other channels go on.
-    void lose(const char* error) {
-        if (!group_.listed()) { fail(kExchange, error); return; }
+    // A direct read ends the session, unless the head unit has given the control unit up. That and a list end only this
+    // reading: after a quiet time the other channels go on, and this one has its next turn.
+    void lose(const char* error, bool given_up = false) {
+        if (!group_.listed() && !given_up) { fail(kExchange, error); return; }
         event_.error = error;
         received_ = lost_ = true;
     }

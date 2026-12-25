@@ -103,7 +103,7 @@ static void oneShotFailures() {
     Session refused(s), silent(s), inner(s);
     uint8_t outer[] = {0xF0, 0x63, 0x7F, 0x31, 0x25};
     s.receive(outer, sizeof outer, 1500);
-    assert(s.status() == kExchange && s.unanswered(1500) && !s.queue(1, 9000));
+    assert(s.status() == kOk && s.unanswered(1500) && unitSilent(s.event()) && !unitSilent(refused.event()));
     assert(onceFailure(s.status(), s.event()) == 10 && s.event().elapsed_ms == 500);
     assert(!strcmp(nrcName(s.event().nrc), "noResponseFromSubnetComponent"));
     assert(!strcmp(statusName(kSubnetNoResponse), "subnet_no_response"));

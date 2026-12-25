@@ -116,7 +116,7 @@ static void busy(XDrive& page) {
     step();
     popup(wait_popup, true);
     step();
-    step(8000);
+    step(9000);
     step();
     assert(tasks == 3 && page.popup() == reason_popup && !strcmp(page.text(5), "Diagnosis is busy."));
     assert(!strcmp(page.text(1), "") && !page.tick(0) && !page.tick(1));

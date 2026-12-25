@@ -25,10 +25,16 @@ inline bool complete(const Samples& samples, unsigned mask) {
     return true;
 }
 
+// a page asks such a unit again later, a one-shot read ends with it
+inline bool unitSilent(const Event& event) {
+    return event.error && !strcmp(event.error, "hu-nrc") && event.nrc == kUnitSilent;
+}
+
 inline Status onceFailure(Status status, const Event& event) {
+    if (unitSilent(event)) return kSubnetNoResponse;
     if (status != kExchange || !event.error) return status;
     if (!strcmp(event.error, "timeout")) return kSilent;
-    if (!strcmp(event.error, "hu-nrc")) return event.nrc == 0x25 ? kSubnetNoResponse : kHeadUnitRefused;
+    if (!strcmp(event.error, "hu-nrc")) return kHeadUnitRefused;
     return status;
 }
 

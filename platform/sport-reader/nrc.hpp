@@ -4,6 +4,8 @@
 #define PLATFORM_SPORT_READER_NRC_HPP
 
 namespace sport {
+enum { kUnitSilent = 0x25 };  // the head unit gave a control unit up that did not answer
+
 inline const char* nrcName(unsigned nrc) {
     switch (nrc) {
         case 0x10: return "general_reject";
@@ -12,7 +14,7 @@ inline const char* nrcName(unsigned nrc) {
         case 0x13: return "invalid_length_or_format";
         case 0x21: return "busy_repeat_request";
         case 0x22: return "conditions_not_correct";
-        case 0x25: return "noResponseFromSubnetComponent";
+        case kUnitSilent: return "noResponseFromSubnetComponent";
         case 0x31: return "request_out_of_range";
         case 0x33: return "security_access_denied";
         case 0x78: return "response_pending";

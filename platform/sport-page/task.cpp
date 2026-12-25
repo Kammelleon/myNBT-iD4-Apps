@@ -6,8 +6,8 @@
 
 namespace sport_page {
 namespace {
-// a reader without its answer keeps the tunnel for up to seven seconds, so that a late one meets nobody
-const unsigned handover_ms = 8000;
+// the head unit waits three seconds for an answer, and the reader five more, so that a late one meets nobody
+const unsigned handover_ms = 9000;
 // how long a start waits for iDrive to show the popup that tells of it
 const unsigned popup_ms = 1000;
 // includes the write window, pending replies, verification and the tunnel's quiet period

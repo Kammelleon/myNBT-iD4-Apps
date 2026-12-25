@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // lost, passing and interrupted readings of the temporary list, and its mark in the channels file
 #include "platform/sport-reader/test_list_bench.hpp"
+#include <algorithm>
 
 // answers that do not come cost a quiet time, not the direct channel; three in a row end the lists
 static void losses() {
@@ -36,6 +37,34 @@ static void lossesBesideDirect() {
         b.now += kPendingMs + 1;
     }
     assert(lists == 3 && b.out.refused == 15 && b.out.raw[kOil] == 75);
+}
+
+// a car that sleeps as a whole gives nothing up, and all of it is read once it wakes; returns the gearbox's turns
+static unsigned sleeps(Bench& b, unsigned mask) {
+    const uint8_t given_up[] = {0xF0, 0x63, 0x7F, 0x31, 0x25};
+    unsigned gearbox = 0;
+    for (unsigned i = 0; i < 12; ++i) {
+        assert(b.session.queue(mask, b.now) && b.session.begin(mask, b.now));
+        gearbox += b.session.request()[6] == 0x18;
+        b.session.sent(true, b.now);
+        b.session.receive(given_up, sizeof given_up, b.now);
+        assert(b.session.take(b.out, b.now) && !b.out.refused);
+        b.now += kPendingMs + 1;
+    }
+    for (unsigned i = 0; i < 3; ++i) assert(b.turn(mask));
+    assert(!b.out.refused && b.out.raw[kBoost] == 6600);
+    return gearbox;
+}
+
+static void lossesOfBoth() {
+    Bench beside, between;
+    assert(sleeps(beside, 1u << kBoost | 1u << kOil) == 6 && beside.out.raw[kOil] == 75);
+    // the gearbox between two values of one list, as in Temperatures, has its turn too
+    std::swap(loadedChannels()[kTarget], loadedChannels()[kOil]);
+    listedChannels() = 29;
+    assert(sleeps(between, 7) == 4 && between.out.raw[kTarget] == 75 && between.out.raw[kRail] == 39000);
+    std::swap(loadedChannels()[kTarget], loadedChannels()[kOil]);
+    listedChannels() = 15;
 }
 
 // a table of lists only: an engine that is switched on after a minute is read
@@ -109,6 +138,7 @@ int main() {
     listEngine();
     losses();
     lossesBesideDirect();
+    lossesOfBoth();
     asleep();
     passing();
     interrupted();
