@@ -19,7 +19,7 @@ function freePort() {
 }
 
 async function startMachine(folder) {
-  const { image, fingerprint } = buildImage(folder);
+  const { image } = buildImage(folder);
   const port = await freePort();
   const qemu = spawn(QEMU, ['-machine', 'pc', '-cpu', 'n270', '-m', '768M', '-kernel', image, '-display', 'none', '-no-reboot',
     '-serial', 'file:' + join(folder, 'serial.log'), '-monitor', 'none', '-netdev',
@@ -30,9 +30,8 @@ async function startMachine(folder) {
   let problem;
   for (let attempt = 0; attempt < 60 && !ended; attempt += 1) {
     try {
-      const session = await connect({ host: '127.0.0.1', port, password: '',
-        verifyHostKey: key => key.fingerprint === fingerprint }, () => {});
-      return { port, fingerprint, session, stop: () => { session.close(); qemu.kill(); } };
+      const session = await connect({ host: '127.0.0.1', port, password: '' }, () => {});
+      return { port, session, stop: () => { session.close(); qemu.kill(); } };
     } catch (error) {
       problem = error;
       await delay(1000);

@@ -15,8 +15,7 @@ const { sessionLog } = require('#main/session-log');
 const { SYSTEM, HMI_DIRECTORY } = require('#nbt/access');
 
 function logTestLogin(remote) {
-  return async ({ verifyHostKey }) => {
-    await verifyHostKey({ fingerprint: 'SHA256:' + 'A'.repeat(43), type: 'test' }, new AbortController().signal);
+  return async () => {
     return {
       ...remote,
       async execute(command, how) {
@@ -60,7 +59,7 @@ test('commands, failures and answers are written without the password, file cont
     return { code: 1, stdout: Buffer.from('contents'), stderr: Buffer.from('no such file') };
   }, close() {} };
   registerHandlers({ root: resolve(__dirname, '../..'), payload: '', userData: root, downloads: {}, journal, adapters: () => [],
-    hostPrompt: () => true, connectHeadUnit: logTestLogin(session),
+    connectHeadUnit: logTestLogin(session),
     manage: (app, nbt) => ({ status: () => app.status(nbt) }),
     apps: new Map([['one', { id: 'one', name: 'One', remote: session => session, async status(nbt) {
       await nbt.execute('cat file', { stdin: Buffer.from('secret') });
@@ -89,7 +88,7 @@ test('one click saves the logs of all installed apps apart from the Manager\'s o
     } }];
   const apps = new Map([app('one', true, 'of one'), app('gone', false, 'not read'), app('empty', true, null)]);
   registerHandlers({ root: resolve(__dirname, '../..'), payload: '', userData: join(root, 'installer'), downloads: {},
-    journal, adapters: () => [], apps, hostPrompt: () => true, connectHeadUnit: logTestLogin({ execute() {}, close() {} }),
+    journal, adapters: () => [], apps, connectHeadUnit: logTestLogin({ execute() {}, close() {} }),
     manage: () => ({ status: async () => ({}) }) });
   const frame = {};
   const event = { senderFrame: frame, sender: { mainFrame: frame, isDestroyed: () => false, send() {} } };

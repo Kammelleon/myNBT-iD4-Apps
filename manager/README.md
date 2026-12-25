@@ -144,11 +144,8 @@ the Manager reimplements it. See [Credits](#credits-and-license).
 **Manual** shows the full form. The magnifier asks over ENET first and, if nothing answers, searches ports 22 and 31 for
 an SSH server. **Check SSH** does the same check as Auto-connect and never replaces an address you typed.
 
-On the first login to an address and port, compare the complete SHA-256 fingerprint with an independently trusted
-record for this unit. Cancel if you cannot verify it. The SSH client waits for approval before sending the password.
-The Manager saves the fingerprint on this PC only after the login and the system checks succeed, never the password. A
-different key blocks login: check the adapter, car and address first. Once you have confirmed that the change is
-legitimate, **Forget this key** in that error removes the saved one, and the next login asks about the new one.
+Use a direct ENET cable and check the adapter and address before signing in. The Manager accepts any SSH host key
+without prompting. You enter the password for each login.
 
 Connecting can finish a removal you requested before the last restart.
 

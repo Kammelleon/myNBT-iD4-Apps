@@ -74,7 +74,6 @@ app.whenReady().then(async () => {
   await resetSsh(sshDir);   // no records left from a previous demo run
   registerHandlers({ root, payload: join(root, 'build/payload'), userData, apps, downloads: demoDownloads(),
     updates: demoUpdates(),
-    hostPrompt: (_sender, key) => key.type === 'demo' || require('#main/host-key-dialog').askHostKey(_sender, key),
     lock: (_session, action) => action(),
     manage: (entry, session, log) => ({
       status: () => entry.status(session, log),

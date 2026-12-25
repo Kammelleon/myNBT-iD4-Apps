@@ -4,8 +4,6 @@ const { execFileSync } = require('node:child_process');
 const { generateKeyPairSync } = require('node:crypto');
 const fs = require('node:fs');
 const { join } = require('node:path');
-const { utils } = require('ssh2');
-const { fingerprintOf } = require('#nbt/ssh');
 
 const SDP = process.env.NBT_QNX650 ?? 'C:/QNX650';
 const TARGET = SDP + '/target/qnx6';
@@ -62,12 +60,11 @@ function buildImage(folder) {
   const [description, elf, image] = ['image.build', 'image.elf', 'image.bin'].map(name => join(folder, name));
   const { privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
   const hostKey = privateKey.export({ type: 'pkcs1', format: 'pem' });
-  const fingerprint = fingerprintOf(utils.parseKey(hostKey).getPublicSSH());
   fs.writeFileSync(description, buildFile(folder, hostKey));
   execFileSync(SDP + '/host/win32/x86/usr/bin/mkifs.exe', [description, elf],
     { env: { ...process.env, QNX_HOST: SDP + '/host/win32/x86', QNX_TARGET: TARGET }, stdio: 'inherit' });
   fs.writeFileSync(image, multiboot(fs.readFileSync(elf)));
-  return { image, fingerprint };
+  return { image };
 }
 
 module.exports = { buildImage, commands };

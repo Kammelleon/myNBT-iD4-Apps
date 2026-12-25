@@ -45,7 +45,7 @@
           </button>
         </div>
         <label id="address-field" hidden>
-          <span class="label">Address <span class="hint" tabindex="0" aria-label="About the address" data-tip="The NBT's IP address is usually 169.254.199.99. Search finds the unit on the ENET cable, or any SSH server there. Verify its fingerprint before you sign in."></span></span>
+          <span class="label">Address <span class="hint" tabindex="0" aria-label="About the address" data-tip="The NBT's IP address is usually 169.254.199.99. Search can find any SSH server on the link. Check the address before you sign in."></span></span>
           <span class="field">
             <input id="host" required spellcheck="false">
             <button type="button" class="search" id="search" aria-label="Find the head unit"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg></button>
@@ -88,7 +88,6 @@
       <p class="found restarted" id="restarted" role="status" hidden>Restart sent. Connect again once the head unit is back.</p>
       <div class="message" id="connection-notice" role="status" hidden>
         <strong></strong><span></span>
-        <button type="button" class="link" id="forget-key" hidden>Forget this key</button>
         <button type="button" class="close" aria-label="Dismiss">×</button>
       </div>
       <details class="drawer" id="log-panel">
@@ -279,8 +278,6 @@
     <h2 id="ssh-note-title">Check your SSH access</h2>
     <p>The Manager signs in to your NBT over SSH. <strong>Auto-connect</strong> finds the unit and checks whether SSH is
       open. The check changes nothing on the head unit.</p>
-    <p class="ssh-note-warning"><strong>Verify the SSH fingerprint before you sign in.</strong>
-      Compare it with a trusted record for this head unit. If you are unsure, cancel the connection.</p>
     <p>REMOTE_HMI also has to be on in the HU_NBT coding. Without it the apps install but don't show up in iDrive.</p>
     <div class="disclaimer-buttons">
       <button type="button" class="primary" id="ssh-note-ok">OK</button>

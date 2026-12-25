@@ -51,7 +51,6 @@ async function openManager(name, { packages = {} } = {}) {
 
   registerHandlers({ root: ROOT, payload: join(ROOT, 'build/payload'), userData: join(folder, 'user'), connectHeadUnit,
     journal: sessionLog({ folders: [logs] }),
-    hostPrompt: (_sender, key) => key.action === 'confirm' && key.fingerprint === machine.fingerprint,
     adapters: () => [], downloads: { load: async (app, version) => app.loadPackage(packages[version]), list: async () => [] } });
   const frame = {};
   const sender = { mainFrame: frame, isDestroyed: () => false, send: (_channel, data) => lines.push(data) };

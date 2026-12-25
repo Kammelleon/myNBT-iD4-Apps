@@ -322,23 +322,8 @@
       return sameNetwork(showLogin);
     }
 
-    // only a changed key offers to forget it, for the address and port that login used
-    function loginFailed(message, { host, port }) {
-      ui.notice(message, 'error', '', /^SSH host key changed/.test(message) ? { host, port, message } : null);
-    }
-
-    async function forgetKey(changedKey) {
-      if (!idle() || !changedKey) return;
-      ui.begin('Checking the saved key…');
-      try {
-        const { forgotten } = await api.forgetHostKey({ host: changedKey.host, port: changedKey.port });
-        if (forgotten) ui.notice('Saved key forgotten', 'good', 'Connect again and verify the new fingerprint.');
-        else loginFailed(changedKey.message, changedKey);
-      } catch (error) {
-        ui.notice(error.message);
-      } finally {
-        ui.end();
-      }
+    function loginFailed(message) {
+      ui.notice(message, 'error');
     }
 
     function status() {
@@ -371,7 +356,7 @@
 
     return {
       view, autoConnect, manual, back, check, search, open, close, forceClose, selectAdapter, edit, refreshAdapters,
-      loginOptions, confirmLogin, loginFailed, forgetKey,
+      loginOptions, confirmLogin, loginFailed,
       setDefault(host) {
         fallback = host;
         retire('default');

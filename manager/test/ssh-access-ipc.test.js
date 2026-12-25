@@ -5,7 +5,6 @@ const fs = require('node:fs/promises');
 const { tmpdir } = require('node:os');
 const { join } = require('node:path');
 const { test } = require('node:test');
-const { fingerprintOf } = require('#nbt/ssh');
 const { SYSTEM, HMI_DIRECTORY } = require('#nbt/access');
 
 const handlers = new Map();
@@ -34,7 +33,6 @@ async function setup(t, overrides = {}) {
     userData: folder, apps: new Map(), downloads: {},
     adapters: () => state.adapters,
     journal: { write() {}, failure() {}, watch: session => session },
-    hostPrompt: () => true,   // approve the host key so a connect in a test does not open the real dialog
     probeSshState: async options => {
       calls.push(['state', options.localAddress]);
       return { huIp: '169.254.199.99', vin: 'WBAXX1234567890AB', debug: 1, port: 'refused', identity: ['HWEL'] };
@@ -48,8 +46,7 @@ async function setup(t, overrides = {}) {
       calls.push(['restore', options.localAddress, options.statePath]);
       return { huIp: '169.254.199.99', vin: 'WBAXX1234567890AB', port: 'refused' };
     },
-    connectHeadUnit: async ({ verifyHostKey }, _log, onClose) => {
-      await verifyHostKey({ type: 'ssh-rsa', fingerprint: fingerprintOf('server') }, new AbortController().signal);
+    connectHeadUnit: async (_options, _log, onClose) => {
       return {
         async execute(command) {
           if (command === SYSTEM) return ok('QNX\nx86pc\n6.5.0\n');

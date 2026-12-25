@@ -10,8 +10,6 @@ test('known errors get a plain title', () => {
     'Another Manager holds the lock. Wait.': 'Another Manager holds the lock',
     'Remove NbtAad before installing the phone package.': 'Phone installation blocked',
     'Only QNX 6.5 x86 is supported. Found QNX arm 6.5.': 'Phone installation blocked',
-    'SSH host key changed for the selected address.': 'SSH host key changed',
-    'SSH host key not confirmed.': 'SSH host key not confirmed',
     'SSH login succeeded, but the system could not be verified as QNX 6.5 x86.': 'System check failed',
     'SSH login succeeded, but the HMI data directory is unavailable.': 'HMI folder unavailable',
     'Login failed: wrong user or password.': 'Wrong password',
@@ -50,8 +48,6 @@ test('known errors get a plain title', () => {
 test('details that matter stay in the advice', () => {
   assert.match(explainError('No connection to 169.254.1.2:31 (x)').advice, /169\.254\.1\.2:31/);
   assert.match(explainError('Missing framework symbols: core_export').advice, /core_export/);
-  assert.match(explainError('SSH host key changed.').advice, /fingerprint.*trusted record/);
-  assert.match(explainError('SSH host key not confirmed.').advice, /fingerprint.*trusted source/);
 });
 
 test('unknown errors keep their first line', () => {

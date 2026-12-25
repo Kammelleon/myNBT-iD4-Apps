@@ -30,7 +30,6 @@ let progress;
 // a passing status over the one the connection screen derives: work under way, or a lost connection
 let passing = null;
 // the login refused for a changed key, while its notice is up
-let changedKey = null;
 let shownScreen;
 let shownAdapters;
 
@@ -225,9 +224,7 @@ function message(text = '', tone = '', detail = '') {
   byId('show-log').hidden = tone !== 'error';
 }
 
-function notice(text = '', tone = 'error', detail = '', key = null) {
-  changedKey = key;
-  byId('forget-key').hidden = !key;
+function notice(text = '', tone = 'error', detail = '') {
   const element = byId('connection-notice');
   element.setAttribute('role', tone === 'error' ? 'alert' : 'status');
   fill(element, text, tone, detail);
@@ -576,7 +573,7 @@ async function login() {
   } catch (error) {
     states.clear();
     updates.clear();
-    connection.loginFailed(error.message, options);
+    connection.loginFailed(error.message);
   } finally {
     options.password = '';
     busy = false;
@@ -616,10 +613,6 @@ async function runDetect() {
 
 byId('detect').addEventListener('click', runDetect);
 
-byId('forget-key').addEventListener('click', async () => {
-  await connection.forgetKey(changedKey);
-  if (byId('password').offsetParent) byId('password').focus();
-});
 byId('auto-connect').addEventListener('click', connection.autoConnect);
 byId('manual').addEventListener('click', connection.manual);
 byId('back-to-start').addEventListener('click', connection.back);

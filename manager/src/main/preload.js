@@ -15,7 +15,6 @@ contextBridge.exposeInMainWorld('installer', {
   initialize: () => invoke('initialize'),
   connect: options => invoke('connect', options),
   checkAccess: options => invoke('check-access', options),
-  forgetHostKey: ({ host, port }) => invoke('forget-host-key', { host, port }),
   disconnect: () => invoke('disconnect'),
   restart: () => invoke('restart'),
   identify: () => invoke('identify'),

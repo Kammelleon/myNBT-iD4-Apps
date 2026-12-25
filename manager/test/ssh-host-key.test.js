@@ -1,13 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// observe on a loopback SSH server when authentication can start
+// over a loopback SSH server: the Manager trusts the head unit's key and never leaks it or the password
 const assert = require('node:assert/strict');
-const { createHash, generateKeyPairSync } = require('node:crypto');
 const { once } = require('node:events');
 const { test } = require('node:test');
-const { setImmediate: nextTurn } = require('node:timers/promises');
 const { Server, utils } = require('ssh2');
-const { InstallError } = require('#nbt/errors');
-const { connect, fingerprintOf } = require('#nbt/ssh');
+const { connect } = require('#nbt/ssh');
 
 // ssh2 now and then writes a key that it cannot read back
 function hostPair() {
@@ -19,8 +16,6 @@ function hostPair() {
 
 async function localServer(t, pair = hostPair()) {
   const host = '127.0.0.1';
-  const raw = utils.parseKey(pair.private).getPublicSSH();
-  const fingerprint = 'SHA256:' + createHash('sha256').update(raw).digest('base64').slice(0, 43);
   const attempts = [];
   const logs = [];
   const peers = new Set();
@@ -40,87 +35,26 @@ async function localServer(t, pair = hostPair()) {
     for (const peer of peers) peer.end();
   }));
   const address = { host, port: server.address().port, user: 'tester', password: 'local-test-only' };
-  return {
-    attempts, logs, fingerprint,
-    login: verifyHostKey => connect({ ...address, verifyHostKey }, text => logs.push(text)),
-    disconnect: () => { for (const peer of peers) peer.end(); },
-  };
+  return { attempts, logs, login: () => connect(address, text => logs.push(text)) };
 }
 
-test('only an explicit decision on the full host key allows password authentication', async t => {
+test('any host key is accepted and password authentication starts at once', async t => {
   const server = await localServer(t);
-  const answer = Promise.withResolvers();
-  const asked = Promise.withResolvers();
-  const pending = server.login(key => {
-    asked.resolve(key);
-    return answer.promise;
-  });
-  assert.deepEqual(await asked.promise, { type: 'ssh-ed25519', fingerprint: server.fingerprint });
-  await nextTurn();
-  assert.deepEqual(server.attempts, []);
-  answer.resolve(true);
-  const session = await pending;
+  const session = await server.login();
   session.close();
   assert.deepEqual(server.attempts, ['password']);
   assert.doesNotMatch(server.logs.join(' '), /SHA256:|ssh-ed25519|local-test-only/);
 });
 
-test('the RSA identity generated for each QNX image matches the SSH handshake', async t => {
-  const { privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
-  const hostKey = privateKey.export({ type: 'pkcs1', format: 'pem' });
-  const pinned = fingerprintOf(utils.parseKey(hostKey).getPublicSSH());
-  const server = await localServer(t, { private: hostKey });
-  const session = await server.login(key => key.type === 'ssh-rsa' && key.fingerprint === pinned);
-  session.close();
-  assert.deepEqual(server.attempts, ['password']);
+test('a fresh, never-seen key connects just the same', async t => {
+  const first = await localServer(t);
+  (await first.login()).close();
+  const second = await localServer(t);   // another host key entirely
+  (await second.login()).close();
+  assert.deepEqual(second.attempts, ['password']);
 });
 
-test('without a verifier no login is attempted', async t => {
-  const server = await localServer(t);
-  await assert.rejects(server.login(), /host key verification is required/);
-  assert.deepEqual(server.attempts, []);
+test('an unreachable address is an installer error, with nothing sent', async t => {
+  await assert.rejects(connect({ host: '127.0.0.1', port: 1, user: 'root', password: 'x' }, () => {}),
+    /No connection to 127\.0\.0\.1:1/);
 });
-
-test('a denied, unknown or ambiguous host key stops authentication', async t => {
-  const server = await localServer(t);
-  for (const result of [false, undefined, 'true', 1]) {
-    await assert.rejects(server.login(async () => {
-      await nextTurn();
-      return result;
-    }), /host key was not accepted/);
-  }
-  assert.deepEqual(server.attempts, []);
-});
-
-test('a verifier failure preserves only an installer error', async t => {
-  const server = await localServer(t);
-  const changed = new InstallError('The SSH host key has changed.');
-  await assert.rejects(server.login(async () => { throw changed; }), error => error === changed);
-  await assert.rejects(server.login(() => { throw new Error('private data'); }),
-    error => error instanceof InstallError && error.message === 'SSH host key verification failed.');
-  assert.deepEqual(server.attempts, []);
-  assert.deepEqual(server.logs, []);
-});
-
-for (const reason of ['timeout', 'disconnect']) {
-  test('a late approval after ' + reason + ' cannot resume login', { timeout: 5000 }, async t => {
-    const server = await localServer(t);
-    if (reason === 'timeout') t.mock.timers.enable({ apis: ['setTimeout'] });
-    const answer = Promise.withResolvers();
-    const asked = Promise.withResolvers();
-    const pending = server.login((_key, signal) => {
-      asked.resolve(signal);
-      return answer.promise;
-    });
-    const signal = await asked.promise;
-    assert.equal(signal.aborted, false);
-    if (reason === 'timeout') t.mock.timers.tick(20000);
-    else server.disconnect();
-    await assert.rejects(pending, reason === 'timeout' ? /host key confirmation timed out/ : /SSH error|No connection/);
-    assert.equal(signal.aborted, true);
-    answer.resolve(true);
-    await nextTurn();
-    assert.deepEqual(server.attempts, []);
-    assert.deepEqual(server.logs, []);
-  });
-}

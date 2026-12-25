@@ -148,10 +148,8 @@ async function restart(_session, _localAddress, log) {
   log('The head unit is restarting.');
 }
 
-async function connect({ host, port, user, verifyHostKey }, log, onClose) {
+async function connect({ host, port, user }, log, onClose) {
   await wait(700);
-  const key = { type: 'demo', fingerprint: 'SHA256:' + (settings.connect === 'key' ? 'B' : 'A').repeat(43) };
-  await verifyHostKey(key, new AbortController().signal);
   if (settings.connect === 'password') throw new InstallError('Login failed for ' + user + ' (demo).');
   if (settings.connect === 'unreachable') throw new InstallError('No connection to ' + host + ':' + port + ' (demo)');
   log('SSH ' + user + '@' + host + ':' + port + '  demo head unit, nothing is sent');

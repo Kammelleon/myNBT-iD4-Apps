@@ -40,12 +40,9 @@ async function screenshots() {
     let logins = 0;
     let unit = null;
     const enet = { huIp: '169.254.199.99', vin: 'WBAXX1234567890AB', identity: ['HWEL'] };
-    const prompts = [];
-    const fingerprint = 'SHA256:' + 'A'.repeat(43);
     registerHandlers({
       root, payload, userData: consent, downloads: demoDownloads(), updates: demoUpdates(),
       adapters: () => [],
-      hostPrompt: async (_sender, details) => { prompts.push(details); return true; },
       probeSshState: async () => {
         if (!unit) throw new Error('No ENET gateway answered (screens).');
         return { ...enet, ...unit };
@@ -67,10 +64,9 @@ async function screenshots() {
       },
       confirmForceClose: async () => true,
       findHeadUnit: async () => discovery,
-      connectHeadUnit: async ({ user, host, port, verifyHostKey }, log) => {
+      connectHeadUnit: async ({ user, host, port }, log) => {
         logins++;
-        await verifyHostKey({ fingerprint, type: 'ssh-rsa' }, new AbortController().signal);
-        log('SSH ' + user + '@' + host + ':' + port + '  host key ssh-rsa ' + fingerprint);
+        log('SSH ' + user + '@' + host + ':' + port);
         return {
           execute(command, how) {
             if (command === 'uname -s; uname -m; uname -r') {
@@ -209,7 +205,7 @@ async function screenshots() {
       assert.equal(await evaluate(password + '.value'), '');
     };
     await signIn();
-    assert.deepEqual(prompts.map(prompt => prompt.action), ['confirm']);
+    assert.equal(logins, 1);
     assert.ok(await shown('ssh-restore'));
     await save('connected-not-installed');
 

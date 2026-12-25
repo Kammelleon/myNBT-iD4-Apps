@@ -12,8 +12,7 @@ const CHOICES = {
     ['none', 'Finds no head unit'], ['nolink', 'No ENET link']]],
   connect: ['Connect', [
     ['ok', 'Connects'], ['password', 'Wrong password'], ['unreachable', 'Head unit not reachable'],
-    ['drops', 'Connection drops after 15 s'],
-    ['key', 'Another SSH key than before (connect normally once first)']]],
+    ['drops', 'Connection drops after 15 s']]],
   operation: ['Install and uninstall', [
     ['ok', 'Succeed'], ['lost', 'Connection lost while copying'], ['unsupported', 'Head unit not supported'],
     ['mismatch', 'A file does not copy correctly']]],
