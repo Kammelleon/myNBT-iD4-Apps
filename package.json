@@ -1,7 +1,7 @@
 {
   "name": "mynbt-apps-manager",
   "productName": "myNBT Apps Manager",
-  "version": "1.3.2",
+  "version": "1.3.3",
   "private": true,
   "license": "GPL-3.0-only",
   "author": "Kamil Bugla (Kammelleon)",
