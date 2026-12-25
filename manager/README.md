@@ -125,7 +125,8 @@ working and the notice links to the releases page.
 - [ ] **SSH root access to the NBT.** The Apps Manager opens SSH itself over the ENET cable (UDS Seed/Key), so no
       feature code or external unlock tool is needed, and it can close SSH again. A unit unlocked another way works too.
 - [ ] **An ENET cable** from the laptop to the OBD port, with the ignition on. The NBT is normally at `169.254.199.99`.
-- [ ] **A Windows PC** for **myNBT Apps Manager**, the installer app.
+- [ ] **A Windows PC** for **myNBT Apps Manager**, the installer app. A Mac or a Linux PC works too, from source:
+      see [macOS and Linux](#macos-and-linux).
 
 ### Checking SSH access
 
@@ -177,6 +178,33 @@ that is cleanly open (debug on with a real SSH server answering); a unit in an u
 **Removing** ? Select **Uninstall**, restart the head unit and reconnect to finish removing the files.
 If the local restart helper is missing, restart manually. A manual restart also clears an abandoned Manager
 lock. Wait for any other Manager to finish before restarting.
+
+### macOS and Linux
+
+The release is a Windows exe, but the Manager is an Electron app and runs from source on macOS and Linux. The head
+unit files come from the official release, so no QNX SDP is needed. Tested on macOS 26 (Apple silicon) with an
+F30 NBT.
+
+You need [Node.js](https://nodejs.org) 24, git, curl and 7-Zip (`brew install node sevenzip` on macOS,
+`apt install 7zip` on Linux).
+
+```sh
+git clone https://github.com/Kammelleon/myNBT-iD4-Apps.git
+cd myNBT-iD4-Apps
+git checkout v1.3.0                         # the release whose files you install
+npm ci
+node node_modules/electron/install.js       # npm may skip Electron's download script; this fetches it
+sh manager/tools/payload_from_release.sh    # puts the release's head unit files into build/payload
+npm start
+```
+
+`payload_from_release.sh` downloads the release exe, checks it against the release's `SHA256SUMS.txt` and extracts
+only its `payload` folder. Logs go to `build/mynbt/logs`. A copy run from source does not update itself: for a new
+release, check out its tag and run the script again.
+
+On a Mac, the ENET adapter gets a 169.254 address by itself once the ignition is on. If **Auto-connect** finds
+nothing, check under **System Settings > Network** that the adapter is connected, or use **Manual** with
+`169.254.199.99`.
 
 ## Usage
 

@@ -35,11 +35,31 @@ function localAddresses(interfaces) {
   return listAdapters(interfaces).filter(adapter => adapter.linkLocal).map(adapter => adapter.address);
 }
 
-// 169.254 neighbours from "arp -a"; with an adapter address, only the section of that adapter
-function parseArp(text, adapter) {
+const UNIX_ARP = /^\S+ \((169\.254\.\d{1,3}\.\d{1,3})\) at ([0-9a-f]{1,2}(?::[0-9a-f]{1,2}){5})\b.*?\bon (\S+)/i;
+
+// the names of the network interfaces that hold this address (macOS and Linux name the interface in "arp -a")
+function interfaceNames(address, interfaces) {
+  return Object.entries(interfaces).filter(([, entries]) => (entries ?? []).some(entry => entry.address === address))
+    .map(([name]) => name);
+}
+
+// 169.254 neighbours from "arp -a"; with an adapter address, only the section of that adapter.
+// Windows lists them in a section per adapter address; macOS and Linux write one line per neighbour with the
+// interface name ("? (169.254.199.99) at 0:1a:2b:3c:4d:5e on en7 [ethernet]"), and macOS drops leading zeros.
+function parseArp(text, adapter, interfaces = os.networkInterfaces()) {
   const hosts = [];
+  const names = adapter ? interfaceNames(adapter, interfaces) : null;
+  const add = (address, mac) => {
+    if (!/^ff[-:]ff/i.test(mac) && !address.endsWith('.255') && !hosts.includes(address)) hosts.push(address);
+  };
   let section = null;
   for (const line of text.split(/\r?\n/)) {
+    const unix = line.match(UNIX_ARP);
+    if (unix) {
+      if (!names || names.includes(unix[3])) add(unix[1], unix[2]);
+      continue;
+    }
+    if (/^\S+ \(\d{1,3}(?:\.\d{1,3}){3}\) at /.test(line)) continue;
     const header = line.match(/^\S.*?(\d{1,3}(?:\.\d{1,3}){3})/);
     if (header) {
       section = header[1];
@@ -47,8 +67,7 @@ function parseArp(text, adapter) {
     }
     const match = line.match(/^\s+(169\.254\.\d{1,3}\.\d{1,3})\s+([0-9a-f]{2}(?:[-:][0-9a-f]{2}){5})/i);
     if (!match || (adapter && section !== adapter)) continue;
-    const [, address, mac] = match;
-    if (!/^ff[-:]ff/i.test(mac) && !address.endsWith('.255') && !hosts.includes(address)) hosts.push(address);
+    add(match[1], match[2]);
   }
   return hosts;
 }

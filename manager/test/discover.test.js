@@ -110,6 +110,25 @@ test('ARP output from Windows', () => {
   assert.deepEqual(parseArp(text, '169.254.99.1'), []);
 });
 
+test('ARP output from macOS, with its short MAC bytes and one line per neighbour', () => {
+  const text = `? (169.254.199.99) at 0:1a:2b:3c:4d:5e on en7 [ethernet]
+? (169.254.12.3) at (incomplete) on en7 [ethernet]
+? (169.254.255.255) at ff:ff:ff:ff:ff:ff on en7 [ethernet]
+? (192.168.18.13) at 5a:ea:1f:4:31:2c on en0 ifscope [ethernet]
+? (169.254.40.7) at a:b:c:d:e:f on en0 ifscope [ethernet]`;
+  const interfaces = { en0: [{ family: 'IPv4', address: '192.168.18.20' }], en7: [{ family: 'IPv4', address: '169.254.10.2' }] };
+  assert.deepEqual(parseArp(text, undefined, interfaces), ['169.254.199.99', '169.254.40.7']);
+  assert.deepEqual(parseArp(text, '169.254.10.2', interfaces), ['169.254.199.99']);
+  assert.deepEqual(parseArp(text, '169.254.99.1', interfaces), []);
+});
+
+test('ARP output from Linux', () => {
+  const text = `? (169.254.199.99) at 00:1a:2b:3c:4d:5e [ether] on enx00e04c680001
+_gateway (192.168.0.1) at 0c:0e:76:dc:f2:49 [ether] on wlp2s0`;
+  const interfaces = { enx00e04c680001: [{ family: 'IPv4', address: '169.254.3.4' }] };
+  assert.deepEqual(parseArp(text, '169.254.3.4', interfaces), ['169.254.199.99']);
+});
+
 test('subnet order and range', () => {
   const hosts = [...subnetHosts(new Set())];
   assert.equal(hosts.length, 254 * 254);

@@ -115,7 +115,8 @@ To change the style, install the app again with another one.
 - **REMOTE_HMI and TERMINAL_UI turned on in the HU_NBT coding.** The apps run as pages inside iDrive's remote HMI, so
   without these two iDrive does not load them and nothing shows up. You can code them with E-Sys or any other coding
   tool.
-- **A Windows laptop** for the myNBT Apps Manager.
+- **A Windows laptop** for the myNBT Apps Manager (a Mac or Linux PC can run it from source, see
+  [macOS and Linux](manager/README.md#macos-and-linux)).
 - **An ENET cable** from the laptop to the OBD port, with the ignition on. The NBT is usually at `169.254.199.99`,
   but sometimes it picks another `169.254.x.x` address. The Manager's search finds it on any of the laptop's network
   adapters.
