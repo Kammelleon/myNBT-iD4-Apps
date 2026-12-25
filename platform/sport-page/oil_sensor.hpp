@@ -11,6 +11,7 @@ namespace sport_page {
 class OilSensor {
     // a rejected answer is asked for again before the reader's ten-second idle exit, which would cost a start
     enum { first_ms = 4000, held_ms = 15000, repeat_ms = 2001, rejected_ms = 8000, fresh_ms = 6001 };
+    enum { silent_ms = 10000 };
     enum { log_ms = 10000, log_c = 5, lowest_c = -40, highest_c = 200 };
 
 public:
@@ -22,7 +23,7 @@ public:
         absent_ = !loaded || !scale.present;
         rejected_ = seen_rejection_ = false;
         sample_ = Sample();
-        now_ms_ = until_ms_ = replied_ms_ = logged_ms_ = 0;
+        now_ms_ = until_ms_ = replied_ms_ = others_ms_ = logged_ms_ = 0;
         logged_c_ = 0;
     }
 
@@ -46,12 +47,14 @@ public:
         until_ms_ = stamp + held_ms;
     }
 
-    void refuse() {
-        absent_ = true;
-        sample_ = Sample();
-        char text[32];
-        snprintf(text, sizeof text, "%04X refused", scale_.did);
-        note(text);
+    void refuse() { drop("refused"); }
+
+    // Another value of the same reader has answered. Each timeout of a silent sensor ends the reader for all of them,
+    // so a sensor that says nothing for ten seconds after the first of those is not asked again this visit.
+    void othersAnswer(uint64_t stamp) {
+        if (absent_ || replied_ms_) return;
+        if (!others_ms_) others_ms_ = stamp;
+        if (!recent(stamp, others_ms_, silent_ms)) drop("silent");
     }
 
     void expire(uint64_t now) {
@@ -72,6 +75,14 @@ public:
     }
 
 private:
+    void drop(const char* reason) {
+        absent_ = true;
+        sample_ = Sample();
+        char text[32];
+        snprintf(text, sizeof text, "%04X %s", scale_.did, reason);
+        note(text);
+    }
+
     void record(unsigned raw, int degrees, uint64_t stamp, bool valid) {
         const bool first = !replied_ms_ || (!valid && !seen_rejection_);
         replied_ms_ = stamp;
@@ -90,7 +101,7 @@ private:
     sport::ChannelScale scale_;
     bool absent_, rejected_, seen_rejection_;
     Sample sample_;
-    uint64_t now_ms_, until_ms_, replied_ms_, logged_ms_;
+    uint64_t now_ms_, until_ms_, replied_ms_, others_ms_, logged_ms_;
     int logged_c_;
 };
 }

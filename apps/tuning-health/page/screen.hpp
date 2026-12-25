@@ -61,6 +61,7 @@ public:
     void didReply(unsigned i, unsigned raw, uint64_t ms) {
         if (i == oil_channel) oil_.reply(raw, ms);
         if (i >= HEALTH_OIL || !ms) return;
+        oil_.othersAnswer(ms);
         if (!accept(i, raw, ms)) return;
         Range& range = ranges_[i];
         if (!range.logged_ms || raw < range.low) range.low = raw;

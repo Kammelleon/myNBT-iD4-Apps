@@ -54,5 +54,20 @@ int main() {
     // a visit whose sensor never answers
     use(page, "12 4517 2 0.01 1 -100 0 list");
     assert(shows(page, 40000, 0) && shows(page, 43999, 0) && shows(page, 44000, "108"));
+    // one that stays silent while the others answer is given up, so that the reader goes on with them
+    use(page, "12 4425 2 0.1 1 0 1");
+    page.didReply(HEALTH_RAIL, 10000, 50000);
+    page.didReply(HEALTH_RAIL, 10000, 59999);
+    assert(page.wantedDids(59999) & oil_bit);
+    page.didReply(HEALTH_RAIL, 10000, 60000);
+    // the rail reading has expired by the second look, so only the oil is left to compare
+    assert(!(page.wantedDids(60000) & oil_bit) && shows(page, 70000, "108"));
+    // before the ignition is on nobody answers, and it is asked for as long as the rest
+    use(page, "12 4425 2 0.1 1 0 1");
+    assert(page.wantedDids(200000) & oil_bit);
+    page.didReply(HEALTH_RAIL, 10000, 200000);
+    page.didReply(Health::oil_channel, 920, 201000);
+    page.didReply(HEALTH_RAIL, 10000, 230000);
+    assert(page.wantedDids(230000) & oil_bit);
     puts("Health oil sensor passed");
 }
