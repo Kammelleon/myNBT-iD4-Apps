@@ -85,13 +85,29 @@ def read_value(table, key, value, table_rows, did):
     return {"did": row["ID"][2:].upper(), **coded, "unit": wanted, "source": source}
 
 
+def inside_job(table, key, value, text):
+    """a percentage that is one byte of the reply of a job; the byte is counted from 0"""
+    start = text.find(f"### {value['job']}\n")
+    if start < 0:
+        return None
+    section = text[start:].split("\n### ")[0]
+    did = re.search(r"^0x22([0-9A-Fa-f]{4}) ", section, re.M)
+    row = re.search(rf"^\| {re.escape(value['result'])} \|.*$", section, re.M)
+    place = row and re.search(r"(\w+\[(\d+)\]) 1BYTE_in_0bis255prozent ", row[0])
+    if not did or not place or value.get("unit") != "%":
+        raise SystemExit(f"{table} {key}: cannot read {value['result']} of {value['job']}")
+    return {"did": did[1].upper(), "bytes": 1, "signed": False, "mul": 1.0, "div": 1.0, "add": 0.0, "unit": "%",
+            "source": place[1], "at": int(place[2])}
+
+
 def profile(table, text, values, ecu, absent, chosen, has):
     table_rows = rows(text)
     found = {}
     for key, value in values.items():
         if value["ecu"] != ecu or key in absent or value.get("needs", has) != has:
             continue
-        reading = read_value(table, key, value, table_rows, chosen.get(key))
+        reading = (inside_job(table, key, value, text) if "job" in value else
+                   read_value(table, key, value, table_rows, chosen.get(key)))
         if reading:
             found[key] = reading
         elif not value.get("optional"):

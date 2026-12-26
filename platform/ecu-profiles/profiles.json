@@ -124,6 +124,97 @@
      "unit": "c",
      "source": "Oz_tempf"
     },
+    "injector_1": {
+     "did": "5591",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.003052,
+     "div": 1.0,
+     "add": -100.0,
+     "unit": "mg/hub",
+     "source": "FBC_qDvtCylPhys_0"
+    },
+    "injector_2": {
+     "did": "5592",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.003052,
+     "div": 1.0,
+     "add": -100.0,
+     "unit": "mg/hub",
+     "source": "FBC_qDvtCylPhys_1"
+    },
+    "injector_3": {
+     "did": "5593",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.003052,
+     "div": 1.0,
+     "add": -100.0,
+     "unit": "mg/hub",
+     "source": "FBC_qDvtCylPhys_2"
+    },
+    "injector_4": {
+     "did": "5594",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.003052,
+     "div": 1.0,
+     "add": -100.0,
+     "unit": "mg/hub",
+     "source": "FBC_qDvtCylPhys_3"
+    },
+    "injector_5": {
+     "did": "5595",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.003052,
+     "div": 1.0,
+     "add": -100.0,
+     "unit": "mg/hub",
+     "source": "FBC_qDvtCylPhys_4"
+    },
+    "injector_6": {
+     "did": "5596",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.003052,
+     "div": 1.0,
+     "add": -100.0,
+     "unit": "mg/hub",
+     "source": "FBC_qDvtCylPhys_5"
+    },
+    "battery_sensor": {
+     "did": "428D",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.00025,
+     "div": 1.0,
+     "add": 6.0,
+     "unit": "v",
+     "source": "U_batt"
+    },
+    "cylinder_count": {
+     "did": "5956",
+     "bytes": 1,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "",
+     "source": "Epm_numCyl"
+    },
+    "battery_charge": {
+     "did": "4023",
+     "bytes": 1,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "%",
+     "source": "AEPINFO2_[17]",
+     "at": 17
+    },
     "regen_mode": {
      "did": "467E",
      "bytes": 4,
@@ -379,6 +470,97 @@
      "add": -100.0,
      "unit": "c",
      "source": "Oz_tempf"
+    },
+    "injector_1": {
+     "did": "5591",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.003052,
+     "div": 1.0,
+     "add": -100.0,
+     "unit": "mg/hub",
+     "source": "FBC_qDvtCylPhys_0"
+    },
+    "injector_2": {
+     "did": "5592",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.003052,
+     "div": 1.0,
+     "add": -100.0,
+     "unit": "mg/hub",
+     "source": "FBC_qDvtCylPhys_1"
+    },
+    "injector_3": {
+     "did": "5593",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.003052,
+     "div": 1.0,
+     "add": -100.0,
+     "unit": "mg/hub",
+     "source": "FBC_qDvtCylPhys_2"
+    },
+    "injector_4": {
+     "did": "5594",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.003052,
+     "div": 1.0,
+     "add": -100.0,
+     "unit": "mg/hub",
+     "source": "FBC_qDvtCylPhys_3"
+    },
+    "injector_5": {
+     "did": "5595",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.003052,
+     "div": 1.0,
+     "add": -100.0,
+     "unit": "mg/hub",
+     "source": "FBC_qDvtCylPhys_4"
+    },
+    "injector_6": {
+     "did": "5596",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.003052,
+     "div": 1.0,
+     "add": -100.0,
+     "unit": "mg/hub",
+     "source": "FBC_qDvtCylPhys_5"
+    },
+    "battery_sensor": {
+     "did": "428D",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.00025,
+     "div": 1.0,
+     "add": 6.0,
+     "unit": "v",
+     "source": "U_batt"
+    },
+    "cylinder_count": {
+     "did": "5956",
+     "bytes": 1,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "",
+     "source": "Epm_numCyl"
+    },
+    "battery_charge": {
+     "did": "4023",
+     "bytes": 1,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "%",
+     "source": "AEPINFO2_[17]",
+     "at": 17
     },
     "regen_mode": {
      "did": "467E",
@@ -636,6 +818,97 @@
      "unit": "c",
      "source": "Oz_tempf"
     },
+    "injector_1": {
+     "did": "5591",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.003052,
+     "div": 1.0,
+     "add": -100.0,
+     "unit": "mg/hub",
+     "source": "FBC_qDvtCylPhys_0"
+    },
+    "injector_2": {
+     "did": "5592",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.003052,
+     "div": 1.0,
+     "add": -100.0,
+     "unit": "mg/hub",
+     "source": "FBC_qDvtCylPhys_1"
+    },
+    "injector_3": {
+     "did": "5593",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.003052,
+     "div": 1.0,
+     "add": -100.0,
+     "unit": "mg/hub",
+     "source": "FBC_qDvtCylPhys_2"
+    },
+    "injector_4": {
+     "did": "5594",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.003052,
+     "div": 1.0,
+     "add": -100.0,
+     "unit": "mg/hub",
+     "source": "FBC_qDvtCylPhys_3"
+    },
+    "injector_5": {
+     "did": "5595",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.003052,
+     "div": 1.0,
+     "add": -100.0,
+     "unit": "mg/hub",
+     "source": "FBC_qDvtCylPhys_4"
+    },
+    "injector_6": {
+     "did": "5596",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.003052,
+     "div": 1.0,
+     "add": -100.0,
+     "unit": "mg/hub",
+     "source": "FBC_qDvtCylPhys_5"
+    },
+    "battery_sensor": {
+     "did": "428D",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.00025,
+     "div": 1.0,
+     "add": 6.0,
+     "unit": "v",
+     "source": "U_batt"
+    },
+    "cylinder_count": {
+     "did": "5956",
+     "bytes": 1,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "",
+     "source": "Epm_numCyl"
+    },
+    "battery_charge": {
+     "did": "4023",
+     "bytes": 1,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "%",
+     "source": "AEPINFO2_[17]",
+     "at": 17
+    },
     "regen_mode": {
      "did": "467E",
      "bytes": 4,
@@ -892,6 +1165,97 @@
      "unit": "c",
      "source": "Oz_tempf"
     },
+    "injector_1": {
+     "did": "5591",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.003052,
+     "div": 1.0,
+     "add": -100.0,
+     "unit": "mg/hub",
+     "source": "FBC_qDvtCylPhys_0"
+    },
+    "injector_2": {
+     "did": "5592",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.003052,
+     "div": 1.0,
+     "add": -100.0,
+     "unit": "mg/hub",
+     "source": "FBC_qDvtCylPhys_1"
+    },
+    "injector_3": {
+     "did": "5593",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.003052,
+     "div": 1.0,
+     "add": -100.0,
+     "unit": "mg/hub",
+     "source": "FBC_qDvtCylPhys_2"
+    },
+    "injector_4": {
+     "did": "5594",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.003052,
+     "div": 1.0,
+     "add": -100.0,
+     "unit": "mg/hub",
+     "source": "FBC_qDvtCylPhys_3"
+    },
+    "injector_5": {
+     "did": "5595",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.003052,
+     "div": 1.0,
+     "add": -100.0,
+     "unit": "mg/hub",
+     "source": "FBC_qDvtCylPhys_4"
+    },
+    "injector_6": {
+     "did": "5596",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.003052,
+     "div": 1.0,
+     "add": -100.0,
+     "unit": "mg/hub",
+     "source": "FBC_qDvtCylPhys_5"
+    },
+    "battery_sensor": {
+     "did": "428D",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.00025,
+     "div": 1.0,
+     "add": 6.0,
+     "unit": "v",
+     "source": "U_batt"
+    },
+    "cylinder_count": {
+     "did": "5956",
+     "bytes": 1,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "",
+     "source": "Epm_numCyl"
+    },
+    "battery_charge": {
+     "did": "4023",
+     "bytes": 1,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "%",
+     "source": "AEPINFO2_[17]",
+     "at": 17
+    },
     "regen_mode": {
      "did": "467E",
      "bytes": 4,
@@ -1147,6 +1511,97 @@
      "add": -100.0,
      "unit": "c",
      "source": "Oz_tempf"
+    },
+    "injector_1": {
+     "did": "5591",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.003052,
+     "div": 1.0,
+     "add": -100.0,
+     "unit": "mg/hub",
+     "source": "FBC_qDvtCylPhys_0"
+    },
+    "injector_2": {
+     "did": "5592",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.003052,
+     "div": 1.0,
+     "add": -100.0,
+     "unit": "mg/hub",
+     "source": "FBC_qDvtCylPhys_1"
+    },
+    "injector_3": {
+     "did": "5593",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.003052,
+     "div": 1.0,
+     "add": -100.0,
+     "unit": "mg/hub",
+     "source": "FBC_qDvtCylPhys_2"
+    },
+    "injector_4": {
+     "did": "5594",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.003052,
+     "div": 1.0,
+     "add": -100.0,
+     "unit": "mg/hub",
+     "source": "FBC_qDvtCylPhys_3"
+    },
+    "injector_5": {
+     "did": "5595",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.003052,
+     "div": 1.0,
+     "add": -100.0,
+     "unit": "mg/hub",
+     "source": "FBC_qDvtCylPhys_4"
+    },
+    "injector_6": {
+     "did": "5596",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.003052,
+     "div": 1.0,
+     "add": -100.0,
+     "unit": "mg/hub",
+     "source": "FBC_qDvtCylPhys_5"
+    },
+    "battery_sensor": {
+     "did": "428D",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.00025,
+     "div": 1.0,
+     "add": 6.0,
+     "unit": "v",
+     "source": "U_batt"
+    },
+    "cylinder_count": {
+     "did": "5956",
+     "bytes": 1,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "",
+     "source": "Epm_numCyl"
+    },
+    "battery_charge": {
+     "did": "4023",
+     "bytes": 1,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "%",
+     "source": "AEPINFO2_[17]",
+     "at": 17
     },
     "regen_mode": {
      "did": "467E",

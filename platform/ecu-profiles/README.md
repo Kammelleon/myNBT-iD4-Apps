@@ -12,6 +12,8 @@ Manager finds the DID for the car it is connected to.
 - `values.json` lists the logical values, the control unit each one comes from and its `signals`: the names the control
   unit itself gives the reading, such as `pvd_w` or `RailP_pCurr`. They stay the same across a family of units, while
   the German descriptions change. Gearbox tables have no such names, so `results` lists their result names.
+- A value that lies inside the reply of a job has `job` and `result` instead. The generator takes the DID and the byte
+  from the job's description, and the profile gets the byte as `at`, counted from 0.
 - `tables.json` lists the tables the profiles are made from. `absent` gives the reason when a table lacks a value,
   `unlisted` when a unit that detection can name has no profile, `chosen` the DID where one signal has several, and
   `indirect` the units that give their values only through the [temporary list](../diagnostic-list/README.md).

@@ -55,7 +55,16 @@
       "lambda_target": "the table has no lambda target"
     },
     "D83BX7C0": {
-      "lambda_target": "the table has no lambda target"
+      "lambda_target": "the table has no lambda target",
+      "injector_1": "the Injectors page knows the limits of the DDE7 only",
+      "injector_2": "the Injectors page knows the limits of the DDE7 only",
+      "injector_3": "the Injectors page knows the limits of the DDE7 only",
+      "injector_4": "the Injectors page knows the limits of the DDE7 only",
+      "injector_5": "the Injectors page knows the limits of the DDE7 only",
+      "injector_6": "the Injectors page knows the limits of the DDE7 only",
+      "battery_sensor": "the Injectors page knows the limits of the DDE7 only",
+      "cylinder_count": "the Injectors page knows the limits of the DDE7 only",
+      "battery_charge": "the Injectors page knows the limits of the DDE7 only"
     },
     "DKG_10": {
       "gearbox_oil": "only inside a long status reply"

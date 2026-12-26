@@ -1,5 +1,5 @@
 {
-  "comment": "Values the apps ask for, by control unit address. signals are the control unit's own names of the reading in order of preference, results the result names of tables without signal names. Every table has the value or a reason in tables.json, unless it is optional or needs something that tables.json lists other tables for.",
+  "comment": "Values the apps ask for, by control unit address. signals are the control unit's own names of the reading in order of preference, results the result names of tables without signal names. job and result name a value that lies inside the reply of a job. Every table has the value or a reason in tables.json, unless it is optional or needs something that tables.json lists other tables for.",
   "values": {
     "boost_abs": { "ecu": "12", "unit": "hpa", "signals": ["Air_pIntkVUs", "pvd_w", "PVDKDS", "PVDKDS_I"] },
     "ambient": { "ecu": "12", "unit": "hpa", "signals": ["EnvP_p", "pu_w", "PEnv_p", "AMP_MES"] },
@@ -15,6 +15,15 @@
     "oil_temp": { "ecu": "12", "unit": "c", "results": ["STAT_OELTEMPERATUR_WERT", "STAT_MOTOROEL_TEMPERATUR_WERT"], "optional": true },
     "oil_sensor": { "ecu": "12", "unit": "c", "signals": ["Oz_tempf", "oztempsmpf_w"] },
     "gearbox_oil": { "ecu": "18", "unit": "c", "results": ["STAT_GETRIEBEOELTMEPERATUR_WERT", "STAT_GETRIEBEOELTEMPERATUR_WERT", "STAT_OIL_TEMPERATURE_WERT"] },
+    "injector_1": { "ecu": "12", "unit": "mg/hub", "signals": ["FBC_qDvtCylPhys_0"], "needs": "filter" },
+    "injector_2": { "ecu": "12", "unit": "mg/hub", "signals": ["FBC_qDvtCylPhys_1"], "needs": "filter" },
+    "injector_3": { "ecu": "12", "unit": "mg/hub", "signals": ["FBC_qDvtCylPhys_2"], "needs": "filter" },
+    "injector_4": { "ecu": "12", "unit": "mg/hub", "signals": ["FBC_qDvtCylPhys_3"], "needs": "filter" },
+    "injector_5": { "ecu": "12", "unit": "mg/hub", "signals": ["FBC_qDvtCylPhys_4"], "needs": "filter" },
+    "injector_6": { "ecu": "12", "unit": "mg/hub", "signals": ["FBC_qDvtCylPhys_5"], "needs": "filter" },
+    "battery_sensor": { "ecu": "12", "unit": "v", "signals": ["U_batt"], "needs": "filter" },
+    "cylinder_count": { "ecu": "12", "signals": ["Epm_numCyl"], "needs": "filter" },
+    "battery_charge": { "ecu": "12", "unit": "%", "job": "STATUS_SYSTEMCHECK_AEP_INFO_2", "result": "STAT_LADUNGSZUSTAND_AKTUELL_WERT", "needs": "filter" },
     "regen_mode": { "ecu": "12", "unit": "hex", "signals": ["CoEOM_stOpModeAct"], "needs": "filter" },
     "regen_lock": { "ecu": "12", "signals": ["PFltRgn_stLck"], "needs": "filter" },
     "soot": { "ecu": "12", "unit": "g", "signals": ["PFltLd_mSot"], "needs": "filter" },
