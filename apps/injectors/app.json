@@ -1,0 +1,14 @@
+{
+  "name": "Injectors and battery",
+  "description": "Diesel engines: how much fuel the engine corrects per cylinder, battery voltage and charge.",
+  "image": "docs/images/injectors.png",
+  "order": 12,
+  "since": "1.4.0",
+  "license": "GPL-3.0-only",
+  "installer": "installer/descriptor.js",
+  "authors": [
+    { "name": "M.S.BAY", "github": "mschoepf1-art" },
+    { "name": "Kammelleon", "github": "Kammelleon" }
+  ],
+  "project": "https://github.com/Kammelleon/myNBT-iD4-Apps/tree/main/apps/injectors"
+}

@@ -155,6 +155,10 @@ for style in basic gauges bars classic; do
     g++ -std=c++11 $F -DSTYLE_$flag "$FILTER/$style/test_${style}_host.cpp" -o filter_style
     run filter_style
 done
+for part in readings cylinders; do
+    g++ -std=c++11 $F "$ROOT/apps/injectors/readings/test_${part}_host.cpp" -o "test_injector_$part"
+    run "test_injector_$part"
+done
 FAULTS="$ROOT/apps/fault-codes/page"
 g++ -std=c++03 $F "$FAULTS/test_records_host.cpp" "$FAULTS/records.cpp" -o test_fault_records_host
 run test_fault_records_host

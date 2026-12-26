@@ -87,6 +87,7 @@ These files are from myNBT-iD4-Apps by Kamil Bugla (Kammelleon) and its further 
 - the Particulate filter app (`apps/particulate-filter/`), its filter picture and its preview
   (`docs/images/particulate-filter.png`)
 - the Fault memory app (`apps/fault-codes/`) and its preview (`docs/images/fault-codes.png`)
+- the Injectors app (`apps/injectors/`) and its preview (`docs/images/injectors.png`)
 - the xDrive app (`apps/xdrive/`) and its preview (`docs/images/xdrive.png`)
 - the code every page app shares: `platform/idrive/` (iDrive framework declarations, startup guard, page log)
   and `tools/build/idrive_page.py`
