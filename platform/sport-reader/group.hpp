@@ -25,6 +25,8 @@ public:
     }
 
     bool listed() const { return listed_; }
+    // a value inside a longer reply
+    bool block() const { return !listed_ && count_ && blockPlace(index_[0]); }
     unsigned count() const { return count_; }
     unsigned index(unsigned i) const { return index_[i]; }
     unsigned last() const { return index_[count_ - 1]; }
@@ -82,7 +84,7 @@ private:
 // whose turn it is, and which channels a control unit has refused
 class Rotation {
 public:
-    Rotation() : next_(0), refused_(0), alone_(0), losses_(0) {}
+    Rotation() : next_(0), refused_(0), alone_(0), losses_(0), blocks_(0), answered_(false) {}
 
     unsigned next() const { return next_; }
     unsigned refused() const { return refused_; }
@@ -97,7 +99,11 @@ public:
     // between; with lists alone, or when the direct read is lost too, the car may be asleep.
     void done(const Group& group, bool refused, bool lost) {
         if (group.listed()) losses_ = lost ? losses_ + 1 : 0;
-        else if (lost) losses_ = 0;
+        else if (lost && !group.block()) losses_ = 0;
+        // a block that gets no usable answer three times, while the lists do, stays off
+        if (!group.block()) answered_ = answered_ || !lost;
+        else if (lost && answered_ && ++blocks_ == most_losses) refused_ |= group.mask();
+        if (group.block()) answered_ = false;
         if (losses_ == most_losses && direct()) refused_ |= listedChannels();
         if (refused && group.count() > 1) {
             alone_ |= group.mask();
@@ -112,12 +118,13 @@ public:
 private:
     static bool direct() {
         for (unsigned i = 0; i < channelCount; ++i)
-            if (channel(i).did && !(listedChannels() & bit(i))) return true;
+            if (channel(i).did && !(listedChannels() & bit(i)) && !blockPlace(i)) return true;
         return false;
     }
 
     enum { most_losses = 3 };
-    unsigned next_, refused_, alone_, losses_;
+    unsigned next_, refused_, alone_, losses_, blocks_;
+    bool answered_;
 };
 
 }

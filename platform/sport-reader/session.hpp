@@ -117,10 +117,10 @@ public:
 private:
     enum Phase { kReady, kQueued, kReading };
 
-    // A direct read ends the session, unless the head unit has given the control unit up. That and a list end only this
-    // reading: after a quiet time the other channels go on, and this one has its next turn.
+    // A direct read ends the session, unless the head unit has given the control unit up. That, a list and a block end
+    // only this reading: after a quiet time the other channels go on, and this one has its next turn.
     void lose(const char* error, bool given_up = false) {
-        if (!group_.listed() && !given_up) { fail(kExchange, error); return; }
+        if (!group_.listed() && !group_.block() && !given_up) { fail(kExchange, error); return; }
         event_.error = error;
         received_ = lost_ = true;
     }

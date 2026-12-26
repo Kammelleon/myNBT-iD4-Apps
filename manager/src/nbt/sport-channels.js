@@ -29,6 +29,8 @@ function sportChannels(values, builtin, { maxBytes = 2 } = {}) {
     const value = PROFILES[table]?.values[name];
     if (!usable(name, value)) return '-';
     const row = [VALUES[name].ecu, value.did, value.bytes, value.mul, value.div, value.add, value.signed ? 1 : 0];
+    // a value inside a longer reply is asked directly, also when the unit gives the others only through its list
+    if (Number.isInteger(value.at)) return row.concat('at=' + value.at).join(' ');
     return row.concat(listed(table) ? 'list' : []).join(' ');
   }
 

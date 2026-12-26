@@ -40,6 +40,12 @@ inline unsigned& listedChannels() {
     static unsigned mask = 0;
     return mask;
 }
+// Where the value starts in a longer reply, counted from 1; 0 for a reply that is the value alone. The channels file
+// names it for values that the control unit gives only inside a block.
+inline unsigned& blockPlace(unsigned index) {
+    static unsigned places[maxChannels];
+    return places[index];
+}
 inline const Channel& channel(unsigned index) {
     return channelsLoaded() ? loadedChannels()[index] : channels[index];
 }

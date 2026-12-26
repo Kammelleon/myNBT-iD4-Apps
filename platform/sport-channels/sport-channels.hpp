@@ -12,13 +12,14 @@
 
 namespace sport {
 
-// One line per channel: "<ecu> <did> <bytes> <mul> <div> <add> <signed>", ecu and did in hex, and "list" when the
-// control unit gives the value only through its temporary list. "-" stands for a value the car lacks.
+// One line per channel, "-" for a value the car lacks: "<ecu> <did> <bytes> <mul> <div> <add> <signed>", ecu and did in
+// hex, then "list" for a value of the temporary list or "at=<n>" for one at byte n of a longer reply, counted from 0.
 struct ChannelScale {
-    unsigned ecu, did, bytes;
+    unsigned ecu, did, bytes, place;
     double mul, div, add;
     bool sign, present, listed;
-    ChannelScale() : ecu(0), did(0), bytes(0), mul(1), div(1), add(0), sign(false), present(false), listed(false) {}
+    ChannelScale() : ecu(0), did(0), bytes(0), place(0), mul(1), div(1), add(0), sign(false), present(false),
+                     listed(false) {}
 };
 
 enum { channelFileBytes = 2048 };
@@ -37,6 +38,14 @@ inline bool parseNumber(const char* text, double& out) {
     return *text && !*end && out > -1e9 && out < 1e9;
 }
 
+inline bool parsePlace(const char* text, unsigned& out) {
+    char* end = NULL;
+    const unsigned long value = strtoul(text, &end, 10);
+    if (*text < '0' || *text > '9' || *end || value > 250) return false;
+    out = unsigned(value);
+    return true;
+}
+
 inline bool parseLine(char* line, ChannelScale& out) {
     out = ChannelScale();
     if (!strcmp(line, "-")) return true;
@@ -48,7 +57,10 @@ inline bool parseLine(char* line, ChannelScale& out) {
     }
     unsigned bytes = 0;
     out.listed = count == 8 && !strcmp(parts[7], "list");
-    if (count != (out.listed ? 8u : 7u)) return false;
+    unsigned at = 0;
+    const bool block = count == 8 && !strncmp(parts[7], "at=", 3) && parsePlace(parts[7] + 3, at);
+    if (count != (out.listed || block ? 8u : 7u)) return false;
+    out.place = block ? at + 1 : 0;
     if (!parseHex(parts[0], 255, out.ecu) || !parseHex(parts[1], 65535, out.did)) return false;
     if (!parseHex(parts[2], 4, bytes) || !parseNumber(parts[3], out.mul) || !parseNumber(parts[4], out.div) ||
         !parseNumber(parts[5], out.add) || out.div == 0 || (strcmp(parts[6], "0") && strcmp(parts[6], "1")))
@@ -103,6 +115,7 @@ inline bool loadTable(const char* path) {
         c.ecu = scales[i].present ? scales[i].ecu : 0;
         c.did = scales[i].present ? scales[i].did : 0;
         c.bytes = scales[i].present ? scales[i].bytes : 0;
+        blockPlace(i) = scales[i].present ? scales[i].place : 0;
         listed |= unsigned(scales[i].listed) << i;
     }
     listedChannels() = listed;

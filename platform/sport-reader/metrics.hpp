@@ -69,7 +69,13 @@ inline Result decode(unsigned index, const uint8_t* p, size_t size, Reading& out
     const Result reply = unwrap(channel(index).ecu, p, size, uds, count, out);
     if (reply != kValue) return reply;
     if (count == 3 && uds[0] == 0x7F && uds[1] == 0x22) return negativeReply(uds[2], out);
-    const unsigned width = count - 3, wanted = channel(index).bytes;
+    const unsigned width = count - 3, wanted = channel(index).bytes, place = blockPlace(index);
+    if (place) {
+        if (count < 2 + place + wanted || uds[0] != 0x62 || be16(uds + 1) != channel(index).did) return kBad;
+        for (unsigned i = 0; i < wanted; ++i) out.raw = (out.raw << 8) | uds[2 + place + i];
+        out.bytes = wanted;
+        return kValue;
+    }
     if (width < 1 || width > 4 || (wanted && width != wanted)) return kBad;
     if (uds[0] != 0x62 || be16(uds + 1) != channel(index).did) return kBad;
     for (unsigned i = 0; i < width; ++i) out.raw = (out.raw << 8) | uds[3 + i];
