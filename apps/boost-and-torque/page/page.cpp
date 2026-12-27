@@ -3,6 +3,7 @@
 #include "apps/boost-and-torque/page/page.hpp"
 #include "apps/boost-and-torque/page/ram_records.hpp"
 #include "apps/boost-and-torque/page/page_runtime.hpp"
+#include "platform/idrive/speed_lock.hpp"
 #include <new>
 #include <stdlib.h>
 
@@ -108,6 +109,7 @@ bmw::PluginApp* create(bmw::IDispatcher& dispatcher, const char* name,
     const bool resume = page_runtime::stopped();
     if (!page_runtime::allow()) return 0;
     session_log::open(page_runtime::log_paths);
+    speed_lock::exempt(name);
     void* memory = malloc(sizeof(Page));  // operator new would end iDrive when memory runs out; never freed
     Page* page = memory ? new (memory) Page(dispatcher, name, params, cfg) : 0;
     if (!page || !page->start()) {
@@ -126,6 +128,7 @@ bmw::PluginApp* create(bmw::IDispatcher& dispatcher, const char* name,
 }
 
 void destroy(bmw::PluginApp* app) {
+    speed_lock::restore();
     // kept, not deleted: an interrupted stop may still let a tick reach the object after this
     static_cast<Page*>(app)->close();
 }

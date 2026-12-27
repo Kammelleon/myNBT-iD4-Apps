@@ -2,6 +2,7 @@
 // what HmiMain3D calls to create a Sport page with one app's screen
 #ifndef PLATFORM_SPORT_PAGE_SPORT_PAGE_HPP
 #define PLATFORM_SPORT_PAGE_SPORT_PAGE_HPP
+#include "platform/idrive/speed_lock.hpp"
 #include "platform/sport-page/page.hpp"
 #include <new>
 #include <stdlib.h>
@@ -18,6 +19,7 @@ template<class Shown> bmw::PluginApp* create(bmw::IDispatcher& dispatcher, const
                                              const bmw::Bundle& params, const bmw::Bundle& cfg) {
     if (!allow()) return 0;
     session_log::open(files.log);
+    speed_lock::exempt(name);
     // operator new ends the whole process when memory runs out
     void* memory = malloc(sizeof(Plugin<Shown>));
     Plugin<Shown>* plugin = memory ? new (memory) Plugin<Shown>(dispatcher, name, params, cfg) : 0;
@@ -32,6 +34,7 @@ template<class Shown> bmw::PluginApp* create(bmw::IDispatcher& dispatcher, const
 }
 
 inline void destroy(bmw::PluginApp* app) {
+    speed_lock::restore();
     // the dispatcher may retain posted tasks past stop
     static_cast<Page*>(app)->close();
 }

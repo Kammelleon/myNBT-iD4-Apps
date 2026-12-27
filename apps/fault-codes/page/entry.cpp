@@ -2,6 +2,7 @@
 // exported iDrive plugin lifecycle
 #include "apps/fault-codes/page/page.hpp"
 #include "apps/fault-codes/page/runtime_paths.hpp"
+#include "platform/idrive/speed_lock.hpp"
 #include <new>
 #include <stdlib.h>
 
@@ -10,6 +11,7 @@ static bmw::PluginApp* create(bmw::IDispatcher& dispatcher, const char* name,
                               const bmw::Bundle& params, const bmw::Bundle& config) {
     if (!allow()) return 0;
     session_log::open(log_paths);
+    speed_lock::exempt(name);
     void* memory = malloc(sizeof(Page));
     Page* page = memory ? new (memory) Page(dispatcher, name, params, config) : 0;
     if (!page || !page->start()) {
@@ -23,6 +25,7 @@ static bmw::PluginApp* create(bmw::IDispatcher& dispatcher, const char* name,
 }
 
 static void destroy(bmw::PluginApp* app) {
+    speed_lock::restore();
     // the dispatcher may retain posted tasks past stop
     static_cast<Page*>(app)->close();
 }
