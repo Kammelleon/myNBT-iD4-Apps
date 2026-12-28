@@ -49,6 +49,18 @@ The time is measured by the page while it is open and counts only while the filt
 that the regeneration had begun before the page saw it, or that answers were missing in between, so it took longer than
 shown. After more than three minutes without an answer the page starts afresh.
 
+## Popup when a regeneration starts
+
+With this app installed for a diesel, a popup tells when a regeneration starts, also while its page is not shown. It
+closes by its button or after 20 seconds. The rules below are not confirmed on any car.
+
+- A regeneration runs when bit 0 of DID 5372 is set. A unit that refuses 5372 is asked for the request (44BB, or 0404
+  when that is refused too) and the temperature before the filter (44EF): both a request and at least 500 °C.
+- It must hold in two readings 1.5 s apart. It is told once, and again only after 60 s of readings with neither a
+  regeneration nor a request, or after the engine stood for 5 minutes.
+- With the engine running the unit is looked at for up to 12 s, then left for 20 s.
+- While a page of another app reads the control unit, the popup cannot read it.
+
 ## Styles
 
 **Basic** shows the distance since the last regeneration, the four before it and three readings. **M Gauges** is a dial

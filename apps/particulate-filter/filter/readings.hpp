@@ -7,9 +7,9 @@
 #include "platform/sport-channels/sport-channels.hpp"
 
 namespace particulate {
-
 // the order of reader/files.cpp and installer/channels.js; neighbours are read together
 enum Channel { mode, lock, soot, exhaust, drop, distance, average, count, mark, channels = mark + View::gaps + 1 };
+enum { state_bit = channels, requested, requested_old, file_lines };  // the popup's, behind the page's
 
 class Readings {
 public:

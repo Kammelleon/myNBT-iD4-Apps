@@ -13,7 +13,7 @@
 namespace sport {
 
 // One line per channel: "<ecu> <did> <bytes> <mul> <div> <add> <signed>", ecu and did in hex, or "-" for one the car
-// lacks. "list" behind it: only through the temporary list. "@<n>": the value begins n bytes into a longer reply.
+// lacks; bytes 0: any width. "list": only via the temporary list. "@<n>": begins n bytes into the reply.
 struct ChannelScale {
     unsigned ecu, did, bytes;
     double mul, div, add;
@@ -60,8 +60,10 @@ inline bool parseLine(char* line, ChannelScale& out) {
     out.listed = count == 8 && !strcmp(parts[7], "list");
     if (count != 7 && !out.listed && (count != 8 || !parsePlace(parts[7], out.place))) return false;
     if (!parseHex(parts[0], 255, out.ecu) || !parseHex(parts[1], 65535, out.did)) return false;
-    if (!parseHex(parts[2], 4, bytes) || !parseNumber(parts[3], out.mul) || !parseNumber(parts[4], out.div) ||
-        !parseNumber(parts[5], out.add) || out.div == 0 || (strcmp(parts[6], "0") && strcmp(parts[6], "1")))
+    const bool any_width = !strcmp(parts[2], "0");
+    if ((!any_width && !parseHex(parts[2], 4, bytes)) || !parseNumber(parts[3], out.mul) ||
+        !parseNumber(parts[4], out.div) || !parseNumber(parts[5], out.add) || out.div == 0 ||
+        (strcmp(parts[6], "0") && strcmp(parts[6], "1")))
         return false;
     out.bytes = bytes;
     out.sign = parts[6][0] == '1';

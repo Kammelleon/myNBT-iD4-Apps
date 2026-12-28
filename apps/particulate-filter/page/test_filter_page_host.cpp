@@ -32,7 +32,7 @@ static void withoutTable() {
     p.didReply(0, filter::word_running, 1000);
     assert(p.view().state == filter::View::unset);
     // a petrol engine's table has none of the values
-    const filter::SampleScales none("-\n-\n-\n-\n-\n-\n-\n-\n-\n-\n-\n-\n-\n");
+    const filter::SampleScales none("-\n-\n-\n-\n-\n-\n-\n-\n-\n-\n-\n-\n-\n-\n-\n-\n");
     p.useChannels(none.scales);
     assert(p.view().state == filter::View::unset && p.wantedDids(1000) == 0);
 }

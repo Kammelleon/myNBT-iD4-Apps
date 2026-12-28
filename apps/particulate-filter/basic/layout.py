@@ -2,6 +2,7 @@
 # how often the filter regenerates and three readings, which leave the page beside the split screen
 from pathlib import Path
 
+from popup import add_popup
 from art import (FOOT, LEFT, PAST, PAST_LEVELS, SMALL_LEVELS, WAY_LEVELS, WAY_SPOT, column_left, columns, left_backdrop,
                  markers, right_backdrop, small, ways)
 from numbers_row import CLOCK, TENTHS, Upright, row
@@ -64,4 +65,5 @@ class Panel(SportPanel):
         self.way()
         self.past()
         self.readings()
+        add_popup(self.tree.getroot())
         return self.save(target)

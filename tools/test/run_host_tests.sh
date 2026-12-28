@@ -174,6 +174,11 @@ done
 g++ -std=c++11 $F -pthread $DIDS -DSPORT_PAGE_RAW_LIMIT=0xFFFFFFFFu "$FILTER/page/test_filter_page_host.cpp" \
     "$FILTER/reader/files.cpp" -o test_filter_page
 run test_filter_page
+g++ -std=c++03 $F "$FILTER/notify/test_detector_host.cpp" -o test_detector
+run test_detector
+g++ -std=c++11 $F -pthread $DIDS -DSPORT_PAGE_RAW_LIMIT=0xFFFFFFFFu "$FILTER/page/test_notifying_page_host.cpp" \
+    "$FILTER/reader/files.cpp" -o test_notify
+run test_notify
 for style in basic gauges bars classic; do
     flag=$(echo "$style" | tr 'a-z' 'A-Z')
     g++ -std=c++11 $F -DSTYLE_$flag "$FILTER/$style/test_${style}_host.cpp" -o filter_style

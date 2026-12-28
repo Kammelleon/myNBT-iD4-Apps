@@ -7,6 +7,8 @@
 #include <stdint.h>
 
 namespace sport_page {
+class Background;
+
 enum { max_images = 60, max_feeds = 8, max_texts = 40, max_ticks = 4, max_presses = 12, max_popups = 3 };
 enum { max_parts = 4 };
 enum { text_size = 48, word_size = 16 };
@@ -32,6 +34,8 @@ public:
     virtual void didReply(unsigned, unsigned, uint64_t) {}
     virtual void didRefused(unsigned) {}
     virtual void enter() {}
+    // what goes on while the page is not shown
+    virtual Background* background() { return 0; }
     // a short program in the app's folder that the page starts once per visit, after the first panel
     virtual const char* program() const { return 0; }
     virtual void speed(uint64_t, int, bool) {}

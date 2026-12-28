@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // one toolbar state with a racing flag and the factory Back behavior, filled by the app's screen
 #include "platform/sport-page/page.hpp"
+#include "platform/sport-page/background.hpp"
 
 namespace sport_page {
 namespace {
@@ -37,6 +38,7 @@ Page::Page(bmw::IDispatcher& d, const char* name, const bmw::Bundle& params, con
     configurePresses();
     configureUnits();
     come_back_.listen(proofDone_);
+    if (screen_.background()) screen_.background()->start(*this);
 }
 
 // Classic timestamps even post(0) with wall time. One spare slot can pass a
@@ -117,17 +119,9 @@ bool Page::focus(void* object, const bmw::Parcel& parcel) {
     if (queue) p.watch_.armed(0);
     pthread_mutex_unlock(&p.lock_);
     if (!below) p.come_back_.focus(focused);
+    if (!below && p.screen_.background()) p.screen_.background()->shown(focused);
     if (queue) wake(&p, ticket);
     return ok;
-}
-
-bool Page::refresh(void* object, const bmw::Parcel&) {
-    Page& p = *static_cast<Page*>(object);
-    pthread_mutex_lock(&p.lock_);
-    const bool live = p.shown_ && !p.closing_ && !p.failed_;
-    if (live) for (unsigned i = 0; i < p.routeCount_; ++i) p.routes_[i].poll.refresh();
-    pthread_mutex_unlock(&p.lock_);
-    return live;
 }
 
 // The CDS handlers stay registered: removing one could meet a delivery that is looking it up. A running task is stopped
@@ -143,6 +137,7 @@ void Page::close() {
     proofClock_.close();
     notice_.close();
     come_back_.close();
+    if (screen_.background()) screen_.background()->stop();
     wakeup_.close();
     watch_.close();
     stop();

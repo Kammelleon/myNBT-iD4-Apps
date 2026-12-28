@@ -2,6 +2,7 @@
 # the dial with the filter's face in it and two large readings; beside the split screen without the column on the right
 from pathlib import Path
 
+from popup import add_popup
 from art import DIAL, RADIUS, ROOM, at_center, backdrop, lights
 from column import LEFT, add_column, backdrop as right_backdrop
 from numbers_row import CLOCK, SIZE, TENTHS, Glyphs, row
@@ -48,4 +49,5 @@ class Panel(SportPanel):
         self.numbers(222, 55250, SOOT, 644, 196, TENTHS)
         self.numbers(227, 55266, DROP, 620, 326)
         add_column(self, 231, 55032, WIDE)
+        add_popup(self.tree.getroot())
         return self.save(target)

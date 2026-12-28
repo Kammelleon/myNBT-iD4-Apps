@@ -13,9 +13,10 @@ const UNITS = { '12': 'Engine', '18': 'Gearbox' };
 // values: the logical value names in the order of the app's reader table; a list of names takes the first one that the
 // chosen table has
 // builtin: per control unit address, non-empty when the reader has a built-in table that an install must override, '' when it has none
+// also: fixed lines for values that no table names, written behind the others once a table is chosen
 // maxBytes: the widest reply that the app's page takes; needs: the value without which a table is not offered
 // Every choice starts as Not selected; detection or the user picks a table, and Not selected reads nothing.
-function sportChannels(values, builtin, { maxBytes = 2, needs } = {}) {
+function sportChannels(values, builtin, { maxBytes = 2, needs, also = [] } = {}) {
   const units = Object.keys(builtin);
   const defaults = Object.fromEntries(units.map(ecu => [ecu, '']));
   const used = units.some(ecu => builtin[ecu]);
@@ -67,7 +68,7 @@ function sportChannels(values, builtin, { maxBytes = 2, needs } = {}) {
       throw new InstallError('The chosen tables have none of the app\'s values.');
     }
     return {
-      channels: Buffer.from(lines.join('\n') + '\n'),
+      channels: Buffer.from(lines.concat(selected ? also : []).join('\n') + '\n'),
       tables: units.some(ecu => chosen[ecu]) ? Buffer.from(JSON.stringify(chosen) + '\n') : null,
     };
   }
@@ -108,7 +109,7 @@ function sportChannels(values, builtin, { maxBytes = 2, needs } = {}) {
     const saved = savedTables(tables);
     if (saved) return saved;
     const lines = text.split('\n');
-    if (lines.pop() !== '' || lines.length !== values.length || (!used && lines.every(s => s === '-'))) return null;
+    if (lines.pop() !== '' || ![values.length, values.length + also.length].includes(lines.length) || (!used && lines.every(s => s === '-'))) return null;
     const result = { ...defaults };
     for (const { key: ecu, options } of settingsFields) {
       // only the saved name tells Manual gearbox from Not selected
