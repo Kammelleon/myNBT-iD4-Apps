@@ -22,6 +22,9 @@ DESCRIPTION_LIMIT_PER_KIND = 240
 DRAWN_PER_PAGE = 60
 
 def build_library(args, target, sources):
+    if getattr(args, "nbtfoundry", None) is not None:
+        from nbtfoundry_toolchain import Toolchain
+        return Toolchain(args.nbtfoundry).library(args, target, sources)
     env = os.environ.copy()
     host = args.sdp / "host/win32/x86"
     env.update(QNX_HOST=str(host), QNX_TARGET=str(args.sdp / "target/qnx6"))
@@ -99,8 +102,11 @@ def build_images(target, frames):
 
 def build_parser(output=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--sdp", type=Path, default=qnx.sdp_root())
-    parser.add_argument("--fw", type=Path, required=True, help="directory with the two Classic HMI framework libraries")
+    toolchain = parser.add_mutually_exclusive_group()
+    toolchain.add_argument("--sdp", type=Path, default=qnx.sdp_root(), help="QNX SDP root (default toolchain)")
+    toolchain.add_argument("--nbtfoundry", type=Path, help="NBTFoundry distribution containing bin and i686-nbt")
+    parser.add_argument("--fw", type=Path, required=True,
+                        help="Classic HMI libraries (also the guest C/C++ runtime libraries with --nbtfoundry)")
     parser.add_argument("--out", type=Path, required=output is None, default=output,
                         help="destination directory for the standalone zip")
     return parser

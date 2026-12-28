@@ -91,6 +91,7 @@ the head unit and installs them over the ENET cable in a few clicks.
 - [Android Auto and CarPlay](#android-auto-and-carplay)
 - [Testers welcome](#testers-welcome)
 - [Reporting problems](#reporting-problems)
+- [Development toolchains](docs/DEVELOPMENT-TOOLCHAINS.md)
 - [Credits](#credits) · [License](#license) · [Disclaimer](#disclaimer-and-limitation-of-liability)
 
 ## Apps
