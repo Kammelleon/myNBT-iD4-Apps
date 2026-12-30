@@ -197,8 +197,8 @@ Each release also has a `.dmg` for Macs (`arm64` for Apple silicon, `x64` for In
 - **macOS:** the app is not signed by Apple. When macOS refuses to open it, allow it once under **System Settings > Privacy
   & Security**. Logs go to `~/Library/Application Support/myNBT Apps Manager/logs`.
 - **Local Network on macOS:** allow the app under **System Settings > Privacy & Security > Local Network** and start it
-  again. Without that the Manager finds the car, but macOS stops every connection to it (`EHOSTUNREACH`). If the app is not in that list, allow Terminal there instead and start
-  the Manager from it: `"/Applications/myNBT Apps Manager.app/Contents/MacOS/myNBT Apps Manager"`.
+  again. Without that the Manager finds the car, but macOS stops every connection to it (`EHOSTUNREACH`). If the app is not in that
+  list, allow Terminal there instead and start the Manager from it: `"/Applications/myNBT Apps Manager.app/Contents/MacOS/myNBT Apps Manager"`.
 - **Linux:** make the AppImage executable and start it, or unpack the `.tar.gz` and start `mynbt-apps-manager` in its folder.
   Logs go to `mynbt/logs` next to it. When it does not start and names the SUID sandbox, the distribution blocks
   unprivileged user namespaces, which Electron's sandbox needs. Allow them for this program in the distribution's settings.
