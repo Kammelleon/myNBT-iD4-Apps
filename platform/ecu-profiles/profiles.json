@@ -6093,7 +6093,7 @@
      "source": "lutskzyl_w"
     },
     "roughness_2": {
-     "did": "4A46",
+     "did": "4A35",
      "bytes": 2,
      "signed": true,
      "mul": 0.00710545,
@@ -6103,16 +6103,6 @@
      "source": "lutskzyl_w"
     },
     "roughness_3": {
-     "did": "4A44",
-     "bytes": 2,
-     "signed": true,
-     "mul": 0.00710545,
-     "div": 1.0,
-     "add": 0.0,
-     "unit": "1/s²",
-     "source": "lutskzyl_w"
-    },
-    "roughness_4": {
      "did": "4A32",
      "bytes": 2,
      "signed": true,
@@ -6122,7 +6112,7 @@
      "unit": "1/s²",
      "source": "lutskzyl_w"
     },
-    "roughness_5": {
+    "roughness_4": {
      "did": "4A34",
      "bytes": 2,
      "signed": true,
@@ -6132,8 +6122,20 @@
      "unit": "1/s²",
      "source": "lutskzyl_w"
     },
+    "roughness_5": {
+     "ecu": "13",
+     "did": "4A30",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.00710545,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "1/s²",
+     "source": "lutskzyl_w"
+    },
     "roughness_6": {
-     "did": "4A43",
+     "ecu": "13",
+     "did": "4A32",
      "bytes": 2,
      "signed": true,
      "mul": 0.00710545,
@@ -6143,7 +6145,8 @@
      "source": "lutskzyl_w"
     },
     "roughness_7": {
-     "did": "4A45",
+     "ecu": "13",
+     "did": "4A35",
      "bytes": 2,
      "signed": true,
      "mul": 0.00710545,
@@ -6153,7 +6156,8 @@
      "source": "lutskzyl_w"
     },
     "roughness_8": {
-     "did": "4A35",
+     "ecu": "13",
+     "did": "4A34",
      "bytes": 2,
      "signed": true,
      "mul": 0.00710545,
@@ -6699,7 +6703,7 @@
      "source": "lutskzyl_w"
     },
     "roughness_2": {
-     "did": "4A46",
+     "did": "4A35",
      "bytes": 2,
      "signed": true,
      "mul": 0.00710545,
@@ -6709,16 +6713,6 @@
      "source": "lutskzyl_w"
     },
     "roughness_3": {
-     "did": "4A44",
-     "bytes": 2,
-     "signed": true,
-     "mul": 0.00710545,
-     "div": 1.0,
-     "add": 0.0,
-     "unit": "1/s²",
-     "source": "lutskzyl_w"
-    },
-    "roughness_4": {
      "did": "4A32",
      "bytes": 2,
      "signed": true,
@@ -6728,7 +6722,7 @@
      "unit": "1/s²",
      "source": "lutskzyl_w"
     },
-    "roughness_5": {
+    "roughness_4": {
      "did": "4A34",
      "bytes": 2,
      "signed": true,
@@ -6738,8 +6732,20 @@
      "unit": "1/s²",
      "source": "lutskzyl_w"
     },
+    "roughness_5": {
+     "ecu": "13",
+     "did": "4A30",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.00710545,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "1/s²",
+     "source": "lutskzyl_w"
+    },
     "roughness_6": {
-     "did": "4A43",
+     "ecu": "13",
+     "did": "4A32",
      "bytes": 2,
      "signed": true,
      "mul": 0.00710545,
@@ -6749,7 +6755,8 @@
      "source": "lutskzyl_w"
     },
     "roughness_7": {
-     "did": "4A45",
+     "ecu": "13",
+     "did": "4A35",
      "bytes": 2,
      "signed": true,
      "mul": 0.00710545,
@@ -6759,7 +6766,8 @@
      "source": "lutskzyl_w"
     },
     "roughness_8": {
-     "did": "4A35",
+     "ecu": "13",
+     "did": "4A34",
      "bytes": 2,
      "signed": true,
      "mul": 0.00710545,

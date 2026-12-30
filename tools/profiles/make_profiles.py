@@ -12,6 +12,9 @@ WIDTHS = {"char": 1, "int": 2, "integer": 2, "long": 4}
 UNITS = {"gradc": "c", "degc": "c", "°c": "c", "1/min": "rpm", "u/min": "rpm", "mg/hub": "mg/stroke"}
 # the cylinders in the order they fire, which the tables count from 0
 FIRING = {4: (1, 3, 4, 2), 6: (1, 5, 3, 6, 2, 4), 8: (1, 5, 4, 8, 6, 3, 7, 2)}
+# V8 engines with a master and a slave unit (address 13). Taken from the knock and ignition rows of their tables, not
+# seen in a car: each unit gives its own bank in firing order (1 4 3 2 and 5 8 6 7) under the first four places
+TWO_UNITS = {"S63TU_R0", "N63TU_R0"}
 ROUGHNESS = re.compile(r"(?:\[(\d)\] ?)?Laufunruhe Zylinder (?:logisch \d, physikalisch )?(\d)")
 # what one unit of the table is worth in the unit an app asks for
 FACTORS = {("bar", "mpa"): 0.1, ("hpa", "mpa"): 0.0001, ("kpa", "hpa"): 10}
@@ -101,8 +104,15 @@ def cylinder(table, key, value, table_rows):
         return None
     if [found[i][0] for i in sorted(found)] != list(FIRING.get(len(found), ())):
         raise SystemExit(f"{table} {key}: the cylinders are not in the firing order")
-    row = next((row for number, row in found.values() if number == value["cylinder"]), None)
-    return row and {"did": row["ID"][2:].upper(), **encoding(row), "unit": value["unit"], "source": signal(row)}
+    wanted, unit_of = value["cylinder"], {}
+    if table in TWO_UNITS:
+        bank = [number for number in FIRING[8] if (number > 4) == (wanted > 4)]
+        unit_of = {"ecu": "13"} if wanted > 4 else {}
+        row = found[bank.index(wanted)][1]
+    else:
+        row = next((row for number, row in found.values() if number == wanted), None)
+    return row and {**unit_of, "did": row["ID"][2:].upper(), **encoding(row), "unit": value["unit"],
+                    "source": signal(row)}
 
 
 def block(table, key, value, table_rows, text):
