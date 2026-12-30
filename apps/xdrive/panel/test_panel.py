@@ -14,7 +14,7 @@ from layout_check import check_places, position
 import split_screen
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from layout import CAR, CARS, TEXTS
+from layout import CAR, TEXTS
 import popups
 
 PAYLOAD = ROOT / "build/xdrive/page/payload"
@@ -22,12 +22,11 @@ PAYLOAD = ROOT / "build/xdrive/page/payload"
 
 def check():
     archive = PAYLOAD / "XDrive_ALL_Images.zip"
-    assert archive.stat().st_size < 2000000
+    assert archive.stat().st_size < 100000
     with ZipFile(archive) as db:
-        assert len(db.namelist()) == 3 * len(CARS) and db.testzip() is None
+        assert len(db.namelist()) == 3 and db.testzip() is None
         images = {int(Path(n).stem): Image.open(io.BytesIO(db.read(n))).convert("RGBA") for n in db.namelist()}
-    assert set(images) == set(range(55000, 55000 + 3 * len(CARS)))
-    assert all(images[55000 + i].size == (554, CARS[i // 3]["height"]) for i in range(3 * len(CARS)))
+    assert set(images) == {55000, 55001, 55002} and {i.size for i in images.values()} == {(554, 312)}
     assert images[55000].getbbox() is None
     # the front light adds to the rear one
     rear, both = (images[i].getchannel("A") for i in (55001, 55002))

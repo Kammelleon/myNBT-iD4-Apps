@@ -9,7 +9,6 @@ const { discoverApps } = require('#main/apps');
 const { FakeHeadUnit } = require('#tools/fake-head-unit');
 const { elf } = require('#tools/fake-payload');
 const { helper, logger, zip } = require('#tools/fake-sport');
-const { CARS } = require('#nbt/car-setting');
 const app = require('../descriptor');
 const { DIRECTORY, LIBRARY, LOGS, MANIFEST, PAYLOAD, managedPath } = require('../paths');
 const { COMMAND } = require('../removal');
@@ -35,7 +34,7 @@ async function setup(t) {
   const library = Buffer.concat([elf(['pluginAppInfo'], ['app_export', 'core_export']),
     Buffer.from('XDrive\0xdrive-want\0_ZN3bmw9PluginApp11updateModelEjRKNS_7ImageIDE\0')]);
   const images = {};
-  for (let id = 55000; id < 55000 + 3 * CARS.length; ++id) images[id + '.png'] = Buffer.from('89504e470d0a1a0a', 'hex');
+  for (let id = 55000; id <= 55002; ++id) images[id + '.png'] = Buffer.from('89504e470d0a1a0a', 'hex');
   await fs.copyFile(join(__dirname, '../../page', MANIFEST), join(root, MANIFEST));
   await fs.writeFile(join(root, 'XDrive.xml'), xml);
   await fs.writeFile(join(root, 'XDrive_ALL_Texts.zip'), zip({ 'de.txt': '100000=de\n1=xDrive\n2=xDrive\n' }));
@@ -58,7 +57,7 @@ test('xDrive installs only its own page and programs, and runs none of them', as
   const { directory, unit, install, files, remote } = await setup(t);
   assert.equal(DIRECTORY, '/var/opt/hmi/data/rw/Plugins/XDrive');
   assert.equal(app.fileCount, 8);
-  assert.deepEqual(app.settingsFields.map(field => field.key), ['car']);
+  assert.equal(app.settingsFields, undefined);
   assert.equal((await app.status(remote, quiet)).installed, false);
   assert.ok(unit.sent.length && unit.sent.every(command => command.startsWith('test ')));
   await assert.rejects(fs.stat(directory), { code: 'ENOENT' });
@@ -128,7 +127,7 @@ test('the Manager asks for no units, and a units file from an older version goes
   const { directory, remote, install } = await setup(t);
   await install();
   await assert.rejects(fs.stat(join(directory, 'units')), { code: 'ENOENT' });
-  assert.deepEqual((await app.status(remote, quiet)).dids, { car: 'f10' });
+  assert.equal((await app.status(remote, quiet)).dids, undefined);
   await fs.writeFile(join(directory, 'units'), 'metric\n');
   await install();
   await app.uninstall(remote, quiet);

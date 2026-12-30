@@ -29,8 +29,7 @@ function sportStatus(paths, channels = null, units = true) {
     for (const [ecu, candidates] of Object.entries(ambiguous ?? {})) {
       log(NAME + ' ECU ' + ecu + ' matches multiple tables (' + candidates.join(', ') + '). Run Detect control units.');
     }
-    const asked = channels || units || paths.CHOICES.length;
-    const dids = installed && asked ? { ...tables, ...await nbt.readChoices(),
+    const dids = installed && (channels || units) ? { ...tables, ...await nbt.readChoices(),
       ...(units && { units: await nbt.readUnits() }) } : null;
     const style = installed ? await nbt.readStyle() : null;
     const language = installed ? await nbt.readLanguage() : null;
@@ -91,7 +90,7 @@ function sportDescriptor(paths, loadPayload, validatePayload, channels = null, {
     remote: transport => new SportRemote(transport),
     loadPayload,
     validatePayload,
-    ...((channels || units || paths.CHOICES.length) && {
+    ...((channels || units) && {
       settingsFields: [...channels?.settingsFields ?? [], ...paths.CHOICES.map(choice => choice.FIELD), ...(units ? [FIELD] : [])],
     }),
     ...(channels && { fromProfile: channels.fromProfile, manualChoices: false }),

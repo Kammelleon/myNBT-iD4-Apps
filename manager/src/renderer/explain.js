@@ -51,8 +51,6 @@
       ['Unexpected files on the head unit', 'Something else uses this app\'s folder. Nothing was changed.']],
     [/^The head unit has a package of /, () =>
       ['Old phone package installed', 'Uninstall it, restart iDrive, then install again.']],
-    [/^Unknown files left in (\S+): (.+)/, (_, folder, files) => ['Files left on the head unit',
-      files + ' in ' + folder + ' may be from a newer Apps Manager. Get the latest one and uninstall again.']],
     [/^Payload missing/, () => ['App files missing', 'This build of the Apps Manager doesn\'t include this app.']],
     [/^(Invalid payload|Payload damaged)/, () => ['Damaged download', 'Download the Apps Manager again.']],
     [/^(Invalid package|Package damaged|Download damaged)/, () => ['Damaged package',

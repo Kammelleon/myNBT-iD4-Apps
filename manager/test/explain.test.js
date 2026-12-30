@@ -32,7 +32,6 @@ test('known errors get a plain title', () => {
     'Could not read framework library completely: /x': "Can't check the head unit",
     'Read-back mismatch: /x': "A file didn't copy correctly",
     'Invalid checksum for /x': "A file didn't copy correctly",
-    'Unknown files left in /x/XDrive: car': 'Files left on the head unit',
     'Page directory is a symbolic link': 'Unexpected files on the head unit',
     'Invalid payload in /x: empty app file': 'Damaged download',
     'Package damaged: slot/boot.sh': 'Damaged package',
@@ -50,7 +49,6 @@ test('known errors get a plain title', () => {
 
 test('details that matter stay in the advice', () => {
   assert.match(explainError('No connection to 169.254.1.2:31 (x)').advice, /169\.254\.1\.2:31/);
-  assert.match(explainError('Unknown files left in /x/XDrive: car').advice, /^car in \/x\/XDrive .*latest one/);
   assert.match(explainError('Missing framework symbols: core_export').advice, /core_export/);
   assert.match(explainError('macOS may block the connection to 169.254.1.2:6801 (x)').advice, /Local Network/);
 });
