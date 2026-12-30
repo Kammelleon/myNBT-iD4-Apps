@@ -22,23 +22,25 @@ static View driving() {
     v.exhaust_c = known(312);
     v.since_km = known(286);
     v.average_km = known(416);
+    v.drop_mbar = known(24);
     return v;
 }
 
 int main() {
     Models set;
-    assert(set.start == 31 && set.count == 11 && set.text_start == 42 && set.words == 18);
+    assert(set.start == 31 && set.count == 12 && set.text_start == 43 && set.words == 21);
     set.select(View(), units::metric_units());
-    const char* const empty[] = {"Soot (calc.)", "Exhaust gas", "Since last", "Average", "-", "-", "-", "-",
-                                 "g", "\xB0" "C", "km", "km", "", "", "", "", "", ""};
-    reads(set, 0, empty, 18);
-    assert(set.ids[0] == 55000 && set.ids[1] == 55001 && set.ids[6] == 55031 && set.ids[7] == 63533);
+    const char* const empty[] = {"Soot (calc.)", "Exhaust gas", "Pressure drop", "Since last", "Average", "-", "-", "-",
+                                 "-", "-", "g", "\xB0" "C", "mbar", "km", "km", "", "", "", "", "", ""};
+    reads(set, 0, empty, 21);
+    assert(set.ids[0] == 55000 && set.ids[1] == 55001 && set.ids[6] == 55031);
+    assert(set.ids[7] == 63533 && set.ids[11] == 63533);
 
     Models idle;
     idle.select(driving(), units::metric_units());
-    const char* const values[] = {"18.4", "312", "286", "416"};
-    reads(idle, 4, values, 4);
-    assert(!strcmp(idle.texts[17], "No regeneration") && idle.ids[1] == 55001 + 5 && idle.ids[3] == 55013 + 3);
+    const char* const values[] = {"18.4", "312", "24", "286", "416"};
+    reads(idle, 5, values, 5);
+    assert(!strcmp(idle.texts[20], "No regeneration") && idle.ids[1] == 55001 + 5 && idle.ids[3] == 55013 + 3);
 
     View v = driving();
     v.state = View::running;
@@ -49,9 +51,9 @@ int main() {
     choice.miles = choice.fahrenheit = true;
     Models hot;
     hot.select(v, choice);
-    const char* const orange[] = {"18.4", "", "178", "258", "g", "\xB0" "F", "mi", "mi", "1134", "", "",
-                                  "Regenerating", "> 99:59", ""};
-    reads(hot, 4, orange, 14);
+    const char* const orange[] = {"18.4", "", "24", "178", "258", "g", "\xB0" "F", "mbar", "mi", "mi", "1134",
+                                  "", "", "Regenerating", "> 99:59", ""};
+    reads(hot, 5, orange, 16);
     assert(hot.ids[1] == 55037 + 5);
 
     v.state = View::locked;
@@ -59,6 +61,6 @@ int main() {
     Models locked;
     locked.select(v, choice);
     const char* const white[] = {"Regen. locked", "", "", "", ""};
-    reads(locked, 13, white, 5);
+    reads(locked, 16, white, 5);
     puts("Particulate filter list verified");
 }
