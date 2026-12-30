@@ -2,6 +2,7 @@
 # a list as in the head unit's own menus with the filter beside it, which leaves the page beside the split screen
 from pathlib import Path
 
+from popup import add_popup
 from classic_page import LEFT, RIGHT, ClassicPage
 from cutaway import COOL, HOT, SLICES, STEPS, Cutaway
 
@@ -45,4 +46,5 @@ class Panel(ClassicPage):
             self.cell(model, NAMES, 300, LEFT, 400 if colour == "grey" else 250, colour)
             if colour != "grey":
                 self.cell(model + 1, TIMES, 300, RIGHT, 130, colour)
+        add_popup(self.tree.getroot())
         return self.save(target)

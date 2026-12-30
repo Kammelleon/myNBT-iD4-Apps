@@ -11,11 +11,15 @@ static const char* const sample_channels =
     "12 467E 4 1 1 0 0 list\n12 44C2 1 1 1 0 0 list\n12 44BE 2 0.015259 1 0 0 list\n12 44EF 2 0.031281 1 -50 0 list\n"
     "12 44F8 2 0.045777 1 -1000 0 list\n12 44BF 4 1 1 0 0 list\n12 44C7 2 1 1 0 0 list\n12 44B8 2 1 1 0 0 list\n"
     "12 44D1 4 1 1 0 0 list\n12 44D2 4 1 1 0 0 list\n12 44D3 4 1 1 0 0 list\n12 44D4 4 1 1 0 0 list\n"
-    "12 44D5 4 1 1 0 0 list\n";
+    "12 44D5 4 1 1 0 0 list\n"
+    "12 5372 0 1 1 0 0\n"
+    "12 44BB 0 1 1 0 0\n12 0404 0 1 1 0 0\n";
 
 struct SampleScales {
-    sport::ChannelScale scales[channels];
-    explicit SampleScales(const char* text = sample_channels) { assert(sport::parseChannels(text, scales, channels)); }
+    sport::ChannelScale scales[file_lines];
+    explicit SampleScales(const char* text = sample_channels) {
+        assert(sport::parseChannels(text, scales, file_lines));
+    }
 };
 
 inline unsigned soot_raw(double grams) { return unsigned(grams / 0.015259 + .5); }

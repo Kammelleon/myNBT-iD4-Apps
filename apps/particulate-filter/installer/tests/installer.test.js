@@ -15,6 +15,7 @@ const PERFORMANCE_LOG = '/fs/ram3/boost-sport-page.log';
 const { DIRECTORY, LIBRARY, LOGS, MANIFEST, PAYLOAD, managedPath } = require('../paths');
 const { stage } = require('../stage');
 const quiet = () => {};
+const channels = require('../channels');
 const IMAGES = 'ParticulateFilter_ALL_Images.zip';
 const TEXTS = 'ParticulateFilter_ALL_Texts.zip';
 const XML = 'ParticulateFilter.xml';
@@ -34,7 +35,8 @@ const styles = {
 const DIESEL = '12 467E 4 1 1 0 0 list\n12 44C2 1 1 1 0 0 list\n12 44BE 2 0.015259 1 0 0 list\n' +
   '12 44EF 2 0.031281 1 -50 0 list\n12 44F8 2 0.045777 1 -1000 0 list\n12 44BF 4 1 1 0 0 list\n' +
   '12 44C7 2 1 1 0 0 list\n12 44B8 2 1 1 0 0 list\n' +
-  ['44D1', '44D2', '44D3', '44D4', '44D5'].map(did => '12 ' + did + ' 4 1 1 0 0 list\n').join('');
+  ['44D1', '44D2', '44D3', '44D4', '44D5'].map(did => '12 ' + did + ' 4 1 1 0 0 list\n').join('') +
+  ['5372', '44BB', '0404'].map(did => '12 ' + did + ' 0 1 1 0 0\n').join('');
 
 async function setup(t, style = 'gauges') {
   const { model, image, ranges } = styles[style];
@@ -147,4 +149,21 @@ test('logs are the app\'s own and paths match its RAM file names', async t => {
     assert.equal(await fs.readFile(join(root, path.split('/').pop()), 'utf8'), path);
   }
   await assert.rejects(remote.readLog(PERFORMANCE_LOG), /outside/);
+});
+
+test('a diesel table writes the popup\'s three channels, nothing is written without one', () => {
+  const lines = channels.prepare({ 12: 'D72N47A0' }).toString().split('\n');
+  assert.deepEqual(lines.slice(13), ['12 5372 0 1 1 0 0', '12 44BB 0 1 1 0 0', '12 0404 0 1 1 0 0', '']);
+  assert.equal(channels.prepare({ 12: '' }), null);
+});
+
+test('only the Particulate Filter app carries the regeneration popup', async () => {
+  const apps = join(__dirname, '../../..');
+  const carries = [];
+  for (const name of await fs.readdir(apps, { recursive: true })) {
+    if (!/\.(cpp|hpp|h|py|js)$/.test(name) || /test/.test(name)) continue;
+    const text = await fs.readFile(join(apps, name), 'utf8');
+    if (/regeneration_notice|REGENERATION_/.test(text)) carries.push(name.split(/[\\/]/)[0]);
+  }
+  assert.deepEqual([...new Set(carries)], ['particulate-filter']);
 });

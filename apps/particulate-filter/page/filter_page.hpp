@@ -23,13 +23,13 @@ public:
         seen_ = 0;
         logged_ms_ = 0;
         state_ = -1;
-        loaded_ = sport::readChannels(FILTER_CHANNELS, scales_, particulate::channels);
+        loaded_ = sport::readChannels(FILTER_CHANNELS, scales_, particulate::file_lines);
         absent();
     }
 
     // the install's channels file; for tests and enter()
     void useChannels(const sport::ChannelScale* scales) {
-        for (unsigned i = 0; i < particulate::channels; ++i) scales_[i] = scales[i];
+        for (unsigned i = 0; i < particulate::file_lines; ++i) scales_[i] = scales[i];
         loaded_ = true;
         absent();
     }
@@ -108,7 +108,7 @@ private:
     uint64_t logged_ms_;
     unsigned word_;
     int state_;
-    sport::ChannelScale scales_[particulate::channels];
+    sport::ChannelScale scales_[particulate::file_lines];
     particulate::Readings readings_;
 };
 }

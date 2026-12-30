@@ -75,6 +75,15 @@ void Page::requestCurrent() {
     pthread_mutex_unlock(&cds_lock_);
 }
 
+bool Page::refresh(void* object, const bmw::Parcel&) {
+    Page& p = *static_cast<Page*>(object);
+    pthread_mutex_lock(&p.lock_);
+    const bool live = p.shown_ && !p.closing_ && !p.failed_;
+    if (live) for (unsigned i = 0; i < p.routeCount_; ++i) p.routes_[i].poll.refresh();
+    pthread_mutex_unlock(&p.lock_);
+    return live;
+}
+
 bool Page::receive(void* object, const bmw::BasicString<unsigned short>& value) {
     Subscription& route = *static_cast<Subscription*>(object);
     Page& p = *route.page;

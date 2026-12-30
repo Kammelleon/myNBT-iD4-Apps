@@ -2,6 +2,7 @@
 # the filter in section with each reading where it is measured; beside the split screen without the column on its right
 from pathlib import Path
 
+from popup import add_popup
 from art import backdrop
 from column import LEFT, add_column, backdrop as right_backdrop
 from cutaway import COOL, HOT, SLICES, STEPS, Cutaway
@@ -50,4 +51,5 @@ class Panel(SportPanel):
         self.numbers(220, 55032, WIDE, 666, 104, TENTHS)
         self.numbers(225, 55032, WIDE, 544, 362)
         add_column(self, 229, 55032, WIDE)
+        add_popup(self.tree.getroot())
         return self.save(target)
