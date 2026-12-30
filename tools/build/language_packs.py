@@ -117,7 +117,10 @@ class Look:
             return [line.partition("=")[::2] for line in english.read("en-UK.txt").decode().splitlines()[1:]]
 
     def texts(self, language):
-        own = "".join(f"{number}={language.say(text)}\n" for number, text in self.labels())
+        own = ""
+        for number, text in self.labels():
+            bare = text.lstrip("\xa0")  # the margin of a title is not part of the phrase to translate
+            own += f"{number}={text[:len(text) - len(bare)]}{language.say(bare)}\n"
         return [(member + ".txt", f"100000={member}\n{own}".encode()) for member in LANGUAGES]
 
     def pack(self, language):

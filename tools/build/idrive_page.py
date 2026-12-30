@@ -20,6 +20,8 @@ IMAGE_LIMIT_BYTES = 900_000
 DESCRIPTION_LIMIT_BYTES = 100_000
 DESCRIPTION_LIMIT_PER_KIND = 240
 DRAWN_PER_PAGE = 60
+# iDrive draws the title of a page with a toolbar (no knob beside it) about 14 px left of the screen edge
+TOOLBAR_TITLE_MARGIN = "\xa0" * 3
 
 def build_library(args, target, sources):
     env = os.environ.copy()
@@ -71,9 +73,17 @@ def check_description(xml):
                          f"iDrive descriptions may contain at most {DESCRIPTION_LIMIT_PER_KIND} of each.")
 
 
+def toolbar_titles(description):
+    root = ET.parse(description).getroot()
+    text_ids = {model.get("id"): model.get("textId") for model in root.iter("textIdModel")}
+    return {int(text_ids[state.get("textModel")]) for state in root.iter("toolbarHmiState")}
+
+
 # the labels from text id 1 on, and the texts of the units settings when the description has them
 def write_texts(target, labels, description):
     entries = dict(enumerate(labels, 1))
+    for number in toolbar_titles(description):
+        entries[number] = TOOLBAR_TITLE_MARGIN + entries[number]
     if unit_settings.has_settings(ET.parse(description).getroot()):
         if len(labels) >= min(unit_settings.TEXTS):
             raise ValueError("labels reach the text ids of the units settings")
