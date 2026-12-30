@@ -5,7 +5,7 @@ const { sportChannels } = require('#nbt/sport-channels');
 const { PROFILES, listed } = require('#nbt/profiles');
 
 const base = sportChannels(['boost_abs', 'boost_target', 'rail_actual', 'rail_target', 'lambda_actual',
-  'lambda_target', 'charge_air', 'ambient', 'oil_sensor', 'gearbox_oil'], { '12': '', '18': '' });
+  'lambda_target', 'charge_air', 'ambient', 'oil_sensor', 'gearbox_oil', 'battery_voltage'], { '12': '', '18': '' });
 
 // what the profiles do not have, from the same table of the N55's MEVD17.2: battery voltage at its sensor, exhaust flap,
 // coolant target, oil pressure and its target in hPa; the transfer case line comes between them
@@ -70,11 +70,14 @@ function prepareFiles(settings = {}) {
     }
     return files;
   }
-  const [volts, flap, ...rest] = MORE[given['12']] ?? NONE;
+  // the profile's battery voltage ends the shared values; the N55's own lines replace it
+  const shared = files.channels.toString().trimEnd().split('\n');
+  const sensor = shared.pop();
+  const [volts, flap, ...rest] = MORE[given['12']] ?? [sensor, ...NONE.slice(1)];
   if (diesel) rest[1] = sootLine(given['12']);
   const lines = [diesel ? dieselVolts(given['12']) : volts, flap, chosen.drive_control ? DRIVE : '-', ...rest];
   return {
-    channels: Buffer.concat([files.channels, Buffer.from(lines.join('\n') + '\n')]),
+    channels: Buffer.from([...shared, ...lines].join('\n') + '\n'),
     // the page and nbt_switch read the choices and the gearbox from here
     tables: Buffer.from(JSON.stringify({ ...JSON.parse(files.tables), ...chosen, ...(diesel && { engine: 'diesel' }) }) + '\n'),
   };
