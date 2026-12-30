@@ -1,0 +1,47 @@
+# A one-off macOS test package of the Apps Manager with Cylinder balance alone. Never merge this branch.
+name: test build 160
+
+on:
+  push:
+    branches: [test/cylinder-balance-160]
+
+permissions:
+  contents: read
+
+jobs:
+  mac:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - name: 7-Zip
+        run: command -v 7zz || command -v 7z || brew install sevenzip
+      # no car file of Cylinder balance has changed since 1.5.0
+      - name: The car files of release 1.5.0
+        run: |
+          npm ci
+          sh manager/tools/payload_from_release.sh 1.5.0
+          find build/payload -mindepth 1 -maxdepth 1 -type d ! -name cylinder-balance ! -name identify -exec rm -rf {} +
+          node manager/tools/verify_payload.js "$(git rev-parse HEAD)"
+      - name: Build
+        run: npx electron-builder --mac dmg --arm64 --publish never
+      - name: Start it once
+        run: |
+          "build/installer/mac-arm64/myNBT Apps Manager.app/Contents/MacOS/myNBT Apps Manager" --remote-debugging-port=9377 &
+          for i in $(seq 30); do
+            sleep 2
+            if curl -s http://127.0.0.1:9377/json | grep "myNBT Apps Manager"; then exit 0; fi
+          done
+          echo "The program did not open its window." >&2
+          exit 1
+      - uses: actions/upload-artifact@v5
+        with:
+          name: cylinder-balance-test-mac-arm64
+          path: build/installer/*.dmg
+          if-no-files-found: error

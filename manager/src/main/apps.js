@@ -69,7 +69,7 @@ function readApp(root, id) {
 
 function discoverApps(root) {
   const apps = new Map(readdirSync(join(root, 'apps'), { withFileTypes: true })
-    .filter(entry => entry.isDirectory() && /^[a-z0-9-]+$/.test(entry.name))
+    .filter(entry => entry.isDirectory() && entry.name === 'cylinder-balance') // test build of issue 160 only
     .map(({ name: id }) => [id, readApp(root, id)])
     .filter(([, app]) => app)
     // app.json's order; apps without one follow by folder name
