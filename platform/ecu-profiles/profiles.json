@@ -6701,7 +6701,7 @@
     },
     "roughness_2": {
      "ecu": "12",
-     "did": "4A32",
+     "did": "4A35",
      "bytes": 2,
      "signed": true,
      "mul": 0.00710545,
@@ -6712,7 +6712,7 @@
     },
     "roughness_3": {
      "ecu": "12",
-     "did": "4A34",
+     "did": "4A32",
      "bytes": 2,
      "signed": true,
      "mul": 0.00710545,
@@ -6723,7 +6723,7 @@
     },
     "roughness_4": {
      "ecu": "12",
-     "did": "4A35",
+     "did": "4A34",
      "bytes": 2,
      "signed": true,
      "mul": 0.00710545,
@@ -6756,7 +6756,7 @@
     },
     "roughness_7": {
      "ecu": "13",
-     "did": "4A34",
+     "did": "4A35",
      "bytes": 2,
      "signed": true,
      "mul": 0.00710545,
@@ -6767,7 +6767,7 @@
     },
     "roughness_8": {
      "ecu": "13",
-     "did": "4A35",
+     "did": "4A34",
      "bytes": 2,
      "signed": true,
      "mul": 0.00710545,
