@@ -11,7 +11,9 @@ const base = sportChannels(['boost_abs', 'boost_target', 'rail_actual', 'rail_ta
 // coolant target, oil pressure and its target in hPa; the transfer case line comes between them
 const N55 = ['12 586A 2 0.00025 1 6 0', '12 4A65 1 1 1 0 0', '12 4310 2 0.01 1 0 1', '12 586F 2 1 1 0 1',
   '12 5862 2 1 1 0 0'];
-const MORE = { MEVD172Y: N55 };
+// S63TU (F10 M5): battery voltage (586A) and coolant target (4310) verified on 0F1A10; no analog oil pressure sensor
+const S63TU = ['12 586A 2 0.00025 1 6 0', '-', '12 4310 2 0.01 1 0 1', '-', '-'];
+const MORE = { MEVD172Y: N55, S63TU_R0: S63TU };
 const NONE = N55.map(() => '-');
 // only a diesel's table has soot; a diesel's page shows it where a petrol's shows the oil pressure
 const isDiesel = table => Boolean(PROFILES[table]?.values.soot);
