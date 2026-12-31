@@ -95,6 +95,8 @@ These files are from myNBT-iD4-Apps by Kamil Bugla (Kammelleon) and its further 
 - the MHD app (`apps/mhd/`), its preview (`docs/images/mhd.png`) and the code behind it: `platform/control-page/` and
   `platform/engine-control/`
 - `platform/unit-tunnel/` (asking any control unit one question through the head unit's tunnel)
+- the Trip Cost app (`apps/trip-cost/`) by engjellavdiu (https://github.com/engjellavdiu) and its preview
+  (`docs/images/trip-cost.png`)
 - the My BMW app (`apps/my-dash/`) by Elektrik1 (https://github.com/Elektrik1) and its preview
   (`docs/images/my-dash.png`, `docs/images/my-dash-*.png`)
 - the code every page app shares: `platform/idrive/` (iDrive framework declarations, startup guard, page log)

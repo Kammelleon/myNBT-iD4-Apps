@@ -39,6 +39,7 @@ the iDrive controller like any stock page and filled with live data from the car
 | [**Performance**](#performance) | **Vehicle information > Performance** | N55 RPM, speed, torque, coolant and oil | CDS; oil from the engine's own sensor where its control unit has one |
 | [**Acceleration Timer**](#acceleration-timer) | **Vehicle information > Acceleration** | 0–100, 100–200 and 80–120 km/h times with last and best results | Road speed from CDS |
 | [**Trip and Fuel**](../apps/trip-and-fuel/README.md) | **Vehicle information > Trip and Fuel** | Consumption, range, tank, trip averages, odometer, temperatures and battery charge | CDS |
+| [**Trip Cost**](../apps/trip-cost/README.md) | **Vehicle information > Trip Cost** | What the fuel of the trip costs in euros, now, on average, per hour and to fill the tank | CDS and the trip computer |
 | [**G-Force**](../apps/g-force/README.md) | **Vehicle information > G-Force** | Lateral and longitudinal g with peaks, throttle, steering and brake | CDS |
 | [**xDrive**](../apps/xdrive/README.md) | **Vehicle information > xDrive** | Switches xDrive on and off while the car stands in P, or with a manual gearbox on its parking brake, and shows the driven axles | DSC and transfer case diagnostic data over MOST |
 | [**My BMW**](../apps/my-dash/README.md) | **Vehicle information > My BMW** | Boost, rail pressure, lambda, temperatures, fuel and battery on one page, for petrol and diesel | Engine and gearbox control unit data over MOST |
