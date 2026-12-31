@@ -9,7 +9,7 @@
 using namespace xdrive;
 using sport_page::XDrive;
 
-void sport_page::reportXDrive(const xdrive::Readings&) {}
+void sport_page::reportXDrive(const xdrive::Readings&, const char*) {}
 void sport_page::reportSwitch(const char*, const char*) {}
 const char* const sport_page::switch_program = "nbt_xdrive";
 
@@ -30,7 +30,7 @@ static void expect(XDrive& page, uint64_t ms, const char* headline, const char* 
     assert(page.tick(0) == (function == On) && page.tick(1) == (function == Off));
 }
 
-static void identify(XDrive& page, uint64_t at, unsigned dsc = 0x0F1BD0) {
+static inline void identify(XDrive& page, uint64_t at, unsigned dsc = 0x0F1BD0) {
     assert(page.wantedDids(at) == identities);
     page.didReply(Function, 1, at + 1);
     page.didReply(Dsc, dsc, at + 2);

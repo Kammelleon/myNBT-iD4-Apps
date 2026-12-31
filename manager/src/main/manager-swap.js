@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // put a downloaded Manager in the place of the running one. Windows keeps the exe of a running portable app locked,
-// so the new version starts from its download and replaces the old file after the old program has closed
+// so on every system the new version starts from its download and replaces the old one after that has closed
 const { execFile, spawn } = require('node:child_process');
 const { createReadStream } = require('node:fs');
 const { createHash } = require('node:crypto');
@@ -30,7 +30,7 @@ async function holds(path, sha256) {
 }
 
 // an unfinished copy next to the Manager is of no use to anyone
-const dropIncoming = exe => fs.rm(incoming(exe), { force: true }).catch(() => {});
+const dropIncoming = exe => fs.rm(incoming(exe), { recursive: true, force: true }).catch(() => {});
 
 // without it a power loss soon after the update could leave an empty file
 async function flush(path) {
@@ -49,7 +49,7 @@ async function checkWritable(exe) {
 }
 
 // cwd: without it the new program would keep the old one's temporary folder in use
-function launch(file, exe) {
+function launch(file, exe, platform = process.platform) {
   const child = spawn(file, process.argv.slice(1), { cwd: dirname(exe), detached: true, stdio: 'ignore',
     env: { ...process.env, [REPLACES]: exe } });
   const ended = new Promise((_, reject) => {
@@ -58,7 +58,12 @@ function launch(file, exe) {
   });
   child.unref();
   return { ended, stop: () => new Promise(resolve => {
-    execFile('taskkill', ['/PID', String(child.pid), '/T', '/F'], () => resolve());
+    if (platform === 'win32') return execFile('taskkill', ['/PID', String(child.pid), '/T', '/F'], () => resolve());
+    // detached: it leads its own process group
+    try {
+      process.kill(-child.pid, 'SIGKILL');
+    } catch { /* already gone */ }
+    resolve();
   }) };
 }
 
@@ -70,18 +75,26 @@ async function seen(path, limit) {
   throw new Error('it did not answer');
 }
 
-// resolves once the new version runs; until then nothing the old one needs is touched
-async function startNew({ exe, file, sha256, folder, start = launch, limit = START_LIMIT }) {
+// a copy that could not be written whole or does not match the release must not take the old file's place
+async function copyFile(file, to, sha256) {
+  await fs.copyFile(file, to);
+  await flush(to);
+  if (!await holds(to, sha256)) throw new InstallError('The new version was damaged while it was copied.');
+}
+
+// resolves once the new version runs; until then nothing the old one needs is touched.
+// copy: for a Mac app, a folder whose disk image was checked before it was unpacked
+async function startNew({ exe, file, program: run = file, sha256, folder, copy = copyFile, start = launch,
+  limit = START_LIMIT }) {
   await fs.rm(marker(folder), { force: true });
   try {
-    await fs.copyFile(file, incoming(exe)).catch(error => {
+    await copy(file, incoming(exe), sha256).catch(error => {
+      if (error instanceof InstallError) throw error;
       throw new InstallError('The new version could not be copied to ' + dirname(exe) + ' (' + error.code + ').');
     });
-    await flush(incoming(exe));
-    if (!await holds(incoming(exe), sha256)) throw new InstallError('The new version was damaged while it was copied.');
     let program;
     try {
-      program = start(file, exe);
+      program = start(run, exe);
       await Promise.race([program.ended, seen(marker(folder), limit)]);
     } catch (error) {
       await program?.stop();
@@ -93,13 +106,28 @@ async function startNew({ exe, file, sha256, folder, start = launch, limit = STA
   }
 }
 
+// a folder cannot be renamed onto, so an old Mac app steps aside first and comes back if the new one does not fit
+async function replace(from, exe) {
+  if (!(await fs.stat(exe).catch(() => null))?.isDirectory()) return fs.rename(from, exe);
+  // a new name each time: a leftover that another account may not delete must not block later updates
+  // shortcut: a power loss between the two renames leaves only the renamed folders
+  const old = exe + '.mynbt-old-' + Date.now();
+  await fs.access(from);
+  await fs.rename(exe, old);
+  await fs.rename(from, exe).catch(async error => {
+    await fs.rename(old, exe);
+    throw error;
+  });
+  await fs.rm(old, { recursive: true, force: true }).catch(() => {});
+}
+
 // called by the new version: says that it runs, then takes the old one's lock and file as soon as they are free
 async function takePlace({ exe, folder, takeLock, limit = UNLOCK_LIMIT }) {
   await fs.writeFile(marker(folder), '');
   await takeLock();
   for (let waited = 0; ; waited += PAUSE) {
     try {
-      await fs.rename(incoming(exe), exe);
+      await replace(incoming(exe), exe);
       return;
     } catch (error) {
       if (error.code === 'ENOENT' || waited >= limit) {

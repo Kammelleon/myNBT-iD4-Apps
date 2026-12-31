@@ -23,16 +23,16 @@ const library = (imports = ['app_export', 'core_export']) => Buffer.concat([elf(
 
 const styles = {
   classic: { image: 55001, ranges: [[55000, 55065]] },
-  basic: { image: 55012, ranges: [[55000, 55354]] },
-  gauges: { image: 55004, ranges: [[55000, 55171]] },
-  bars: { image: 55010, ranges: [[55000, 55003], [55010, 55097], [55100, 55141], [55150, 55177]] },
+  basic: { image: 55012, ranges: [[55000, 55356]] },
+  gauges: { image: 55004, ranges: [[55000, 55173]] },
+  bars: { image: 55010, ranges: [[55000, 55003], [55010, 55097], [55100, 55141], [55150, 55191]] },
   'classic-manual': { image: 55501, first: 55500, ranges: [[55500, 55565]] },
   'basic-manual': { image: 55012, first: 55500,
-    ranges: [[55001, 55012], [55037, 55167], [55199, 55211], [55229, 55351], [55500, 55503]] },
+    ranges: [[55001, 55012], [55037, 55167], [55199, 55211], [55229, 55351], [55355, 55356], [55500, 55503]] },
   'gauges-manual': { image: 55004, first: 55500,
-    ranges: [[55004, 55051], [55084, 55119], [55168, 55171], [55500, 55503]] },
+    ranges: [[55004, 55051], [55084, 55119], [55144, 55173], [55500, 55503]] },
   'bars-manual': { image: 55010, first: 55500,
-    ranges: [[55010, 55057], [55100, 55141], [55174, 55177], [55500, 55503]] },
+    ranges: [[55010, 55057], [55100, 55141], [55174, 55191], [55500, 55503]] },
 };
 
 async function setup(t, style = 'gauges') {
@@ -92,17 +92,17 @@ test('seven files in its own folder, its own reader copy and no reader launch', 
   // no table chosen: every value is off in the channels file, never a built-in table
   await install();
   assert.deepEqual((await fs.readdir(directory)).sort(), [...PAYLOAD, 'armed', 'channels'].sort());
-  assert.equal((await fs.readFile(join(directory, 'channels'))).toString(), '-\n-\n-\n');
+  assert.equal((await fs.readFile(join(directory, 'channels'))).toString(), '-\n-\n-\n-\n');
   // a chosen diesel table is written as the channels file, with '-' for what it lacks; its identity is kept alongside
   await install({ dids: { '12': 'D72N47A0', '18': '' } });
   assert.deepEqual((await fs.readdir(directory)).sort(), [...PAYLOAD, 'armed', 'channels', 'channels.sgbd'].sort());
   assert.equal((await fs.readFile(join(directory, 'channels'))).toString(),
-    '12 4843 2 0.01 1 -100 0 list\n-\n12 4517 2 0.01 1 -100 0 list\n');
+    '12 4843 2 0.01 1 -100 0 list\n-\n12 4517 2 0.01 1 -100 0 list\n12 4A98 2 0.001526 1 0 0 list\n');
   assert.equal((await fs.readFile(join(directory, 'channels.sgbd'))).toString(), '{"12":"D72N47A0","18":""}\n');
   // both units Not selected: every value off, never a built-in table, and the kept identity is cleared
   await install({ dids: { '12': '', '18': '' } });
   assert.deepEqual((await fs.readdir(directory)).sort(), [...PAYLOAD, 'armed', 'channels'].sort());
-  assert.equal((await fs.readFile(join(directory, 'channels'))).toString(), '-\n-\n-\n');
+  assert.equal((await fs.readFile(join(directory, 'channels'))).toString(), '-\n-\n-\n-\n');
   for (const name of PAYLOAD) assert.deepEqual(await fs.readFile(join(directory, name)), files[name]);
   assert.ok(unit.sent.some(c => c.startsWith("chmod 0755 '" + managedPath('nbt_sport') + ".tmp'")));
   assert.ok(unit.sent.every(c => !/--once|LD_LIBRARY_PATH|boost-sport|BoostSport/.test(c)));

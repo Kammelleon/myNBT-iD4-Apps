@@ -158,7 +158,7 @@ def looks(only):
             continue
         settings = json.loads(info.read_text(encoding="utf-8"))
         names = [entry["id"] for entry in settings.get("styles", [])]
-        yield app, names[0] if names else None, folder
+        yield app, names[0] if names else settings.get("drawn"), folder
         for name in names[1:] + [name + "-manual" for name in names if settings.get("manualGearbox")]:
             yield app, name, folder / name
 

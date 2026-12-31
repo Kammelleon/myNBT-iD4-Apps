@@ -10,7 +10,7 @@ int main() {
     const units::Car car = {1, 1, 1, 1, 1, true};
     ThermalPanel panel(units::resolve(units::metric, car).fahrenheit);
     const unsigned* ids = panel.ids;
-    assert(panel.start == 200 && panel.count == 46);
+    assert(panel.start == 200 && panel.count == 50);
     SportData data = {0, 0, 0, 96, 108, SPORT_COOLANT | SPORT_OIL};
     panel.engine(data);
     assert(ids[23] == 55093 && ids[24] == 55090 && ids[4] == 55025 && ids[5] == 55028);

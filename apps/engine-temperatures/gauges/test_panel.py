@@ -18,14 +18,15 @@ from panel_preview import blades, previews
 
 PAYLOAD = ROOT / "build/engine-temperatures/page-gauges/payload"
 NAME = "Temperatures"
-FULL_ONLY = {200, *range(235, 242)}
+FULL_ONLY = {200, *range(235, 242), *range(246, 250)}
 EMPTY = {200: 55000, 201: 55002, 245: 55168}
 for first in (202, 208, 214):
     EMPTY.update({first+i: 55004+i*8 for i in range(6)})
 for first in (220, 225, 230):
     EMPTY.update({first+i: 55094 if i == 1 else 55095 for i in range(5)})
 EMPTY.update({235+i: 55052+i*8 for i in range(4)})
-for first, base, cells in ((239, 55120, 3), (242, 55144, 3)):
+EMPTY[249] = 55172
+for first, base, cells in ((239, 55120, 3), (242, 55144, 3), (246, 55144, 3)):
     EMPTY.update({first+i: base+(11 if i else 10) for i in range(cells)})
 
 
@@ -67,7 +68,7 @@ def check_blades(images, shape, base):
 
 
 def check_images(nodes, images):
-    assert set(images) == set(range(55000, 55172))
+    assert set(images) == set(range(55000, 55174))
     dial = Dial(230, sectors=6)
     check_blades(images, dial, 55004)
     check_blades(images, Band(250, 13, sectors=4), 55052)
@@ -95,7 +96,8 @@ def main():
     nodes = check_layout(images)
     check_images(nodes, images)
     shown = EMPTY | {221: 55095, 223: 55093, 224: 55090, 225: 55085, 226: 55084, 227: 55092,
-                     231: 55095, 233: 55092, 234: 55088, 239: 55128, 240: 55123, 242: 55152, 243: 55147, 245: 55170}
+                     231: 55095, 233: 55092, 234: 55088, 239: 55128, 240: 55123, 242: 55152, 243: 55147, 245: 55170,
+                     246: 55149, 247: 55147}
     for model, lit in ((202, 17), (208, 20), (214, 13)):
         blades(shown, model, 55004, 6, lit)
     blades(shown, 235, 55052, 4, 10)

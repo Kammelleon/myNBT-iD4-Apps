@@ -45,6 +45,13 @@ template<unsigned last> struct Thermal : ImageSet<200, last>, ThermalState {
     void revisit() {}
     void gearboxRate(const Sample&) {}
 
+    // what the engine asks of its electric fan, in percent; model+3 is the label, both blank in a car without it
+    void fanReading(unsigned model, unsigned glyphs, unsigned label, const Sample& percent, bool present) {
+        this->number(model, glyphs, 3, percent.value, percent.stamp != 0);
+        if (!present) at(model) = glyphs + 11;
+        at(model+3) = label + !present;
+    }
+
     // whole degrees in the shown unit; the thresholds and bars stay in Celsius
     int shown(int celsius) const { return fahrenheit ? units::fahrenheit(celsius) : celsius; }
 

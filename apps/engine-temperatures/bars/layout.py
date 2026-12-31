@@ -2,7 +2,9 @@
 # installed temperature images and their positions on the two screens
 from pathlib import Path
 
-from art import AIR, BARS, HIGHER, backdrop, states, units
+from art import AIR, BARS, HIGHER, backdrop, fan_label, states, units
+from PIL import Image
+
 from slanted import LIGHT, MARGIN, RED, cell, numerals
 from sport_panel import Panel as SportPanel
 import split_screen
@@ -28,6 +30,12 @@ class Panel(SportPanel):
         self.digits(233, 55150, 930-cell(80), 104, -cell(80))
         self.band(AIR, 236, 55058, 752, 126)
 
+    def fan(self, model, baseline):
+        self.add(55178, numerals(38))
+        self.add(55190, [fan_label(), Image.new("RGBA", (252, 30))])
+        self.place(model+3, 55190, 752, baseline-22)
+        self.digits(model, 55178, 975-cell(38), baseline, -cell(38))
+
     # a manual car has charge air on the third bar
     def generate(self, target):
         first = 55500 if self.manual else 55000
@@ -51,4 +59,5 @@ class Panel(SportPanel):
         self.place(220, 55174, 764, 268 - (HIGHER if self.manual else 0))
         if not self.manual:
             self.charge_air()
+        self.fan(233 if self.manual else 241, 100 if self.manual else 205)
         return self.save(target)

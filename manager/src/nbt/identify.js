@@ -10,6 +10,8 @@ const REMOTE = '/fs/ram3/ecu-identify';
 const LIBRARIES = 'LD_LIBRARY_PATH=/opt/sys/lib:/lib:/usr/lib ';
 // the channel order of platform/ecu-identify/files.cpp
 const UNITS = ['12', '18', '19', '29', '1C'];
+// a manual gearbox: the status of a car without this control unit, and the choice for it among the gearbox tables
+const [GEARBOX, MANUAL] = ['18', 'manual'];
 const EMPTY = Buffer.alloc(0);
 // only a timeout or a missing downstream reply allows a fresh reader to continue after a failure
 const LOCKED = 7;
@@ -48,17 +50,18 @@ function describe(ecu, reading) {
 
 function summary(unit) {
   if (unit.status === 'none') return unit.unit + ': no answer';
+  if (unit.status === MANUAL) return unit.unit + ': manual, no control unit answers';
   if (unit.status === 'refused') return unit.unit + ': answered with a refusal to the F150 read';
   if (unit.status === 'skipped') return unit.unit + ': not read';
   if (unit.status === 'unknown') return unit.unit + ': unlisted index ' + unit.index + ' (known by address only)';
   return unit.unit + ': ' + unit.name + (unit.engine ? ' (' + unit.engine + ')' : '') + ', index ' + unit.index;
 }
 
-// one line that adds up to all five units
+// one line that adds up to all five units; a manual gearbox counts as no answer
 function tally(units) {
   const count = status => units.filter(unit => unit.status === status).length;
   return 'Detection finished: known ' + count('known') + ', unknown ' + count('unknown') + ', refused ' +
-    count('refused') + ', no answer ' + count('none') + ', not read ' + count('skipped') + '.';
+    count('refused') + ', no answer ' + (count('none') + count(MANUAL)) + ', not read ' + count('skipped') + '.';
 }
 
 // why the reader's answer for one unit stops the scan, or nothing when the scan goes on
@@ -95,6 +98,16 @@ async function askSilentAgain(run, units, log) {
   }
 }
 
+// every automatic has a gearbox control unit: silent three times while the engine and DSC answer means a manual
+async function nameManual(run, units, log) {
+  const [engine, gearbox, , dsc] = units;
+  if (gearbox.status !== 'none' || engine.status === 'none' || dsc.status === 'none') return;
+  const { stopped, unit } = await readUnit(run, UNITS.indexOf(GEARBOX), log);
+  if (stopped) return log(stopped);
+  units[1] = unit.status === 'none' ? { ...unit, status: MANUAL } : unit;
+  log(summary(units[1]) + ' (asked three times)');
+}
+
 // the units read before a stop stay in the list; the ones after it are marked as not read
 async function scan(run, log) {
   const units = [];
@@ -110,6 +123,7 @@ async function scan(run, log) {
     units.push(unit);
   }
   await askSilentAgain(run, units, log);
+  await nameManual(run, units, log);
   log(tally(units));
   return { units };
 }
@@ -134,4 +148,4 @@ async function identify(session, binary, log) {
   }
 }
 
-module.exports = { UNITS, describe, detectedTables, identify, parseRecord, summary };
+module.exports = { GEARBOX, MANUAL, UNITS, describe, detectedTables, identify, parseRecord, summary };

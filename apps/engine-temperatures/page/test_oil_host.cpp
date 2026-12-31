@@ -7,8 +7,8 @@ const sport_page::Files sport_page::files = SPORT_PAGE_FILES(".", "lib.so", "wan
                                                               "temperatures.log", "reader.log", "TEST");
 using namespace sport_page;
 
-static const char petrol[] = "12 580F 1 0.75 1 -48 0\n18 DA12 2 1 1 -48 1\n12 4425 2 0.1 1 0 1\n";
-static const char diesel[] = "12 4843 2 0.01 1 -100 0 list\n18 DA12 2 1 1 -48 1\n12 4517 2 0.01 1 -100 0 list\n";
+static const char petrol[] = "12 580F 1 0.75 1 -48 0\n18 DA12 2 1 1 -48 1\n12 4425 2 0.1 1 0 1\n-\n";
+static const char diesel[] = "12 4843 2 0.01 1 -100 0 list\n18 DA12 2 1 1 -48 1\n12 4517 2 0.01 1 -100 0 list\n-\n";
 
 struct View : Temperatures {
     unsigned ids[max_images];
@@ -51,7 +51,7 @@ static void sensor() {
 
 // an answer of zero, a refusal and a table without the sensor leave iDrive's value
 static void none() {
-    View silent(petrol), refused(petrol), without("12 580F 1 0.75 1 -48 0\n18 DA12 2 1 1 -48 1\n-\n");
+    View silent(petrol), refused(petrol), without("12 580F 1 0.75 1 -48 0\n18 DA12 2 1 1 -48 1\n-\n-\n");
     assert(silent.oil(1000) == -1);
     silent.didReply(TempChannels::oil, 0, 1500);
     assert(silent.oil(1500) == -1 && silent.oil(4999) == -1 && silent.oil(5000) == 108);

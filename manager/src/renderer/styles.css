@@ -111,9 +111,18 @@ form > .primary { margin-top: 4px; }
 .connection-state[data-state="error"] { color: var(--bad); }
 .connection-state[data-state="error"]::before { background: var(--bad); }
 
+/* a bar slides from the laptop to the car while the Manager talks to it */
+.cable { display: none; align-items: center; gap: 8px; margin: -4px 0 14px; color: var(--muted); }
+.connection-state[data-state="working"] + .cable { display: flex; }
+.cable svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; }
+.cable span { flex: 1; height: 4px; border-radius: 2px; overflow: hidden; background: var(--line); }
+.cable span::after { content: ""; display: block; width: 35%; height: 100%; background: var(--accent); animation: cable 1.2s ease-in-out infinite; }
+@keyframes cable { from { transform: translateX(-100%); } to { transform: translateX(290%); } }
+
 #intro { display: grid; gap: 16px; padding-top: 8px; }
 #intro-title { display: flex; align-items: center; }
 #intro-title .version { align-self: center; margin-top: 4px; }
+#intro-title .version + .version { margin-left: 4px; }
 #intro-title .logo { width: 44px; height: 44px; margin-right: 12px; }
 #intro .lead { max-width: 720px; }
 .lead { color: var(--muted); }
@@ -465,6 +474,18 @@ button[data-tip] { position: relative; }
 .app-list h2 { margin-bottom: 12px; font-size: 15px; }
 .app-list h2:has(.hint) { position: relative; display: flex; align-items: center; gap: 6px; }
 .app-list h2 .hint::after { top: 24px; width: 260px; }
+.list-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.list-heading h2 { margin: 0; }
+.app-card { position: relative; }
+.app-card.pickable::before { content: ""; position: absolute; top: 10px; left: 10px; width: 24px; height: 24px;
+  border: 2px solid var(--text); border-radius: 6px; background: var(--page); color: var(--on-text); font: 700 17px/24px sans-serif;
+  text-align: center; }
+.app-card[aria-pressed="true"] { outline: 3px solid var(--info); }
+.app-card.pickable[aria-pressed="true"]::before { content: "\2713"; background: var(--info); border-color: var(--info); }
+.app-card[aria-pressed]:disabled { opacity: 0.45; }
+.select-bar { position: sticky; bottom: -32px; z-index: 5; display: flex; align-items: center; gap: 8px;
+  padding: 12px; background: var(--card); border-top: 1px solid var(--line); }
+.select-bar strong { margin-right: auto; }
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; }
 .app-card {
   display: grid;

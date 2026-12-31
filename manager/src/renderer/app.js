@@ -25,6 +25,10 @@ let connected = false;
 let consent = false;
 let busy = false;
 let progress;
+// Update all and the check after Connect: what is under way, or how it ended
+let report = null;
+// the apps ticked to install or uninstall together; null while not selecting
+let picked = null;
 // a passing status over the one the connection screen derives: work under way, or a lost connection
 let passing = null;
 // the login refused for a changed key, while its notice is up
@@ -54,8 +58,22 @@ function summary(state, app) {
   // install writes armed last, so a folder without it is an install or uninstall that did not finish
   if (!state.flags?.armed) return 'Incomplete';
   if (state.flags?.idle) return 'Not started';
-  return app && releases.state(app, state.version) === 'older' ? 'Update available' : 'Installed';
+  // a newer Manager brings newer apps, so their updates show only once it runs
+  return app && !window.managerUpdate.newer() && (updates.has(app.id) || releases.state(app, state.version) === 'older') ?
+    'Update available' : 'Installed';
 }
+
+const installable = app => summary(states.get(app.id), app) === 'Not installed' &&
+  (!app.releases || Boolean(releases.chosen(app)));
+
+// what has an Uninstall button on its own page
+const removable = app => {
+  const state = states.get(app.id);
+  return Boolean(state?.installed && !state.error && !state.restartRequired);
+};
+const selectable = app => installable(app) || removable(app);
+
+const pending = () => apps.filter(app => ['Update available', 'Older package'].includes(summary(states.get(app.id), app)));
 
 function render() {
   window.managerUpdate.show(busy);
@@ -65,15 +83,20 @@ function render() {
   for (const card of document.querySelectorAll('.app-card')) {
     const app = apps.find(({ id }) => id === card.dataset.id);
     const status = summary(states.get(app.id), app);
-    styles.setPicture(card.querySelector('img'), styles.tile(app, variantOf(app, chosenSettings(app))));
+    styles.setPicture(card.querySelector('img'), styles.tile(withPreview(app), variantOf(app, chosenSettings(app))));
     const label = card.querySelector('.app-status');
     // every tile would say Not connected, so the status appears only with a head unit
     label.textContent = connected ? status : '';
     label.dataset.tone = ['Installed', 'Update available'].includes(status) ? 'good' :
       ['Restart required', 'Repair required', 'Turned off', 'Incomplete', 'Not started'].includes(status) ? 'bad' : '';
-    card.disabled = busy;
+    card.disabled = busy || Boolean(picked) && !selectable(app);
+    card.classList.toggle('pickable', Boolean(picked) && selectable(app));
+    if (picked) card.setAttribute('aria-pressed', String(picked.has(app.id)));
+    else card.removeAttribute('aria-pressed');
   }
+  showSelect();
   renderConnection();
+  showUpdateAll();
   byId('restart').hidden = byId('download-logs').hidden = byId('detect').hidden = !connected;
   if (!connected) window.controlUnits.clear();
   for (const input of byId('settings-fields').querySelectorAll('select')) input.disabled = busy;
@@ -84,8 +107,9 @@ function render() {
   byId('restart').disabled = byId('download-logs').disabled = byId('detect').disabled = busy;
   byId('app').hidden = !descriptor;
   if (descriptor) {
+    hidePetrolOnly(descriptor);
     const variant = variantOf(descriptor, chosenSettings(descriptor));
-    styles.show(descriptor, connected ? state : undefined, { busy, choose: chooseLook, variant });
+    styles.show(withPreview(descriptor), connected ? state : undefined, { busy, choose: chooseLook, variant });
     languages.show(descriptor, connected ? state : undefined, { busy, choose: chooseLook });
     byId('settings').hidden = !descriptor.settingsFields && byId('languages').hidden;
   }
@@ -139,9 +163,8 @@ function render() {
   if (descriptor.releases && !releases.chosen(descriptor)) byId('install').disabled = update.disabled = true;
 }
 
-// an update that was found belongs to the style and the language it was looked for
+// an answer of Check for updates was about the look from before
 function chooseLook() {
-  updates.delete(selected);
   if (checked) message();
   render();
 }
@@ -326,9 +349,11 @@ function select(app) {
 
 function showProgress({ step, copied, part, total: files }) {
   // a late step event must not redraw the list after the operation has finished
+  const descriptor = apps.find(({ id }) => id === selected);
+  // Update all runs from the home screen and has a bar of its own
   if (!busy) return;
   progress = step;
-  const descriptor = apps.find(({ id }) => id === selected);
+  if (!descriptor) return;
   const total = Math.max(files ?? descriptor.fileCount ?? 0, copied ?? 0);
   const steps = running === 'install' && descriptor.releases ? [...STEPS.download, ...STEPS.install] : STEPS[running];
   const active = steps.findIndex(([id]) => id === step);
@@ -363,6 +388,7 @@ function appendLog(text) {
 async function operate(operation, slot, version) {
   if (busy) return;
   busy = true;
+  report = null;
   const replace = operation === 'replace';
   if (replace) operation = 'install';
   progress = null;
@@ -433,6 +459,165 @@ async function operate(operation, slot, version) {
     render();
   }
 }
+
+// an update keeps what the head unit has, not what was picked in the window and never installed
+function asOnUnit(app) {
+  const state = states.get(app.id);
+  const detected = window.controlUnits.suggestions?.[app.id]?.settings;
+  return { id: app.id, version: releases.newest(app), slot: slots.target(app, state),
+    settings: app.settingsFields && { dids: window.updateAll.keptSettings(app.settingsFields, state.dids, detected) },
+    style: app.styles && (state.style ?? app.styles[0].id), language: state.language ?? 'en' };
+}
+
+function showUpdateAll() {
+  const manager = window.managerUpdate;
+  // an Update all under way goes on, also when the newer Manager is heard of only now
+  const held = manager.newer() && !report;
+  window.updateAll.show(report, { connected, held, offer: !manager.open(), count: held ? 0 : pending().length,
+    disabled: busy || !consent });
+}
+
+async function eachApp(list, title, run) {
+  busy = true;
+  const result = await window.updateAll.inTurn(list, run, {
+    going: () => connected,
+    before: (app, index) => {
+      report = { title: title + ' ' + (index + 1) + ' of ' + list.length, text: app.name, part: index / list.length };
+      render();
+    },
+  });
+  busy = false;
+  return result;
+}
+
+async function checkAll() {
+  await window.managerUpdate.answered;
+  if (busy || !connected || window.managerUpdate.newer()) return;
+  const installed = apps.filter(app => !app.releases && summary(states.get(app.id), app) === 'Installed');
+  const { failed } = await eachApp(installed, 'Checking for updates:', async app => {
+    const { current } = await api.operate({ ...asOnUnit(app), operation: 'check-update' });
+    if (!current) updates.add(app.id);
+  });
+  report = connected && failed.length ? { title: 'Could not check ' + window.updateAll.many(failed.length),
+    text: failed.map(({ app, error }) => app.name + ': ' + error.message).join(' ') } : null;
+  render();
+}
+
+// what Install on the app's own page would send
+function asShown(app) {
+  const state = states.get(app.id);
+  return { id: app.id, version: releases.chosen(app), slot: slots.target(app, state),
+    settings: app.settingsFields && { dids: chosenSettings(app) }, style: styles.chosen(app, state),
+    language: languages.chosen(app, state) };
+}
+
+async function installOne(app, args) {
+  try {
+    const result = await api.operate({ ...args, operation: 'install' });
+    updates.delete(app.id);
+    editedSettings.delete(app.id);
+    styles.installed(app);
+    updateState(app, { ...(result ?? { installed: true, flags: { armed: true } }), ...args.settings,
+      style: args.style, language: args.language });
+    if (app.releases) await refreshReleases(app, false);
+  } catch (error) {
+    // a copy that stopped half way has to show as what it is now
+    try {
+      updateState(app, await api.operate({ id: app.id, operation: 'status' }));
+    } catch {
+      updateState(app, { error: error.message });
+    }
+    throw error;
+  }
+}
+
+async function uninstallOne(app) {
+  try {
+    const result = await api.operate({ id: app.id, operation: 'uninstall' });
+    updates.delete(app.id);
+    updateState(app, result ?? { installed: false, flags: {} });
+  } catch (error) {
+    // an app can refuse to go: what the head unit has now decides what it shows
+    try {
+      updateState(app, await api.operate({ id: app.id, operation: 'status' }));
+    } catch { /* the error of the uninstall says more */ }
+    throw error;
+  }
+}
+
+const installEach = (list, doing, did, args) => changeEach(list, doing, did, app => installOne(app, args(app)));
+
+async function changeEach(list, doing, did, run) {
+  if (busy || !connected || !consent) return;
+  message();
+  const { done, failed } = await eachApp(list, doing, run);
+  const { many } = window.updateAll;
+  const title = [done.length && many(done.length) + ' ' + did, failed.length && many(failed.length) + ' failed'];
+  // a removal finishes only when the Manager connects again after the restart
+  const next = done.some(app => states.get(app.id)?.restartRequired) ?
+    'Restart the NBT and reconnect to finish removal.' : 'Restart the head unit.';
+  const text = [done.length && next,
+    ...failed.map(({ app, error }) => app.name + ': ' + error.message)];
+  report = connected ? { title: title.filter(Boolean).join(', '), text: text.filter(Boolean).join(' ') } : null;
+  render();
+}
+
+byId('update-all-start').addEventListener('click', () => {
+  if (!window.managerUpdate.newer()) return installEach(pending(), 'Updating', 'updated', asOnUnit);
+  window.managerUpdate.offerAgain();
+  render();
+});
+
+function showSelect() {
+  const free = apps.filter(selectable);
+  if (!connected) picked = null;
+  byId('select-apps').hidden = !connected || !(picked || free.length);
+  byId('select-apps').textContent = picked ? 'Cancel' : 'Select apps';
+  byId('select-apps').disabled = busy || !consent;
+  byId('select-bar').hidden = !picked;
+  if (!picked) return;
+  const ticked = free.filter(app => picked.has(app.id));
+  const [adding, removing] = [ticked.filter(installable).length, ticked.filter(removable).length];
+  byId('select-count').textContent = window.updateAll.many(ticked.length) + ' selected';
+  byId('select-all').disabled = busy || ticked.length === free.length;
+  byId('select-install').disabled = busy || !adding;
+  byId('select-install').textContent = adding ? 'Install ' + adding : 'Install';
+  byId('select-remove').hidden = !removing;
+  byId('select-remove').disabled = busy;
+  byId('select-remove').textContent = 'Uninstall ' + removing;
+}
+
+byId('select-apps').addEventListener('click', () => {
+  picked = picked ? null : new Set();
+  render();
+});
+
+byId('select-all').addEventListener('click', () => {
+  picked = new Set(apps.filter(selectable).map(app => app.id));
+  render();
+});
+
+byId('select-install').addEventListener('click', () => {
+  const list = apps.filter(app => picked.has(app.id) && installable(app));
+  picked = null;
+  // the progress shows above the list
+  byId('intro').parentElement.scrollTo(0, 0);
+  installEach(list, 'Installing', 'installed', asShown);
+});
+
+byId('select-remove').addEventListener('click', async () => {
+  const list = apps.filter(app => picked.has(app.id) && removable(app));
+  byId('remove-title').textContent = 'Uninstall ' + window.updateAll.many(list.length) + '?';
+  byId('remove-list').replaceChildren(...list.map(app => {
+    const item = document.createElement('li');
+    item.textContent = app.name + (states.get(app.id).slots ? ' (both slots)' : '');
+    return item;
+  }));
+  if (!await confirmed('remove') || !connected) return;
+  picked = null;
+  byId('intro').parentElement.scrollTo(0, 0);
+  changeEach(list, 'Uninstalling', 'uninstalled', uninstallOne);
+});
 
 async function refreshReleases(app, refresh = true, asked = false) {
   releases.checking(app, refresh);
@@ -522,6 +707,7 @@ function endSession() {
   connected = false;
   states.clear();
   updates.clear();
+  report = null;
   editedSettings.clear();
   window.headUnitOptions.clear();
   connection.sessionEnded();
@@ -604,7 +790,9 @@ async function login() {
     render();
   }
   // a failed detection never counts as a failed connection
-  if (connected) runDetect();
+  if (!connected) return;
+  await runDetect();
+  await checkAll();
 }
 
 function confirmed(name) {
@@ -797,7 +985,7 @@ for (const action of actions) {
 api.onProgress(showProgress);
 api.onLog(appendLog);
 api.onDisconnect(() => {
-  for (const name of ['slot', 'uninstall', 'restart', 'ssh-restore']) {
+  for (const name of ['slot', 'uninstall', 'remove', 'restart', 'ssh-restore']) {
     if (byId(name + '-confirm').open) byId(name + '-cancel').click();
   }
   endSession();
@@ -809,6 +997,29 @@ api.onDisconnect(() => {
 const ENGINE_TIP = 'These apps read data straight from the engine control unit, which differs between engines. ' +
   'They work only with the one named here.';
 
+
+// the preview words of the chosen options; the choices a diesel does not have neither show nor count
+function chosenWords(app) {
+  const values = chosenSettings(app);
+  const word = ({ key, options }) => options.find(option => option.value === values[key])?.preview;
+  const diesel = app.settingsFields.some(field => word(field) === 'diesel');
+  return app.settingsFields.filter(field => !(diesel && field.petrolOnly)).map(word).filter(Boolean);
+}
+
+// an app with previews has its own picture for every combination of choices
+function withPreview(app) {
+  return app.previews ? { ...app, image: app.previews[chosenWords(app).join('+')] ?? app.image } : app;
+}
+
+// a diesel has no use for what only a petrol engine has
+function hidePetrolOnly(app) {
+  if (!app.settingsFields) return;
+  const diesel = chosenWords(app).includes('diesel');
+  for (const { key } of app.settingsFields.filter(field => field.petrolOnly)) {
+    const input = byId('settings-fields').querySelector('select[name="' + key + '"]');
+    if (input) input.parentElement.hidden = diesel;
+  }
+}
 
 function savedSettings(app) {
   const saved = states.get(app.id)?.dids ?? {};
@@ -976,12 +1187,16 @@ api.initialize().then(async settings => {
     const status = document.createElement('span');
     status.className = 'app-status badge';
     card.append(image, name, about, status);
-    card.addEventListener('click', () => select(app));
+    card.addEventListener('click', () => {
+      if (!picked) return select(app);
+      if (!picked.delete(app.id)) picked.add(app.id);
+      render();
+    });
     (app.engine ? engineList(engineLabel(app)) : picker).append(card);
   }
   render();
   for (const app of apps.filter(entry => entry.releases)) refreshReleases(app);
-  window.managerUpdate.start(settings.version, on => { busy = on; render(); });
+  window.managerUpdate.start(settings.version, on => { busy = on; render(); }, render);
   if (!consent) {
     await window.disclaimer.askOnce(byId('disclaimer'), checks => api.consent({ checks }));
     consent = true;

@@ -68,7 +68,7 @@ Status run(Transport& tunnel, bool& started) {
             if (want && (resumed || trimmed || updated) && !publish(samples)) return kLocal;
         }
         if (!want && now_ms - wanted_ms >= kIdleMs) return kOk;
-        // between reads the next one is due in about 250 ms, so the demand is looked at every 50 ms
+        // between reads the next one is due in up to 250 ms, so the demand is looked at every 50 ms
         const long long idle = want && started ? tunnel.idleMs() : 0;
         usleep(!want ? 25000 : idle > 50 ? 50000 : idle > 10 ? useconds_t(idle * 1000) : 10000);
     }

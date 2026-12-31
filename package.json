@@ -1,7 +1,7 @@
 {
   "name": "mynbt-apps-manager",
   "productName": "myNBT Apps Manager",
-  "version": "1.4.1",
+  "version": "1.5.0",
   "private": true,
   "license": "GPL-3.0-only",
   "author": "Kamil Bugla (Kammelleon)",
@@ -49,6 +49,9 @@
       "category": "public.app-category.utilities",
       "identity": "-",
       "hardenedRuntime": false,
+      "extendInfo": {
+        "NSLocalNetworkUsageDescription": "The Manager connects to your car's head unit over the ENET cable."
+      },
       "artifactName": "myNBT-Apps-Manager-${version}-macos-${arch}.${ext}"
     },
     "files": [
@@ -111,7 +114,9 @@
       "docs/images/cylinder-balance.png",
       "docs/images/oil-pressure.png",
       "docs/images/oil-pressure-bars.png",
-      "docs/images/oil-pressure-classic.png"
+      "docs/images/oil-pressure-classic.png",
+      "docs/images/my-dash.png",
+      "docs/images/my-dash-*.png"
     ],
     "extraResources": [
       { "from": "build/payload", "to": "payload" },

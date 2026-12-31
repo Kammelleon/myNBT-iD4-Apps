@@ -38,6 +38,20 @@ test('the diagnostic connector receives the selected local address', async () =>
   client.close();
 });
 
+test('an unreachable gateway points to the Local Network permission on macOS only', async () => {
+  const failure = (platform, code) => {
+    const socket = new EventEmitter();
+    queueMicrotask(() => socket.emit('error', Object.assign(new Error('connect ' + code), { code })));
+    return connect('169.254.7.118', { platform, connect: () => socket }).catch(error => error.message);
+  };
+  const usual = code => 'No ENET connection to 169.254.7.118:6801 (connect ' + code + ').';
+  assert.equal(await failure('darwin', 'EHOSTUNREACH'),
+    'macOS may block the connection to 169.254.7.118:6801 (connect EHOSTUNREACH).');
+  assert.equal(await failure('darwin', 'ECONNREFUSED'), usual('ECONNREFUSED'));
+  assert.equal(await failure('win32', 'EHOSTUNREACH'), usual('EHOSTUNREACH'));
+  assert.equal(await failure('linux', 'EHOSTUNREACH'), usual('EHOSTUNREACH'));
+});
+
 test('state, unlock and restore bind the diagnostic socket to the adapter that heard the gateway', async t => {
   t.mock.method(net, 'connect', () => assert.fail('unexpected network connection'));
   const ip = '169.254.7.118';

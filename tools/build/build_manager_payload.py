@@ -65,7 +65,7 @@ def main():
     shutil.rmtree(REPOSITORY / "build" / "payload", ignore_errors=True)
     stage_boost(args.hmi_libs)
     for app in ("boost-sport", "acceleration-timer", "trip-and-fuel", "g-force", "engine-temperatures",
-                "tuning-health", "particulate-filter", "xdrive", "mhd", "battery", "cylinder-balance",
+                "tuning-health", "particulate-filter", "xdrive", "my-dash", "mhd", "battery", "cylinder-balance",
                 "oil-pressure"):
         stage_sport(app, args.hmi_libs)
     stage_identify()

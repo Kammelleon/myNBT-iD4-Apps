@@ -10,7 +10,7 @@ Page::Page(bmw::IDispatcher& dispatcher, const char* name, const bmw::Bundle& pa
     : PluginApp(dispatcher, bmw::BasicString<char>(name), params, config),
       tick_(*this, &Page::tick), rescue_(*this, &Page::rescue), proof_(*this, &Page::prove),
       registration_(*this, &Page::subscribe), wakeup_(wake, this), proof_clock_(startupDue, this),
-      registration_clock_(startupDue, this), notice_(*this, log), come_back_(*this, home, 9000 + home, log),
+      registration_clock_(startupDue, this), notice_(*this, log), come_back_(*this, home, log),
       created_(page_runtime::now_ms()), permission_(created_), reader_(created_), asked_(), left_(0), focused_(0),
       last_focused_(0), timer_(0), queued_(0), live_(0), proof_posts_(0), registration_posts_(0), proof_done_(false),
       closing_(false), subscribed_(false), pending_(false), visit_(0), lists_(0), drawing_(false), again_(false),

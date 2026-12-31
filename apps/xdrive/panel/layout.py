@@ -5,7 +5,7 @@ import xml.etree.ElementTree as ET
 
 from PIL import Image
 
-from driveline import SIZE, lights
+from driveline import CARS, SIZE, lights
 import popups
 import split_screen
 from sport_panel import Panel as SportPanel
@@ -79,7 +79,8 @@ class Panel(SportPanel):
             split_screen.position(props, 21, full[1] + 8, split[1] + 8)
 
     def generate(self, target):
-        self.add(55000, lights())
+        for index, car in enumerate(CARS):
+            self.add(55000 + 3 * index, lights(car))
         # the render first so the light lies over it
         self.native(240, RENDER, CAR)
         self.place(200, 55000, *CAR[0])

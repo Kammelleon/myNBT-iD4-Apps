@@ -12,6 +12,9 @@ struct Button {
     const char* label;
     const char* accepted;  // shown once the engine unit has taken it
     int picture;           // the picture from then on, -1 to leave it
+    // for a setting that engine_control::app.active can read, else null: its label and the status while it is active
+    const char* marked;
+    const char* is_active;
 };
 
 // what one icon shows; a page with a single tab has none
@@ -29,6 +32,10 @@ struct Look {
     const char* hint;          // before the first press
     const char* wrong_engine;
     const char* refused;       // the engine unit does not know the request
+    // null in an app without a setting that can be read
+    const char* reading;
+    const char* no_choice;     // the engine unit has only one setting
+    const char* kept;          // it took the request and still has another setting
 };
 }
 #endif

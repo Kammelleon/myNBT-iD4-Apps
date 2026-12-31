@@ -15,7 +15,8 @@ async function status(nbt, log = console.log) {
   }
   if (!manifest) flags.armed = false;
   const language = installed ? await nbt.readLanguage() : null;
-  return { installed, flags, proven: installed && flags.armed && flags.proven && !flags.disabled,
+  const dids = installed ? await nbt.readChoices() : null;
+  return { installed, flags, proven: installed && flags.armed && flags.proven && !flags.disabled, ...(dids && { dids }),
     ...(language && { language }) };
 }
 

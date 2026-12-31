@@ -14,8 +14,8 @@ extern volatile int cancelled;
 
 class Operation {
 public:
-    // until_ms: the last moment the write may leave
-    Operation(Tunnel& tunnel, bool on, uint64_t until_ms);
+    // until_ms: the last moment the write may leave; manual: the car has no gearbox control unit
+    Operation(Tunnel& tunnel, bool on, uint64_t until_ms, bool manual);
     // done, already, unconfirmed, refused-XX, blocked-<reason>, cancelled, late, unsupported, no-answer
     std::string run();
     // for the log only: torque, service state and actuator
@@ -33,6 +33,7 @@ private:
     Tunnel& tunnel_;
     const bool on_;
     const uint64_t until_ms_;
+    const bool manual_;
     bool hybrid_;
 };
 }

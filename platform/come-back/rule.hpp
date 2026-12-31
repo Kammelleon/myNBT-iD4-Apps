@@ -10,10 +10,12 @@ class Rule {
 public:
     enum { reverse_gear = 2, parking_on = 1 };
     // the picture and the gear do not come at the same time; iDrive has the first chance to give the page back
-    enum { together_ms = 2000, settle_ms = 700, patience_ms = 5000, longest_ms = 600000 };
+    enum { together_ms = 2000, settle_ms = 700, retry_ms = 2000, patience_ms = 5000, longest_ms = 600000 };
+    // iDrive may still be busy with the picture at the first request
+    enum { requests = 2 };
 
-    Rule() : focused_(false), visible_(false), reverse_(false), parking_(false), waiting_(false), lost_(0), began_(0),
-             ended_(0), beside_(0) {}
+    Rule() : focused_(false), visible_(false), reverse_(false), parking_(false), waiting_(false),
+             lost_(0), began_(0), ended_(0), beside_(0), asked_(0) {}
 
     void focus(bool on, uint64_t now) {
         // a page that got the focus back is done with this parking: the next loss is the driver's own
@@ -35,10 +37,11 @@ public:
     void gear(int value, uint64_t now) { signal(reverse_, value == reverse_gear, now); }
     void parking(int value, uint64_t now) { signal(parking_, value == parking_on, now); }
 
-    // true once: the picture is gone and iDrive shows the page beside its menu, where the driver would have to press
+    // the picture is gone and iDrive shows the page beside its menu, where the driver would have to press
     bool due(uint64_t now) {
-        if (!pending(now) || !beside_ || now - beside_ < settle_ms) return false;
-        waiting_ = false;
+        if (!pending(now) || !beside_ || now - beside_ < (asked_ ? retry_ms : settle_ms)) return false;
+        beside_ = now;
+        if (++asked_ == requests) waiting_ = false;
         return true;
     }
 
@@ -57,6 +60,7 @@ private:
         if (!before && active()) {
             began_ = now;
             ended_ = 0;
+            asked_ = 0;
             join(now);
         }
         if (before && !active()) ended_ = now;
@@ -76,6 +80,7 @@ private:
 
     bool focused_, visible_, reverse_, parking_, waiting_;
     uint64_t lost_, began_, ended_, beside_;
+    unsigned asked_;
 };
 
 }

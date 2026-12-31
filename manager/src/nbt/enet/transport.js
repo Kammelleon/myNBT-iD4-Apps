@@ -11,7 +11,8 @@ const PENDING_LIMIT = 30000;  // total ms allowed while an ECU keeps answering 7
 
 class LinkError extends InstallError {}  // the link itself is gone, distinct from a silent ECU
 
-function connect(ip, { timeout = 6000, connect: connector = net.connect, localAddress } = {}) {
+function connect(ip, { timeout = 6000, connect: connector = net.connect, localAddress,
+  platform = process.platform } = {}) {
   return new Promise((resolve, reject) => {
     // bind to the adapter that reached the gateway, so every request stays on that one link
     const socket = connector({ host: ip, port: DIAG_PORT, ...(localAddress ? { localAddress } : {}) });
@@ -46,7 +47,10 @@ function connect(ip, { timeout = 6000, connect: connector = net.connect, localAd
       clearTimeout(guard);
       dead = dead || new LinkError('ENET link lost (' + error.message + ').');
       fail(dead);
-      reject(new InstallError('No ENET connection to ' + ip + ':' + DIAG_PORT + ' (' + error.message + ').'));
+      // the gateway has just answered over UDP, which macOS allows without its Local Network permission
+      const blocked = platform === 'darwin' && error.code === 'EHOSTUNREACH';
+      reject(new InstallError((blocked ? 'macOS may block the connection to ' : 'No ENET connection to ') + ip + ':' +
+        DIAG_PORT + ' (' + error.message + ').'));
     });
     socket.on('close', () => {
       dead = dead || new LinkError('The gateway closed the ENET connection.');

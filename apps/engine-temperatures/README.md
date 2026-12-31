@@ -19,6 +19,11 @@ Metric shows °C and imperial shows °F.
 | Gearbox oil | ECU 0x18, DID DA12, signed big-endian word − 48; double-clutch gearbox: DID DE30, signed word at byte 24 | −40 to 180 | 40–160 | 121 |
 | Charge air | ECU 0x12, DID 580F, byte × 0.75 − 48 (N55; a diesel gives the reading after the intercooler, an N63 before the TU the one before the throttle of bank 1) | −40 to 143 | 0–90 | 65 |
 
+Every style also shows **FAN** on the full screen: how strongly the engine control unit drives its electric fan, 0 to
+100 %. It is what the engine asks for, not a measured speed, so a fan that is broken still shows a value. Every engine table
+has it (587F in the MEVD17.2, 4A79 in the Siemens units, 4A98 in the diesels). A car that refuses it shows nothing there.
+Beside the split screen there is no room for it.
+
 Choose the style in Apps Manager when installing the page. **Basic** is the default. It shows segmented bars
 and a status beside each main temperature. On the full screen, WARM AFTER times the warm-up from the first
 warming pair of coolant and oil readings: it counts up while the engine warms and holds the total once both
@@ -49,10 +54,10 @@ Charge air takes the place of gearbox oil as a full-size reading:
 
 | Style | Charge air | The rest |
 |---|---|---|
-| Basic | third bar, 0–90 °C | WARM AFTER and ENGINE share the right side; beside the split screen both stand below |
-| M Gauges | third dial, 0–90 °C | ENGINE alone on the right, or centred below |
-| M Bars | third bar, 0–90 °C, also beside the split screen | ENGINE alone on the right |
-| Classic | third gauge, 0–100 °C or 40–200 °F | Engine centred below, or as the fourth row |
+| Basic | third bar, 0–90 °C | WARM AFTER, FAN and ENGINE share the right side; beside the split screen WARM AFTER and ENGINE stand below |
+| M Gauges | third dial, 0–90 °C | ENGINE and FAN on the right; ENGINE alone centred below |
+| M Bars | third bar, 0–90 °C, also beside the split screen | ENGINE and FAN on the right |
+| Classic | third gauge, 0–100 °C or 40–200 °F | Engine and Fan below; Engine alone as the fourth row |
 
 This page never asks for DA12 and does not change its layout in the car. To change the version, choose the other gearbox
 and install again. **Check for updates** compares with the version for the gearbox that was installed.

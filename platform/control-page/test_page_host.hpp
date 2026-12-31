@@ -15,12 +15,12 @@ static const Command commands[] = {
     {"auto", 0, 3, 3, {0x2F, 2, 0}, false, 0, 0},
 };
 static const unsigned engines[] = {0x0F1910};
-const engine_control::App engine_control::app = {"TEST", "lock", "outcome.test", commands, 3, engines, 1, 0};
-static const Button maps[] = {{"map", "Map 1", "Map taken.", -1}};
-static const Button flap[] = {{"open", "Open", "Open.", 1}, {"auto", "Automatic", "Auto.", 0}};
+const engine_control::App engine_control::app = {"TEST", "lock", "outcome.test", commands, 3, engines, 1, 0, 0};
+static const Button maps[] = {{"map", "Map 1", "Map taken.", -1, 0, 0}};
+static const Button flap[] = {{"open", "Open", "Open.", 1, 0, 0}, {"auto", "Automatic", "Auto.", 0, 0, 0}};
 static const Tab tabs[] = {{"Map", maps, 1}, {"Flap", flap, 2}};
 enum { first_row, second_row, map_icon, flap_icon };
-const Look control_page::look = {tabs, 2, 55000, "/program", "Hint", "Wrong engine", "Not in this tune"};
+const Look control_page::look = {tabs, 2, 55000, "/program", "Hint", "Wrong engine", "Not in this tune", 0, 0, 0};
 void control_page::report(const char*, const char*) {}
 
 static unsigned picture, frame[2], focus;

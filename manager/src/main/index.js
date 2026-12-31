@@ -5,6 +5,7 @@ const { dirname, join } = require('node:path');
 const { setTimeout: delay } = require('node:timers/promises');
 const { registerHandlers } = require('./ipc');
 const { REPLACES } = require('./manager-swap');
+const { ownInstall } = require('./own-install');
 const { sessionLog } = require('./session-log');
 const { ManagerUpdater } = require('./updater');
 const { openWindow } = require('./window');
@@ -33,11 +34,12 @@ async function takeLock() {
   app.exit(0);
 }
 
-// only the portable exe can replace itself; a copy run from source or unpacked has no updates
+// a copy run from source has no updates
 function updater() {
-  const own = process.env.PORTABLE_EXECUTABLE_FILE;
-  if (!app.isPackaged || !own) return null;
-  return new ManagerUpdater({ version: app.getVersion(), exe: replaced || own, replaces: Boolean(replaced),
+  const kind = app.isPackaged && ownInstall({ platform: process.platform, arch: process.arch, env: process.env,
+    execPath: app.getPath('exe') });
+  if (!kind) return null;
+  return new ManagerUpdater({ version: app.getVersion(), kind, exe: replaced || kind.path, replaces: Boolean(replaced),
     folder: join(app.getPath('userData'), 'update'), fetch: (url, options) => net.fetch(url, options), takeLock });
 }
 

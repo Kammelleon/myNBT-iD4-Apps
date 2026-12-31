@@ -15,6 +15,7 @@ FONTS = {
     "sofia": (ROOT / "platform/sport-page/panel/fonts/SofiaSansCondensed.ttf", 1.03, {"Medium": 560, "Bold": 780}),
     "noto-sc": (ROOT / "local/fonts/NotoSansSC.ttf", .95, {"Medium": 500, "Bold": 700}),
     "noto-jp": (ROOT / "local/fonts/NotoSansJP.ttf", .95, {"Medium": 500, "Bold": 700}),
+    "noto-kr": (ROOT / "local/fonts/NotoSansKR.ttf", .95, {"Medium": 500, "Bold": 700}),
 }
 UNCHANGED = frozenset(form for text in json.loads((FOLDER / "unchanged.json").read_text(encoding="utf-8"))
                       for form in (text, text.upper()))

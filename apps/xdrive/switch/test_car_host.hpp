@@ -3,6 +3,8 @@
 #ifndef APPS_XDRIVE_SWITCH_TEST_CAR_HOST_HPP
 #define APPS_XDRIVE_SWITCH_TEST_CAR_HOST_HPP
 #include "apps/xdrive/switch/operation.hpp"
+#include "platform/idrive/page_runtime.hpp"
+#include <assert.h>
 #include <string.h>
 #include <unistd.h>
 
@@ -103,5 +105,32 @@ bool DsiClient::sendRequest(uint32_t id, const std::vector<uint8_t>& p) {
     }
     return true;
 }
+}
+
+using page_runtime::now_ms;
+
+// true when every question was answered, so that nothing can come late
+static bool run(const char* expected, bool on, unsigned writes, unsigned time_ms = 5000, bool manual = false) {
+    Tunnel* tunnel = new Tunnel("TEST");
+    assert(tunnel->open(now_ms() + 4000));
+    Operation operation(*tunnel, on, now_ms() + time_ms, manual);
+    const std::string outcome = operation.run();
+    // a way lost while sending is noticed by either thread, and nothing has left in both cases
+    const bool lost = lose_route && !car.writes && (outcome == "no-link" || outcome == "unconfirmed");
+    if ((outcome != expected && !lost) || car.writes != writes) {
+        printf("expected %s, found %s after %u writes\n", expected, outcome.c_str(), car.writes);
+        assert(false);
+    }
+    cancelled = 0;
+    return !tunnel->quietFrom();
+}
+
+static void park(uint8_t function, uint8_t request) {
+    car = Car();
+    car.function = function;
+    car.request = request;
+    car.off_request = 0xE8;
+    car.gear = 1;
+    car.dsc = 0x0F1BD0;
 }
 #endif

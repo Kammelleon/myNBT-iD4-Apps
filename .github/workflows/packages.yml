@@ -24,7 +24,7 @@ jobs:
       matrix:
         include:
           - { system: linux, runner: ubuntu-latest }
-          - { system: mac, runner: macos-latest }
+          - { system: mac, runner: macos-15-intel }
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
     env:
@@ -52,7 +52,7 @@ jobs:
         run: |
           case ${{ matrix.system }} in
             linux) set -- xvfb-run -a build/installer/linux-unpacked/mynbt-apps-manager --no-sandbox ;;
-            mac) set -- "build/installer/mac-arm64/myNBT Apps Manager.app/Contents/MacOS/myNBT Apps Manager" ;;
+            mac) set -- "build/installer/mac/myNBT Apps Manager.app/Contents/MacOS/myNBT Apps Manager" ;;
           esac
           "$@" --remote-debugging-port=9377 &
           for i in $(seq 30); do
@@ -70,8 +70,10 @@ jobs:
             build/installer/*.dmg
           if-no-files-found: error
 
+  # one system that fails or gets no runner must not hold back the other's files
   publish:
     needs: package
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}
@@ -86,8 +88,9 @@ jobs:
         run: |
           gh release download "$TAG" --pattern SHA256SUMS.txt --dir sums
           cd packages
-          # a second run replaces the lines of the first
-          grep -v -e '-linux-' -e '-macos-' ../sums/SHA256SUMS.txt > ../sums/all || true
+          # a second run replaces the lines of the files it uploads again
+          printf '  %s\n' * > ../sums/names
+          grep -v -F -f ../sums/names ../sums/SHA256SUMS.txt > ../sums/all || true
           sha256sum * >> ../sums/all
           mv ../sums/all SHA256SUMS.txt
           gh release upload "$TAG" * --clobber

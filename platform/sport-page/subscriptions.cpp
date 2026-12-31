@@ -103,6 +103,7 @@ bool Page::receive(void* object, const bmw::BasicString<unsigned short>& value) 
     } else if (accept && route.index >= builtins) {
         route.received_ms = now;
         p.screen_.deliver(route.index - builtins, complete ? text : 0, now);
+        p.checkTask();
         if (complete && route.feed.log_text && !route.logged) {
             char message[159];
             snprintf(message, sizeof message, "CDS %s %.120s", route.feed.property, text);

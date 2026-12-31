@@ -2,7 +2,9 @@
 # installed images and positions for Temperatures
 from pathlib import Path
 
-from art import HIGHER, LOWER, ROWS, STATES, backdrop, caption, names, split_backdrop, symbols
+from art import HIGHER, LOWER, ROWS, STATES, backdrop, caption, fan_label, names, split_backdrop, symbols
+from PIL import Image
+
 from draw import RED, WHITE, drawn_width, glyphs, track
 from sport_panel import Panel as SportPanel
 
@@ -38,6 +40,13 @@ def clock(panel, model, y):
     digits(panel, model, 55199, 983, y, 22, 5)
 
 
+# the fan's percent in the digits of the clock; its label is an image of its own, blank in a car without the value
+def fan(panel, model, baseline):
+    panel.add(55355, [fan_label(), Image.new("RGBA", (257, 24))])
+    digits(panel, model, 55199, 983, baseline-42, 22)
+    panel.place(model+3, 55355, 763, baseline-20)
+
+
 def trend(panel):
     panel.add(55212, symbols("0123456789− +.", 10, 19))
     panel.add(55226, (caption(t, WHITE) for t in ("°C/MIN", "")))
@@ -63,7 +72,7 @@ def fahrenheit(panel):
     panel.add(55354, [caption("°F/MIN", WHITE)])
 
 
-# the warm-up time and the oil trend have no room beside the split screen
+# the warm-up time, the oil trend and the fan have no room beside the split screen
 def automatic(panel):
     panel.add(55000, [backdrop()])
     panel.place(200, 55000, 0, 0)
@@ -76,6 +85,7 @@ def automatic(panel):
     panel.place(220, 55041, 763, 288)
     clock(panel, 221, 31)
     trend(panel)
+    fan(panel, 236, 129)
     panel.add(55228, [split_backdrop()])
     beside_split_screen(panel, 232, 55228)
     panel.move(range(216, 219), -748, 171)
@@ -83,7 +93,7 @@ def automatic(panel):
     fahrenheit(panel)
 
 
-# only the warm-up time and the engine stand beside the rows
+# only the warm-up time, the fan and the engine stand beside the rows
 def manual(panel):
     units = "°C", "°F"
     panel.add(55500, [*(backdrop(u, True) for u in units), *(split_backdrop(u, True) for u in units)])
@@ -91,6 +101,7 @@ def manual(panel):
     rows(panel)
     panel.place(216, 55041, 763, 288-HIGHER)
     clock(panel, 217, 31+LOWER)
+    fan(panel, 226, 188)
     beside_split_screen(panel, 222, 55502)
     panel.move([216], -330, 28+HIGHER)
     panel.move(range(217, 222), -745, 287-LOWER)

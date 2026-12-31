@@ -20,6 +20,7 @@ EMPTY = {200: 55000, 201: 55002, 220: 55174}
 for first in (221, 225, 229):
     EMPTY.update(zip(range(first, first+4), (55110, 55111, 55111, 55136)))
 EMPTY.update({233: 55160, 234: 55161, 235: 55161})
+EMPTY.update({241: 55188, 242: 55189, 243: 55189, 244: 55190})
 BANDS = ((202, 55010, 6, 17), (208, 55010, 6, 20), (214, 55010, 6, 13), (236, 55058, 5, 13))
 for first, base, count, _ in BANDS:
     EMPTY.update({first+i: base+8*i for i in range(count)})
@@ -74,7 +75,8 @@ def main():
     check_bar(images, BARS[0], 55010)
     check_bar(images, AIR, 55058)
     shown = EMPTY | {220: 55176, 221: 55109, 222: 55106, 224: 55137, 225: 55101, 226: 55100, 227: 55108,
-                     228: 55138, 229: 55108, 230: 55104, 232: 55137, 233: 55158, 234: 55153}
+                     228: 55138, 229: 55108, 230: 55104, 232: 55137, 233: 55158, 234: 55153,
+                     241: 55183, 242: 55181}
     for model, base, count, lit in BANDS:
         for i in range(count):
             shown[model+i] = base+8*i+min(max(lit-6*i, 0), 7)

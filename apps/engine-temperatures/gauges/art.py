@@ -51,3 +51,10 @@ def symbol(text, width, size, color=WHITE):
     image = Image.new("RGBA", (width, size))
     write(image, text, 2, size-4, size, color, "Bold")
     return flat(image)
+
+
+def fan_label():
+    image = Image.new("RGBA", (252, 30))
+    caption(image, "FAN", 8, 22, 22)
+    write(image, "%", 227, 22, 24)
+    return flat(image)

@@ -17,11 +17,14 @@ const Command commands[] = {
     {"cooling-normal", 0, 3, 3, {0x2F, 0x03, 0x00}, false, 0, 0},
     {"cooling-maximum", 0, 3, 3, {0x2F, 0x03, 0x01}, false, 500, 0},
 };
+// The two bytes that MHD's own app reads for its map switch: the highest map and the active one, both from 0. Recorded
+// on an N55 with four maps; without a MultiMap both are 0. Other software may keep them elsewhere.
+const engine_control::Active active_map = {0x0F1910, 0x801FFA40, "MHD2", 0x8FE8004B, 0x8FE80045, 0, 4};
 // N55 with either wastegate, S55
 const unsigned engines[] = {0x0F13F0, 0x0F1910, 0x0F1EA0};
 }
 
 const engine_control::App engine_control::app = {
     "NBTPROJ_MHD", RAM3_MHD_LOCK, RAM3_MHD_OUTCOME, commands, sizeof commands / sizeof commands[0],
-    engines, sizeof engines / sizeof engines[0], 0
+    engines, sizeof engines / sizeof engines[0], 0, &active_map
 };

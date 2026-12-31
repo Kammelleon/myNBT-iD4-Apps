@@ -200,3 +200,17 @@ test('the lock keeps a second Manager out, and the restart command says when nbt
   await manager.shell(`rm -r ${lock}`);
   assert.equal((await manager.shell(`(${RESET_COMMAND}); echo $?`)).trim(), '127');
 });
+
+// Update all: the check of every installed app after Connect, then one install after the other in the same session
+test('several apps are checked and updated one after the other', async () => {
+  const several = pages.slice(0, 3);
+  const settings = id => ENGINE[id] && { settings: { dids: ENGINE[id] } };
+  for (const [id, app] of several) {
+    await manager.operate(id, 'install', settings(id));
+    await manager.shell(`echo old > '${app.remote({}).paths.managedPath(app.remote({}).paths.LIBRARY)}'`);
+  }
+  await manager.connect();
+  for (const [id] of several) assert.deepEqual(await manager.operate(id, 'check-update'), { current: false });
+  for (const [id] of several) await manager.operate(id, 'install', settings(id));
+  for (const [id] of several) assert.deepEqual(await manager.operate(id, 'check-update'), { current: true });
+});

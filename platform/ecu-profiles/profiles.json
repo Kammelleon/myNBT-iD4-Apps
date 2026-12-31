@@ -124,6 +124,16 @@
      "unit": "c",
      "source": "Oz_tempf"
     },
+    "fan": {
+     "did": "4A98",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.001526,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "%",
+     "source": "Fan_rPs"
+    },
     "regen_mode": {
      "did": "467E",
      "bytes": 4,
@@ -529,6 +539,16 @@
      "add": -100.0,
      "unit": "c",
      "source": "Oz_tempf"
+    },
+    "fan": {
+     "did": "4A98",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.001526,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "%",
+     "source": "Fan_rPs"
     },
     "regen_mode": {
      "did": "467E",
@@ -936,6 +956,16 @@
      "unit": "c",
      "source": "Oz_tempf"
     },
+    "fan": {
+     "did": "4A98",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.001526,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "%",
+     "source": "Fan_rPs"
+    },
     "regen_mode": {
      "did": "467E",
      "bytes": 4,
@@ -1341,6 +1371,16 @@
      "add": -100.0,
      "unit": "c",
      "source": "Oz_tempf"
+    },
+    "fan": {
+     "did": "4A98",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.001526,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "%",
+     "source": "Fan_rPs"
     },
     "regen_mode": {
      "did": "467E",
@@ -1748,6 +1788,16 @@
      "unit": "c",
      "source": "Oz_tempf"
     },
+    "fan": {
+     "did": "4A98",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.001526,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "%",
+     "source": "Fan_rPs"
+    },
     "regen_mode": {
      "did": "467E",
      "bytes": 4,
@@ -2153,6 +2203,16 @@
      "add": -100.0,
      "unit": "c",
      "source": "Oz_tempf"
+    },
+    "fan": {
+     "did": "4A98",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.0015259,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "%",
+     "source": "Fan_rPs"
     },
     "regen_mode": {
      "did": "467E",
@@ -2578,6 +2638,16 @@
      "unit": "c",
      "source": "oztempsmpf_w"
     },
+    "fan": {
+     "did": "587F",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.01220703,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "%",
+     "source": "Fan1_r"
+    },
     "battery_voltage": {
      "did": "402B",
      "at": 2,
@@ -2785,6 +2855,16 @@
      "add": 0.0,
      "unit": "c",
      "source": "oztempsmpf_w"
+    },
+    "fan": {
+     "did": "587F",
+     "bytes": 1,
+     "signed": false,
+     "mul": 100.0,
+     "div": 256.0,
+     "add": 0.0,
+     "unit": "%",
+     "source": "taml"
     },
     "battery_voltage": {
      "did": "402B",
@@ -3139,6 +3219,16 @@
      "unit": "c",
      "source": "oztemp_w"
     },
+    "fan": {
+     "did": "587F",
+     "bytes": 1,
+     "signed": false,
+     "mul": 0.390625,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "%",
+     "source": "taml"
+    },
     "battery_voltage": {
      "did": "402B",
      "at": 2,
@@ -3427,6 +3517,16 @@
      "unit": "c",
      "source": "oztempsmpf_w"
     },
+    "fan": {
+     "did": "587F",
+     "bytes": 1,
+     "signed": false,
+     "mul": 0.390625,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "%",
+     "source": "taml"
+    },
     "battery_voltage": {
      "did": "402B",
      "at": 2,
@@ -3695,6 +3795,16 @@
      "unit": "c",
      "source": "oztempsmpf_w"
     },
+    "fan": {
+     "did": "587F",
+     "bytes": 1,
+     "signed": false,
+     "mul": 0.390625,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "%",
+     "source": "taml"
+    },
     "battery_voltage": {
      "did": "402B",
      "at": 2,
@@ -3962,6 +4072,16 @@
      "add": 0.0,
      "unit": "c",
      "source": "oztempsmpf_w"
+    },
+    "fan": {
+     "did": "587F",
+     "bytes": 1,
+     "signed": false,
+     "mul": 0.390625,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "%",
+     "source": "taml"
     },
     "battery_voltage": {
      "did": "402B",
@@ -4240,6 +4360,16 @@
      "add": 0.0,
      "unit": "c",
      "source": "OZ_TEMPAKT"
+    },
+    "fan": {
+     "did": "4A79",
+     "bytes": 1,
+     "signed": false,
+     "mul": 0.390625,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "%",
+     "source": "ECFPWM[0]"
     },
     "battery_voltage": {
      "did": "402B",
@@ -4529,6 +4659,16 @@
      "unit": "c",
      "source": "OZ_TEMPAKT"
     },
+    "fan": {
+     "did": "4A79",
+     "bytes": 1,
+     "signed": false,
+     "mul": 0.390625,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "%",
+     "source": "ECFPWM[0]"
+    },
     "battery_voltage": {
      "did": "402B",
      "at": 2,
@@ -4796,6 +4936,16 @@
      "add": 0.0,
      "unit": "c",
      "source": "OZ_TEMPAKT"
+    },
+    "fan": {
+     "did": "4A79",
+     "bytes": 1,
+     "signed": false,
+     "mul": 0.390625,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "%",
+     "source": "ECFPWM[0]"
     },
     "battery_voltage": {
      "did": "402B",
@@ -5075,6 +5225,16 @@
      "unit": "c",
      "source": "OZ_TEMPAKT"
     },
+    "fan": {
+     "did": "4A79",
+     "bytes": 1,
+     "signed": false,
+     "mul": 0.390625,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "%",
+     "source": "ECFPWM[0]"
+    },
     "battery_voltage": {
      "did": "402B",
      "at": 2,
@@ -5242,6 +5402,16 @@
      "add": 0.0,
      "unit": "c",
      "source": "OZ_TEMPAKT"
+    },
+    "fan": {
+     "did": "4A79",
+     "bytes": 1,
+     "signed": false,
+     "mul": 0.390625,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "%",
+     "source": "ECFPWM[0]"
     },
     "battery_voltage": {
      "did": "402B",
@@ -5520,6 +5690,16 @@
      "add": 0.0,
      "unit": "c",
      "source": "oztempsmpf_w"
+    },
+    "fan": {
+     "did": "587F",
+     "bytes": 1,
+     "signed": false,
+     "mul": 0.390625,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "%",
+     "source": "taml"
     },
     "battery_voltage": {
      "did": "402B",
@@ -5808,6 +5988,16 @@
      "add": 0.0,
      "unit": "c",
      "source": "oztempsmpf_w"
+    },
+    "fan": {
+     "did": "587F",
+     "bytes": 1,
+     "signed": false,
+     "mul": 0.390625,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "%",
+     "source": "taml"
     },
     "battery_voltage": {
      "did": "402B",
@@ -6107,6 +6297,16 @@
      "unit": "c",
      "source": "oztempsmpf_w"
     },
+    "fan": {
+     "did": "587F",
+     "bytes": 1,
+     "signed": false,
+     "mul": 0.390625,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "%",
+     "source": "taml"
+    },
     "battery_voltage": {
      "did": "402B",
      "at": 2,
@@ -6394,6 +6594,16 @@
      "add": 0.0,
      "unit": "c",
      "source": "oztempsmpf_w"
+    },
+    "fan": {
+     "did": "587F",
+     "bytes": 1,
+     "signed": false,
+     "mul": 0.390625,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "%",
+     "source": "taml"
     },
     "battery_voltage": {
      "did": "402B",

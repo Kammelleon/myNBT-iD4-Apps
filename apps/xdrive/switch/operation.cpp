@@ -19,8 +19,8 @@ uint64_t write_until_ms;
 bool mayWrite() { return !cancelled && now_ms() < write_until_ms; }
 }
 
-Operation::Operation(Tunnel& tunnel, bool on, uint64_t until_ms) : tunnel_(tunnel), on_(on), until_ms_(until_ms),
-                                                                   hybrid_(false) {}
+Operation::Operation(Tunnel& tunnel, bool on, uint64_t until_ms, bool manual)
+    : tunnel_(tunnel), on_(on), until_ms_(until_ms), manual_(manual), hybrid_(false) {}
 
 Answer Operation::ask(const Question& question, uint64_t until_ms, Permit permit) {
     const uint64_t from = now_ms();
@@ -43,10 +43,10 @@ std::string Operation::recognise() {
     const unsigned dsc = softwareIndex(read(Question::data(stability, software)));
     // the way back to all-wheel drive goes through DSC alone, also when the transfer case is silent
     const unsigned lmv = on_ ? 0 : softwareIndex(read(Question::data(transfer_case, software)));
-    const unsigned egs = softwareIndex(read(Question::data(gearbox, software)));
+    const unsigned egs = manual_ ? 0 : softwareIndex(read(Question::data(gearbox, software)));
     if (!givenUp().empty()) return givenUp();
-    if (!dsc || !egs || (!on_ && !lmv)) return "no-answer";
-    if (!fits(dsc, lmv, egs, on_)) return "unsupported";
+    if (!dsc || (!egs && !manual_) || (!lmv && !on_)) return "no-answer";
+    if (!fits(dsc, lmv, egs, on_ || manual_)) return "unsupported";
     hybrid_ = plugIn(egs);
     if (!hybrid_) return "";
     const unsigned eme = softwareIndex(read(Question::data(high_voltage, software)));
@@ -63,7 +63,8 @@ Findings Operation::find() {
     if (!on_) f.service = read(Question::data(transfer_case, service_id));
     if (hybrid_) f.drive_ready = read(Question::data(high_voltage, ready_id));
     else f.rpm = read(Question::live(rpm_pid));
-    f.park = read(Question::data(gearbox, selector_id));
+    f.manual = manual_;
+    if (!manual_) f.park = read(Question::data(gearbox, selector_id));
     f.speed = read(Question::live(speed_pid));
     return f;
 }

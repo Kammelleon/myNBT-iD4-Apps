@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// nbt_xdrive on|off|check <until_ms> <id>: change the transfer case function once or only read for the log
+// nbt_xdrive on|off|check <until_ms> <id> [manual]: change the transfer case function once or only read
 #include "apps/xdrive/home.h"
 #include "apps/xdrive/ram_files.h"
 #include "apps/xdrive/switch/check.hpp"
@@ -68,7 +68,8 @@ int finish(const char* id, const std::string& outcome) {
 
 int main(int argc, char** argv) {
     uint64_t until, id;
-    if (argc != 4 || !number(argv[2], until) || !number(argv[3], id)) return 2;
+    const bool manual = argc == 5 && !strcmp(argv[4], "manual");
+    if ((argc != 4 && !manual) || !number(argv[2], until) || !number(argv[3], id)) return 2;
     const bool on = !strcmp(argv[1], "on"), off = !strcmp(argv[1], "off");
     if (!on && !off && strcmp(argv[1], "check")) return 2;
     // the default action of the alarm ends the process, also when a DSI call blocks
@@ -82,7 +83,7 @@ int main(int argc, char** argv) {
     if (!tunnel.open(until < link_until ? until : link_until)) _exit(finish(argv[3], "no-link"));
     int code;
     if (on || off) {
-        xdrive::Operation operation(tunnel, on, until);
+        xdrive::Operation operation(tunnel, on, until, manual);
         code = finish(argv[3], operation.run());
         operation.inspect();
     } else {

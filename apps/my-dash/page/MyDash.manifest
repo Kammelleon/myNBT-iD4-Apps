@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<plugin>
+  <name>MyDash</name>
+  <type>App</type>
+  <file>{pluginDir}/libMyDash.so</file>
+  <config>
+    <autoStart>yes</autoStart>
+    <dependencies>
+      <pluginAppConnector>
+        <type>Etch</type>
+        <id>234</id>
+        <asyncCallbacks>yes</asyncCallbacks>
+      </pluginAppConnector>
+    </dependencies>
+    <parameters>
+      <DescFile>{pluginDir}/MyDash.xml</DescFile>
+      <TextDBFile>{pluginDir}/MyDash_ALL_Texts.zip</TextDBFile>
+      <ImageDBFile>{pluginDir}/MyDash_ALL_Images.zip</ImageDBFile>
+    </parameters>
+  </config>
+</plugin>

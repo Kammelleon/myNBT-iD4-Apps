@@ -2,7 +2,9 @@
 # the temperature dials, charge air band and engine state
 from pathlib import Path
 
-from art import AIR, RING, STATES, backdrop, symbol
+from art import AIR, RING, STATES, backdrop, fan_label, symbol
+from PIL import Image
+
 from draw import WHITE
 from slanted import LIGHT, MARGIN, RED, cell, numerals
 from sport_panel import Panel as SportPanel
@@ -32,6 +34,11 @@ class Panel(SportPanel):
                     glyph = 55094 if not row and j == 1 else 55095
                     self.place(220+5*i+3*row+j, glyph, left, 200-self.images[55084].height)
 
+    def fan(self, model, baseline):
+        self.add(55172, [fan_label(), Image.new("RGBA", (252, 30))])
+        self.place(model+3, 55172, 756, baseline-22)
+        self.digits(model, 55144, 38, 975, baseline)
+
     # a manual car has charge air on the third dial, and the engine alone beside or below the dials
     def generate(self, target):
         first = 55500 if self.manual else 55000
@@ -40,7 +47,7 @@ class Panel(SportPanel):
         self.add(55004, RING.states())
         if not self.manual:
             self.add(55052, AIR.states())
-        for base, size in ((55084, 60),) if self.manual else ((55084, 60), (55120, 76), (55144, 38)):
+        for base, size in ((55084, 60), (55144, 38)) if self.manual else ((55084, 60), (55120, 76), (55144, 38)):
             self.add(base, numerals(size))
             self.add(base+12, numerals(size, RED))
         self.add(55108, numerals(60, LIGHT))
@@ -60,4 +67,5 @@ class Panel(SportPanel):
             self.sectors(235, 55052, AIR, 756, 162)
             self.digits(239, 55120, 76, 930, 140)
         self.place(engine, 55168, 762, 172 if self.manual else 270)
+        self.fan(engine + 1, 290 if self.manual else 228)
         return self.save(target)

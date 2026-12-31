@@ -28,7 +28,7 @@ test('the demo ignores a stale engine choice and saves the selected units', asyn
 });
 
 test('an app that shows nothing in metric or imperial units asks for no settings', () => {
-  for (const id of ['g-force', 'xdrive']) {
+  for (const id of ['g-force']) {
     for (const entry of [apps.get(id), demoApp(apps.get(id))]) {
       assert.equal(entry.settingsFields, undefined, id);
     }

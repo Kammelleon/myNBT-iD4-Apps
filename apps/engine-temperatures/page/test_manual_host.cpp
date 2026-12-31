@@ -22,7 +22,7 @@ int main() {
     all.loaded = true;
     for (unsigned i = 0; i < TempChannels::count; ++i) all.scales[i].present = true;
     page.useChannels(all);
-    assert(page.wantedDids(60000) == (1u << TempChannels::air | 1u << TempChannels::oil));
+    assert(page.wantedDids(60000) == (1u << TempChannels::air | 1u << TempChannels::oil | 1u << TempChannels::fan));
     page.blank(ids);
     assert(ids[0] == 55500 && ids[11] == 55011);
     puts("Temperatures for a manual gearbox passed");

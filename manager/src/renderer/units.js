@@ -9,6 +9,7 @@
 
   function line(unit) {
     if (unit.status === 'none') return [unit.unit, 'no answer'];
+    if (unit.status === 'manual') return [unit.unit, 'manual'];
     if (unit.status === 'refused') return [unit.unit, 'refused the read'];
     if (unit.status === 'skipped') return [unit.unit, 'not read'];
     if (unit.status === 'unknown') return [unit.unit, 'unlisted index ' + unit.index];

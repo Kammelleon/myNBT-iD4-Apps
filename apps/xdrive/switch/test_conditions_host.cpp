@@ -9,8 +9,7 @@ using namespace xdrive;
 typedef std::vector<uint8_t> Bytes;
 
 template<size_t size> static Answer good(const uint8_t (&bytes)[size], uint64_t at = 1000) {
-    Answer a(answered);
-    a.at_ms = at;
+    Answer a(answered); a.at_ms = at;
     a.uds.assign(bytes, bytes + size);
     return a;
 }
@@ -20,12 +19,9 @@ static Findings idling(uint8_t function, uint8_t request) {
     const uint8_t s[] = {0x62, 0x40, 4, 2, 0}, p[] = {0x62, 0xDA, 0x27, 0, 1, 0, 0, 0, 0};
     const uint8_t n[] = {0x41, 0x0C, 0x0A, 0x6C}, v[] = {0x41, 0x0D, 0};
     Findings all;
-    all.function = good(f);
-    all.request = good(r);
-    all.service = good(s);
-    all.park = good(p);
-    all.rpm = good(n);
-    all.speed = good(v, 1300);
+    all.function = good(f); all.request = good(r);
+    all.service = good(s); all.park = good(p);
+    all.rpm = good(n); all.speed = good(v, 1300);
     return all;
 }
 
@@ -105,7 +101,7 @@ static void transferCase() {
     is(NULL, true, f);
 }
 
-static void hybrid() {
+static void hybridAndManual() {
     Findings f = idling(1, 0x20);
     f.rpm = Answer();
     is("ready-unknown", false, f, true);
@@ -115,6 +111,12 @@ static void hybrid() {
     is(NULL, false, f, true);
     f.drive_ready.uds[8] = 0;
     is("not-ready", false, f, true);
+    // a manual car has no P to ask for
+    f = idling(1, 0x20);
+    f.manual = true;
+    is(NULL, false, f);
+    f.park = f.rpm = Answer();
+    is("engine-unknown", false, f);
 }
 
 static void answers() {
@@ -142,7 +144,7 @@ int main() {
     cars();
     obstacles();
     transferCase();
-    hybrid();
+    hybridAndManual();
     answers();
     puts("recognised cars, conditions and answers passed");
 }

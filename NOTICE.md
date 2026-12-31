@@ -27,7 +27,7 @@ Noncommercial License 1.0.0, so it may only be used for noncommercial purposes.
 
 A release of the Apps Manager carries the apps built from this repository as separate programs. Each is conveyed under
 the license of the files it is built from: the Apps Manager and the apps' page libraries under the GNU General Public
-License version 3 (see [myNBT-iD4-Apps parts](#mynbt-id4-apps-parts)). The programs `nbt_boost`, `nbt_sport`, `nbt_trip`, `nbt_faults` and `nbt_xdrive`
+License version 3 (see [myNBT-iD4-Apps parts](#mynbt-id4-apps-parts)). The programs `nbt_boost`, `nbt_sport`, `nbt_trip`, `nbt_faults`, `nbt_xdrive` and `nbt_switch`
 are built with a PolyForm part (see [NBT-AAD](#nbt-aad)), so a release as a whole may only be used for noncommercial purposes.
 
 The source of every release is this repository, <https://github.com/Kammelleon/myNBT-iD4-Apps>, at the tag of the release.
@@ -95,6 +95,8 @@ These files are from myNBT-iD4-Apps by Kamil Bugla (Kammelleon) and its further 
 - the MHD app (`apps/mhd/`), its preview (`docs/images/mhd.png`) and the code behind it: `platform/control-page/` and
   `platform/engine-control/`
 - `platform/unit-tunnel/` (asking any control unit one question through the head unit's tunnel)
+- the My BMW app (`apps/my-dash/`) by Elektrik1 (https://github.com/Elektrik1) and its preview
+  (`docs/images/my-dash.png`, `docs/images/my-dash-*.png`)
 - the code every page app shares: `platform/idrive/` (iDrive framework declarations, startup guard, page log)
   and `tools/build/idrive_page.py`
 - the code the Sport pages share: `platform/sport-page/` (page lifecycle, CDS plumbing, image sets, panel
@@ -136,7 +138,7 @@ of such a combination shall not include the source code for the parts of the hea
 the PolyForm Noncommercial License keep that license, so a work that contains them may only be used and conveyed for
 noncommercial purposes.
 
-The programs `nbt_boost`, `nbt_sport`, `nbt_trip`, `nbt_faults` and `nbt_xdrive` are built with the MOST and DSI client of NBT-AAD
+The programs `nbt_boost`, `nbt_sport`, `nbt_trip`, `nbt_faults`, `nbt_xdrive` and `nbt_switch` are built with the MOST and DSI client of NBT-AAD
 (`platform/most-dsi/`, see [NBT-AAD](#nbt-aad)), which is under the PolyForm Noncommercial License 1.0.0, so these
 readers may only be used and conveyed for noncommercial purposes. The page libraries
 use GPL version 3 sources. The Apps Manager carries the app files it installs as separate

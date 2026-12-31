@@ -8,7 +8,7 @@ using namespace sport_page;
 
 int main() {
     ThermalPanel panel(false);
-    assert(panel.start == 200 && panel.count == 26);
+    assert(panel.start == 200 && panel.count == 30);
     const SportData pair = {0, 0, 0, 70, 70, SPORT_COOLANT | SPORT_OIL}, ready = {0, 0, 0, 96, 108, pair.valid};
     Sample air = {66000, 38}, gearbox = {66000, 84};
     panel.engine(pair, 1000);

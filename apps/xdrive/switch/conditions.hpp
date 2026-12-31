@@ -14,8 +14,9 @@ enum { fresh_ms = 2000, idle_from_rpm = 400, idle_to_rpm = 2000 };
 struct Findings {
     uint64_t asked_ms;  // before the first question, so no measurement is older
     Answer function, request, service, drive_ready, rpm, park, speed;
+    bool manual;  // there is no P to ask for: the page watches the parking brake instead
 
-    Findings() : asked_ms(0) {}
+    Findings() : asked_ms(0), manual(false) {}
 };
 
 // DA27 holds the position on the display (P is 1, then R, N and D), the lever, which has to rest, and its P button
@@ -56,7 +57,7 @@ inline const char* transferCaseFault(const Findings& f) {
 inline const char* obstacle(bool on, bool hybrid, const Findings& f) {
     if (!f.speed.ok(3) || f.speed.byte(2) == 0xFF) return "speed-unknown";
     if (f.speed.byte(2)) return "moving";
-    if (const char* fault = selectorFault(f.park)) return fault;
+    if (const char* fault = f.manual ? NULL : selectorFault(f.park)) return fault;
     if (const char* fault = driveFault(hybrid, f)) return fault;
     const unsigned function = f.function.byte(3);
     if (!f.function.ok(4) || function > 1) return "function-unknown";

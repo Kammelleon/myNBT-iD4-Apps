@@ -15,6 +15,19 @@ public:
     Request() : look_(0) { clear(); }
     explicit Request(const Look& look) : look_(&look) { clear(); }
 
+    // reads which setting is active and sends nothing
+    void look(uint64_t now) {
+        if (busy()) return;
+        chosen_ = 0;
+        begin(now);
+    }
+    bool looking() const { return busy() && !chosen_; }
+    bool isActive(const Button& button) const {
+        return active_ >= 0 && active_ == engine_control::settingOf(engine_control::find(button.command, 0));
+    }
+    // there is nothing to choose between
+    bool single(const Button& button) const { return button.marked && active_ == none; }
+
     bool busy() const { return start_ || running_; }
     const char* message() const { return busy() && (!told_ || (release_ && !over_)) ? "Sending..." : message_; }
     int picture() const { return picture_; }
@@ -32,13 +45,9 @@ public:
             cancelled_ = true;
             return "released";
         }
+        if (single(button)) return "no choice";
         chosen_ = &button;
-        start_ = true;
-        told_ = over_ = cancelled_ = false;
-        release_ = 0;
-        message_ = "";
-        snprintf(id_, sizeof id_, "%llu", static_cast<unsigned long long>(now));
-        launches(now);
+        begin(now);
         return "accepted";
     }
 
@@ -52,7 +61,7 @@ public:
         start_ = false;
         running_ = true;
         args_[0] = look_->program;
-        args_[1] = chosen_->command;
+        args_[1] = chosen_ ? chosen_->command : "look";
         args_[2] = until_;
         args_[3] = id_;
         args_[4] = 0;
@@ -80,16 +89,24 @@ public:
         if (!left && !told_) strcpy(outcome_, ran ? "unconfirmed" : cancelled_ ? "cancelled" : "busy");
         if (held() && !strcmp(outcome_, "done")) strcpy(outcome_, "unreleased");
         tell();
-        running_ = start_ = cancelled_ = false;
-        release_ = 0;
+        running_ = start_ = cancelled_ = false, release_ = 0;
         return outcome_;
     }
 
 private:
+    enum { unknown = -1, none = -2 };
+
+    void begin(uint64_t now) {
+        start_ = true;
+        told_ = over_ = cancelled_ = false;
+        release_ = 0, message_ = "";
+        snprintf(id_, sizeof id_, "%llu", static_cast<unsigned long long>(now));
+        launches(now);
+    }
     void clear() {
         chosen_ = release_ = 0;
         start_ = running_ = told_ = over_ = cancelled_ = false;
-        picture_ = 0;
+        picture_ = 0, active_ = unknown;
         message_ = "";
         outcome_[0] = id_[0] = until_[0] = 0;
     }
@@ -100,8 +117,19 @@ private:
         message_ = taken.accepted;
         if (taken.picture >= 0) picture_ = taken.picture;
     }
+    // "is-<n>" or "is-none"; a change without one leaves it open which setting is active
+    bool learn() {
+        const bool is = !strncmp(outcome_, "is-", 3), one = is && outcome_[3] >= '0' && outcome_[3] <= '9';
+        if (is) active_ = one ? outcome_[3] - '0' : int(none);
+        const bool open = !strcmp(outcome_, "done") || !strcmp(outcome_, "unconfirmed") ||
+                          !strcmp(outcome_, "no-answer");
+        if (!is && (!chosen_ || (chosen_->marked && open))) active_ = unknown;
+        if (chosen_ && is) message_ = isActive(*chosen_) ? chosen_->is_active : look_->kept;
+        return is || !chosen_;
+    }
     void tell() {
         told_ = true;
+        if (learn()) return;
         const bool released = !strcmp(outcome_, "released");
         over_ = released || !strcmp(outcome_, "unreleased");
         if (!strcmp(outcome_, "done")) return accept(*chosen_);
@@ -113,7 +141,7 @@ private:
     const Look* look_;
     const Button *chosen_, *release_;  // release_: the button that ended the chosen one
     bool start_, running_, told_, over_, cancelled_;
-    int picture_;
+    int picture_, active_;
     const char* message_;
     char outcome_[40], id_[24], until_[24];
     const char* args_[5];

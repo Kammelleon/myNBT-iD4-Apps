@@ -63,6 +63,13 @@ def caption(text, color, large=False):
     return image
 
 
+def fan_label():
+    image = Image.new("RGBA", (257, 24))
+    label(image, "FAN", 0, 20, 18, 3)
+    label(image, "%", 226, 20, 20)
+    return image
+
+
 def symbols(chars, width, size, color=WHITE):
     for char in chars:
         image = Image.new("RGBA", (width, size))

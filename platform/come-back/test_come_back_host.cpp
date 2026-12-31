@@ -22,6 +22,7 @@ struct Added {
 };
 static std::vector<Added> added;
 static std::vector<unsigned> triggered;
+static std::vector<unsigned> actions;
 static std::vector<bmw::CdsDelegate> watched;
 static bool said;
 
@@ -37,6 +38,7 @@ void PluginApp::addHandler(unsigned component, unsigned event, const FocusHandle
     const Added one = {component, event, handler};
     added.push_back(one);
 }
+void PluginApp::addHandler(unsigned action, const FocusHandler&) { actions.push_back(action); }
 void PluginApp::triggerEvent(unsigned event) { triggered.push_back(event); }
 void PluginApp::post(Runnable* work, unsigned) { work->run(); }
 void PluginApp::cdsAddPropertyChangedEventHandler(BasicString<char>&, unsigned, const CdsDelegate& handler) {
@@ -82,7 +84,7 @@ int main() {
                         *reinterpret_cast<bmw::Bundle*>(&nothing), *reinterpret_cast<bmw::Bundle*>(&nothing));
     // without the option nothing is asked and nothing happens
     remove(come_back::option);
-    come_back::ComeBack off(page, 10, 20, say);
+    come_back::ComeBack off(page, 10, say);
     off.listen(true);
     off.subscribe();
     off.focus(true);
@@ -92,18 +94,18 @@ int main() {
 
     FILE* file = fopen(come_back::option, "w");
     assert(file && fclose(file) == 0);
-    come_back::ComeBack fresh(page, 10, 20, say);
+    come_back::ComeBack fresh(page, 10, say);
     fresh.listen(false);
     assert(added.size() == 1 && added[0].component == 10);
     fresh.close();
     added.clear();
-    come_back::ComeBack on(page, 10, 20, say);
+    come_back::ComeBack on(page, 10, say);
     on.listen(true);
     on.subscribe();
     on.subscribe();
-    assert(added.size() == 2 && watched.size() == 2);
+    assert(added.size() == 2 && watched.size() == 2 && actions.back() == 7702);
     tell(0, 12, true);
-    assert(triggered.size() == 1 && triggered[0] == 20 && said);
+    assert(triggered.size() == 1 && triggered[0] == 7700 && said);
 
     // into reverse and out again, with the page beside the menu afterwards
     tell(10, 11, true);
@@ -118,7 +120,7 @@ int main() {
     usleep(500000);
     assert(triggered.size() == 1);
     usleep(900000);
-    assert(triggered.size() == 2 && triggered[1] == 20);
+    assert(triggered.size() == 2 && triggered[1] == 7700);
     on.close();
     remove(come_back::option);
     puts("Return of a page passed");

@@ -3,7 +3,7 @@
 const assert = require('node:assert/strict');
 const net = require('node:net');
 const { test } = require('node:test');
-const { discover, listAdapters, parseArp, probe, subnetHosts } = require('#nbt/discover');
+const { arpNeighbours, discover, listAdapters, parseArp, probe, subnetHosts } = require('#nbt/discover');
 
 function fakeProbe(answers) {
   const asked = [];
@@ -127,6 +127,19 @@ test('ARP output from Linux', () => {
 _gateway (192.168.0.1) at 0c:0e:76:dc:f2:49 [ether] on wlp2s0`;
   const interfaces = { enx00e04c680001: [{ family: 'IPv4', address: '169.254.3.4' }] };
   assert.deepEqual(parseArp(text, '169.254.3.4', interfaces), ['169.254.199.99']);
+});
+
+test('only macOS is asked for its neighbours without their names', async () => {
+  const line = '? (169.254.199.99) at 0:1a:2b:3c:4d:5e on en7 [ethernet]';
+  const asked = {};
+  for (const platform of ['darwin', 'win32', 'linux']) {
+    const run = (program, args, _options, done) => {
+      asked[platform] = [program, ...args].join(' ');
+      done(null, line);
+    };
+    assert.deepEqual(await arpNeighbours(undefined, { platform, run }), ['169.254.199.99']);
+  }
+  assert.deepEqual(asked, { darwin: 'arp -an', win32: 'arp -a', linux: 'arp -a' });
 });
 
 test('subnet order and range', () => {

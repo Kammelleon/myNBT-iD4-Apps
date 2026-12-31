@@ -83,6 +83,8 @@ def main():
     parser = argparse.ArgumentParser(description="Build the standalone QNX nbt_sport reader")
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--files", type=Path, required=True, help="the app's source that names its RAM files")
+    parser.add_argument("--gap-ms", type=int, choices=range(25, 251), default=25, metavar="25-250",
+                        help="rest between an answer and the next question")
     parser.add_argument("--cluster", type=Path, help="repository-built nbt_cluster for the import audit")
     parser.add_argument("--car-libs", type=Path, help="root of the extracted QNX filesystem for the import audit")
     args = parser.parse_args()
@@ -98,6 +100,7 @@ def main():
     most = ROOT / "platform/most-dsi"
     binary = out / "nbt_sport"
     command = [qnx.tool("qcc"), *qnx.CXX_FLAGS, "-I" + most.as_posix(), "-I" + ROOT.as_posix(),
+               "-DSPORT_READER_GAP_MS=%d" % args.gap_ms,
                (HERE / "main.cpp").as_posix(), (HERE / "transport.cpp").as_posix(), (HERE / "once.cpp").as_posix(),
                args.files.resolve().as_posix(),
                (most / "dsi_client.cpp").as_posix(),

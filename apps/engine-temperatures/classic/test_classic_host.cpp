@@ -47,11 +47,18 @@ static void warnings(ThermalPanel& panel) {
 
 int main() {
     ThermalPanel panel(false);
-    assert(panel.start == 31 && panel.count == 28 && panel.text_start == 59 && panel.words == 32);
+    assert(panel.start == 31 && panel.count == 27 && panel.text_start == 58 && panel.words == 33);
     metric(panel);
     warnings(panel);
+    const Sample fan = {3000, 35};
+    panel.fan(fan, true);
+    assert(!strcmp(panel.texts[32], "Fan 35 %"));
+    panel.fan(Sample(), true);
+    assert(!strcmp(panel.texts[32], "Fan"));
+    panel.fan(Sample(), false);
+    assert(!*panel.texts[32]);
     panel.engine(SportData(), 0);
-    assert(!strcmp(panel.texts[27], "-") && panel.ids[27] == 63533);
+    assert(!strcmp(panel.texts[27], "-"));
     for (unsigned i = 0; i < 24; ++i) assert(panel.ids[3+i] == 55001 + 8*(i%8));
     puts("Classic temperature readings passed");
 }

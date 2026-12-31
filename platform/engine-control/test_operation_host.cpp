@@ -21,7 +21,27 @@ static void run(const char* command, const char* expected, const char* requests,
 
 #ifdef TEST_MHD
 static void cases() {
+    // no MultiMap: only the request can be sent
     car(0x0F1910);
+    run("look", "is-none", "");
+    run("map-2", "done", "12:2F0101 ");
+    // the map is read before and after a change
+    car(0x0F1910);
+    engine.maps = 3;
+    run("look", "is-0", "");
+    run("map-2", "is-1", "12:2F0101 ");
+    run("look", "is-1", "12:2F0101 ");
+    engine.keeps_map = true;
+    run("map-4", "is-1", "12:2F0101 12:2F0103 ");
+    engine.other_tune = true;
+    run("look", "not-readable", "12:2F0101 12:2F0103 ");
+    // more than the active map can be, and an engine it was not recorded on
+    car(0x0F1910);
+    engine.maps = 9;
+    run("look", "not-readable", "");
+    car(0x0F13F0);
+    engine.maps = 3;
+    run("look", "not-readable", "");
     run("map-2", "done", "12:2F0101 ");
     car(0x0F13F0);
     engine.speed = 1;

@@ -9,7 +9,8 @@ DID F150 (the SGBD index) of the engine (12), gearbox (18), transfer case (19), 
 The Manager copies it to `/fs/ram3/ecu-identify`, runs `--once <mask>` once per control unit and removes it
 again. Each run takes the reader lock that the gauge pages share, so a page reading the car makes the detection
 stop with a message instead of mixing replies. A unit that does not answer ends only its own run. When others answered,
-it is asked once more at the end.
+it is asked once more at the end. A gearbox that is silent then too, while the engine and DSC answered, is asked a third
+time. Without an answer the car counts as a manual, because every automatic has a gearbox control unit.
 
 ## Naming an index
 

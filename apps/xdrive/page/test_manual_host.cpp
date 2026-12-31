@@ -53,10 +53,11 @@ int main() {
     assert(!strcmp(page.text(3), "Reading the car..."));
     outcome("711000", "checked");
     page.taskEnded(716000, true);
-    says(page, 716100, "Needs an automatic gearbox.");
+    says(page, 716100, "Try again.");
     assert(!strcmp(page.text(1), "") && !strcmp(page.text(4), "xDrive not changed"));
     // a check that ended without a word is no change nobody could confirm
     page.press(OkButton, 717000);
+    page.deliver(0, "{\"info\":{\"numberOfGears\":8,\"gearboxType\":2}}", 717050);
     page.didReply(Dsc, 0x0F1BD0, 717100);
     page.didReply(Lmv, 0x0F1480, 717200);
     page.expire(717300);

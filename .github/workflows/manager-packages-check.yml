@@ -1,0 +1,48 @@
+# Tests the Apps Manager on macOS and Linux and updates a really packaged copy of it, for pull requests that touch it.
+name: manager check
+
+on:
+  pull_request:
+    paths: ['manager/**', 'package.json', 'package-lock.json', '.github/workflows/*.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { system: linux, runner: ubuntu-latest, build: --linux AppImage, built: '*.AppImage' }
+          - { system: mac, runner: macos-latest, build: --mac dmg --arm64, built: '*.dmg' }
+          - { system: mac, runner: macos-15-intel, build: --mac dmg --x64, built: '*.dmg' }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - name: Tools
+        run: |
+          command -v 7zz || command -v 7z || brew install sevenzip
+          if [ ${{ matrix.system }} = linux ]; then sudo apt-get update && sudo apt-get install -y libfuse2t64; fi
+      - name: Tests
+        run: |
+          npm ci
+          npm test
+      # the head unit files of the last release are enough to try the Manager itself
+      - name: Package
+        run: |
+          sh manager/tools/payload_from_release.sh 1.4.1
+          npx electron-builder ${{ matrix.build }} --publish never
+      - name: Update the packaged Manager
+        run: |
+          case ${{ matrix.system }} in
+            linux) xvfb-run -a node manager/tools/update_smoke.js build/installer/${{ matrix.built }} --no-sandbox ;;
+            mac) node manager/tools/update_smoke.js build/installer/${{ matrix.built }} ;;
+          esac

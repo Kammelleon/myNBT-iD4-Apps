@@ -59,8 +59,11 @@ function readApp(root, id, picture) {
   const diesel = entry.diesel === true;
   const variants = [...(manualGearbox ? ['manualImage'] : []), ...(diesel ? ['dieselImage'] : [])];
   const styles = styleList(id, entry.styles, variants, picture);
+  // a picture for each combination of choices, by the preview words of the chosen options
+  const previews = entry.previews && Object.fromEntries(Object.entries(entry.previews)
+    .map(([key, path]) => [key, picture(path)]));
   return { ...installer, id, releases, styles, manualGearbox, diesel, name, description, license, engine, controlUnit, order,
-    isNew, authors, project, image: picture(image) };
+    isNew, authors, project, image: picture(image), ...(previews && { previews }) };
 }
 
 function discoverApps(root, { picture = file => pathToFileURL(join(root, file)).href,

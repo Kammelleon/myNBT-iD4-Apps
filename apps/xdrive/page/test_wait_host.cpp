@@ -126,7 +126,7 @@ int main() {
     char dir[] = "wait-XXXXXX";
     assert(mkdtemp(dir) && !chdir(dir));
     library("wait");
-    bmw::expected = 3;
+    bmw::expected = 5;
     bmw::IDispatcher dispatcher;
     bmw::Bundle bundle;
     XDrive screen;

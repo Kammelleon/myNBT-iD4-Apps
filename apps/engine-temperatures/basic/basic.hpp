@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// temperature digits, bar levels and warm-up indicators
+// temperature digits, bar levels, warm-up indicators and the fan
 #ifndef APPS_ENGINE_TEMPERATURES_BASIC_HPP
 #define APPS_ENGINE_TEMPERATURES_BASIC_HPP
 #include "apps/engine-temperatures/thermal.hpp"
@@ -7,16 +7,16 @@
 namespace sport_page {
 // a manual car has neither the small charge air bar nor the oil trend
 enum { engine_state = manual_gearbox ? 216 : 220, clock_model, split_bars = manual_gearbox ? 222 : 232,
-       split_page = split_bars + 3 };
+       split_page = split_bars + 3, fan_model, fan_label = fan_model + 3 };
 
-struct ThermalPanel : Thermal<split_page> {
+struct ThermalPanel : Thermal<fan_label> {
     enum { pair_grace_ms = 10000, visit_grace_ms = 90000, result_lifetime_ms = 2400000, restart_drop_c = 10 };
     Sample baseline;
     uint64_t cold_ms, ready_ms, absent_ms, last_pair_ms;
     int last_water_c, last_oil_c, rate_tenths;
     bool running, returning;
 
-    explicit ThermalPanel(bool f) : Thermal<split_page>(f) { reset(); }
+    explicit ThermalPanel(bool f) : Thermal<fan_label>(f) { reset(); }
 
     void reset() {
         cold_ms = ready_ms = absent_ms = last_pair_ms = 0;
@@ -104,6 +104,8 @@ struct ThermalPanel : Thermal<split_page> {
         if (seconds >= 600) at(clock_model+4) = 55199 + seconds / 600;
     }
 
+    void fan(const Sample& percent, bool present) { fanReading(fan_model, 55199, 55355, percent, present); }
+
     void trend(int celsius_tenths) {
         const int tenths = fahrenheit && celsius_tenths != 1000 ? units::fahrenheit_change(celsius_tenths)
                                                                 : celsius_tenths;
@@ -125,10 +127,9 @@ struct ThermalPanel : Thermal<split_page> {
         at(split_page) = manual_gearbox ? backdrops + 2 + fahrenheit : fahrenheit ? 55353 : 55228;
         const State water = row(0, data.coolant, data.valid & SPORT_COOLANT, coolant_hot);
         const State oilState = row(1, data.oil, data.valid & SPORT_OIL, oil_hot);
-        const State state = water == hot || oilState == hot ? hot : water < oilState ? water : oilState;
         warmUp(water < oilState ? water : oilState, data, now_ms);
         clockDigits(returning || (water == missing && oilState == missing) ? -1 : warmElapsed(now_ms));
-        at(engine_state) = 55041 + state;
+        at(engine_state) = 55041 + combined(water, oilState);
     }
 
     void diagnostics(const Sample& air, const Sample& gearbox) {

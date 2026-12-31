@@ -60,6 +60,19 @@ Success sets an `int64_t` from up to six decimals, rounding ties away from zero.
 Log with `note` only: it never waits ([session log](../session-log/README.md)). Once per load the page logs each opted-in feed's first complete text (up to 120 characters) and reports
 each feed silent at the end of a visit lasting at least 10 s without a delivery.
 
+`gearbox.hpp` tells a manual gearbox from an automatic. Return `Gearbox::feed()` as one of the feeds, pass its text to
+`deliver()` and ask `isManual()`. It reads `gearboxType` and `numberOfGears` in the CDS property `engine.info`:
+
+| `gearboxType` | Meaning |
+|---|---|
+| 0, with 4 to 8 gears | manual |
+| 1, 2, 3, 4 | automatic, Steptronic, SMG, double clutch: all count as automatic |
+| 15, anything else, or 0 without gears | says nothing; the type stays as it was |
+
+A car gives 15 for some seconds after its start. Unknown has to behave like an automatic, and silence of the gearbox control
+unit is no proof of a manual. Call `unitAnswered()` when that unit gives a valid answer: it outweighs the property until the
+next load. Keep the object across visits.
+
 ## Screen DIDs
 
 Define `sport::channels` and `sport::channelCount` in the app's `reader/files.cpp` as in the

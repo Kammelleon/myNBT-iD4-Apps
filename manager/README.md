@@ -40,7 +40,8 @@ the iDrive controller like any stock page and filled with live data from the car
 | [**Acceleration Timer**](#acceleration-timer) | **Vehicle information > Acceleration** | 0–100, 100–200 and 80–120 km/h times with last and best results | Road speed from CDS |
 | [**Trip and Fuel**](../apps/trip-and-fuel/README.md) | **Vehicle information > Trip and Fuel** | Consumption, range, tank, trip averages, odometer, temperatures and battery charge | CDS |
 | [**G-Force**](../apps/g-force/README.md) | **Vehicle information > G-Force** | Lateral and longitudinal g with peaks, throttle, steering and brake | CDS |
-| [**xDrive**](../apps/xdrive/README.md) | **Vehicle information > xDrive** | Switches xDrive on and off while the car stands in P, and shows the driven axles | DSC and transfer case diagnostic data over MOST |
+| [**xDrive**](../apps/xdrive/README.md) | **Vehicle information > xDrive** | Switches xDrive on and off while the car stands in P, or with a manual gearbox on its parking brake, and shows the driven axles | DSC and transfer case diagnostic data over MOST |
+| [**My BMW**](../apps/my-dash/README.md) | **Vehicle information > My BMW** | Boost, rail pressure, lambda, temperatures, fuel and battery on one page, for petrol and diesel | Engine and gearbox control unit data over MOST |
 
 ### Boost and Torque
 
@@ -104,7 +105,7 @@ installing.
 ### Updates of the Manager
 
 Versions up to 1.1.1 can't update themselves: download the next one by hand from the [releases](../../../releases) page.
-From then on the Manager asks GitHub for a newer version each time it starts. Without the internet it says nothing.
+From then on the Windows exe asks GitHub for a newer version each time it starts. Without the internet it says nothing.
 
 1. **Download now** gets the new version in the background and checks its size and its checksum against GitHub's.
    Nothing is downloaded before that.
@@ -114,6 +115,10 @@ From then on the Manager asks GitHub for a newer version each time it starts. Wi
 
 The file keeps its name and folder, so shortcuts and a name you gave it stay valid. If the name has a version number in
 it, that number stays the old one; the version that runs is in the window's title.
+
+From 1.4.2 on the Mac app and the Linux AppImage update themselves the same way. A copy unpacked from the `.tar.gz` only
+says that a newer version is out and opens the releases page. On a Mac, move the app to **Applications** first: macOS
+does not let an app change itself in the folder it was downloaded to.
 
 The old file stays until the new version's window is open. If anything fails before that, the old version goes on
 working and the notice links to the releases page.
@@ -187,11 +192,14 @@ lock. Wait for any other Manager to finish before restarting.
 ### macOS and Linux
 
 Each release also has a `.dmg` for Macs (`arm64` for Apple silicon, `x64` for Intel) and an AppImage and a `.tar.gz` for
-64-bit Linux. They hold the same apps as the Windows exe. A copy on macOS or Linux does not update itself: get later
-versions from the releases page.
+64-bit Linux. They hold the same apps as the Windows exe, and update themselves as
+[described above](#updates-of-the-manager). Versions up to 1.4.1 can't: download the next one by hand.
 
 - **macOS:** the app is not signed by Apple. When macOS refuses to open it, allow it once under **System Settings > Privacy
   & Security**. Logs go to `~/Library/Application Support/myNBT Apps Manager/logs`.
+- **Local Network on macOS:** allow the app under **System Settings > Privacy & Security > Local Network** and start it
+  again. Without that the Manager finds the car, but macOS stops every connection to it (`EHOSTUNREACH`). If the app is not in that
+  list, allow Terminal there instead and start the Manager from it: `"/Applications/myNBT Apps Manager.app/Contents/MacOS/myNBT Apps Manager"`.
 - **Linux:** make the AppImage executable and start it, or unpack the `.tar.gz` and start `mynbt-apps-manager` in its folder.
   Logs go to `mynbt/logs` next to it. When it does not start and names the SUID sandbox, the distribution blocks
   unprivileged user namespaces, which Electron's sandbox needs. Allow them for this program in the distribution's settings.

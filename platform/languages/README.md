@@ -16,8 +16,8 @@ file here, and every app uses the same files.
 - `#` stands for a number. "Map 3" is looked up as `Map #`, and the numbers return in the same order.
 - A phrase in capitals, such as `BOOST`, uses the entry `Boost` unless it has one of its own.
 - `apps` has other words for one app, for a shorter form where there is less room.
-- `font` is needed only for letters that Saira Condensed lacks: `sofia` for Cyrillic, `noto-sc` for Chinese and `noto-jp` for
-  Japanese. The numerals always stay Saira.
+- `font` is needed only for letters that Saira Condensed lacks: `sofia` for Cyrillic, `noto-sc` for Chinese, `noto-jp` for
+  Japanese and `noto-kr` for Korean. The numerals always stay Saira.
 - `unchanged.json` lists what may stay as it is in every language: units and names.
 
 ## A new phrase or a new app
@@ -46,7 +46,7 @@ and the file `language` with the phrases of the page. The Apps Manager puts them
 
 ## Fonts
 
-Sofia Sans Condensed is in `platform/sport-page/panel/fonts`. The two Noto fonts are large, so they are not in the repository.
+Sofia Sans Condensed is in `platform/sport-page/panel/fonts`. The three Noto fonts are large, so they are not in the repository.
 Put them into `local/fonts` from [Google Fonts](https://github.com/google/fonts). `sha256sum -c platform/languages/fonts.sha256`
 checks them:
 
@@ -54,5 +54,6 @@ checks them:
 |---|---|
 | `NotoSansSC.ttf` | `ofl/notosanssc/NotoSansSC[wght].ttf` |
 | `NotoSansJP.ttf` | `ofl/notosansjp/NotoSansJP[wght].ttf` |
+| `NotoSansKR.ttf` | `ofl/notosanskr/NotoSansKR[wght].ttf` |
 
-All three have the SIL Open Font License 1.1.
+All four have the SIL Open Font License 1.1.

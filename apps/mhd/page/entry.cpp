@@ -8,20 +8,20 @@
 
 namespace {
 const control_page::Button maps[] = {
-    {"map-1", "Map 1", "Map 1 accepted. Check it in MHD.", -1},
-    {"map-2", "Map 2", "Map 2 accepted. Check it in MHD.", -1},
-    {"map-3", "Map 3", "Map 3 accepted. Check it in MHD.", -1},
-    {"map-4", "Map 4", "Map 4 accepted. Check it in MHD.", -1},
+    {"map-1", "Map 1", "Map 1 accepted. Check it in MHD.", -1, "Map 1 - active", "Map 1 is active."},
+    {"map-2", "Map 2", "Map 2 accepted. Check it in MHD.", -1, "Map 2 - active", "Map 2 is active."},
+    {"map-3", "Map 3", "Map 3 accepted. Check it in MHD.", -1, "Map 3 - active", "Map 3 is active."},
+    {"map-4", "Map 4", "Map 4 accepted. Check it in MHD.", -1, "Map 4 - active", "Map 4 is active."},
 };
 const control_page::Button cooling[] = {
-    {"cooling-normal", "Normal", "Normal cooling.", -1},
-    {"cooling-maximum", "Maximum", "Maximum cooling.", -1},
+    {"cooling-normal", "Normal", "Normal cooling.", -1, 0, 0},
+    {"cooling-maximum", "Maximum", "Maximum cooling.", -1, 0, 0},
 };
 // their picture is the icon of the tab
 const control_page::Button flap[] = {
-    {"flap-automatic", "Automatic", "The car controls the flap.", 0},
-    {"flap-open", "Open", "Flap open.", 1},
-    {"flap-closed", "Closed", "Flap closed.", 2},
+    {"flap-automatic", "Automatic", "The car controls the flap.", 0, 0, 0},
+    {"flap-open", "Open", "Flap open.", 1, 0, 0},
+    {"flap-closed", "Closed", "Flap closed.", 2, 0, 0},
 };
 // in the order of the icons in panel/layout.py
 const control_page::Tab tabs[] = {{"Map", maps, 4}, {"Cooling", cooling, 2}, {"Exhaust flap", flap, 3}};
@@ -29,7 +29,8 @@ const control_page::Tab tabs[] = {{"Map", maps, 4}, {"Cooling", cooling, 2}, {"E
 
 const control_page::Look control_page::look = {
     tabs, sizeof tabs / sizeof tabs[0], 55000, MHD_HOME "/nbt_mhd",
-    "For engines flashed with MHD.", "Only for N55 and S55 engines.", "This MHD tune cannot do that."
+    "For engines flashed with MHD.", "Only for N55 and S55 engines.", "This MHD tune cannot do that.",
+    "Reading the active map...", "No MultiMap is flashed.", "The map did not change."
 };
 
 const sport_page::Files sport_page::files = SPORT_PAGE_FILES(MHD_HOME, "libMhdControl.so", RAM3_MHD_WANT,

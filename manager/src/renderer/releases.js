@@ -89,6 +89,7 @@
     plainNotes,
     state: (app, installed) => app.releases ? releaseState(installed, known(app)) : 'none',
     chosen: app => app.releases ? chosen(app)?.version : undefined,
+    newest: app => app.releases ? known(app)[0]?.version : undefined,
     // an app that comes from its project's releases was last updated with the newest of them
     published: app => app.releases && known(app)[0]?.published,
     updated: app => app.updated ? day(app.updated) : moment(known(app)[0]?.published),

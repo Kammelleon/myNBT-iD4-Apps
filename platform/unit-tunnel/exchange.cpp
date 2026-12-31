@@ -37,6 +37,12 @@ Question Question::control(uint8_t unit, const uint8_t* bytes, uint8_t size, uin
     return q;
 }
 
+Question Question::memory(uint32_t address, uint8_t count) {
+    const Question q = {engine, 8, 1, {0x23, 0x24, uint8_t(address >> 24), uint8_t(address >> 16),
+                                       uint8_t(address >> 8), uint8_t(address), 0, count}};
+    return q;
+}
+
 most::Msg frame(const Question& q, unsigned target) {
     most::Msg m = most::Msg();
     m.dst = target;

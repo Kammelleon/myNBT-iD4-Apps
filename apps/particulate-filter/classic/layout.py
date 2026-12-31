@@ -7,14 +7,14 @@ from cutaway import COOL, HOT, SLICES, STEPS, Cutaway
 
 ART = Path(__file__).resolve().parents[1] / "art"
 PICTURE, SPOT = 400, (570, 116)  # the width and the place of the filter
-ROWS = 4
-NAMES, VALUES, UNITS, TIMES = 120, 416, 426, 484
-NAME, VALUE, UNIT, FIRE = 42, 46, 50, 54  # the first word of each kind, the last a value in orange
-STATE = 55  # what the regeneration does in white, orange and grey, the first two with a time
+ROWS = 5
+NAMES, VALUES, UNITS, TIMES = 120, 460, 470, 484
+NAME, VALUE, UNIT, FIRE = 43, 48, 53, 58  # the first word of each kind, the last a value in orange
+STATE = 59  # what the regeneration does in white, orange and grey, the first two with a time
 
 
 def line(row):
-    return 34 + 62 * row
+    return 30 + 58 * row
 
 
 class Panel(ClassicPage):
@@ -39,10 +39,10 @@ class Panel(ClassicPage):
             self.rule(38 + row, *((NAMES, y + 27),) * 2)
             self.cell(NAME + row, NAMES, y, LEFT, 250)
             self.cell(VALUE + row, VALUES, y, RIGHT, 120)
-            self.unit(UNIT + row, (UNITS, y), (UNITS, y), 60)
+            self.unit(UNIT + row, (UNITS, y), (UNITS, y), 80)
         self.cell(FIRE, VALUES, line(1), RIGHT, 120, "orange")
         for model, colour in ((STATE, "white"), (STATE + 2, "orange"), (STATE + 4, "grey")):
-            self.cell(model, NAMES, 300, LEFT, 400 if colour == "grey" else 250, colour)
+            self.cell(model, NAMES, 332, LEFT, 400 if colour == "grey" else 250, colour)
             if colour != "grey":
-                self.cell(model + 1, TIMES, 300, RIGHT, 130, colour)
+                self.cell(model + 1, TIMES, 332, RIGHT, 130, colour)
         return self.save(target)

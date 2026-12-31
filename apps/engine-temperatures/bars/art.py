@@ -59,3 +59,10 @@ def units():
             image = Image.new("RGBA", (120, 30))
             write(image, unit, 10+i*cell(66), 24, 26)
             yield flat(image)
+
+
+def fan_label():
+    image = Image.new("RGBA", (252, 30))
+    caption(image, "FAN", 12, 22, 23)
+    write(image, "%", 231, 22, 24)
+    return flat(image)

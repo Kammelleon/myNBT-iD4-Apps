@@ -67,7 +67,10 @@ the head unit and installs them over the ENET cable in a few clicks.
   saves the unit's original state first and can close SSH again afterwards. The unlock method is the work of **mmsa-tech**
   ([nbt-tool](https://github.com/mmsa-tech/nbt-tool)); the Apps Manager only reimplements it ([Credits](#credits)).
 - Shows which apps are installed, and installs, updates or removes each one.
-- **Check for updates** compares the files on the head unit with the ones in the Manager.
+- **Check for updates** compares the files on the head unit with the ones in the Manager. The Manager also does this
+  by itself after it connects, and **Update all** then updates one app after the other.
+  A newer Manager comes first: app updates show once it runs.
+- **Select apps** installs or uninstalls several apps in one go, one after the other.
 - Finds new versions of **Android Auto and CarPlay** on their project's GitHub page, and downloads and installs the one
   you pick.
 - **Restart NBT** sends the same diagnostic reset as iDrive's own Reboot, never a shutdown.
@@ -117,8 +120,9 @@ Japanese**. Pick the language of an app when you install it. Fault descriptions 
 | <img src="docs/images/oil-pressure.png" alt="Oil pressure" width="420"> | **[Oil pressure](apps/oil-pressure/README.md)**<br>**Vehicle information > Oil pressure** shows the engine oil pressure with its lowest and highest value, for engines with a pressure sensor: N55, S55, N20 and N13. Not confirmed in a car yet. |
 | <img src="docs/images/cylinder-balance.png" alt="Cylinder balance" width="420"> | **[Cylinder balance](apps/cylinder-balance/README.md)**<br>**Vehicle information > Cylinder balance** compares the cylinders at idle: the fuel correction of a diesel or the rough running of a petrol engine. Not confirmed in a car yet. |
 | <img src="docs/images/fault-codes.png" alt="Fault memory" width="420"> | **[Fault memory](apps/fault-codes/README.md)**<br>**Vehicle information > Fault memory** reads the stored faults of every control unit of the car and shows on the car where they are, with descriptions for the most common ones. Faults can be cleared one unit at a time, except in safety systems such as the airbag and the steering. No diagnostic laptop needed. |
-| <img src="docs/images/xdrive.png" alt="xDrive status" width="420"> | **[xDrive](apps/xdrive/README.md)**<br>**Vehicle information > xDrive** switches xDrive on and off while the car stands in P, and lights the driven axles on the head unit's own car render. |
+| <img src="docs/images/xdrive.png" alt="xDrive status" width="420"> | **[xDrive](apps/xdrive/README.md)**<br>**Vehicle information > xDrive** switches xDrive on and off while the car stands in P, or with the parking brake set in a manual car, and lights the driven axles on the head unit's own car render. |
 | <img src="docs/images/mhd.png" alt="MHD" width="420"> | **[MHD](apps/mhd/README.md)**<br>**Vehicle information > MHD**, for N55 and S55 engines flashed with MHD: map 1 to 4, exhaust flap and maximum cooling. Not confirmed in a car yet. |
+| <img src="docs/images/my-dash.png" alt="My BMW" width="420"> | **[My BMW](apps/my-dash/README.md)**<br>**Vehicle information > My BMW**, shows boost, rail pressure, lambda, temperatures, fuel and battery on one page, with oil pressure on petrol engines and filter soot on diesels. Optional buttons work only with tuning tools flashed to the car: map 1 to 4, exhaust flap and maximum cooling (petrol only) need **MHD+**, the AWD mode needs **xDelete Live**. |
 | <img src="docs/images/boost-and-torque.png" alt="Boost and torque" width="420"> | **[Boost and torque](apps/boost-and-torque/README.md)**<br>Boost and torque dials. Boost comes straight from the engine control unit by DID; the Manager fills in the DIDs and scales of the detected control unit, or you enter them before installing. |
 
 ### In the car

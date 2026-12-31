@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// degrees Celsius of the diagnostic channels, from the channels file or the built-in N55 table
+// degrees Celsius and the fan's percent of the diagnostic channels, from the channels file or the built-in N55 table
 #ifndef APPS_ENGINE_TEMPERATURES_PAGE_CHANNELS_HPP
 #define APPS_ENGINE_TEMPERATURES_PAGE_CHANNELS_HPP
 #include "platform/sport-channels/sport-channels.hpp"
@@ -7,16 +7,16 @@
 
 namespace sport_page {
 struct TempChannels {
-    enum { air, gearbox, oil, count };
+    enum { air, gearbox, oil, fan, count };
     sport::ChannelScale scales[count];
     bool loaded;
 
     TempChannels() : loaded(false) {}
     void load(const char* path) { loaded = sport::readChannels(path, scales, count); }
 
-    // the channels the car lacks, never asked; the built-in table has no oil sensor of its own
+    // the channels the car lacks, never asked; the built-in table has no oil sensor of its own and no fan
     unsigned absent() const {
-        unsigned mask = loaded ? 0 : 1u << oil;
+        unsigned mask = loaded ? 0 : 1u << oil | 1u << fan;
         for (unsigned i = 0; loaded && i < count; ++i)
             if (!scales[i].present) mask |= 1u << i;
         return mask;

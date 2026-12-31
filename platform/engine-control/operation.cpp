@@ -3,6 +3,7 @@
 #include "platform/engine-control/operation.hpp"
 #include "platform/idrive/page_runtime.hpp"
 #include <stdio.h>
+#include <string.h>
 #include <unistd.h>
 
 namespace engine_control {
@@ -10,7 +11,7 @@ using page_runtime::now_ms;
 volatile int cancelled;
 
 namespace {
-enum { software = 0xF150, rpm_pid = 0x0C, speed_pid = 0x0D, shown_bytes = 24 };
+enum { rpm_pid = 0x0C, speed_pid = 0x0D, shown_bytes = 24 };
 // only the sending thread reads it, set before the question
 uint64_t send_until_ms;
 
@@ -54,14 +55,12 @@ std::string Operation::givenUp() const {
 }
 
 std::string Operation::recognise() {
-    const Answer index = ask(Question::data(engine_unit, software), until_ms_);
-    engine_ = softwareIndex(index);
-    if (!givenUp().empty()) return givenUp();
-    if (!engine_) return index.state == broken ? "no-link" : "no-answer";
+    const std::string reason = identify();
+    if (!reason.empty()) return reason;
     command_ = supported(engine_) ? find(name_, engine_) : NULL;
     if (!command_) return "unsupported";
     if (app.two_units != engine_) return givenUp();
-    second_ = softwareIndex(ask(Question::data(second_engine_unit, software), until_ms_)) == engine_;
+    second_ = softwareIndex(ask(Question::data(second_engine_unit, software_id), until_ms_)) == engine_;
     missing_ = !second_;
     // what has to be ended again only starts when both units are there to end it
     return !givenUp().empty() ? givenUp() : missing_ && command_->release ? "no-answer" : "";
@@ -101,13 +100,14 @@ Answer Operation::send(const Command& command, unsigned answer_ms, Permit permit
 }
 
 std::string Operation::run() {
+    if (!strcmp(name_, "look")) return look();
     std::string reason = recognise();
     if (reason.empty()) reason = obstacle();
     if (!reason.empty()) return reason;
     send_until_ms = until_ms_;
     const Answer answer = send(*command_, Tunnel::pending_ms, &maySend);
     accepted_ = answer.state == answered;
-    if (accepted_) return missing_ ? "unconfirmed" : "done";
+    if (accepted_) return missing_ ? "unconfirmed" : readBack();
     if (answer.state == withheld && taken_) return "unconfirmed";
     if (answer.state == withheld) return cancelled ? "cancelled" : now_ms() >= until_ms_ ? "late" : "no-link";
     if (answer.state == refused) {

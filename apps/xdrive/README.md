@@ -17,7 +17,7 @@ buttons are iDrive's own, in its own font; the page brings only the blue light.
 
 ## Switching
 
-1. Stop, select **P** and leave the engine idling. A plug-in hybrid has to show READY instead.
+1. Stop, select **P** and leave the engine idling. With a manual gearbox, set the parking brake instead of P. A plug-in hybrid has to show READY instead.
 2. **Off:** press **Off**. The page asks **Switch xDrive off?** and names the warning above; the knob starts on
    **Cancel**. Press **Switch off** to go on. The question closes without a change after two minutes, when the car
    moves and with Back.
@@ -30,9 +30,9 @@ each question once. One failed check or missing answer means that nothing is sen
 
 | Check | Off | On |
 | --- | --- | --- |
-| Known DSC and gearbox (below) | yes | yes |
+| Known DSC and, in an automatic, gearbox (below) | yes | yes |
 | Known transfer case | yes | not asked |
-| Selector in P, 0 km/h | yes | yes |
+| 0 km/h, and the selector in P; in a manual car the parking brake set | yes | yes |
 | Engine between 400 and 2000 rpm, or READY in the plug-in hybrid | yes | yes |
 | DSC reports the function as on (Off) or off (On) | yes | yes |
 | Transfer case follows DSC and reports no emergency controller, unknown position, fault or protection | yes | not asked |
@@ -47,9 +47,10 @@ permanently limited, long-term protection active. Nobody has shown that the clut
 blocked. Look for stored faults of the transfer case, such as oil wear (`440102`), with the Fault memory app. Whether an oil
 change with the reset in ISTA ends the state is not documented.
 
-Leaving the page, closing the wait, a fault of the page or a road speed above zero cancels a change that has not left
-yet; one that has left cannot be called back. Unless DSC refuses it, the program then waits 0.7 seconds and reads DSC
-and the transfer case once. If the result is uncertain, the page shows **Change not confirmed.** until fresh readings
+Leaving the page, closing the wait, a fault of the page, a road speed above zero or, in a manual car, a parking brake
+that is released or no longer reported cancels a change that has not left yet; one that has left cannot be called back.
+Unless DSC refuses it, the program then waits 0.7 seconds and reads DSC and the transfer case once. If the result is
+uncertain, the page shows **Change not confirmed.** until fresh readings
 confirm either drive or a later switch succeeds. Look at the state before trying again.
 
 When a control unit does not name itself, the program ends before it has sent anything, and the page starts it once
@@ -84,22 +85,27 @@ Owners report switching both ways with DSC `0F1BD0`, `0F1860` and `0F1620` and g
 `0F1F20`: F10, F11, F15, F25, F32 and F34. The other indices rest on the table's description alone. For `0F18F0`, `0F1F30`,
 `0F1970`, `0F1C50`, `0F1CE0`, `0F14B8` and `0F1F20` the table name comes from NBTxDrive's list.
 
-A manual gearbox has no control unit that could report P, so those cars cannot be switched. The page still shows the
-drive, ten seconds after it was opened (see [below](#cars-with-a-manual-gearbox)). Cars with a double-clutch gearbox, front-wheel based models and cars with a different transfer case show
+Cars with a double-clutch gearbox, front-wheel based models and cars with a different transfer case show
 **Not supported in this car.**
 
 ## Cars with a manual gearbox
 
-A set parking brake is no replacement for P: the engine can still turn the shafts, and the lever may be pulled loosely.
-The engine unit knows more. `402E` tells whether the gearbox is in neutral, whether that sensor has been calibrated,
-whether the clutch is pressed and whether the engine turns. The tables of most diesels and of the N20, N13, S55 and late
-N55 have it, but nobody has read it in a manual car with xDrive yet. Until then the page does not switch such a car.
+A manual gearbox has no control unit and no P. The page takes a car for a manual only when the CDS property `engine.info`
+says so (`gearboxType` 0 with 4 to 8 for `numberOfGears`, see the [Sport page](../../platform/sport-page/README.md)) **and**
+the gearbox stays silent after DSC and the transfer case have answered. A gearbox that answers, also with a refusal,
+outweighs the property.
 
-**Off** reads instead, and changes nothing. The program asks the engine, DSC, the transfer case, the gateway and the body
-unit for everything that could stand in for P, and the page says **Needs an automatic gearbox.** The answers are in the
-reader log, which **Save logs** in the Manager collects. To help: stand on level ground with the parking brake set and the
-engine off but the ignition on, and press **Off** once in neutral, once in neutral with the clutch pressed and once in
-first gear with the clutch pressed. Write down the order and send the logs.
+In a manual car the parking brake takes the place of P, for **Off** and for **On**. It comes from the CDS property
+`driving.parkingBrake`: 2, 8 and 32 mean set, 1, 4 and 16 released. Any other value, or none for three seconds, means
+unknown. The page shows **Set the parking brake.** or **No parking brake signal.** and starts nothing. `nbt_xdrive` gets
+`manual` as its last argument and asks the gearbox nothing. It cannot read the parking brake itself.
+
+A set parking brake is weaker than P: the engine can still turn the shafts, and the brake may be pulled loosely. Switching a
+manual car has not been confirmed on a car.
+
+A car whose gearbox stays silent without `engine.info` saying manual shows its drive, and **Off** only reads for the log:
+the page says **Needs an automatic gearbox.**, or **Try again.** while `engine.info` has not said automatic.
+**Save logs** in the Manager collects the answers.
 
 ## The car render
 

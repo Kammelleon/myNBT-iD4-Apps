@@ -15,5 +15,5 @@ const unsigned engines[] = {s55, s63tu};
 
 const engine_control::App engine_control::app = {
     "TEST", "lock.test", "outcome.test", commands, sizeof commands / sizeof commands[0],
-    engines, sizeof engines / sizeof engines[0], s63tu
+    engines, sizeof engines / sizeof engines[0], s63tu, 0
 };

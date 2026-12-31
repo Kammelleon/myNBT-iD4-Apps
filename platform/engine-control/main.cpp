@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// <program> <command> <until_ms> <id>: send one request of the app and write what became of it for the page
+// <program> <command>|look <until_ms> <id>: send one request of the app or read the active setting, for the page
 #include "platform/engine-control/operation.hpp"
 #include "platform/idrive/page_runtime.hpp"
 #include <signal.h>
@@ -61,9 +61,13 @@ int finish(const char* id, const std::string& outcome) {
 }
 }
 
+bool known(const char* command) {
+    return engine_control::find(command, 0) || (engine_control::app.active && !strcmp(command, "look"));
+}
+
 int main(int argc, char** argv) {
     uint64_t until, id;
-    if (argc != 4 || !engine_control::find(argv[1], 0) || !number(argv[2], until) || !number(argv[3], id)) return 2;
+    if (argc != 4 || !known(argv[1]) || !number(argv[2], until) || !number(argv[3], id)) return 2;
     // the default action of the alarm ends the process, also when a DSI call blocks
     alarm(limit_s);
     if (!setup()) return finish(argv[3], "no-start");

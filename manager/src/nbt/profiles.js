@@ -2,6 +2,7 @@
 // the DID profiles of the detected control units, from platform/ecu-profiles/profiles.json
 const DATA = require('../../../platform/ecu-profiles/profiles.json');
 const NAMES = require('../../../platform/ecu-identify/variants.json').variants;
+const { GEARBOX, MANUAL } = require('./identify');
 
 // one profile per control unit address that answered with a known table; a table without DIDs has no values, and so
 // has a unit that answered with an index no table names, so no app reads it with another engine's DIDs
@@ -11,6 +12,11 @@ function profilesFor(units) {
     if (unit.status === 'unknown' && /^[0-9A-F]{6}$/.test(unit.index ?? '')) {
       found[unit.ecu] = { table: 'index ' + unit.index, name: 'an unknown ' + unit.unit, values: {} };
     }
+    // a refusal is an answer too, so the car has this control unit and is no manual
+    if (unit.status === 'refused' && unit.ecu === GEARBOX) {
+      found[unit.ecu] = { table: 'no index', name: 'a gearbox that does not name itself', values: {} };
+    }
+    if (unit.status === MANUAL) found[unit.ecu] = { table: MANUAL, name: 'manual gearbox', values: {} };
     if (unit.status !== 'known') continue;
     const profile = Object.hasOwn(DATA.profiles, unit.table) ? DATA.profiles[unit.table] : null;
     if (profile && profile.ecu !== unit.ecu) continue;

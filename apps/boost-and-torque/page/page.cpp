@@ -19,7 +19,7 @@ void say(const char* message) { page_runtime::log(message); }
 Page::Page(bmw::IDispatcher& dispatcher, const char* name, const bmw::Bundle& params, const bmw::Bundle& cfg)
     : PluginApp(dispatcher, bmw::BasicString<char>(name), params, cfg), tick_(*this), proof_(*this),
       torque_subscription_(*this), timer_(wakeTick, this), proof_timer_(wakeProof, this), notice_(*this, say),
-      come_back_(*this, 10, 20, say), watch_(say, &page_runtime::now_ms), drawing_(page_runtime::display_paths),
+      come_back_(*this, 10, say), watch_(say, &page_runtime::now_ms), drawing_(page_runtime::display_paths),
       generation_(0), created_ms_(page_runtime::now_ms()), visible_(false), pending_(false), closing_(false),
       refresh_(true), torque_subscribed_(false), torque_rejected_(0), torque_asked_ms_(0), units_asked_ms_(0),
       period_ms_(page_values::normal_period_ms), shown_at_ms_(0), torque_events_(0), readings_(0), counts_(), shown_(),

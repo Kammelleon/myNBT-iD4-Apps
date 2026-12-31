@@ -1,0 +1,30 @@
+{
+  "name": "My BMW",
+  "description": "Boost, rail pressure, lambda, temperatures, fuel and battery on one page, with oil pressure on petrol engines and filter soot on diesels. Its buttons work only with tuning tools flashed to the car: map 1 to 4, the exhaust flap and, with a tune that has it, maximum cooling (petrol only) need MHD+, the AWD mode needs xDelete Live. A button that is not chosen is left off the page. The lit map number is read from the engine control unit of an N55 (0F1910); on others it is the last one this page set.",
+  "image": "docs/images/my-dash.png",
+  "previews": {
+    "": "docs/images/my-dash-petrol-automatic.png",
+    "awd": "docs/images/my-dash-petrol-automatic-awd.png",
+    "flap": "docs/images/my-dash-petrol-automatic-flap.png",
+    "flap+awd": "docs/images/my-dash-petrol-automatic-flap-awd.png",
+    "manual": "docs/images/my-dash-petrol-manual.png",
+    "manual+awd": "docs/images/my-dash-petrol-manual-awd.png",
+    "manual+flap": "docs/images/my-dash-petrol-manual-flap.png",
+    "manual+flap+awd": "docs/images/my-dash-petrol-manual-flap-awd.png",
+    "diesel": "docs/images/my-dash-diesel-automatic.png",
+    "diesel+awd": "docs/images/my-dash-diesel-automatic-awd.png",
+    "diesel+manual": "docs/images/my-dash-diesel-manual.png",
+    "diesel+manual+awd": "docs/images/my-dash-diesel-manual-awd.png"
+  },
+  "drawn": "panel",
+  "order": 12,
+  "license": "GPL-3.0-only",
+  "installer": "installer/descriptor.js",
+  "authors": [
+    {
+      "name": "Elektrik1",
+      "github": "Elektrik1"
+    }
+  ],
+  "project": "https://github.com/Kammelleon/myNBT-iD4-Apps/tree/main/apps/my-dash"
+}

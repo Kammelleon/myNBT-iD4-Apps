@@ -6,13 +6,13 @@ const { join } = require('node:path');
 const { InstallError } = require('#nbt/errors');
 const { askGitHub, receive, releaseFile } = require('./github');
 const swap = require('./manager-swap');
+const { portable } = require('./own-install');
 
 const REPOSITORY = 'Kammelleon/myNBT-iD4-Apps';
 const RELEASES_PAGE = `https://github.com/${REPOSITORY}/releases`;
 const LARGEST = 300 * 1024 * 1024;
 const TAG = /^v(\d+\.\d+\.\d+)$/;
-const ASSET = /^myNBT-Apps-Manager(-[\d.]+)?\.exe$/;
-const STAGED = /^(\d+\.\d+\.\d+)\.exe$/;
+const STAGED = /^(\d+\.\d+\.\d+)\.(exe|AppImage|dmg|app)$/;
 
 function newer(version, than) {
   const [a, b] = [version, than].map(text => text.split('.').map(part => parseInt(part, 10)));
@@ -20,9 +20,9 @@ function newer(version, than) {
   return index !== undefined && a[index] > b[index];
 }
 
-function readManager(release, current) {
+function readManager(release, current, asset) {
   const version = TAG.exec(release?.tag_name ?? '')?.[1];
-  const file = releaseFile(release, REPOSITORY, name => ASSET.test(name), LARGEST);
+  const file = releaseFile(release, REPOSITORY, name => asset.test(name), LARGEST);
   if (release?.draft || release?.prerelease || !version || !file || !newer(version, current)) return null;
   return { version, ...file, notes: String(release.body ?? '').slice(0, 20000) };
 }
@@ -50,19 +50,20 @@ async function fetchWhole(fetch, release, path, onProgress) {
   }
 }
 
-// exe: the Manager's file on this PC; replaces: this program is a new version that still has to take that place.
+// kind: see own-install.js; exe: the Manager's file on this PC.
+// replaces: this program is a new version that still has to take that place
 // takeLock: waits for the lock that keeps a second Manager from starting
 class ManagerUpdater {
   #found = null;
   #finished;
   #downloading;
 
-  constructor({ version, exe, replaces = false, folder, fetch, takeLock, start, limit }) {
-    Object.assign(this, { version, exe, replaces, folder, fetch, takeLock, start, limit });
+  constructor({ version, exe, kind = portable(exe), replaces = false, folder, fetch, takeLock, start, limit }) {
+    Object.assign(this, { version, exe, kind, replaces, folder, fetch, takeLock, start, limit });
   }
 
   #staged() {
-    return join(this.folder, this.#found.version + '.exe');
+    return join(this.folder, this.#found.version + this.kind.ext);
   }
 
   #isReady() {
@@ -73,8 +74,10 @@ class ManagerUpdater {
   async #tidy() {
     for (const name of await fs.readdir(this.folder).catch(() => [])) {
       const version = STAGED.exec(name)?.[1];
+      // a new Mac version runs from its unpacked app until the next start
+      if (this.replaces && name === this.version + '.app') continue;
       if (name.endsWith('.part') || version && !newer(version, this.version)) {
-        await fs.rm(join(this.folder, name), { force: true }).catch(() => {});
+        await fs.rm(join(this.folder, name), { recursive: true, force: true }).catch(() => {});
       }
     }
   }
@@ -94,9 +97,11 @@ class ManagerUpdater {
   }
 
   async check() {
-    this.#found = readManager(await askGitHub(this.fetch, REPOSITORY + '/releases/latest'), this.version);
+    this.#found = readManager(await askGitHub(this.fetch, REPOSITORY + '/releases/latest'), this.version,
+      this.kind.asset);
     if (!this.#found) return null;
     const { version, notes } = this.#found;
+    if (this.kind.manual) return { version, notes, ready: false, manual: true };
     return { version, notes, ready: await this.#isReady() };
   }
 
@@ -122,8 +127,11 @@ class ManagerUpdater {
       await fs.rm(file, { force: true });
       throw new InstallError('The downloaded file is missing or damaged. Download it again.');
     }
-    const { exe, folder, start, limit } = this;
-    await swap.startNew({ exe, file, sha256: this.#found.sha256, folder, start, limit });
+    const { exe, folder, kind, start, limit } = this;
+    const { source, program } = await kind.prepare(file, folder, this.#found.version).catch(error => {
+      throw new InstallError('The new version could not be unpacked: ' + error.message);
+    });
+    await swap.startNew({ exe, file: source, program, sha256: this.#found.sha256, folder, copy: kind.copy, start, limit });
   }
 }
 

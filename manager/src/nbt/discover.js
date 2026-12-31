@@ -72,9 +72,10 @@ function parseArp(text, adapter, interfaces = os.networkInterfaces()) {
   return hosts;
 }
 
-function arpNeighbours(adapter) {
+function arpNeighbours(adapter, { platform = process.platform, run = execFile } = {}) {
   return new Promise(resolve => {
-    execFile('arp', ['-a'], { timeout: 3000, windowsHide: true },
+    // without -n macOS looks up each name, and for a 169.254 address that takes longer than the timeout
+    run('arp', [platform === 'darwin' ? '-an' : '-a'], { timeout: 3000, windowsHide: true },
       (error, stdout) => resolve(error ? [] : parseArp(stdout, adapter)));
   });
 }
@@ -163,4 +164,6 @@ async function discover({ signal, onProgress, log = () => {}, localAddress, prob
   return null;
 }
 
-module.exports = { PORTS, discover, isLinkLocal, listAdapters, localAddresses, parseArp, probe, subnetHosts };
+module.exports = {
+  PORTS, arpNeighbours, discover, isLinkLocal, listAdapters, localAddresses, parseArp, probe, subnetHosts,
+};

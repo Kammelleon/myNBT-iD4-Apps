@@ -40,7 +40,7 @@ gcc -std=gnu99 $F "$ROOT/platform/session-log/test_log_host.c" "$ROOT/platform/s
 run test_log_host
 g++ -std=c++03 $F -pthread "$ROOT/platform/idrive/test_page_watch_host.cpp" -o test_page_watch_host -lrt
 run test_page_watch_host
-for t in test_rule_host test_come_back_host; do
+for t in test_rule_host test_retry_host test_come_back_host; do
     g++ -std=c++03 $F -pthread "$ROOT/platform/come-back/$t.cpp" -o "$t" -lrt
     run "$t"
 done
@@ -73,7 +73,8 @@ g++ -std=c++11 $F -I"$ROOT/platform/most-dsi" -pthread "$ROOT/platform/sport-rea
     "$ROOT/platform/most-dsi/most/client.cpp" -o test_link_host
 run test_link_host
 for t in test_dids_host test_values_host test_poll_host test_value_host test_feeds_host test_mixed_host \
-         test_units_host test_native_host test_task_host test_popup_host test_oil_sensor_host; do
+         test_units_host test_native_host test_task_host test_popup_host test_oil_sensor_host \
+         test_task_feed_host test_gearbox_host; do
     channels=4
     case "$t" in
         test_dids_host) channels=16 ;;
@@ -164,6 +165,8 @@ g++ -std=c++11 $F -pthread $DIDS "$TEMPS/page/test_oil_host.cpp" "$TEMPS/reader/
 run temps_oil
 g++ -std=c++11 $F -pthread $DIDS "$TEMPS/page/test_manual_host.cpp" "$TEMPS/reader/files.cpp" -o temps_manual
 run temps_manual
+g++ -std=c++11 $F -pthread $DIDS "$TEMPS/page/test_fan_host.cpp" "$TEMPS/reader/files.cpp" -o temps_fan
+run temps_fan
 g++ -std=c++11 $F -pthread "$TEMPS/page/test_replies_host.cpp" -o test_replies
 run test_replies
 FILTER="$ROOT/apps/particulate-filter"
@@ -220,7 +223,7 @@ done
 sh "$ROOT/apps/fault-codes/reader/test_host.sh"
 XDRIVE="$ROOT/apps/xdrive"
 sed 's|/fs/ram3/||' "$XDRIVE/ram_files.h" > xdrive_ram_files.h
-for t in test_status_host test_control_host test_hints_host test_retry_host test_wait_host test_manual_host; do
+for t in test_status_host test_control_host test_hints_host test_retry_host test_wait_host test_manual_host test_manual_car_host test_gearbox_host; do
     g++ -std=c++11 $F -pthread -include xdrive_ram_files.h "$XDRIVE/page/$t.cpp" -o "$t"
     run "$t"
 done
@@ -233,15 +236,32 @@ g++ -std=c++11 $F -I"$ROOT/platform/most-dsi" -pthread -include xdrive_ram_files
     "$U/tunnel.cpp" "$U/tunnel_events.cpp" "$U/exchange.cpp" "$ROOT/platform/most-dsi/most/client.cpp" -o test_operation
 run test_operation > operation.log 2>&1 || { cat operation.log; exit 1; }
 tail -1 operation.log
+g++ -std=c++11 $F -I"$ROOT/platform/most-dsi" -pthread -include xdrive_ram_files.h \
+    "$S/test_manual_host.cpp" "$S/operation.cpp" "$S/report.cpp" \
+    "$U/tunnel.cpp" "$U/tunnel_events.cpp" "$U/exchange.cpp" "$ROOT/platform/most-dsi/most/client.cpp" -o test_manual_switch
+run test_manual_switch > operation.log 2>&1 || { cat operation.log; exit 1; }
+tail -1 operation.log
+DASH="$ROOT/apps/my-dash"
+sed 's|/fs/ram3/||' "$DASH/ram_files.h" > my_dash_ram_files.h
+for t in test_panel_host test_schedule_host test_buttons_host test_mhd_host; do
+    g++ -std=c++11 $F -pthread $DIDS -include my_dash_ram_files.h "$DASH/page/$t.cpp" "$DASH/reader/files.cpp" -o "$t"
+    run "$t"
+done
+S="$DASH/switch"
+g++ -std=c++11 $F -I"$ROOT/platform/most-dsi" -pthread -include my_dash_ram_files.h \
+    "$S/test_operation_host.cpp" "$S/operation.cpp" "$S/active_map.cpp" \
+    "$S/tunnel.cpp" "$S/tunnel_events.cpp" "$S/exchange.cpp" "$ROOT/platform/most-dsi/most/client.cpp" -o test_dash_switch
+run test_dash_switch > dash_switch.log 2>&1 || { cat dash_switch.log; exit 1; }
+tail -1 dash_switch.log
 CONTROL="$ROOT/platform/engine-control"
-for t in test_request_host test_lasting_host; do
+for t in test_request_host test_lasting_host test_active_host; do
     g++ -std=c++11 $F -I"$ROOT/platform/most-dsi" "$ROOT/platform/control-page/$t.cpp" -o "$t"
     run "$t"
 done
 for kind in MHD FLAP; do
     commands=$([ $kind = MHD ] && echo "$ROOT/apps/mhd/commands.cpp" || echo "$CONTROL/test_commands.cpp")
     g++ -std=c++11 $F -I"$ROOT/platform/most-dsi" -pthread -DTEST_$kind "$CONTROL/test_operation_host.cpp" \
-        "$CONTROL/operation.cpp" "$commands" "$U/tunnel.cpp" "$U/tunnel_events.cpp" \
+        "$CONTROL/operation.cpp" "$CONTROL/active.cpp" "$commands" "$U/tunnel.cpp" "$U/tunnel_events.cpp" \
         "$U/exchange.cpp" "$ROOT/platform/most-dsi/most/client.cpp" -o test_engine_control
     run test_engine_control > operation.log 2>&1 || { cat operation.log; exit 1; }
     tail -1 operation.log

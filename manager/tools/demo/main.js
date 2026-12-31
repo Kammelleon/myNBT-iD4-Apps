@@ -18,7 +18,7 @@ const sshDir = join(userData, 'ssh-state');
 app.setPath('userData', userData);
 const TITLE = 'myNBT Apps Manager ' + require('../../../package.json').version + ' - DEMO, no head unit';
 // insertCSS is not bound by the page's style policy and adds nothing to the page's layout
-const BADGE = 'body::after { content: "DEMO \\00b7  no head unit"; position: fixed; right: 14px; bottom: 12px; ' +
+const BADGE = 'body::after { content: "DEMO \\00b7  no head unit"; position: fixed; right: 26px; top: 8px; ' +
   'z-index: 9999; pointer-events: none; background: #c62828; color: #fff; font: 600 12px "Segoe UI", sans-serif; ' +
   'padding: 5px 12px; border-radius: 12px; }';
 

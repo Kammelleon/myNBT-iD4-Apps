@@ -16,10 +16,12 @@ from layout_check import check_places
 BUILD = ROOT / "build/engine-temperatures"
 # the images, the last model and the models that only the full layout has
 STYLES = {
-    "basic": ([(55001, 55012), (55037, 55167), (55199, 55211), (55229, 55351), (55500, 55503)], 225,
-              {200, 205, 210, 215}),
-    "gauges": ([(55004, 55051), (55084, 55119), (55168, 55171), (55500, 55503)], 235, {200}),
-    "bars": ([(55010, 55057), (55100, 55141), (55174, 55177), (55500, 55503)], 232, {200, 220}),
+    "basic": ([(55001, 55012), (55037, 55167), (55199, 55211), (55229, 55351), (55355, 55356), (55500, 55503)], 229,
+              {200, 205, 210, 215, 226, 227, 228, 229}),
+    "gauges": ([(55004, 55051), (55084, 55119), (55144, 55173), (55500, 55503)], 239,
+               {200, 236, 237, 238, 239}),
+    "bars": ([(55010, 55057), (55100, 55141), (55174, 55191), (55500, 55503)], 236,
+             {200, 220, 233, 234, 235, 236}),
 }
 
 
@@ -40,7 +42,7 @@ def check_style(style, ranges, last, full_only):
 def main():
     for style, expected in STYLES.items():
         check_style(style, *expected)
-    check(BUILD / "page-classic-manual/payload", "Temperatures", range(55500, 55566), 29)
+    check(BUILD / "page-classic-manual/payload", "Temperatures", range(55500, 55566), 30)
     print("Temperatures for a manual gearbox verified")
 
 

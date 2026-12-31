@@ -19,8 +19,8 @@ const CHOICES = {
   update: ['Check for updates', [
     ['current', 'The head unit has the latest version'], ['older', 'The head unit has an older version']]],
   identify: ['Detect control units', [
-    ['n55', 'N55 with MEVD17.2, 8HP and xDrive'], ['unknown', 'An engine index not in the table'],
-    ['busy', 'A gauge page holds the tunnel']]],
+    ['n55', 'N55 with MEVD17.2, 8HP and xDrive'], ['manual', 'The same with a manual gearbox'],
+    ['unknown', 'An engine index not in the table'], ['busy', 'A gauge page holds the tunnel']]],
   phone: ['Android Auto and CarPlay version (applies on the next Connect)', [
     ['older', 'An older release'], ['current', 'The newest release']]],
   internet: ['Internet', [

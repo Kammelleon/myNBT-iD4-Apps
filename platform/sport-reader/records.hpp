@@ -12,7 +12,11 @@ namespace sport {
 
 enum Status { kOk = 0, kUsage = 2, kLink = 3, kRegistry = 4, kExchange = 5, kLocal = 6, kLocked = 7, kSilent = 8,
               kHeadUnitRefused = 9, kSubnetNoResponse = 10 };
-enum { kGapMs = 250, kReplyMs = 2000, kPendingMs = 5000 };
+// the rest between an answer and the next question; an app's build can shorten it
+#ifndef SPORT_READER_GAP_MS
+#define SPORT_READER_GAP_MS 250
+#endif
+enum { kGapMs = SPORT_READER_GAP_MS, kReplyMs = 2000, kPendingMs = 5000 };
 
 struct Event {
     unsigned index, id, raw, bytes, nrc;

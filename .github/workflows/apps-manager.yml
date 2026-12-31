@@ -83,13 +83,14 @@ jobs:
             -in "$RUNNER_TEMP/toolchain.enc" | tar -xz
           rm "$RUNNER_TEMP/toolchain.enc"
           ls local local/hmi-libs
-      - name: Fonts for Chinese and Japanese
+      - name: Fonts for Chinese, Japanese and Korean
         if: steps.toolchain.outputs.ok == 'true'
         run: |
           mkdir -p local/fonts
           fonts=https://raw.githubusercontent.com/google/fonts/main/ofl
           curl -fsSL -o local/fonts/NotoSansSC.ttf "$fonts/notosanssc/NotoSansSC%5Bwght%5D.ttf"
           curl -fsSL -o local/fonts/NotoSansJP.ttf "$fonts/notosansjp/NotoSansJP%5Bwght%5D.ttf"
+          curl -fsSL -o local/fonts/NotoSansKR.ttf "$fonts/notosanskr/NotoSansKR%5Bwght%5D.ttf"
           sha256sum -c platform/languages/fonts.sha256
       - name: Version
         id: version

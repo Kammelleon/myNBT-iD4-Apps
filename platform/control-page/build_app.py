@@ -17,7 +17,7 @@ from idrive_page import write_texts, build_images, build_library, write_symbols
 from session_log import build_session_log
 
 PAGE = ("page.cpp", "visit.cpp", "subscriptions.cpp", "reports.cpp", "tick.cpp", "task.cpp", "popup.cpp", "settings.cpp")
-PROGRAM = ("engine-control/main.cpp", "engine-control/operation.cpp", "unit-tunnel/tunnel.cpp",
+PROGRAM = ("engine-control/main.cpp", "engine-control/operation.cpp", "engine-control/active.cpp", "unit-tunnel/tunnel.cpp",
            "unit-tunnel/tunnel_events.cpp", "unit-tunnel/exchange.cpp", "most-dsi/dsi_client.cpp",
            "most-dsi/most/client.cpp")
 

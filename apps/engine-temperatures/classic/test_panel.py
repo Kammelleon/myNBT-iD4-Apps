@@ -10,9 +10,9 @@ from classic_check import check, lit, preview, spot
 BUILD = ROOT / "build/engine-temperatures"
 NAMES = ["Coolant", "Engine oil", "Gearbox", "Charge air"]
 WORDS = ["40", "70", "100", "130", "160"] * 3 + ["92", "101", "84"] + ["\xb0C"] * 3 + NAMES + [
-    "38 \xb0C", "Engine", "Ready", "", "", "", ""]
+    "38 \xb0C", "Engine", "Ready", "", "", "", "", "Fan 35 %"]
 LIMITS = ["100", "160", "220", "280", "340"] * 3 + ["-40", "212", ""] + ["\xb0F"] * 3 + NAMES + [
-    "", "Engine", "Warming", "", "", "356", "289 \xb0F"]
+    "", "Engine", "Warming", "", "", "356", "289 \xb0F", "Fan 100 %"]
 
 
 def main():
@@ -22,9 +22,9 @@ def main():
     for item in components:
         model = int(item.get("model"))
         x, _ = spot(item, True)
-        assert (x > 690) == (model < 58 or 59 <= model <= 73)
-    ids = [55000] * 3 + lit(21) + lit(24) + lit(18) + [63533]
-    limits = [55000] * 3 + [55065] + lit(0)[1:] + lit(22) + lit(48) + [63533]
+        assert (x > 690) == (model <= 72 or model == 90)  # the fan is in full only
+    ids = [55000] * 3 + lit(21) + lit(24) + lit(18)
+    limits = [55000] * 3 + [55065] + lit(0)[1:] + lit(22) + lit(48)
     for split, name in ((False, "full"), (True, "split")):
         preview(*page, ids, WORDS, split).save(BUILD / f"classic-{name}.png")
         preview(*page, limits, LIMITS, split).save(BUILD / f"classic-{name}-limits.png")

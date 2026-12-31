@@ -12,7 +12,7 @@ Page::Page(bmw::IDispatcher& d, const char* name, const bmw::Bundle& params, con
     : PluginApp(d, bmw::BasicString<char>(name), params, config),
       proof_(*this, &Page::prove), tick_(*this, &Page::tick), rescue_(*this, &Page::rescue),
       wakeup_(wake, this), proofClock_(proofDue, this), notice_(*this, note),
-      come_back_(*this, 10, 20, note), watch_(note, &page_runtime::now_ms), install_(installed()),
+      come_back_(*this, 10, note), watch_(note, &page_runtime::now_ms), install_(installed()),
       routes_(), routeCount_(builtins), unitRoute_(capacity), unitChoices_(), presses_(),
       unitMode_(units::automatic), car_(), units_(units::metric_units()), permission_(), didVisit_(), samples_(),
       focused_(false), shown_(false), pending_(false), closing_(false), started_(false), failed_(false),

@@ -109,7 +109,7 @@ test('every apps/<id>/app.json names a preview and a license, and an app without
   const root = resolve(__dirname, '../..');
   const apps = discoverApps(root);
   for (const id of ['boost-and-torque', 'boost-sport', 'acceleration-timer', 'trip-and-fuel', 'g-force',
-                    'engine-temperatures', 'tuning-health', 'particulate-filter', 'xdrive', 'mhd', 'battery',
+                    'engine-temperatures', 'tuning-health', 'particulate-filter', 'xdrive', 'my-dash', 'mhd', 'battery',
                     'cylinder-balance', 'oil-pressure',
                     'android-auto-and-carplay']) {
     const entry = JSON.parse(await fs.readFile(join(root, 'apps', id, 'app.json'), 'utf8'));

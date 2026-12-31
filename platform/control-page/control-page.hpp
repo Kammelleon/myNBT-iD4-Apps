@@ -22,7 +22,7 @@ public:
     unsigned texts() const { return 2 + rows(); }
     const char* text(unsigned i) const {
         if (!i || !*status_) return i ? "" : status_;
-        return i == 1 ? tab().heading : part(i - 2) ? tab().button[i - 2].label : "";
+        return i == 1 ? tab().heading : part(i - 2) ? label(tab().button[i - 2]) : "";
     }
     // a tab with fewer buttons than another hides the rows below them
     unsigned firstPart() const { return 330; }
@@ -42,7 +42,11 @@ public:
     // the engine unit's index, once per visit
     unsigned wantedDids(uint64_t) const { return engine_ || refused_ || request_.busy() ? 0 : 1; }
     // some units add a byte behind the index
-    void didReply(unsigned, unsigned raw, uint64_t) { engine_ = raw > 0xFFFFFF ? raw >> 8 : raw; }
+    void didReply(unsigned, unsigned raw, uint64_t) {
+        engine_ = raw > 0xFFFFFF ? raw >> 8 : raw;
+        const engine_control::Active* const active = engine_control::app.active;
+        if (active && active->engine == engine_) request_.look(now_);
+    }
     void didRefused(unsigned) { refused_ = true; }
 
     unsigned firstPress() const { return 40; }
@@ -109,13 +113,25 @@ private:
     // as it was when the page began to draw, so that the labels of one drawing belong together
     const Tab& tab() const { return look.tab[drawing_]; }
 
+    const char* label(const Button& button) const { return request_.isActive(button) ? button.marked : button.label; }
+
+    // which setting is active, on its own tab
+    const char* active() const {
+        for (unsigned i = 0; i < tab().buttons; ++i) {
+            if (request_.single(tab().button[i])) return look.no_choice;
+            if (request_.isActive(tab().button[i])) return tab().button[i].is_active;
+        }
+        return look.hint;
+    }
+
     // what became of a request stands with its own buttons only
     const char* status() const {
+        if (request_.looking()) return look.reading;
         const Button* const last = request_.chosen();
         const bool here = last >= tab().button && last < tab().button + tab().buttons;
         if (request_.busy() && !here) return "Another request is running.";
         if (*request_.message() && here) return request_.message();
-        if (engine_) return engine_control::supported(engine_) ? look.hint : look.wrong_engine;
+        if (engine_) return engine_control::supported(engine_) ? active() : look.wrong_engine;
         return refused_ || now_ - entered_ > patience_ms ? "No answer from the engine." : "Checking the engine...";
     }
 

@@ -132,7 +132,8 @@ function registerHandlers({ root, payload, userData, host = require('./electron-
     languages: await languageList(payload),
     apps: [...apps.values()].map(app => ({
       ...pick(app, ['id', 'name', 'description', 'image', 'engine', 'controlUnit', 'settingsFields', 'payloadFolder',
-        'authors', 'project', 'updated', 'changed', 'order', 'isNew', 'releases', 'styles']),
+        'authors', 'project', 'updated', 'changed', 'order', 'isNew', 'releases', 'styles',
+        'previews']),
       fileCount: typeof app.fileCount === 'function' ? app.fileCount(join(payload, app.payloadFolder ?? app.id)) : app.fileCount,
     })),
   }));
@@ -225,7 +226,8 @@ function registerHandlers({ root, payload, userData, host = require('./electron-
     if (app.styles && pack.style !== chosenPayload(app, style, dids)) {
       throw new InstallError('The files are of another style or for another gearbox.');
     }
-    return (app.localize ?? localize)(enginePayload(app, pack, dids), folder, language);
+    const said = await (app.localize ?? localize)(enginePayload(app, pack, dids), folder, language);
+    return app.dress ? app.dress(said, dids) : said;
   }
 
   // a page comes with this build; a phone package comes from its project's releases
@@ -594,7 +596,8 @@ function registerHandlers({ root, payload, userData, host = require('./electron-
         return withSlots(app, nbt, await manager.status(), log);
       case 'check-update': {
         // an update is for the gearbox and the engine the app was installed for, whatever the window shows by now
-        const dids = app.manualGearbox || app.diesel ? await nbt.readChannels() : undefined;
+        const dids = app.dress ? await nbt.readChoices() :
+          app.manualGearbox || app.diesel ? await nbt.readChannels() : undefined;
         const pack = await bundle(app, { version, style, language, dids }, log, send);
         const result = app.checkUpdate ? await app.checkUpdate(nbt, pack, log) : await checkPageUpdate(nbt, pack);
         log(app.name + (result.current ? ' is up to date.' : ': a different version is available.'));

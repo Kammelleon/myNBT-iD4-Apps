@@ -14,8 +14,23 @@ def with_notice(root):
     return ('<?xml version="1.0" encoding="UTF-8"?>\n' + xml.rstrip() + "\n").encode()
 
 
+# the action event of platform/come-back: it opens the state of the page's menu entry, as a press there does
+def add_open_event(app):
+    entry = app.find("entryButton").get("action")
+    actions = app.find("actions")
+    opens = actions.find(f"hmiAction[@id='{entry}']")
+    taken = {node.get("id") for node in app.iter() if node.tag != "property"} & {"7700", "7701", "7702", "7703"}
+    if taken:
+        raise ValueError(f"ids of the open event are taken: {sorted(taken)}")
+    both = ET.SubElement(ET.SubElement(actions, "combinedAction", id="7701"), "actions")
+    ET.SubElement(both, "raAction", id="7702")
+    ET.SubElement(both, "hmiAction", {**opens.attrib, "id": "7703"})
+    ET.SubElement(app.find("events"), "actionEvent", id="7700", action="7701")
+
+
 def add_notice(root):
     app = root.find("pluginApp")
+    add_open_event(app)
     used = {node.get("id") for node in app.iter() if node.tag != "property"}
     ids = [*LINES, TITLE, STATE, EVENT, DISMISS, BUTTON_TEXT, BUTTON, *range(LABELS, LABELS + len(LINES))]
     taken = used & {str(i) for i in ids}

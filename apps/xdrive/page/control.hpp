@@ -45,10 +45,11 @@ public:
         // DSC alone takes the car back to all-wheel drive, also when the transfer case is the silent one
         const bool back = on && settled && car.has(Dsc) && !car.ruledOut();
         // without a gearbox to ask for P the program only reads, for the log
-        if (!on && car.gearless && settled && !moving) return start("check", now);
+        if (!on && car.gearless && !car.manual && settled && !moving) return start("check", now);
         if (!car.supported() && !back) return say(car.obstacle(settled), now), answer_;
         if (moving) return say("Stop the car first.", now), "car moves";
         if (car.drive() == (on ? all_wheels : rear_wheels)) return "already";
+        if (car.unheld()) return say(car.unheld(), now), "car not held";
         answer_ = "";
         if (on) return start("on", now);
         asked_ = now;
@@ -65,6 +66,7 @@ public:
         return start("off", now);
     }
     void withdraw() { asked_ = 0; }
+    void release(const char* why = "", uint64_t now = 0) { if (asked_ && *why) say(why, now); withdraw(); cancel(); }
     void dismiss() { answer_ = ""; unsettled_ = false; }
     void ready(Popup popup, uint64_t now) { if (popup == ask_popup) ready_ = now; }
     void closed(Popup popup) {
@@ -85,15 +87,13 @@ public:
         if (car.complete() || settled) settling_ = false;
     }
 
-    const char* const* task(const char* program) {
+    // manual: the program cannot ask such a car for P
+    const char* const* task(const char* program, bool manual) {
         if (!start_) return 0;
         start_ = false;
         busy_ = true;
-        args_[0] = program;
-        args_[1] = verb_;
-        args_[2] = until_;
-        args_[3] = id_;
-        args_[4] = 0;
+        const char* const args[] = {program, verb_, until_, id_, manual ? "manual" : NULL, NULL};
+        memcpy(args_, args, sizeof args);
         return args_;
     }
 
@@ -101,7 +101,7 @@ public:
     void launches(uint64_t now) { snprintf(until_, sizeof until_, "%llu", (unsigned long long)(now + deadline_ms)); }
 
     // a null path means the program never started
-    const char* ended(const char* path, uint64_t now) {
+    const char* ended(const char* path, uint64_t now, bool automatic) {
         static char outcome[40];
         const bool skipped = !path && cancelled_;
         if (cancelled_ || !path) strcpy(outcome, cancelled_ ? "cancelled" : "busy");
@@ -116,8 +116,8 @@ public:
         if (!again_ && !strcmp(outcome, "no-answer")) return again_ = true, start(verb_, now), outcome;
         hidden_ = false;
         if (skipped) return outcome;
-        const char* reason = refusalReason(outcome);
-        if (!reason && checking()) reason = refusalReason("checked");
+        const bool blames = checking() && (!strcmp(outcome, "checked") || !refusalReason(outcome));  // maybe a manual
+        const char* reason = refusalReason(!blames ? outcome : automatic ? "checked" : "gearbox-answers");
         say(reason ? reason : "Change not confirmed.", now);
         unsettled_ = !reason;
         doubt_ = doubt_ || unsettled_;
@@ -144,7 +144,7 @@ private:
     const char *answer_, *verb_;
     bool start_, busy_, settling_, cancelled_, hidden_, unsettled_, doubt_, again_;
     char id_[24], until_[24];
-    const char* args_[5];
+    const char* args_[6];
 };
 }
 #endif

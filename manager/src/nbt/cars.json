@@ -1,0 +1,22 @@
+[
+  {"key": "f10", "name": "5 Series Sedan (F10)", "render": 58876, "height": 312, "front": [262, 253], "rear": [482, 155]},
+  {"key": "f11", "name": "5 Series Touring (F11)", "render": 59414, "height": 312, "front": [264, 253], "rear": [479, 156]},
+  {"key": "f07", "name": "5 Series Gran Turismo (F07)", "render": 59448, "height": 312, "front": [262, 253], "rear": [482, 158]},
+  {"key": "f01", "name": "7 Series (F01)", "render": 59494, "height": 312, "front": [261, 252], "rear": [484, 156]},
+  {"key": "f20", "name": "1 Series (F20, F21)", "render": 61685, "height": 312, "front": [261, 254], "rear": [486, 155]},
+  {"key": "f22", "name": "2 Series Coupe (F22)", "render": 64972, "height": 312, "front": [260, 251], "rear": [486, 153]},
+  {"key": "f23", "name": "2 Series Convertible (F23)", "render": 66708, "height": 312, "front": [260, 250], "rear": [484, 150]},
+  {"key": "f30", "name": "3 Series Sedan (F30)", "render": 60342, "height": 312, "front": [261, 250], "rear": [483, 154]},
+  {"key": "f31", "name": "3 Series Touring (F31)", "render": 61611, "height": 312, "front": [261, 250], "rear": [483, 154]},
+  {"key": "f34", "name": "3 Series Gran Turismo (F34)", "render": 63421, "height": 312, "front": [258, 250], "rear": [478, 151]},
+  {"key": "f32", "name": "4 Series Coupe (F32)", "render": 64011, "height": 312, "front": [262, 253], "rear": [483, 154]},
+  {"key": "f33", "name": "4 Series Convertible (F33)", "render": 63950, "height": 312, "front": [259, 251], "rear": [483, 151]},
+  {"key": "f36", "name": "4 Series Gran Coupe (F36)", "render": 65799, "height": 312, "front": [260, 250], "rear": [482, 151]},
+  {"key": "f06", "name": "6 Series Gran Coupe (F06)", "render": 61777, "height": 312, "front": [257, 253], "rear": [482, 152]},
+  {"key": "f12", "name": "6 Series Convertible (F12)", "render": 59368, "height": 312, "front": [265, 249], "rear": [483, 153]},
+  {"key": "f13", "name": "6 Series Coupe (F13)", "render": 59322, "height": 312, "front": [263, 248], "rear": [484, 153]},
+  {"key": "f25", "name": "X3 (F25)", "render": 59230, "height": 312, "front": [271, 250], "rear": [473, 160]},
+  {"key": "f26", "name": "X4 (F26)", "render": 65862, "height": 312, "front": [271, 251], "rear": [473, 161]},
+  {"key": "f15", "name": "X5 (F15)", "render": 64194, "height": 332, "front": [272, 271], "rear": [480, 177]},
+  {"key": "f16", "name": "X6 (F16)", "render": 66331, "height": 332, "front": [272, 269], "rear": [479, 176]}
+]

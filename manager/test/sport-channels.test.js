@@ -18,7 +18,7 @@ const quiet = () => {};
 const app = sportDescriptor(paths, null, quiet, channels);
 const files = Object.fromEntries(paths.PAYLOAD.map(name => [name, Buffer.from(name)]));
 const selected = { 12: 'MEVD172Y', 18: 'GSB231' };
-const legacy = '12 580F 1 0.75 1 -48 0\n18 DA12 2 1 1 -48 1\n12 4425 2 0.1 1 0 1\n';
+const legacy = '12 580F 1 0.75 1 -48 0\n18 DA12 2 1 1 -48 1\n12 4425 2 0.1 1 0 1\n12 587F 1 0.390625 1 0 0\n';
 
 async function setup(t, dids) {
   const root = await fs.mkdtemp(join(tmpdir(), 'sport-channels-'));

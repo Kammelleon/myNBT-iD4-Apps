@@ -6,15 +6,21 @@
 #include "platform/sport-page/classic.hpp"
 
 namespace sport_page {
-struct ThermalPanel : ClassicSet<31, 58, manual_gearbox ? 29 : 32>, ThermalState {
+struct ThermalPanel : ClassicSet<31, manual_gearbox ? 58 : 57, manual_gearbox ? 30 : 33>, ThermalState {
     enum Word { scales, values = 15, units = 18, names = 21, air_name = 24, air_value,
-                engine_name = manual_gearbox ? 24 : 26, state, warnings };
+                engine_name = manual_gearbox ? 24 : 26, state, warnings,
+                fan_word = warnings + (manual_gearbox ? 3 : 4) };
 
     bool fahrenheit;
     explicit ThermalPanel(bool f) : fahrenheit(f) {}
     void reset() {}
     void revisit() {}
     void gearboxRate(const Sample&) {}
+    // one word for name and value: the automatic page has no room for a second
+    void fan(const Sample& percent, bool present) {
+        word(fan_word, present ? "Fan" : "");
+        if (present && percent.stamp) snprintf(texts[fan_word], word_size, "Fan %d %%", percent.value);
+    }
     int shown(int celsius) const { return fahrenheit ? units::fahrenheit(celsius) : celsius; }
 
     void scale(unsigned i, const char* name, int celsius, bool valid, int red, int low, int step) {
@@ -37,7 +43,7 @@ struct ThermalPanel : ClassicSet<31, 58, manual_gearbox ? 29 : 32>, ThermalState
         static const char* const states[] = {"-", "Warming", "Ready", "Hot"};
         word(engine_name, "Engine");
         word(state, states[combined(water, oil)]);
-        at(58) = 63533;
+        if (manual_gearbox) at(58) = 63533;  // the line above the engine
     }
 
     void diagnostics(const Sample& air, const Sample& gearbox) {

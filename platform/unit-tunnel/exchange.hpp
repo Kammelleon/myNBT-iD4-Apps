@@ -20,6 +20,8 @@ struct Question {
     static Question live(uint8_t pid);
     // input output control, whose answer has to repeat all of the first echo bytes
     static Question control(uint8_t unit, const uint8_t* bytes, uint8_t size, uint8_t echo);
+    // bytes of the engine unit's memory; the answer does not repeat the address
+    static Question memory(uint32_t address, uint8_t count);
     bool writes() const { return uds[0] == 0x2E || uds[0] == 0x2F; }
 };
 

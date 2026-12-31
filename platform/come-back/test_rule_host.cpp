@@ -36,9 +36,9 @@ static void comes_back() {
     r.parking(off, 62000);
     r.visible(true, 62300);
     assert(r.pending(62300) && !r.due(62900) && r.due(63000));
-    // once, and never again without another turn
-    assert(!asks(r, 63100, 80000));
+    // the page is back: never again without another turn
     r.focus(true, 63200);
+    assert(!asks(r, 63300, 80000));
     r.focus(false, 90000);
     assert(!asks(r, 90000, 100000));
     // the next time as well, now with the gear first

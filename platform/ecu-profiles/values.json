@@ -14,6 +14,7 @@
     "coolant": { "ecu": "12", "unit": "c", "results": ["STAT_KUEHLMITTELTEMPERATUR_WERT"], "optional": true },
     "oil_temp": { "ecu": "12", "unit": "c", "results": ["STAT_OELTEMPERATUR_WERT", "STAT_MOTOROEL_TEMPERATUR_WERT"], "optional": true },
     "oil_sensor": { "ecu": "12", "unit": "c", "signals": ["Oz_tempf", "oztempsmpf_w", "oztemp_w", "OZ_TEMPAKT"] },
+    "fan": { "ecu": "12", "unit": "%", "signals": ["taml", "ECFPWM[0]", "Fan1_r", "Fan_rPs"] },
     "gearbox_oil": { "ecu": "18", "unit": "c", "results": ["STAT_GETRIEBEOELTMEPERATUR_WERT", "STAT_GETRIEBEOELTEMPERATUR_WERT", "STAT_OIL_TEMPERATURE_WERT"],
       "block": ["STAT_KUPPLUNGSOELTEMPERATUR_WERT"] },
     "regen_mode": { "ecu": "12", "unit": "hex", "signals": ["CoEOM_stOpModeAct"], "needs": "filter" },

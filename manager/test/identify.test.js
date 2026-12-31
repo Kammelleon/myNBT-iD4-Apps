@@ -5,6 +5,7 @@ const fs = require('node:fs/promises');
 const { join } = require('node:path');
 const { test } = require('node:test');
 const { identify, parseRecord } = require('#nbt/identify');
+const { profilesFor } = require('#nbt/profiles');
 
 const record = (channel, raw, refused = 0) => {
   const pairs = Array.from({ length: 5 }, (_, i) => i === channel && raw !== null ? '1234 ' + raw : '0 0');
@@ -94,6 +95,35 @@ test('a unit that missed one question is named by the second one, and a silent c
   const silent = headUnit({});
   await identify(silent.session, await binary(t), () => {});
   assert.equal(silent.commands.filter(command => command.includes('--once')).length, 5);
+});
+
+test('a gearbox that stays silent while the engine and DSC answer is a manual one', async t => {
+  const program = await binary(t);
+  const car = { 0: [0, record(0, 0x0F13F0)], 2: [0, record(2, 0x0F1480)], 3: [0, record(3, 0x0F1BD0)], 4: [0, record(4, 0x0F1650)] };
+  const gearbox = async answers => {
+    const lines = [];
+    const { units, stopped } = await identify(headUnit(answers).session, program, line => lines.push(line));
+    assert.equal(stopped, undefined);
+    return { status: units[1].status, lines, units };
+  };
+  const manual = await gearbox(car);
+  assert.equal(manual.status, 'manual');
+  assert.ok(manual.lines.includes('Gearbox: manual, no control unit answers (asked three times)'));
+  assert.equal(manual.lines.at(-1), 'Detection finished: known 4, unknown 0, refused 0, no answer 1, not read 0.');
+  const temperatures = require('../../apps/engine-temperatures/installer/channels');
+  const found = temperatures.fromProfile(profilesFor(manual.units));
+  assert.deepEqual(found.settings, { 12: 'MEVD172', 18: 'manual' });
+  assert.equal(found.name + '|' + found.table, 'MEVD17.2, manual gearbox|MEVD172, manual');
+  // an automatic that answers late, a refusal, a busy tunnel and a car that is half asleep are no manual
+  const third = last => {
+    let asked = 0;
+    return Object.defineProperty({ ...car }, 1, { get: () => ++asked < 3 ? [8, ''] : last });
+  };
+  assert.equal((await gearbox(third([0, record(1, 0x0F14B0)]))).status, 'known');
+  assert.equal((await gearbox(third([7, '']))).status, 'none');
+  assert.equal((await gearbox({ ...car, 1: [0, record(1, null, 2)] })).status, 'refused');
+  assert.equal((await gearbox({ ...car, 0: [8, ''] })).status, 'none');
+  assert.equal((await gearbox({ ...car, 3: [10, ''] })).status, 'none');
 });
 
 test('a stop while asking again keeps every unit of the first round', async t => {

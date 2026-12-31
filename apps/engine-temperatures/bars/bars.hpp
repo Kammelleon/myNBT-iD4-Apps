@@ -6,10 +6,12 @@
 #include "platform/sport-page/dial.hpp"
 
 namespace sport_page {
-enum { last_model = manual_gearbox ? 232 : 240 };
+enum { fan_model = manual_gearbox ? 233 : 241, fan_label = fan_model + 3 };
 
-struct ThermalPanel : Thermal<last_model> {
-    explicit ThermalPanel(bool f) : Thermal<last_model>(f) {}
+struct ThermalPanel : Thermal<fan_label> {
+    explicit ThermalPanel(bool f) : Thermal<fan_label>(f) {}
+
+    void fan(const Sample& percent, bool present) { fanReading(fan_model, 55178, 55190, percent, present); }
 
     void bar(unsigned index, unsigned glyphs, int degrees, bool valid, int low, int span) {
         const unsigned model = 221 + index * 4;

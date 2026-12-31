@@ -14,7 +14,7 @@ static void band(const unsigned* ids, unsigned base, unsigned sectors, unsigned 
 static void sample() {
     ThermalPanel panel(units::resolve(units::metric, units::Car()).fahrenheit);
     const unsigned* ids = panel.ids;
-    assert(panel.start == 200 && panel.count == 41);
+    assert(panel.start == 200 && panel.count == 45);
     SportData data = {0, 0, 0, 96, 108, SPORT_OIL | SPORT_COOLANT};
     Sample air = {1000, 38}, box = {1000, 84};
     panel.engine(data);

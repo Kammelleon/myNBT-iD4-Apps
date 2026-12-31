@@ -22,6 +22,7 @@
   <script defer src="styles.js"></script>
   <script defer src="languages.js"></script>
   <script defer src="manager-update.js"></script>
+  <script defer src="update-all.js"></script>
   <script defer src="connection.js"></script>
   <script defer src="app.js"></script>
 </head>
@@ -32,6 +33,10 @@
         <h2 id="head-unit-title">Head unit</h2>
       </div>
       <p class="connection-state" id="connection-state" data-state="offline" role="status">Not connected</p>
+      <div class="cable" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M5 6h14v10H5zM3 19h18"/></svg><span></span>
+        <svg viewBox="0 0 24 24"><path d="M5 17H3v-5l2-5h12l3 5h1v5h-2M9 17h6M5 12h15"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg>
+      </div>
       <form id="connection">
         <button type="button" class="link" id="back-to-start" hidden>← Back</button>
         <label id="adapter-field">
@@ -135,7 +140,15 @@
       </div>
     </section>
     <section id="intro" aria-labelledby="intro-title">
-      <h1 id="intro-title"><img class="logo" src="logo.png" alt="">myNBT Apps Manager <span class="version" id="version"></span></h1>
+      <h1 id="intro-title"><img class="logo" src="logo.png" alt="">myNBT Apps Manager <span class="version" id="version"></span> <span class="version">by Kammelleon</span></h1>
+      <section class="manager-update" id="update-all" aria-labelledby="update-all-title" hidden>
+        <strong id="update-all-title" role="status"></strong>
+        <p id="update-all-text"></p>
+        <progress id="update-all-bar" max="100" value="0" aria-label="Update progress"></progress>
+        <div class="buttons">
+          <button type="button" class="primary" id="update-all-start">Update all</button>
+        </div>
+      </section>
       <p class="lead">App store for the NBT (iDrive 4) head unit. Pick an app and install it.</p>
       <ol class="how">
         <li><strong>Connect</strong><span>Plug in the ENET cable, switch the ignition on and connect to the head unit.</span></li>
@@ -143,10 +156,19 @@
         <li><strong>Install</strong><span>Install it and restart the head unit.</span></li>
       </ol>
       <section class="app-list" aria-labelledby="apps-title">
-        <h2 id="apps-title">Apps</h2>
+        <div class="list-heading">
+          <h2 id="apps-title">Apps</h2>
+          <button type="button" id="select-apps" hidden>Select apps</button>
+        </div>
         <div class="cards" id="apps"></div>
       </section>
       <div id="engine-lists"></div>
+      <div class="select-bar" id="select-bar" hidden>
+        <strong id="select-count" role="status"></strong>
+        <button type="button" id="select-all">Select all</button>
+        <button type="button" class="danger" id="select-remove" hidden>Uninstall</button>
+        <button type="button" class="primary" id="select-install">Install</button>
+      </div>
     </section>
 
     <section id="app" aria-labelledby="app-name" hidden>
@@ -276,6 +298,15 @@
     <div class="disclaimer-buttons">
       <button type="button" id="uninstall-cancel">Cancel</button>
       <button type="button" class="danger" id="uninstall-confirm-button">Uninstall</button>
+    </div>
+  </dialog>
+  <dialog class="disclaimer ssh-note" id="remove-confirm" aria-labelledby="remove-title">
+    <h2 id="remove-title"></h2>
+    <p>This removes these apps from the head unit:</p>
+    <ul id="remove-list"></ul>
+    <div class="disclaimer-buttons">
+      <button type="button" id="remove-cancel">Cancel</button>
+      <button type="button" class="danger" id="remove-confirm-button">Uninstall</button>
     </div>
   </dialog>
   <dialog class="disclaimer ssh-note" id="ssh-unlock-confirm" aria-labelledby="ssh-unlock-title">

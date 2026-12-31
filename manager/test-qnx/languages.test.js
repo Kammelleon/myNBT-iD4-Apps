@@ -39,7 +39,7 @@ for (const [index, [id, app]] of pages.entries()) {
 
   test(app.name + ': installed in a language, changed to another one and back to English', async () => {
     // every app in three languages, and all of them once in the first app
-    for (const language of index ? ['uk', 'zh', 'pl'] : LANGUAGES) {
+    for (const language of index ? ['uk', 'zh', 'ko'] : LANGUAGES) {
       await manager.operate(id, 'install', { language });
       assert.equal(await manager.shell(`cat '${file}'`), await pack(language));
       await shows(language);

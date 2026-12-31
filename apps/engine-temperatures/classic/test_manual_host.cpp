@@ -12,7 +12,7 @@ static void reads(const ThermalPanel& panel, unsigned first, const char* const* 
 
 int main() {
     ThermalPanel panel(false);
-    assert(panel.start == 31 && panel.count == 28 && panel.text_start == 59 && panel.words == 29);
+    assert(panel.start == 31 && panel.count == 28 && panel.text_start == 59 && panel.words == 30);
     const SportData data = {0, 0, 0, 92, 101, SPORT_COOLANT | SPORT_OIL};
     Sample air = {1000, 50}, gearbox = {1000, 84};
     panel.engine(data, 1000);
