@@ -1,6 +1,6 @@
 # Results on phones
 
-What was seen on a real iPhone, in one car and in the Android emulator.
+What was seen on a real iPhone and a real Android phone, each in one car, and in the Android emulator.
 
 ## iPhone 18 Pro Max in a BMW 535d (F10 LCI, 2015), 28 December 2026
 
@@ -13,8 +13,29 @@ iOS 27.3.1, NBT software `NBT_O16255A`, connected with an ENET cable.
 | Install Boost and torque, Tuning Health, Trip and Fuel, Temperatures | Works |
 | Restart NBT | Works |
 
-Only these steps are confirmed in the car, with the app built from version 1.3.3 of the Manager. Everything below was
-done with the simulated car.
+Only these steps are confirmed in this car, with the app built from version 1.3.3 of the Manager.
+
+## Pixel 9 Pro in a BMW 335i (F30), reported on 30 December 2026
+
+Tested and reported by [Elektrik1](https://github.com/securiussec/myNBT-iD4-Apps/pull/1): Android 17, the original NBT,
+connected over the car's own Wi-Fi without an ENET adapter.
+
+| Step | Result |
+|---|---|
+| Connect | Works, after the app was built for Android 16; built for 37, Android 17 kept it away from the car |
+| Update an app | Works |
+| Restart NBT | Works |
+
+Only these steps are confirmed in this car. The app was Elektrik1's own build, with release 1.4.2 and the changes of the
+pull requests 129 and 169, which are not part of this branch's phone app. Bluetooth has to be off on the phone: during
+wireless Android Auto the head unit does not answer on port 8000.
+
+Everything below was done with the simulated car.
+
+## Version 1.5.0, 31 December 2026
+
+The code of 1.5.0 is merged and the automatic tests pass. The phone app was not built or tried with it, neither in a car
+nor with the simulated car.
 
 ## Version 1.4.0, 28 December 2026
 
@@ -84,7 +105,7 @@ Not tried in this run:
 
 ## Android emulator with the simulated car, 28 December 2026
 
-Android 16 in the emulator on the same Mac. The app was not on a real Android phone and not in a car.
+Android 16 in the emulator on the same Mac.
 
 | Step | Result |
 |---|---|
@@ -118,5 +139,5 @@ late. It looks every 0.01 seconds now.
 
 The two log files of the head unit were made up, because the apps do not run in the simulated car.
 
-Not tried on Android: a real phone, a Wi-Fi network without internet, a USB network adapter, Android 17, the second slot
-of the phone package, updating an app, saving a record through the share sheet.
+Not tried in the emulator: a Wi-Fi network without internet, a USB network adapter, the second slot of the phone package,
+updating an app, saving a record through the share sheet.

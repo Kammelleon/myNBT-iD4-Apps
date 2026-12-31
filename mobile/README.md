@@ -3,8 +3,8 @@
 The iPhone and Android app runs the Manager's own code and page. The build copies them from `manager/` and `apps/`;
 this folder holds only what a phone needs in addition.
 
-**Only tried on one car so far**, a BMW 535d (F10 LCI) from 2015, and from an iPhone. It needs more testing before you use it on
-another car. [RESULTS.md](RESULTS.md) lists what was tried.
+**Only tried on two cars so far**: a BMW 535d (F10 LCI) from 2015 with an iPhone, and a BMW 335i (F30) with an Android phone.
+It needs more testing before you use it on another car. [RESULTS.md](RESULTS.md) lists what was tried.
 
 | Folder | Content |
 |---|---|
@@ -83,7 +83,7 @@ not offer Open SSH. Leave out `--locked` to test everything else.
 
 ## On Android
 
-Built and tested in the Android emulator only, not on a phone and not with a car. Required in Android Studio's SDK:
+Tested in the Android emulator and, for a few steps, on a Pixel 9 Pro in a car ([RESULTS.md](RESULTS.md)). Required in Android Studio's SDK:
 platform 37, NDK 28.2.13676358, CMake 3.22.1 and, for the emulator, an Android 16 image with Google APIs. Gradle takes Node for Android
 from its release on GitHub and compares it with a fixed SHA-256.
 
