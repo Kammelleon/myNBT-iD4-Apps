@@ -4,6 +4,7 @@ package dev.mynbt.manager
 
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.graphics.Color
 import android.net.Uri
 import android.provider.Settings
 import androidx.appcompat.app.AlertDialog
@@ -42,6 +43,16 @@ class PhoneHost : Plugin() {
     @PluginMethod
     fun useAdapter(call: PluginCall) {
         network.use(call.getString("address").orEmpty())
+        call.resolve()
+    }
+
+    // after SystemBars.setStyle, which gives the window the colour of the phone's theme
+    @PluginMethod
+    fun windowColour(call: PluginCall) {
+        val colour = try { Color.parseColor(call.getString("colour").orEmpty()) } catch (_: IllegalArgumentException) {
+            return call.reject("Unknown colour.")
+        }
+        activity.runOnUiThread { activity.window.decorView.setBackgroundColor(colour) }
         call.resolve()
     }
 

@@ -24,6 +24,14 @@
     await phone.nativePromise('PhoneHost', 'useAdapter', { address: args.localAddress ?? '' }).catch(() => {});
   }
 
+  // DARK means light signs for a dark page; older Android WebViews leave the strips behind the bars to the window
+  async function setStatusBar(theme) {
+    await phone.nativePromise('SystemBars', 'setStyle', { style: theme === 'dark' ? 'DARK' : 'LIGHT' });
+    if (!isAndroid) return;
+    const colour = getComputedStyle(document.documentElement).getPropertyValue('--page').trim();
+    await phone.nativePromise('PhoneHost', 'windowColour', { colour });
+  }
+
   phone.addListener('Nodejs', 'message', ({ eventName, args }) => {
     if (eventName !== 'page') return;
     const [message] = args;
@@ -36,9 +44,7 @@
     // Android stops an app behind a locked screen unless it says that it works
     work: isAndroid ? on => phone.nativePromise('PhoneHost', 'work', { on }).catch(() => {}) : undefined,
     openSettings: () => phone.nativePromise('PhoneHost', 'openSettings', {}),
-    // DARK means light signs for a dark page
-    setStatusBar: theme => phone.nativePromise('SystemBars', 'setStyle',
-      { style: theme === 'dark' ? 'DARK' : 'LIGHT' }),
+    setStatusBar,
     onMessage: heard => { listener = heard; },
     send: async message => {
       await ready;

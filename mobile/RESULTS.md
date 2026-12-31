@@ -34,8 +34,24 @@ Everything below was done with the simulated car.
 
 ## Version 1.5.0, 31 December 2026
 
-The code of 1.5.0 is merged and the automatic tests pass. The phone app was not built or tried with it, neither in a car
-nor with the simulated car.
+Not tried in a car yet. Both apps were built with everything from `main` up to this day.
+
+| Step | Result |
+|---|---|
+| Android 16 emulator with the simulated car: Auto-connect to a locked unit, open SSH, detect the control units | Works |
+| Install Boost and torque, restart, connect again | Works, the app is still installed |
+| Check for updates | "Up to date" |
+| Uninstall, restart, connect again | Works, the app is gone |
+| Select apps: install Boost and torque and Temperatures at once | Works |
+| Close SSH with the saved record | Works, the SSH port is refused afterwards |
+| All 24 screens of `mobile/preview/pictures.py` in an iPhone simulator's browser, light and dark, 440 px wide | Fit |
+| iPhone 18 Pro Max: install over the app of 1.4.0 and open it | Opens and shows v1.5.0; not connected to a car, real or simulated |
+
+This run showed two mistakes, both corrected and checked again in the emulator: the bar of Select apps was half below the
+screen, and with a dark page on a phone set to light the signs of Android's status bar were white on white. The iPhone
+was tried before these two corrections.
+
+Not tried with 1.5.0: Update all, uninstalling several apps at once, downloading logs, the phone package.
 
 ## Version 1.4.0, 28 December 2026
 

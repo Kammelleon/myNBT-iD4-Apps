@@ -47,6 +47,8 @@ button.close { width: 44px; height: 44px; top: 0; right: 0; }
 .message span { overflow-wrap: anywhere; }
 
 .cards { grid-template-columns: minmax(0, 1fr); }
+/* styles.css places it for the window's own scrolling, which would put half of it below the screen here */
+.select-bar { bottom: 0; flex-wrap: wrap; padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
 #style-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 #slot-list, .setting { grid-template-columns: minmax(0, 1fr); }
 .setting { gap: 6px; }
