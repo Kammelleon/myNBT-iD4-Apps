@@ -1,0 +1,10 @@
+{
+  "appId": "dev.mynbt.manager",
+  "appName": "myNBT Apps",
+  "webDir": "../dist",
+  "zoomEnabled": false,
+  "loggingBehavior": "none",
+  "plugins": {
+    "Nodejs": { "nodeDir": "nodejs", "startMode": "auto" }
+  }
+}

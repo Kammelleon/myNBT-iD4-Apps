@@ -1,0 +1,121 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+/* the phone's layout of the Manager's page, loaded after styles.css: one column, the page itself scrolls */
+:root { font-family: -apple-system, system-ui, Roboto, sans-serif; }
+html { height: auto; -webkit-text-size-adjust: 100%; }
+body {
+  display: flex; flex-direction: column; height: auto; min-height: 100%; overflow: visible;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+/* what scrolls away does not show behind the clock and the battery */
+body::before {
+  content: ""; position: fixed; z-index: 15; top: 0; right: 0; left: 0; height: env(safe-area-inset-top); background: var(--page);
+}
+/* the page shows once it knows whether the disclaimer has to come first */
+body:not(.started) > :not(dialog) { visibility: hidden; }
+#disclaimer-quit { display: none; }
+button, summary, label { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+
+.sidebar { padding: 16px; border-right: 0; border-bottom: 1px solid var(--line); overflow: visible; }
+main { padding: 16px; overflow: visible; }
+#app, #intro .lead { max-width: none; }
+/* on an app's own page the app comes first, the connection and Restart NBT below it */
+body:has(#app:not([hidden])) main { order: -1; }
+body:has(#app:not([hidden])) .sidebar { border-top: 1px solid var(--line); border-bottom: 0; }
+
+/* 44 px is the smallest height a finger hits well; below 16 px iOS zooms into a field */
+button, .drawer .buttons button { height: auto; min-height: 44px; }
+button.link, button.quiet, button.back { min-height: 44px; padding-block: 10px; }
+.app-meta button.author { min-height: 0; padding-block: 8px; }
+summary { display: block; width: auto; padding: 12px 0; }
+summary::before { content: "\203A"; display: inline-block; width: 16px; }
+details[open] > summary::before { transform: rotate(90deg) translateX(2px); }
+summary::-webkit-details-marker { display: none; }
+.drawer { padding-top: 0; }
+.drawer[open] > summary { margin-bottom: 0; }
+input:not([type="checkbox"], [type="radio"]), form select, .release-row select, .setting select {
+  width: 100%; height: 44px; font-size: 16px;
+}
+.appearance select { height: 44px; font-size: 16px; }
+.release-row select, .setting select {
+  padding: 0 8px; color: var(--text); background: var(--page); border: 1px solid var(--field); border-radius: 6px;
+}
+.setting select:disabled { color: var(--muted); background: var(--side); }
+input[type="checkbox"], input[type="radio"], .style-card input, .slot input { width: 22px; height: 22px; }
+.disclaimer-checks label { grid-template-columns: 22px 1fr; padding: 6px 0; font-size: 14px; }
+.disclaimer-checks input { margin: 0; }
+.style-card, .slot { grid-template-columns: 22px minmax(0, 1fr); }
+.field .search { position: absolute; width: 38px; height: 38px; min-height: 0; }
+.field input { padding-right: 46px; }
+button.close { width: 44px; height: 44px; top: 0; right: 0; }
+.message[data-tone="good"], .message[data-tone="info"], .message[data-tone="error"] { padding-right: 44px; }
+.message span { overflow-wrap: anywhere; }
+
+.cards { grid-template-columns: minmax(0, 1fr); }
+/* styles.css places it for the window's own scrolling, which would put half of it below the screen here */
+.select-bar { bottom: 0; flex-wrap: wrap; padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+#style-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#slot-list, .setting { grid-template-columns: minmax(0, 1fr); }
+.setting { gap: 6px; }
+.setting-state:empty { display: none; }
+.option label { grid-template-columns: 22px 1fr; align-items: center; min-height: 44px; font-size: 14px; }
+.release-row > *, #release-check { flex: 1 1 100%; min-width: 0; }
+#actions .buttons button { flex: 1 1 140px; }
+#log { max-height: 50vh; }
+
+/* a hint opens below its line, as wide as the page, because a finger covers what is beside it */
+.hint { width: 24px; height: 24px; font-size: 13px; }
+form label [data-tip]::after, .setting label [data-tip]::after, .app-list h2 .hint::after {
+  top: 28px; right: 0; left: 0; width: auto;
+}
+button[data-tip]::after { display: none; }
+.hint:not(:focus)::after { opacity: 0; visibility: hidden; }
+
+.disclaimer, .ssh-note {
+  width: calc(100vw - 24px); max-width: none; padding: 16px;
+  max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 24px); overflow-y: auto;
+}
+.disclaimer-buttons button { flex: 1 1 0; }
+.ios-example { display: grid; gap: 8px; margin: 0; }
+.ios-question {
+  display: grid; gap: 8px; width: min(280px, 100%); margin: 0 auto; padding: 16px; border-radius: 24px;
+  color: #fff; background: #3a3a3c; pointer-events: none;
+}
+.ios-question p { color: #c7c7cc; font-size: 13px; }
+.ios-answers { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; text-align: center; }
+.ios-answers span { padding: 8px 4px; border-radius: 20px; background: #636366; }
+.ios-answers .ios-allow { font-weight: 600; box-shadow: 0 0 0 3px #64a8ff; }
+.ssh-note ol { margin: 0; padding-left: 20px; }
+.ssh-note li + li { margin-top: 6px; }
+.viewer img { max-width: 100vw; border-radius: 0; }
+.viewer-close { top: calc(env(safe-area-inset-top) + 12px); width: 44px; height: 44px; }
+#keep-open {
+  position: fixed; z-index: 30; right: 0; bottom: 0; left: 0; margin: 0; text-align: center; font-weight: 600;
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: var(--text); color: var(--on-text);
+}
+#keep-open.warning { background: #b3261e; color: #fff; }
+#records p { margin: 0 0 12px; font-size: 13px; color: var(--muted); }
+#records button { width: 100%; margin-bottom: 12px; }
+#record-result p { white-space: pre-line; overflow-wrap: anywhere; }
+body:has(#car-question) #keep-open { display: none; }
+body:has(#keep-open:not([hidden])) { padding-bottom: calc(48px + env(safe-area-inset-bottom)); }
+
+/* a tablet: both sides of the screen are long, also while the keyboard is open; a phone on its side stays a phone */
+@media (min-width: 700px) and (min-device-width: 600px) and (min-device-height: 600px) {
+  .cards { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+  main { padding: 24px; }
+  .sidebar { padding: 24px; }
+  .disclaimer { width: min(780px, calc(100vw - 48px)); padding: 24px; }
+  .ssh-note { width: min(560px, calc(100vw - 48px)); padding: 24px; }
+}
+/* on its side the head unit stays in view on the left, as in the window on a computer */
+@media (min-width: 1000px) and (min-device-width: 600px) and (min-device-height: 600px) {
+  body { display: grid; grid-template-columns: 320px minmax(0, 1fr); align-items: start; padding-bottom: 0; }
+  .sidebar, main { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+  .sidebar, body:has(#app:not([hidden])) .sidebar {
+    position: sticky; top: env(safe-area-inset-top); overflow-y: auto; border: 0; border-right: 1px solid var(--line);
+    height: calc(100dvh - env(safe-area-inset-top));
+  }
+  body:has(#app:not([hidden])) main { order: 0; }
+  #app { max-width: 860px; }
+  #style-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}

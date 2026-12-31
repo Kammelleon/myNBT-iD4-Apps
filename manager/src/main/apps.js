@@ -17,19 +17,18 @@ function releaseSource(id, { repository, asset }) {
 
 // the looks an app comes in, the default first; each has its own picture, which the window shows before installing, and
 // others when the app installs something else for a manual gearbox or for a diesel
-function styleList(root, id, styles, variants) {
+function styleList(id, styles, variants, picture) {
   if (styles === undefined) return undefined;
   const known = Array.isArray(styles) ? styles.map(style => STYLES.indexOf(style?.id)) : [];
   const valid = known.length > 1 && known.every((place, index) => place > (known[index - 1] ?? -1)) &&
     styles.every(style => ['name', 'image', ...variants].every(key => typeof style[key] === 'string' && style[key]));
   if (!valid) throw new Error(id + '/app.json: bad styles');
-  const url = image => pathToFileURL(join(root, image)).href;
   return styles.map(style => ({ id: style.id, name: style.name,
-    ...Object.fromEntries(['image', ...variants].map(key => [key, url(style[key])])) }));
+    ...Object.fromEntries(['image', ...variants].map(key => [key, picture(style[key])])) }));
 }
 
 // every apps/<id>/app.json is one app; an app without an installer yet is not offered
-function readApp(root, id) {
+function readApp(root, id, picture) {
   const folder = join(root, 'apps', id);
   const file = join(folder, 'app.json');
   if (!existsSync(file)) return null;
@@ -59,22 +58,23 @@ function readApp(root, id) {
   // the app draws another engine speed scale on a diesel
   const diesel = entry.diesel === true;
   const variants = [...(manualGearbox ? ['manualImage'] : []), ...(diesel ? ['dieselImage'] : [])];
-  const styles = styleList(root, id, entry.styles, variants);
+  const styles = styleList(id, entry.styles, variants, picture);
   // a picture for each combination of choices, by the preview words of the chosen options
   const previews = entry.previews && Object.fromEntries(Object.entries(entry.previews)
-    .map(([key, path]) => [key, pathToFileURL(join(root, path)).href]));
+    .map(([key, path]) => [key, picture(path)]));
   return { ...installer, id, releases, styles, manualGearbox, diesel, name, description, license, engine, controlUnit, order,
-    isNew, authors, project, image: pathToFileURL(join(root, image)).href, ...(previews && { previews }) };
+    isNew, authors, project, image: picture(image), ...(previews && { previews }) };
 }
 
-function discoverApps(root) {
+function discoverApps(root, { picture = file => pathToFileURL(join(root, file)).href,
+  dates: datesOf = appDates } = {}) {
   const apps = new Map(readdirSync(join(root, 'apps'), { withFileTypes: true })
     .filter(entry => entry.isDirectory() && /^[a-z0-9-]+$/.test(entry.name))
-    .map(({ name: id }) => [id, readApp(root, id)])
+    .map(({ name: id }) => [id, readApp(root, id, picture)])
     .filter(([, app]) => app)
     // app.json's order; apps without one follow by folder name
     .sort(([a, x], [b, y]) => x.order - y.order || (a < b ? -1 : 1)));
-  const dates = appDates(root, [...apps.keys()]);
+  const dates = datesOf(root, [...apps.keys()]);
   for (const [id, app] of apps) {
     app.changed = dates[id];
     // an app from its own project's releases shows their dates instead

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">myNBT Apps</string>
+    <string name="title_activity_main">myNBT Apps</string>
+    <string name="package_name">dev.mynbt.manager</string>
+    <string name="custom_url_scheme">dev.mynbt.manager</string>
+</resources>

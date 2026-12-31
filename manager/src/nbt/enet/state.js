@@ -61,11 +61,33 @@ function serialize(path, work) {
   return run;
 }
 
+const NO_LINKS = new Set(['EPERM', 'EACCES', 'ENOTSUP', 'EOPNOTSUPP', 'ENOSYS']);
+
+// a hard link shows a finished file and never replaces one; Android refuses links to apps
+async function createOnce(temp, path, link) {
+  try {
+    return await link(temp, path);
+  } catch (error) {
+    if (!NO_LINKS.has(error.code)) throw error;
+  }
+  // rename would replace a record, so the claim keeps a second writer out between the check and the rename
+  const claim = path + '.new';
+  await fs.writeFile(claim, '', { flag: 'wx', mode: 0o600 });
+  try {
+    if (await fs.stat(path).catch(error => { if (error.code !== 'ENOENT') throw error; })) {
+      throw Object.assign(new Error('The record exists.'), { code: 'EEXIST' });
+    }
+    await fs.rename(temp, path);
+  } finally {
+    await fs.unlink(claim).catch(() => {});
+  }
+}
+
 // create=true refuses to overwrite an existing file (the original state is written exactly once);
 // create=false atomically replaces it for a later phase update. advanceOnly makes a write to a phase the
 // record has already reached a no-op, so recording a terminal phase twice keeps the first file untouched
 // (its original timestamps included) instead of rewriting it.
-function saveState(path, record, { create = false, advanceOnly = false } = {}) {
+function saveState(path, record, { create = false, advanceOnly = false, link = fs.link } = {}) {
   return serialize(path, async () => {
     const folder = dirname(path);
     const temp = join(folder, randomUUID() + '.tmp');
@@ -85,7 +107,7 @@ function saveState(path, record, { create = false, advanceOnly = false } = {}) {
       }
       await fs.mkdir(folder, { recursive: true, mode: 0o700 });
       await fs.writeFile(temp, JSON.stringify(record, null, 2) + '\n', { flag: 'wx', mode: 0o600, flush: true });
-      if (create) await fs.link(temp, path);   // EEXIST if the original-state file is already there
+      if (create) await createOnce(temp, path, link);   // EEXIST if the original-state file is already there
       else await fs.rename(temp, path);         // atomic replace for a phase update
     } catch (error) {
       if (error instanceof InstallError) throw error;

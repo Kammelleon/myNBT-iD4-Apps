@@ -120,7 +120,7 @@ function resetThroughGateway(gateway, localAddress, log, timeout = 5000, limit =
   });
 }
 
-async function restartHeadUnit(session, localAddress, log) {
+async function restartHeadUnit(session, localAddress, log, { findGateways = discoverGateways } = {}) {
   if (session && await resetOverSsh(session, log)) {
     log('The head unit is restarting.');
     return;
@@ -129,7 +129,7 @@ async function restartHeadUnit(session, localAddress, log) {
   // the gateway is looked for only on the link the SSH session uses
   const link = session?.linkAddress ?? localAddress;
   if (!link) throw new InstallError('Cannot tell which network adapter leads to the head unit. Choose it under Network adapter.');
-  const gateways = await discoverGateways(link);
+  const gateways = await findGateways(link);
   if (!gateways.length) throw new InstallError('Could not find the car\'s gateway on the ENET link.');
   if (gateways.length > 1) throw new InstallError('More than one car answered on the ENET link, so the restart was not sent.');
   const [gateway] = gateways;

@@ -99,6 +99,7 @@ installing.
   iDrive starts and after the rear camera. A page you left yourself stays closed. It works after a restart of the head
   unit, for the dashboards installed or updated with this version. Nobody has tried it in a car yet.
 - **Tools** per app: refreshing the status and downloading its logs.
+- **Light or dark:** it follows the system, or the choice under **Appearance**.
 - **Updates itself:** it says when a newer version is out and puts it in place once you agree.
 
 ### Updates of the Manager
