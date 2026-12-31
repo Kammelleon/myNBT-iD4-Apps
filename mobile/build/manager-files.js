@@ -61,7 +61,8 @@ async function buildManager(target, { payload } = {}) {
     await fs.writeFile(join(target, file), reword(file, await fs.readFile(join(ROOT, file), 'utf8')));
   }
   await writePackage(target);
-  await copyModule('ssh2', target);
+  const { dependencies } = JSON.parse(await fs.readFile(join(ROOT, 'package.json'), 'utf8'));
+  for (const name of Object.keys(dependencies)) await copyModule(name, target);
   for (const [file, change] of patched) {
     const path = join(target, 'node_modules/ssh2', file);
     await fs.writeFile(path, change(await fs.readFile(path, 'utf8')));
