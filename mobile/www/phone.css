@@ -6,6 +6,10 @@ body {
   display: flex; flex-direction: column; height: auto; min-height: 100%; overflow: visible;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
+/* what scrolls away does not show behind the clock and the battery */
+body::before {
+  content: ""; position: fixed; z-index: 15; top: 0; right: 0; left: 0; height: env(safe-area-inset-top); background: var(--page);
+}
 /* the page shows once it knows whether the disclaimer has to come first */
 body:not(.started) > :not(dialog) { visibility: hidden; }
 #disclaimer-quit { display: none; }
@@ -94,3 +98,24 @@ button[data-tip]::after { display: none; }
 #record-result p { white-space: pre-line; overflow-wrap: anywhere; }
 body:has(#car-question) #keep-open { display: none; }
 body:has(#keep-open:not([hidden])) { padding-bottom: calc(48px + env(safe-area-inset-bottom)); }
+
+/* a tablet: both sides of the screen are long, also while the keyboard is open; a phone on its side stays a phone */
+@media (min-width: 700px) and (min-device-width: 600px) and (min-device-height: 600px) {
+  .cards { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+  main { padding: 24px; }
+  .sidebar { padding: 24px; }
+  .disclaimer { width: min(780px, calc(100vw - 48px)); padding: 24px; }
+  .ssh-note { width: min(560px, calc(100vw - 48px)); padding: 24px; }
+}
+/* on its side the head unit stays in view on the left, as in the window on a computer */
+@media (min-width: 1000px) and (min-device-width: 600px) and (min-device-height: 600px) {
+  body { display: grid; grid-template-columns: 320px minmax(0, 1fr); align-items: start; padding-bottom: 0; }
+  .sidebar, main { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+  .sidebar, body:has(#app:not([hidden])) .sidebar {
+    position: sticky; top: env(safe-area-inset-top); overflow-y: auto; border: 0; border-right: 1px solid var(--line);
+    height: calc(100dvh - env(safe-area-inset-top));
+  }
+  body:has(#app:not([hidden])) main { order: 0; }
+  #app { max-width: 860px; }
+  #style-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}

@@ -27,6 +27,8 @@ What the phone app does in addition to the Manager:
   stay out of the phone's backups.
 - When no car answers in a small network, it searches once more, because Wi-Fi easily loses a packet. The search of the
   whole ENET range takes about half a minute and says so.
+- On a tablet the apps stand side by side, and with the tablet on its side the head unit stays in view on the left. A
+  phone keeps its own layout, also on its side.
 - Logs and records go to the share sheet as files, not as a folder. Capacitor's own log is off: it would show a typed password.
 
 ## In a browser
@@ -41,7 +43,7 @@ PREVIEW=1 tools/dev/node.sh node mobile/preview/server.js --listen 0.0.0.0
 The first command takes the head unit files from the official release and compares them with its checksums. Then open
 <http://localhost:8080>. `--fresh` forgets the accepted disclaimer and the saved records, `--open` starts with SSH open.
 
-`mobile/preview/pictures.py <simulator id> <folder> <width>` goes through the screens in an iPhone simulator, checks that
+`mobile/preview/pictures.py <simulator id> <folder> <width>` goes through the screens in an iPhone or iPad simulator, checks that
 nothing sticks out and saves a picture of each one.
 
 ## On an iPhone
@@ -63,8 +65,15 @@ tools/dev/node.sh sh -c 'cd mobile/native && npx cap sync ios'
 ```
 
 Then open `mobile/native/ios/App/App.xcodeproj` in Xcode and choose your own team under Signing. The team stays out of
-commits. In the iOS Simulator Node must not start, because there it would be a process on the Mac: set `startMode` to
-`manual` in `ios/App/App/capacitor.config.json`, a copy that the next sync writes again.
+commits.
+
+The whole app, Node included, also runs in the iOS Simulator of a Mac with Apple silicon. An app in the simulator is a
+process on the Mac, not a phone in a virtual machine: Node then runs outside the container, with the Mac's network and
+without the limits of a phone. So it shows the screens and the steps, but a real iPhone or iPad has the last word on the
+local network permission, on locking the screen and on speed. To look at the native app without Node, set `startMode` to
+`manual` in `ios/App/App/capacitor.config.json`, a copy that the next sync writes again; the page then stays empty.
+The search leaves out the phone's own address, which in the simulator is the Mac's, so it does not find a simulated car on
+the same Mac.
 
 The simulated car for a real iPhone in the same Wi-Fi, with SSH closed at first:
 

@@ -4,6 +4,7 @@ package dev.mynbt.manager
 
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.content.res.Configuration
 import android.graphics.Color
 import android.net.Uri
 import android.provider.Settings
@@ -24,6 +25,7 @@ import org.json.JSONObject
 class PhoneHost : Plugin() {
     private lateinit var network: CarNetwork
     private lateinit var downloads: Downloads
+    private var windowColour: Int? = null
 
     override fun load() {
         network = CarNetwork(context)
@@ -52,8 +54,20 @@ class PhoneHost : Plugin() {
         val colour = try { Color.parseColor(call.getString("colour").orEmpty()) } catch (_: IllegalArgumentException) {
             return call.reject("Unknown colour.")
         }
-        activity.runOnUiThread { activity.window.decorView.setBackgroundColor(colour) }
+        activity.runOnUiThread {
+            windowColour = colour
+            colourWindow()
+        }
         call.resolve()
+    }
+
+    private fun colourWindow() = windowColour?.let(activity.window.decorView::setBackgroundColor)
+
+    // SystemBars posts its own colour after a rotation; posting twice comes after it, whichever plugin is told first
+    override fun handleOnConfigurationChanged(newConfig: Configuration) {
+        super.handleOnConfigurationChanged(newConfig)
+        val view = activity.window.decorView
+        view.post { view.post { colourWindow() } }
     }
 
     @PluginMethod

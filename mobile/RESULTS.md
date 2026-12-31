@@ -1,6 +1,6 @@
 # Results on phones
 
-What was seen on a real iPhone and a real Android phone, each in one car, and in the Android emulator.
+What was seen on a real iPhone and a real Android phone, each in one car, and in the Android emulator and the iOS Simulator.
 
 ## iPhone 18 Pro Max in a BMW 535d (F10 LCI, 2015), 28 December 2026
 
@@ -50,6 +50,23 @@ Not tried in a car yet. Both apps were built with everything from `main` up to t
 This run showed two mistakes, both corrected and checked again in the emulator: the bar of Select apps was half below the
 screen, and with a dark page on a phone set to light the signs of Android's status bar were white on white. The iPhone
 was tried before these two corrections.
+
+### Tablets, 31 December 2026
+
+The whole app, Node included, with the simulated car. No real tablet was used.
+
+| Step | Result |
+|---|---|
+| Android 16 emulator, Pixel Tablet: connect, open SSH, install Boost and torque, select two apps; 8 screens, upright and on its side, light and dark | Works, everything fits |
+| iOS Simulator, iPad Pro 11-inch: connect, open SSH, install and uninstall Boost and torque, select two apps, restart; 25 screens, upright and on its side, light and dark | Works, everything fits |
+| iOS Simulator, iPhone 18 Pro Max: the same 25 screens, light | Works, everything fits |
+
+For the iOS Simulator a copy of the built app was changed: a script pressed its controls, and its connections went to
+the simulated car on the same Mac. The search for the car was therefore not tested there.
+
+The first run showed a stretched phone layout on tablets, so they got their own. It also showed that Android's status bar
+turned white on white again when a device with a dark page was rotated, and that on an iPad the pictures of the apps
+scrolled behind the clock and the battery. Both are corrected and were checked again.
 
 Not tried with 1.5.0: Update all, uninstalling several apps at once, downloading logs, the phone package.
 
