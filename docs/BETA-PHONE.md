@@ -12,7 +12,7 @@
 Built from the [beta-mobile](https://github.com/Kammelleon/myNBT-iD4-Apps/tree/beta-mobile) branch:
 pull requests [101](https://github.com/Kammelleon/myNBT-iD4-Apps/pull/101) (phone app) and
 [169](https://github.com/Kammelleon/myNBT-iD4-Apps/pull/169) (no cable, over the car's Wi-Fi). The car apps are the ones
-of release 1.5.0. The new iDrive page **Car Wi-Fi** is **not** included; use the button in the phone app instead.
+of release 1.5.0. The new iDrive page **Car Wi-Fi** is not in this beta yet. It works in a head unit emulator (not tried in a car) and will be added later; until then use the button in the phone app.
 
 ## What you need
 
