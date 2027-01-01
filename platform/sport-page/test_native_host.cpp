@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// labels, radio button ticks and hidden components of iDrive itself: sent once, again after a change or a refusal
+// labels, ticks, hidden components and drawn pictures: sent once, again after a change or, but for pictures, a refusal
 #include "platform/sport-page/test_hmi_host.hpp"
 namespace page_runtime {
 static uint64_t simulated_ms = 1000;
@@ -23,6 +23,7 @@ using page_runtime::simulated_ms;
 struct Panel : Screen {
     const char* words[2];
     bool on, hidden;
+    unsigned drawing, shows;
     unsigned event;
     unsigned readings() const { return 0; }
     unsigned first() const { return 32; }
@@ -38,6 +39,8 @@ struct Panel : Screen {
     unsigned firstPart() const { return 330; }
     unsigned parts() const { return 2; }
     bool part(unsigned i) const { return !i || !hidden; }
+    unsigned picture() const { return drawing; }
+    void showPicture(bmw::PluginApp&) { ++shows; }
     unsigned drawn() {
         const unsigned once = event;
         event = 0;
@@ -51,6 +54,17 @@ static void step() {
     bmw::setFocus(false);
     bmw::setFocus(true);
     bmw::dispatch();
+}
+
+static void pictures(Panel& panel) {
+    assert(!panel.shows);
+    panel.drawing = 1;
+    step();
+    step();
+    assert(panel.shows == 1);
+    panel.drawing = 2;
+    step();
+    assert(panel.shows == 2);
 }
 
 int main() {
@@ -98,6 +112,7 @@ int main() {
     step();
     step();
     assert(bmw::opened == 1 && bmw::openedEvent == 60);
+    pictures(panel);
     page.close();
-    puts("native labels, ticks and parts passed");
+    puts("native labels, ticks, parts and pictures passed");
 }

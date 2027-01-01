@@ -453,7 +453,14 @@
     "FAILED": "失败",
     "NOT SET UP": "未设置",
     "→ MAX": "→ 最大",
-    "STOP CAR": "请停车"
+    "STOP CAR": "请停车",
+    "Car Wi-Fi": "车载 Wi-Fi",
+    "Name": "名称",
+    "Password": "密码",
+    "Wi-Fi": "Wi-Fi",
+    "On, port # is off": "开，端口 # 已关",
+    "Not set up": "未设置",
+    "Too long, see Apps Manager": "太长，请看 Apps Manager"
   },
   "apps": {
     "g-force": {

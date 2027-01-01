@@ -452,7 +452,14 @@
     "FAILED": "CHYBA",
     "NOT SET UP": "NENASTAVENO",
     "→ MAX": "→ MAX",
-    "STOP CAR": "ZASTAVTE"
+    "STOP CAR": "ZASTAVTE",
+    "Car Wi-Fi": "Wi-Fi vozu",
+    "Name": "Název",
+    "Password": "Heslo",
+    "Wi-Fi": "Wi-Fi",
+    "On, port # is off": "Zapnuto, port # je vypnutý",
+    "Not set up": "Není nastaveno",
+    "Too long, see Apps Manager": "Příliš dlouhé, viz Apps Manager"
   },
   "apps": {
     "engine-temperatures": {

@@ -92,6 +92,21 @@ void Page::focusPopup() {
 // Properties 1 and 3: enabled and visible. iDrive gives no answer to one, so it counts as taken.
 bool Page::applyParts(bool accepted) {
     static bmw::Parcel yes(true), no(false);
+    const unsigned char picture = screen_.picture();
+    if (picture != picture_) {
+        picture_ = picture;
+        imagePending_ = hasImage_ = true;
+        pthread_mutex_unlock(&lock_);
+        watch_.call("picture", picture);
+        screen_.showPicture(*this);
+        watch_.returned();
+        pthread_mutex_lock(&lock_);
+        imagePending_ = false;
+        if (!started_) {
+            finishDrawing();
+            return true;
+        }
+    }
     for (unsigned i = 0; i < screen_.parts() && i < max_parts; ++i) {
         const bool on = screen_.part(i);
         if (parts_[i] == (on ? 2 : 1)) continue;

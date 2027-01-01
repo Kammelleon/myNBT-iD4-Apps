@@ -133,7 +133,7 @@ private:
     // what iDrive accepted last: a text, and a tick or a part as 0 unknown, 1 off or 2 on
     char texts_[max_texts][text_size];
     bool sent_[max_texts];
-    unsigned char ticks_[max_ticks], parts_[max_parts];
+    unsigned char ticks_[max_ticks], parts_[max_parts], picture_;
     unsigned pressesSeen_;
     unsigned seen_, timer_, queued_, live_, blankTries_, guardTries_;
     unsigned faults_, readerStarts_, proofTries_, proofAsks_;

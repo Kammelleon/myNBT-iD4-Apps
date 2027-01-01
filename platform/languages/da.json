@@ -452,7 +452,14 @@
     "Map # is active.": "Map # er aktivt.",
     "No MultiMap is flashed.": "Intet MultiMap er flashet.",
     "Reading the active map...": "Læser det aktive map...",
-    "The map did not change.": "Map blev ikke ændret."
+    "The map did not change.": "Map blev ikke ændret.",
+    "Car Wi-Fi": "Bilens Wi-Fi",
+    "Name": "Navn",
+    "Password": "Adgangskode",
+    "Wi-Fi": "Wi-Fi",
+    "On, port # is off": "Til, port # er fra",
+    "Not set up": "Ikke sat op",
+    "Too long, see Apps Manager": "For lang, se Apps Manager"
   },
   "apps": {
     "my-dash": {

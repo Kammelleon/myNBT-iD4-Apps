@@ -6,6 +6,10 @@
 #include "platform/sport-reader/sport-reader.h"
 #include <stdint.h>
 
+namespace bmw {
+class PluginApp;
+}
+
 namespace sport_page {
 enum { max_images = 60, max_feeds = 8, max_texts = 40, max_ticks = 4, max_presses = 12, max_popups = 3 };
 enum { max_parts = 4 };
@@ -55,6 +59,9 @@ public:
     virtual unsigned firstPart() const { return 0; }
     virtual unsigned parts() const { return 0; }
     virtual bool part(unsigned) const { return true; }
+    // counts the pictures that the page drew itself, 0 before the first; showPicture() sends the last one to iDrive
+    virtual unsigned picture() const { return 0; }
+    virtual void showPicture(bmw::PluginApp&) {}
     // iDrive has taken all of the last select(); a focusEvent to send then, to put the knob on what a press brought up
     virtual unsigned drawn() { return 0; }
     // the raActions of buttons the driver can press, from firstPress() on

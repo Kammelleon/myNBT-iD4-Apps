@@ -467,7 +467,14 @@
     "FAILED": "ПОМИЛКА",
     "NOT SET UP": "НЕ НАЛАШТ.",
     "→ MAX": "→ MAX",
-    "STOP CAR": "ЗУПИНІТЬСЯ"
+    "STOP CAR": "ЗУПИНІТЬСЯ",
+    "Car Wi-Fi": "Wi-Fi авто",
+    "Name": "Назва",
+    "Password": "Пароль",
+    "Wi-Fi": "Wi-Fi",
+    "On, port # is off": "Увімк., порт # закрито",
+    "Not set up": "Не налаштовано",
+    "Too long, see Apps Manager": "Задовге, див. Apps Manager"
   },
   "apps": {
     "my-dash": {

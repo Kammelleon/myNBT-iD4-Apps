@@ -64,7 +64,8 @@ function validDescription(data, menu) {
     if (tag === 'image' && !attrs.model) return false;
     for (const [key, id] of Object.entries(attrs)) {
       if (key === 'model' || key.endsWith('Model')) {
-        const kind = tag === 'image' || key === 'imageModel' ? 'imageIdModel' :
+        // an installed picture, or one that the page draws itself
+        const kind = tag === 'image' ? ['imageIdModel', 'raImageModel'] : key === 'imageModel' ? 'imageIdModel' :
           // the page writes the title of a popup or takes it from its texts
           tag === 'popupHmiState' ? ['raDataModel', 'textIdModel'] :
           tag === 'entryButton' || key === 'textModel' ? 'textIdModel' : key === 'targetModel' ? 'raIntModel' : null;

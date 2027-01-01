@@ -453,7 +453,14 @@
     "Map # is active.": "맵 #이 사용 중입니다.",
     "No MultiMap is flashed.": "MultiMap이 플래싱되지 않았습니다.",
     "Reading the active map...": "사용 중인 맵 읽는 중...",
-    "The map did not change.": "맵이 바뀌지 않았습니다."
+    "The map did not change.": "맵이 바뀌지 않았습니다.",
+    "Car Wi-Fi": "차량 Wi-Fi",
+    "Name": "이름",
+    "Password": "비밀번호",
+    "Wi-Fi": "Wi-Fi",
+    "On, port # is off": "켜짐, 포트 # 꺼짐",
+    "Not set up": "설정 안 됨",
+    "Too long, see Apps Manager": "너무 깁니다. Apps Manager 확인"
   },
   "apps": {
     "g-force": {
