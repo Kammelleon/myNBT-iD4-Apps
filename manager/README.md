@@ -155,11 +155,17 @@ the Manager reimplements it. See [Credits](#credits-and-license).
   PC first. The Manager signs in once SSH answers.
 - **No answer or an unclear state:** nothing is changed. Check the cable, the ignition and the network adapter.
 
-**Manual** shows the full form. The magnifier asks over ENET first and, if nothing answers, searches ports 22 and 31 for
-an SSH server. **Check SSH** does the same check as Auto-connect and never replaces an address you typed.
+If nothing answers over ENET, **Auto-connect** looks for the head unit over Wi-Fi: the car's own network or an adapter
+with a Wi-Fi. This needs **Enable SSH and SFTP on port 8000** in the Developer Options of Android Auto and CarPlay. It
+asks the last address, `192.168.105.1` and then every address of the network the PC is on, on port 8000. The form opens
+with the address it found, and you enter the password of the web interface.
+
+**Manual** shows the full form. The magnifier asks over ENET first, then over Wi-Fi, and then searches ports 22 and 31
+for an SSH server. **Check SSH** does the same check as Auto-connect and never replaces an address you typed.
 
 Use a direct ENET cable and check the adapter and address before signing in. The Manager accepts any SSH host key
-without prompting. In **Manual** you enter the password for each login.
+without prompting. In **Manual** you enter the password for each login. The address, port and user
+of the last manual login that worked are filled in at the next start; the password is not kept.
 
 Connecting can finish a removal you requested before the last restart.
 

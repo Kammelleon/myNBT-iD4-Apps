@@ -29,7 +29,7 @@ function sportChannels(values, builtin, { maxBytes = 2, needs } = {}) {
     const name = [entry].flat().find(each => usable(each, PROFILES[table]?.values[each]));
     if (!name) return '-';
     const value = PROFILES[table].values[name];
-    const row = [VALUES[name].ecu, value.did, value.bytes, value.mul, value.div, value.add, value.signed ? 1 : 0];
+    const row = [value.ecu ?? VALUES[name].ecu, value.did, value.bytes, value.mul, value.div, value.add, value.signed ? 1 : 0];
     return row.concat(value.at === undefined ? listed(table) ? 'list' : [] : '@' + value.at).join(' ');
   }
 

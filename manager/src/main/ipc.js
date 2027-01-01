@@ -2,10 +2,12 @@
 const { mkdir, readdir, readFile } = require('node:fs/promises');
 const { randomUUID } = require('node:crypto');
 const { ipcMain, net, shell } = require('electron');
+const { isIPv4 } = require('node:net');
 const { join } = require('node:path');
 const { DEFAULT_HOST, connect } = require('#nbt/ssh');
 const { BUILT_IN_PASSWORD } = require('#nbt/built-in-password');
 const { discover, isLinkLocal, listAdapters } = require('#nbt/discover');
+const { findOverWifi } = require('#nbt/wifi-search');
 const { InstallError } = require('#nbt/errors');
 const { DISCLAIMER_CHECKS, consentStore } = require('./consent');
 const { discoverApps } = require('./apps');
@@ -71,10 +73,11 @@ async function readRecord(path) {
   }
 }
 
+const isEndpoint = last => isIPv4(last?.host ?? '') && Number.isInteger(last.port) && last.port >= 1 && last.port <= 65535;
 const pick = (object, keys) => Object.fromEntries(keys.map(key => [key, object[key]]));
 
 function registerHandlers({ root, payload, userData, apps = discoverApps(root), connectHeadUnit = connect,
-  findHeadUnit = discover, adapters = listAdapters, restart = restartHeadUnit, lock = exclusive, manage = removal,
+  findHeadUnit = discover, searchWifi = findOverWifi, adapters = listAdapters, restart = restartHeadUnit, lock = exclusive, manage = removal,
   identifyUnits = identify, probeSshState = sshState, openSsh = unlockSsh, closeSsh = restoreSsh,
   forceClose = forceCloseSsh, confirmForceClose = askForceClose, builtInPassword = BUILT_IN_PASSWORD,
   downloads = releaseStore({ folder: join(userData, 'packages'), fetch: (url, options) => net.fetch(url, options) }),
@@ -191,6 +194,17 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
     try {
       return await findHeadUnit({ signal: search.signal, log, localAddress: from,
         onProgress: progress => send('installer:search-progress', progress) });
+    } finally {
+      search = null;
+    }
+  }, true);
+
+  handle('installer:search-wifi', async ({ localAddress, last } = {}, { log }) => {
+    const from = adapterAddress(localAddress);
+    search = new AbortController();
+    try {
+      return await searchWifi({ signal: search.signal, log, localAddress: from, adapters: adapters(),
+        last: isEndpoint(last) ? last : undefined });
     } finally {
       search = null;
     }

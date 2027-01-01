@@ -135,8 +135,11 @@ test('the page fits the image models a Sport page holds', () => {
 
 test('a petrol engine other than MEVD172Y reads the battery voltage of its profile', () => {
   const lines = table => prepareFiles({ '12': table }).channels.toString().trimEnd().split('\n');
-  assert.equal(lines('S63TU_R0').length, 16);
-  assert.equal(lines('S63TU_R0')[10], '12 402B 2 0.00025 1 6 0 @2');
+  assert.equal(lines('S55').length, 16);
+  assert.equal(lines('S55')[10], '12 402B 2 0.00025 1 6 0 @2');
+  // the F10 M5's own lines: battery voltage at the sensor and coolant target, as read in a car
+  assert.equal(lines('S63TU_R0')[10], '12 586A 2 0.00025 1 6 0');
+  assert.equal(lines('S63TU_R0')[13], '12 4310 2 0.01 1 0 1');
   assert.equal(lines('MEVD172Y')[10], '12 586A 2 0.00025 1 6 0');
 });
 

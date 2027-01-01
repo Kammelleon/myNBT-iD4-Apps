@@ -15,8 +15,13 @@ Press **Detect control units** in the Apps Manager before installing. Not confir
 | Engine | Shown | Source |
 |---|---|---|
 | Diesels N47, N57, B47, B57 (six DDE tables) | **Fuel correction**, mg per stroke: what the engine unit adds to a cylinder (+) or takes away (-) to run smoothly | `5591` to `5596`, the unit's own values in the order of the cylinders; `5956` for their number |
-| N55, S55, N20, N13, N63TU, S63TU | **Rough running** of a cylinder, 1/s² | `4A30` to `4A35`, `4A43` to `4A46` |
+| N55, S55, N20, N13, N63TU, S63TU (see below) | **Rough running** of a cylinder, 1/s² | `4A30` to `4A35`, `4A43` to `4A46` |
 | N54, N52, N63 before the TU | **Rough running** of a cylinder, µs | the same DIDs with another scale |
+
+**S63TU: which value is which cylinder is a guess.** This engine has a second engine unit (address `13`). The page reads
+cylinders 1, 4, 3, 2 from the first and 5, 8, 6, 7 from the second under `4A30`, `4A34`, `4A32`, `4A35`, after the
+order its table gives for knock and ignition. A 2015 M5 showed all eight values; the numbers were not checked. Before
+you replace a part, check the cylinder with BMW's diagnosis.
 
 The petrol tables count these values in the firing order or by another number. The generator of
 [the profiles](../../platform/ecu-profiles/README.md) sorts them by cylinder and stops when they do not match the firing

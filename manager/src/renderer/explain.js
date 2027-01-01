@@ -18,6 +18,8 @@
       'Plug in the ENET cable and turn on the ignition. Windows needs about a minute to set up the connection.']],
     [/^No ENET gateway/, () => ['No head unit found',
       'Nothing answered over ENET. Check the cable and the ignition, then try again.']],
+    [/^No head unit over Wi-Fi/, () => ['No head unit found', 'Cable: check it and the ignition. Wi-Fi: tick "Enable ' +
+      'SSH and SFTP on port 8000" in the Developer Options of Android Auto and CarPlay.']],
     [/^macOS may block the connection/, () => ['macOS may block the connection',
       'Allow myNBT Apps Manager under System Settings > Privacy & Security > Local Network, then start it again.']],
     [/^More than one ENET gateway/, () => ['More than one car answered',

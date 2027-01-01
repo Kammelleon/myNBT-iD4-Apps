@@ -232,14 +232,14 @@ function renderAdapters({ adapters, adapter }) {
 }
 
 // the pressed button disappears with its screen, so the focus goes to the next thing to do there
-function moveFocus({ screen, askToOpen, password }) {
+function moveFocus({ screen, askToOpen, password, target }) {
   if (busy) return;
   const shown = askToOpen ? 'open' : screen === 'auto-unlocked' && password ? 'auto-password' : screen;
   const before = shownScreen;
   shownScreen = shown;
   if (!before || before === shown) return;
   const next = { start: 'auto-connect', open: 'ssh-unlock', 'auto-unlocked': 'connect', 'auto-password': 'password',
-    manual: before === 'open' ? 'password' : 'host' }[shown];
+    manual: before === 'open' || target.hostFrom === 'scan' ? 'password' : 'host' }[shown];
   const active = document.activeElement;
   // a control still in use keeps the focus, except Connect when the password is asked for after all
   if (next && (!active || active === document.body || active.disabled || !active.offsetParent ||
@@ -699,6 +699,10 @@ const connection = createConnection({
     },
     notice, clearNotices, clearPassword, endSession: leaveSession,
     changed: () => render(),
+    // the web interface's own user, unless an earlier login named another
+    foundOverWifi() {
+      if (byId('user').value === 'root') byId('user').value = 'admin';
+    },
   },
 });
 
@@ -756,6 +760,7 @@ async function connectOrDisconnect() {
 async function login() {
   const options = connection.loginOptions({ user: byId('user').value, password: byId('password').value });
   if (!options) return;
+  const byHand = connection.view().screen === 'manual';
   clearPassword();
   clearNotices();
   busy = true;
@@ -776,6 +781,10 @@ async function login() {
       else editedSettings.delete(id);
     }
     connected = true;
+    if (byHand) {
+      window.lastLogin.keep(localStorage, options);
+      connection.remember(options);
+    }
     connection.sessionStarted(options.host);
     if (appState()?.error) message(appState().error, 'error');
     await window.headUnitOptions.read();
@@ -1178,6 +1187,11 @@ api.initialize().then(async settings => {
   document.title = 'myNBT Apps Manager ' + settings.version;
   byId('version').textContent = 'v' + settings.version;
   connection.setDefault(settings.host);
+  const last = window.lastLogin.read(localStorage);
+  if (last) {
+    connection.remember(last);
+    byId('user').value = last.user;
+  }
   connection.refreshAdapters();
   apps = window.appOrder.inOrder(settings.apps);
   for (const app of apps) {

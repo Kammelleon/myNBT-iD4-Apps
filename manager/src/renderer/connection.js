@@ -2,8 +2,10 @@
 // the connection screen without its elements: which screen shows, the unit the ENET check found and the login target
 (function (root) {
   const SSH_PORT = 22;
+  const WIFI_PORT = 8000;
   const SSH_USER = 'root';
   const NO_LIST = 'Could not read the network adapters.';
+  const NO_WIFI = 'No head unit over Wi-Fi or ENET.';
   const ADAPTERS_CHANGED = 'The network adapters changed';
   const LABELS = {
     unlocked: ['connected', 'Unit unlocked'],
@@ -26,6 +28,7 @@
     let screen = 'start';   // start, auto-locked, auto-unlocked or manual
     let unit = null;        // the last ENET answer, with the adapters it was read through
     let fallback = '';
+    let last = null;        // the address and port of the last login made by hand
     // where each part came from: default, unit (ENET check), scan (TCP search) or typed
     let target = { host: '', port: String(SSH_PORT), hostFrom: 'default', portFrom: 'default' };
     let adapters = [];
@@ -65,8 +68,9 @@
     const found = (host, port, from) => setTarget({ host, port: String(port), hostFrom: from, portFrom: from });
 
     function retire(...sources) {
-      if (sources.includes(target.hostFrom)) setTarget({ host: fallback, hostFrom: 'default' });
-      if (sources.includes(target.portFrom)) setTarget({ port: String(SSH_PORT), portFrom: 'default' });
+      const from = last ? 'typed' : 'default';
+      if (sources.includes(target.hostFrom)) setTarget({ host: last?.host ?? fallback, hostFrom: from });
+      if (sources.includes(target.portFrom)) setTarget({ port: String(last?.port ?? SSH_PORT), portFrom: from });
     }
 
     // whatever was found belongs to the old context; what the user typed stays
@@ -160,12 +164,28 @@
       unit = null;
       refused = false;
       await run('Checking the head unit…', async () => {
-        const answer = await probe();
+        const answer = await probe().catch(overWifi);
+        if (!answer) return;
         const state = lockState(answer);
         if (state === 'unclear') return explainUnclear(answer);
         unit = answer;
         screen = 'auto-' + state;
       });
+    }
+
+    // the server on port 8000 has a login of its own, so the form opens with its address and waits for the password
+    async function overWifi(error) {
+      if (!isNoUnitError(error.message)) throw error;
+      const server = await searchWifi();
+      if (server === undefined) throw error;
+      if (!server) throw new Error(NO_WIFI);
+      if (!await adopt(server)) return;
+      screen = 'manual';
+    }
+
+    function searchWifi() {
+      ui.progress('Searching over Wi-Fi…');
+      return api.searchWifi({ localAddress: adapter, last });
     }
 
     function manual() {
@@ -230,23 +250,38 @@
         if (lockState(unit) === 'unclear') explainUnclear(unit);
         return;
       }
+      const near = await searchWifi();
+      if (stopped) return;
+      if (near) return adopt(near);
       ui.progress('Searching for SSH…');
-      const server = await api.search({ localAddress: adapter });
+      const server = await api.search({ localAddress: adapter }).catch(error => {
+        throw near === null && /^No ENET link/.test(error.message) ? new Error(NO_WIFI) : error;
+      });
       // a stopped search may still return a server that answered before Stop
       if (stopped) return;
       if (!server) throw new Error('No SSH server found');
+      await adopt(server);
+    }
+
+    // fills in a server that a search found; true when it can be used
+    async function adopt(server) {
       const list = await readAdapters().catch(() => null);
-      if (stopped) return;
+      if (searching && stopped) return false;
       if (!list) throw new Error(NO_LIST);
       const from = list.find(({ address }) => address === server.localAddress);
       const changed = applyAdapters(list);
       // a server is reachable only through the adapter that found it
       if (!from && (changed || server.localAddress)) {
         ui.notice(ADAPTERS_CHANGED, 'info', 'The server found was reached another way. Search again.');
-        return;
+        return false;
       }
       if (from) adapter = from.address;
       found(server.host, server.port, 'scan');
+      if (server.port === WIFI_PORT) {
+        ui.foundOverWifi();
+        ui.notice('Head unit found', 'info', 'Enter the user and password of its web interface on port 8000.');
+      }
+      return true;
     }
 
     async function open() {
@@ -376,6 +411,11 @@
       setDefault(host) {
         fallback = host;
         retire('default');
+      },
+      // an earlier login made by hand counts as typed, so a check or a lost unit leaves it alone
+      remember({ host, port }) {
+        last = { host, port };
+        setTarget({ host, port: String(port), hostFrom: 'typed', portFrom: 'typed' });
       },
       sessionStarted(host) {
         sessionHost = host;
