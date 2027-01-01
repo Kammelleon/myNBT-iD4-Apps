@@ -91,10 +91,11 @@ public:
         event_.elapsed_ms = now_ms - first_ms_;
         event_.nrc = reading.nrc;
         if (result == kBad || (result == kRefused && !reading.nrc)) return lose("bad-reply");
-        if (result == kRefused && size == 5) return lose("hu-nrc", reading.nrc == kUnitSilent);
+        if (result == kRefused && size == 5 && (reading.nrc != 0x21 || group_.listed()))  // busy: only this turn
+            return lose("hu-nrc", reading.nrc == kUnitSilent);
         if (result == kRefused && !group_.settles(reading.nrc)) return lose("list-nrc");
         received_ = true;
-        if (result == kRefused) event_.error = "ecu-nrc";
+        if (result == kRefused) event_.error = size == 5 ? "hu-nrc" : "ecu-nrc";
         reply_ms_ = now_ms;
         event_.raw = reading.raw;
         event_.bytes = reading.bytes;
@@ -146,5 +147,4 @@ private:
 };
 
 }
-
 #endif

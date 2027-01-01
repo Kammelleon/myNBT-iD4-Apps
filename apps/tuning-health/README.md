@@ -66,7 +66,7 @@ and readability. Short pressure or mixture excursions can fall between polls. Th
 
 The [Sport page](../../platform/sport-page/README.md) updates changed images every 150 ms. Its
 [reader](../../platform/sport-reader/README.md) requests one DID at a time from ECU 0x12, at least
-25 ms apart. Rail and lambda stay in rotation. Boost channels become due 1.65 s after each reply,
+150 ms apart. Rail and lambda stay in rotation. Boost channels become due 1.65 s after each reply,
 charge air after 3 s, the oil sensor after 2 s and ambient after 10 s. Actual intervals include reader rotation and response time.
 
 A dash means missing, invalid or expired. Boost actual and target expire after 5 and 7.5 s respectively,
