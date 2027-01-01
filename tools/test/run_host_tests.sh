@@ -124,6 +124,11 @@ for style in BASIC GAUGES BARS CLASSIC; do
     g++ -std=c++03 $F -DSTYLE_$style "$TRIP/page/test_tank_host.cpp" -o trip_tank
     run trip_tank
 done
+COST="$ROOT/apps/trip-cost"
+for t in test_price_host test_fullest_host test_costs_host test_distance_host test_screen_host; do
+    g++ -std=c++11 $F -pthread "$COST/page/$t.cpp" -o "cost_$t"
+    run "cost_$t"
+done
 for t in page/test_force_host basic/test_basic_host gauges/test_gauges_host classic/test_classic_host; do
     g++ -std=c++11 $F -pthread "$ROOT/apps/g-force/$t.cpp" -o force_test
     echo "$t"

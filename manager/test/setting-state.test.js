@@ -35,3 +35,15 @@ test('a choice that is not on the head unit yet shows what is there', () => {
   assert.deepEqual(settingState(UNITS, { chosen: 'automatic', saved: 'metric' }), { text: 'On the NBT: Metric' });
   assert.deepEqual(settingState(ENGINE, { chosen: '', saved: 'S55' }), { text: 'On the NBT: S55' });
 });
+
+const PRICE = { key: 'price', amount: { lowest: 50, highest: 300, unit: '€ per litre' } };
+
+test('an amount shows its unit, what is on the head unit, or the range when it does not fit', () => {
+  assert.deepEqual(settingState(PRICE, { chosen: '145' }), { text: '€ per litre' });
+  assert.deepEqual(settingState(PRICE, { chosen: '', saved: '' }), { text: '€ per litre' });
+  assert.deepEqual(settingState(PRICE, { chosen: '145', saved: '147' }), { text: 'On the NBT: 1.47' });
+  assert.deepEqual(settingState(PRICE, { chosen: '145', saved: '' }), { text: 'On the NBT: not set' });
+  for (const chosen of ['49', '14500', 'abc']) {
+    assert.deepEqual(settingState(PRICE, { chosen, saved: '147' }), { text: '0.50 to 3.00 € per litre', tone: 'bad' });
+  }
+});

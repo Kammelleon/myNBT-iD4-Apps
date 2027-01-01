@@ -99,7 +99,7 @@ function render() {
   showUpdateAll();
   byId('restart').hidden = byId('download-logs').hidden = byId('detect').hidden = !connected;
   if (!connected) window.controlUnits.clear();
-  for (const input of byId('settings-fields').querySelectorAll('select')) input.disabled = busy;
+  for (const input of settingInputs()) input.disabled = busy;
   if (descriptor?.settingsFields) {
     fillSettings(descriptor, chosenSettings(descriptor));
     showSettingStates(descriptor);
@@ -1010,7 +1010,7 @@ const ENGINE_TIP = 'These apps read data straight from the engine control unit, 
 // the preview words of the chosen options; the choices a diesel does not have neither show nor count
 function chosenWords(app) {
   const values = chosenSettings(app);
-  const word = ({ key, options }) => options.find(option => option.value === values[key])?.preview;
+  const word = ({ key, options }) => options?.find(option => option.value === values[key])?.preview;
   const diesel = app.settingsFields.some(field => word(field) === 'diesel');
   return app.settingsFields.filter(field => !(diesel && field.petrolOnly)).map(word).filter(Boolean);
 }
@@ -1044,15 +1044,23 @@ function variantOf(app, settings) {
   return app.styles?.[0].dieselImage && /^D\d/.test(settings['12']) ? 'diesel' : '';
 }
 
+const settingInputs = () => byId('settings-fields').querySelectorAll('select, input');
+const amountOf = (app, key) => app.settingsFields.find(field => field.key === key)?.amount;
+
 function fillSettings(app, values) {
-  for (const input of byId('settings-fields').querySelectorAll('select')) {
-    if (input.name in values && input.value !== values[input.name]) input.value = values[input.name];
+  for (const input of settingInputs()) {
+    // a redraw must not take away what is being typed
+    if (!(input.name in values) || (input === document.activeElement && amountOf(app, input.name))) continue;
+    const value = amountOf(app, input.name) ? window.amount.show(values[input.name]) : values[input.name];
+    if (input.value !== value) input.value = value;
   }
 }
 
 function settingValues(app) {
   const values = {};
-  for (const input of byId('settings-fields').querySelectorAll('select')) values[input.name] = input.value;
+  for (const input of settingInputs()) {
+    values[input.name] = amountOf(app, input.name) ? window.amount.read(input.value) : input.value;
+  }
   return app.settingsFields.every(({ key }) => key in values) ? values :
     Object.fromEntries(app.settingsFields.map(({ key, value }) => [key, value]));
 }
@@ -1069,12 +1077,12 @@ function settingRow(app, field, value) {
   hint.setAttribute('aria-label', 'About ' + field.label);
   hint.dataset.tip = field.tip;
   label.append(field.label, hint);
-  const input = document.createElement('select');
-  for (const option of field.options) input.append(new Option(option.label, option.value));
+  const input = field.amount ? window.amount.input(field) : document.createElement('select');
+  for (const option of field.options ?? []) input.append(new Option(option.label, option.value));
   input.name = field.key;
   input.id = 'setting-' + field.key;
   label.htmlFor = input.id;
-  input.value = value;
+  input.value = field.amount ? window.amount.show(value) : value;
   input.addEventListener('change', () => changeSettings(app, settingValues(app)));
   const state = document.createElement('span');
   state.className = 'setting-state';

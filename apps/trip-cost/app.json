@@ -1,0 +1,17 @@
+{
+  "name": "Trip Cost",
+  "description": "What the fuel of the trip costs in euros: the total, per 100 km now and on average, per hour, and to fill the tank. Set the price of a litre on the page with + and −.",
+  "image": "docs/images/trip-cost.png",
+  "drawn": "panel",
+  "since": "1.6.0",
+  "order": 16,
+  "license": "GPL-3.0-only",
+  "installer": "installer/descriptor.js",
+  "authors": [
+    {
+      "name": "engjellavdiu",
+      "github": "engjellavdiu"
+    }
+  ],
+  "project": "https://github.com/Kammelleon/myNBT-iD4-Apps/tree/main/apps/trip-cost"
+}
