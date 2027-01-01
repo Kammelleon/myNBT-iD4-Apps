@@ -6,8 +6,8 @@
 
 namespace sport_page {
 struct Models : battery::ColumnSet<240, 223> {
-    enum { amperes = 55010, small = 55016, white = 55032, charge = 55048, fire = 55180 };
-    enum { picture = 55170, cool = 55200, hot = 55236, gone = 55400 };
+    enum { amperes = 55010, small = 55016, white = 55032, charge = 55048, fire = 55180, gone = 55400 };
+    enum { picture = 55170, cool = 55200, hot = 55236 };
 
     void select(const battery::View& v, const units::Choice& u) {
         frame(v, u.fahrenheit);
