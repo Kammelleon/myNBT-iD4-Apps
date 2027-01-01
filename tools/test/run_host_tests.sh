@@ -204,6 +204,18 @@ for t in oil/test_readings_host classic/test_classic_host gauges/test_gauges_hos
 done
 g++ -std=c++11 $F -pthread $DIDS -DSTYLE_CLASSIC "$OIL/page/test_pressure_page_host.cpp" "$OIL/reader/files.cpp" -o test_pressure_page
 run test_pressure_page
+SOVIETICO="$ROOT/apps/modo-sovietico"
+gcc -std=c99 $F -c "$SOVIETICO/health/health.c" -o sovietico_health.o
+gcc -std=c99 $F -c "$SOVIETICO/health/reading.c" -o sovietico_reading.o
+gcc -std=c99 $F "$SOVIETICO/health/test_logic.c" sovietico_health.o sovietico_reading.o -o sovietico_test
+run sovietico_test
+for t in oil/test_pressure_host basic/test_basic_host gauges/test_gauges_host bars/test_bars_host classic/test_classic_host; do
+    g++ -std=c++03 $F "$SOVIETICO/$t.cpp" sovietico_health.o sovietico_reading.o -o sovietico_test
+    run sovietico_test
+done
+g++ -std=c++11 $F -pthread $DIDS "$SOVIETICO/page/test_screen_host.cpp" "$SOVIETICO/reader/files.cpp" \
+    sovietico_health.o sovietico_reading.o -o test_sovietico_page
+run test_sovietico_page
 CYLINDERS="$ROOT/apps/cylinder-balance"
 for t in balance/test_readings_host classic/test_classic_host; do
     g++ -std=c++03 $F "$CYLINDERS/$t.cpp" -o cylinders_test

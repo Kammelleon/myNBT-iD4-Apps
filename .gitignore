@@ -3,6 +3,8 @@
 /.local/
 /local.7z
 /build/
+# cloned SDP Docker helpers; the ISO and licence stay outside git
+/tools/qnx-docker/qnx650-docker/
 
 # Keys and host pinning
 *.pem

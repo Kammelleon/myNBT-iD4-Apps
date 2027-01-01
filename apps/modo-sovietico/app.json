@@ -1,0 +1,22 @@
+{
+  "name": "Modo Soviético",
+  "description": "Oil pressure with its lowest and highest value, boost, rail pressure and lambda against targets, temperatures, engine speed, speed and torque on one page, for engines with an oil pressure sensor: N55, S55, N20 and N13.",
+  "image": "docs/images/modo-sovietico.png",
+  "styles": [
+    { "id": "basic", "name": "Basic", "image": "docs/images/modo-sovietico.png" },
+    { "id": "gauges", "name": "M Gauges", "image": "docs/images/modo-sovietico-gauges.png" },
+    { "id": "bars", "name": "M Bars", "image": "docs/images/modo-sovietico-bars.png" },
+    { "id": "classic", "name": "Classic", "image": "docs/images/modo-sovietico-classic.png" }
+  ],
+  "order": 17,
+  "since": "1.5.0",
+  "license": "GPL-3.0-only",
+  "installer": "installer/descriptor.js",
+  "authors": [
+    {
+      "name": "Kammelleon",
+      "github": "Kammelleon"
+    }
+  ],
+  "project": "https://github.com/Kammelleon/myNBT-iD4-Apps/tree/main/apps/modo-sovietico"
+}

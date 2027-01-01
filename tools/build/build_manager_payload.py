@@ -66,7 +66,7 @@ def main():
     stage_boost(args.hmi_libs)
     for app in ("boost-sport", "acceleration-timer", "trip-and-fuel", "g-force", "engine-temperatures",
                 "tuning-health", "particulate-filter", "xdrive", "my-dash", "mhd", "battery", "cylinder-balance",
-                "oil-pressure", "trip-cost"):
+                "oil-pressure", "trip-cost", "modo-sovietico"):
         stage_sport(app, args.hmi_libs)
     stage_identify()
     faults = REPOSITORY / "build" / "fault-codes"
