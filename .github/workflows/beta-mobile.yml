@@ -63,7 +63,7 @@ jobs:
         run: |
           command -v 7zz || command -v 7z || brew install sevenzip
           sh manager/tools/payload_from_release.sh "$RELEASE"
-          echo "e63bc9329c0e3cea06517c7509b9968df52306b3c03a53a81f43e5d49332c100  .github/car-wifi-page.zip" | $(command -v sha256sum || echo "shasum -a 256") -c
+          echo "e63bc9329c0e3cea06517c7509b9968df52306b3c03a53a81f43e5d49332c100  .github/car-wifi-page.zip" | $(command -v sha256sum || echo "shasum -a 256") -c -
           "$(command -v 7zz || command -v 7z)" x -y -bd -obuild/payload .github/car-wifi-page.zip > /dev/null
           node manager/tools/verify_payload.js "$(git rev-parse HEAD)"
       - name: Node for iOS
