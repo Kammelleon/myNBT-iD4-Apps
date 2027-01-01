@@ -252,6 +252,11 @@ Required Notice: Copyright (c) 2026 mmsa-tech, nbt-tool contributors (https://gi
 
 ## Disclaimer and limitation of liability
 
+**Not for sale.** Do not sell or resell myNBT – iDrive 4 Apps, and do not charge anyone to install it. The releases
+contain parts under the [PolyForm Noncommercial License](LICENSE-PolyForm-Noncommercial-1.0.0.md), so they may only be
+used for noncommercial purposes. The program is free: download it from [Releases](../../releases). Nobody has to pay
+for it or for having it installed.
+
 **Unofficial, experimental project.** myNBT – iDrive 4 Apps is an independent, non-commercial hobby project. It is not affiliated
 with, authorised by, sponsored by or endorsed by BMW AG, Harman, Apple Inc. or Google LLC. BMW, iDrive, CarPlay and
 Android Auto are trademarks of their respective owners. References to these names identify the systems with which the
