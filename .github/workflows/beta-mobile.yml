@@ -35,11 +35,13 @@ jobs:
         run: |
           npm ci
           cd mobile/native && npm ci --ignore-scripts
+      # in the phone app's own container: the simulated car runs its shell only there
       - name: Tests
         if: matrix.system == 'android'
         run: |
-          npm test
-          node --test "mobile/test/*.test.js"
+          sh tools/dev/node.sh npm ci --ignore-scripts
+          sh tools/dev/node.sh npm test
+          sh tools/dev/node.sh node --test "mobile/test/*.test.js"
       # The installer code has to fit the head unit files, and Car Wi-Fi's iDrive page is in no release yet.
       # Committed here, never pushed: verify_payload.js accepts only committed sources.
       - name: Match the apps to the release
@@ -65,13 +67,21 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      # a debug build, signed with a key that the runner makes for this one run
+      # a debug build, signed again with the beta's own key, so that a newer beta installs over an older one
       - name: APK
         if: matrix.system == 'android'
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
           (cd mobile/native/android && ./gradlew assembleDebug --no-daemon)
           mkdir -p out
-          cp mobile/native/android/app/build/outputs/apk/debug/app-debug.apk "out/myNBT-beta-${GITHUB_SHA::7}.apk"
+          echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/beta.p12"
+          apksigner=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$apksigner" sign --ks "$RUNNER_TEMP/beta.p12" --ks-pass env:KEYSTORE_PASSWORD \
+            --out "out/myNBT-beta-${GITHUB_SHA::7}.apk" mobile/native/android/app/build/outputs/apk/debug/app-debug.apk
+          "$apksigner" verify --print-certs out/*.apk
+          rm -f "$RUNNER_TEMP/beta.p12" out/*.idsig
       - name: Unsigned IPA
         if: matrix.system == 'ios'
         run: |

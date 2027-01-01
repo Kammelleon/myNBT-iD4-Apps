@@ -32,8 +32,8 @@ of release 1.5.0. The new iDrive page **Car Wi-Fi** is **not** included; use the
 2. Allow your browser to "install unknown apps" when Android asks. Play Protect may warn you: the app is not from the
    Play Store.
 
-**Updating to a newer beta:** each build is signed with a different key, so Android refuses to install over the old one.
-You have to uninstall first, which **deletes the SSH record** (see below). Close SSH or save the record before that.
+**Updating to a newer beta:** install the new `.apk` over the old one; your data stays. If Android refuses, you have to
+uninstall first, which **deletes the SSH record** (see below): close SSH or save the record before that.
 
 ### iPhone
 
