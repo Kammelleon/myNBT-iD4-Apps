@@ -69,6 +69,10 @@ test('seven files in its own folder, its own reader copy and no reader launch', 
   // four bytes and eight cylinders
   await install({ dids: { '12': 'MSD85L6' } });
   assert.match(await written('channels'), /^12 4A30 4 .*\n12 4A46 4 /);
+  // a V8 with two engine units: cylinders 5 to 8 are asked from the second one
+  await install({ dids: { '12': 'S63TU_R0' } });
+  assert.deepEqual((await written('channels')).split('\n').slice(0, 8).map(line => line.slice(0, 7)),
+    ['12 4A30', '12 4A35', '12 4A32', '12 4A34', '13 4A30', '13 4A32', '13 4A35', '13 4A34']);
   // a unit that names no cylinder for sure is not offered
   const offered = app.settingsFields[0].options.map(option => option.value);
   assert.equal(offered.length, 19);
