@@ -90,6 +90,7 @@ These files are from myNBT-iD4-Apps by Kamil Bugla (Kammelleon) and its further 
   `docs/images/battery-gauges.png`, `docs/images/battery-bars.png`, `docs/images/battery-classic.png`)
 - the Cylinder balance app (`apps/cylinder-balance/`) and its preview (`docs/images/cylinder-balance.png`)
 - the Oil pressure app (`apps/oil-pressure/`) and its previews (`docs/images/oil-pressure*.png`)
+- the Modo Soviético app (`apps/modo-sovietico/`) and its previews (`docs/images/modo-sovietico*.png`)
 - the Fault memory app (`apps/fault-codes/`) and its preview (`docs/images/fault-codes.png`)
 - the xDrive app (`apps/xdrive/`) and its preview (`docs/images/xdrive.png`)
 - the MHD app (`apps/mhd/`), its preview (`docs/images/mhd.png`) and the code behind it: `platform/control-page/` and

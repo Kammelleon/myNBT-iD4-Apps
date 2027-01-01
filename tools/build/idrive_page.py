@@ -23,19 +23,20 @@ DRAWN_PER_PAGE = 60
 
 def build_library(args, target, sources):
     env = os.environ.copy()
-    host = args.sdp / "host/win32/x86"
+    host = args.sdp / "host" / ("win32" if qnx.WINDOWS else "linux") / "x86"
+    suffix = ".exe" if qnx.WINDOWS else ""
     env.update(QNX_HOST=str(host), QNX_TARGET=str(args.sdp / "target/qnx6"))
     env["PATH"] = str(host / "usr/bin") + os.pathsep + env["PATH"]
     libs = [args.fw / name for name in HMI_LIBS]
     libs += [args.sdp / "target/qnx6/x86/lib" / name for name in RUNTIME_LIBS]
-    compiler = host / "usr/bin/ntox86-g++.exe"
+    compiler = host / ("usr/bin/ntox86-g++" + suffix)
     subprocess.run([
         compiler, "-O2", "-Wall", "-Wextra", "-Werror", "-fPIC", "-fvisibility=hidden",
         "-fno-exceptions", "-fno-rtti", "-shared", "-nostdlib", "-Wl,-s,-z,defs",
         "-Wl,-soname," + target.name, "-I", REPOSITORY, *sources,
         *libs, "-o", target,
     ], env=env, check=True)
-    return host / "usr/bin/ntox86-nm.exe", libs
+    return host / ("usr/bin/ntox86-nm" + suffix), libs
 
 def write_symbols(library, nm, providers, output):
     result = subprocess.check_output([nm, "-D", "-u", library], text=True)

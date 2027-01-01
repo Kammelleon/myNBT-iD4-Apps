@@ -110,7 +110,7 @@ test('every apps/<id>/app.json names a preview and a license, and an app without
   const apps = discoverApps(root);
   for (const id of ['boost-and-torque', 'boost-sport', 'acceleration-timer', 'trip-and-fuel', 'g-force',
                     'engine-temperatures', 'tuning-health', 'particulate-filter', 'xdrive', 'my-dash', 'mhd', 'battery',
-                    'cylinder-balance', 'oil-pressure', 'trip-cost',
+                    'cylinder-balance', 'oil-pressure', 'trip-cost', 'modo-sovietico',
                     'android-auto-and-carplay']) {
     const entry = JSON.parse(await fs.readFile(join(root, 'apps', id, 'app.json'), 'utf8'));
     for (const field of ['name', 'description', 'image', 'license']) assert.equal(typeof entry[field], 'string', id + ' ' + field);
