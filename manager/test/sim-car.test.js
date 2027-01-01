@@ -123,7 +123,8 @@ test('closing twice is no error', async t => {
   await car.close();
 });
 
-test('a slow head unit takes its time for every file it receives, and only for these', async t => {
+test('a slow head unit takes its time for every file it receives, and only for these',
+  { skip: !require('../tools/sim-car/head-unit').inContainer() && 'only in the development container' }, async t => {
   const session = await login(t, await start(t, { faults: { slow: '0.3' } }));
   const took = async command => {
     const started = performance.now();

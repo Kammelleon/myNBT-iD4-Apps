@@ -24,7 +24,7 @@ public:
 private:
     enum { taken = 2 };
     void set(int x, int y, bool on) {
-        if (x >= 0 && y >= 0 && x < size_ && y < size_) cells_[y][x] = taken | (on ? 1 : 0);
+        if (unsigned(x) < unsigned(size_) && unsigned(y) < unsigned(size_)) cells_[y][x] = taken | (on ? 1 : 0);
     }
     static int away(int a) { return a < 0 ? -a : a; }
 
