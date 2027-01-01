@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // authenticate the head unit before ssh2 can send the login
+const { createHash } = require('node:crypto');
 const { Client } = require('ssh2');
 const { InstallError } = require('./errors');
 const { execute } = require('./ssh-exec');
@@ -24,7 +25,7 @@ function connectionError(error, host, port) {
 }
 
 function connect(options, log, onDisconnect, { answerMs = ANSWER_MS, loginMs = LOGIN_MS } = {}) {
-  const { host = DEFAULT_HOST, port = 22, user = 'root', password, localAddress } = options;
+  const { host = DEFAULT_HOST, port = 22, user = 'root', password, localAddress, onHostKey } = options;
   return new Promise((resolve, reject) => {
     const client = new Client();
     const lifetime = new AbortController();
@@ -69,7 +70,10 @@ function connect(options, log, onDisconnect, { answerMs = ANSWER_MS, loginMs = L
       host, port, username: user, password, ...(localAddress ? { localAddress } : {}),
       authHandler: ['password'], readyTimeout: loginMs, keepaliveInterval: 15000, algorithms,
       // the Manager reaches the head unit over a direct ENET cable, so it trusts its SSH key without checking it
-      hostVerifier: () => true,
+      hostVerifier: key => {
+        onHostKey?.(createHash('sha256').update(key).digest('hex'));
+        return true;
+      },
     });
   });
 }

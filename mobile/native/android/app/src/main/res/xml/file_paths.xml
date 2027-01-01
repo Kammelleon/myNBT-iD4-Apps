@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- the only folders whose files other apps may get, and only when they are shared -->
+<paths>
+    <files-path name="ssh-state" path="manager/ssh-state/" />
+    <files-path name="logs" path="manager/logs/" />
+</paths>

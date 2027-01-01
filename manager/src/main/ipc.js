@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 const { mkdir, readdir, readFile } = require('node:fs/promises');
 const { randomUUID } = require('node:crypto');
-const { ipcMain, net, shell } = require('electron');
 const { isIPv4 } = require('node:net');
 const { join } = require('node:path');
 const { DEFAULT_HOST, connect } = require('#nbt/ssh');
@@ -23,7 +22,6 @@ const { releaseStore } = require('./releases');
 const { silent } = require('./session-log');
 const { downloadLogs } = require('./download-logs');
 const { RELEASES_PAGE } = require('./updater');
-const { askForceClose } = require('./force-close-dialog');
 const { checkAccess } = require('#nbt/access');
 const { sshState, unlockSsh, restoreSsh, forceCloseSsh } = require('#nbt/enet/index');
 const { validRecord } = require('#nbt/enet/state');
@@ -76,11 +74,12 @@ async function readRecord(path) {
 const isEndpoint = last => isIPv4(last?.host ?? '') && Number.isInteger(last.port) && last.port >= 1 && last.port <= 65535;
 const pick = (object, keys) => Object.fromEntries(keys.map(key => [key, object[key]]));
 
-function registerHandlers({ root, payload, userData, apps = discoverApps(root), connectHeadUnit = connect,
-  findHeadUnit = discover, searchWifi = findOverWifi, adapters = listAdapters, restart = restartHeadUnit, lock = exclusive, manage = removal,
+function registerHandlers({ root, payload, userData, host = require('./electron-host').electronHost(),
+  apps = discoverApps(root), connectHeadUnit = connect, findHeadUnit = discover, searchWifi = findOverWifi,
+  adapters = listAdapters, restart = restartHeadUnit, lock = exclusive, manage = removal,
   identifyUnits = identify, probeSshState = sshState, openSsh = unlockSsh, closeSsh = restoreSsh,
-  forceClose = forceCloseSsh, confirmForceClose = askForceClose, builtInPassword = BUILT_IN_PASSWORD,
-  downloads = releaseStore({ folder: join(userData, 'packages'), fetch: (url, options) => net.fetch(url, options) }),
+  forceClose = forceCloseSsh, confirmForceClose = host.confirmForceClose, builtInPassword = BUILT_IN_PASSWORD,
+  downloads = releaseStore({ folder: join(userData, 'packages'), fetch: host.fetch }),
   updates = null, quit = () => {}, journal = silent,
   options = { read: readOption, set: setOption } }) {
   const consent = consentStore(userData);
@@ -98,12 +97,12 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
   // scrubError redacts a VIN from this channel's error before it reaches the window; only the SSH channels
   // carry one, and scrubbing every channel would also strip the host:port a connection error needs
   function handle(channel, action, exclusive = false, scrubError = false) {
-    ipcMain.handle(channel, async (event, args) => {
-      if (event.senderFrame !== event.sender.mainFrame) return { error: 'Invalid installer request.' };
+    host.handle(channel, async (args, peer) => {
+      if (!peer.trusted) return { error: 'Invalid installer request.' };
       if (exclusive && busy) return { error: 'Another operation is in progress.' };
       if (exclusive) busy = true;
       const send = (name, data) => {
-        if (!event.sender.isDestroyed()) event.sender.send(name, data);
+        if (!peer.gone()) peer.send(name, data);
       };
       const log = line => {
         journal.write(line);
@@ -115,7 +114,7 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
         const shown = ['installer:connect', 'installer:check-access'].includes(channel)
           ? connectionLog(rest) : rest;
         journal.write(`> ${channel.replace('installer:', '')} ${JSON.stringify(shown)}`);
-        const value = await action(args, { log, send, event });
+        const value = await action(args, { log, send, peer });
         journal.write(`< ${channel.replace('installer:', '')} done in ${Date.now() - started} ms`);
         return { value };
       } catch (error) {
@@ -158,7 +157,7 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
     const known = url === RELEASES_PAGE || [...apps.values()].some(app => app.project === url ||
       app.authors?.some(author => 'https://github.com/' + author.github === url));
     if (!known) throw new InstallError('Unknown link.');
-    await shell.openExternal(url);
+    await host.openLink(url);
   });
 
   // the first call of a new version also tells the old one that this window works; null without an updater
@@ -349,7 +348,7 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
     return { host: host.trim(), port, user: user.trim(), password, localAddress: from };
   }
 
-  async function login(options, { log, event, send }, checking) {
+  async function login(options, { log, peer, send }, checking) {
     let session;
     let lost = false;
     const close = () => {
@@ -361,9 +360,9 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
     };
     const remote = await connectHeadUnit(options, log, close);
     try {
-      if (lost || event.sender.isDestroyed()) throw new InstallError('SSH error: Connection lost.');
+      if (lost || peer.gone()) throw new InstallError('SSH error: Connection lost.');
       const result = await checkAccess(remote);
-      if (lost || event.sender.isDestroyed()) throw new InstallError('SSH error: Connection lost.');
+      if (lost || peer.gone()) throw new InstallError('SSH error: Connection lost.');
       if (checking) return result;
       session = journal.watch(remote);
       transport = session;
@@ -509,7 +508,7 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
   // close SSH on a unit opened by another tool, with no saved record. Consent is a native prompt that shows the
   // full VIN; the single-use token binds it to the exact Check that offered it, and eligibility is re-checked
   // after consent, so a record that appears in the meantime sends the owner to the record-bound restore instead.
-  handle('installer:ssh-force-close', async ({ id } = {}, { log, event }) => {
+  handle('installer:ssh-force-close', async ({ id } = {}, { log, peer }) => {
     requireOffline();
     const pending = pendingForceClose;               // the handler is exclusive, so the token cannot change here
     if (!pending || pending.id !== id) throw new InstallError('This SSH check has expired. Run Check SSH again.');
@@ -518,7 +517,7 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
       'if one exists, use Close SSH to restore it instead.';
     if (!await forceCloseEligible(pending.target)) { pendingForceClose = null; throw new InstallError(uncertain); }
     // the token survives a cancelled prompt, so the owner can press Close SSH again without re-running Check
-    if (!await confirmForceClose(event.sender, { vin: pending.target.vin, address: pending.target.huIp })) {
+    if (!await confirmForceClose(peer.window, { vin: pending.target.vin, address: pending.target.huIp })) {
       return { cancelled: true };
     }
     pendingForceClose = null;                         // consent given: spend the token now, before acting
@@ -561,7 +560,7 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
 
   // the folder opens in Explorer; when that fails its path is still in the window's log
   async function openFolder(folder) {
-    await shell.openPath(folder);
+    await host.openFolder(folder);
     return { folder };
   }
 

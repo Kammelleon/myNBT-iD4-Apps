@@ -1,0 +1,31 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+/* the dark values of the colours in styles.css */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #161615;
+  --side: #1e1e1c;
+  --card: #1f1f1d;
+  --line: #32322f;
+  --field: #484844;
+  --text: #ececea;
+  --text-hover: #d0d0cc;
+  --on-text: #1a1a18;
+  --muted: #a3a39c;
+  --chip: #2e2e2b;
+  --dot: #6a6a64;
+  --accent: #6ea8ff;
+  --good: #6fcf8b;
+  --good-bg: #16301f;
+  --info: #a9c4f5;
+  --info-bg: #1b2a45;
+  --info-line: #36558a;
+  --bad: #ff8a80;
+  --bad-bg: #3b1a18;
+  --bad-line: #7a3a35;
+  --warn: #f3d58a;
+  --warn-bg: #3a2d0c;
+  --warn-line: #d99a00;
+}
+
+/* lighter than the page, because a shadow does not show on a dark one */
+:root[data-theme="dark"] dialog:not(.viewer) { background: var(--card); }

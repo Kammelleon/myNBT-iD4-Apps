@@ -194,6 +194,13 @@ Required Notice: Copyright (c) 2026 mmsa-tech, nbt-tool contributors
 
 The Apps Manager bundles Electron and ssh2 (MIT License). Their licenses ship inside the packaged app.
 
+## Phone app
+
+The phone app (`mobile/`) runs the Apps Manager on iPhone and Android. It is licensed under the GNU General Public
+License version 3 (see [LICENSE-GPL-3.0.txt](LICENSE-GPL-3.0.txt), `SPDX-License-Identifier: GPL-3.0-only`).
+The project files in `mobile/native/` that Capacitor generated (MIT License) and the Gradle wrapper (Apache License 2.0)
+keep their own licenses.
+
 ## Not included
 
 No proprietary head-unit, Harman, NVIDIA, Cinemo or QNX software is included in this repository or its releases. The programs use the

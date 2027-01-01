@@ -56,3 +56,14 @@ test('a gateway that keeps answering "pending" is given up at the fixed limit', 
   await assert.rejects(resetThroughGateway('127.0.0.1', '127.0.0.1', () => {}, 200, 600), /within 0.6 seconds/);
   assert.ok(Date.now() - started < 2000);
 });
+
+test('the search for gateways can be supplied', async () => {
+  const lines = [];
+  const remote = { linkAddress: '169.254.1.2', execute: async () => ({ code: 127 }) };
+  const asked = [];
+  const restart = found => restartHeadUnit(remote, undefined, line => lines.push(line),
+    { findGateways: async link => { asked.push(link); return found; } });
+  await assert.rejects(restart(['169.254.1.1', '169.254.2.1']), /More than one car/);
+  await assert.rejects(restart([]), /Could not find the car's gateway/);
+  assert.deepEqual(asked, ['169.254.1.2', '169.254.1.2']);
+});

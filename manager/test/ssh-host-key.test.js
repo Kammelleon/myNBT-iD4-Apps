@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // over a loopback SSH server: the Manager trusts the head unit's key and never leaks it or the password
 const assert = require('node:assert/strict');
+const { createHash } = require('node:crypto');
 const { once } = require('node:events');
 const { test } = require('node:test');
 const { Server, utils } = require('ssh2');
@@ -36,7 +37,8 @@ async function localServer(t, { pair = hostPair(), accepts = true } = {}) {
     for (const peer of peers) peer.end();
   }));
   const address = { host, port: server.address().port, user: 'tester', password: 'local-test-only' };
-  return { attempts, logs, login: () => connect(address, text => logs.push(text)) };
+  const key = createHash('sha256').update(utils.parseKey(pair.private).getPublicSSH()).digest('hex');
+  return { attempts, key, logs, login: more => connect({ ...address, ...more }, text => logs.push(text)) };
 }
 
 test('any host key is accepted and password authentication starts at once', async t => {
@@ -65,4 +67,11 @@ test('a refused password is tried once and reported as the failed login the wind
 test('an unreachable address is an installer error, with nothing sent', async t => {
   await assert.rejects(connect({ host: '127.0.0.1', port: 1, user: 'root', password: 'x' }, () => {}),
     /No connection to 127\.0\.0\.1:1/);
+});
+
+test('the caller can see which key the server showed', async t => {
+  const server = await localServer(t);
+  const shown = [];
+  (await server.login({ onHostKey: key => shown.push(key) })).close();
+  assert.deepEqual(shown, [server.key]);
 });
