@@ -452,7 +452,14 @@
     "FAILED": "HATA",
     "NOT SET UP": "AYARSIZ",
     "→ MAX": "→ MAX",
-    "STOP CAR": "DURUN"
+    "STOP CAR": "DURUN",
+    "Car Wi-Fi": "Araç Wi-Fi",
+    "Name": "Ad",
+    "Password": "Şifre",
+    "Wi-Fi": "Wi-Fi",
+    "On, port # is off": "Açık, port # kapalı",
+    "Not set up": "Ayarlanmadı",
+    "Too long, see Apps Manager": "Çok uzun, bkz. Apps Manager"
   },
   "apps": {
     "g-force": {

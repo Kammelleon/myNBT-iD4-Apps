@@ -467,7 +467,14 @@
     "FAILED": "ОШИБКА",
     "NOT SET UP": "НЕ НАСТРОЕНО",
     "→ MAX": "→ MAX",
-    "STOP CAR": "СТОП"
+    "STOP CAR": "СТОП",
+    "Car Wi-Fi": "Wi-Fi авто",
+    "Name": "Имя",
+    "Password": "Пароль",
+    "Wi-Fi": "Wi-Fi",
+    "On, port # is off": "Вкл., порт # закрыт",
+    "Not set up": "Не настроено",
+    "Too long, see Apps Manager": "Слишком длинно, см. Apps Manager"
   },
   "apps": {
     "my-dash": {

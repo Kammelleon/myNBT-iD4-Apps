@@ -37,6 +37,10 @@ does the reader start again. `taskEnded()` gets false when the program did not r
 reader kept the tunnel for more than 8 s. A running program gets SIGTERM when `cancelTask()` says so, the visit ends or
 the page fails.
 
+A screen can draw a picture itself, for a `raImageModel` of its description: `picture()` counts them and `showPicture()`
+sends the last one with `drawn_picture::show()`. iDrive never gives a picture's number back, so draw one only when it
+differs, as `apps/car-wifi` does with its QR code. Use installed images for everything else.
+
 A screen can hide components of its description: `firstPart()` and `parts()` name them and `part()` tells which are shown.
 A hidden button is also disabled, so the knob passes over it. `drawn()` tells that iDrive has taken everything, and
 can return a focusEvent to put the knob on the first button of a list that a press brought up.

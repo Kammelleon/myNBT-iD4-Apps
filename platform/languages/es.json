@@ -452,7 +452,14 @@
     "FAILED": "FALLO",
     "NOT SET UP": "SIN CONFIG.",
     "→ MAX": "→ MAX",
-    "STOP CAR": "PARE"
+    "STOP CAR": "PARE",
+    "Car Wi-Fi": "Wi-Fi del coche",
+    "Name": "Nombre",
+    "Password": "Contraseña",
+    "Wi-Fi": "Wi-Fi",
+    "On, port # is off": "Activado, puerto # cerrado",
+    "Not set up": "Sin configurar",
+    "Too long, see Apps Manager": "Muy largo, ver Apps Manager"
   },
   "apps": {
     "my-dash": {

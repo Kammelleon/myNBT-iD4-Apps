@@ -24,6 +24,7 @@
     "cards": "electron manager/tools/app_cards.js"
   },
   "dependencies": {
+    "qrcode-generator": "^1.5.2",
     "ssh2": "^1.17.0"
   },
   "devDependencies": {
@@ -112,6 +113,7 @@
       "docs/images/battery-bars.png",
       "docs/images/battery-classic.png",
       "docs/images/cylinder-balance.png",
+      "docs/images/car-wifi.png",
       "docs/images/oil-pressure.png",
       "docs/images/oil-pressure-bars.png",
       "docs/images/oil-pressure-classic.png",

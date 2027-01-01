@@ -453,7 +453,14 @@
     "FAILED": "失敗",
     "NOT SET UP": "未設定",
     "→ MAX": "→ 最大",
-    "STOP CAR": "停車"
+    "STOP CAR": "停車",
+    "Car Wi-Fi": "車のWi-Fi",
+    "Name": "名前",
+    "Password": "パスワード",
+    "Wi-Fi": "Wi-Fi",
+    "On, port # is off": "オン、ポート#はオフ",
+    "Not set up": "未設定",
+    "Too long, see Apps Manager": "長すぎます。Apps Managerを参照"
   },
   "apps": {
     "my-dash": {

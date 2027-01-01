@@ -1,0 +1,15 @@
+{
+  "name": "Car Wi-Fi",
+  "description": "Name, password and address of the head unit's own Wi-Fi, to join it with a phone or laptop.",
+  "image": "docs/images/car-wifi.png",
+  "order": 16,
+  "license": "GPL-3.0-only",
+  "installer": "installer/descriptor.js",
+  "authors": [
+    {
+      "name": "Elektrik1",
+      "github": "Elektrik1"
+    }
+  ],
+  "project": "https://github.com/Kammelleon/myNBT-iD4-Apps/tree/main/apps/car-wifi"
+}

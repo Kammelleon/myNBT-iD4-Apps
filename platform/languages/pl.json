@@ -452,7 +452,14 @@
     "FAILED": "BŁĄD",
     "NOT SET UP": "NIEUSTAWIONE",
     "→ MAX": "→ MAX",
-    "STOP CAR": "ZATRZYMAJ"
+    "STOP CAR": "ZATRZYMAJ",
+    "Car Wi-Fi": "Wi-Fi auta",
+    "Name": "Nazwa",
+    "Password": "Hasło",
+    "Wi-Fi": "Wi-Fi",
+    "On, port # is off": "Wł., port # wyłączony",
+    "Not set up": "Nie skonfigurowano",
+    "Too long, see Apps Manager": "Za długie, zob. Apps Manager"
   },
   "apps": {
     "my-dash": {

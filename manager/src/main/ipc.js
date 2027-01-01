@@ -17,11 +17,13 @@ const { chosenPayload, chosenStyle, enginePayload, styleFolder } = require('#nbt
 const { exclusive, removal } = require('#nbt/operations');
 const { checkEngineTable } = require('#nbt/table-check');
 const { restartHeadUnit } = require('#nbt/restart');
+const { readWifi } = require('#nbt/phone/wifi');
 const { identify } = require('#nbt/identify');
 const { profilesFor, suggestions } = require('#nbt/profiles');
 const { releaseStore } = require('./releases');
 const { silent } = require('./session-log');
 const { downloadLogs } = require('./download-logs');
+const { wifiCode } = require('./wifi-code');
 const { RELEASES_PAGE } = require('./updater');
 const { askForceClose } = require('./force-close-dialog');
 const { checkAccess } = require('#nbt/access');
@@ -82,7 +84,7 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
   forceClose = forceCloseSsh, confirmForceClose = askForceClose, builtInPassword = BUILT_IN_PASSWORD,
   downloads = releaseStore({ folder: join(userData, 'packages'), fetch: (url, options) => net.fetch(url, options) }),
   updates = null, quit = () => {}, journal = silent,
-  options = { read: readOption, set: setOption } }) {
+  options = { read: readOption, set: setOption }, carWifi = readWifi }) {
   const consent = consentStore(userData);
   const logs = journal.folder ?? join(userData, 'logs');
   const sshStateDir = join(userData, 'ssh-state');
@@ -564,6 +566,13 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
     await shell.openPath(folder);
     return { folder };
   }
+
+  // the answer goes to the window only, never to the log
+  handle('installer:wifi', async () => {
+    if (!transport) throw new InstallError('Connect to the head unit first.');
+    const wifi = await carWifi(transport);
+    return wifi && { ...wifi, code: wifiCode(wifi) };
+  }, true);
 
   handle('installer:download-logs', async (_args, { log }) => {
     if (!transport) throw new InstallError('Connect to the head unit first.');

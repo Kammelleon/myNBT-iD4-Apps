@@ -97,6 +97,8 @@ These files are from myNBT-iD4-Apps by Kamil Bugla (Kammelleon) and its further 
 - `platform/unit-tunnel/` (asking any control unit one question through the head unit's tunnel)
 - the My BMW app (`apps/my-dash/`) by Elektrik1 (https://github.com/Elektrik1) and its preview
   (`docs/images/my-dash.png`, `docs/images/my-dash-*.png`)
+- the Car Wi-Fi app (`apps/car-wifi/`) by Elektrik1 (https://github.com/Elektrik1) and its preview
+  (`docs/images/car-wifi.png`)
 - the code every page app shares: `platform/idrive/` (iDrive framework declarations, startup guard, page log)
   and `tools/build/idrive_page.py`
 - the code the Sport pages share: `platform/sport-page/` (page lifecycle, CDS plumbing, image sets, panel
@@ -142,7 +144,7 @@ The programs `nbt_boost`, `nbt_sport`, `nbt_trip`, `nbt_faults`, `nbt_xdrive` an
 (`platform/most-dsi/`, see [NBT-AAD](#nbt-aad)), which is under the PolyForm Noncommercial License 1.0.0, so these
 readers may only be used and conveyed for noncommercial purposes. The page libraries
 use GPL version 3 sources. The Apps Manager carries the app files it installs as separate
-programs that keep their own terms, and it bundles Electron and ssh2, both under the MIT License; a release of it therefore may only be
+programs that keep their own terms, and it bundles Electron, ssh2 and qrcode-generator, all under the MIT License; a release of it therefore may only be
 conveyed for noncommercial purposes as long as it carries the reader.
 
 ## Fault memory page
@@ -192,7 +194,7 @@ Required Notice: Copyright (c) 2026 mmsa-tech, nbt-tool contributors
 
 ## Manager
 
-The Apps Manager bundles Electron and ssh2 (MIT License). Their licenses ship inside the packaged app.
+The Apps Manager bundles Electron, ssh2 and qrcode-generator (MIT License). Their licenses ship inside the packaged app.
 
 ## Not included
 

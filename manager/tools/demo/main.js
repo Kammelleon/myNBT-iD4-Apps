@@ -6,7 +6,7 @@ const { join } = require('node:path');
 const { registerHandlers } = require('#main/ipc');
 const { openWindow } = require('#main/window');
 const { discoverApps } = require('#main/apps');
-const { CHOICES, settings, resetHeadUnit, options } = require('./state');
+const { CHOICES, settings, resetHeadUnit, options, carWifi } = require('./state');
 const { demoDownloads } = require('./downloads');
 const { demoUpdates } = require('./updates');
 const { adapters, connect, demoApp, endSession, identifyUnits, restart, search } = require('./head-unit');
@@ -79,7 +79,7 @@ app.whenReady().then(async () => {
       status: () => entry.status(session, log),
       write: (operation, action) => operation === 'uninstall' ? entry.uninstall(session, log) : action(),
     }),
-    adapters, findHeadUnit: search, connectHeadUnit: connect, restart, identifyUnits, options,
+    adapters, findHeadUnit: search, connectHeadUnit: connect, restart, identifyUnits, options, carWifi,
     probeSshState: sshState, openSsh: unlockSsh, closeSsh: restoreSsh, forceClose: forceCloseSsh });
   const { window, loaded } = openWindow(root);
   window.on('page-title-updated', event => event.preventDefault());

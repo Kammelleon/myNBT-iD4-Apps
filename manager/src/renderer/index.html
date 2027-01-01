@@ -11,6 +11,7 @@
   <script defer src="disclaimer.js"></script>
   <script defer src="units.js"></script>
   <script defer src="head-unit-options.js"></script>
+  <script defer src="car-wifi.js"></script>
   <script defer src="detected-tables.js"></script>
   <script defer src="setting-state.js"></script>
   <script defer src="release-state.js"></script>
@@ -83,6 +84,7 @@
         </label>
         <button class="primary" id="connect" type="submit" hidden>Connect</button>
         <button type="button" id="download-logs" data-tip="Save the logs of all installed apps from the head unit and open the folder" hidden>Download NBT logs</button>
+        <button type="button" id="show-wifi" data-tip="Shows the password and a QR code, so a phone or laptop can join the car's own Wi-Fi" hidden>Show car Wi-Fi</button>
         <button type="button" class="danger" id="restart" hidden>Restart NBT</button>
         <details class="drawer" id="additional-options" hidden>
           <summary>Additional options</summary>
@@ -260,6 +262,25 @@
   <dialog class="viewer" id="viewer" aria-label="Picture">
     <img id="viewer-image" alt="">
     <button type="button" class="viewer-close" id="viewer-close" aria-label="Close">×</button>
+  </dialog>
+  <dialog class="disclaimer ssh-note" id="car-wifi" aria-labelledby="car-wifi-title">
+    <h2 id="car-wifi-title">Car Wi-Fi</h2>
+    <div class="car-wifi" id="car-wifi-found">
+      <div id="car-wifi-code"></div>
+      <dl>
+        <dt>Name</dt><dd id="car-wifi-name"></dd>
+        <dt>Password</dt><dd id="car-wifi-password"></dd>
+        <dt>Address in the Manager</dt><dd id="car-wifi-address"></dd>
+      </dl>
+      <p>Scan the code with the phone's camera to join. Turn Bluetooth off on an Android phone first: port 8000 does not
+        answer during wireless Android Auto.</p>
+      <p id="car-wifi-note"></p>
+    </div>
+    <p id="car-wifi-none">This head unit has not made a Wi-Fi yet. Android Auto and CarPlay makes one when a phone is
+      ticked for wireless.</p>
+    <div class="disclaimer-buttons">
+      <button type="button" class="primary" id="car-wifi-close">Close</button>
+    </div>
   </dialog>
   <dialog class="disclaimer ssh-note" id="restart-confirm" aria-labelledby="restart-title">
     <h2 id="restart-title">Restart the head unit?</h2>

@@ -65,7 +65,7 @@ def check(payload, name, images, words):
     for component in components:
         model = models[component.get("model")]
         width, height = size(component)
-        if component.tag == "image" and model.get("preinst") != "true":
+        if component.tag == "image" and model.get("preinst") != "true" and model.get("imageId"):
             assert pictures[int(model.get("imageId"))].size == (width, height)
         for split, limit in ((False, 1024), (True, split_screen.WIDTH)):
             x, y = spot(component, split)

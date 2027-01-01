@@ -41,6 +41,8 @@ const CHOICES = {
     ['close-fails', 'Unlocked, but Close SSH cannot be confirmed'], ['unclear', 'Port 22 does not answer'],
     ['no-gateway', 'No ENET answer - the search falls back to the scan'],
     ['ambiguous', 'Two ENET gateways answer']]],
+  wifi: ['Car Wi-Fi', [['on', 'On, with SSH on port 8000'], ['no-ssh', 'On, without SSH on port 8000'], ['off', 'Off now'],
+    ['none', 'Never made']]],
   speed: ['Speed', [['normal', 'Normal'], ['slow', 'Slow, to watch every step']]],
 };
 
@@ -119,6 +121,9 @@ function setState(id, state) {
 
 const wait = ms => new Promise(resolve => setTimeout(resolve, settings.speed === 'slow' ? ms * 4 : ms));
 
+const carWifi = async () => settings.wifi === 'none' ? null : { name: 'BMW 12345', password: 'demo2345abcdefgh',
+  on: settings.wifi !== 'off', ssh: settings.wifi !== 'no-ssh', address: '192.168.105.1', port: 8000 };
+
 // the options for all pages, saved on the pretend head unit
 const options = {
   read: async (_session, id) => chosen.has(id),
@@ -131,4 +136,4 @@ const options = {
 };
 
 module.exports = { CHOICES, RELEASES, settings, installed, intoSlot, startFrom, withoutSlot, restarted, resetHeadUnit,
-  stateOf, setState, wait, options };
+  stateOf, setState, wait, options, carWifi };
