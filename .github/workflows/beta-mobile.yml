@@ -1,0 +1,87 @@
+# Builds the beta phone apps: an Android .apk and an unsigned iPhone .ipa. It publishes nothing; the files are
+# artifacts of the run. The head unit files come from the official release, as in packages.yml.
+name: beta phone apps
+
+on:
+  push:
+    branches: [beta-mobile]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  RELEASE: 1.5.0
+
+jobs:
+  phone:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { system: android, runner: ubuntu-latest }
+          - { system: ios, runner: macos-26 }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - name: Packages
+        run: |
+          npm ci
+          cd mobile/native && npm ci --ignore-scripts
+      - name: Tests
+        if: matrix.system == 'android'
+        run: |
+          npm test
+          node --test "mobile/test/*.test.js"
+      # The installer code has to fit the head unit files, and Car Wi-Fi's iDrive page is in no release yet.
+      # Committed here, never pushed: verify_payload.js accepts only committed sources.
+      - name: Match the apps to the release
+        run: |
+          git fetch --tags --quiet
+          git checkout "v$RELEASE" -- apps/my-dash
+          git rm -r --quiet apps/car-wifi
+          git -c user.name=build -c user.email=build@localhost commit --quiet -am "apps as in $RELEASE"
+      - name: Head unit files of the release
+        run: |
+          command -v 7zz || command -v 7z || brew install sevenzip
+          sh manager/tools/payload_from_release.sh "$RELEASE"
+          node manager/tools/verify_payload.js "$(git rev-parse HEAD)"
+      - name: Node for iOS
+        if: matrix.system == 'ios'
+        run: sh tools/dev/fetch-ios-node.sh
+      - name: Phone files
+        run: |
+          node mobile/build/index.js
+          cd mobile/native && npx cap sync ${{ matrix.system }}
+      - uses: actions/setup-java@v5
+        if: matrix.system == 'android'
+        with:
+          distribution: temurin
+          java-version: 21
+      # a debug build, signed with a key that the runner makes for this one run
+      - name: APK
+        if: matrix.system == 'android'
+        run: |
+          (cd mobile/native/android && ./gradlew assembleDebug --no-daemon)
+          mkdir -p out
+          cp mobile/native/android/app/build/outputs/apk/debug/app-debug.apk "out/myNBT-beta-${GITHUB_SHA::7}.apk"
+      - name: Unsigned IPA
+        if: matrix.system == 'ios'
+        run: |
+          xcodebuild -project mobile/native/ios/App/App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -derivedDataPath build/ios CODE_SIGNING_ALLOWED=NO build
+          mkdir -p out/Payload
+          cp -R build/ios/Build/Products/Release-iphoneos/App.app out/Payload/
+          (cd out && zip -qry "myNBT-beta-${GITHUB_SHA::7}-unsigned.ipa" Payload && rm -rf Payload)
+      - uses: actions/upload-artifact@v5
+        with:
+          name: ${{ matrix.system }}
+          path: out/*
+          if-no-files-found: error

@@ -19,6 +19,7 @@ permissions:
 
 jobs:
   package:
+    if: ${{ !github.event.release.prerelease }}
     strategy:
       fail-fast: false
       matrix:
@@ -73,7 +74,7 @@ jobs:
   # one system that fails or gets no runner must not hold back the other's files
   publish:
     needs: package
-    if: ${{ !cancelled() }}
+    if: ${{ !cancelled() && !github.event.release.prerelease }}
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}
