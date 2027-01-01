@@ -19,8 +19,8 @@ of release 1.5.0, plus the new iDrive page **Car Wi-Fi** (under Vehicle informat
 - The original NBT (see [compatibility](https://github.com/Kammelleon/myNBT-iD4-Apps#compatibility)).
 - An ENET cable, or an ENET adapter with its own Wi-Fi, **for the first setup**.
 - An Android phone (Android 8 or newer) or an iPhone (iOS 16 or newer).
-- **Required** for use without a cable: **Android Auto and CarPlay** installed on the car with this app (step 3). It
-  makes the car's Wi-Fi.
+- **Required** for use without a cable: **Android Auto and CarPlay** on the car, installed once from a laptop with the
+  [Windows Apps Manager](https://github.com/Kammelleon/myNBT-iD4-Apps/releases/latest). It makes the car's Wi-Fi.
 - For use without a cable: a **USB Wi-Fi stick in the car** (or a car that has the Wi-Fi antenna). Sticks listed by
   [nbt-aacp](https://github.com/valinet/nbt-aacp#wi-fi-adapters): TP-Link Archer T2U Nano, T2U v3, T2U Plus, T3U,
   T3U Nano, Mercusys MA30N, or a stick with an RTL8812BU chip. Check that list before you buy: similar names
@@ -82,13 +82,14 @@ and reach the head unit there.
 Once:
 
 1. Plug the Wi-Fi stick into the car's USB port.
-2. **Required:** install **Android Auto and CarPlay** on the car with this app (step 3), then restart the NBT.
-   Without it the car makes no Wi-Fi.
+2. **Required:** install **Android Auto and CarPlay** once from a laptop with the Windows Apps Manager, then restart
+   the NBT. Without it the car makes no Wi-Fi.
 3. In iDrive open its **Settings > System > Developer Options** and tick **Enable web interface on port 8000** and
    **Enable SSH and SFTP on port 8000**.
 4. Set up **wireless** Android Auto or CarPlay there.
-5. Connect the phone app by cable or adapter once more and press **Show car Wi-Fi**. Note the **name and password**.
-   (You cannot scan a QR code that is on your own screen; another phone can.)
+5. Get the Wi-Fi **name and password**: connect the phone app by cable or adapter once and press **Show car Wi-Fi**.
+   If you also install **Car Wi-Fi** with the phone app, the car screen shows them with a QR code you can scan
+   (**Vehicle information > Car Wi-Fi**).
 
 Every time after that:
 
