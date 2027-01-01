@@ -60,7 +60,7 @@ static void missing() {
     const unsigned charging[channels] = {0x8AF8, 0x0950, 20, 0x01F3, 0x3A98, 0, 0, 0};
     assert(after(charging, Readings::fresh_ms).volts.valid);
     v = after(charging, Readings::fresh_ms + 1);
-    assert(v.state == View::waiting && !v.volts.valid && !v.percent.valid && v.drain.valid);
+    assert(v.state == View::waiting && !v.volts.valid && v.percent.valid && v.old && v.drain.valid);
     assert(!after(charging, Readings::slow_ms + 1).drain.valid);
 }
 

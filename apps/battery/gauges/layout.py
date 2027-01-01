@@ -5,6 +5,7 @@ from pathlib import Path
 from art import CENTER, DIAL, at_center, backdrop
 from column import LEFT, add_column, backdrop as right_backdrop
 from numbers_row import SIZE, Glyphs, row
+from draw import GRAY
 from sport_panel import Panel as SportPanel
 from words import FIRE, slanted
 
@@ -34,6 +35,7 @@ class Panel(SportPanel):
         for i, glyphs in enumerate((CHARGE, Glyphs(76, FIRE), AMPS, HEAT)):
             self.add(55250 + SIZE * i, glyphs.images())
         self.add(55170, DIAL.states())
+        self.add(55400, Glyphs(76, GRAY).images())  # the last known charge
         self.both(200, 55000, 0, 0)
         self.place(201, 55002, LEFT, 0)
         left, top = at_center(DIAL.size)

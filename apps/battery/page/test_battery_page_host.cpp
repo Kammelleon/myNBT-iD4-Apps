@@ -42,7 +42,13 @@ static void withoutTable() {
     assert(p.view().percent.number == 82 && !p.view().volts.valid && p.view().state == battery::View::unset);
     p.deliver(0, "{\"battery\":255}", 2000);
     p.draw(2000);
-    assert(!p.view().percent.valid && p.feed(0) && !p.feed(1) && !p.readings());
+    // 255 keeps the last charge, marked as old, also on the next visit
+    assert(p.view().percent.number == 82 && p.view().old && p.feed(0) && !p.feed(1) && !p.readings());
+    p.enter();
+    assert(p.view().percent.number == 82 && p.view().old);
+    p.deliver(0, "{\"battery\":81}", 3000);
+    p.draw(3000);
+    assert(p.view().percent.number == 81 && !p.view().old);
 }
 
 static void followed() {

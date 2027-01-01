@@ -4,6 +4,7 @@ from pathlib import Path
 
 from art import LEFT, SMALL_LEVELS, WAY_LEVELS, WAY_SPOT, drains, left_backdrop, right_backdrop, small, ways
 from numbers_row import Upright, row
+from draw import GRAY
 from sport_panel import Panel as SportPanel
 from words import FIRE, upright
 
@@ -36,10 +37,11 @@ class Panel(SportPanel):
         self.add(55003, upright(330, 26, 20))
         for base, glyphs in ((55032, CHARGE), (55048, Upright(60, FIRE)), (55064, READING)):
             self.add(base, glyphs.images())
+        self.add(55400, Upright(60, GRAY).images())  # the last known charge
         self.add(WAYS, ways())
         self.add(SMALLS, small())
         self.add(DRAINS, drains(190, 120, 50, 22))
-        assert len(self.images) == 3 + 6 + 3*16 + 2*(WAY_LEVELS+1) + SMALL_LEVELS+1 + 4
+        assert len(self.images) == 3 + 6 + 4*16 + 2*(WAY_LEVELS+1) + SMALL_LEVELS+1 + 4
         self.both(200, 55000, 0, 0)
         self.place(201, 55002, LEFT, 0)
         self.both(202, 55003, 146, 0)

@@ -16,7 +16,7 @@ values. Without a table only the charge is shown, because that comes from iDrive
 
 | Shown as | Source | Meaning |
 |---|---|---|
-| CHARGE | iDrive's car data (CDS), `sensors.battery` | the car's own estimate in percent; orange below 50 % |
+| CHARGE | iDrive's car data (CDS), `sensors.battery` | the car's own estimate in percent; orange below 50 %. When iDrive has none, the last one stays, gray (Classic: `~` before it), until the head unit restarts |
 | state, CURRENT | engine unit | the current at the battery's negative terminal |
 | VOLTAGE, TEMPERATURE | engine unit | measured by the same sensor |
 | ALTERNATOR | engine unit | what the alternator gives to the battery and the car together |

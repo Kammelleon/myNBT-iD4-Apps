@@ -38,7 +38,7 @@ public:
         absent();
     }
 
-    // iDrive gives 255 when it knows no charge
+    // iDrive gives 255 when it knows no charge; the page then keeps the last one
     void deliver(unsigned, const char* text, uint64_t ms) {
         int64_t read = 0;
         const bool good = text && cds::thousandths(text, "battery", 0, read) && read >= 0 && read <= 100000;
@@ -97,7 +97,7 @@ private:
         char line[128];
         snprintf(line, sizeof line, "state=%d dV=%d dA=%d dC=%d alternator=%d wanted_dV=%d percent=%d drain_min=%d",
                  state_, v.volts.number, v.amps.number, v.celsius.number, v.alternator.number, v.wanted.number,
-                 v.percent.valid ? v.percent.number : -1, v.drain.valid ? v.drain.number : -1);
+                 v.percent.valid && !v.old ? v.percent.number : -1, v.drain.valid ? v.drain.number : -1);
         note(line);
     }
 

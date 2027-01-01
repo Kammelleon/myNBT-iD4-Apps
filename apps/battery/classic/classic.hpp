@@ -25,11 +25,13 @@ struct Models : ClassicSet<31, 42, 16> {
         const unsigned lit = cutaway::lit(v.percent.number, v.percent.valid, 100);
         for (unsigned i = 0; i < cutaway::slices; ++i) at(32 + i) = cutaway::image(v.low() ? hot : cool, i, lit);
         row(charge, "Charge", v.percent, false, "%");
+        // the last known charge, marked without a word
+        if (v.old) snprintf(texts[values + charge], word_size, "~%d", v.percent.number);
         row(voltage, "Voltage", v.volts, true, "V");
         row(current, states[v.state], v.amps, true, "A");
         row(alternator, "Alternator", v.alternator, false, "A");
         row(heat, "Temperature", v.heat(u.fahrenheit), false, u.fahrenheit ? "\xB0" "F" : "\xB0" "C");
-        if (!v.low()) return;
+        if (v.old || !v.low()) return;
         whole(orange_charge, v.percent.number, true);
         word(values + charge, "");
     }

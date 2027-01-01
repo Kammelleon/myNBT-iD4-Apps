@@ -6,6 +6,7 @@ from art import backdrop
 from column import LEFT, add_column, backdrop as right_backdrop
 from cutaway import COOL, HOT, SLICES, STEPS, Cutaway
 from numbers_row import Glyphs, row
+from draw import GRAY
 from sport_panel import Panel as SportPanel
 from words import FIRE, ampere, slanted
 
@@ -45,6 +46,7 @@ class Panel(SportPanel):
         for i in range(SLICES):
             left, top, _, _ = cutaway.box(i)
             self.both(211 + i, 55200 + (STEPS + 2) * i, SPOT[0] + left, SPOT[1] + top)
+        self.add(55400, Glyphs(60, GRAY).images())  # the last known charge
         self.both(200, 55000, 0, 0)
         self.place(201, 55002, LEFT, 0)
         self.both(202, 55003, 116, 0)

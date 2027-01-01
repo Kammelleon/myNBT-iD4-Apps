@@ -14,7 +14,7 @@ class Readings {
 public:
     enum { fresh_ms = 10000, slow_ms = 300000, rest_ms = 60000, percent_ms = 10000 };
 
-    Readings() { reset(); }
+    Readings() : percent_(0), known_(false) { reset(); }
 
     void reset() {
         for (unsigned i = 0; i < channels; ++i) {
@@ -22,8 +22,7 @@ public:
             value_[i] = 0;
             refused_[i] = false;
         }
-        percent_ = 0;
-        percent_stamp_ = now_ms_ = 0;
+        percent_stamp_ = now_ms_ = 0;  // the last charge outlives the visit
     }
 
     // what it said before is gone as well
@@ -52,15 +51,19 @@ public:
     }
 
     void charge(int percent, bool valid, uint64_t ms) {
-        percent_ = percent;
         percent_stamp_ = valid ? ms : 0;
+        if (!valid) return;
+        percent_ = percent;
+        known_ = true;
     }
 
     void expire(uint64_t now) { now_ms_ = now; }
 
     View view() const {
         View v = View();
-        v.percent = shown(percent_, percent_stamp_, percent_ms);
+        const Value last = {known_ ? percent_ : 0, known_};
+        v.percent = last;
+        v.old = known_ && !shown(percent_, percent_stamp_, percent_ms).valid;
         v.volts = value(voltage, 10);
         v.amps = value(current, value_[current] < 0 ? -10 : 10);
         v.celsius = value(temperature, 10);
@@ -116,6 +119,7 @@ private:
     uint64_t stamp_[channels], percent_stamp_, now_ms_;
     double value_[channels];
     int percent_;
+    bool known_;
     bool refused_[channels];
 };
 
