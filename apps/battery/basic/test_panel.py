@@ -9,7 +9,7 @@ from battery_panel import AMPS, CHARGING, HOURS, NONE, SUPPLYING, VOLTS, Battery
 EMPTY = frame() | empty_row(203, 55032, "000") | {206: 55100} | empty_row(207, 55064, AMPS) | \
     empty_row(213, 55064, "000") | empty_row(216, 55064, "000") | {219: 55230} | empty_row(220, 55064, VOLTS) | \
     {224: 55190} | empty_row(225, 55064, VOLTS) | {229: 55190} | empty_row(230, 55064, "000") | {233: 55190}
-IDS = {*range(55000, 55009), *range(55032, 55080), *range(55100, 55182), *range(55190, 55223), *range(55230, 55234)}
+IDS = {*range(55000, 55009), *range(55032, 55080), *range(55100, 55182), *range(55190, 55223), *range(55230, 55234), *range(55400, 55416)}
 
 
 # every level of a bar lights one more segment and its first image none
