@@ -20,7 +20,7 @@ jobs:
       matrix:
         include:
           - { system: android, runner: ubuntu-latest }
-          - { system: ios, runner: macos-26 }
+          - { system: ios, runner: macos-26-intel }
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 45
     steps:
@@ -43,6 +43,7 @@ jobs:
           sh tools/dev/node.sh npm ci --ignore-scripts
           sh tools/dev/node.sh npm test
           sh tools/dev/node.sh node --test "mobile/test/*.test.js"
+          sudo chown -R "$(id -u):$(id -g)" .
       # The installer code has to fit the head unit files, and Car Wi-Fi's iDrive page is in no release yet.
       # Committed here, never pushed: verify_payload.js accepts only committed sources.
       - name: Match the apps to the release
