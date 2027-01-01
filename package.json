@@ -49,6 +49,9 @@
       "category": "public.app-category.utilities",
       "identity": "-",
       "hardenedRuntime": false,
+      "extendInfo": {
+        "NSLocalNetworkUsageDescription": "The Manager connects to your car's head unit over the ENET cable."
+      },
       "artifactName": "myNBT-Apps-Manager-${version}-macos-${arch}.${ext}"
     },
     "files": [

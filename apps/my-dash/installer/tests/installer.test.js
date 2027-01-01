@@ -133,6 +133,13 @@ test('the page fits the image models a Sport page holds', () => {
   assert.ok(number(ids, 'LAST_MODEL') <= 100);
 });
 
+test('a petrol engine other than MEVD172Y reads the battery voltage of its profile', () => {
+  const lines = table => prepareFiles({ '12': table }).channels.toString().trimEnd().split('\n');
+  assert.equal(lines('S63TU_R0').length, 16);
+  assert.equal(lines('S63TU_R0')[10], '12 402B 2 0.00025 1 6 0 @2');
+  assert.equal(lines('MEVD172Y')[10], '12 586A 2 0.00025 1 6 0');
+});
+
 test('a diesel table reads soot for the oil pressure and offers no MHD+ buttons', () => {
   const settings = { '12': 'D72N47A0', flap_control: 'mhd', drive_control: 'xdelete', '18': 'manual' };
   const { channels, tables } = prepareFiles(settings);

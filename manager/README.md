@@ -154,11 +154,17 @@ the Manager reimplements it. See [Credits](#credits-and-license).
   PC first. The Manager signs in once SSH answers.
 - **No answer or an unclear state:** nothing is changed. Check the cable, the ignition and the network adapter.
 
-**Manual** shows the full form. The magnifier asks over ENET first and, if nothing answers, searches ports 22 and 31 for
-an SSH server. **Check SSH** does the same check as Auto-connect and never replaces an address you typed.
+If nothing answers over ENET, **Auto-connect** looks for the head unit over Wi-Fi: the car's own network or an adapter
+with a Wi-Fi. This needs **Enable SSH and SFTP on port 8000** in the Developer Options of Android Auto and CarPlay. It
+asks the last address, `192.168.105.1` and then every address of the network the PC is on, on port 8000. The form opens
+with the address it found, and you enter the password of the web interface.
+
+**Manual** shows the full form. The magnifier asks over ENET first, then over Wi-Fi, and then searches ports 22 and 31
+for an SSH server. **Check SSH** does the same check as Auto-connect and never replaces an address you typed.
 
 Use a direct ENET cable and check the adapter and address before signing in. The Manager accepts any SSH host key
-without prompting. In **Manual** you enter the password for each login.
+without prompting. In **Manual** you enter the password for each login. The address, port and user
+of the last manual login that worked are filled in at the next start; the password is not kept.
 
 Connecting can finish a removal you requested before the last restart.
 
@@ -197,7 +203,8 @@ Each release also has a `.dmg` for Macs (`arm64` for Apple silicon, `x64` for In
 - **macOS:** the app is not signed by Apple. When macOS refuses to open it, allow it once under **System Settings > Privacy
   & Security**. Logs go to `~/Library/Application Support/myNBT Apps Manager/logs`.
 - **Local Network on macOS:** allow the app under **System Settings > Privacy & Security > Local Network** and start it
-  again. Without that the Manager finds the car, but macOS stops every connection to it (`EHOSTUNREACH`).
+  again. Without that the Manager finds the car, but macOS stops every connection to it (`EHOSTUNREACH`). If the app is not in that
+  list, allow Terminal there instead and start the Manager from it: `"/Applications/myNBT Apps Manager.app/Contents/MacOS/myNBT Apps Manager"`.
 - **Linux:** make the AppImage executable and start it, or unpack the `.tar.gz` and start `mynbt-apps-manager` in its folder.
   Logs go to `mynbt/logs` next to it. When it does not start and names the SUID sandbox, the distribution blocks
   unprivileged user namespaces, which Electron's sandbox needs. Allow them for this program in the distribution's settings.

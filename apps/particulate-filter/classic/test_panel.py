@@ -8,14 +8,14 @@ sys.path[:0] = [str(ROOT / "platform/sport-page/panel"), str(ROOT / "tools/build
 from classic_check import check, preview, spot
 
 BUILD = ROOT / "build/particulate-filter"
-NAMES = ["Soot (calc.)", "Exhaust gas", "Since last", "Average"]
-IDLE = NAMES + ["18.4", "312", "286", "416", "g", "\xb0C", "km", "km", "", "", "", "", "", "No regeneration"]
-HOT = NAMES + ["11.2", "", "262", "258", "g", "\xb0F", "mi", "mi", "1134", "", "", "Regenerating", "> 10:42", ""]
+NAMES = ["Soot (calc.)", "Exhaust gas", "Pressure drop", "Since last", "Average"]
+IDLE = NAMES + ["18.4", "312", "24", "286", "416", "g", "\xb0C", "mbar", "km", "km", "", "", "", "", "", "No regeneration"]
+HOT = NAMES + ["11.2", "", "96", "262", "258", "g", "\xb0F", "mbar", "mi", "mi", "1134", "", "", "Regenerating", "> 10:42", ""]
 
 
 # the picture and its slices at a level of 24, blue from 55001 on and orange from 55037 on
 def filter_ids(base, lit):
-    return [55000] + [base + 6*i + min(max(lit - 4*i, 0), 5) for i in range(6)] + [63533] * 4
+    return [55000] + [base + 6*i + min(max(lit - 4*i, 0), 5) for i in range(6)] + [63533] * 5
 
 
 def main():
