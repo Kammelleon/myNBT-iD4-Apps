@@ -1,5 +1,6 @@
 # Builds the beta phone apps: an Android .apk and an unsigned iPhone .ipa. It publishes nothing; the files are
-# artifacts of the run. The head unit files come from the official release, as in packages.yml.
+# artifacts of the run. The head unit files come from the official release, as in packages.yml; Car Wi-Fi's iDrive
+# page is in no release yet, so a copy built with QNX 6.5 is attached to the beta release and fetched from there.
 name: beta phone apps
 
 on:
@@ -44,18 +45,20 @@ jobs:
           sh tools/dev/node.sh npm test
           sh tools/dev/node.sh node --test "mobile/test/*.test.js"
           sudo chown -R "$(id -u):$(id -g)" .
-      # The installer code has to fit the head unit files, and Car Wi-Fi's iDrive page is in no release yet.
+      # The installer code has to fit the head unit files.
       # Committed here, never pushed: verify_payload.js accepts only committed sources.
       - name: Match the apps to the release
         run: |
           git fetch --tags --quiet
           git checkout "v$RELEASE" -- apps/my-dash
-          git rm -r --quiet apps/car-wifi
           git -c user.name=build -c user.email=build@localhost commit --quiet -am "apps as in $RELEASE"
       - name: Head unit files of the release
         run: |
           command -v 7zz || command -v 7z || brew install sevenzip
           sh manager/tools/payload_from_release.sh "$RELEASE"
+          curl -fsSL -o car-wifi-page.zip https://github.com/Kammelleon/myNBT-iD4-Apps/releases/download/beta-mobile-1/car-wifi-page.zip
+          echo "e63bc9329c0e3cea06517c7509b9968df52306b3c03a53a81f43e5d49332c100  car-wifi-page.zip" | shasum -a 256 -c
+          unzip -q car-wifi-page.zip -d build/payload && rm car-wifi-page.zip
           node manager/tools/verify_payload.js "$(git rev-parse HEAD)"
       - name: Node for iOS
         if: matrix.system == 'ios'
