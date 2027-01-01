@@ -6689,7 +6689,6 @@
      "source": "t4hstshort"
     },
     "roughness_1": {
-     "ecu": "12",
      "did": "4A30",
      "bytes": 2,
      "signed": true,
@@ -6700,7 +6699,6 @@
      "source": "lutskzyl_w"
     },
     "roughness_2": {
-     "ecu": "12",
      "did": "4A35",
      "bytes": 2,
      "signed": true,
@@ -6711,7 +6709,6 @@
      "source": "lutskzyl_w"
     },
     "roughness_3": {
-     "ecu": "12",
      "did": "4A32",
      "bytes": 2,
      "signed": true,
@@ -6722,7 +6719,6 @@
      "source": "lutskzyl_w"
     },
     "roughness_4": {
-     "ecu": "12",
      "did": "4A34",
      "bytes": 2,
      "signed": true,
