@@ -26,6 +26,7 @@ contextBridge.exposeInMainWorld('installer', {
   adapters: () => invoke('adapters'),
   openLink: url => invoke('open-link', url),
   search: options => invoke('search', options),
+  searchWifi: options => invoke('search-wifi', options),
   cancelSearch: () => invoke('search-cancel'),
   onSearchProgress: callback => listen('search-progress', callback),
   consent: checks => invoke('consent', checks),

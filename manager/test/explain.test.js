@@ -18,6 +18,7 @@ test('known errors get a plain title', () => {
     'No SSH server found': 'No SSH server found',
     'Could not read the network adapters.': 'Could not read the network adapters',
     'No ENET gateway (DIAGADR 10) answered. Cable connected and ignition on?': 'No head unit found',
+    'No head unit over Wi-Fi or ENET.': 'No head unit found',
     'macOS may block the connection to 169.254.7.118:6801 (connect EHOSTUNREACH).': 'macOS may block the connection',
     'More than one ENET gateway answered (a, b). Connect only the intended vehicle.': 'More than one car answered',
     'The open sequence failed after it began, so SSH may now be open on x.': 'Opening SSH did not finish',

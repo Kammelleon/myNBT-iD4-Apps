@@ -80,12 +80,12 @@ function arpNeighbours(adapter, { platform = process.platform, run = execFile } 
   });
 }
 
-// connect from the given adapter address, then wait for the "SSH-" line every SSH server sends first
-function probe(host, port, signal, localAddress) {
+// connect from the given adapter address, then wait for the "SSH-" line every SSH server sends; hello: said before it
+function probe(host, port, signal, localAddress, { hello, connectMs = CONNECT_MS, answerMs = BANNER_MS } = {}) {
   return new Promise(resolve => {
     const socket = net.connect({ host, port, ...(localAddress ? { localAddress } : {}) });
     let banner = '';
-    let timer = setTimeout(() => done(null), CONNECT_MS);
+    let timer = setTimeout(() => done(null), connectMs);
     const done = result => {
       clearTimeout(timer);
       signal?.removeEventListener('abort', abort);
@@ -96,7 +96,8 @@ function probe(host, port, signal, localAddress) {
     signal?.addEventListener('abort', abort);
     socket.once('connect', () => {
       clearTimeout(timer);
-      timer = setTimeout(() => done(null), BANNER_MS);
+      timer = setTimeout(() => done(null), answerMs);
+      if (hello) socket.write(hello);
     });
     socket.on('data', chunk => {
       banner += chunk.toString('latin1');

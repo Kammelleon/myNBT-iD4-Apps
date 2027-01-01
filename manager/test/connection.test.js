@@ -34,6 +34,7 @@ function setup({ state = locked, answer = true, server = null } = {}) {
     forceCloseSsh: call('force-close', () => world.forceClose ?? { huIp: UNIT, port: 'refused' }),
     disconnect: call('disconnect', () => world.disconnect),
     search: call('search', () => world.server),
+    searchWifi: call('wifi', () => world.wifi),
     cancelSearch: () => world.calls.push(['cancel']),
   };
   const ui = {
@@ -47,6 +48,7 @@ function setup({ state = locked, answer = true, server = null } = {}) {
     clearPassword() { world.password = ''; },
     endSession() { world.connected = false; connection.sessionEnded(); },
     changed() {},
+    foundOverWifi() { world.overWifi = true; },
   };
   const confirm = async name => {
     world.asked.push(name);
@@ -250,7 +252,7 @@ test('with no ENET answer the search scans, and its result allows a login but ne
     server: { host: '169.254.44.88', port: 31, localAddress: ENET.address } });
   connection.manual();
   await connection.search();
-  assert.deepEqual(world.names(), ['state', 'search']);
+  assert.deepEqual(world.names(), ['state', 'wifi', 'search']);
   assert.deepEqual([view().target.host, view().target.port, view().adapter], ['169.254.44.88', '31', ENET.address]);
   assert.deepEqual([view().login, view().askToOpen], [true, false]);
   assert.equal(view().status.text, 'SSH server found · 169.254.44.88:31');
@@ -693,4 +695,68 @@ test('the window has every element the script looks up, and none of the removed 
     for (const part of ['-confirm', '-cancel', '-confirm-button']) assert.ok(ids.includes(name + part), name + part);
   }
   for (const id of ['saved-host-key', 'check-access', 'ssh-access']) assert.ok(!ids.includes(id), id);
+});
+
+test('a remembered login fills Manual and stays through a check and a disconnect', async () => {
+  const { world, connection, view } = setup({ state: unlocked });
+  connection.remember({ host: '192.168.16.149', port: 8000 });
+  connection.manual();
+  assert.deepEqual([view().target.host, view().target.port], ['192.168.16.149', '8000']);
+  await connection.check();
+  assert.deepEqual([view().target.host, view().target.port], ['192.168.16.149', '8000']);
+  assert.equal(world.signIn().port, 8000);
+  world.connected = false;
+  connection.sessionEnded();
+  connection.manual();
+  assert.deepEqual([view().target.host, view().target.port], ['192.168.16.149', '8000']);
+});
+
+test('Auto-connect does not use a remembered login', async () => {
+  const { connection } = setup({ state: unlocked });
+  connection.remember({ host: '192.168.16.149', port: 8000 });
+  await connection.autoConnect();
+  const { host, port } = connection.loginOptions({ user: 'admin', password: '' });
+  assert.deepEqual([host, port], [UNIT, 22]);
+});
+
+const WIFI = { name: 'Wi-Fi', address: '192.168.16.183', linkLocal: false };
+const CAR = { host: '192.168.16.149', port: 8000, banner: 'SSH-2.0-dropbear', localAddress: WIFI.address };
+
+test('Auto-connect without an ENET answer fills in the head unit that it finds over Wi-Fi', async () => {
+  const { world, connection, view } = setup({ state: new Error(NO_UNIT) });
+  world.adapters = [WIFI];
+  world.wifi = CAR;
+  await connection.autoConnect();
+  assert.deepEqual(world.names(), ['state', 'wifi']);
+  assert.deepEqual([view().screen, view().login, view().password, connection.signsIn()], ['manual', true, true, false]);
+  assert.equal(world.overWifi, true);
+  assert.deepEqual(connection.loginOptions({ user: 'admin', password: 'own' }),
+    { host: CAR.host, port: 8000, user: 'admin', password: 'own', localAddress: WIFI.address });
+});
+
+test('Auto-connect says what to check when neither ENET nor Wi-Fi answers', async () => {
+  const { world, connection, view } = setup({ state: new Error(NO_UNIT) });
+  await connection.autoConnect();
+  assert.equal(world.notices.at(-1)[0], NO_UNIT);
+  world.wifi = null;
+  await connection.autoConnect();
+  assert.equal(world.notices.at(-1)[0], 'No head unit over Wi-Fi or ENET.');
+  assert.equal(view().screen, 'start');
+});
+
+test('another ENET error does not start a search over Wi-Fi', async () => {
+  const { world, connection } = setup({ state: new Error('More than one ENET gateway answered (a, b).') });
+  await connection.autoConnect();
+  assert.deepEqual(world.names(), ['state']);
+});
+
+test('the last login comes back when a found address is given up', async () => {
+  const { world, connection, view } = setup({ state: new Error(NO_UNIT) });
+  world.adapters = [WIFI];
+  world.wifi = CAR;
+  connection.remember({ host: '192.168.105.1', port: 8000 });
+  await connection.autoConnect();
+  assert.equal(view().target.host, CAR.host);
+  connection.back();
+  assert.deepEqual([view().target.host, view().target.port], ['192.168.105.1', '8000']);
 });
