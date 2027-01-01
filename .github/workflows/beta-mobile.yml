@@ -1,7 +1,7 @@
-# Builds the beta phone apps: an Android .apk and an unsigned iPhone .ipa. It publishes nothing; the files are
+# Builds the beta apps: an Android .apk, an unsigned iPhone .ipa and the Windows Apps Manager .exe. It publishes nothing; the files are
 # artifacts of the run. The head unit files come from the official release, as in packages.yml; Car Wi-Fi's iDrive
 # page is in no release yet, so a copy built with QNX 6.5 is kept in .github/.
-name: beta phone apps
+name: beta apps
 
 on:
   push:
@@ -14,6 +14,10 @@ permissions:
 env:
   RELEASE: 1.5.0
 
+defaults:
+  run:
+    shell: bash
+
 jobs:
   phone:
     strategy:
@@ -22,9 +26,12 @@ jobs:
         include:
           - { system: android, runner: ubuntu-latest }
           - { system: ios, runner: macos-26-intel }
+          - { system: windows, runner: windows-latest }
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 45
     steps:
+      # head unit scripts must keep their Unix line ends
+      - run: git config --global core.autocrlf false && git config --global core.eol lf
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0
@@ -63,6 +70,7 @@ jobs:
         if: matrix.system == 'ios'
         run: sh tools/dev/fetch-ios-node.sh
       - name: Phone files
+        if: matrix.system != 'windows'
         run: |
           node mobile/build/index.js
           cd mobile/native && npx cap sync ${{ matrix.system }}
@@ -95,6 +103,19 @@ jobs:
           mkdir -p out/Payload
           cp -R build/ios/Build/Products/Release-iphoneos/App.app out/Payload/
           (cd out && zip -qry "myNBT-beta-${GITHUB_SHA::7}-unsigned.ipa" Payload && rm -rf Payload)
+      - name: Windows Apps Manager
+        if: matrix.system == 'windows'
+        run: |
+          npm run dist -- --publish never
+          "build/installer/win-unpacked/myNBT Apps Manager.exe" --remote-debugging-port=9377 &
+          for i in $(seq 30); do
+            sleep 2
+            if curl -s http://127.0.0.1:9377/json | grep "myNBT Apps Manager $RELEASE"; then started=1; break; fi
+          done
+          [ -n "${started:-}" ] || { echo "The program did not open its window." >&2; exit 1; }
+          taskkill //F //IM "myNBT Apps Manager.exe"
+          mkdir -p out
+          cp build/installer/*.exe "out/myNBT-beta-${GITHUB_SHA::7}.exe"
       - uses: actions/upload-artifact@v5
         with:
           name: ${{ matrix.system }}
