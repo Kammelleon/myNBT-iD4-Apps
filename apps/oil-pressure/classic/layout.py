@@ -38,7 +38,7 @@ class Panel(ClassicPage):
             self.word(63 + i, (VALUE, y), value and (value, VALUES), RIGHT, 88)
             self.unit(67 + i, (UNIT, y), value and (value + 10, VALUES), 74)
         self.word(71, (GAUGE[0][0], 340), None, MIDDLE, 320)
-        self.word(72, (NAME, TARGET_ROW), None, LEFT, 330, "orange")
+        self.word(72, (NAME, TARGET_ROW), None, LEFT, 330)
         self.word(73, (VALUE, TARGET_ROW), None, RIGHT, 88)
         self.unit(74, (UNIT, TARGET_ROW), None, 74)
         return self.save(target)

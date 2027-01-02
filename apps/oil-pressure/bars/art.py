@@ -16,7 +16,7 @@ def backdrop(unit, marks):
     image = Image.new("RGBA", (690, 374))
     stripes(image, 8, 10)
     caption(image, "PRESSURE", 10, 112, 26)
-    caption(image, "TARGET", 150, 109, 20, color=RED)
+    caption(image, "TARGET", 150, 109, 20)
     write(image, unit, NOW[0] + 10, NOW[1], 32)
     image.alpha_composite(BAND.track(), SPOT)
     image.alpha_composite(BAND.numbers([(str(mark), i / 4) for i, mark in enumerate(marks)], 18), (SPOT[0], SPOT[1] + 46))
