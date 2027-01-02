@@ -40,8 +40,8 @@ between 2.8 and 5.4 bar with it running. So the value is absolute.
 - The pressure is read about three times a second. A shorter drop can be missed.
 - The lowest value starts five seconds after the engine, because the pressure has to build up first. It counts only when
   the engine runs on for a few seconds, because the pressure falls before an engine is reported to stand.
-- The pressure that the engine unit asks for (`5862`) is not shown until it is known whether it counts from the air
-  pressure or from zero. It is read every five seconds and logged beside the pressure, to find out.
+- The pressure that the engine unit asks for (`5862`) is left out until it is known whether it counts from the air
+  pressure or from zero.
 
 **Save logs** in the Manager collects the values every ten seconds.
 

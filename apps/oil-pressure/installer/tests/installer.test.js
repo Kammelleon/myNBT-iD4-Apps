@@ -22,7 +22,7 @@ const library = (imports = ['app_export', 'core_export']) => Buffer.concat([elf(
   Buffer.from('OilPressure\0/fs/ram3/oil-pressure-want\0_ZN3bmw9PluginApp11updateModelEjRKNS_7ImageIDE\0')]);
 
 // the lines of a late N55 and of the early one, whose oil sensor has another DID
-const LATE = '12 586F 2 1 1 0 1\n12 4201 2 0.0390625 1 0 0\n12 4425 2 0.1 1 0 1\n12 5862 2 1 1 0 0\n';
+const LATE = '12 586F 2 1 1 0 1\n12 4201 2 0.0390625 1 0 0\n12 4425 2 0.1 1 0 1\n';
 const EARLY = LATE.replace('4425', '4408');
 
 async function setup(t) {

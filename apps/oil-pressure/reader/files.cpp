@@ -8,5 +8,5 @@ const sport::Files sport::files = {RAM3_OIL_PRESSURE_LOCK, RAM3_OIL_PRESSURE_WAN
                                    RAM3_OIL_PRESSURE_DID ".new", OIL_PRESSURE_CHANNELS};
 
 // the N55's; the page asks for nothing without the channels file that an install writes
-const sport::Channel sport::channels[] = {{0x12, 0x586F, 2}, {0x12, 0x4201, 2}, {0x12, 0x4425, 2}, {0x12, 0x5862, 2}};
+const sport::Channel sport::channels[] = {{0x12, 0x586F, 2}, {0x12, 0x4201, 2}, {0x12, 0x4425, 2}};
 const unsigned sport::channelCount = sizeof channels / sizeof channels[0];
