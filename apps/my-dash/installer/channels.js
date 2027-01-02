@@ -14,8 +14,9 @@ const N55 = ['12 586A 2 0.00025 1 6 0', '12 4A65 1 1 1 0 0', '12 4310 2 0.01 1 0
 // S63TU (F10 M5): battery voltage (586A) and coolant target (4310) verified on 0F1A10; no analog oil pressure sensor
 const S63TU = ['12 586A 2 0.00025 1 6 0', '-', '12 4310 2 0.01 1 0 1', '-', '-'];
 const MORE = { MEVD172Y: N55, S63TU_R0: S63TU };
-// the N20's table has the same coolant target row
-const COOLANT = { MEVD1724: '12 4310 2 0.01 1 0 1' };
+// the other tables with the same coolant target row
+const TARGET = '12 4310 2 0.01 1 0 1';
+const COOLANT = { MEVD1724: TARGET, MEVD1725: TARGET, N55_ALP: TARGET, S55: TARGET };
 // only a diesel's table has soot; a diesel's page shows it where a petrol's shows the oil pressure
 const isDiesel = table => Boolean(PROFILES[table]?.values.soot);
 function sootLine(table) {
