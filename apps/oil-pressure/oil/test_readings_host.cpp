@@ -99,6 +99,16 @@ static void oilSensor() {
     assert(quiet.wanted(20000) == 3);
 }
 
+// with the ignition off nothing answers, and that gives up neither the oil sensor nor the target
+static void ignitionOff() {
+    Readings r;
+    install(r);
+    r.reply(ambient, air, 900);
+    look(r, 1000, 700, 2816);
+    for (uint64_t ms = 1300; ms <= 40000; ms += 300) look(r, ms, 0, 0);
+    assert((r.wanted(40000) & 12) == 12);
+}
+
 // what the driver saw first counts, and one bad air pressure does not blank the gauge
 static void airPressure() {
     Readings r;
@@ -119,6 +129,7 @@ int main() {
     running();
     target();
     oilSensor();
+    ignitionOff();
     airPressure();
     puts("oil pressure readings verified");
 }

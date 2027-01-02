@@ -102,10 +102,11 @@ public:
     }
 
 private:
-    // A silent value costs the pressure five seconds each time, so it is given up while the pressure answers.
+    // A silent value costs the pressure five seconds each time, so it is given up while the pressure answers
+    // and the engine runs: with the ignition off nothing answers.
     void patience(unsigned i, uint64_t now) {
         const bool asked = loaded() && !refused_[i] && due(i, now);
-        if (!asked || !answered_[pressure]) silent_from_[i] = 0;
+        if (!asked || !answered_[pressure] || !running()) silent_from_[i] = 0;
         else if (!silent_from_[i]) silent_from_[i] = now;
         else if (now >= silent_from_[i] + sensor_patience_ms) refuse(i);
     }
