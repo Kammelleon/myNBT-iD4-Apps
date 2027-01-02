@@ -21,6 +21,7 @@ inline View running() {
     v.highest = known(1036);
     v.celsius = known(93);
     v.rpm = known(2500);
+    v.aim = known(600);
     return v;
 }
 
@@ -63,12 +64,16 @@ struct Shown {
 
 inline void testDrawn(unsigned levels) {
     const Shown empty((View()));
-    assert(empty.set.start == 200 && empty.set.count == 51 && !empty.set.words);
+    assert(empty.set.start == 200 && empty.set.count == 60 && !empty.set.words);
     assert(empty.at(200) == 55000 && empty.at(201) == 55002 && empty.at(202) == 55004);
     assert(empty.pressure(0) == "-|" && empty.pressure(1) == "-|" && empty.pressure(2) == "-|");
     assert(!empty.lit(203, levels, 8) && empty.row(232, 55010, 3) == "-" && empty.row(241, 55010, 4) == "-");
 
+    // no target: no words and no red blade
+    assert(empty.at(251) == 55602 && empty.at(252) == levels + 64 && empty.at(259) == levels + 64 + 7 * 7);
     const Shown bar(running());
+    // 6.0 bar of 8 is blade 36, the last of the sixth sector
+    assert(bar.at(251) == 55460 && bar.at(257) == levels + 64 + 7 * 5 + 6 && bar.at(256) == levels + 64 + 7 * 4);
     assert(bar.at(202) == 55004 && bar.pressure(0) == "3.6|");
     assert(bar.pressure(1) == "1.8|" && bar.pressure(2) == "10.4|");
     // 3.64 bar of 8 on 48 blades
@@ -77,6 +82,7 @@ inline void testDrawn(unsigned levels) {
     assert(bar.row(241, 55010, 4) == "2500" && bar.lit(245, 55030, 6) == 13);
 
     const Shown psi(running(), true);
+    assert(psi.at(251) == 55400 + 81 + 87);
     assert(psi.at(200) == 55001 && psi.at(201) == 55003);
     assert(psi.pressure(0) == "|53" && psi.pressure(1) == "|26" && psi.pressure(2) == "|150");
     assert(psi.lit(203, levels, 8) == 21 && psi.row(232, 55010, 3) == "199" && psi.lit(235, 55030, 6) == 17);
@@ -87,6 +93,7 @@ inline void testDrawn(unsigned levels) {
     v.celsius = known(-12);
     v.rpm = known(9000);
     const Shown off(v);
+    assert(off.at(251) == 55602);
     assert(off.at(202) == 55007 && off.pressure(0) == "0.0|" && !off.lit(203, levels, 8));
     assert(off.row(232, 55010, 3) == "-12" && !off.lit(235, 55030, 6) && off.lit(245, 55030, 6) == 36);
 }

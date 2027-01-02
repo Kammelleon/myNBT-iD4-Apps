@@ -6,7 +6,7 @@
 
 using namespace oil;
 
-static const char* const n55 = "12 586F 2 1 1 0 1\n12 4201 2 0.0390625 1 0 0\n12 4425 2 0.1 1 0 1\n";
+static const char* const n55 = "12 586F 2 1 1 0 1\n12 4201 2 0.0390625 1 0 0\n12 4425 2 0.1 1 0 1\n12 5862 2 1 1 0 0\n";
 enum { air = 25574 };  // 999 hPa
 
 static Value known(int number) {
@@ -37,7 +37,7 @@ static void standing() {
     assert(r.reply(pressure, 0x03E7, 1000) && !r.view().now.valid && r.reply(ambient, air, 1100));
     look(r, 1200, 0, 0);
     assert(r.view().state == View::off && r.view().now.number == 0 && !r.view().lowest.valid);
-    assert(r.wanted(1200) == 5 && r.wanted(31100) == 7 && !r.view().highest.valid);
+    assert(r.wanted(1200) == 13 && r.wanted(31100) == 15 && !r.view().highest.valid);
 }
 
 static void running() {
@@ -69,6 +69,18 @@ static void running() {
 }
 
 // the engine's own sensor comes before what iDrive says; it must not cost the pressure its turns
+// the target counts from zero like the pressure, and an engine without an answer is not asked for ever
+static void target() {
+    Readings r;
+    install(r);
+    r.reply(ambient, air, 900);
+    look(r, 1000, 700, 2816);
+    assert(!r.view().aim.valid && r.reply(aim, 3557, 1100) && r.view().aim.number == 256);
+    assert(!(r.wanted(1200) & 8) && (r.wanted(2100) & 8));
+    for (uint64_t ms = 2100; ms <= 9000; ms += 300) look(r, ms, 700, 2816);
+    assert(!(r.wanted(9000) & 8) && !r.view().aim.valid && r.view().now.valid);
+}
+
 static void oilSensor() {
     Readings r;
     install(r);
@@ -105,6 +117,7 @@ static void airPressure() {
 int main() {
     standing();
     running();
+    target();
     oilSensor();
     airPressure();
     puts("oil pressure readings verified");

@@ -15,7 +15,7 @@ static bool says(const Models& m, unsigned i, const char* text) { return !strcmp
 int main() {
     Models empty;
     empty.select(oil::View(), units::metric_units());
-    assert(empty.start == 31 && empty.count == 12 && empty.text_start == 43 && empty.words == 20);
+    assert(empty.start == 31 && empty.count == 21 && empty.text_start == 52 && empty.words == 23);
     assert(empty.ids[0] == 55000 && empty.ids[1] == 55001 && empty.ids[9] == Models::rule);
     assert(says(empty, Models::value, "-") && says(empty, Models::state, "") && says(empty, Models::marks + 4, "8"));
 
@@ -26,12 +26,15 @@ int main() {
     v.highest = known(444);
     v.celsius = known(93);
     v.rpm = known(2500);
+    v.aim = known(600);
     Models m;
     m.select(v, units::metric_units());
     assert(says(m, Models::value, "4.0") && says(m, Models::values, "1.8") && says(m, Models::values + 1, "4.4"));
     assert(says(m, Models::values + 2, "93") && says(m, Models::values + 3, "2500") && says(m, Models::unit, "bar"));
     assert(m.ids[4] == dial::image(55001, 3, 24) && m.ids[5] == dial::image(55001, 4, 24));
 
+    // 6.0 bar: blade 36, the segment that ends there
+    assert(says(m, Models::aim_value, "6.0") && m.ids[13 + 5] == Models::aims + 3 * 5 + 2 && m.ids[13] == Models::aims);
     units::Choice imperial = units::metric_units();
     imperial.psi = imperial.fahrenheit = true;
     Models i;

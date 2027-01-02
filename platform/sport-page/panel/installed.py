@@ -45,7 +45,7 @@ class Installed:
         assert len(set(nodes)) == len(nodes)
         models = {int(m.get("id")): int(m.get("imageId")) for m in tree.findall(".//imageIdModel")}
         assert models.pop(30) == 56892
-        assert models == empty and len(models) <= 58
+        assert models == empty and len(models) <= 60
         assert check_places(tree, models, self.images) == beside
         self.nodes, self.empty = tree.findall(".//image"), empty
 

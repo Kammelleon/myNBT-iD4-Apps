@@ -7,10 +7,12 @@
 
 namespace sport_page {
 // layout.py places the words in this order
-struct Models : ClassicSet<31, 42, 20> {
+struct Models : ClassicSet<31, 51, 23> {
     enum { rule = 63533, rows = 4 };
     enum Word { marks, value = 5, unit, names, values = names + rows, row_units = values + rows,
-                state = row_units + rows };
+                state = row_units + rows, aim_name, aim_value, aim_unit };
+    // three images of a sector of the gauge: nothing, then each of its two segments in red
+    enum { aims = 55066, segments = 2 * dial::sectors, blades_each = dial::count / segments };
 
     void pressure(unsigned index, const oil::Value& v, bool imperial) {
         if (imperial) whole(index, oil::Scale::psi(v.number), v.valid);
@@ -27,7 +29,12 @@ struct Models : ClassicSet<31, 42, 20> {
         const char* const unit_name = u.psi ? "psi" : "bar";
         at(31) = 55000;
         gauge(32, 55001, oil::Scale(u.psi).level(v.now, dial::count), v.now.valid);
-        for (unsigned i = 0; i < 3; ++i) at(40 + i) = rule;
+        for (unsigned i = 0; i < rows; ++i) at(40 + i) = rule;
+        const unsigned tile = oil::Scale(u.psi).tile(v.state == oil::View::running ? v.aim : oil::Value(), dial::count);
+        for (unsigned i = 0; i < dial::sectors; ++i) {
+            const unsigned segment = tile ? (tile - 1) / blades_each : unsigned(segments);
+            at(44 + i) = aims + 3 * i + (segment / 2 == i ? segment % 2 + 1 : 0);
+        }
         const int end = u.psi ? oil::Scale::psi_end : oil::Scale::bar_end / 100;
         for (int i = 0; i < 5; ++i) whole(marks + i, end * i / 4, true);
         pressure(value, v.now, u.psi);
@@ -41,6 +48,10 @@ struct Models : ClassicSet<31, 42, 20> {
         whole(values + 2, u.fahrenheit ? units::fahrenheit(v.celsius.number) : v.celsius.number, v.celsius.valid);
         whole(values + 3, v.rpm.number, v.rpm.valid);
         word(state, states[v.state]);
+        word(aim_name, "Target");
+        pressure(aim_value, v.aim, u.psi);
+        if (v.state != oil::View::running) word(aim_value, "-");
+        word(aim_unit, unit_name);
     }
 };
 }

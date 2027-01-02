@@ -14,6 +14,8 @@ struct View {
     State state;
     // hundredths of a bar above the air around; the lowest and highest since the page was opened, with a running engine
     Value now, lowest, highest;
+    // what the engine asks for, on the same scale
+    Value aim;
     Value celsius, rpm;
 };
 }

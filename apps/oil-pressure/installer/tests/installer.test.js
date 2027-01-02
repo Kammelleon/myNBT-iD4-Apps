@@ -22,7 +22,7 @@ const library = (imports = ['app_export', 'core_export']) => Buffer.concat([elf(
   Buffer.from('OilPressure\0/fs/ram3/oil-pressure-want\0_ZN3bmw9PluginApp11updateModelEjRKNS_7ImageIDE\0')]);
 
 // the lines of a late N55 and of the early one, whose oil sensor has another DID
-const LATE = '12 586F 2 1 1 0 1\n12 4201 2 0.0390625 1 0 0\n12 4425 2 0.1 1 0 1\n';
+const LATE = '12 586F 2 1 1 0 1\n12 4201 2 0.0390625 1 0 0\n12 4425 2 0.1 1 0 1\n12 5862 2 1 1 0 0\n';
 const EARLY = LATE.replace('4425', '4408');
 
 async function setup(t) {
@@ -36,7 +36,7 @@ async function setup(t) {
     '<imageIdModel id="31" imageId="55000"/><imageIdModel id="32" imageId="55001"/>' +
     '<image id="131" model="31"></image></pluginApp></pluginApps>');
   const images = {};
-  for (let id = 55000; id <= 55065; ++id) images[id + '.png'] = Buffer.from('89504e470d0a1a0a', 'hex');
+  for (let id = 55000; id <= 55089; ++id) images[id + '.png'] = Buffer.from('89504e470d0a1a0a', 'hex');
   await fs.writeFile(join(root, IMAGES), zip(images));
   await fs.writeFile(join(root, 'nbt_sport'), helper('oil-pressure'));
   await fs.writeFile(join(root, 'nbt_log'), logger());

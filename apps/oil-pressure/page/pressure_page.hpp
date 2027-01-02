@@ -72,11 +72,11 @@ private:
         if (recent(ms, logged_ms_, log_ms)) return;
         logged_ms_ = ms;
         const oil::View v = readings_.view();
-        char line[128];
-        snprintf(line, sizeof line, "state=%d now=%d lowest=%d highest=%d rpm=%d celsius=%d", v.state,
-                 v.now.valid ? v.now.number : -1, v.lowest.valid ? v.lowest.number : -1,
-                 v.highest.valid ? v.highest.number : -1, v.rpm.valid ? v.rpm.number : -1,
-                 v.celsius.valid ? v.celsius.number : -99);
+        char line[144];
+        snprintf(line, sizeof line, "state=%d now=%d target=%d lowest=%d highest=%d rpm=%d celsius=%d", v.state,
+                 v.now.valid ? v.now.number : -1, v.aim.valid ? v.aim.number : -1,
+                 v.lowest.valid ? v.lowest.number : -1, v.highest.valid ? v.highest.number : -1,
+                 v.rpm.valid ? v.rpm.number : -1, v.celsius.valid ? v.celsius.number : -99);
         note(line);
     }
 

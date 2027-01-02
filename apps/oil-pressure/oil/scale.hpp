@@ -22,6 +22,12 @@ struct Scale {
         typedef sport_page::ImageSet<0, 0> Images;
         return in_psi ? Images::level(psi(v.number), psi_end, count) : Images::level(v.number, bar_end, count);
     }
+
+    // the part out of count, from 1, that a target falls on; 0 for none
+    unsigned tile(const Value& v, unsigned count) const {
+        const unsigned lit = level(v, count);
+        return !v.valid ? 0 : lit ? lit : 1;
+    }
 };
 }
 #endif
