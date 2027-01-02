@@ -5,7 +5,7 @@
 
 namespace sport_page {
 namespace {
-const unsigned reader_starts = 6, reader_retry_ms = 6500, reader_rest_ms = 30000;
+const unsigned reader_starts = 6, reader_retry_ms = 6500, reader_rest_ms = 10000;
 }
 
 void Page::writePermission() {

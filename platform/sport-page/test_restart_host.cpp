@@ -35,9 +35,9 @@ int main() {
     // six starts in a row, then a rest
     step(6600, 5);
     assert(readers == 6);
-    step(6600, 4);
+    step(3000, 3);
     assert(readers == 6);
-    step(6600);
+    step(3000);
     assert(readers == 7);
     // one that stays is left alone
     running = true;
@@ -47,9 +47,9 @@ int main() {
     running = false;
     step(150);
     assert(readers == 8);
-    step(6600, 4);
+    step(3000, 3);
     assert(readers == 8);
-    step(6600);
+    step(3000);
     assert(readers == 9);
     page.close();
     puts("reader restart passed");

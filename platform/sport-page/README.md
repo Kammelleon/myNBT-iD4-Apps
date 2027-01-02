@@ -106,7 +106,7 @@ The page combines screen demand with any missing CDS fields when `SPORT_DME_FALL
 That option requires the four fallback channels first. Screen demand works independently of it.
 The default screen with fallback off creates no demand file and launches no reader. The page refreshes
 nonzero demand every tick and withdraws it on blur, close or zero demand. It makes six start attempts,
-at least 6.5 seconds apart, while the reader is absent and demand continues, then one every 30 seconds,
+at least 6.5 seconds apart, while the reader is absent and demand continues, then one every 10 seconds,
 so a page left open with the ignition off gets its values back.
 
 `OilSensor` in `oil_sensor.hpp` holds the rules for the engine's own oil temperature: hand it the channel's scale in
