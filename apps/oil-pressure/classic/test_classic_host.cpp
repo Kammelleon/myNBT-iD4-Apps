@@ -18,6 +18,7 @@ int main() {
     assert(empty.start == 31 && empty.count == 21 && empty.text_start == 52 && empty.words == 23);
     assert(empty.ids[0] == 55000 && empty.ids[1] == 55001 && empty.ids[9] == Models::rule);
     assert(says(empty, Models::value, "-") && says(empty, Models::state, "") && says(empty, Models::marks + 4, "8"));
+    assert(says(empty, Models::aim_value, "0.0"));
 
     oil::View v = oil::View();
     v.state = oil::View::running;

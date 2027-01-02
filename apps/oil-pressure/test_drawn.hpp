@@ -70,7 +70,7 @@ inline void testDrawn(unsigned levels) {
     assert(!empty.lit(203, levels, 8) && empty.row(232, 55010, 3) == "-" && empty.row(241, 55010, 4) == "-");
 
     // no target: no words and no red blade
-    assert(empty.at(251) == 55602 && empty.at(252) == levels + 64 && empty.at(259) == levels + 64 + 7 * 7);
+    assert(empty.at(251) == 55400 && empty.at(252) == levels + 64 && empty.at(259) == levels + 64 + 7 * 7);
     const Shown bar(running());
     // 6.0 bar of 8 is blade 36, the last of the sixth sector
     assert(bar.at(251) == 55460 && bar.at(257) == levels + 64 + 7 * 5 + 6 && bar.at(256) == levels + 64 + 7 * 4);
@@ -93,7 +93,7 @@ inline void testDrawn(unsigned levels) {
     v.celsius = known(-12);
     v.rpm = known(9000);
     const Shown off(v);
-    assert(off.at(251) == 55602);
+    assert(off.at(251) == 55400);
     assert(off.at(202) == 55007 && off.pressure(0) == "0.0|" && !off.lit(203, levels, 8));
     assert(off.row(232, 55010, 3) == "-12" && !off.lit(235, 55030, 6) && off.lit(245, 55030, 6) == 36);
 }

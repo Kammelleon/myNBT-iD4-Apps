@@ -15,7 +15,7 @@ from words import slanted
 PAGE = Path(__file__).resolve().parents[1] / "page/template.xml"
 PANELS, COLUMNS, WORDS, NOW, EXTREMES = 55000, 55002, 55004, 55080, 55100
 SECTORS, STATES = 8, 8
-TARGETS = 55400  # bar, then psi, then a dash
+TARGETS = 55400  # bar, then psi
 AFTER_CAPTION = 100  # from where the word "TARGET" begins to its number
 BAR = "0.00"
 UNITS = (("bar", (0, 2, 4, 6, 8)), ("psi", (0, 30, 60, 90, 120)))
@@ -32,7 +32,6 @@ def aim_words(value, unit):
 def aim_images():
     yield from (aim_words(f"{v / 10:.1f}", "bar") for v in range(81))
     yield from (aim_words(str(v), "psi") for v in range(121))
-    yield flat(aim_words("-", ""), 12)
 
 
 class DrawnPanel(Panel):
@@ -76,7 +75,7 @@ class DrawnPanel(Panel):
                     yield flat(tile(i).crop(box))
 
         self.add(TARGETS, aim_images())
-        self.both(251, TARGETS + 202, words[0] + AFTER_CAPTION, words[1])
+        self.both(251, TARGETS, words[0] + AFTER_CAPTION, words[1])
         first = base + SECTORS * STATES
         self.add(first, states())
         for i in range(SECTORS):

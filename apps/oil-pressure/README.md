@@ -41,8 +41,8 @@ between 2.8 and 5.4 bar with it running. So the value is absolute.
 - The lowest value starts five seconds after the engine, because the pressure has to build up first. It counts only when
   the engine runs on for a few seconds, because the pressure falls before an engine is reported to stand.
 - **Target** is the pressure that the engine unit asks for (`5862`), shown as a number and as one red tile on the dial
-  or bar. It counts from zero, as the sensor does (seen on an N20), so the air pressure is taken off it too. A table
-  without it shows a dash.
+  or bar. It counts from zero, as the sensor does (seen on an N20), so the air pressure is taken off it too. Without a
+  target it says 0.
 
 **Save logs** in the Manager collects the values every ten seconds.
 

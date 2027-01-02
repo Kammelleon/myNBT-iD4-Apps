@@ -12,7 +12,7 @@ namespace oil {
 template<unsigned levels> struct DrawnSet : sport_page::RowSet<200, 259> {
     enum { panels = 55000, columns = 55002, state_words = 55004, small = 55010, bands = 55030, large = 55080,
            medium = 55100 };
-    enum { aims = 55400, aims_psi = aims + 81, no_aim = aims_psi + 121, aim_states = sport_page::dial::blades + 1 };
+    enum { aims = 55400, aims_psi = aims + 81, aim_states = sport_page::dial::blades + 1 };
     enum { bar_cells = 4, psi_cells = 3, pressure_models = bar_cells + psi_cells };
     enum { oil_from = 40, oil_span = 110, speed_span = 7000, band_sectors = 6,
            band_blades = band_sectors * sport_page::dial::blades };
@@ -38,8 +38,7 @@ template<unsigned levels> struct DrawnSet : sport_page::RowSet<200, 259> {
             at(252 + i) = levels + sport_page::dial::sectors * sport_page::dial::states + i * aim_states + own;
         }
         const int bar = (v.number + 5) / 10, psi = Scale::psi(v.number);
-        const unsigned shown = u.psi ? aims_psi + (psi > 120 ? 120 : psi) : aims + (bar > 80 ? 80 : bar);
-        at(251) = v.valid ? shown : unsigned(no_aim);
+        at(251) = u.psi ? aims_psi + (psi > 120 ? 120 : psi) : aims + (bar > 80 ? 80 : bar);
     }
 
     void select(const View& v, const units::Choice& u) {

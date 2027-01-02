@@ -12,7 +12,7 @@ NAMES = ["Lowest", "Highest", "Engine oil", "Engine speed"]
 BAR = ["0", "2", "4", "6", "8", "3.6", "bar", *NAMES, "1.8", "4.4", "93", "2500", "bar", "bar", "\xb0C", "rpm", "",
        "Target", "6.0", "bar"]
 PSI = ["0", "30", "60", "90", "120", "0", "psi", *NAMES, "-", "-", "199", "0", "psi", "psi", "\xb0F", "rpm", "Engine off",
-       "Target", "-", "psi"]
+       "Target", "0", "psi"]
 
 
 # the images of the target's models with this segment of the sixteen in red

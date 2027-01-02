@@ -23,12 +23,12 @@ class PressurePanel(Installed):
     def __init__(self, folder, levels):
         self.levels = levels
         empty = self.scene([None] * 3) | empty_row(232, 55010, "000") | empty_row(241, 55010)
-        super().__init__(ROOT / "build/oil-pressure", "OilPressure", folder, empty, SHARED | {*range(levels, levels + 120), *range(55400, 55603)},
+        super().__init__(ROOT / "build/oil-pressure", "OilPressure", folder, empty, SHARED | {*range(levels, levels + 120), *range(55400, 55602)},
                          set(empty) - {201, *range(232, 251)})
 
     # pressures: now, the lowest and the highest; lit: of the level, the oil and the engine speed
     # aim: the image of the target's words and the blade that stands for it, from 1
-    def scene(self, pressures, imperial=False, word=0, lit=(0, 0, 0), aim=(202, 0)):
+    def scene(self, pressures, imperial=False, word=0, lit=(0, 0, 0), aim=(0, 0)):
         shown = {200: 55000 + imperial, 201: 55002 + imperial, 202: 55004 + word}
         shown |= sectors(203, self.levels, 8, lit[0]) | sectors(235, 55030, 6, lit[1]) | sectors(245, 55030, 6, lit[2])
         shown[251] = 55400 + aim[0]

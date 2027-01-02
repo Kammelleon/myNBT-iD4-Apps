@@ -6,7 +6,7 @@ const paths = require('./paths');
 const page = ['<pluginApps>', 'text="Oil pressure"', '</pluginApps>'];
 const panel = ['<imageIdModel id="200" imageId="55000"', '<image id="300" model="200">'];
 const shared = [[55000, 55007], [55010, 55025], [55030, 55077], [55080, 55095], [55100, 55115]];
-const targets = [55400, 55602];
+const targets = [55400, 55601];
 const styles = {
   gauges: { marks: [...panel, '<imageIdModel id="203" imageId="55120"'], ranges: [...shared, [55120, 55239], targets] },
   bars: { marks: [...panel, '<imageIdModel id="203" imageId="55200"'], ranges: [...shared, [55200, 55319], targets] },

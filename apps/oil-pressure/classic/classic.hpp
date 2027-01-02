@@ -49,8 +49,8 @@ struct Models : ClassicSet<31, 51, 23> {
         whole(values + 3, v.rpm.number, v.rpm.valid);
         word(state, states[v.state]);
         word(aim_name, "Target");
-        pressure(aim_value, v.aim, u.psi);
-        if (v.state != oil::View::running) word(aim_value, "-");
+        const oil::Value none = {0, true};
+        pressure(aim_value, v.state == oil::View::running && v.aim.valid ? v.aim : none, u.psi);
         word(aim_unit, unit_name);
     }
 };
