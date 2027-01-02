@@ -19,7 +19,7 @@ def backdrop(unit, marks):
     image.alpha_composite(DIAL.numbers([(str(mark), i / 4) for i, mark in enumerate(marks)]), TOP)
     caption(image, "PRESSURE", CENTER[0], 268, 19, "m")
     write(image, unit, CENTER[0] - 6, 302, 24, anchor="m")
-    caption(image, "TARGET", CENTER[0] - 95, 353, 20)
+    caption(image, "target", CENTER[0] - 95, 353, 20)
     stripes(image, 402, 10)
     for name, baseline in zip(("LOWEST", "HIGHEST"), ROWS):
         caption(image, name, 390, baseline - 76, 20)
