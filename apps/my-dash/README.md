@@ -22,7 +22,7 @@ other petrol engines and all diesels are untested.
 | Map and exhaust flap buttons | only if **MHD+ is flashed** is chosen | never |
 | Cooling button | only if **MHD+ with maximum cooling** is chosen | never |
 | Battery voltage | from the battery sensor, where the table has it | DID `4201`, scale checked against `D72N47A0` only |
-| Lambda target, coolant target | shown (coolant target with `MEVD172Y` and `S63TU_R0` only) | the tables have none |
+| Lambda target, coolant target | shown (coolant target with `MEVD172Y`, `MEVD1724` and `S63TU_R0` only) | the tables have none |
 
 ![The page of a diesel with sample values](../../docs/images/my-dash-diesel-automatic-awd.png)
 
@@ -104,7 +104,7 @@ that stays for two seconds is the peak.
 | Boost, rail pressure, lambda and their targets, charge air, oil | engine control unit, from the detected table |
 | Gearbox oil, automatic only | gearbox control unit, from the detected table |
 | Oil pressure and its target | engine control unit: every table that has a pressure sensor, such as `MEVD1724` (N20) |
-| Coolant target, exhaust flap | engine control unit, only with the table `MEVD172Y` (N55); coolant target also with `S63TU_R0` |
+| Coolant target, exhaust flap | engine control unit, only with the table `MEVD172Y` (N55); coolant target also with `MEVD1724` (N20) and `S63TU_R0` |
 | Battery voltage on petrol | engine control unit: `402B` of the detected table, `586A` with `MEVD172Y` and `S63TU_R0` |
 | Filter soot and battery voltage on a diesel | engine control unit, from the diesel table |
 | Coolant, cabin, tank, range, consumption, battery charge | iDrive's car data (CDS) |

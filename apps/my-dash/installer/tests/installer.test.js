@@ -147,6 +147,7 @@ test('a petrol engine with a pressure sensor reads its oil pressure and its targ
   const lines = table => prepareFiles({ '12': table }).channels.toString().trimEnd().split('\n');
   assert.match(lines('MEVD1724')[14], /^12 586F 2 /);
   assert.equal(lines('MEVD1724')[15], '12 5862 2 1 1 0 0');
+  assert.equal(lines('MEVD1724')[13], '12 4310 2 0.01 1 0 1');
   assert.equal(lines('S63TU_R0')[14], '-');
 });
 
