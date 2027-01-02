@@ -68,12 +68,26 @@ def segments(w, h, n):
         yield im.resize((w, h), Image.Resampling.BOX)
 
 
-def markers(w, h, steps=100):
-    yield Image.new("RGBA", (w + 4, h))
+# a target: the one tile of a bar of bars() that its place falls on, in red; left, top: where that bar starts in im
+def target_tile(im, left, top, w, h, n, place):
+    tilt = round(h / 4) + 1
+    step = (w - tilt) / n
+    i = min(n - 1, max(0, round((place - (tilt + step - 3) / 2) / step)))
+    tile = Image.new("RGBA", (w * 4, h * 4))
+    a, b = round(i * step * 4), round(((i + 1) * step - 3) * 4)
+    ImageDraw.Draw(tile).polygon([(a + tilt * 4, 0), (b + tilt * 4, 0), (b, h * 4 - 1), (a, h * 4 - 1)], fill=RED)
+    tile = tile.resize((w, h), Image.Resampling.BOX)
+    # few steps of the soft edge, or the three hundred marks pass the package limit
+    tile.putalpha(tile.getchannel("A").point([round(a / 85) * 85 for a in range(256)]))
+    im.alpha_composite(tile, (left, top))
+
+
+# the marks over a bar of w x h and n tiles, 5 above it and 2 left of it: none, then steps + 1 places
+def markers(w, h, n, height, steps=100):
+    yield Image.new("RGBA", (w + 4, height))
     for k in range(steps + 1):
-        im = Image.new("RGBA", (w + 4, h))
-        x = round(k * (w - 1) / steps)
-        ImageDraw.Draw(im).rectangle([x, 0, x + 3, h - 1], fill=RED)
+        im = Image.new("RGBA", (w + 4, height))
+        target_tile(im, 2, 5, w, h, n, k * (w - 1) / steps)
         yield im
 
 
@@ -104,8 +118,7 @@ def pressure_targets(psi=False):
         d = ImageDraw.Draw(im)
         text = str(round(v * 1.45038)) if psi else f"{v / 10:.1f}"
         if v <= PRESSURE_FULL:
-            x = round(v * 311 / PRESSURE_FULL)
-            d.rectangle([x, 25, x + 3, 43], fill=RED)
+            target_tile(im, 2, 30, 312, 9, 24, v * 311 / PRESSURE_FULL)
         else:
             text = "−" if v == PRESSURE_FULL + 1 else ""
         d.text((242, 18), text, GRAY, font=font(18, "Bold"), anchor="rs")
@@ -119,6 +132,5 @@ def water_targets(fahrenheit=False):
         d = ImageDraw.Draw(im)
         d.text((190, 18), "−" if v is None else str(round(v * 9 / 5 + 32) if fahrenheit else v), GRAY, font=font(18, "Bold"), anchor="rs")
         if v is not None:
-            x = round((v - 40) / 120 * 309)
-            d.rectangle([x, 23, x + 3, 41], fill=RED)
+            target_tile(im, 0, 28, 312, 9, 24, (v - 40) / 120 * 309)
         yield im

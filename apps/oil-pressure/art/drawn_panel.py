@@ -2,16 +2,36 @@
 # the parts and models that M Gauges and M Bars share; ../oil/drawn.hpp has the same order
 from pathlib import Path
 
+from PIL import Image
+
 from column import LEFT, add_column, backdrop
 from numbers_row import BLANK, row
 from sport_panel import Panel
+from dial import BLADES
+from draw import GRAY, WHITE
+from slanted import flat, text_width, write
 from words import slanted
 
 PAGE = Path(__file__).resolve().parents[1] / "page/template.xml"
 PANELS, COLUMNS, WORDS, NOW, EXTREMES = 55000, 55002, 55004, 55080, 55100
 SECTORS, STATES = 8, 8
+TARGETS = 55400  # bar, then psi
+AFTER_CAPTION = 100  # from where the word "TARGET" begins to its number
 BAR = "0.00"
 UNITS = (("bar", (0, 2, 4, 6, 8)), ("psi", (0, 30, 60, 90, 120)))
+
+
+# the number and unit after the word "TARGET", which is part of the backdrop
+def aim_words(value, unit):
+    image = Image.new("RGBA", (120, 40))
+    write(image, value, 2, 31, 32, WHITE, "Bold")
+    write(image, unit, 2 + text_width(value, 32, "Bold") + 8, 31, 20, GRAY)
+    return flat(image, 12)
+
+
+def aim_images():
+    yield from (aim_words(f"{v / 10:.1f}", "bar") for v in range(81))
+    yield from (aim_words(str(v), "psi") for v in range(121))
 
 
 class DrawnPanel(Panel):
@@ -44,6 +64,23 @@ class DrawnPanel(Panel):
         for i in range(SECTORS):
             x, y = shape.box(i)[:2]
             self.both(203 + i, base + STATES * i, spot[0] + x, spot[1] + y)
+
+    # above the level, per sector: nothing, then one of its blades in red; tile draws blade i on the whole level
+    def aim(self, base, shape, tile, spot, words):
+        def states():
+            for sector in range(SECTORS):
+                box = shape.box(sector)
+                yield Image.new("RGBA", (box[2] - box[0], box[3] - box[1]))
+                for i in range(sector * BLADES, (sector + 1) * BLADES):
+                    yield flat(tile(i).crop(box))
+
+        self.add(TARGETS, aim_images())
+        self.both(251, TARGETS, words[0] + AFTER_CAPTION, words[1])
+        first = base + SECTORS * STATES
+        self.add(first, states())
+        for i in range(SECTORS):
+            x, y = shape.box(i)[:2]
+            self.both(252 + i, first + (BLADES + 1) * i, spot[0] + x, spot[1] + y)
 
     def pressures(self, now, extremes, places):
         self.add(NOW, now.images())

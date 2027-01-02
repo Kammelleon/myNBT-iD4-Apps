@@ -3,4 +3,4 @@
 // pressure sensor is offered
 const { sportChannels } = require('#nbt/sport-channels');
 
-module.exports = sportChannels(['oil_pressure', 'ambient', 'oil_sensor'], { '12': '' }, { needs: 'oil_pressure' });
+module.exports = sportChannels(['oil_pressure', 'ambient', 'oil_sensor', 'oil_pressure_target'], { '12': '' }, { needs: 'oil_pressure' });

@@ -143,6 +143,15 @@ test('a petrol engine other than MEVD172Y reads the battery voltage of its profi
   assert.equal(lines('MEVD172Y')[10], '12 586A 2 0.00025 1 6 0');
 });
 
+test('a petrol engine with a pressure sensor reads its oil pressure and its target from the profile', () => {
+  const lines = table => prepareFiles({ '12': table }).channels.toString().trimEnd().split('\n');
+  assert.match(lines('MEVD1724')[14], /^12 586F 2 /);
+  assert.equal(lines('MEVD1724')[15], '12 5862 2 1 1 0 0');
+  assert.equal(lines('MEVD1724')[13], '12 4310 2 0.01 1 0 1');
+  for (const table of ['MEVD1725', 'N55_ALP', 'S55']) assert.equal(lines(table)[13], '12 4310 2 0.01 1 0 1', table);
+  assert.equal(lines('S63TU_R0')[14], '-');
+});
+
 test('a diesel table reads soot for the oil pressure and offers no MHD+ buttons', () => {
   const settings = { '12': 'D72N47A0', flap_control: 'mhd', drive_control: 'xdelete', '18': 'manual' };
   const { channels, tables } = prepareFiles(settings);

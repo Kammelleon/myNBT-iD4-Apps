@@ -55,10 +55,24 @@ void testPassing() {
         assert(s.take(out, 1301) && out.time_ms[kSpeed] && s.queue(3, 1552) && s.metric() == 0);
     }
 }
+// the head unit's own busy or "not now" answer is one lost turn of a direct read, not the end of the session
+void testHeadUnitBusy(uint8_t code) {
+    const uint8_t busy[] = {0xF0, 0x63, 0x7F, 0x31, code};
+    Session s;
+    Samples out;
+    assert(s.queue(3, 1000) && s.begin(3, 1000));
+    s.sent(true, 1001);
+    s.receive(busy, sizeof busy, 1010);
+    assert(s.take(out, 1010) && s.status() == kOk && !out.refused && !out.time_ms[0]);
+    assert(!s.unanswered(1010) && !strcmp(s.event().error, "hu-nrc"));
+    assert(s.queue(3, 1010 + kGapMs + 1) && s.metric() == kSpeed);
+}
 }
 
 int main() {
     testRefusal();
     testPassing();
+    testHeadUnitBusy(0x21);
+    testHeadUnitBusy(0x22);
     puts("Sport reader refusal checks passed");
 }

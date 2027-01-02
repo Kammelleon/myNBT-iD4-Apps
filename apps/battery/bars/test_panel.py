@@ -17,7 +17,7 @@ def current(amps=None):
 EMPTY = frame() | current() | {210: 55170} | sectors(211, 55200, 6, steps=4) | empty_row(217, 55048, "000") | \
     empty_row(220, 55032, "000") | empty_column(223)
 IDS = {*range(55000, 55009), 55010, 55011, *range(55016, 55064), *range(55070, 55118), *range(55120, 55158), *range(55160, 55164),
-       55170, *range(55180, 55196), *range(55200, 55272)}
+       55170, *range(55180, 55196), *range(55200, 55272), *range(55400, 55416)}
 
 
 # every step lights more of a slice, and it stays lit without the bright front when that has moved on

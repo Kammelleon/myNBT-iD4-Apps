@@ -10,7 +10,7 @@ from battery_panel import (AMPS, CHARGING, HOURS, NONE, SUPPLYING, BatteryPanel,
 EMPTY = frame() | empty_row(203, 55282, AMPS) | sectors(209, 55170, 8) | empty_row(217, 55250, "000") | \
     empty_row(220, 55298, "000") | empty_column(223)
 IDS = {*range(55000, 55009), *range(55032, 55048), *range(55070, 55118), *range(55120, 55158), *range(55160, 55164),
-       *range(55170, 55234), *range(55250, 55314)}
+       *range(55170, 55234), *range(55250, 55314), *range(55400, 55416)}
 
 
 def main():

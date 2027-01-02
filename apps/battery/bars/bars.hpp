@@ -6,7 +6,7 @@
 
 namespace sport_page {
 struct Models : battery::ColumnSet<240, 223> {
-    enum { amperes = 55010, small = 55016, white = 55032, charge = 55048, fire = 55180 };
+    enum { amperes = 55010, small = 55016, white = 55032, charge = 55048, fire = 55180, gone = 55400 };
     enum { picture = 55170, cool = 55200, hot = 55236 };
 
     void select(const battery::View& v, const units::Choice& u) {
@@ -19,7 +19,7 @@ struct Models : battery::ColumnSet<240, 223> {
         at(210) = picture;
         const unsigned lit = cutaway::lit(v.percent.number, v.percent.valid, 100);
         for (unsigned i = 0; i < cutaway::slices; ++i) at(211 + i) = cutaway::image(v.low() ? hot : cool, i, lit);
-        number(217, v.low() ? fire : charge, 3, v.percent);
+        number(217, v.old ? gone : v.low() ? fire : charge, 3, v.percent);
         number(220, white, 3, v.heat(u.fahrenheit));
         column(v, white);
     }

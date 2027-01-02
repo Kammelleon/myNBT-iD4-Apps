@@ -23,6 +23,7 @@ struct View {
     // amps without a sign; volts, amps, celsius and wanted in tenths
     Value percent, volts, amps, celsius, alternator, wanted;
     Value drain;  // minutes at rest with more than 80 mA
+    bool old;     // percent is the last one iDrive knew, drawn gray
 
     bool low() const { return percent.valid && percent.number < low_percent; }
     // hours from 100 minutes on

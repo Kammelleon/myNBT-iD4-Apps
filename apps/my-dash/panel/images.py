@@ -82,11 +82,11 @@ def pack(g):
     g.pack("BLUE44", numerals(44, COLD))
     g.pack("RED44", numerals(44, RED))
     g.pack("BOOST_BAR", bars(736, 20, 40, [LIGHT] * 40))
-    g.pack("BOOST_MARK", markers(736, 30))
+    g.pack("BOOST_MARK", markers(736, 20, 40, 30))
     g.pack("BOOST_BAR_SPLIT", bars(400, 20, 20, [LIGHT] * 20))
-    g.pack("BOOST_MARK_SPLIT", markers(400, 30, 50))
+    g.pack("BOOST_MARK_SPLIT", markers(400, 20, 20, 30, 50))
     g.pack("SLIM_BAR", bars(312, 9, 24, [LIGHT] * 24))
-    g.pack("SLIM_MARK", markers(312, 19, 50))
+    g.pack("SLIM_MARK", markers(312, 9, 24, 19, 50))
     # the lambda target as one image: 0.60 to 1.50, a dash, a blank
     targets = [f"{v / 100:.2f}" for v in range(60, 151)] + ["−", ""]
     g.pack("LAMBDA_TARGETS", [picture(48, 20, text, 48, 14, 18, GRAY, "rs") for text in targets])

@@ -6,7 +6,7 @@
 
 namespace sport_page {
 struct Models : battery::BatterySet<233> {
-    enum { charge = 55032, fire = 55048, reading = 55064, ways = 55100, smalls = 55190, drains = 55230 };
+    enum { charge = 55032, fire = 55048, reading = 55064, ways = 55100, smalls = 55190, drains = 55230, gone = 55400 };
     enum { way_levels = 40, small_levels = 32, alternator_amps = 200 };
 
     unsigned volts_bar(const battery::Value& v) {
@@ -16,7 +16,7 @@ struct Models : battery::BatterySet<233> {
 
     void select(const battery::View& v, const units::Choice& u) {
         frame(v, u.fahrenheit);
-        number(203, v.low() ? fire : charge, 3, v.percent);
+        number(203, v.old ? gone : v.low() ? fire : charge, 3, v.percent);
         at(206) = ways + v.low() * (way_levels + 1) + (v.percent.valid ? level(v.percent.number, 100, way_levels) : 0);
         tenths(207, reading, 4, v.amps);
         number(213, reading, 3, v.heat(u.fahrenheit));

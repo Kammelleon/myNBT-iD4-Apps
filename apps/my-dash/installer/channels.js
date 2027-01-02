@@ -5,7 +5,7 @@ const { sportChannels } = require('#nbt/sport-channels');
 const { PROFILES, listed } = require('#nbt/profiles');
 
 const base = sportChannels(['boost_abs', 'boost_target', 'rail_actual', 'rail_target', 'lambda_actual',
-  'lambda_target', 'charge_air', 'ambient', 'oil_sensor', 'gearbox_oil', 'battery_voltage'], { '12': '', '18': '' });
+  'lambda_target', 'charge_air', 'ambient', 'oil_sensor', 'gearbox_oil', 'oil_pressure', 'oil_pressure_target', 'battery_voltage'], { '12': '', '18': '' });
 
 // what the profiles do not have, from the same table of the N55's MEVD17.2: battery voltage at its sensor, exhaust flap,
 // coolant target, oil pressure and its target in hPa; the transfer case line comes between them
@@ -14,7 +14,9 @@ const N55 = ['12 586A 2 0.00025 1 6 0', '12 4A65 1 1 1 0 0', '12 4310 2 0.01 1 0
 // S63TU (F10 M5): battery voltage (586A) and coolant target (4310) verified on 0F1A10; no analog oil pressure sensor
 const S63TU = ['12 586A 2 0.00025 1 6 0', '-', '12 4310 2 0.01 1 0 1', '-', '-'];
 const MORE = { MEVD172Y: N55, S63TU_R0: S63TU };
-const NONE = N55.map(() => '-');
+// the other tables with the same coolant target row
+const TARGET = '12 4310 2 0.01 1 0 1';
+const COOLANT = { MEVD1724: TARGET, MEVD1725: TARGET, N55_ALP: TARGET, S55: TARGET };
 // only a diesel's table has soot; a diesel's page shows it where a petrol's shows the oil pressure
 const isDiesel = table => Boolean(PROFILES[table]?.values.soot);
 function sootLine(table) {
@@ -72,10 +74,12 @@ function prepareFiles(settings = {}) {
     }
     return files;
   }
-  // the profile's battery voltage ends the shared values; the N55's own lines replace it
+  // the profile's oil pressure, its target and battery voltage end the shared values; a table's own lines in MORE replace them
   const shared = files.channels.toString().trimEnd().split('\n');
   const sensor = shared.pop();
-  const [volts, flap, ...rest] = MORE[given['12']] ?? [sensor, ...NONE.slice(1)];
+  const aim = shared.pop();
+  const oil = shared.pop();
+  const [volts, flap, ...rest] = MORE[given['12']] ?? [sensor, '-', COOLANT[given['12']] ?? '-', oil, aim];
   if (diesel) rest[1] = sootLine(given['12']);
   const lines = [diesel ? dieselVolts(given['12']) : volts, flap, chosen.drive_control ? DRIVE : '-', ...rest];
   return {

@@ -129,6 +129,24 @@ class Gauge:
                 yield self.part(sector, steps, True)
             yield self.part(sector, STEPS, False)
 
+    # a target over the gauge, per sector: nothing, then each of its two segments in red
+    def targets(self):
+        red = Image.new("RGBA", self.dark.size)
+        pixels = red.load()
+        for x, y, radius, travel in self.polar():
+            if segment(radius, travel):
+                pixels[x, y] = (*((232, 34, 47) if radius >= MIDDLE else (180, 22, 36)), 255)
+        edge = [(CENTER - TIP) * self.fine] * 2 + [(CENTER + TIP) * self.fine] * 2
+        for sector in range(SECTORS):
+            box = self.box(sector)
+            yield Image.new("RGBA", (box[2] - box[0], box[3] - box[1]))
+            for first in (SWEEP * sector / SECTORS, SWEEP * sector / SECTORS + SEGMENT):
+                mask = Image.new("L", red.size)
+                ImageDraw.Draw(mask).pieslice(edge, first - START, first + SEGMENT - START, 255)
+                image = Image.new("RGBA", red.size)
+                image.paste(red, (0, 0), ImageChops.multiply(mask, red.getchannel("A")))
+                yield flat(self.reduced(image).crop(box), 48)
+
     # the pointer at the very start of the scale, in the place of the first sector
     def resting(self):
         return self.part(0, 0, True)
