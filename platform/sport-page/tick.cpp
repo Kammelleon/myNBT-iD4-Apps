@@ -5,7 +5,7 @@
 
 namespace sport_page {
 namespace {
-const unsigned reader_starts = 6, reader_retry_ms = 6500;
+const unsigned reader_starts = 6, reader_retry_ms = 6500, reader_rest_ms = 30000;
 }
 
 void Page::writePermission() {
@@ -21,9 +21,12 @@ void Page::writePermission() {
 void Page::requestReader(uint64_t now, unsigned mask) {
     const bool running = alive(reader_);
     if (!running && reader_ > 1) {
-        if (readerStarts_ >= reader_starts) note("diagnostic reader stopped, CDS only until next entry");
+        if (readerStarts_ >= reader_starts) note("diagnostic reader stopped, CDS only for a while");
         reader_ = 0;
     }
+    // with the ignition off every start fails, so one more after each rest brings the values back
+    if (!running && readerStarts_ >= reader_starts && !recent(now, readerAsked_, reader_rest_ms))
+        readerStarts_ = reader_starts - 1;
     mask &= ~didVisit_.refused;
     if (!running && readerStarts_ >= reader_starts) mask = 0;
     if (!mask && !permission_.mask) return;
