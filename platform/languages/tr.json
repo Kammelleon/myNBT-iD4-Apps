@@ -459,7 +459,21 @@
     "FAILED": "HATA",
     "NOT SET UP": "AYARSIZ",
     "→ MAX": "→ MAX",
-    "STOP CAR": "DURUN"
+    "STOP CAR": "DURUN",
+    "Request regeneration": "Rejenerasyon iste",
+    "Request regeneration?": "Rejenerasyon istensin mi?",
+    "The exhaust gets very hot.": "Egzoz çok ısınır.",
+    "No garage or dry grass.": "Garajda, kuru otta olmaz.",
+    "Then drive for 30 minutes.": "Sonra 30 dakika sürün.",
+    "Request": "İste",
+    "Regeneration requested.": "Rejenerasyon istendi.",
+    "Not confirmed.": "Onaylanmadı.",
+    "Already asked just now.": "Az önce istendi.",
+    "Warm up the engine first.": "Önce motoru ısıtın.",
+    "Locked by the engine unit.": "Motor ünitesi kilitledi.",
+    "Already regenerating.": "Zaten rejenerasyonda.",
+    "Engine state unknown.": "Motor durumu bilinmiyor.",
+    "The engine unit refused it.": "Motor ünitesi reddetti."
   },
   "apps": {
     "g-force": {

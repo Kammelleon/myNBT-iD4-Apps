@@ -460,7 +460,21 @@
     "FAILED": "失敗",
     "NOT SET UP": "未設定",
     "→ MAX": "→ 最大",
-    "STOP CAR": "停車"
+    "STOP CAR": "停車",
+    "Request regeneration": "再生を要求",
+    "Request regeneration?": "再生を要求しますか？",
+    "The exhaust gets very hot.": "排気は非常に熱くなります。",
+    "No garage or dry grass.": "車庫や枯れ草の上は不可。",
+    "Then drive for 30 minutes.": "その後30分走行してください。",
+    "Request": "要求",
+    "Regeneration requested.": "再生を要求しました。",
+    "Not confirmed.": "確認できません。",
+    "Already asked just now.": "要求したばかりです。",
+    "Warm up the engine first.": "先にエンジンを暖めてください。",
+    "Locked by the engine unit.": "エンジンECUがロック中。",
+    "Already regenerating.": "すでに再生中です。",
+    "Engine state unknown.": "エンジン状態が不明です。",
+    "The engine unit refused it.": "エンジンECUが拒否しました。"
   },
   "apps": {
     "my-dash": {

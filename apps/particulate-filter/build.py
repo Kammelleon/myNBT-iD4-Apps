@@ -16,12 +16,15 @@ NAME = "ParticulateFilter"
 sys.path.insert(0, str(ROOT / "tools/build"))
 sys.path.insert(0, str(ROOT / "platform/sport-page/panel"))
 sys.path.insert(0, str(HERE / "art"))
+sys.path.insert(0, str(HERE / "request"))
 import qnx_toolchain as qnx
 import styles
 from idrive_page import write_texts, build_images, build_library, write_symbols
 from session_log import build_session_log
+from request_button import TEXTS
+from build_request import build_request
 
-PROGRAMS = ("nbt_sport", "nbt_log")
+PROGRAMS = ("nbt_sport", "nbt_dpfreq", "nbt_log")
 
 
 def page(args, stage):
@@ -36,7 +39,8 @@ def page(args, stage):
     write_symbols(library, nm, providers, stage / "symbols.txt")
     build_images(stage / f"{NAME}_ALL_Images.zip", panel.generate(stage / f"{NAME}.xml"))
     shutil.copyfile(HERE / f"page/{NAME}.manifest", stage / f"{NAME}.manifest")
-    write_texts(stage / f"{NAME}_ALL_Texts.zip", ("Particulate filter", "Particulate filter"), stage / f"{NAME}.xml")
+    texts = ("Particulate filter", "Particulate filter", *TEXTS)
+    write_texts(stage / f"{NAME}_ALL_Texts.zip", texts, stage / f"{NAME}.xml")
 
 
 def package(stage, folder):
@@ -72,6 +76,7 @@ def main():
         page(args, stage)
         shutil.copyfile(OUT / "reader/nbt_sport", stage / "nbt_sport")
         build_session_log(stage / "nbt_log")
+        build_request(stage / "nbt_dpfreq")
         package(stage, folder)
     print(folder / f"{NAME}.zip")
 

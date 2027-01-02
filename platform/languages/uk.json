@@ -474,7 +474,21 @@
     "FAILED": "ПОМИЛКА",
     "NOT SET UP": "НЕ НАЛАШТ.",
     "→ MAX": "→ MAX",
-    "STOP CAR": "ЗУПИНІТЬСЯ"
+    "STOP CAR": "ЗУПИНІТЬСЯ",
+    "Request regeneration": "Запросити випалювання",
+    "Request regeneration?": "Запросити випалювання?",
+    "The exhaust gets very hot.": "Вихлоп стане дуже гарячим.",
+    "No garage or dry grass.": "Не в гаражі і не над травою.",
+    "Then drive for 30 minutes.": "Потім їдьте 30 хвилин.",
+    "Request": "Запросити",
+    "Regeneration requested.": "Випалювання запрошено.",
+    "Not confirmed.": "Не підтверджено.",
+    "Already asked just now.": "Щойно вже запитано.",
+    "Warm up the engine first.": "Спершу прогрійте двигун.",
+    "Locked by the engine unit.": "Заблоковано блоком двигуна.",
+    "Already regenerating.": "Випалювання вже триває.",
+    "Engine state unknown.": "Стан двигуна невідомий.",
+    "The engine unit refused it.": "Блок двигуна відмовив."
   },
   "apps": {
     "my-dash": {

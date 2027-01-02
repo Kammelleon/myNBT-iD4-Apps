@@ -4,6 +4,8 @@
 #define APPS_PARTICULATE_FILTER_PAGE_FILTER_PAGE_HPP
 #include "apps/particulate-filter/filter/filter.hpp"
 #include "apps/particulate-filter/home.h"
+#include "apps/particulate-filter/page/request.hpp"
+#include "apps/particulate-filter/ram_files.h"
 #include "apps/particulate-filter/style.hpp"
 #include "platform/sport-page/sport-page.hpp"
 #include "platform/sport-page/styled_screen.hpp"
@@ -23,6 +25,7 @@ public:
         seen_ = 0;
         logged_ms_ = 0;
         state_ = -1;
+        request_.reset();
         loaded_ = sport::readChannels(FILTER_CHANNELS, scales_, particulate::channels);
         absent();
     }
@@ -56,7 +59,35 @@ public:
         if (i == particulate::lock || i == particulate::mode) record(ms);
     }
 
-    void expire(uint64_t now) { readings_.expire(now); }
+    void expire(uint64_t now) {
+        readings_.expire(now);
+        request_.tick(now);
+    }
+
+    // the button, then the popups' Cancel, Request and OK
+    unsigned firstPress() const { return 741; }
+    unsigned presses() const { return 4; }
+    void press(unsigned i, uint64_t ms) {
+        if (i == 0) request_.press(view().burning(), ms);
+        else if (i == 2) request_.confirm(ms);
+        else request_.closed(i == 1 ? particulate::ask_popup : particulate::reason_popup);
+        note(i == 0 ? "request pressed" : i == 2 ? "request confirmed" : "popup button");
+    }
+    unsigned firstPopup() const { return 750; }
+    unsigned popups() const { return 3; }
+    unsigned popup() const { return request_.popup(); }
+    unsigned firstButton(unsigned i) const { return i == 0 ? 756 : 0; }
+    void popupReady(unsigned i, uint64_t ms) { request_.ready(static_cast<particulate::Popup>(i + 1), ms); }
+    void popupClosed(unsigned i) { request_.closed(static_cast<particulate::Popup>(i + 1)); }
+    // the wait's title, the reason's title and the reason
+    unsigned firstText() const { return 700; }
+    unsigned texts() const { return 3; }
+    const char* text(unsigned i) const { return i == 0 ? "Please wait" : i == 1 ? "Regeneration" : request_.answer(); }
+    const char* const* task(uint64_t) { return request_.task(FILTER_HOME "/nbt_dpfreq"); }
+    void taskStarts(uint64_t ms) { request_.launches(ms); }
+    bool cancelTask() const { return request_.cancelled(); }
+    void taskTimedOut(uint64_t ms) { taskEnded(ms, true); }
+    void taskEnded(uint64_t ms, bool ran) { note(request_.ended(RAM3_FILTER_OUTCOME, ran, ms)); }
     void select(const SportData&, unsigned* ids) { render(view(), ids); }
     void blank(unsigned* ids) { render(particulate::View(), ids); }
 
@@ -110,6 +141,7 @@ private:
     int state_;
     sport::ChannelScale scales_[particulate::channels];
     particulate::Readings readings_;
+    particulate::Request request_;
 };
 }
 #endif

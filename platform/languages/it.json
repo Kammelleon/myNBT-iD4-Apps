@@ -459,7 +459,21 @@
     "FAILED": "ERRORE",
     "NOT SET UP": "NON CONFIG.",
     "→ MAX": "→ MAX",
-    "STOP CAR": "FERMATI"
+    "STOP CAR": "FERMATI",
+    "Request regeneration": "Richiedi rigenerazione",
+    "Request regeneration?": "Richiedere rigenerazione?",
+    "The exhaust gets very hot.": "Lo scarico diventa caldissimo.",
+    "No garage or dry grass.": "No in garage o su erba secca.",
+    "Then drive for 30 minutes.": "Poi guida per 30 minuti.",
+    "Request": "Richiedi",
+    "Regeneration requested.": "Rigenerazione richiesta.",
+    "Not confirmed.": "Non confermato.",
+    "Already asked just now.": "Richiesta appena fatta.",
+    "Warm up the engine first.": "Scalda prima il motore.",
+    "Locked by the engine unit.": "Bloccata dalla centralina.",
+    "Already regenerating.": "Già in rigenerazione.",
+    "Engine state unknown.": "Stato del motore ignoto.",
+    "The engine unit refused it.": "La centralina ha rifiutato."
   },
   "apps": {
     "my-dash": {

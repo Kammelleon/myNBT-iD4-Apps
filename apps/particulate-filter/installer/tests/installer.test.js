@@ -55,8 +55,10 @@ async function setup(t, style = 'gauges') {
   for (const [first, last] of ranges) {
     for (let id = first; id <= last; ++id) images[id + '.png'] = Buffer.from('89504e470d0a1a0a', 'hex');
   }
+  if (!classic) images['55400.png'] = images['55401.png'] = images['55000.png'];
   await fs.writeFile(join(root, IMAGES), zip(images));
   await fs.writeFile(join(root, 'nbt_sport'), helper('particulate-filter'));
+  await fs.writeFile(join(root, 'nbt_dpfreq'), helper('', '/fs/ram3/particulate-filter-request\0'));
   await fs.writeFile(join(root, 'nbt_log'), logger());
   await fs.writeFile(join(root, LIBRARY), library());
   await fs.writeFile(join(root, 'symbols.txt'), 'libAppFramework.A.so app_export\nlibCoreFramework.A.so core_export\n');
@@ -86,9 +88,9 @@ for (const style of Object.keys(styles)) {
   });
 }
 
-test('seven files in its own folder, its own reader copy and no reader launch', async t => {
+test('eight files in its own folder, its own reader copy and no reader launch', async t => {
   const { directory, unit, install, files, remote } = await setup(t);
-  assert.equal(app.fileCount, 7);
+  assert.equal(app.fileCount, 8);
   assert.notEqual(DIRECTORY, PERFORMANCE);
   // no table chosen: no channels file, so the page asks for nothing
   await install();

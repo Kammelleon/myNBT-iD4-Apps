@@ -4,6 +4,7 @@ from pathlib import Path
 
 from classic_page import LEFT, RIGHT, ClassicPage
 from cutaway import COOL, HOT, SLICES, STEPS, Cutaway
+import request_button
 
 ART = Path(__file__).resolve().parents[1] / "art"
 PICTURE, SPOT = 400, (570, 116)  # the width and the place of the filter
@@ -14,7 +15,7 @@ STATE = 59  # what the regeneration does in white, orange and grey, the first tw
 
 
 def line(row):
-    return 30 + 58 * row
+    return 18 + 50 * row
 
 
 class Panel(ClassicPage):
@@ -36,13 +37,17 @@ class Panel(ClassicPage):
             self.place(32 + i, 55001 + (STEPS + 2) * i, SPOT[0] + left, SPOT[1] + top)
         for row in range(ROWS):
             y = line(row)
-            self.rule(38 + row, *((NAMES, y + 27),) * 2)
+            self.rule(38 + row, *((NAMES, y + 24),) * 2)
             self.cell(NAME + row, NAMES, y, LEFT, 250)
             self.cell(VALUE + row, VALUES, y, RIGHT, 120)
             self.unit(UNIT + row, (UNITS, y), (UNITS, y), 80)
         self.cell(FIRE, VALUES, line(1), RIGHT, 120, "orange")
         for model, colour in ((STATE, "white"), (STATE + 2, "orange"), (STATE + 4, "grey")):
-            self.cell(model, NAMES, 332, LEFT, 400 if colour == "grey" else 250, colour)
+            self.cell(model, NAMES, 262, LEFT, 400 if colour == "grey" else 250, colour)
             if colour != "grey":
-                self.cell(model + 1, TIMES, 332, RIGHT, 130, colour)
+                self.cell(model + 1, TIMES, 262, RIGHT, 130, colour)
         return self.save(target)
+
+    def widgets(self):
+        super().widgets()
+        request_button.add_row(self)

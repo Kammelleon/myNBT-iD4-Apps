@@ -20,7 +20,7 @@ def filter_ids(base, lit):
 
 def main():
     page = check(BUILD / "page-classic/payload", "ParticulateFilter", range(55000, 55073), len(IDLE))
-    for item in page[0].find("components"):
+    for item in (c for c in page[0].find("components") if c.tag != "button"):
         x, _ = spot(item, True)
         assert (x > 690) == (int(item.get("model")) < 38)
     for split, name in ((False, "full"), (True, "split")):

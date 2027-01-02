@@ -1,6 +1,6 @@
 {
   "name": "Particulate Filter",
-  "description": "Diesel engines: when the filter regenerates and for how long, its soot, exhaust temperature and pressure drop, and the distance between regenerations.",
+  "description": "Diesel engines: when the filter regenerates and for how long, its soot, exhaust temperature and pressure drop, the distance between regenerations, and a button that asks for a regeneration.",
   "image": "docs/images/particulate-filter.png",
   "styles": [
     { "id": "basic", "name": "Basic", "image": "docs/images/particulate-filter.png" },

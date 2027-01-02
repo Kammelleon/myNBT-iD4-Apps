@@ -459,7 +459,21 @@
     "FAILED": "FEHLER",
     "NOT SET UP": "NICHT AKTIV",
     "→ MAX": "→ MAX",
-    "STOP CAR": "ANHALTEN"
+    "STOP CAR": "ANHALTEN",
+    "Request regeneration": "Regeneration anfordern",
+    "Request regeneration?": "Regeneration anfordern?",
+    "The exhaust gets very hot.": "Das Abgas wird sehr heiß.",
+    "No garage or dry grass.": "Nicht in Garage oder Gras.",
+    "Then drive for 30 minutes.": "Dann 30 Minuten fahren.",
+    "Request": "Anfordern",
+    "Regeneration requested.": "Regeneration angefordert.",
+    "Not confirmed.": "Nicht bestätigt.",
+    "Already asked just now.": "Gerade erst angefordert.",
+    "Warm up the engine first.": "Erst den Motor warmfahren.",
+    "Locked by the engine unit.": "Vom Motorsteuergerät gesperrt.",
+    "Already regenerating.": "Regeneriert bereits.",
+    "Engine state unknown.": "Motorzustand unbekannt.",
+    "The engine unit refused it.": "Motorsteuergerät lehnt ab."
   },
   "apps": {
     "my-dash": {

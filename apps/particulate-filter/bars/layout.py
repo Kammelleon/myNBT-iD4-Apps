@@ -7,6 +7,7 @@ from column import LEFT, add_column, backdrop as right_backdrop
 from cutaway import COOL, HOT, SLICES, STEPS, Cutaway
 from numbers_row import CLOCK, TENTHS, Glyphs, row
 from sport_panel import Panel as SportPanel
+import request_button
 from words import FIRE, slanted
 
 ART = Path(__file__).resolve().parents[1] / "art"
@@ -50,4 +51,5 @@ class Panel(SportPanel):
         self.numbers(220, 55032, WIDE, 666, 104, TENTHS)
         self.numbers(225, 55032, WIDE, 544, 362)
         add_column(self, 229, 55032, WIDE)
+        request_button.add_toolbar(self)
         return self.save(target)

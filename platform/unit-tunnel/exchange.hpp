@@ -12,7 +12,7 @@ enum { tunnel_block = 6, tunnel_instance = 0xF0, tunnel_function = 0x050, answer
 
 struct Question {
     uint8_t unit, size, echo;  // echo: how many bytes of the question a positive answer repeats
-    uint8_t uds[8];
+    uint8_t uds[104];  // room for the filter's service record
 
     static Question data(uint8_t unit, unsigned id);
     static Question set(uint8_t unit, unsigned id, uint8_t value);

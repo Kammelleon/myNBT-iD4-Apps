@@ -459,7 +459,21 @@
     "Map # is active.": "Map # er aktivt.",
     "No MultiMap is flashed.": "Intet MultiMap er flashet.",
     "Reading the active map...": "Læser det aktive map...",
-    "The map did not change.": "Map blev ikke ændret."
+    "The map did not change.": "Map blev ikke ændret.",
+    "Request regeneration": "Bed om regenerering",
+    "Request regeneration?": "Bed om regenerering?",
+    "The exhaust gets very hot.": "Udstødningen bliver meget varm.",
+    "No garage or dry grass.": "Ikke i garage eller tørt græs.",
+    "Then drive for 30 minutes.": "Kør derefter i 30 minutter.",
+    "Request": "Bed om",
+    "Regeneration requested.": "Regenerering bestilt.",
+    "Not confirmed.": "Ikke bekræftet.",
+    "Already asked just now.": "Er lige bestilt.",
+    "Warm up the engine first.": "Varm motoren op først.",
+    "Locked by the engine unit.": "Låst af motorstyringen.",
+    "Already regenerating.": "Regenererer allerede.",
+    "Engine state unknown.": "Motorens tilstand er ukendt.",
+    "The engine unit refused it.": "Motorstyringen afviste."
   },
   "apps": {
     "my-dash": {

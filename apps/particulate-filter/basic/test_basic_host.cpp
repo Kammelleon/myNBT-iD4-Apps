@@ -7,7 +7,7 @@ using namespace particulate;
 
 int main() {
     const Shown empty((View()));
-    assert(empty.set.start == 200 && empty.set.count == 57 && empty.at(202) == 55004 && empty.clock().empty());
+    assert(empty.set.start == 200 && empty.set.count == 58 && empty.at(202) == 55004 && empty.clock().empty());
     assert(empty.row(209, 55032, 5) == "-" && empty.at(214) == 55100 && empty.at(215) == 55190);
     assert(empty.row(221, 55080) == "-" && empty.at(220) == 55240 && empty.at(240) == 55253);
     assert(empty.row(241, 55048, 5) == "-" && empty.at(246) == 55280);

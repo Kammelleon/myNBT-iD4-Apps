@@ -182,6 +182,12 @@ done
 g++ -std=c++11 $F -pthread $DIDS -DSPORT_PAGE_RAW_LIMIT=0xFFFFFFFFu "$FILTER/page/test_filter_page_host.cpp" \
     "$FILTER/reader/files.cpp" -o test_filter_page
 run test_filter_page
+g++ -std=c++11 $F "$FILTER/page/test_request_host.cpp" -o test_filter_request
+run test_filter_request
+g++ -std=c++11 $F -I"$ROOT/platform/most-dsi" "$FILTER/request/test_operation_host.cpp" "$FILTER/request/operation.cpp" \
+    "$ROOT/platform/unit-tunnel/exchange.cpp" -o test_filter_operation
+run test_filter_operation > filter_request.log 2>&1 || { cat filter_request.log; exit 1; }
+tail -1 filter_request.log
 for style in basic gauges bars classic; do
     flag=$(echo "$style" | tr 'a-z' 'A-Z')
     g++ -std=c++11 $F -DSTYLE_$flag "$FILTER/$style/test_${style}_host.cpp" -o filter_style

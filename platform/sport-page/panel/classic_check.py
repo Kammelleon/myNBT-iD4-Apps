@@ -50,7 +50,8 @@ def check(payload, name, images, words):
     """images: the ids the archive must hold; words: how many the page has. Returns the page, its models and pictures"""
     tree = ET.parse(payload / (name + ".xml"))
     page = tree.find(".//hmiState[@id='10']")
-    components = list(page.find("components"))
+    # iDrive draws a button by itself
+    components = [c for c in page.find("components") if c.tag != "button"]
     assert page.find("properties/property[@id='24']").get("value") == WIDE and page.find("toolbarComponents") is None
     assert len(components) <= 60, len(components)
     # every word lies above every image
@@ -81,7 +82,7 @@ def preview(page, models, pictures, ids, texts, split):
     draw, path = ImageDraw.Draw(image), os.environ.get("NBT_FONT")
     font = ImageFont.truetype(path, 36) if path else ImageFont.load_default(30)
     shown = [*ids, *texts]
-    for component in page.find("components"):
+    for component in (c for c in page.find("components") if c.tag != "button"):
         x, y = spot(component, split)
         width, height = size(component)
         number = shown[int(component.get("model")) - FIRST]
