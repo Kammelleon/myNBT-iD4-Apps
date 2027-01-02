@@ -14,8 +14,8 @@ from layout_check import check_places, position
 import split_screen
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from layout import CAR, CARS, TEXTS
-import popups
+from layout import CAR, CARS, POPUP_TEXTS, TEXTS
+
 
 PAYLOAD = ROOT / "build/xdrive/page/payload"
 
@@ -92,7 +92,7 @@ def check_popups(tree, texts):
     assert [action for action, _ in buttons] == ["42", "43", "44"]
     assert tree.find(".//focusEvent[@id='56']").get("target") == buttons[0][1]
     # a longer line is cut beside the split screen
-    assert all(len(line) <= 27 for line in popups.TEXTS)
+    assert all(len(line) <= 27 for line in POPUP_TEXTS)
 
 
 # the page's own light only: the car and the texts come from the head unit

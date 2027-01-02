@@ -459,7 +459,21 @@
     "FAILED": "CHYBA",
     "NOT SET UP": "NENASTAVENO",
     "→ MAX": "→ MAX",
-    "STOP CAR": "ZASTAVTE"
+    "STOP CAR": "ZASTAVTE",
+    "Request regeneration": "Vyžádat regeneraci",
+    "Request regeneration?": "Vyžádat regeneraci?",
+    "The exhaust gets very hot.": "Výfuk bude velmi horký.",
+    "No garage or dry grass.": "Ne v garáži ani nad trávou.",
+    "Then drive for 30 minutes.": "Potom jeďte 30 minut.",
+    "Request": "Vyžádat",
+    "Regeneration requested.": "Regenerace vyžádána.",
+    "Not confirmed.": "Nepotvrzeno.",
+    "Already asked just now.": "Už bylo vyžádáno.",
+    "Warm up the engine first.": "Nejdřív zahřejte motor.",
+    "Locked by the engine unit.": "Zamčeno jednotkou motoru.",
+    "Already regenerating.": "Už probíhá regenerace.",
+    "Engine state unknown.": "Stav motoru neznámý.",
+    "The engine unit refused it.": "Jednotka motoru odmítla."
   },
   "apps": {
     "engine-temperatures": {

@@ -459,7 +459,21 @@
     "FAILED": "BŁĄD",
     "NOT SET UP": "NIEUSTAWIONE",
     "→ MAX": "→ MAX",
-    "STOP CAR": "ZATRZYMAJ"
+    "STOP CAR": "ZATRZYMAJ",
+    "Request regeneration": "Zażądaj regeneracji",
+    "Request regeneration?": "Zażądać regeneracji?",
+    "The exhaust gets very hot.": "Wydech będzie bardzo gorący.",
+    "No garage or dry grass.": "Nie w garażu ani nad trawą.",
+    "Then drive for 30 minutes.": "Potem jedź przez 30 minut.",
+    "Request": "Zażądaj",
+    "Regeneration requested.": "Zażądano regeneracji.",
+    "Not confirmed.": "Brak potwierdzenia.",
+    "Already asked just now.": "Już przed chwilą zażądano.",
+    "Warm up the engine first.": "Najpierw rozgrzej silnik.",
+    "Locked by the engine unit.": "Zablokowane przez sterownik.",
+    "Already regenerating.": "Regeneracja już trwa.",
+    "Engine state unknown.": "Stan silnika nieznany.",
+    "The engine unit refused it.": "Sterownik silnika odmówił."
   },
   "apps": {
     "my-dash": {

@@ -460,7 +460,21 @@
     "Map # is active.": "맵 #이 사용 중입니다.",
     "No MultiMap is flashed.": "MultiMap이 플래싱되지 않았습니다.",
     "Reading the active map...": "사용 중인 맵 읽는 중...",
-    "The map did not change.": "맵이 바뀌지 않았습니다."
+    "The map did not change.": "맵이 바뀌지 않았습니다.",
+    "Request regeneration": "재생 요청",
+    "Request regeneration?": "재생을 요청할까요?",
+    "The exhaust gets very hot.": "배기가 매우 뜨거워집니다.",
+    "No garage or dry grass.": "차고나 마른 풀 위는 금지.",
+    "Then drive for 30 minutes.": "그 후 30분 주행하세요.",
+    "Request": "요청",
+    "Regeneration requested.": "재생을 요청했습니다.",
+    "Not confirmed.": "확인되지 않았습니다.",
+    "Already asked just now.": "방금 요청했습니다.",
+    "Warm up the engine first.": "먼저 엔진을 데우세요.",
+    "Locked by the engine unit.": "엔진 제어기가 잠금 중.",
+    "Already regenerating.": "이미 재생 중입니다.",
+    "Engine state unknown.": "엔진 상태를 알 수 없음.",
+    "The engine unit refused it.": "엔진 제어기가 거부함."
   },
   "apps": {
     "g-force": {

@@ -8,10 +8,11 @@
 namespace particulate {
 
 // panel/numbers_row.py and art/words.py draw the images in these orders
-template<unsigned last> struct FilterSet : sport_page::RowSet<200, last> {
-    enum { left_panels = 55000, right_panels = 55002, words_base = 55004, clock_glyphs = 55016 };
-    using sport_page::ImageSet<200, last>::at;
-    typedef sport_page::RowSet<200, last> Rows;
+// one model more than the style's own: the picture of the toolbar's button, after the last
+template<unsigned last> struct FilterSet : sport_page::RowSet<200, last + 1> {
+    enum { left_panels = 55000, right_panels = 55002, words_base = 55004, clock_glyphs = 55016, button = 55400 };
+    using sport_page::ImageSet<200, last + 1>::at;
+    typedef sport_page::RowSet<200, last + 1> Rows;
 
     void number(unsigned model, unsigned base, unsigned cells, const Value& v) {
         Rows::number(model, base, cells, v.number, v.valid);
@@ -24,6 +25,7 @@ template<unsigned last> struct FilterSet : sport_page::RowSet<200, last> {
         at(201) = right_panels + right_imperial;
         at(202) = words_base + v.state;
         this->clock(203, clock_glyphs, v.seconds, v.timed, v.whole);
+        at(last + 1) = button + v.burning();
     }
 };
 

@@ -39,12 +39,16 @@ class Installed:
         with ZipFile(archive) as db:
             assert db.testzip() is None
             self.images = {int(Path(n).stem): Image.open(io.BytesIO(db.read(n))) for n in db.namelist()}
-        assert set(self.images) == set(ids) and all(image.mode == "RGBA" for image in self.images.values())
         tree = ET.parse(payload / (name + ".xml"))
         nodes = [node.get("id") for node in tree.findall(".//*[@id]") if node.tag != "property"]
         assert len(set(nodes)) == len(nodes)
         models = {int(m.get("id")): int(m.get("imageId")) for m in tree.findall(".//imageIdModel")}
         assert models.pop(30) == 56892
+        # the icons of further toolbar buttons are installed but are no part of the page
+        for button in tree.findall(".//toolbarComponents/button"):
+            if button.get("imageModel") != "30":
+                ids = set(ids) | {models.pop(int(button.get("imageModel")))}
+        assert set(self.images) == set(ids) and all(image.mode == "RGBA" for image in self.images.values())
         assert models == empty and len(models) <= 58
         assert check_places(tree, models, self.images) == beside
         self.nodes, self.empty = tree.findall(".//image"), empty

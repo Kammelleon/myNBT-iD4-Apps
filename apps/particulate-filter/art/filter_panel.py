@@ -24,7 +24,9 @@ def empty_column(model):
 
 class FilterPanel(Installed):
     def __init__(self, *checked):
-        super().__init__(ROOT / "build/particulate-filter", "ParticulateFilter", *checked)
+        folder, empty, ids, beside = checked
+        # 55401 is the button's orange picture
+        super().__init__(ROOT / "build/particulate-filter", "ParticulateFilter", folder, empty, ids | {55401}, beside)
 
     def check_frame(self):
         for left in (55000, 55002):

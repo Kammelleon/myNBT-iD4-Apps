@@ -474,7 +474,21 @@
     "FAILED": "ОШИБКА",
     "NOT SET UP": "НЕ НАСТРОЕНО",
     "→ MAX": "→ MAX",
-    "STOP CAR": "СТОП"
+    "STOP CAR": "СТОП",
+    "Request regeneration": "Запросить прожиг",
+    "Request regeneration?": "Запросить прожиг?",
+    "The exhaust gets very hot.": "Выхлоп станет очень горячим.",
+    "No garage or dry grass.": "Не в гараже и не над травой.",
+    "Then drive for 30 minutes.": "Затем ехать 30 минут.",
+    "Request": "Запросить",
+    "Regeneration requested.": "Прожиг запрошен.",
+    "Not confirmed.": "Не подтверждено.",
+    "Already asked just now.": "Уже запрошено недавно.",
+    "Warm up the engine first.": "Сначала прогрейте мотор.",
+    "Locked by the engine unit.": "Заблокировано блоком мотора.",
+    "Already regenerating.": "Прожиг уже идёт.",
+    "Engine state unknown.": "Состояние мотора неизвестно.",
+    "The engine unit refused it.": "Блок мотора отказал."
   },
   "apps": {
     "my-dash": {

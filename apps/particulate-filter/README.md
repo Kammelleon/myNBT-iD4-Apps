@@ -5,7 +5,7 @@
 
 Open **Vehicle information → Particulate filter**. The page is for diesel engines. It shows when the filter
 regenerates and for how long, how full the engine control unit takes it to be, and how far the car drives between
-regenerations. It only reads: it cannot start or stop a regeneration.
+regenerations. One button asks the engine control unit for a regeneration; everything else only reads.
 
 ![Particulate filter with sample readings](../../docs/images/particulate-filter.png)
 
@@ -49,6 +49,25 @@ The time is measured by the page while it is open and counts only while the filt
 that the regeneration had begun before the page saw it, or that answers were missing in between, so it took longer than
 shown. After more than three minutes without an answer the page starts afresh.
 
+## Request regeneration
+
+The second toolbar button on the left, or **Request regeneration** below the list in Classic, opens a question. In the drawn styles the button is blue, and orange while the filter regenerates. The knob
+starts on **Cancel**. After **Request**, the page ends its reader and starts `nbt_dpfreq`, which sends nothing unless
+all of this holds:
+
+- the unit is one of the six diesels above, by its own software index;
+- the engine runs and the coolant is at 75 °C or more;
+- the unit reports no lock, no request and no regeneration, and its fuel counter does not say due already;
+- no request went out in the last ten minutes.
+
+It then writes once, with service `2E` to `5FB4`, the unit's service record of the filter: the fuel burnt since the last
+regeneration becomes 200 l. The unit takes a regeneration as due and runs it while the car drives. It does not start
+at once or while parked. The program reads the counter back and never sends a second time by itself.
+
+The record and its place are those of the table `CSF_WERTE`. The request is the one that
+[hr_diesel](https://github.com/Hubert-Rybak/bmw-apps/tree/main/apps/hr_diesel) describes, MIT licence. Fuel level and
+stored faults are not asked for: the question names the hot exhaust, and a unit that locks regeneration is obeyed.
+
 ## Styles
 
 **Basic** shows the distance since the last regeneration, the four before it and three readings. **M Gauges** is a dial
@@ -84,6 +103,6 @@ npm test
 sh tools/test/run_host_tests.sh
 ```
 
-[Apps Manager](../../manager/README.md) stages seven files from `build/payload/particulate-filter` into
+[Apps Manager](../../manager/README.md) stages eight files from `build/payload/particulate-filter` into
 `/var/opt/hmi/data/rw/Plugins/ParticulateFilter`. The plugin uses Etch 228 and menu weight 210. See
 [LICENSE.md](LICENSE.md) for the reader's noncommercial terms and the Saira Condensed license.

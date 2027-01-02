@@ -460,7 +460,21 @@
     "FAILED": "失败",
     "NOT SET UP": "未设置",
     "→ MAX": "→ 最大",
-    "STOP CAR": "请停车"
+    "STOP CAR": "请停车",
+    "Request regeneration": "请求再生",
+    "Request regeneration?": "请求再生？",
+    "The exhaust gets very hot.": "排气会非常热。",
+    "No garage or dry grass.": "勿在车库或干草上。",
+    "Then drive for 30 minutes.": "然后行驶30分钟。",
+    "Request": "请求",
+    "Regeneration requested.": "已请求再生。",
+    "Not confirmed.": "未确认。",
+    "Already asked just now.": "刚刚已请求过。",
+    "Warm up the engine first.": "请先热车。",
+    "Locked by the engine unit.": "发动机电脑已锁定。",
+    "Already regenerating.": "已在再生中。",
+    "Engine state unknown.": "发动机状态未知。",
+    "The engine unit refused it.": "发动机电脑已拒绝。"
   },
   "apps": {
     "g-force": {

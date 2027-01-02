@@ -48,11 +48,14 @@ static void followed() {
     assert(p.view().state == filter::View::waiting && p.view().soot_dg.number == 184);
     p.answer(round, 2000);
     assert(p.view().state == filter::View::idle);
+    // the last model is the button's picture: blue, and orange while the filter burns
+    assert(p.ids[p.count() - 1] == 55400);
     round.raw[filter::mode] = filter::word_running;
     round.raw[filter::exhaust] = filter::exhaust_raw(612);
     p.answer(round, 4000);
     p.answer(round, 6000);
     assert(p.view().burning() && p.view().whole && p.view().seconds == 2);
+    assert(p.ids[p.count() - 1] == 55401);
     unsigned empty[max_images];
     p.blank(empty);
     assert(memcmp(empty, p.ids, p.count() * sizeof *empty));

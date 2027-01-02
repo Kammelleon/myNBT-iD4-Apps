@@ -6,6 +6,7 @@ from art import (FOOT, LEFT, PAST, PAST_LEVELS, SMALL_LEVELS, WAY_LEVELS, WAY_SP
                  markers, right_backdrop, small, ways)
 from numbers_row import CLOCK, TENTHS, Upright, row
 from sport_panel import Panel as SportPanel
+import request_button
 from words import FIRE, upright
 
 SINCE, READING, PALE, CLOCK_SIZE = Upright(60), Upright(50), Upright(30, "#c9d0d8"), Upright(26)
@@ -64,4 +65,5 @@ class Panel(SportPanel):
         self.way()
         self.past()
         self.readings()
+        request_button.add_toolbar(self)
         return self.save(target)

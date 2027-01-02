@@ -459,7 +459,21 @@
     "FAILED": "ÉCHEC",
     "NOT SET UP": "NON CONFIG.",
     "→ MAX": "→ MAX",
-    "STOP CAR": "ARRÊTEZ"
+    "STOP CAR": "ARRÊTEZ",
+    "Request regeneration": "Demander régénération",
+    "Request regeneration?": "Demander la régénération ?",
+    "The exhaust gets very hot.": "L'échappement chauffe fort.",
+    "No garage or dry grass.": "Ni garage ni herbe sèche.",
+    "Then drive for 30 minutes.": "Puis roulez 30 minutes.",
+    "Request": "Demander",
+    "Regeneration requested.": "Régénération demandée.",
+    "Not confirmed.": "Non confirmé.",
+    "Already asked just now.": "Déjà demandée à l'instant.",
+    "Warm up the engine first.": "Chauffez d'abord le moteur.",
+    "Locked by the engine unit.": "Bloquée par le calculateur.",
+    "Already regenerating.": "Régénération déjà en cours.",
+    "Engine state unknown.": "État du moteur inconnu.",
+    "The engine unit refused it.": "Le calculateur a refusé."
   },
   "apps": {
     "my-dash": {

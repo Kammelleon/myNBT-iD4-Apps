@@ -8,4 +8,6 @@
 #define RAM3_FILTER_PAGE_LOG "/fs/ram3/particulate-filter-page.log"
 #define RAM3_FILTER_READER_LOG "/fs/ram3/particulate-filter-reader.log"
 #define RAM3_FILTER_LOADED "/fs/ram3/particulate-filter-loaded"
+#define RAM3_FILTER_OUTCOME "/fs/ram3/particulate-filter-request"
+#define RAM3_FILTER_ASKED "/fs/ram3/particulate-filter-asked"
 #endif
