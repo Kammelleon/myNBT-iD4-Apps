@@ -3322,6 +3322,16 @@
      "unit": "hpa",
      "source": "poel_w"
     },
+    "oil_pressure_target": {
+     "did": "5862",
+     "bytes": 2,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "hpa",
+     "source": "poels_w"
+    },
     "roughness_1": {
      "did": "4A30",
      "bytes": 2,
@@ -3620,6 +3630,16 @@
      "unit": "hpa",
      "source": "poel_w"
     },
+    "oil_pressure_target": {
+     "did": "5862",
+     "bytes": 2,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "hpa",
+     "source": "poels_w"
+    },
     "roughness_1": {
      "did": "4A30",
      "bytes": 2,
@@ -3898,6 +3918,16 @@
      "unit": "hpa",
      "source": "poel_w"
     },
+    "oil_pressure_target": {
+     "did": "5862",
+     "bytes": 2,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "hpa",
+     "source": "poels_w"
+    },
     "roughness_1": {
      "did": "4A30",
      "bytes": 2,
@@ -4175,6 +4205,16 @@
      "add": 0.0,
      "unit": "hpa",
      "source": "poel_w"
+    },
+    "oil_pressure_target": {
+     "did": "5862",
+     "bytes": 2,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "hpa",
+     "source": "poels_w"
     },
     "roughness_1": {
      "did": "4A30",
@@ -5794,6 +5834,16 @@
      "unit": "hpa",
      "source": "poel_w"
     },
+    "oil_pressure_target": {
+     "did": "5862",
+     "bytes": 2,
+     "signed": false,
+     "mul": 1.0000000149,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "hpa",
+     "source": "poels_w"
+    },
     "roughness_1": {
      "did": "4A30",
      "bytes": 2,
@@ -6399,6 +6449,16 @@
      "add": 0.0,
      "unit": "hpa",
      "source": "poel_w"
+    },
+    "oil_pressure_target": {
+     "did": "5862",
+     "bytes": 2,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "hpa",
+     "source": "poels_w"
     },
     "roughness_1": {
      "did": "4A30",

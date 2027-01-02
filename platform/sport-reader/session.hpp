@@ -91,7 +91,7 @@ public:
         event_.elapsed_ms = now_ms - first_ms_;
         event_.nrc = reading.nrc;
         if (result == kBad || (result == kRefused && !reading.nrc)) return lose("bad-reply");
-        if (result == kRefused && size == 5 && (reading.nrc != 0x21 || group_.listed()))  // busy: only this turn
+        if (result == kRefused && size == 5 && (!passing(reading.nrc) || group_.listed()))  // busy: only this turn
             return lose("hu-nrc", reading.nrc == kUnitSilent);
         if (result == kRefused && !group_.settles(reading.nrc)) return lose("list-nrc");
         received_ = true;

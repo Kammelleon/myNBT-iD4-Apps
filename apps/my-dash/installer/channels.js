@@ -5,7 +5,7 @@ const { sportChannels } = require('#nbt/sport-channels');
 const { PROFILES, listed } = require('#nbt/profiles');
 
 const base = sportChannels(['boost_abs', 'boost_target', 'rail_actual', 'rail_target', 'lambda_actual',
-  'lambda_target', 'charge_air', 'ambient', 'oil_sensor', 'gearbox_oil', 'oil_pressure', 'battery_voltage'], { '12': '', '18': '' });
+  'lambda_target', 'charge_air', 'ambient', 'oil_sensor', 'gearbox_oil', 'oil_pressure', 'oil_pressure_target', 'battery_voltage'], { '12': '', '18': '' });
 
 // what the profiles do not have, from the same table of the N55's MEVD17.2: battery voltage at its sensor, exhaust flap,
 // coolant target, oil pressure and its target in hPa; the transfer case line comes between them
@@ -71,11 +71,12 @@ function prepareFiles(settings = {}) {
     }
     return files;
   }
-  // the profile's oil pressure and battery voltage end the shared values; a table's own lines in MORE replace them
+  // the profile's oil pressure, its target and battery voltage end the shared values; a table's own lines in MORE replace them
   const shared = files.channels.toString().trimEnd().split('\n');
   const sensor = shared.pop();
+  const aim = shared.pop();
   const oil = shared.pop();
-  const [volts, flap, ...rest] = MORE[given['12']] ?? [sensor, '-', '-', oil, '-'];
+  const [volts, flap, ...rest] = MORE[given['12']] ?? [sensor, '-', '-', oil, aim];
   if (diesel) rest[1] = sootLine(given['12']);
   const lines = [diesel ? dieselVolts(given['12']) : volts, flap, chosen.drive_control ? DRIVE : '-', ...rest];
   return {

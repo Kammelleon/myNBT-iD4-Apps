@@ -45,6 +45,7 @@
     "rest_200ma": { "ecu": "12", "unit": "min", "signals": ["T3histshort", "t3hstshort", "T3HISTSHORT"] },
     "rest_1000ma": { "ecu": "12", "unit": "min", "signals": ["T4histshort", "t4hstshort", "T4HISTSHORT"] },
     "oil_pressure": { "ecu": "12", "unit": "hpa", "signals": ["poel_w"] },
+    "oil_pressure_target": { "ecu": "12", "unit": "hpa", "signals": ["poels_w"], "optional": true },
     "correction_1": { "ecu": "12", "unit": "mg/stroke", "signals": ["FBC_qDvtCylPhys_0"], "optional": true },
     "correction_2": { "ecu": "12", "unit": "mg/stroke", "signals": ["FBC_qDvtCylPhys_1"], "optional": true },
     "correction_3": { "ecu": "12", "unit": "mg/stroke", "signals": ["FBC_qDvtCylPhys_2"], "optional": true },

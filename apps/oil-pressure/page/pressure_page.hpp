@@ -13,7 +13,7 @@ class PressurePage : public StyledScreen<Models> {
 public:
     enum { log_ms = 10000 };
 
-    PressurePage() : units_(units::metric_units()), seen_(0), logged_ms_(0) {}
+    PressurePage() : units_(units::metric_units()), seen_(0), logged_ms_(0), raw_() {}
 
     unsigned readings() const { return SPORT_RPM | SPORT_OIL; }
     void units(const units::Choice& choice) { units_ = choice; }
@@ -21,6 +21,7 @@ public:
     void enter() {
         seen_ = 0;
         logged_ms_ = 0;
+        memset(raw_, 0, sizeof raw_);
         sport::ChannelScale scales[oil::channels];
         useChannels(sport::readChannels(OIL_PRESSURE_CHANNELS, scales, oil::channels) ? scales : 0);
     }
@@ -40,6 +41,7 @@ public:
     void didReply(unsigned i, unsigned raw, uint64_t ms) {
         if (i >= oil::channels) return;
         const bool good = readings_.reply(i, raw, ms);
+        raw_[i] = raw;
         if (!(seen_ & (1u << i))) {
             char line[48];
             snprintf(line, sizeof line, "channel %u raw=%u%s", i, raw, good ? "" : " rejected");
@@ -78,6 +80,10 @@ private:
                  v.highest.valid ? v.highest.number : -1, v.rpm.valid ? v.rpm.number : -1,
                  v.celsius.valid ? v.celsius.number : -99);
         note(line);
+        // what the engine asks for beside what it has, to learn whether both count from zero
+        snprintf(line, sizeof line, "raw 586F=%u 5862=%u 4201=%u", raw_[oil::pressure], raw_[oil::target],
+                 raw_[oil::ambient]);
+        note(line);
     }
 
     void render(const oil::View& v, unsigned* ids) {
@@ -89,6 +95,7 @@ private:
     units::Choice units_;
     unsigned seen_;
     uint64_t logged_ms_;
+    unsigned raw_[oil::channels];
     oil::Readings readings_;
 };
 }

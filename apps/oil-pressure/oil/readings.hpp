@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// the replies of the engine control unit: the absolute oil pressure, the air pressure and the oil sensor
+// the engine unit's replies: oil pressure, air pressure, oil sensor and the asked pressure, which is only logged
 #ifndef APPS_OIL_PRESSURE_OIL_READINGS_HPP
 #define APPS_OIL_PRESSURE_OIL_READINGS_HPP
 #include "apps/oil-pressure/oil/extremes.hpp"
@@ -8,7 +8,7 @@
 
 namespace oil {
 // the order of reader/files.cpp and installer/channels.js
-enum Channel { pressure, ambient, sensor, channels };
+enum Channel { pressure, ambient, sensor, target, channels };
 
 class Readings {
 public:
@@ -41,6 +41,7 @@ public:
         unsigned mask = refused_[pressure] ? 0 : 1u << pressure;
         if (!refused_[ambient] && due(ambient, now)) mask |= 1u << ambient;
         if (!refused_[sensor] && answered_[pressure] && due(sensor, now)) mask |= 1u << sensor;
+        if (!refused_[target] && answered_[pressure] && due(target, now)) mask |= 1u << target;
         return mask;
     }
 

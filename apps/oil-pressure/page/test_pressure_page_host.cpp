@@ -31,13 +31,15 @@ int main() {
     p.draw(1000, 700);
     assert(!p.wantedDids(1000) && !strcmp(p.text(Models::state), "No engine set") && !p.feed(0));
     sport::ChannelScale scales[oil::channels];
-    assert(sport::parseChannels("12 586F 2 1 1 0 1\n12 4201 2 0.0390625 1 0 0\n12 4408 2 0.1 1 0 1\n", scales, 3));
+    assert(sport::parseChannels("12 586F 2 1 1 0 1\n12 4201 2 0.0390625 1 0 0\n12 4408 2 0.1 1 0 1\n"
+                               "12 5862 2 1 1 0 0\n", scales, 4));
     p.useChannels(scales);
     p.draw(1000, 700);
     assert(p.wantedDids(1000) == 3 && !strcmp(p.text(Models::state), "Waiting"));
     p.didReply(oil::ambient, 25600, 1100);
     p.didReply(oil::pressure, 2816, 6500);
     p.didReply(oil::sensor, 0x8000, 6600);
+    p.didReply(oil::target, 1500, 6650);
     p.draw(6700, 700);
     assert(!strcmp(p.text(Models::value), "1.8") && !strcmp(p.text(Models::values + 1), "1.8"));
     assert(!strcmp(p.text(Models::values + 2), "88") && logged("channel 2 raw=32768 rejected"));
@@ -46,8 +48,9 @@ int main() {
     assert(!strcmp(p.text(Models::values), "1.8"));
     p.draw(22000, 700);
     assert(logged("lowest=182 highest=182 rpm=700 celsius=88"));
+    assert(logged("raw 586F=2816 5862=1500 4201=25600"));
     p.didRefused(oil::sensor);
-    assert(p.wantedDids(22000) == 1 && logged("channel 2 refused"));
+    assert(p.wantedDids(22000) == 9 && logged("channel 2 refused"));
     unsigned empty[max_images];
     p.blank(empty);
     assert(!strcmp(p.text(Models::value), "-"));

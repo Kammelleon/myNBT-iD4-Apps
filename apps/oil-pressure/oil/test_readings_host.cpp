@@ -6,7 +6,8 @@
 
 using namespace oil;
 
-static const char* const n55 = "12 586F 2 1 1 0 1\n12 4201 2 0.0390625 1 0 0\n12 4425 2 0.1 1 0 1\n";
+static const char* const n55 = "12 586F 2 1 1 0 1\n12 4201 2 0.0390625 1 0 0\n12 4425 2 0.1 1 0 1\n"
+                               "12 5862 2 1 1 0 0\n";
 enum { air = 25574 };  // 999 hPa
 
 static Value known(int number) {
@@ -37,7 +38,7 @@ static void standing() {
     assert(r.reply(pressure, 0x03E7, 1000) && !r.view().now.valid && r.reply(ambient, air, 1100));
     look(r, 1200, 0, 0);
     assert(r.view().state == View::off && r.view().now.number == 0 && !r.view().lowest.valid);
-    assert(r.wanted(1200) == 5 && r.wanted(31100) == 7 && !r.view().highest.valid);
+    assert(r.wanted(1200) == 13 && r.wanted(31100) == 15 && !r.view().highest.valid);
 }
 
 static void running() {
@@ -79,7 +80,7 @@ static void oilSensor() {
     // zero degrees: nothing there, and not asked again at once
     assert(!r.reply(sensor, 0, 6300) && r.view().celsius.number == 80 && !(r.wanted(6400) & 4));
     for (uint64_t ms = 6600; ms <= 18000; ms += 300) look(r, ms, 700, 2816);
-    assert(r.wanted(18000) == 1);
+    assert(r.wanted(18000) == 9);
     Readings quiet;
     install(quiet);
     // before the pressure answers nothing is given up, because the whole car may be asleep

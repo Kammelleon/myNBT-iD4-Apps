@@ -61,7 +61,7 @@ A channel marked `@<n>` in the channels file stands n bytes into a longer reply;
 A reader built by `build.py` waits at least 150 ms after both the reply and the send return; `--gap-ms` sets 25 to 250 ms. A pending response (0x78)
 extends the deadline from two to five seconds from the send without another request. A final ECU refusal
 disables only that channel for the process lifetime, including across idle periods; after busy (0x21) or wrong
-conditions (0x22) the channel is asked again in its next turn. The head unit answering busy (0x21) to a direct read also
+conditions (0x22) the channel is asked again in its next turn. The head unit answering busy (0x21) or wrong conditions (0x22) to a direct read also
 costs only that turn. Any other head unit refusal,
 conflicting route, duplicate, malformed frame, blocked send or timeout ends the session.
 One head unit refusal is an exception: with 0x25 it gives up a control unit that did not answer it, for example one that

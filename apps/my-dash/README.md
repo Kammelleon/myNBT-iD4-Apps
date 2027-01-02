@@ -103,8 +103,8 @@ that stays for two seconds is the peak.
 | --- | --- |
 | Boost, rail pressure, lambda and their targets, charge air, oil | engine control unit, from the detected table |
 | Gearbox oil, automatic only | gearbox control unit, from the detected table |
-| Oil pressure | engine control unit: every table that has a pressure sensor, such as `MEVD1724` (N20) |
-| Oil pressure target, coolant target, exhaust flap | engine control unit, only with the table `MEVD172Y` (N55); coolant target also with `S63TU_R0` |
+| Oil pressure and its target | engine control unit: every table that has a pressure sensor, such as `MEVD1724` (N20) |
+| Coolant target, exhaust flap | engine control unit, only with the table `MEVD172Y` (N55); coolant target also with `S63TU_R0` |
 | Battery voltage on petrol | engine control unit: `402B` of the detected table, `586A` with `MEVD172Y` and `S63TU_R0` |
 | Filter soot and battery voltage on a diesel | engine control unit, from the diesel table |
 | Coolant, cabin, tank, range, consumption, battery charge | iDrive's car data (CDS) |
